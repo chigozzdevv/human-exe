@@ -6,6 +6,7 @@ import { interpret, reply } from '#assistant'
 import { session, type Body } from '#player'
 import { edgeIndex } from '../../src/simulation/transport.ts'
 import { profile } from '../../src/simulation/medicine/traces.ts'
+import { output } from '../../src/viewer/renal/urine.ts'
 
 function open(id:string,body:Body='female'){
   const {plan}=interpret(id,body)
@@ -118,6 +119,22 @@ test('Pulse injection timing, renal rates and integrals remain distinct',()=>{
   const limited=open('phenylephrine').at(180)
   assert.equal(limited.at.arterial,undefined)
   assert.equal(limited.levels[root],0)
+})
+
+test('drainage follows supplied urine rates or the change in cumulative excretion',()=>{
+  const water=open('furosemide').at(1830)
+  assert.equal(output(water)?.rate,water.strength.production)
+  assert.equal(output(water)?.fill,water.strength.urineTotal)
+  const sugar=open('dapagliflozin').at(7200)
+  assert.equal(output(sugar)?.rate,sugar.strength.glucoseRate)
+  assert.equal(output(sugar)?.fill,0)
+  const dose=open('losartan')
+  const sample=dose.at(7200)
+  assert.ok(output(sample)!.rate>0&&output(sample)!.rate<=1)
+  assert.equal(output(sample)?.fill,sample.strength.urine)
+  assert.equal(output({...sample,urinaryFlux:0})?.rate,0)
+  assert.equal(output({...sample,urinaryFlux:undefined}),undefined)
+  assert.equal(output(open('naloxone').at(329)),undefined)
 })
 
 test('clock and profile guards reject incompatible or damaged recordings',()=>{

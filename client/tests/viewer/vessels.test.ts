@@ -206,6 +206,10 @@ function continuity(network: VascularModel, vessels: Mesh[]) {
         }
       }
       assert.equal(visited.size,28)
+      for(let i=0;i<=720;i++){
+        unit.tubule.getPointAt(i/720,p).multiplyScalar(1000)
+        assert.ok(lumen.nearest(p,q,next,.12)>.0248,id+' '+k.side+' tubule clearance at '+i)
+      }
       for(const key of ['inlet','outlet'] as const){
         const path=unit[key]
         const steps=Math.ceil(path.getLength()/.000015)

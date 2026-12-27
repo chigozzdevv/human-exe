@@ -175,7 +175,7 @@ export function renalTransit({paths}:Nephron){
     return path.blood(distance,p)
   }
   const count=Math.floor(length/3.62)
-  function particles(seconds:number,site:Site,visit:(v:Vector3,t:number,id:number)=>void){
+  function particles(seconds:number,site:Site,visit:(v:Vector3,t:number,id:number,row:number)=>void){
     const span=length/count
     const skipped=Math.ceil((site.lengths.inlet+length+site.lengths.outlet)/(span*88))
     const time=seconds*71/span+.45
@@ -186,7 +186,7 @@ export function renalTransit({paths}:Nephron){
       const id=i*skipped
       const distance=(time-id)*span
       place(distance,id,q,site).applyMatrix4(site.world)
-      visit(q,ease(distance,start,cap),id)
+      visit(q,ease(distance,start,cap),id,Math.floor(seconds*71/span)-id)
     }
   }
   return {start,cap,length,lane,place,count,particles}

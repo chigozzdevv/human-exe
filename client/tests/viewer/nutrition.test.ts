@@ -82,7 +82,9 @@ test('water and sodium recordings preserve missing volume, independent ureter fl
     const gap=at(2518)
     assert.equal(gap.gut?.water,null)
     const end=at(3600)
-    const {sides,ml,voided,filtered}=end.filtration!
+    const {sides,ml,voided,filtered,bladderSodium}=end.filtration!
+    assert.equal(bladderSodium,end.physiology?.at.stored)
+    assert.ok(bladderSodium!=null&&bladderSodium>0)
     assert.equal(voided,0)
     close(ml,challenge?1.56045783:59.37063417)
     close(sides!.L.ml,challenge?.77311333:29.68197333)

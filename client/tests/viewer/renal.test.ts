@@ -22,6 +22,8 @@ import { decodeRenal, type Renal } from '../../src/viewer/renal/fit.ts'
 import { rim } from '../../src/viewer/renal/rim.ts'
 import { surface,triangles,vertices } from '../../scripts/alignment/surface.ts'
 import { amount } from '../../src/viewer/renal/drainage.ts'
+import { collect,papillaryExit,pelvicExit,urinaryMarkers } from '../../src/viewer/renal/urine.ts'
+import { volume } from '../../src/viewer/renal/tissue.ts'
 import { input } from '../../src/simulation/caffeine/model.ts'
 import { oral } from '../../src/simulation/oral.ts'
 
@@ -256,6 +258,61 @@ function checkBed(s:Renal['sides'][number],kidney:Mesh,cortex:Mesh) {
 }
 
 const load=(id:string)=>Uint8Array.from(gunzipSync(readFileSync('assets/'+id+'.bin.gz'))).buffer
+
+test('the kidney volume keeps a central glomerular label and independent 3D intensity values',()=>{
+  const buffer=load('kidney')
+  const texture=volume(buffer)
+  const {width,height,depth,data}=texture.image
+  assert.deepEqual([width,height,depth],[160,160,160])
+  assert.ok(data instanceof Uint8Array)
+  const center=80+width*(80+height*80)
+  assert.equal(data[2*center+1],255)
+  const component=new Set([center]),centroid=new Vector3()
+  const density=new Set()
+  for(const i of component){
+    const x=i%width,y=Math.floor(i/width)%height,z=Math.floor(i/(width*height))
+    assert.ok(Math.max(Math.abs(x-80),Math.abs(y-80),Math.abs(z-80))<16)
+    centroid.add(new Vector3(x,y,z))
+    density.add(data[2*i])
+    for(const d of [1,-1,width,-width,width*height,-width*height]){
+      if(data[2*(i+d)+1])component.add(i+d)
+    }
+  }
+  assert.equal(component.size,8976)
+  assert.ok(centroid.multiplyScalar(1/component.size).distanceTo(new Vector3(79.5,79.5,79.5))<.64)
+  assert.equal(density.size,16)
+  texture.dispose()
+  assert.throws(()=>volume(buffer.slice(0,-1)),/incomplete/i)
+  new Uint8Array(buffer)[1024]=32
+  assert.throws(()=>volume(buffer),/invalid/i)
+})
+
+function drainagePath(route:Renal['sides'][number]){
+  const p=new Vector3(),q=new Vector3()
+  for(const t of [papillaryExit,pelvicExit]){
+    const a=collect(route,t-1e-9,p)
+    const b=collect(route,t+1e-9,q)
+    assert.notEqual(a.region,b.region)
+    assert.ok(p.distanceTo(q)<1e-8)
+  }
+  function frame(time:number) {
+    const rows:number[][]=[]
+    const stages=new Set()
+    urinaryMarkers(route,p,time,.47,(stage,i,d,w)=>{
+      assert.ok(i===rows.length&&d>0&&w>=0&&w<=1)
+      assert.ok(p.length()>0)
+      stages.add(stage)
+      rows.push([...p.toArray(),d,w])
+    })
+    assert.equal(rows.length,116)
+    assert.equal(stages.size,3)
+    return rows
+  }
+  const original=frame(.231)
+  assert.notDeepEqual(frame(.5),original)
+  assert.deepEqual(frame(.231),original)
+}
+
 for(const sex of ['female','male']){
   test(sex+' collecting systems join the registered beds and bladder at both resolutions',async()=>{
     for(const resolution of ['anatomy','overview']){
@@ -278,6 +335,7 @@ for(const sex of ['female','male']){
       assert.equal(hits,sex==='female'?155:153)
       material.dispose()
       for(const s of r.sides){
+        drainagePath(s)
         assert.ok(s.inlet.getPoint(0).distanceTo(s.pole)<1e-7)
         assert.ok(s.outlet.getPoint(1).distanceTo(s.venous)<1e-7)
         assert.ok(s.tuft.distanceTo(s.tubule.getPoint(0))<.0004)

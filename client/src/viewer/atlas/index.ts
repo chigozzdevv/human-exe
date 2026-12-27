@@ -245,11 +245,11 @@ export function createAtlas(renderer: WebGLRenderer) {
       }
       if(id.startsWith('renal-')) {
         const a=get(0)!
-        const buffer=await packBuffer(id)
+        const [buffer,scan]=await Promise.all([packBuffer(id),packBuffer('kidney')])
         if(stale()) return
         const model=await decodeRenal(buffer,a.parts,a.vessels!)
         if(stale()) return model.dispose()
-        urine=drainage(model,breathingMotion)
+        urine=drainage(model,breathingMotion,scan)
         if(tuft)urine.fit(tuft)
         return
       }

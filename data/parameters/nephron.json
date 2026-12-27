@@ -3,6 +3,18 @@
   "diameterReference": "https://doi.org/10.1111/j.1469-7580.2007.00715.x",
   "displayUnitMicrometres": 3.6,
   "registration": "Representative cortical sites in atlas millimetres, paired with the closest registered renal papilla and fitted for clearance from the cortex boundary and parent vessels.",
+  "tomography": {
+    "source": "https://doi.org/10.5281/zenodo.18433676",
+    "sample": "S-20-28",
+    "image": "complete_cube_2.tif",
+    "annotation": "complete_label_2.tif",
+    "imageHash": "b2de56a1e93abc2ef98a01ed463781b23bb77ee6a3d415b4c7298f7f057a3f49",
+    "annotationHash": "4870c18e062687bf46f88be128e0f392f8dbf964202253132873bc6b990c4702",
+    "pitchMicrometres": 5,
+    "origin": [306, 328, 249],
+    "width": 160,
+    "reduction": 2
+  },
   "female": {
     "r": [-55.23, 1074.62, -20.33],
     "l": [61.49, 1079.99, -21.34],

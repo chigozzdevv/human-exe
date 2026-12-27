@@ -30,6 +30,7 @@ export interface Samples {
   products?:Float32Array
   total?:number
   product?:string
+  urinaryFlux?:number
   sampled:number
   stamp:number
   unit:'µmol/L'|'µg/L'
@@ -92,6 +93,9 @@ export function profile(run:RecordedRun,file:string,id:string,spec:Binding) {
     if(f.values.length!==time.length || f.values.some(v=>!Number.isFinite(v)||v<0))throw RangeError('Invalid tissue samples for '+id+' / '+key)
     maximum[key]=Math.max(...f.values)
   }
+  const urinaryFlux=series.urine?.values.slice(1).map((value,i)=>
+    Math.max(0,value-series.urine.values[i])/(time[i+1]-time[i]))
+  const maxFlux=urinaryFlux?Math.max(...urinaryFlux):0
   const names=Object.keys(series)
   const mapping=circuit.map(e=>bed(e.from,e.to,e.pool,oral))
   const peak=Math.max(...mapping.map(k=>maximum[k]??0))
@@ -110,7 +114,8 @@ export function profile(run:RecordedRun,file:string,id:string,spec:Binding) {
     }
     const levels=Float32Array.from(mapping,key=>(at[key]??0)/peak)
     const products=metabolite?Float32Array.from(mapping,key=>at['met.'+key]/metabolite):undefined
-    return {at,strength,levels,products,total,product,stamp:t,sampled:time[i],unit}
+    const flux=urinaryFlux?maxFlux?urinaryFlux[Math.min(i,urinaryFlux.length-1)]/maxFlux:0:undefined
+    return {at,strength,levels,products,total,product,stamp:t,sampled:time[i],unit,urinaryFlux:flux}
   }
   return {sample,time,series,maximum,start:raw.start??0,oral,source:raw.source}
 }

@@ -28,7 +28,7 @@ export function filtration({at}:Physiology) {
     L:{ml:at.leftTotal!,rate:at.left!},
     R:{ml:at.rightTotal!,rate:at.right!},
   }:undefined
-  return {sides,ml:at.urineTotal!,production:at.urine!,filtered:at.filtered!,storage:at.stored,
+  return {sides,ml:at.urineTotal!,production:at.urine!,filtered:at.filtered!,bladderSodium:at.stored,
     reabsorption:at.sodiumReabsorption,tubule:at.tubuleLeft,voided:at.voidTotal}
 }
 export type Filtration=ReturnType<typeof filtration>

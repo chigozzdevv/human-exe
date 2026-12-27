@@ -4,7 +4,7 @@ import { Matrix4 } from 'three'
 import record from '../../../data/parameters/nkcc2.json' with {type:'json'}
 import { bindingSite } from '../../src/simulation/sites.ts'
 import { membraneFrame } from '../../src/viewer/micro/transmembrane.ts'
-import { nkcc2 } from '../../src/viewer/renal/cotransporter.ts'
+import { luminalIons,nkcc2 } from '../../src/viewer/renal/cotransporter.ts'
 import { weights } from '../../src/viewer/medicine/camera.ts'
 
 test('the predicted cotransporter retains two high-confidence intervals and no ligand model',()=>{
@@ -30,6 +30,30 @@ test('the predicted cotransporter retains two high-confidence intervals and no l
     assert.ok(sign*ca[record.residues.indexOf(b)].y< -8)
   }
   assert.ok(!('ligand' in record))
+})
+
+test('the four-ion cues travel along the lumen and clear the predicted protein and both leaflets',()=>{
+  const {points}=nkcc2()
+  const surface=points.filter(({p})=>p.y>25)
+  for(let k=0;k<4;k++){
+    let previous=-Infinity,wraps=0
+    for(let step=0;step<=500;step++){
+      const {x,y,z}=luminalIons(step/100,k)
+      if(x<previous){
+        wraps++
+        assert.ok(previous>120&&x< -120)
+      }
+      previous=x
+      assert.ok(y-6.87>26)
+      if(Math.abs(x)>48)continue
+      for(const {p,r}of surface){
+        const dx=p.x-x,dy=p.y-y,dz=p.z-z
+        for(const [u,v,w,s] of [[-4,0,0,1.62],[4,0,0,2.07],[0,-4.61,-2.22,2.26],[0,4.61,2.22,2.26]])
+          assert.ok((dx-u)**2+(dy-v)**2+(dz-w)**2>(r+s)**2)
+      }
+    }
+    assert.ok(wraps>=1)
+  }
 })
 
 test('both human SGLT2 structures keep the recorded ligand pose and fourteen oriented membrane spans',()=>{

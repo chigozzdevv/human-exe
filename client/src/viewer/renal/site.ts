@@ -38,9 +38,15 @@ export function site(tuft:Vector3,papilla:Vector3,ports:[Opening,Opening]){
     return tuft.clone().lerp(papilla,t).addScaledVector(height,h*depth).addScaledVector(across,z*depth)
   }
   function coil(start:number,h:number,turn:number){
-    return Array.from({length:30},(_,i)=>{
-      const t=i/29,a=t*Math.PI*5*turn
-      return point(start+.16*t+.018*Math.cos(a),h+(t-.5)*.061,.019*Math.sin(a))
+    return Array.from({length:62},(_,i)=>{
+      const t=i/61,a=t*Math.PI*5*turn
+      const envelope=Math.sin(Math.PI*t)
+      const angle=a+.27*envelope*Math.sin(.78*a+.8)
+      const radius=.018+.005*envelope*Math.sin(1.28*a+turn)
+      const axial=start+.16*t+radius*Math.cos(angle)
+      const rise=h+(t-.5)*.061+.015*envelope*Math.sin(angle+.731*turn)
+      const lateral=radius*Math.sin(angle)+.009*envelope*Math.cos(.53*angle+.34*turn)
+      return point(axial,rise,lateral)
     })
   }
   const curve=(...points:Vector3[])=>{

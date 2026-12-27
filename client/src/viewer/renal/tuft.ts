@@ -1,6 +1,6 @@
 import {
-  FrontSide,Mesh,SphereGeometry,
-  type Group,type OrthographicCamera,type WebGLRenderer,type WebGLRenderTarget,
+  FrontSide,Group,Mesh,PerspectiveCamera,
+  type OrthographicCamera,type WebGLRenderer,type WebGLRenderTarget,
 } from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type {Frame} from '#player'
@@ -10,7 +10,7 @@ import type {RespiratoryPose} from '../heart/motion.ts'
 import {type Site,unit} from './site.ts'
 import {objective} from './lens.ts'
 import {localCamera} from '../micro/registration.ts'
-import {scatter} from '../flow/particles.ts'
+import type {parenchyma} from './tissue.ts'
 import {extendVessel} from './outlet.ts'
 import {filtrationSites} from './sites.ts'
 import {nephron,type TuftRoutes} from './paths.ts'
@@ -61,15 +61,14 @@ export async function glomerulus(buffer:ArrayBuffer) {
   const model=nephron(root.userData as TuftRoutes,aff,eff)
   const layer=tubule(s,model,vessels.find(v=>!v.incoming)!.mesh.geometry)
   const blood=passage(s,model)
-  const background=s.group(222,s.membrane(0x5f1f38,.43,1,.75,{
-    vertex:`
-      p.xyz+=vec3(2.31*sin(.334*p.z+p.x*.27),1.84*cos(.17*p.x-.3*p.z),2.07*sin(.23*p.x+.37*p.y));
-    `,color:'color*=.412;',
-  }),new SphereGeometry(1,16,13))
-  for(let i=0;i<222;i++){
-    const r=32+47*scatter(i*3)
-    const y=i<132?r*Math.cos(i*2.4):-55-51*scatter(i)
-    background.add(r*Math.sin(i*2.4),y,-39-21*scatter(i+72),16,18,10,.1,.2,i*.63)
+  const background=new Group()
+  s.scene.add(background)
+  function surround(sample:ReturnType<typeof parenchyma>['sample']){
+    sample.mesh.onBeforeRender=(_renderer,_scene,camera)=>{
+      const offset=camera instanceof PerspectiveCamera?.23/.82:.38
+      sample.align(camera,s.near.value+offset*s.range.value)
+    }
+    background.add(sample.mesh)
   }
   function update(renderer:WebGLRenderer,flow:RenalFlow,clock:number,near:number,site?:Site) {
     pulse.value=Math.sin(clock*7.54)
@@ -102,7 +101,7 @@ export async function glomerulus(buffer:ArrayBuffer) {
         s.mounted(renderer,out,camera,distance-span*.38,span)
       }else{
         s.near.value=distance-span*.38
-        background.mesh.visible=false
+        background.visible=false
         s.scene.background=null
         renderer.autoClear=false
         renderer.setRenderTarget(out)
@@ -111,7 +110,7 @@ export async function glomerulus(buffer:ArrayBuffer) {
       }
     }finally{
       s.scene.remove(context)
-      background.mesh.visible=true
+      background.visible=true
       s.scene.background=backdrop
       renderer.setRenderTarget(null)
       renderer.autoClear=clear
@@ -121,5 +120,5 @@ export async function glomerulus(buffer:ArrayBuffer) {
     blood.dispose()
     s.dispose()
   }
-  return {scene:s.scene,camera:s.camera,draw,mounted,sites,podocytes,cells,vessels,model,layer,blood,sleeves,tuft:cells.find(m=>m.geometry===tuft.geometry)!,dispose}
+  return {scene:s.scene,camera:s.camera,draw,mounted,surround,sites,podocytes,cells,vessels,model,layer,blood,sleeves,tuft:cells.find(m=>m.geometry===tuft.geometry)!,dispose}
 }

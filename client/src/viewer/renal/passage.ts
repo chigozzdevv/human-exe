@@ -5,6 +5,7 @@ import {ease} from '../atlas/journey.ts'
 import {point,type Slide} from '../micro/slide.ts'
 import {fraction,particles,scatter,seed} from '../flow/particles.ts'
 import {erythrocyte} from '../flow/erythrocyte.ts'
+import {fluidColor} from './urine.ts'
 import {amount,renalTracer} from './drainage.ts'
 import {reach,type Site} from './site.ts'
 import {renalTransit,type Nephron} from './paths.ts'
@@ -32,7 +33,8 @@ export function passage(s:Slide,model:Nephron){
   const capacity=count+2*margin
   const red=s.group(capacity,s.membrane(0xbd1123,.074,1,.8),erythrocyte(16))
   const markers=particles(capacity+3*openings.length)
-  s.scene.add(markers.points)
+  const filtrate=particles(3*openings.length,true,fluidColor)
+  s.scene.add(markers.points,filtrate.points)
   const p=point()
   function draw(renderer:WebGLRenderer,fluid:RenalFlow,clock:number,site?:Site){
     const section='strength' in fluid?undefined:fluid.field?.renal[1].tubule
@@ -42,6 +44,7 @@ export function passage(s:Slide,model:Nephron){
     const peripheral=site?margin:0
     const floor=site?3*(1-ease(s.range.value,210,690)):3
     markers.begin(renderer.domElement.height,renderer.getPixelRatio(),floor,19)
+    filtrate.begin(renderer.domElement.height,renderer.getPixelRatio(),floor,19)
     red.reset()
     const time=clock*71*count/length
     for(let i=-peripheral;i<count+peripheral;i++){
@@ -75,9 +78,11 @@ export function passage(s:Slide,model:Nephron){
       }
       const alpha=weight*ease(t,0,.065)*(1-ease(t,limit-.047,limit))
       const crossing=reabsorb?ease(t,exchange.start,exchange.start+.031)*(1-ease(t,exchange.start+.086,exchange.start+.13)):0
-      markers.add(p,1.32-.37*ease(t,.42,.68),alpha*(.57+.31*scatter(i*7)+.31*crossing),violet)
+      const track=section?markers:filtrate
+      track.add(p,1.32-.37*ease(t,.42,.68),alpha*(.57+.31*scatter(i*7)+.31*crossing),violet)
     }
     markers.end()
+    filtrate.end()
   }
-  return {draw,dispose:markers.dispose,red,markers,count,length,place}
+  return {draw,dispose(){markers.dispose();filtrate.dispose()},red,markers,count,length,place}
 }

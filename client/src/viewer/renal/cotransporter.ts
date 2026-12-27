@@ -1,6 +1,6 @@
 import { SphereGeometry,Vector3,type WebGLRenderer,type WebGLRenderTarget } from 'three'
 import record from '../../../../data/parameters/nkcc2.json' with {type:'json'}
-import { particles } from '../flow/particles.ts'
+import { fraction,particles } from '../flow/particles.ts'
 import { angstrom } from '../micro/apical.ts'
 import { bilayer } from '../micro/bilayer.ts'
 import { localCamera,type Mount } from '../micro/registration.ts'
@@ -20,6 +20,15 @@ export function nkcc2() {
     return shell.some(({p,r})=>(x-p.x)**2+(z-p.z)**2<(3.7+r)**2)
   }
   return {points,ids,occupied}
+}
+
+export function luminalIons(seconds:number,index:number){
+  const t=fraction(seconds*.226+index*.25)
+  const phase=2*Math.PI*t
+  const x=244*(t-.5)+2*Math.sin(phase*5)
+  const y=40+17*Math.exp(-.00091*(x+4)**2)+2.29*Math.cos(phase*3+index)
+  const z=12+9*Math.sin(phase*2+index)+1.7*Math.cos(phase*7)
+  return {x,y,z}
 }
 
 export function cotransporter(){
@@ -47,9 +56,7 @@ export function cotransporter(){
     update(span)
     ions.reset()
     for(let k=0;k<4;k++){
-      const phase=seconds*2.34+1.57*k
-      const x=58*Math.sin(phase),y=44+8*Math.cos(phase)
-      const z=21+6*Math.sin(2*phase)
+      const {x,y,z}=luminalIons(seconds,k)
       ions.add(x-4,y,z,1.62,1.62,1.62,0,0,0,0x6ce1ff)
       ions.add(x+4,y,z,2.07,2.07,2.07,0,0,0,0xab91ff)
       for(const sign of [-1,1])ions.add(x,y+4.61*sign,z+2.22*sign,2.26,2.26,2.26,0,0,0,0x78edb1)

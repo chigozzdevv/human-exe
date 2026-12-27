@@ -28,6 +28,7 @@
     "iliac": "node --experimental-strip-types scripts/pelvis/supply.ts",
     "ureters": "node --experimental-strip-types scripts/pelvis/drain.ts",
     "pelvis": "node --experimental-strip-types scripts/pelvis/build.ts",
+    "kidney": "node --experimental-strip-types scripts/renal/scan.ts",
     "glomerulus": "node --experimental-strip-types scripts/glomerulus.ts",
     "liver": "node --experimental-strip-types scripts/liver/build.ts",
     "capillaries": "node --experimental-strip-types scripts/cortex/capillaries.ts",
