@@ -1,0 +1,3010 @@
+{
+  "paracetamol": [
+    {
+      "title": "Paracetamol · Fasted",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 12,
+        "count": 721
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "mg/L",
+          "digits": 5,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "Morse et al. (2022), Table 2 · independent fixed-effects computation",
+      "note": "Fasted film-coated tablet component, 1000 mg reference. Standardized clearance and volume parameters from the 70 kg model. Oral studies used a combination with ibuprofen. Only paracetamol is computed. No metabolites, interactions or pain outcomes. Population model example. No individual prediction or measurement.",
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9232434/",
+      "terms": "Morse article CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ Independent model calculation. PK-Sim observations excluded.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    },
+    {
+      "title": "Paracetamol · Fed",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 12,
+        "count": 721
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "mg/L",
+          "digits": 5,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "Morse et al. (2022), Table 2 · independent fixed-effects computation",
+      "note": "Fed film-coated tablet component, 1000 mg reference. Standardized clearance and volume parameters from the 70 kg model. Oral studies used a combination with ibuprofen. Only paracetamol is computed. No metabolites, interactions or pain outcomes. Population model example. No individual prediction or measurement.",
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9232434/",
+      "terms": "Morse article CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ Independent model calculation. PK-Sim observations excluded.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "aspirin": [
+    {
+      "title": "Enteric-coated aspirin · Tablet",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "First oral administration",
+      "time": {
+        "start": 0,
+        "end": 120,
+        "count": 1441
+      },
+      "groups": [
+        {
+          "name": "Plasma aspirin",
+          "unit": "µmol/L",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma aspirin"
+            }
+          ]
+        },
+        {
+          "name": "Plasma salicylate",
+          "unit": "µmol/L",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma salicylate"
+            }
+          ]
+        }
+      ],
+      "credit": "Koh 2025, Table 1 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Five daily 100 mg study inputs. 68.35 kg reference, 180.16 g/mol. Parallel delayed and first-order absorption. No platelet response. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Koh_2025_aspirin.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed. Koh article CC BY-NC 4.0. No clinical observations reproduced.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    },
+    {
+      "title": "Enteric-coated aspirin · Capsule",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "First oral administration",
+      "time": {
+        "start": 0,
+        "end": 120,
+        "count": 1441
+      },
+      "groups": [
+        {
+          "name": "Plasma aspirin",
+          "unit": "µmol/L",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma aspirin"
+            }
+          ]
+        },
+        {
+          "name": "Plasma salicylate",
+          "unit": "µmol/L",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma salicylate"
+            }
+          ]
+        }
+      ],
+      "credit": "Koh 2025, Table 1 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Five daily 100 mg study inputs. 68.35 kg reference, 180.16 g/mol. Parallel delayed and first-order absorption. No platelet response. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Koh_2025_aspirin.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed. Koh article CC BY-NC 4.0. No clinical observations reproduced.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "naproxen": [
+    {
+      "title": "Osteoarthritis · study arms",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Treatment period start",
+      "time": {
+        "start": 0,
+        "end": 2016,
+        "count": 13
+      },
+      "groups": [
+        {
+          "name": "WOMAC pain",
+          "unit": "points (0–10)",
+          "series": [
+            {
+              "name": "Placebo"
+            },
+            {
+              "name": "Naproxen"
+            }
+          ],
+          "digits": 2
+        }
+      ],
+      "credit": "Boucher 2018, Table 2 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Non-flare trial design. Modeled weekly arm means over 12 weeks. No dose variable or acute pain prediction. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Boucher_2018_naproxen_mbma.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "metformin": [
+    {
+      "title": "Metformin",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 12,
+        "count": 49
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "µg/mL",
+          "digits": 5,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "Chae 2012, Table 2 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Single 500 mg Diabex tablet. Healthy Korean men, CrCl 106.5 mL/min. Plasma only, no tissue or glucose calculation. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chae_2012_metformin.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "regular-human-insulin": [
+    {
+      "title": "Regular human insulin · clamp",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 10,
+        "count": 121
+      },
+      "groups": [
+        {
+          "name": "Insulin",
+          "unit": "mU/L",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Insulin"
+            }
+          ]
+        },
+        {
+          "name": "Glucose infusion rate",
+          "unit": "mg/kg/min",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Glucose infusion rate"
+            }
+          ]
+        }
+      ],
+      "credit": "Ruppel 2017 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "15 IU subcutaneous study arm, healthy volunteers, glucose clamp. The effect compartment follows central amount. No inhaled input or meal. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Ruppel_2017_insulin.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "acarbose": [
+    {
+      "title": "Rice challenge · placebo and swallowed acarbose",
+      "kind": "Figure estimate",
+      "clock": "minutes",
+      "time": [
+        0,
+        30,
+        60,
+        90,
+        120
+      ],
+      "origin": "Rice challenge",
+      "credit": "Sekine and Nakajima (2026), Fig. 1, T1 and T2 · CC BY 4.0",
+      "note": "15 healthy young women, crossover. 150 g heated white rice after placebo or swallowed acarbose. The plotted 60 min means appear higher than at 30 min despite the article’s early peak wording. The two simultaneous intake arms are excluded. Estimated means from figure markers. Error bars omitted.",
+      "groups": [
+        {
+          "name": "Blood glucose change",
+          "unit": "mg/dL",
+          "series": [
+            {
+              "name": "Placebo",
+              "markers": [
+                466,
+                154,
+                89,
+                174,
+                281
+              ]
+            },
+            {
+              "name": "Acarbose 50 mg",
+              "markers": [
+                466,
+                346,
+                333,
+                383,
+                409
+              ]
+            }
+          ],
+          "statistic": "Approximate mean",
+          "rounding": 1,
+          "digits": 0,
+          "axis": {
+            "zero": 466,
+            "scale": 6.75
+          }
+        }
+      ],
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13742775/",
+      "terms": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ Figure marker estimates, rounded. No artwork reproduced.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "empagliflozin": [
+    {
+      "title": "Empagliflozin",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Steady-state oral dose",
+      "time": {
+        "start": 0,
+        "end": 24,
+        "count": 97
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "nmol/L",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "Baron 2016, Table S1 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "10 mg oral daily at steady state, non-Asian male never-smoker, age 50 y, BMI 25, eGFR 100. All lab ratios set to one at model centers. Total protein has conflicting units, so no absolute protein value is used. Plasma exposure only, molecular mass 450.91 g/mol. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Baron_2016_empagliflozin.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "glibenclamide": [
+    {
+      "title": "Glibenclamide · study day",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Fasting sample at breakfast",
+      "time": {
+        "start": 0,
+        "end": 8,
+        "count": 97
+      },
+      "groups": [
+        {
+          "name": "Blood glucose",
+          "unit": "mmol/L",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Blood glucose"
+            }
+          ]
+        }
+      ],
+      "credit": "Rambiritch 2016, model 5 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Type 2 diabetes cohort, 2.5 mg daily study phase after two weeks. Fourier baseline with a fixed fractional effect, no individual meal kinetics. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Rambiritch_2016_glibenclamide_dose_glucoseprofile.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "liraglutide": [
+    {
+      "title": "Liraglutide",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Maintenance injection",
+      "time": {
+        "start": 0,
+        "end": 24,
+        "count": 97
+      },
+      "groups": [
+        {
+          "name": "Total liraglutide",
+          "unit": "mg/L",
+          "digits": 5,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Total liraglutide"
+            }
+          ]
+        }
+      ],
+      "credit": "Bosch 2022, Watson exposure submodel · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Subcutaneous drug exposure only. Fixed 70 kg example, daily 1.2 mg at steady state. Linear mass equivalent. No glucose, insulin, glucagon or meal response. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Bosch_2022_liraglutide_qsp.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "semaglutide": [
+    {
+      "title": "Semaglutide",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Weekly maintenance injection",
+      "time": {
+        "start": 0,
+        "end": 168,
+        "count": 169
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "nmol/L",
+          "digits": 5,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "Carlsson Petri 2018, Table S3 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Weekly 1 mg subcutaneous maintenance at steady state. Reference woman under 65, 85 kg, White non-Hispanic, normal renal function, abdominal site. Molecular mass 4113.6 g/mol. No meal response. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/CarlssonPetri_2018_semaglutide.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "tirzepatide": [
+    {
+      "title": "Tirzepatide · fixed weekly model",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "First weekly input",
+      "time": {
+        "start": 0,
+        "end": 12096,
+        "count": 4033
+      },
+      "groups": [
+        {
+          "name": "Fat mass",
+          "unit": "kg",
+          "digits": 2,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Fat mass"
+            }
+          ]
+        },
+        {
+          "name": "Fat-free mass",
+          "unit": "kg",
+          "digits": 2,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Fat-free mass"
+            }
+          ]
+        },
+        {
+          "name": "Plasma concentration",
+          "unit": "ng/mL",
+          "digits": 2,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "Chigutsa 2025, coupled exposure and response · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Non-Asian male reference with obesity, no type 2 diabetes. Constant 5 mg weekly model input for 72 weeks. No escalation, so this does not reproduce individual trial schedules. Three-hour samples, including the state immediately before each weekly input. Body composition is modeled, not measured by imaging. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chigutsa_2025_tirzepatide.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "amlodipine": [
+    {
+      "title": "Amlodipine",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 24,
+        "count": 97
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "ng/mL",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "Song 2013, Table S4 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "5 mg oral component, first interval. Combination studies, age 50.9 y and 91.5 kg proxy centers. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Song_2013_amlodipine.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "lisinopril": [
+    {
+      "title": "Lisinopril",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Steady-state morning dose",
+      "time": {
+        "start": 0,
+        "end": 12,
+        "count": 49
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "ng/mL",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "Thomson 1989, Table 3 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Steady state, 10 mg daily. Hypertension reference without heart failure, 65 y, 70 kg, creatinine 70 µmol/L. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Thomson_1989_lisinopril.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "enalapril": [
+    {
+      "title": "Enalapril and enalaprilat",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 24,
+        "count": 241
+      },
+      "groups": [
+        {
+          "name": "Enalapril",
+          "unit": "µg/L",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Enalapril"
+            }
+          ]
+        },
+        {
+          "name": "Enalaprilat",
+          "unit": "µg/L",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Enalaprilat"
+            }
+          ]
+        }
+      ],
+      "credit": "Faisal 2019, reference arm · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Two 5 mg reference tablets, 69.76 kg. Apparent concentrations use the source maleate mass convention. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Faisal_2019_enalapril_reference.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "metoprolol": [
+    {
+      "title": "Metoprolol",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Steady-state oral dose",
+      "time": {
+        "start": 0,
+        "end": 12,
+        "count": 49
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "ng/mL",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "Chai 2026, Table 3 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "12.5 mg immediate-release tartrate every 12 h at steady state. Sparse trough data, absorption rate fixed. Older CKM cohort, score ≤11, no CYP2D6 *10 homozygosity. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chai_2026_metoprolol.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "hydrochlorothiazide": [
+    {
+      "title": "Hydrochlorothiazide",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 24,
+        "count": 97
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "ng/mL",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "Song 2013 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "12.5 mg oral component, first interval. Combination studies, male reference, age 49.5 y, 90.7 kg, CrCl 117.5 mL/min. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Song_2013_hydrochlorothiazide.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "atorvastatin": [
+    {
+      "title": "Atorvastatin · 28 days",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Treatment start",
+      "time": {
+        "start": 0,
+        "end": 672,
+        "count": 29
+      },
+      "groups": [
+        {
+          "name": "LDL cholesterol",
+          "unit": "mg/dL",
+          "digits": 1,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "LDL cholesterol"
+            }
+          ]
+        }
+      ],
+      "credit": "Kakara 2014, Table 2 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Age 62 reference, no ezetimibe. Model covariate 10 mg/day throughout, daily samples. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Kakara_2014_atorvastatin.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "simvastatin": [
+    {
+      "title": "Simvastatin · first day",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 24,
+        "count": 97
+      },
+      "groups": [
+        {
+          "name": "Simvastatin",
+          "unit": "ng/mL",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Simvastatin"
+            }
+          ]
+        },
+        {
+          "name": "Simvastatin acid",
+          "unit": "ng/mL",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Simvastatin acid"
+            }
+          ]
+        }
+      ],
+      "credit": "Pichardo-Almarza 2017, Table 1 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "First 24 hours of the 14-day, 40 mg daily model schedule. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/PichardoAlmarza_2017_simvastatin_qsp.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    },
+    {
+      "title": "Simvastatin · two weeks",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "First oral dose",
+      "time": {
+        "start": 0,
+        "end": 336,
+        "count": 57
+      },
+      "groups": [
+        {
+          "name": "Circulating LDL",
+          "unit": "nmol/L",
+          "digits": 1,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Circulating LDL"
+            }
+          ]
+        }
+      ],
+      "credit": "Pichardo-Almarza 2017, Table 1 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "40 mg daily for 14 days. Six-hour samples of the slower LDL response. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/PichardoAlmarza_2017_simvastatin_qsp.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "warfarin": [
+    {
+      "title": "S-warfarin · delayed response",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 168,
+        "count": 169
+      },
+      "groups": [
+        {
+          "name": "S-warfarin",
+          "unit": "mg/L",
+          "digits": 5,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "S-warfarin"
+            }
+          ]
+        },
+        {
+          "name": "Change in INR",
+          "unit": "ratio change",
+          "digits": 5,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Change in INR"
+            }
+          ]
+        }
+      ],
+      "credit": "Hamberg 2007, Tables 2 and 4 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Single 10 mg racemic study input, 5 mg S fraction. Age 71 model center, CYP2C9 *1/*1, VKORC1 GG. Only the INR increment is computed because the individual baseline is unknown. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Hamberg_2007_warfarin_s.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "clopidogrel": [
+    {
+      "title": "Clopidogrel and H4",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Eighth daily dose",
+      "time": {
+        "start": 0,
+        "end": 4,
+        "count": 49
+      },
+      "groups": [
+        {
+          "name": "Clopidogrel",
+          "unit": "ng/mL",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Clopidogrel"
+            }
+          ]
+        },
+        {
+          "name": "H4",
+          "unit": "ng/mL",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "H4"
+            }
+          ]
+        }
+      ],
+      "credit": "Danielak 2017 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Adult coronary study cohort, 75 mg daily, CYP2C19 *2 non-carrier. Computed values can fall below the assay limit of 0.25 ng/mL. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Danielak_2017_clopidogrel.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "famotidine": [
+    {
+      "title": "Famotidine · hourly gastric pH",
+      "kind": "Figure estimate",
+      "clock": "minutes",
+      "time": [
+        60,
+        120,
+        180,
+        240,
+        300,
+        360
+      ],
+      "origin": "Oral administration",
+      "credit": "Ohkuma et al. (2018), Fig. 2 · CC BY 3.0",
+      "note": "Ten healthy men, three crossover visits. Famotidine 20 mg, lansoprazole 30 mg or vonoprazan 20 mg. Each time marks the end of a one-hour interval. No instantaneous pH or baseline. Estimated means from figure markers. Error bars omitted.",
+      "groups": [
+        {
+          "name": "Previous hour · mean gastric pH",
+          "unit": "pH",
+          "series": [
+            {
+              "name": "Famotidine",
+              "markers": [
+                385,
+                193,
+                165,
+                162,
+                221,
+                221
+              ]
+            },
+            {
+              "name": "Lansoprazole",
+              "markers": [
+                407,
+                344,
+                328,
+                333,
+                311,
+                349
+              ]
+            },
+            {
+              "name": "Vonoprazan",
+              "markers": [
+                402,
+                277,
+                229,
+                203,
+                129,
+                188
+              ]
+            }
+          ],
+          "statistic": "Approximate mean",
+          "rounding": 0.1,
+          "digits": 1,
+          "axis": {
+            "zero": 582,
+            "scale": 81.57142857142857
+          }
+        }
+      ],
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/",
+      "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "lansoprazole": [
+    {
+      "title": "Lansoprazole · hourly gastric pH",
+      "kind": "Figure estimate",
+      "clock": "minutes",
+      "time": [
+        60,
+        120,
+        180,
+        240,
+        300,
+        360
+      ],
+      "origin": "Oral administration",
+      "credit": "Ohkuma et al. (2018), Fig. 2 · CC BY 3.0",
+      "note": "Ten healthy men, three crossover visits. Famotidine 20 mg, lansoprazole 30 mg or vonoprazan 20 mg. Each time marks the end of a one-hour interval. No instantaneous pH or baseline. Estimated means from figure markers. Error bars omitted.",
+      "groups": [
+        {
+          "name": "Previous hour · mean gastric pH",
+          "unit": "pH",
+          "series": [
+            {
+              "name": "Lansoprazole",
+              "markers": [
+                407,
+                344,
+                328,
+                333,
+                311,
+                349
+              ]
+            },
+            {
+              "name": "Famotidine",
+              "markers": [
+                385,
+                193,
+                165,
+                162,
+                221,
+                221
+              ]
+            },
+            {
+              "name": "Vonoprazan",
+              "markers": [
+                402,
+                277,
+                229,
+                203,
+                129,
+                188
+              ]
+            }
+          ],
+          "statistic": "Approximate mean",
+          "rounding": 0.1,
+          "digits": 1,
+          "axis": {
+            "zero": 582,
+            "scale": 81.57142857142857
+          }
+        }
+      ],
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/",
+      "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "vonoprazan": [
+    {
+      "title": "Vonoprazan · hourly gastric pH",
+      "kind": "Figure estimate",
+      "clock": "minutes",
+      "time": [
+        60,
+        120,
+        180,
+        240,
+        300,
+        360
+      ],
+      "origin": "Oral administration",
+      "credit": "Ohkuma et al. (2018), Fig. 2 · CC BY 3.0",
+      "note": "Ten healthy men, three crossover visits. Famotidine 20 mg, lansoprazole 30 mg or vonoprazan 20 mg. Each time marks the end of a one-hour interval. No instantaneous pH or baseline. Estimated means from figure markers. Error bars omitted.",
+      "groups": [
+        {
+          "name": "Previous hour · mean gastric pH",
+          "unit": "pH",
+          "series": [
+            {
+              "name": "Vonoprazan",
+              "markers": [
+                402,
+                277,
+                229,
+                203,
+                129,
+                188
+              ]
+            },
+            {
+              "name": "Famotidine",
+              "markers": [
+                385,
+                193,
+                165,
+                162,
+                221,
+                221
+              ]
+            },
+            {
+              "name": "Lansoprazole",
+              "markers": [
+                407,
+                344,
+                328,
+                333,
+                311,
+                349
+              ]
+            }
+          ],
+          "statistic": "Approximate mean",
+          "rounding": 0.1,
+          "digits": 1,
+          "axis": {
+            "zero": 582,
+            "scale": 81.57142857142857
+          }
+        }
+      ],
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/",
+      "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "ondansetron": [
+    {
+      "title": "Ondansetron",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Infusion start",
+      "time": {
+        "start": 0,
+        "end": 12,
+        "count": 241
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "ng/mL",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "de Alwis 1998 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "8 mg IV over 15 minutes. Healthy adult male example, 35 y, 70 kg. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/deAlwis_1998_ondansetron.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "levocetirizine": [
+    {
+      "title": "Levocetirizine",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 36,
+        "count": 361
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "ng/mL",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "Jeong 2024 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Single fasted 5 mg tablet. Adult male reference, 66.97 kg, 1.76 m², albumin 47 g/L. Pediatric skin data excluded. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Jeong_2024_levocetirizine.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "amoxicillin": [
+    {
+      "title": "Amoxicillin",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 8,
+        "count": 161
+      },
+      "groups": [
+        {
+          "name": "Central concentration",
+          "unit": "mg/L",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Central concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "Carral 2023 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Virtual male outpatient, 70 kg, CrCl 102 mL/min. First 1000 mg interval of the 8-hourly study schedule. Parallel first-order and saturable delayed input. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Carral_2023_amoxicillin.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "azithromycin": [
+    {
+      "title": "Azithromycin · tissue distribution",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "First oral dose",
+      "time": {
+        "start": 1.45,
+        "end": 73.45,
+        "count": 289,
+        "baseline": true
+      },
+      "groups": [
+        {
+          "name": "Unbound plasma",
+          "unit": "mg/L",
+          "digits": 5,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Unbound plasma"
+            }
+          ]
+        },
+        {
+          "name": "Muscle interstitial fluid",
+          "unit": "mg/L",
+          "digits": 5,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Muscle interstitial fluid"
+            }
+          ]
+        },
+        {
+          "name": "Adipose interstitial fluid",
+          "unit": "mg/L",
+          "digits": 5,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Adipose interstitial fluid"
+            }
+          ]
+        },
+        {
+          "name": "White-cell cytosol",
+          "unit": "mg/L",
+          "digits": 5,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "White-cell cytosol"
+            }
+          ]
+        }
+      ],
+      "credit": "Zheng 2014 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Three 500 mg oral study inputs, 24 h apart. Tissue submodels are driven by unbound plasma. White-cell cytosol shows only the unionized component. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zheng_2014_azithromycin.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "ciprofloxacin": [
+    {
+      "title": "Ciprofloxacin",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Day two infusion start",
+      "time": {
+        "start": 0,
+        "end": 12,
+        "count": 49
+      },
+      "groups": [
+        {
+          "name": "Unbound plasma concentration",
+          "unit": "mg/L",
+          "digits": 5,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Unbound plasma concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "Abdulla 2020 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Adult ICU population. Third 400 mg IV infusion, 60 minutes every 12 hours. Model free concentration only. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Abdulla_2020_ciprofloxacin.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "doxycycline": [
+    {
+      "title": "Doxycycline",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 48,
+        "count": 193
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "µg/L",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "Hopkins 2017 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Single 100 mg Doryx tablet. Fasted male reference, 70 kg fat-free mass. No delayed-release MPC adjustment. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Hopkins_2017_doxycycline.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "metronidazole": [
+    {
+      "title": "Metronidazole · unbound concentrations",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Steady-state infusion start",
+      "time": {
+        "start": 0,
+        "end": 8,
+        "count": 161
+      },
+      "groups": [
+        {
+          "name": "Free plasma",
+          "unit": "mg/L",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Free plasma"
+            }
+          ]
+        },
+        {
+          "name": "Brain extracellular fluid",
+          "unit": "mg/L",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Brain extracellular fluid"
+            }
+          ]
+        },
+        {
+          "name": "Cerebrospinal fluid",
+          "unit": "mg/L",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Cerebrospinal fluid"
+            }
+          ]
+        }
+      ],
+      "credit": "Chauzy 2022 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Neurocritical care model, 70 kg example, no external drainage. Steady state, 500 mg IV over 30 min every 8 h. Instantaneous model states, no dialysate averaging. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chauzy_2022_metronidazole_pbpk.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "cefuroxime-axetil": [
+    {
+      "title": "Cefuroxime axetil suspension",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 12,
+        "count": 145
+      },
+      "groups": [
+        {
+          "name": "Cefuroxime",
+          "unit": "mg/L",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Cefuroxime"
+            }
+          ]
+        }
+      ],
+      "credit": "Bulitta 2009, Table 2 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Healthy adult men. Suspension equivalent to 250 mg cefuroxime immediately after a high-fat breakfast. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Bulitta_2009_cefuroxime_axetil.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "rifampicin": [
+    {
+      "title": "Rifampicin",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Steady-state oral dose",
+      "time": {
+        "start": 0,
+        "end": 7,
+        "count": 71
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "mg/L",
+          "digits": 5,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "Chigutsa 2011 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Steady-state 600 mg component of Rifafour daily. Male TB study reference, 70 kg, zero variant copies at rs4149032. Transit density represented by 20 equal stages. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chigutsa_2011_rifampicin.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "escitalopram": [
+    {
+      "title": "Escitalopram",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 72,
+        "count": 289
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "µg/mL",
+          "digits": 5,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "Areberg 2006 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Single 20 mg oral dose. Pooled study centers, 79 kg and S/R-mephenytoin ratio 0.769. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Areberg_2006_escitalopram.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "gabapentin": [
+    {
+      "title": "Gabapentin",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 8,
+        "count": 33
+      },
+      "groups": [
+        {
+          "name": "Central concentration",
+          "unit": "µg/mL",
+          "digits": 5,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Central concentration"
+            }
+          ]
+        }
+      ],
+      "credit": "AlZubaydi 2024 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Hospital cohort. One 300 mg oral input, saturable fraction 823/(1120+300), creatinine 1.3 mg/dL. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/AlZubaydi_2024_gabapentin.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "vitamin-c": [
+    {
+      "title": "Plasma ascorbate",
+      "kind": "Figure estimate",
+      "clock": "minutes",
+      "time": [
+        0,
+        30,
+        60,
+        90,
+        120,
+        150,
+        180,
+        210,
+        240,
+        300,
+        360,
+        420,
+        480
+      ],
+      "origin": "Ingestion",
+      "credit": "Carr et al. (2013), Fig. 2 · CC BY 3.0",
+      "note": "Nine men, crossover. Change from baseline after 200 mg vitamin C as chewable tablets or 1.5 Sungold kiwifruit. Estimated means from figure markers. Error bars omitted.",
+      "groups": [
+        {
+          "name": "Plasma ascorbate change",
+          "unit": "µmol/L",
+          "series": [
+            {
+              "name": "Tablet",
+              "markers": [
+                419,
+                356,
+                216,
+                211,
+                181,
+                149,
+                120,
+                159,
+                181,
+                185,
+                206,
+                216,
+                193
+              ]
+            },
+            {
+              "name": "Kiwifruit",
+              "markers": [
+                419,
+                317,
+                204,
+                107,
+                92,
+                166,
+                144,
+                203,
+                240,
+                215,
+                237,
+                256,
+                248
+              ]
+            }
+          ],
+          "statistic": "Approximate mean",
+          "rounding": 1,
+          "digits": 0,
+          "axis": {
+            "zero": 418.5,
+            "scale": 11.533333333333333
+          }
+        }
+      ],
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3847741/",
+      "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    },
+    {
+      "title": "Urinary ascorbate",
+      "kind": "Figure estimate",
+      "clock": "minutes",
+      "time": [
+        0,
+        60,
+        120,
+        180,
+        240,
+        300,
+        360,
+        420,
+        480
+      ],
+      "origin": "Ingestion",
+      "credit": "Carr et al. (2013), Fig. 3 · CC BY 3.0",
+      "note": "Nine men, crossover. Change from baseline after 200 mg vitamin C as chewable tablets or 1.5 Sungold kiwifruit. Estimated means from figure markers. Error bars omitted.",
+      "groups": [
+        {
+          "name": "Urinary ascorbate change",
+          "unit": "µmol/mmol creatinine",
+          "series": [
+            {
+              "name": "Tablet",
+              "markers": [
+                472,
+                459,
+                338,
+                213,
+                244,
+                281,
+                316,
+                369,
+                402
+              ]
+            },
+            {
+              "name": "Kiwifruit",
+              "markers": [
+                472,
+                423,
+                209,
+                120,
+                162,
+                254,
+                290,
+                333,
+                391
+              ]
+            }
+          ],
+          "statistic": "Approximate mean",
+          "rounding": 1,
+          "digits": 0,
+          "axis": {
+            "zero": 472,
+            "scale": 1.812
+          }
+        }
+      ],
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3847741/",
+      "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "vitamin-d3": [
+    {
+      "title": "Vitamin D3 · two weeks",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "First daily input",
+      "time": {
+        "start": 0,
+        "end": 336,
+        "count": 57
+      },
+      "groups": [
+        {
+          "name": "Venous D3",
+          "unit": "nmol/L",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Venous D3"
+            }
+          ]
+        },
+        {
+          "name": "Venous 25(OH)D3",
+          "unit": "nmol/L",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Venous 25(OH)D3"
+            }
+          ]
+        }
+      ],
+      "credit": "Huang and You 2021, Run009b, test arm 1 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Repeated oral input 12.5 µg daily for 14 days. Baseline 25(OH)D 48 nmol/L from test arm 1. Healthy adult reference, 384.64 g/mol. Six-hour model grid, no replication of individual measurements. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Huang_2021_cholecalciferol_pbpk.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed. Huang article CC BY-NC-ND 4.0. No study curves or software reproduced.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "melatonin": [
+    {
+      "title": "Melatonin · two release profiles",
+      "kind": "Figure estimate",
+      "clock": "minutes",
+      "time": [
+        0,
+        15,
+        30,
+        45,
+        60,
+        79.8,
+        100.2,
+        120,
+        139.8,
+        160.2,
+        180,
+        240,
+        300,
+        360,
+        420,
+        480
+      ],
+      "origin": "Oral administration",
+      "credit": "Thanawala et al. (2024), Fig. 2 · CC BY 4.0",
+      "note": "16 healthy participants, crossover, 5 mg capsules. Nominal times from the methods, including the 1.33 h sample. The densely spaced 1–1.67 h markers have uncertain horizontal placement. Values near the axis are unresolved. Only the first eight hours are plotted. Estimated means from figure markers. Error bars omitted.",
+      "groups": [
+        {
+          "name": "Plasma melatonin",
+          "unit": "pg/mL",
+          "series": [
+            {
+              "name": "Sustained release",
+              "markers": [
+                null,
+                null,
+                244,
+                220,
+                null,
+                null,
+                219,
+                232,
+                240,
+                250,
+                259,
+                277,
+                289,
+                295,
+                300,
+                302
+              ]
+            },
+            {
+              "name": "Immediate release",
+              "markers": [
+                null,
+                274,
+                82,
+                65,
+                null,
+                null,
+                146,
+                177,
+                207,
+                229,
+                247,
+                272,
+                295,
+                302,
+                306,
+                null
+              ]
+            }
+          ],
+          "statistic": "Approximate mean",
+          "rounding": 100,
+          "digits": 0,
+          "axis": {
+            "zero": 309,
+            "scale": 0.012416666666666666
+          }
+        }
+      ],
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11510348/",
+      "terms": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ Figure marker estimates, rounded. No artwork reproduced.",
+      "missing": "Null means unresolved marker. No interpolation."
+    }
+  ],
+  "thc-oral": [
+    {
+      "title": "Oral THC · reference model",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 24,
+        "count": 241
+      },
+      "groups": [
+        {
+          "name": "THC",
+          "unit": "ng/mL",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "THC"
+            }
+          ]
+        },
+        {
+          "name": "11-OH-THC",
+          "unit": "ng/mL",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "11-OH-THC"
+            }
+          ]
+        },
+        {
+          "name": "THC-COOH",
+          "unit": "ng/mL",
+          "digits": 3,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "THC-COOH"
+            }
+          ]
+        }
+      ],
+      "credit": "Li 2025, Table 1 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Pooled adult model. Single oral 5 mg study input. Effective fraction 0.144. Source mass convention for metabolites. No impairment or formulation-specific inference. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Li_2025_tetrahydrocannabinol.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "thc-vaporized": [
+    {
+      "title": "Vaporized cannabis · serum",
+      "kind": "Figure estimate",
+      "clock": "minutes",
+      "time": [
+        10,
+        20,
+        40,
+        60,
+        90,
+        120,
+        180,
+        240,
+        360,
+        480
+      ],
+      "origin": "Vaporized cannabis administration",
+      "credit": "Busardò et al. (2021), Figs. 3 and 4 · CC BY 4.0",
+      "note": "14 participants, mixed-cannabinoid FM2 preparation. Serum only. THC read on a log axis. Only common 10 min to 8 h post-administration times retained. No extrapolation to 24 h. Estimated means from figure markers. Error bars omitted.",
+      "groups": [
+        {
+          "name": "Serum THC",
+          "unit": "ng/mL",
+          "series": [
+            {
+              "name": "THC",
+              "markers": [
+                81,
+                104,
+                120,
+                127,
+                141,
+                146,
+                157,
+                163,
+                172,
+                168
+              ]
+            }
+          ],
+          "statistic": "Approximate mean",
+          "rounding": 0.1,
+          "digits": 1,
+          "axis": {
+            "zero": 147,
+            "scale": 46.666666666666664,
+            "log": true
+          }
+        },
+        {
+          "name": "Serum metabolite",
+          "unit": "ng/mL",
+          "series": [
+            {
+              "name": "11-OH-THC",
+              "markers": [
+                90,
+                84,
+                132,
+                148,
+                165,
+                190,
+                197,
+                212,
+                213,
+                221
+              ]
+            }
+          ],
+          "statistic": "Approximate mean",
+          "rounding": 0.01,
+          "digits": 2,
+          "axis": {
+            "zero": 223,
+            "scale": 142.5
+          }
+        },
+        {
+          "name": "Serum metabolite",
+          "unit": "ng/mL",
+          "series": [
+            {
+              "name": "THC-COOH",
+              "markers": [
+                175,
+                115,
+                125,
+                162,
+                155,
+                177,
+                180,
+                184,
+                206,
+                200
+              ]
+            }
+          ],
+          "statistic": "Approximate mean",
+          "rounding": 0.1,
+          "digits": 1,
+          "axis": {
+            "zero": 223,
+            "scale": 11.4
+          }
+        }
+      ],
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7828520/",
+      "terms": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ Figure marker estimates, rounded. No artwork reproduced.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ],
+  "fexofenadine": [
+    {
+      "title": "Fexofenadine",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 6,
+        "count": 361
+      },
+      "groups": [
+        {
+          "name": "Whole blood concentration",
+          "unit": "ng/mL",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Whole blood concentration"
+            }
+          ]
+        },
+        {
+          "name": "Absorption depot",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Absorption depot"
+            }
+          ]
+        },
+        {
+          "name": "Cumulative model input",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Cumulative model input"
+            }
+          ]
+        },
+        {
+          "name": "Peripheral amount",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Peripheral amount"
+            }
+          ]
+        },
+        {
+          "name": "Cleared amount",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Cleared amount"
+            }
+          ]
+        }
+      ],
+      "credit": "Gaspar et al. 2025, Table 3 with Piscitelli absorption parameters",
+      "note": "Single 25 mg probe in the Geneva cocktail. Reference age 71 years, creatinine clearance 77.2 and no P-glycoprotein inhibitor. Dried blood spot model with sequential absorption and apparent amounts. The apple juice comparison is outside this protocol. Fixed educational example only.",
+      "citation": "https://doi.org/10.1007/s40262-024-01470-4",
+      "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+      "missing": "Complete calculated grid over the stated model interval."
+    }
+  ],
+  "fluconazole": [
+    {
+      "title": "Fluconazole",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 24,
+        "count": 721
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "mg/L",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        },
+        {
+          "name": "Cerebrospinal fluid",
+          "unit": "mg/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Cerebrospinal fluid"
+            }
+          ]
+        },
+        {
+          "name": "Absorption depot",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Absorption depot"
+            }
+          ]
+        },
+        {
+          "name": "Peripheral amount",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Peripheral amount"
+            }
+          ]
+        },
+        {
+          "name": "Cleared amount",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Cleared amount"
+            }
+          ]
+        }
+      ],
+      "credit": "Stott et al. 2018, mean joint plasma and cerebrospinal fluid parameters",
+      "note": "First 24 hours of the oral 800 mg arm in adults with cryptococcal meningitis. Apparent compartment volumes describe distribution. The fluid compartment cannot resolve concentrations within individual brain regions or predict treatment response. Fixed educational example only.",
+      "citation": "https://doi.org/10.1128/AAC.00885-18",
+      "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+      "missing": "Complete calculated grid over the stated model interval."
+    }
+  ],
+  "carbamazepine": [
+    {
+      "title": "Carbamazepine",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 72,
+        "count": 433
+      },
+      "groups": [
+        {
+          "name": "Carbamazepine",
+          "unit": "µmol/L",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Carbamazepine"
+            }
+          ]
+        },
+        {
+          "name": "10,11-epoxide",
+          "unit": "µmol/L",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "10,11-epoxide"
+            }
+          ]
+        },
+        {
+          "name": "2-hydroxycarbamazepine",
+          "unit": "µmol/L",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "2-hydroxycarbamazepine"
+            }
+          ]
+        },
+        {
+          "name": "3-hydroxycarbamazepine",
+          "unit": "µmol/L",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "3-hydroxycarbamazepine"
+            }
+          ]
+        },
+        {
+          "name": "Absorption depot",
+          "unit": "µmol",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Absorption depot"
+            }
+          ]
+        },
+        {
+          "name": "Cleared metabolites",
+          "unit": "µmol",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Cleared metabolites"
+            }
+          ]
+        }
+      ],
+      "credit": "Yip et al. 2021, Table 5 and PICME I",
+      "note": "Single immediate-release 400 mg reference in healthy adults without autoinduction, phenytoin or the EPHX1 homozygous variant. Hydroxylation is split equally between two routes. Repeated exposure and individual genetic effects are outside this run. Fixed educational example only.",
+      "citation": "https://doi.org/10.1111/bcp.14667",
+      "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+      "missing": "Complete calculated grid over the stated model interval."
+    }
+  ],
+  "efavirenz": [
+    {
+      "title": "Efavirenz",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 144,
+        "count": 865
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "mg/L",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        },
+        {
+          "name": "Pending input",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Pending input"
+            }
+          ]
+        },
+        {
+          "name": "Peripheral amount",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Peripheral amount"
+            }
+          ]
+        },
+        {
+          "name": "Cleared amount",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Cleared amount"
+            }
+          ]
+        }
+      ],
+      "credit": "Robarge et al. 2017, final two-compartment model",
+      "note": "Single oral 600 mg reference at 56 kg fat-free mass and 19 kg fat mass with normal CYP2B6 metabolism. Two delayed absorption components feed a common plasma compartment. The short study does not establish individual effects or long-term exposure. Fixed educational example only.",
+      "citation": "https://doi.org/10.1128/AAC.01813-16",
+      "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+      "missing": "Complete calculated grid over the stated model interval."
+    }
+  ],
+  "montelukast": [
+    {
+      "title": "Montelukast",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 24,
+        "count": 481
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "ng/mL",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        },
+        {
+          "name": "Pending input",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Pending input"
+            }
+          ]
+        },
+        {
+          "name": "Cleared amount",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Cleared amount"
+            }
+          ]
+        }
+      ],
+      "credit": "FDA Singulair review, Table 5 adult summary, independent one-compartment fit",
+      "note": "Adult 10 mg film-coated tablet. A lagged first-order model matches the reported AUC, peak level, peak time and terminal half-life at the summary level. The fit is non-unique and does not measure airway response. The chewable study is separate. Fixed educational example only.",
+      "citation": "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2002/21-409_Singulair_BioPharmr.pdf#page=55",
+      "terms": "Computed from four aggregate parameters in the public FDA review. No figures, subject records or sponsor code included.",
+      "missing": "Complete calculated grid over the stated model interval."
+    }
+  ],
+  "clarithromycin": [
+    {
+      "title": "Clarithromycin",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 96,
+        "count": 769
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "mg/L",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        },
+        {
+          "name": "14-hydroxyclarithromycin",
+          "unit": "mg/L",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "14-hydroxyclarithromycin"
+            }
+          ]
+        },
+        {
+          "name": "Cumulative model input",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Cumulative model input"
+            }
+          ]
+        },
+        {
+          "name": "Model removal",
+          "unit": "mg equivalent",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Model removal"
+            }
+          ]
+        }
+      ],
+      "credit": "Abduljalil et al. 2009, Table 1",
+      "note": "Seven 500 mg oral suspension study inputs at 12-hour intervals for a reference 70 kg adult. Weibull absorption and a feedback compartment change apparent clearance over time. Apparent metabolite parameters absorb the unknown formation fraction. Cumulative removal uses parent equivalents. Fixed educational example only.",
+      "citation": "https://doi.org/10.1128/AAC.01193-08",
+      "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+      "missing": "Complete calculated grid over the stated model interval."
+    }
+  ],
+  "diclofenac": [
+    {
+      "title": "Diclofenac",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 12,
+        "count": 721
+      },
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "ng/mL",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Plasma concentration"
+            }
+          ]
+        },
+        {
+          "name": "Absorption depot",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Absorption depot"
+            }
+          ]
+        },
+        {
+          "name": "Peripheral amount",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Peripheral amount"
+            }
+          ]
+        },
+        {
+          "name": "Cleared amount",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Cleared amount"
+            }
+          ]
+        },
+        {
+          "name": "Unavailable fraction",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Unavailable fraction"
+            }
+          ]
+        }
+      ],
+      "credit": "Hénin et al. 2012, Tables II and III",
+      "note": "Fasted enteric-coated 50 mg tablet in the 70 kg reference. Intestinal transitions at 2, 3.17 and 4.39 hours combine a representative gastric residence with population small bowel transit times. Actual residence varies. The model does not measure pain relief. Fixed educational example only.",
+      "citation": "https://doi.org/10.1208/s12248-012-9324-y",
+      "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+      "missing": "Complete calculated grid over the stated model interval."
+    }
+  ],
+  "artemether-lumefantrine": [
+    {
+      "title": "Artemether–lumefantrine",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 168,
+        "count": 1345
+      },
+      "groups": [
+        {
+          "name": "Artemether",
+          "unit": "ng/mL",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Artemether"
+            }
+          ]
+        },
+        {
+          "name": "Dihydroartemisinin",
+          "unit": "ng/mL",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Dihydroartemisinin"
+            }
+          ]
+        },
+        {
+          "name": "Lumefantrine",
+          "unit": "ng/mL",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Lumefantrine"
+            }
+          ]
+        },
+        {
+          "name": "Desbutyl-lumefantrine",
+          "unit": "ng/mL",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Desbutyl-lumefantrine"
+            }
+          ]
+        },
+        {
+          "name": "Artemether input",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Artemether input"
+            }
+          ]
+        },
+        {
+          "name": "Lumefantrine input",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Lumefantrine input"
+            }
+          ]
+        },
+        {
+          "name": "Artemether removal",
+          "unit": "mg equivalent",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Artemether removal"
+            }
+          ]
+        },
+        {
+          "name": "Lumefantrine removal",
+          "unit": "mg equivalent",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Lumefantrine removal"
+            }
+          ]
+        }
+      ],
+      "credit": "Ding et al. 2026, Tables 2 and 3, shared TRACII arm",
+      "note": "Shared 45 kg, 28-year reference at 37.5 °C and 4.56 log10 parasites/µL, without amodiaquine. Study inputs of 80/480 mg at 0, 8, 24, 36, 48 and 60 hours. Artemether clearance changes by occasion. Lumefantrine uses dose-adjusted relative availability. The curves are paired population estimates. They do not predict parasite clearance or clinical benefit. Fixed educational example only.",
+      "citation": "https://doi.org/10.1002/bcp.70301",
+      "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+      "missing": "Complete calculated grid over the stated model interval."
+    }
+  ],
+  "spironolactone": [
+    {
+      "title": "Spironolactone",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 24,
+        "count": 721
+      },
+      "groups": [
+        {
+          "name": "Spironolactone",
+          "unit": "ng/mL",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Spironolactone"
+            }
+          ]
+        },
+        {
+          "name": "Canrenone",
+          "unit": "ng/mL",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Canrenone"
+            }
+          ]
+        },
+        {
+          "name": "Modeled receptor inhibition",
+          "unit": "%",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Modeled receptor inhibition"
+            }
+          ]
+        },
+        {
+          "name": "Absorption depot",
+          "unit": "mg",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Absorption depot"
+            }
+          ]
+        },
+        {
+          "name": "Peripheral canrenone",
+          "unit": "mg equivalent",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Peripheral canrenone"
+            }
+          ]
+        },
+        {
+          "name": "Other removal",
+          "unit": "mg equivalent",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Other removal"
+            }
+          ]
+        },
+        {
+          "name": "Canrenone removal",
+          "unit": "mg equivalent",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Canrenone removal"
+            }
+          ]
+        }
+      ],
+      "credit": "Meid et al. 2024, Appendix C, drug and metabolite component",
+      "note": "Single oral 25 mg study amount with three absorption stages. Canrenone is expressed in ng/mL for the static Emax relationship. Amounts follow the model’s mass convention. This isolated subsystem does not estimate potassium, kidney function or urine output. Fixed educational example only.",
+      "citation": "https://doi.org/10.3390/ph17081041",
+      "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+      "missing": "Complete calculated grid over the stated model interval."
+    }
+  ],
+  "digoxin": [
+    {
+      "title": "Digoxin",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 24,
+        "count": 1441
+      },
+      "groups": [
+        {
+          "name": "Venous plasma",
+          "unit": "ng/mL",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Venous plasma"
+            }
+          ]
+        },
+        {
+          "name": "Arterial blood",
+          "unit": "ng/mL",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Arterial blood"
+            }
+          ]
+        },
+        {
+          "name": "Portal blood",
+          "unit": "ng/mL",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Portal blood"
+            }
+          ]
+        },
+        {
+          "name": "Stomach contents",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Stomach contents"
+            }
+          ]
+        },
+        {
+          "name": "Duodenum contents",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Duodenum contents"
+            }
+          ]
+        },
+        {
+          "name": "Jejunum contents",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Jejunum contents"
+            }
+          ]
+        },
+        {
+          "name": "Ileum contents",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Ileum contents"
+            }
+          ]
+        },
+        {
+          "name": "Large bowel contents",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Large bowel contents"
+            }
+          ]
+        },
+        {
+          "name": "Gut walls",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Gut walls"
+            }
+          ]
+        },
+        {
+          "name": "Liver",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Liver"
+            }
+          ]
+        },
+        {
+          "name": "Kidneys",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Kidneys"
+            }
+          ]
+        },
+        {
+          "name": "Lungs",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Lungs"
+            }
+          ]
+        },
+        {
+          "name": "Heart",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Heart"
+            }
+          ]
+        },
+        {
+          "name": "Brain",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Brain"
+            }
+          ]
+        },
+        {
+          "name": "Muscle",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Muscle"
+            }
+          ]
+        },
+        {
+          "name": "Skin",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Skin"
+            }
+          ]
+        },
+        {
+          "name": "Adipose",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Adipose"
+            }
+          ]
+        },
+        {
+          "name": "Spleen",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Spleen"
+            }
+          ]
+        },
+        {
+          "name": "Other tissues",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Other tissues"
+            }
+          ]
+        },
+        {
+          "name": "Renal loss",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Renal loss"
+            }
+          ]
+        },
+        {
+          "name": "Hepatic loss",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Hepatic loss"
+            }
+          ]
+        },
+        {
+          "name": "Unabsorbed loss",
+          "unit": "µg",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Unabsorbed loss"
+            }
+          ]
+        }
+      ],
+      "credit": "Gu, Shao and Jiang 2025, Supplement Tables S1–S4",
+      "note": "Single oral 0.25 mg in the published healthy 70 kg reference. Six intestinal segments feed a flow-limited organ network. Portal blood is a flow-weighted mixture. Tissue signals give amounts. These are model estimates. Intracellular pump binding, heart rate and individual treatment response are outside this run. Fixed educational example only.",
+      "citation": "https://doi.org/10.3390/pharmaceutics17111394",
+      "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+      "missing": "Complete calculated grid over the stated model interval."
+    }
+  ],
+  "ethanol": [
+    {
+      "title": "Alcoholic drink, ethanol only",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": {
+        "start": 0,
+        "end": 8,
+        "count": 961
+      },
+      "groups": [
+        {
+          "name": "Arterial ethanol",
+          "unit": "mmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Arterial ethanol"
+            }
+          ]
+        },
+        {
+          "name": "Brain ethanol",
+          "unit": "mmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Brain ethanol"
+            }
+          ]
+        },
+        {
+          "name": "Liver ethanol",
+          "unit": "mmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Liver ethanol"
+            }
+          ]
+        },
+        {
+          "name": "Arterial acetaldehyde",
+          "unit": "µmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Arterial acetaldehyde"
+            }
+          ]
+        },
+        {
+          "name": "Liver acetaldehyde",
+          "unit": "µmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Liver acetaldehyde"
+            }
+          ]
+        },
+        {
+          "name": "Portal ethanol",
+          "unit": "mmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Portal ethanol"
+            }
+          ]
+        },
+        {
+          "name": "Stomach contents",
+          "unit": "mmol",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Stomach contents"
+            }
+          ]
+        },
+        {
+          "name": "Intestinal contents",
+          "unit": "mmol",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Intestinal contents"
+            }
+          ]
+        },
+        {
+          "name": "Stomach tissue",
+          "unit": "mmol",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Stomach tissue"
+            }
+          ]
+        },
+        {
+          "name": "Intestinal tissue",
+          "unit": "mmol",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Intestinal tissue"
+            }
+          ]
+        },
+        {
+          "name": "Lung tissue",
+          "unit": "mmol",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Lung tissue"
+            }
+          ]
+        },
+        {
+          "name": "Gastric removal",
+          "unit": "mmol",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Gastric removal"
+            }
+          ]
+        },
+        {
+          "name": "Hepatic conversion",
+          "unit": "mmol",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Hepatic conversion"
+            }
+          ]
+        },
+        {
+          "name": "Acetaldehyde removal",
+          "unit": "mmol",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Acetaldehyde removal"
+            }
+          ]
+        }
+      ],
+      "credit": "Independent amount-based adaptation of Zhu et al. 2021, Fig. 4 reference and supplementary equations",
+      "note": "Male reference aged 25.6, 74.5 kg, 180 cm, 20% body fat. Oral study amount 0.25 g/kg, 20% drink fraction. Only the source’s 80% available pool enters the modeled lumen. Equal amount transfers correct the source’s inconsistent lumen and arterial volume factors. The base enzyme model uses normal activity and a 1/360 systemic acetaldehyde formation fraction. This is a modified model with no whole-body metabolic optimizer. The reference remains male on either atlas. No individual blood alcohol, impairment or driving estimate. Fixed educational example only.",
+      "citation": "https://doi.org/10.1371/journal.pcbi.1009110",
+      "terms": "Computed from the published model parameters, PLOS article CC BY 4.0, and reference equations. Independent Rust calculations with corrected material balance. No third-party solver code or study observations distributed.",
+      "missing": "Complete calculated grid over the stated model interval."
+    }
+  ]
+}

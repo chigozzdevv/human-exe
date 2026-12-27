@@ -1,0 +1,1259 @@
+{
+  "paracetamol": {
+    "files": [
+      {
+        "file": "PMC9232434.xml",
+        "sha256": "49d02a61fa4498ede0b97cc51b7f79cfcc34ea30416e0ecbe8eca62e831052b5"
+      },
+      {
+        "file": "Paracetamol-Model.json",
+        "sha256": "5f678eb319eefde9118f811811baa47127cdc3b62356eaa0c63504b4305f4a53"
+      }
+    ],
+    "article": "Population Pharmacokinetic Modelling of Acetaminophen and Ibuprofen: the Influence of Body Composition, Formulation and Feeding in Healthy Adult Volunteers",
+    "authors": "Morse, Stanescu, Atkinson, Anderson",
+    "year": "2022",
+    "candidate": "PK-Sim snapshot v80, 26 simulation definitions and 35 observations. Albert_1974_Paracetamol_PO_tablet_650 mg, 10 samples in mg/l from 0.166666672 to 12.0 h on the source clock.",
+    "original": {
+      "refs": {
+        "PK-Sim": "https://github.com/Open-Systems-Pharmacology/Paracetamol-Model",
+        "Food comparison": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9232434/"
+      },
+      "evidence": "18 oral case definitions and two tablet observations checked in the earlier audit.",
+      "mode": "research"
+    }
+  },
+  "aspirin": {
+    "files": [
+      {
+        "file": "PMC12433208.xml",
+        "sha256": "7824059db5f505f18fba35e64aad136b33cadc0214a0216d48b52fd00022fd00"
+      },
+      {
+        "file": "Koh_2025_aspirin.R",
+        "sha256": "15eabdb38cfc70f1a5f279fc895266bd85e7a7f98179ec1ec5852ee91e5c3587"
+      }
+    ],
+    "article": "Population Pharmacokinetic and Pharmacodynamic Modeling of Enteric-Coated Aspirin Capsule and Tablet Formulations in Healthy Subjects",
+    "authors": "Koh, Khwarg, Yu, Lee, Jang, Lee",
+    "year": "2025",
+    "original": {
+      "refs": {
+        "Paper": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12433208/"
+      },
+      "evidence": "Previously tested the fixed-effect concentration model. The clinical profile still needs comparison.",
+      "mode": "research"
+    }
+  },
+  "diclofenac": {
+    "files": [
+      {
+        "file": "Thiel_2018_diclofenac_painrelief.R",
+        "sha256": "3bb75f717efad7ba0410569b07ff939664d085cf38effa2b1ea8b536be511cb4"
+      },
+      {
+        "file": "Henin_2012_diclofenac.R",
+        "sha256": "0f539c1bdba44a0f2d5c6ea21ff4d4ac77997bb52394820109d480fb1576a5f3"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1038/s41540-018-0062-3",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Thiel_2018_diclofenac_painrelief.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "naproxen": {
+    "files": [
+      {
+        "file": "Boucher_2018_naproxen_mbma.R",
+        "sha256": "eecf181f5513027a5cbcf6a512ac05c465b5630af01c8313600e46e29f2feef9"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1002/psp4.12299",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Boucher_2018_naproxen_mbma.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "metformin": {
+    "files": [
+      {
+        "file": "Zake_2021_metformin_human_pbpk.R",
+        "sha256": "68e7a795fbfdd19d56cd2fa5ba2334fd947174e6c529d9025f4f7d538c1fe8af"
+      },
+      {
+        "file": "Chae_2012_metformin.R",
+        "sha256": "7dd8adbb019e41cafba0f415b06ee94fe91cc90c6ef0c67dadd96b7634e0605a"
+      },
+      {
+        "file": "Metformin-Model.json",
+        "sha256": "ebdb73cf8dfe76c10e83d8da4f9916077cfb5310ba7c6798aad182ed462c076b"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper 1": "https://doi.org/10.1371/journal.pone.0249594",
+        "Model 1": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zake_2021_metformin_human_pbpk.R",
+        "Paper 2": "https://doi.org/10.1111/j.1365-2125.2012.04260.x",
+        "Model 2": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chae_2012_metformin.R",
+        "PK-Sim file": "https://github.com/Open-Systems-Pharmacology/Metformin-Model/blob/master/Metformin-Model.json"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier. PK-Sim snapshot inspected with 39 definitions, covering multiple protocols. Oral route and plasma output found in the file.",
+      "mode": "research"
+    }
+  },
+  "regular-human-insulin": {
+    "files": [
+      {
+        "file": "Ruppel_2017_insulin.R",
+        "sha256": "4669658a01cf40904e574f6d4dbd7e41e7cdb2ac902ea2b6a5bf4935b2f2000e"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Glucose model": "https://github.com/Open-Systems-Pharmacology/Glucose-Insulin-Model",
+        "Paper": "https://doi.org/10.1002/psp4.12189",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Ruppel_2017_insulin.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "acarbose": {
+    "files": [
+      {
+        "file": "PMC13742775.xml",
+        "sha256": "ad1971e8c9ea617e0a13671585cd2a5609a7d46da37c11e444a54ada9f6d50ae"
+      },
+      {
+        "file": "formative-v10-e98441-g001.webp",
+        "sha256": "6e9dfd859da93e8a547a3cfdad62956eb4b52f689de7179a9f88a5f16038a14c"
+      }
+    ],
+    "article": "Oral Acarbose Inhibits Baseline Salivary Amylase and Blunts Early Postprandial Glycemia: Randomized Cross-Over Study",
+    "authors": "Sekine, Nakajima",
+    "year": "2026",
+    "original": {
+      "refs": {
+        "Paper": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13742775/"
+      },
+      "evidence": "15-person crossover. The earlier extract contains two summary measures. The curve still needs extraction.",
+      "mode": "research"
+    }
+  },
+  "empagliflozin": {
+    "files": [
+      {
+        "file": "Baron_2016_empagliflozin.R",
+        "sha256": "39da7d20d0955bd912d59c12ba8281a88fc9d6afb30b3d020a13a84a49edbc94"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1007/s13300-016-0174-y",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Baron_2016_empagliflozin.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "glibenclamide": {
+    "files": [
+      {
+        "file": "Rambiritch_2016_glibenclamide_dose_glucoseprofile.R",
+        "sha256": "4e9b539a6b197c5c368f09ffe40b65c9da2bf5d82253e3a23772e1beedc0300d"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.2147/CPAA.S102674",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Rambiritch_2016_glibenclamide_dose_glucoseprofile.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "liraglutide": {
+    "files": [
+      {
+        "file": "Bosch_2022_liraglutide_qsp.R",
+        "sha256": "d229f7a7f9e000b6a1ca416fda0cb26d42c6be8280957c2293e3a2eed2ab2412"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1002/psp4.12752",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Bosch_2022_liraglutide_qsp.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "semaglutide": {
+    "files": [
+      {
+        "file": "PMC5836914.xml",
+        "sha256": "7552d32f8e3d537219ef6ff693a1986ce29eae960dacac6772f779021dcaa494"
+      },
+      {
+        "file": "CarlssonPetri_2018_semaglutide.R",
+        "sha256": "f7b0db78e9086c5c8ba56196f97831ce9d611aa1472c6849a3832de61da816f8"
+      }
+    ],
+    "article": "Semaglutide improves postprandial glucose and lipid metabolism, and delays first‐hour gastric emptying in subjects with obesity",
+    "authors": "Hjerpsted, Flint, Brooks, Axelsen, Kvist, Blundell",
+    "year": "2017",
+    "original": {
+      "refs": {
+        "Meal study": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5836914/",
+        "Paper": "https://doi.org/10.1007/s13300-018-0458-5",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/CarlssonPetri_2018_semaglutide.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "tirzepatide": {
+    "files": [
+      {
+        "file": "Chigutsa_2025_tirzepatide.R",
+        "sha256": "35506996c01158f67f21987c3c7fbc6d363b54edef9781294a38d64379d6c2a9"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1002/cpt.3750",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chigutsa_2025_tirzepatide.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "amlodipine": {
+    "files": [
+      {
+        "file": "Song_2013_amlodipine.R",
+        "sha256": "e3d2ebfe6ab5afbb3f7bfe4cafef2c3a368902032b5b7b3ec1120abd1c8619d3"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1002/cpdd.17",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Song_2013_amlodipine.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "lisinopril": {
+    "files": [
+      {
+        "file": "Thomson_1989_lisinopril.R",
+        "sha256": "24cecd71c7b8ac4fd1b5a7e2672b5e0fa045e6912b39344eb274df4f664d70b5"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1111/j.1365-2125.1989.tb05335.x",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Thomson_1989_lisinopril.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "enalapril": {
+    "files": [
+      {
+        "file": "Faisal_2019_enalapril_reference.R",
+        "sha256": "4dda7a10926bafa5391b9285a64b7a55ab32d1c39c545e99cc6eb87bc4241383"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.3389/fped.2019.00281",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Faisal_2019_enalapril_reference.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "metoprolol": {
+    "files": [
+      {
+        "file": "Chai_2026_metoprolol.R",
+        "sha256": "7d6a3f29443fec349c1d95cdd7b6e8d4950a6570b1d1cf23d90d8db0cad21ea4"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1111/cts.70677",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chai_2026_metoprolol.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "digoxin": {
+    "files": [
+      {
+        "file": "Digoxin-Model.json",
+        "sha256": "86c9cc70124cf03676699d65b2684030c8bf00ea8a7f4440c2d0899ebb1ac476"
+      },
+      {
+        "file": "Gu_2025_digoxin_pbpk.R",
+        "sha256": "e919b4c8b360acc4d48e2382f23def3477ff9832de46c5ceaec97e8e5a09c517"
+      }
+    ],
+    "candidate": "PK-Sim snapshot v79, 22 simulation definitions and 155 observations. Greiner 1999 - po Control (Perpetrator Placebo) - Digoxin - PO - 1 mg - Plasma - agg. (n=8), 14 samples in µg/l from 0.0 to 7.0 h on the source clock.",
+    "original": {
+      "refs": {
+        "PK-Sim file": "https://github.com/Open-Systems-Pharmacology/Digoxin-Model/blob/master/Digoxin-Model.json"
+      },
+      "evidence": "PK-Sim snapshot inspected with 22 definitions, covering multiple protocols. Oral route and plasma output found in the file.",
+      "mode": "research"
+    }
+  },
+  "hydrochlorothiazide": {
+    "files": [
+      {
+        "file": "Song_2013_hydrochlorothiazide.R",
+        "sha256": "484079e4f6cc39a688b21bd2a40bca605056192953b526be229e722434892394"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1002/cpdd.17",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Song_2013_hydrochlorothiazide.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "spironolactone": {
+    "files": [
+      {
+        "file": "Meid_2024_spironolactone_qsp.R",
+        "sha256": "a6bfe820f42d9e6f06936b9b9ed63f84bee6dcdf02354565cf54db041b45959f"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.3390/ph17081041",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Meid_2024_spironolactone_qsp.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "atorvastatin": {
+    "files": [
+      {
+        "file": "Kakara_2014_atorvastatin.R",
+        "sha256": "6cff61b9b9fd247128248503d273c506fa41de3a6857505b45512a568e9a6897"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1111/bcp.12405",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Kakara_2014_atorvastatin.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "simvastatin": {
+    "files": [
+      {
+        "file": "PichardoAlmarza_2017_simvastatin_qsp.R",
+        "sha256": "d245ab8ad5e103b8b2fed619c49fb240ba453b999a743905b98f6ffc5d3b0d00"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.3389/fphar.2017.00635",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/PichardoAlmarza_2017_simvastatin_qsp.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "warfarin": {
+    "files": [
+      {
+        "file": "Hamberg_2007_warfarin_s.R",
+        "sha256": "6bd7b6bbbb66ca7eaabd1691a7dc82a670d6e67c5f61ae13f5b8b9991772b80e"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1038/sj.clpt.6100084",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Hamberg_2007_warfarin_s.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "clopidogrel": {
+    "files": [
+      {
+        "file": "Danielak_2017_clopidogrel.R",
+        "sha256": "9f3da3d7d8c714efe4666ed0f10a4f0fd21e62367bea4e58aa8badafa20e4216"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1007/s00228-017-2334-z",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Danielak_2017_clopidogrel.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "famotidine": {
+    "files": [
+      {
+        "file": "PMC6064815.xml",
+        "sha256": "89195b0b348b28ecfc0f827eb4df841d0b67141cf7da1add2e127f2d0e2c4fc5"
+      },
+      {
+        "file": "jcbn17-128f02.jpg",
+        "sha256": "907f1bf821d29505f1f05be1352a99801b30db3498477c7c8ec750b6fb122613"
+      }
+    ],
+    "article": "Comparison of the early effects of vonoprazan, lansoprazole and famotidine on intragastric pH: a three-way crossover study",
+    "authors": "Ohkuma, Iida, Inoh, Kanoshima, Ohkubo, Nonaka, Fujita, Kusakabe, Inamori, Nakajima",
+    "year": "2018",
+    "original": {
+      "refs": {
+        "Paper": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/"
+      },
+      "evidence": "Same three-way crossover study in ten men. Figures and reported intervals reviewed.",
+      "mode": "research"
+    }
+  },
+  "lansoprazole": {
+    "files": [
+      {
+        "file": "PMC6064815.xml",
+        "sha256": "89195b0b348b28ecfc0f827eb4df841d0b67141cf7da1add2e127f2d0e2c4fc5"
+      },
+      {
+        "file": "jcbn17-128f02.jpg",
+        "sha256": "907f1bf821d29505f1f05be1352a99801b30db3498477c7c8ec750b6fb122613"
+      }
+    ],
+    "article": "Comparison of the early effects of vonoprazan, lansoprazole and famotidine on intragastric pH: a three-way crossover study",
+    "authors": "Ohkuma, Iida, Inoh, Kanoshima, Ohkubo, Nonaka, Fujita, Kusakabe, Inamori, Nakajima",
+    "year": "2018",
+    "original": {
+      "refs": {
+        "Paper": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/"
+      },
+      "evidence": "Same three-way crossover study in ten men. Figures and reported intervals reviewed.",
+      "mode": "research"
+    }
+  },
+  "vonoprazan": {
+    "files": [
+      {
+        "file": "PMC6064815.xml",
+        "sha256": "89195b0b348b28ecfc0f827eb4df841d0b67141cf7da1add2e127f2d0e2c4fc5"
+      },
+      {
+        "file": "jcbn17-128f02.jpg",
+        "sha256": "907f1bf821d29505f1f05be1352a99801b30db3498477c7c8ec750b6fb122613"
+      }
+    ],
+    "article": "Comparison of the early effects of vonoprazan, lansoprazole and famotidine on intragastric pH: a three-way crossover study",
+    "authors": "Ohkuma, Iida, Inoh, Kanoshima, Ohkubo, Nonaka, Fujita, Kusakabe, Inamori, Nakajima",
+    "year": "2018",
+    "original": {
+      "refs": {
+        "Paper": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/"
+      },
+      "evidence": "Same three-way crossover study in ten men. Figures and reported intervals reviewed.",
+      "mode": "research"
+    }
+  },
+  "ondansetron": {
+    "files": [
+      {
+        "file": "deAlwis_1998_ondansetron.R",
+        "sha256": "70f948542ff592389473c30d111edda2626eeeb78e7edda8218e2d9257277e02"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1046/j.1365-2125.1998.00756.x",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/deAlwis_1998_ondansetron.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "montelukast": {
+    "files": [
+      {
+        "file": "Montelukast.json",
+        "sha256": "e0adcae707f66c1fe91bf331f4d0686ef6efd7b1cd3a618637d65f8abbfe9251"
+      },
+      {
+        "file": "Singulair-Biopharmaceutics.pdf",
+        "sha256": "0bc7ae349b8f1dc1fcc6af223ca21692747f9cd6fcdd454b4c6fc79b0ee2762b"
+      }
+    ],
+    "candidate": "PK-Sim snapshot v81, 13 simulation definitions and 13 observations. Knorr 2000 - 5mg PO CT - Montelukast - PO - 5 mg - Plasma - agg. (n=16), 10 samples in mg/l from 0.5 to 24.0 h on the source clock.",
+    "original": {
+      "refs": {
+        "PK-Sim file": "https://github.com/Open-Systems-Pharmacology/Montelukast-Model/blob/master/Montelukast.json"
+      },
+      "evidence": "PK-Sim snapshot inspected with 13 definitions, covering multiple protocols. Oral route and plasma output found in the file.",
+      "mode": "research"
+    }
+  },
+  "fexofenadine": {
+    "files": [
+      {
+        "file": "PMC5351340.xml",
+        "sha256": "688ec8e046f3d5b7926fc9424b216496a41e20151942a76f9c3c93ec195e6726"
+      },
+      {
+        "file": "CTS-9-201-g001.jpg",
+        "sha256": "9b1c0e70c6cfaced7f01ae9922f9fb7622aa625cd40db380a142e98b3e0e67d5"
+      },
+      {
+        "file": "Gaspar_2025_fexofenadine.R",
+        "sha256": "e6c8a5d7f8a1aa58ea23a1db6cd33c53f9a67d571adc5c216bd00dfc311075ba"
+      }
+    ],
+    "article": "The Pharmacokinetic Exposure to Fexofenadine is Volume‐Dependently Reduced in Healthy Subjects Following Oral Administration With Apple Juice",
+    "authors": "Luo, Imai, Ohyama, Hashimoto, Hasunuma, Inoue, Kotegawa, Ohashi, Uemura",
+    "year": "2016",
+    "original": {
+      "refs": {
+        "Paper": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5351340/"
+      },
+      "evidence": "Study comparison and exposure summary checked. Use an independent rendering after rights review.",
+      "mode": "research"
+    }
+  },
+  "levocetirizine": {
+    "files": [
+      {
+        "file": "Jeong_2024_levocetirizine.R",
+        "sha256": "69dcbb7b2e174bde03ce01670d9451425e8911e57adec6fb56ecb149cf2a3016"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Skin study": "https://doi.org/10.1016/j.jaci.2005.04.010",
+        "Paper": "https://doi.org/10.3390/pharmaceutics16010146",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Jeong_2024_levocetirizine.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "amoxicillin": {
+    "files": [
+      {
+        "file": "Carral_2023_amoxicillin.R",
+        "sha256": "fcd0b5e948709c8e6069bd71fde12118ffbb650592a3622ab709f6dcfa972fa8"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.3390/antibiotics12050838",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Carral_2023_amoxicillin.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "azithromycin": {
+    "files": [
+      {
+        "file": "Zheng_2014_azithromycin.R",
+        "sha256": "d90e2a0279e6781749b157b5f85db38a63a8e4137c7b6c3aaabe37109006155e"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1128/AAC.02904-14",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zheng_2014_azithromycin.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "clarithromycin": {
+    "files": [
+      {
+        "file": "Clarithromycin-Model.json",
+        "sha256": "3058ce17286104eec4a849d33e81d9ba372dc35404eea485779f64ef194995c7"
+      },
+      {
+        "file": "Abduljalil_2009_clarithromycin.R",
+        "sha256": "cb60b9eb1749214a88ecae967e523a8dc16e3e6bac9da5461893b2213c178bc3"
+      }
+    ],
+    "candidate": "PK-Sim snapshot v81, 17 simulation definitions and 17 observations. Chu 1992, 100 mg po, 9 samples in mg/l from 0.511901 to 7.99705 h on the source clock.",
+    "original": {
+      "refs": {
+        "PK-Sim file": "https://github.com/Open-Systems-Pharmacology/Clarithromycin-Model/blob/master/Clarithromycin-Model.json"
+      },
+      "evidence": "PK-Sim snapshot inspected with 17 definitions, covering multiple protocols. Oral route and plasma output found in the file.",
+      "mode": "research"
+    }
+  },
+  "ciprofloxacin": {
+    "files": [
+      {
+        "file": "Abdulla_2020_ciprofloxacin.R",
+        "sha256": "a621b1f8af78d99273f4dc9c05fa5510640a85773cb7865334e543a57ec7459f"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1007/s00228-020-02873-5",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Abdulla_2020_ciprofloxacin.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "doxycycline": {
+    "files": [
+      {
+        "file": "Hopkins_2017_doxycycline.R",
+        "sha256": "789c6d5749b0e7dfeec766156aa403524ef6e4e32cd876f275c3dc3dc35ac7c2"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1128/AAC.02401-16",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Hopkins_2017_doxycycline.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "metronidazole": {
+    "files": [
+      {
+        "file": "Chauzy_2022_metronidazole_pbpk.R",
+        "sha256": "1ef96a7bcbc0ca3c242615597442ecb95675ad3f92bbcd0e070420053287c120"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.3390/antibiotics11101293",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chauzy_2022_metronidazole_pbpk.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "cefuroxime-axetil": {
+    "files": [
+      {
+        "file": "Bulitta_2009_cefuroxime_axetil.R",
+        "sha256": "63a18fb635b9585f565c1e56dd45b3c31b423cfa3e99337e3e3cbc436d1c41b5"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1128/AAC.00054-09",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Bulitta_2009_cefuroxime_axetil.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "rifampicin": {
+    "files": [
+      {
+        "file": "Chigutsa_2011_rifampicin.R",
+        "sha256": "a7784a5faf0792f1cbdc948a2746564d5a97eb47b646ee5213cc587350931ad0"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1128/AAC.01833-10",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chigutsa_2011_rifampicin.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "artemether-lumefantrine": {
+    "files": [
+      {
+        "file": "Ding_2026_artemether.R",
+        "sha256": "e489174582baca216b32e340a5ac01790079dfe9b4322f76051d6d600a071496"
+      },
+      {
+        "file": "Kloprogge_2018_lumefantrine.R",
+        "sha256": "414ee92e3e7e2c65d98bd201ffd38d15e0a230c5b63cf9f645dfb47af7b6d30d"
+      },
+      {
+        "file": "Ding_2026_lumefantrine.R",
+        "sha256": "d83607d6a92158bccaeecfc08f79a58fc635cd27d4027db37be0ab13c8717d63"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper 1": "https://doi.org/10.1002/bcp.70301",
+        "Model 1": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Ding_2026_artemether.R",
+        "Paper 2": "https://doi.org/10.1371/journal.pmed.1002579",
+        "Model 2": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Kloprogge_2018_lumefantrine.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "fluconazole": {
+    "files": [
+      {
+        "file": "Fluconazole-Model.json",
+        "sha256": "2bed78364a32fb8245b74e50dbc1441d52044a426ae74d2317ecd90d7f8181ae"
+      },
+      {
+        "file": "Stott_2018_fluconazole.R",
+        "sha256": "26116fc387f8db4206d77bb6a7f5fbada623e2cfc32721e46ae8545f012414ed"
+      }
+    ],
+    "candidate": "PK-Sim snapshot v80, 22 simulation definitions and 27 observations. Brammer 1991 - Fluconazole 50 mg oral - Fluconazole - PO - 50 mg - Plasma - agg. (n=3), 9 samples in mg/l from 1.0 to 96.0 h on the source clock.",
+    "original": {
+      "refs": {
+        "PK-Sim file": "https://github.com/Open-Systems-Pharmacology/Fluconazole-Model/blob/main/Fluconazole-Model.json"
+      },
+      "evidence": "PK-Sim snapshot inspected with 22 definitions, covering multiple protocols. Oral route and plasma output found in the file.",
+      "mode": "research"
+    }
+  },
+  "efavirenz": {
+    "files": [
+      {
+        "file": "Efavirenz-Model.json",
+        "sha256": "25f25d72f5a0dbd16ad64fd762ac3a40d5fd5cbdf42e9f345fa8d728a533ec67"
+      },
+      {
+        "file": "Robarge_2017_efavirenz.R",
+        "sha256": "40ff105da6b9d6596e20309c275224e231dbae535768ee912299c93fd661f677"
+      }
+    ],
+    "candidate": "PK-Sim snapshot v81, 19 simulation definitions and 32 observations. Dooley 2012 - Extensive metabolizer - Efavirenz - PO - 600 mg - Plasma - agg. (n=34), 8 samples in mg/l from 312.0 to 336.0 h on the source clock.",
+    "original": {
+      "refs": {
+        "PK-Sim file": "https://github.com/Open-Systems-Pharmacology/Efavirenz-Model/blob/master/Efavirenz-Model.json"
+      },
+      "evidence": "PK-Sim snapshot inspected with 19 definitions, covering multiple protocols. Oral route and plasma output found in the file.",
+      "mode": "research"
+    }
+  },
+  "carbamazepine": {
+    "files": [
+      {
+        "file": "Carbamazepine-Model.json",
+        "sha256": "84c3dfe08af8b6fbf15d65250e289f0e1902beaf4cdc1f8e91dcc65a1d5c49db"
+      },
+      {
+        "file": "Yip_2021_carbamazepine.R",
+        "sha256": "c72b3b7c2990b8b956268503630a3c0dd27b9a9f0126dedb7c4500e7775067d9"
+      }
+    ],
+    "candidate": "PK-Sim snapshot v80, 52 simulation definitions and 83 observations. Caraco 1995 - Lean subjects - Carbamazepine - PO - 200 mg - Plasma - agg. (n=13), 24 samples in µg/ml from 0.5 to 120.0 h on the source clock.",
+    "original": {
+      "refs": {
+        "PK-Sim file": "https://github.com/Open-Systems-Pharmacology/Carbamazepine-Model/blob/main/Carbamazepine-Model.json"
+      },
+      "evidence": "PK-Sim snapshot inspected with 52 definitions, covering multiple protocols. Oral route and plasma output found in the file.",
+      "mode": "research"
+    }
+  },
+  "escitalopram": {
+    "files": [
+      {
+        "file": "Areberg_2006_escitalopram.R",
+        "sha256": "161f64549aee032b96d7eeecdc0c9f14fb9849848e2934f680f63ae3e99bf3ad"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.1208/aapsj080102",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Areberg_2006_escitalopram.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "gabapentin": {
+    "files": [
+      {
+        "file": "AlZubaydi_2024_gabapentin.R",
+        "sha256": "2e01f7e71f686df8d5bc4a58d1d0e6cc8ac3dbedeca104049789946821b1ac59"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Paper": "https://doi.org/10.3390/pharmaceutics16121514",
+        "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/AlZubaydi_2024_gabapentin.R"
+      },
+      "evidence": "Inspected the human model definition and matched its publication identifier.",
+      "mode": "research"
+    }
+  },
+  "rice": {
+    "files": [
+      {
+        "file": "PMC12283382.xml",
+        "sha256": "1b1706eef3dbc77ac37fead2afcfc73b6bdac2b7756dd869923d4b6f2fe5e26f"
+      },
+      {
+        "file": "41591_2025_3719_MOESM3_ESM.xlsx",
+        "sha256": "b386e1920bacbe82aea5d3e89f98ea176da9d1063e123167620e46ebd50114b0"
+      },
+      {
+        "file": "41591_2025_3719_MOESM5_ESM.zip",
+        "sha256": "6ffb4922f8a4820255d7fdc3b49cb778ab212783de18e013eadc7c75e1d71ea6"
+      },
+      {
+        "file": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+        "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0"
+      }
+    ],
+    "article": "Individual variations in glycemic responses to carbohydrates and underlying metabolic physiology",
+    "authors": "Wu, Ehlert, Metwally, Perelman, Park, Brooks, Abbasi, Michael, Celli, Bejikian, Ayhan, Lu, Lancaster, Hornburg, Ramirez, Bogumil, Pollock, Wong, Bradley, Gutjahr, Rangan, Wang, McGuire, Venkat Rangan, Ræder, Shipony, Lipson, McLaughlin, Snyder",
+    "year": "2025",
+    "candidate": "Wu et al., source_data/fig1.xlsx, sheet 1b, Rice. Verified 40 smoothed CGM means, mg/dL, −25 to 170 min from meal, five-minute steps. No empty cells. Table S6 lists 177.434 g cooked jasmine rice.",
+    "original": {
+      "refs": {
+        "Stanford study": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/",
+        "Nigerian foods study": "https://pubmed.ncbi.nlm.nih.gov/7168000/",
+        "Rice and chickpeas study": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9596526/"
+      },
+      "evidence": "",
+      "mode": "research"
+    }
+  },
+  "bread": {
+    "files": [
+      {
+        "file": "PMC12283382.xml",
+        "sha256": "1b1706eef3dbc77ac37fead2afcfc73b6bdac2b7756dd869923d4b6f2fe5e26f"
+      },
+      {
+        "file": "41591_2025_3719_MOESM3_ESM.xlsx",
+        "sha256": "b386e1920bacbe82aea5d3e89f98ea176da9d1063e123167620e46ebd50114b0"
+      },
+      {
+        "file": "41591_2025_3719_MOESM5_ESM.zip",
+        "sha256": "6ffb4922f8a4820255d7fdc3b49cb778ab212783de18e013eadc7c75e1d71ea6"
+      },
+      {
+        "file": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+        "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0"
+      }
+    ],
+    "article": "Individual variations in glycemic responses to carbohydrates and underlying metabolic physiology",
+    "authors": "Wu, Ehlert, Metwally, Perelman, Park, Brooks, Abbasi, Michael, Celli, Bejikian, Ayhan, Lu, Lancaster, Hornburg, Ramirez, Bogumil, Pollock, Wong, Bradley, Gutjahr, Rangan, Wang, McGuire, Venkat Rangan, Ræder, Shipony, Lipson, McLaughlin, Snyder",
+    "year": "2025",
+    "candidate": "Wu et al., source_data/fig1.xlsx, sheet 1b, Bread. Verified 40 smoothed CGM means, mg/dL, −25 to 170 min from meal, five-minute steps. No empty cells. Table S6 lists 109.232 g buttermilk bread.",
+    "original": {
+      "refs": {
+        "Stanford study": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/"
+      },
+      "evidence": "",
+      "mode": "research"
+    }
+  },
+  "pasta": {
+    "files": [
+      {
+        "file": "PMC12283382.xml",
+        "sha256": "1b1706eef3dbc77ac37fead2afcfc73b6bdac2b7756dd869923d4b6f2fe5e26f"
+      },
+      {
+        "file": "41591_2025_3719_MOESM3_ESM.xlsx",
+        "sha256": "b386e1920bacbe82aea5d3e89f98ea176da9d1063e123167620e46ebd50114b0"
+      },
+      {
+        "file": "41591_2025_3719_MOESM5_ESM.zip",
+        "sha256": "6ffb4922f8a4820255d7fdc3b49cb778ab212783de18e013eadc7c75e1d71ea6"
+      },
+      {
+        "file": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+        "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0"
+      }
+    ],
+    "article": "Individual variations in glycemic responses to carbohydrates and underlying metabolic physiology",
+    "authors": "Wu, Ehlert, Metwally, Perelman, Park, Brooks, Abbasi, Michael, Celli, Bejikian, Ayhan, Lu, Lancaster, Hornburg, Ramirez, Bogumil, Pollock, Wong, Bradley, Gutjahr, Rangan, Wang, McGuire, Venkat Rangan, Ræder, Shipony, Lipson, McLaughlin, Snyder",
+    "year": "2025",
+    "candidate": "Wu et al., source_data/fig1.xlsx, sheet 1b, Pasta. Verified 40 smoothed CGM means, mg/dL, −25 to 170 min from meal, five-minute steps. No empty cells. Table S6 lists 161.986 g cooked white macaroni.",
+    "original": {
+      "refs": {
+        "Stanford study": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/"
+      },
+      "evidence": "",
+      "mode": "research"
+    }
+  },
+  "potatoes": {
+    "files": [
+      {
+        "file": "PMC12283382.xml",
+        "sha256": "1b1706eef3dbc77ac37fead2afcfc73b6bdac2b7756dd869923d4b6f2fe5e26f"
+      },
+      {
+        "file": "41591_2025_3719_MOESM3_ESM.xlsx",
+        "sha256": "b386e1920bacbe82aea5d3e89f98ea176da9d1063e123167620e46ebd50114b0"
+      },
+      {
+        "file": "41591_2025_3719_MOESM5_ESM.zip",
+        "sha256": "6ffb4922f8a4820255d7fdc3b49cb778ab212783de18e013eadc7c75e1d71ea6"
+      },
+      {
+        "file": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+        "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0"
+      }
+    ],
+    "article": "Individual variations in glycemic responses to carbohydrates and underlying metabolic physiology",
+    "authors": "Wu, Ehlert, Metwally, Perelman, Park, Brooks, Abbasi, Michael, Celli, Bejikian, Ayhan, Lu, Lancaster, Hornburg, Ramirez, Bogumil, Pollock, Wong, Bradley, Gutjahr, Rangan, Wang, McGuire, Venkat Rangan, Ræder, Shipony, Lipson, McLaughlin, Snyder",
+    "year": "2025",
+    "candidate": "Wu et al., source_data/fig1.xlsx, sheet 1b, Potatoes. Verified 40 smoothed CGM means, mg/dL, −25 to 170 min from meal, five-minute steps. No empty cells. Table S6 lists 148.189 g hash browns.",
+    "original": {
+      "refs": {
+        "Stanford study": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/"
+      },
+      "evidence": "",
+      "mode": "research"
+    }
+  },
+  "yam": {
+    "files": [
+      {
+        "file": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+        "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Nigerian foods study": "https://pubmed.ncbi.nlm.nih.gov/7168000/"
+      },
+      "evidence": "",
+      "mode": "research"
+    }
+  },
+  "beans": {
+    "files": [
+      {
+        "file": "PMC12283382.xml",
+        "sha256": "1b1706eef3dbc77ac37fead2afcfc73b6bdac2b7756dd869923d4b6f2fe5e26f"
+      },
+      {
+        "file": "41591_2025_3719_MOESM3_ESM.xlsx",
+        "sha256": "b386e1920bacbe82aea5d3e89f98ea176da9d1063e123167620e46ebd50114b0"
+      },
+      {
+        "file": "41591_2025_3719_MOESM5_ESM.zip",
+        "sha256": "6ffb4922f8a4820255d7fdc3b49cb778ab212783de18e013eadc7c75e1d71ea6"
+      },
+      {
+        "file": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+        "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0"
+      }
+    ],
+    "article": "Individual variations in glycemic responses to carbohydrates and underlying metabolic physiology",
+    "authors": "Wu, Ehlert, Metwally, Perelman, Park, Brooks, Abbasi, Michael, Celli, Bejikian, Ayhan, Lu, Lancaster, Hornburg, Ramirez, Bogumil, Pollock, Wong, Bradley, Gutjahr, Rangan, Wang, McGuire, Venkat Rangan, Ræder, Shipony, Lipson, McLaughlin, Snyder",
+    "year": "2025",
+    "candidate": "Wu et al., source_data/fig1.xlsx, sheet 1b, Beans. Verified 40 smoothed CGM means, mg/dL, −25 to 170 min from meal, five-minute steps. No empty cells. Table S6 lists 191.935 g drained canned black beans.",
+    "original": {
+      "refs": {
+        "Stanford study": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/",
+        "Nigerian foods study": "https://pubmed.ncbi.nlm.nih.gov/7168000/"
+      },
+      "evidence": "",
+      "mode": "research"
+    }
+  },
+  "chickpeas": {
+    "files": [
+      {
+        "file": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+        "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Rice and chickpeas study": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9596526/"
+      },
+      "evidence": "",
+      "mode": "research"
+    }
+  },
+  "apple": {
+    "files": [
+      {
+        "file": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+        "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Apple MRI study": "https://pubmed.ncbi.nlm.nih.gov/32805050/"
+      },
+      "evidence": "",
+      "mode": "research"
+    }
+  },
+  "grapes": {
+    "files": [
+      {
+        "file": "PMC12283382.xml",
+        "sha256": "1b1706eef3dbc77ac37fead2afcfc73b6bdac2b7756dd869923d4b6f2fe5e26f"
+      },
+      {
+        "file": "41591_2025_3719_MOESM3_ESM.xlsx",
+        "sha256": "b386e1920bacbe82aea5d3e89f98ea176da9d1063e123167620e46ebd50114b0"
+      },
+      {
+        "file": "41591_2025_3719_MOESM5_ESM.zip",
+        "sha256": "6ffb4922f8a4820255d7fdc3b49cb778ab212783de18e013eadc7c75e1d71ea6"
+      },
+      {
+        "file": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+        "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0"
+      }
+    ],
+    "article": "Individual variations in glycemic responses to carbohydrates and underlying metabolic physiology",
+    "authors": "Wu, Ehlert, Metwally, Perelman, Park, Brooks, Abbasi, Michael, Celli, Bejikian, Ayhan, Lu, Lancaster, Hornburg, Ramirez, Bogumil, Pollock, Wong, Bradley, Gutjahr, Rangan, Wang, McGuire, Venkat Rangan, Ræder, Shipony, Lipson, McLaughlin, Snyder",
+    "year": "2025",
+    "candidate": "Wu et al., source_data/fig1.xlsx, sheet 1b, Grapes. Verified 40 smoothed CGM means, mg/dL, −25 to 170 min from meal, five-minute steps. No empty cells. Table S6 lists 276.179 g fresh grapes.",
+    "original": {
+      "refs": {
+        "Stanford study": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/"
+      },
+      "evidence": "",
+      "mode": "research"
+    }
+  },
+  "plantain": {
+    "files": [
+      {
+        "file": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+        "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Nigerian foods study": "https://pubmed.ncbi.nlm.nih.gov/7168000/"
+      },
+      "evidence": "",
+      "mode": "research"
+    }
+  },
+  "mixed-berries": {
+    "files": [
+      {
+        "file": "PMC12283382.xml",
+        "sha256": "1b1706eef3dbc77ac37fead2afcfc73b6bdac2b7756dd869923d4b6f2fe5e26f"
+      },
+      {
+        "file": "41591_2025_3719_MOESM3_ESM.xlsx",
+        "sha256": "b386e1920bacbe82aea5d3e89f98ea176da9d1063e123167620e46ebd50114b0"
+      },
+      {
+        "file": "41591_2025_3719_MOESM5_ESM.zip",
+        "sha256": "6ffb4922f8a4820255d7fdc3b49cb778ab212783de18e013eadc7c75e1d71ea6"
+      },
+      {
+        "file": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+        "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0"
+      }
+    ],
+    "article": "Individual variations in glycemic responses to carbohydrates and underlying metabolic physiology",
+    "authors": "Wu, Ehlert, Metwally, Perelman, Park, Brooks, Abbasi, Michael, Celli, Bejikian, Ayhan, Lu, Lancaster, Hornburg, Ramirez, Bogumil, Pollock, Wong, Bradley, Gutjahr, Rangan, Wang, McGuire, Venkat Rangan, Ræder, Shipony, Lipson, McLaughlin, Snyder",
+    "year": "2025",
+    "candidate": "Wu et al., source_data/fig1.xlsx, sheet 1b, Berries. Verified 40 smoothed CGM means, mg/dL, −25 to 170 min from meal, five-minute steps. No empty cells. Table S6 lists 471.632 g mixed berries.",
+    "original": {
+      "refs": {
+        "Stanford study": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/"
+      },
+      "evidence": "",
+      "mode": "research"
+    }
+  },
+  "ethanol": {
+    "files": [
+      {
+        "file": "Zhu_2021_ethanol_pbpk.R",
+        "sha256": "ff5b807078faa3781ed139e41724527297d9831aefe0c2f1d4ca248b151d7074"
+      },
+      {
+        "file": "ODE.m",
+        "sha256": "6865a04b350c50bf5ca0dc7bc7206cd78c1ea84893ca96bed823143e0504bac6"
+      },
+      {
+        "file": "main.m",
+        "sha256": "2d2f7551ab0adb116cb1dcb652a14bbd0c0d154929f075cbb99b46ccd2d53c6f"
+      },
+      {
+        "file": "maxrates.m",
+        "sha256": "28ca0455490731ce376eca8afd0343ef2bb49007f2c678777a0415c4d2ade7d7"
+      },
+      {
+        "file": "organFlow.m",
+        "sha256": "f04d984e62ba4d983347baa2a5b355f8e98ddfefa61f2b39c68c62b33f06bcca"
+      },
+      {
+        "file": "organPartition.m",
+        "sha256": "2e1f9ee2f9b5111a6188eb52037954c9372c7250cd4c41a433fb4ef100fad139"
+      },
+      {
+        "file": "organVolM.m",
+        "sha256": "10ae8980452b71f851ff6a4607af392d9a1c4785b800cacfaf2aff1e7b0dd601"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Zhu et al.": "https://doi.org/10.1371/journal.pcbi.1009110",
+        "MATLAB driver": "https://github.com/LMSE/HH-PBPK-Ethanol/blob/b14305aedf548f341dec41100c418010b0e16cce/main.m",
+        "Equations": "https://github.com/LMSE/HH-PBPK-Ethanol/blob/b14305aedf548f341dec41100c418010b0e16cce/ODE.m",
+        "Alternative R implementation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zhu_2021_ethanol_pbpk.R"
+      },
+      "evidence": "Inspected six MATLAB source files and a separate R implementation. The source defines 34 states.",
+      "mode": "research"
+    }
+  },
+  "vitamin-c": {
+    "files": [
+      {
+        "file": "PMC3847741.xml",
+        "sha256": "e5b16e894d70b5362d797daa1d7baa034fa45898e5c737d5c850f275e8fafabf"
+      },
+      {
+        "file": "nutrients-05-04451-g002.jpg",
+        "sha256": "5cd069057075e9842f6e7407475dcaa537fffa626cbb20c8e62f3f5e4cb41f4d"
+      },
+      {
+        "file": "nutrients-05-04451-g003.jpg",
+        "sha256": "46555277a5468052d2562f6ba4d8091a8a3b584a2fd55b771041ca1d25552899"
+      }
+    ],
+    "article": "A Randomised Cross-Over Pharmacokinetic Bioavailability Study of Synthetic versus Kiwifruit-Derived Vitamin C",
+    "authors": "Carr, Bozonet, Vissers",
+    "year": "2013",
+    "original": {
+      "refs": {
+        "Carr et al., Figures 2 and 3": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3847741/",
+        "Publisher": "https://www.mdpi.com/2072-6643/5/11/4451"
+      },
+      "evidence": "Checked the separate blood and urine figures. The tablet and kiwifruit arms are distinct.",
+      "mode": "research"
+    }
+  },
+  "vitamin-d3": {
+    "files": [
+      {
+        "file": "PMC8302240.xml",
+        "sha256": "1ff668b347afbabca2ad3732134e28571c79d6366ec9c5044ea462dcfa894c4f"
+      },
+      {
+        "file": "Huang_2021_cholecalciferol_pbpk.R",
+        "sha256": "c9b3032dce1cf1cb0d1fe8d06d52f48866ab94cba0cd5b31ae3bbaffb86f20f2"
+      },
+      {
+        "file": "PSP4-10-723-s001.zip",
+        "sha256": "e2e5612eb27095cd3a14f5a82c10b227f8496e56e75dd12d27b43a4d4c39bdae"
+      }
+    ],
+    "article": "Personalise vitamin D3 using physiologically based pharmacokinetic modelling",
+    "authors": "Huang, You",
+    "year": "2021",
+    "original": {
+      "refs": {
+        "Huang and You plus supporting information": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8302240/",
+        "Alternative R implementation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Huang_2021_cholecalciferol_pbpk.R"
+      },
+      "evidence": "Inspected the authors’ R script and two data tables with 129 and 322 rows. No R simulation was run.",
+      "mode": "research"
+    }
+  },
+  "melatonin": {
+    "files": [
+      {
+        "file": "PMC11510348.xml",
+        "sha256": "ea4040379ebe7828dc346b105165d4199f3cee6ce713ddba0c49c62a645189aa"
+      },
+      {
+        "file": "pharmaceutics-16-01248-g002.jpg",
+        "sha256": "afb304cc3384867d8d3a9149fb19cdc31d72f9b60b8689efdbce6e4c57aaf05d"
+      }
+    ],
+    "article": "Comparative Pharmacokinetics of Sustained-Release versus Immediate-Release Melatonin Capsules in Fasting Healthy Adults: A Randomized, Open-Label, Cross-Over Study",
+    "authors": "Thanawala, Abiraamasundari, Shah",
+    "year": "2024",
+    "original": {
+      "refs": {
+        "Thanawala et al., Figure 2 and Table 3": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11510348/",
+        "Publisher": "https://www.mdpi.com/1999-4923/16/10/1248"
+      },
+      "evidence": "Verified Figure 2 and the summary times in Table 3. Numerical curves have not been extracted.",
+      "mode": "research"
+    }
+  },
+  "thc-oral": {
+    "files": [
+      {
+        "file": "Li_2025_tetrahydrocannabinol.R",
+        "sha256": "edaba1ca2a46237f32426c4285fe4ee5172e8aaf9c7dec43a4c45dbca49a81ba"
+      }
+    ],
+    "original": {
+      "refs": {
+        "Li et al.": "https://pubmed.ncbi.nlm.nih.gov/39831603/",
+        "R implementation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Li_2025_tetrahydrocannabinol.R"
+      },
+      "evidence": "Reviewed the model publication and R implementation. No new simulation.",
+      "mode": "research"
+    }
+  },
+  "thc-vaporized": {
+    "files": [
+      {
+        "file": "PMC7828520.xml",
+        "sha256": "52e6ac4baaa47441990e335c07719eca41c98d6fbd3442a5a2d3ee03a790a001"
+      },
+      {
+        "file": "pharmaceuticals-14-00059-g003.jpg",
+        "sha256": "cadfd769a7fe1e677ca5da92ef331e11825789af54af661679ec0a3cad083b28"
+      },
+      {
+        "file": "pharmaceuticals-14-00059-g004.jpg",
+        "sha256": "179a0983bfbae107d5aabf099c5af0f2cc51037e984fb36d773ce231fbf2c6b9"
+      },
+      {
+        "file": "Henthorn_2024_tetrahydrocannabinol.R",
+        "sha256": "6319dcb2d226ee286c947f89b6531942ea6aa6ae79be5f8801befdb47c50a1fa"
+      }
+    ],
+    "article": "Disposition of Phytocannabinoids, Their Acidic Precursors and Their Metabolites in Biological Matrices of Healthy Individuals Treated with Vaporized Medical Cannabis",
+    "authors": "Busardò, Pérez-Acevedo, Pacifici, Mannocchi, Gottardi, Papaseit, Pérez-Mañá, Martin, Poyatos, Pichini, Farré",
+    "year": "2021",
+    "original": {
+      "refs": {
+        "Busardò et al., Figures 3 and 4": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7828520/",
+        "Separate inhalation model with a different protocol": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Henthorn_2024_tetrahydrocannabinol.R"
+      },
+      "evidence": "Checked the exposure route and serum figures. The study also measured CBD.",
+      "mode": "research"
+    }
+  }
+}
