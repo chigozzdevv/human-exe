@@ -1,0 +1,897 @@
+import { Vector3, type WebGLRenderer, type WebGLRenderTarget } from 'three'
+import type { Body, Frame } from '#player'
+import type { Transport } from '../../simulation/transport.ts'
+import type { Observation } from '../../simulation/activity.ts'
+import { liverSection } from '../liver/reticulum.ts'
+import { microscope } from '../micro/index.ts'
+import { cranial, detail as magnification, medicinePose, neuralPose, weights } from '../medicine/camera.ts'
+import { resistanceVisit } from '../muscle/resistance.ts'
+import { circuitLight,circuitPose } from '../medicine/circuit.ts'
+import { intestinalPhase,transitAt } from '../../player/transit.ts'
+import { passageLight,organLight } from '../flow/course.ts'
+import { vascularFlow } from '../medicine/transport.ts'
+import { endocrine,endocrinePose,closeup } from '../endocrine/index.ts'
+import { locate } from '../endocrine/fit.ts'
+import { cutaneous } from '../skin/index.ts'
+import { surfaceFit,skinPose,windowAtSkin } from '../skin/fit.ts'
+import { neuralView,peripheral } from '../neural/index.ts'
+import { posture } from '../muscle/joints.ts'
+import { locomotion, muscleWindow, approachMuscle } from '../muscle/index.ts'
+import { decodeMuscle } from '../muscle/fit.ts'
+import { aerosolSample } from '../chest/aerosol.ts'
+import { breathing, chestPose, airWindow } from '../chest/index.ts'
+import { decodeChest, installChest, pulmonaryFrame, pulmonaryPart } from '../chest/fit.ts'
+import { alveolus } from '../chest/alveolus.ts'
+import { receptor } from '../flow/receptor.ts'
+import { tracerField } from '../flow/tracer.ts'
+import { gestures, type Point } from '../gestures.ts'
+import { arteriole } from '../flow/arteriole.ts'
+import { ventricles } from '../flow/ventricles.ts'
+import { cerebral, cortexLayer } from '../flow/cerebral.ts'
+import { streams } from '../flow/streams.ts'
+import { vitals } from '../../simulation/vitals.ts'
+import { digestiveScene, reveal } from '../gut/index.ts'
+import { decodeNode } from '../lymph/fit.ts'
+import { lymphatic } from '../lymph/index.ts'
+import { windowAt } from '../pelvis/axis.ts'
+import { localPerfusion } from '../pelvis/vessels.ts'
+import { localView } from '../pelvis/fit.ts'
+import { drainage, renalView, urinaryPart } from '../renal/drainage.ts'
+import { renalVisit } from '../renal/visit.ts'
+import { glomerulus,renalWindow } from '../renal/tuft.ts'
+import { decodeRenal } from '../renal/fit.ts'
+import { cardiacOrigin,respiratoryPose } from '../heart/motion.ts'
+import { cardiacScene } from '../heart/index.ts'
+import { decodeHeart, epicardium, type Heart } from '../heart/surface.ts'
+import { type Anatomy, loadAtlas, packBuffer } from './assets.ts'
+import { orbit, type Navigation } from './camera.ts'
+import { resolution } from './resolution.ts'
+import { warmup } from './prime.ts'
+import { compositor } from './render.ts'
+import { tourDepth, depthOf, ease, journey, registerHead, stops, visibleStop } from './journey.ts'
+import { withdrawal } from '../flow/descent.ts'
+import { guided, passage, pocketDepth,travelPose } from './passage.ts'
+import { home, retreat, selectSystem, setView, toDepth, useAtlas, view, type View } from './state.ts'
+
+type ScaleIndex = 0 | 1 | 5
+export function createAtlas(renderer: WebGLRenderer) {
+  const canvas = renderer.domElement
+  const render = compositor(renderer)
+  const crossing = passage(renderer)
+  const flight = journey()
+  let pocket:ReturnType<typeof receptor>|undefined
+  const breathingMotion=respiratoryPose()
+  const field=tracerField(renderer,breathingMotion)
+  const blood = streams(render.inner)
+  const solute = vascularFlow()
+  const slides=microscope(renderer)
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const cache = new Map<string,Anatomy>()
+  const required=new Set<string>()
+  let generation=0
+  const pending = new Set<string>(), failed = new Set<string>()
+  let active = false, disposed = false
+  let body: Body = 'female'
+  let elapsed = 0, last = 0, raf = 0, dismiss = 0
+  const display=resolution()
+  let returnTimer = 0
+  function cancelReturn() {
+    clearTimeout(returnTimer)
+    returnTimer = 0
+  }
+  let plexus:ReturnType<typeof localPerfusion>|undefined
+  let hormonal:ReturnType<typeof endocrine>|undefined
+  let cuticle:ReturnType<typeof cutaneous>|undefined
+  let locomotor:ReturnType<typeof locomotion>|undefined
+  let nerves:ReturnType<typeof peripheral>|undefined
+  let respiration:ReturnType<typeof breathing>|undefined
+  let sac:ReturnType<typeof alveolus>|undefined
+  let observation:Observation|undefined
+  let fluid:ReturnType<typeof ventricles>|undefined
+  let cortex:ReturnType<typeof cortexLayer>|undefined
+  let head:ReturnType<typeof cerebral>|undefined
+  let detail: ReturnType<typeof arteriole> | undefined
+  let alimentary: ReturnType<typeof digestiveScene> | undefined
+  let hepatocyte=false
+  let tuft:Awaited<ReturnType<typeof glomerulus>>|undefined
+  let lymph:ReturnType<typeof lymphatic>|undefined
+  let urine:ReturnType<typeof drainage>|undefined
+  let chambers: Heart | undefined
+  let pump: ReturnType<typeof cardiacScene> | undefined
+  let tracer: Transport | undefined
+  let primed:Anatomy|undefined
+  let staged:{atlas:Anatomy,run:Frame['run']}|undefined
+  let film: Frame | undefined
+  let returning = false
+  const portraits = new Map<ScaleIndex,View>()
+  const initialized = new Map<ScaleIndex,string>()
+
+  function schedule() {
+    if (active && !raf && !disposed && !document.hidden) raf = requestAnimationFrame(draw)
+  }
+  function get(n: ScaleIndex) {
+    if (n === 0) return cache.get('anatomy-'+body) ?? cache.get('overview-'+body)
+    return cache.get(stops[n])
+  }
+  function buffering() {
+    for(const id of required)if(pending.has(id))return true
+    return false
+  }
+  function needed(id: string) {
+    if(film && required.has(id))return true
+    if (id==='chambers') return view().focus==='heart' || film?.view==='blood'
+    return id === 'overview-'+body || id==='brain' && Math.max(flight.position,flight.goal)>=1 ||
+      id==='cortical' && Math.max(flight.position,flight.goal)>=5
+  }
+  async function request(id: string) {
+    if(id.startsWith('playback-')&&(!film||!observation||!get(0)||
+      staged?.run===film.run&&staged.atlas===get(0)||Array.from(required).some(key=>pending.has(key)||failed.has(key))))return
+    if(id.startsWith('tour-')&&(pending.size||!get(1)||!get(5)||!cache.has('anatomy-'+body)||primed===get(0)))return
+    if(id.startsWith('anatomy-')&&!get(0))return
+    if(id==='hepatocyte'&&hepatocyte)return
+    if(id==='glomerulus' && tuft) return
+    if(id.startsWith('muscle-') && (locomotor || !get(0)))return
+    if(id.startsWith('chest-') && (respiration || !get(0))) return
+    if(id.startsWith('lymph-') && (lymph || !get(0)?.digestive))return
+    if(id.startsWith('renal-') && (urine || !get(0))) return
+    if (cache.has(id) || pending.has(id) || failed.has(id) || (id==='chambers' && chambers)) return
+    pending.add(id)
+    const version=generation
+    const stale=()=>disposed || (id.includes('-') && version!==generation)
+    try {
+      if(id.startsWith('playback-')){
+        const a=get(0)!,run=film!.run,reading=observation!
+        const valid=()=>!stale()&&active&&film?.run===run&&get(0)===a
+        const urinary=required.has('renal-'+body),filter=required.has('glomerulus')
+        const gut=reading.gut||reading.medicine?.route==='oral'
+        const air=airWindow(reading)||reading.medicine?.effect==='aerosol'||reading.exposure?.spec.areas.includes('alveolus')
+        const complete=await warmup(renderer,cameras[0].camera,valid,[
+          ['display',()=>respiration],
+          ['display',()=>respiration&&{scene:respiration.detail()}],
+          ['display',()=>reading.mode==='effort'?locomotor:undefined],
+          ['display',()=>urinary?urine:undefined],
+          ['display',()=>urinary?(plexus??=localPerfusion(body,render.inner)):undefined],
+          ['both',()=>filter?tuft:undefined],
+          ['display',()=>{
+            if(!air||!respiration)return
+            sac??=alveolus()
+            sac.attach(respiration.chest.sides[1],a.vessels!.fluid.geometry)
+            return sac
+          }],
+          ['display',()=>chambers&&(reading.medicine||reading.visit)?heart(a):undefined],
+          ['linear',()=>pump?.wall&&{scene:pump.wall}],
+          ['display',()=>gut&&a.digestive?digest(a):undefined],
+          ['display',()=>gut&&alimentary?{scene:alimentary.surface}:undefined],
+          ...slides.stages(a,reading,urine?.renal,get(5)),
+          ['linear',()=>({scene:render.panel})],
+          ['display',crossing.prepare],
+        ])
+        if(complete)staged={atlas:a,run}
+        return
+      }
+      if(id.startsWith('tour-')) {
+        const a=get(0)!,brain=get(1)!,cortex=get(5)!
+        const valid=()=>!stale()&&active&&!!film&&!observation
+        const complete=await warmup(renderer,cameras[0].camera,valid,[
+          ['both',()=>slides.villus(a)],
+          ['linear',()=>slides.hepatic(a).prepare(tracer?.enzyme)],
+          ['linear',()=>slides.cerebral(cortex)],
+          ['linear',()=>pocket??=receptor(renderer)],
+          ['linear',slides.product],
+          ['both',()=>{
+            if(!head||head.network!==a.vessels||head.sampled!==cortex.capillary){
+              head?.dispose()
+              head=cerebral(a,brain,cortex.capillary)
+            }
+            detail?.mount(head,cortex.cortex)
+            return {scene:head.scene,camera:cameras[1].camera}
+          }],
+          ['both',()=>detail],
+          ['both',()=>detail?.optics.prepare(renderer)],
+          ['display',()=>alimentary],
+          ['display',()=>alimentary&&{scene:alimentary.surface}],
+          ['both',()=>respiration],
+          ['display',()=>respiration&&{scene:respiration.detail()}],
+          ['display',()=>pump],
+          ['linear',()=>pump?.wall&&{scene:pump.wall}],
+          ['display',()=>urine],
+          ['linear',()=>tuft],
+          ['linear',()=>({scene:render.panel})],
+          ['display',crossing.prepare],
+          ['linear',()=>a.vessels?.fluid.material===blood.material?{scene:a.vessels.fluid}:undefined],
+        ])
+        if(complete)primed=a
+        return
+      }
+      if(id.startsWith('muscle-')) {
+        const buffer=await packBuffer(id)
+        if(stale() || !get(0))return
+        const model=await decodeMuscle(buffer,get(0)!)
+        if(stale())return model.dispose()
+        locomotor=locomotion(model)
+        return
+      }
+      if(id.startsWith('chest-')) {
+        const buffer=await packBuffer(id)
+        if(stale() || !get(0)) return
+        const a=get(0)!
+        const model=await decodeChest(buffer,a)
+        if(stale()) return model.dispose()
+        for(const atlas of cache.values()) if(atlas.scale==='body') installChest(atlas,model)
+        respiration=breathing(model,a)
+        return
+      }
+      if(id==='hepatocyte') {
+        const model=await liverSection(await packBuffer(id))
+        if(disposed)return model.dispose()
+        slides.install(model)
+        hepatocyte=true
+        return
+      }
+      if(id==='glomerulus') {
+        const model=await glomerulus(await packBuffer(id))
+        if(disposed) return model.dispose()
+        tuft=model
+        urine?.fit(model)
+        return
+      }
+      if(id.startsWith('lymph-')) {
+        const buffer=await packBuffer(id)
+        if(stale()||!get(0)?.digestive)return
+        const model=await decodeNode(buffer,get(0)!)
+        if(stale())return model.dispose()
+        lymph=lymphatic(model,breathingMotion)
+        return
+      }
+      if(id.startsWith('renal-')) {
+        const a=get(0)!
+        const buffer=await packBuffer(id)
+        if(stale()) return
+        const model=await decodeRenal(buffer,a.parts,a.vessels!)
+        if(stale()) return model.dispose()
+        urine=drainage(model,breathingMotion)
+        if(tuft)urine.fit(tuft)
+        return
+      }
+      if(id==='chambers') {
+        const [source,wall]=await Promise.all([
+          packBuffer(id),
+          packBuffer('myocardium').then(epicardium).catch(e=>{console.warn('Detailed muscle wall unavailable',e);return undefined}),
+        ])
+        const decoded=await decodeHeart(source,wall)
+        if(disposed) return decoded.dispose()
+        chambers=decoded
+        return
+      }
+      const found = await loadAtlas(id,id.startsWith('anatomy-')?get(0)?.digestive:undefined)
+      if(stale())return found.dispose()
+      cache.set(id,found)
+      if(found.scale==='body') {
+        if(respiration) installChest(found,respiration.chest)
+        else void request('chest-'+body)
+      }
+      if (active && id==='overview-'+body) setView({ loading:false, error:'' })
+    } catch (error) {
+      if(stale())return
+      failed.add(id)
+      if (active && needed(id)) setView({loading:false,error:'Could not load this anatomy. Retry'})
+      console.warn('Anatomy unavailable',id,error)
+    } finally {
+      if(!stale())pending.delete(id)
+      if(active&&!disposed&&film&&!stale())prepare(observation?0:5)
+      schedule()
+    }
+  }
+  function heart(a:Anatomy){
+    if(pump&&pump.network!==a.vessels){pump.dispose();pump=undefined}
+    return pump??=cardiacScene(chambers!,a.vessels!)
+  }
+  function digest(a:Anatomy){
+    if(alimentary?.tract!==a.digestive){
+      alimentary?.dispose()
+      alimentary=digestiveScene(a.digestive!,breathingMotion,a.vessels!)
+    }
+    return alimentary!
+  }
+  function ready(n: number) {
+    if (!get(0)) return false
+    if (n===1) return !!get(1)
+    if (n===5) return !!get(5)
+    return true
+  }
+  function prepare(target: number) {
+    required.clear()
+    function include(id:string) {
+      required.add(id)
+      void request(id)
+    }
+    if(film)include('chest-'+body)
+    include('overview-'+body)
+    const m=observation?.medicine
+    if(m) {
+      include('anatomy-'+body)
+      if(m.effect==='diuresis')include('glomerulus')
+      if(m.effect==='block'||m.route==='muscular')include('muscle-'+body)
+      if(m.effect==='diuresis'||m.route==='oral'||m.site==='kidney')include('renal-'+body)
+    }
+    const areas=observation?.exposure?.spec.areas
+    if(areas) {
+      include('anatomy-'+body)
+      if(areas.includes('brain'))include('brain')
+      if(areas.includes('barrier'))include('cortical')
+      if(areas.includes('kidney'))include('renal-'+body)
+      if(areas.some(s=>s==='joint'||s==='muscle'||s==='adipose'))include('muscle-'+body)
+    }
+    if(observation?.gut?.serving||areas?.includes('lymph'))include('lymph-'+body)
+    if(observation?.mode==='effort'){
+      include('anatomy-'+body)
+      include('muscle-'+body)
+    }
+    if(observation?.axis||view().focus==='pituitary')include('brain')
+    if(observation?.gut||observation?.axis)include('anatomy-'+body)
+    if(film&&!film.run.track&&film.run.field||m?.product||areas?.includes('sinusoid'))include('hepatocyte')
+    if (film && !film.run.track && film.run.field || observation?.filtration) include('glomerulus')
+    if (film && !film.run.track && film.run.field || observation?.filtration || urinaryPart(view().focus)) include('renal-'+body)
+    if ((film || view().focus==='heart') && !chambers) include('chambers')
+    if (target>0 || film && !observation) {
+      include('brain')
+      include('anatomy-'+body)
+    }
+    if (target>=2 || film && !observation) include('cortical')
+    if ((film && !observation || target>=2 && (target<5 || !flight.direct)) && !detail) detail = arteriole(renderer,() =>
+      active && !film && !flight.moving && flight.position>=2 && flight.position<=4 && Number.isInteger(flight.position),schedule,nav)
+    if(film&&!observation&&!film.run.track&&film.run.field)include('tour-'+body)
+    if(film&&observation)include('playback-'+body)
+    const missing = Array.from(failed).some(needed)
+    if(film && buffering() && !view().buffering)setView({buffering:true})
+    if (missing && !view().error) setView({loading:false,error:'Could not load this anatomy. Retry'})
+  }
+  const nav: Navigation = {
+    manual() {
+      if (view().roundTrip) {
+        cancelReturn()
+        setView({roundTrip:false})
+      }
+    },
+    hint(p,label) {
+      if (!p || !active) {
+        if (view().hint) setView({hint:null})
+        return
+      }
+      if (!label) return
+      clearTimeout(dismiss)
+      setView({hint:{text:label,x:p.x+canvas.clientWidth/2,y:p.y+canvas.clientHeight/2}})
+      dismiss = window.setTimeout(() => setView({hint:null}),2800)
+    },
+  }
+  function controls(n: ScaleIndex) {
+    return orbit(canvas,() => active && !film && !flight.moving && flight.position===n ? get(n) ?? null : null,
+      schedule,n===0 ? blood : undefined,nav)
+  }
+  const cameras = { 0:controls(0), 1:controls(1), 5:controls(5) }
+  let pendingZoom: { factor:number, point?:Point } | undefined
+  function interrupt() {
+    nav.manual()
+    toDepth(stops.indexOf(visibleStop(flight.position,flight.direct)))
+  }
+  function magnify(factor:number, point?:Point) {
+    if (view().roundTrip) interrupt()
+    const next = (pendingZoom?.factor ?? 1)*factor
+    pendingZoom = { factor:Math.max(.25,Math.min(8,next)), point }
+    schedule()
+  }
+  const detach = gestures(canvas,{
+    active: () => active && !film && (flight.moving || !Number.isInteger(flight.position)),
+    pan:interrupt, rotate:interrupt, pick:interrupt, reset() { nav.manual(); selectSystem('all') },
+    focus(p) { magnify(2,p) },
+    zoom:magnify,
+    key(k) { if (k!=='Escape') return false; retreat(); return true },
+  })
+  function navigate() {
+    cancelReturn()
+    const s = view()
+    const end = depthOf(s)
+    if (end===0 || end===1 || end===5) portraits.set(end,s)
+    pendingZoom=undefined
+    flight.aim(end,!s.roundTrip)
+    prepare(end)
+    if (s.hint) setView({hint:null})
+    schedule()
+  }
+  const unsubscribe = useAtlas.subscribe((s,prev) => {
+    if (!active) return
+    if(film) {
+      if(s.revision!==prev.revision && prev.error) {
+        failed.clear()
+        setView({error:'',loading:!get(0)})
+        prepare(observation?0:5)
+        schedule()
+      }
+      return
+    }
+    if (s.revision !== prev.revision) {
+      if (prev.error) {
+        failed.clear()
+        setView({error:'',loading:!get(0)})
+      }
+      navigate()
+    } else schedule()
+  })
+
+  function draw(time: number) {
+    raf = 0
+    const w = canvas.clientWidth, h = canvas.clientHeight
+    if (!active || !w || !h || document.hidden || !get(0)) return
+    const dt = last ? Math.min(.12,(time-last)/1000) : 1/60
+    last = time
+    const state = view()
+    const auto = film
+    const med=observation?.medicine
+    const skin=observation?.surface
+    const dermal=skin&&windowAtSkin(skin)
+    if(skin&&dermal&&(dermal.weight>0||observation?.visit?.from==='skin')&&get(0)) {
+      const thigh=skin.kind==='injection'
+      if(cuticle?.site.id!==get(0)!.id || cuticle.site.thigh!==thigh) {
+        cuticle?.dispose()
+        cuticle=cutaneous(surfaceFit(get(0)!,thigh))
+      }
+    }
+    const action=med??observation?.visit
+    const vascular=action&&!observation?.axis?transitAt(action,observation?.exposure?.spec.route):undefined
+    const dye=tracer?{levels:tracer.levels,products:tracer.field?.products}:med??observation?.colorant
+    const tissue=action && weights(action,med?.binding??observation?.binding)
+    const lensAction=action&&!action.locked&&magnification(action)
+    const fold=lensAction&&(lensAction.site==='absorption'||lensAction.site==='lacteal')?lensAction:undefined
+    const liverFlow=action?.site==='sinusoid'&&!action.locked&&dye?
+      med??{...dye,formation:observation?.exposure?.formation??0}:undefined
+    const gland=observation?.hormone
+    const air=aerosolSample(observation)
+    const nutrients=observation?.gut?.serving
+    const areas=observation?.exposure?.spec.areas
+    const fat=nutrients?.fat.relative??(areas?.includes('lymph')?observation?.gut?.absorption:undefined)
+    if(fat!=null&&!lymph)void request('lymph-'+body)
+    if(areas?.includes('kidney')&&!urine)void request('renal-'+body)
+    if(gland&&get(0)&&(hormonal?.region.id!==get(0)!.id||hormonal.region.organ!==gland.organ)) {
+      hormonal?.dispose()
+      hormonal=endocrine(locate(get(0)!,gland.organ),breathingMotion)
+    }
+    if (auto) {
+      const target = action?cranial(observation):tourDepth(auto)
+      const n = reduced.matches ? Math.round(target) : target
+      if (returning) {
+        flight.aim(n)
+        flight.advance(dt,ready,reduced.matches)
+        returning = flight.moving
+      } else if (ready(Math.floor(n)) && ready(Math.ceil(n))) flight.seek(n)
+      else if(action&&n>0&&ready(0))flight.seek(0)
+    } else if (flight.moving) flight.advance(dt,ready,reduced.matches)
+    const depth = flight.position
+    if (!auto && !flight.moving && pendingZoom) {
+      const { factor,point } = pendingZoom
+      pendingZoom = undefined
+      const local = depth===0 || depth===1 || depth===5 ? cameras[depth] : detail
+      local?.zoom(factor,point)
+    }
+    if (!auto && state.roundTrip && !flight.moving && depth===0) setView({roundTrip:false})
+    if (!auto && state.roundTrip && !flight.moving && depth===5 && !returnTimer) {
+      returnTimer = window.setTimeout(() => {
+        returnTimer = 0
+        if (active && !film && view().roundTrip) setView(s=>({ ...home,roundTrip:true,revision:s.revision+1 }))
+      },1400)
+    }
+    const direct = !auto && flight.direct && depth>1 && depth<5
+    const between = direct || !Number.isInteger(depth)
+    const displayed = visibleStop(depth,direct)
+    const traveling = !!auto?.playing && between || flight.moving
+    if (state.movingCamera !== traveling || state.displayed!==displayed) setView({movingCamera:traveling,displayed})
+    const animate = !auto && !tracer && !observation && state.moving && (depth===0 || depth>1 && (depth<5||!state.focus))
+    if (animate) elapsed += dt
+    const clock = observation?.vital.seconds ?? (reduced.matches ? 0 : tracer?.motion ?? (auto ? auto.minutes*60 : elapsed))
+    const physiology=observation?.vital??vitals(clock)
+    breathingMotion.update(get(0)?.vessels,physiology.lung.breath)
+    const stance=posture(body,observation?.vital.stride)
+    const effort=auto && (tissue?.muscle?{weight:tissue.muscle,arm:false,phase:-.61,knee:0}:muscleWindow(observation))
+    if(effort && !locomotor)void request('muscle-'+body)
+    const ratio=display.ratio(w,h,devicePixelRatio,dt,!!auto?.playing,animate,traveling)
+    if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio)||renderer.getPixelRatio()!==ratio)
+      renderer.setDrawingBufferSize(w,h,ratio)
+    let animating = false
+    if(pump && pump.network!==get(0)?.vessels){
+      pump.dispose()
+      pump=undefined
+    }
+    if(auto&&(auto.view==='blood'||vascular)&&!auto.inspecting&&get(0)&&chambers){
+      heart(get(0)!).align(physiology)
+    }
+    function sample(n: ScaleIndex) {
+      const a = get(n)!
+      const control = cameras[n]
+      const initial: View = { ...state,...home,system:state.system,scale:n===0?'body':n===1?'brain':'cortical' }
+      const current = auto ? { ...initial,system:'all' as const }
+        : depthOf(state)===n ? state : portraits.get(n) ?? initial
+      const key = [body,current.focus,current.system,current.whole,!!auto].join('/')
+      if (initialized.get(n)!==key) {
+        control.reset(!initialized.has(n) || (traveling && !returning) || reduced.matches,a,current)
+        initialized.set(n,key)
+      }
+      const frame = control.step(a,reduced.matches?1:1-Math.exp(-Math.max(dt,.016)*12),promptSpace,current)
+      animating ||= frame.unsettled
+      if (n===0 && (current.focus || current.system==='nerves' || frame.zoom>1.55)) void request('anatomy-'+body)
+      if (n===0 && frame.zoom>1.8) void request('brain')
+      if (n===1) void request('cortical')
+      if(n===0 && (auto && !auto.run.track && auto.run.field || urinaryPart(current.focus))) void request('renal-'+body)
+      if(n===0 && !respiration) void request('chest-'+body)
+      const magnify=auto && airWindow(observation)
+      if(magnify && magnify.phase>-.45 && respiration){
+        sac??=alveolus()
+        sac.attach(respiration.chest.sides[1],a.vessels!.fluid.geometry)
+      }
+      const delivery=tracer
+      const hepatic=n===0&&delivery&&auto?.view==='liver'&&!auto.inspecting?
+        (base:typeof frame.framing)=>slides.hepatic(a).guided(base,auto,delivery,w/h):undefined
+      let pose = auto && action && n===0 ? medicinePose(a,frame.framing,w/h,action,urine?.renal,locomotor?.select(false).site,respiration?.chest,observation,sac?.focal,hormonal?.region.site,lymph?.node,skin?cuticle?.site.venous.p:undefined)
+        : auto && observation && n===0 ? chestPose(a,frame.framing,w/h,observation,respiration?.chest,sac?.focal)
+        : auto ? guided(a,frame.framing,auto,w/h,urine?.renal,{vital:physiology,heart:pump},!!tuft,hepatic) : frame.framing
+      if(n===0 && auto && !observation && pose!==frame.framing)pose={...pose,center:breathingMotion.point(pose.center)}
+      if(n===0&&vascular)pose=circuitPose(a.vessels!,pose,w/h,vascular,{vital:physiology,heart:pump},skin?cuticle?.site.venous.t:undefined)
+      if(n===0&&med?.effect==='gastric'&&!med.locked&&med.site==='stomach'&&
+        (vascular?.gastric!=null||med.from==='gland'))
+        pose=slides.corpus(a).follow(pose,med.from==='gland',med.phase,w/h,breathingMotion)
+      if(n===0&&auto&&action&&liverFlow)
+        pose=slides.hepatic(a).guided(pose,auto,liverFlow,w/h,action.phase,breathingMotion)
+      if(n===0 && !action && effort && locomotor)pose=approachMuscle(pose,w/h,effort,locomotor.select(effort.arm),stance)
+      if(n===0&&gland&&action&&hormonal)pose=endocrinePose(pose,w/h,action,hormonal.region,breathingMotion)
+      if(n===0&&skin&&cuticle)pose=skinPose(pose,w/h,skin,cuticle.site)
+      const nephron=n===0&&action&&urine&&(action.site!=='glomerulus'&&action.from!=='glomerulus'||tuft)?
+        renalVisit(pose,urine.renal.sides[1],action,w/h,breathingMotion,med?.binding??observation?.binding):undefined
+      const gastric=n===0&&auto&&!auto.inspecting&&action?.site==='gland'&&!action.locked&&
+        (med?.effect==='gastric'||observation?.exposure?.at.ph!=null)?
+        slides.corpus(a).guided(pose,action.phase,w/h,breathingMotion,observation?.gut?.water??0,action.next==='binding',med?.effect==='gastric'):undefined
+      const resistance=n===0&&auto&&med&&med.effect==='pressure'?
+        resistanceVisit(a.vessels!,pose,w/h,med,physiology,breathingMotion):undefined
+      return {a,current,frame,pose:resistance?.pose??gastric?.pose??nephron?.pose??pose,nephron,gastric,resistance}
+    }
+    const bodyFrame = depth<1 ? sample(0) : null
+    const emerging=auto?.view==='wide'&&!auto.inspecting&&tracer&&!reduced.matches?auto.progress:null
+    const brainFrame = depth>0 && (depth<2 || direct || emerging!=null&&emerging>.49) ? sample(1) : null
+    if(brainFrame && get(0) && (head?.network!==get(0)!.vessels || head?.sampled!==get(5)?.capillary)) {
+      head?.dispose()
+      head=cerebral(get(0)!,brainFrame.a,get(5)?.capillary)
+    }
+    if(brainFrame&&auto&&observation?.exposure){
+      brainFrame.pose=neuralPose(brainFrame.a,brainFrame.pose,w/h,observation,head?.route.tissueSite)
+    }
+    if (bodyFrame && brainFrame) {
+      const h = bodyFrame.a.bounds.get('brain')!, c = brainFrame.a.bounds.get('cortex')!
+      const ratio = (c.max.z-c.min.z)/(h.max.z-h.min.z)
+      const [bodyPose,brainPose] = registerHead(bodyFrame.pose,brainFrame.pose,
+        h.getCenter(new Vector3()),c.getCenter(new Vector3()),ratio,depth)
+      bodyFrame.pose = bodyPose
+      brainFrame.pose = brainPose
+    }
+    const renalGuide=bodyFrame?.nephron
+    const renalField=tracer??med??(observation?.filtration&&observation.colorant?
+      {...observation.colorant,strength:{filtration:observation.filtration.filtered/170}}:undefined)
+    const region=observation?.axis&&observation.visit&&windowAt(observation.axis,observation.visit)
+    function paint(n: ScaleIndex,out: WebGLRenderTarget | null = null,focus?:string) {
+      const { a,current,frame,pose } = n===0 ? bodyFrame! : n===1 ? brainFrame! : sample(5)
+      const entrance=(direct?head?.route.tissueSite:head?.route.site)??pose.center
+      const departing=n===1&&head&&emerging!=null&&emerging<.646?
+        withdrawal(travelPose(a,pose,depth,w/h,direct,entrance),emerging,w/h,head):null
+      const camera=crossing.place(a,departing??pose,departing?1:depth,w/h,direct,entrance,auto?.pose)
+      if (auto && !between) cameras[n].camera.copy(camera)
+      const isolate = n===0 ? ease(depth,.23,.76) : 0
+      const surface = focus ? {...current,focus,surface:'glass' as const,opacity:focus==='pituitary'?16:25} : between ? { ...current, focus:null, surface:'glass' as const,
+        opacity:n===0 ? current.opacity*(1-isolate) : n===1 ? current.opacity+(.94*100-current.opacity)*ease(depth,1,1.55) : current.opacity } : current
+      const contact=surface.focus==='synapse'||auto?.view==='synapse'
+      if(n===5&&a.cortex&&(contact||!surface.focus&&surface.surface==='glass')){
+        slides.cerebral(a).mounted(renderer,out,camera,clock,contact)
+        if(tracer&&!contact)field.draw(a,camera,out,tracer)
+        return
+      }
+      const preview=auto?.playing && display.preview && pose.span>.21
+      const mesh=preview && n===0 ? cache.get('overview-'+body) ?? a : a
+      const digestive=n===0 && a.digestive
+      const conduit=n===0&&auto&&!auto.inspecting&&med?.effect==='gastric'&&!med.locked&&
+        (vascular?.gastric!=null||med.site==='gland'||med.site==='stomach'&&med.from==='gland')?med:undefined
+      const exit=conduit?.site==='gland'?conduit.phase>.665:conduit?.from==='gland'
+      const escort=conduit?exit&&conduit.site==='stomach'?1-ease(conduit.phase,.41,.952):1:0
+      const exposure=digestive?(auto&&action?tissue!.gut:reveal(digestive,camera,surface,breathingMotion,tracer,auto))*(1-isolate)*
+        (vascular?.gastric!=null?ease(vascular.gastric,.5,.87):1)*(1-.72*escort):0
+      const levels=dye?.levels,products=dye?.products
+      const directed=n===0&&auto&&!auto.inspecting&&!observation&&auto.pose.zoom<=1.05
+      const guiding=directed&&auto.view==='blood'
+      const intestinal=directed&&auto.view==='gut'&&tracer?.field?intestinalPhase(auto.progress):
+        n===0&&fold?fold.phase:0
+      const interior=ease(intestinal,0,.08)*(1-ease(intestinal,.64,.807))
+      const filtering=n===0&&renalField&&auto&&!auto.inspecting&&(renalGuide?.filter!=null||tracer?.field&&(auto.view==='liver'||auto.view==='end'))
+      const corpuscle=filtering&&tuft&&urine?1-ease(camera.top-camera.bottom,.002,.017):0
+      const immersion=Math.max(corpuscle,interior*(1-ease(camera.top-camera.bottom,.003,.027)))
+      const transit=guiding?auto.progress:action?.site==='lacteal'?undefined:
+        intestinal>.66?intestinal-1:n===0&&action?.site==='portal'&&!action.locked?-.21+.31*action.phase:undefined
+      const hepatic=directed&&auto.view==='liver'&&tracer?.field?
+        ease(auto.progress,.018,.093)*(1-ease(auto.progress,.778,.836)):n===0&&action&&tissue?tissue.hepatic:0
+      const opening=hepatic?{organ:'liver',weight:hepatic}:undefined
+      const link=n===0?vascular:undefined
+      const light=link?circuitLight(a.vessels!,link):transit!=null?passageLight(a.vessels!,transit):opening?organLight(a.vessels!,opening):undefined
+      const follow=escort?slides.corpus(a).illuminate(exit,escort*ease(link?.gastric??1,.471,.724),light):undefined
+      const route=follow?.light??light
+      const aperture=transit==null?0:ease(transit,-.34,-.251)*(1-ease(transit,.086,.184))
+      const through=guiding?auto.progress:link?.t??0
+      const tracking=guiding?1:link?link.weight*(1-ease(link.gastric??link.brachial??link.renal,0,.41))*ease(link.entry?.progress??1,.47,.94):0
+      const lungPass=tracking*ease(through,.321,.411)*(1-ease(through,.5,.601))
+      const cardiac=n===0 && (surface.focus==='heart'||!surface.focus&&(surface.system==='all'||surface.system==='vessels'))
+      const across=surface.focus==='heart' || auto?.view==='heart'
+      let viewHeart=0
+      if(cardiac) {
+        const center=a.bounds.get('heart')!.getCenter(new Vector3()).project(camera)
+        const coverage=ease(1.13-Math.max(Math.abs(center.x),Math.abs(center.y)),0,.23)
+        const selected=!auto || observation || auto.view==='blood'||auto.inspecting || auto.view==='wide'
+        viewHeart=tissue && auto?tissue.heart:across ? 1 : selected?coverage*(1-ease(pose.span,.25,observation?.66:.65))*(1-isolate):0
+        if(link)viewHeart+=(coverage*(1-lungPass*.39)-viewHeart)*tracking
+        if(viewHeart>.001||dye) {
+          if(chambers) pump??=cardiacScene(chambers,a.vessels!)
+          else void request('chambers')
+        }
+      }
+      const detailWall=viewHeart>.001 && (across||pose.span<.61) ? pump?.wall:undefined
+      const chest=tracking?tracking*ease(through,0,.225)*(1-ease(through,.703,.88)):
+        auto && pump && (observation||auto.view==='heart'||auto.view==='blood')?viewHeart*.68:0
+      const neuralChest=!!surface.focus&&['nerve_vagus','nerve_phrenic','nerve_cardiac','nerve_pulmonary'].includes(surface.focus)
+      const lung=pulmonaryPart(surface.focus)
+      const pulmonary=n===0 && !!respiration && surface.surface==='glass' && (lung || neuralChest || !surface.focus &&
+        (surface.system==='organs'||surface.system==='all') && (!!observation&&!action||!!tissue?.thorax||auto?.view==='blood'||!auto&&pose.span<.9))
+      const ventilation=pulmonary && observation ? (1-ease(pose.span,.46,.87))*.85*(tissue?.thorax??1)*(1-.62*tracking):0
+      const filtration=n===0 && urine && surface.surface==='glass' ?
+        (urinaryPart(surface.focus)?1:auto&&tissue?tissue.urinary:renalView(auto))*(1-isolate):0
+      const fed=digestive&&(exposure>.001||tracer?.balance||observation?.gut)
+      if(fed&&digestive){
+        const alimentary=digest(a)
+        const focus=action?.site??auto?.view
+        const expose=focus==='gut'&&!action&&!auto?.inspecting?ease(auto?.progress??0,0,.143)
+          :focus==='absorption'||focus==='gut'||focus==='lacteal'||focus==='portal'||focus==='blood'?1:0
+        alimentary.update(renderer,camera,surface,exposure,clock,tracer,observation?.gut,expose)
+      }
+      const atlas=surface.focus==='pituitary'&&surface.surface==='glass'&&get(1)
+      if(atlas&&(cortex?.body!==mesh||cortex.brain!==atlas))cortex=cortexLayer(mesh,atlas)
+      const overlays=atlas?cortex?.parts:fed?alimentary?.moving:undefined
+      render.paint(mesh,surface,camera,clock,frame.cut,frame.unsettled || between || !!auto?.playing,Math.max(isolate,immersion),out,!!tracer||!!med,
+        Math.max(chest,escort,exposure,filtration,ventilation,aperture,tissue?.liver??0,surface.focus?.startsWith('nerve_')?.5:0),detailWall,filtration>.42,pulmonary,physiology,stance,overlays,Math.max(escort,tracking?chest:0),opening)
+      const pelvis=localView(surface.focus)&&surface.surface==='glass'
+      if (n===0 && (!surface.focus||pelvis) && surface.surface!=='slice') {
+        const foreground=Math.max(tissue?.gut??0,tissue?.urinary??0)*(1-tracking)*(1-escort)
+        const strength = pelvis?1:tracer ? Math.min(1,.22+tracer.systemic*.07) : observation ? .88-.74*foreground : surface.system==='vessels' ? .94 : surface.system==='all' && surface.surface==='glass' ? .19 : 0
+        blood.draw(renderer,camera,a.vessels!,clock,strength*(1-isolate)*(1-immersion),surface.route,levels,out,products,physiology,stance,pump&&surface.surface==='glass'?viewHeart:0,pelvis?'pelvic':undefined,route,Math.max(filtration,interior,hepatic,foreground,escort),follow,observation?.effort?.load)
+      }
+      if(pulmonary) respiration?.draw(renderer,camera,out,physiology,(1-isolate)*(neuralChest?.55:1)*(1-lungPass*.36),neuralChest?null:surface.focus,med?med.site==='lungs'&&med.route==='inhaled'&&med.effect!=='aerosol':!air&&!!observation||lung,auto,action?.site,air,sac?.field,observation?.physiology)
+      if(n===0 && observation && effort && effort.weight>.001)locomotor?.draw(renderer,camera,out,observation,effort,stance)
+      if(n===0&&gland&&hormonal&&tissue?.hormone)hormonal.draw(renderer,camera,out,tissue.hormone,gland,clock)
+      if(n===0&&lymph&&fat!=null&&tissue?.lymph)lymph.draw(renderer,camera,out,tissue.lymph,clock,fat)
+      if(n===0&&skin&&cuticle)cuticle.draw(renderer,camera,out,skin,clock)
+      if (digestive && exposure>.001)alimentary?.draw(renderer,camera,out)
+      if(n===0 && isolate<1) {
+        const show=neuralView(surface,pose.span,observation)
+        if(show&&show.strength>.002) {
+          show.strength*=1-isolate
+          nerves??=peripheral(body,cardiacOrigin(a.vessels!))
+          const fill=exposure>.001?alimentary?.distention??0:0
+          nerves.draw(renderer,camera,out,show,physiology,observation,stance,reduced.matches?0:clock,mesh,fill)
+        }
+      }
+      if (filtration>.001) urine?.draw(renderer,camera,out,surface,filtration,clock,tracer,med,observation?.filtration,!!corpuscle)
+      if(corpuscle&&tuft&&renalField)urine?.detail(renderer,out,camera,clock,tuft,renalField,false)
+      const urinary=n===0 && filtration>.001 && urinaryPart(surface.focus)
+      if(urinary)
+        blood.draw(renderer,camera,a.vessels!,clock,.87*filtration,null,levels,out,products,physiology,stance,0,'urinary')
+      if(n===0&&(pelvis||urinary)){
+        plexus??=localPerfusion(body,render.inner)
+        plexus.draw(renderer,camera,out,physiology,urinary?'urinary':'pelvic',urinary?filtration:1-isolate,levels,products)
+      }
+      if(n===1 && !surface.focus && surface.surface==='glass'){
+        const csf=observation?.exposure?.strength.csf
+        if(action?.site==='csf'&&csf!=null){
+          fluid??=ventricles(a.parts.get('ventricles')!)
+          fluid.draw(renderer,camera,out,clock,csf)
+        }else head?.draw(renderer,camera,out,depth,clock,physiology,dye)
+      }
+      if(viewHeart>.001 && surface.surface!=='surface' && pump) {
+        pump.draw(renderer,camera,out,physiology,viewHeart,surface.surface==='slice'?frame.cut:2)
+      }else if(n===0&&dye)pump?.align(physiology)
+      if(dye && n===0 && !surface.focus && surface.surface!=='slice' && (surface.system==='all'||surface.system==='vessels'))
+        solute.draw(renderer,camera,out,a,dye,physiology,exposure,med,(1-isolate)*(1-immersion)*(1-.84*interior),observation?.gut,stance,pump,route)
+      if (tracer && !surface.focus && surface.surface!=='slice' && (surface.system==='all'||surface.system==='vessels'))
+        field.draw(a,camera,out,tracer,n===0?exposure*(1-corpuscle):1-isolate,n===0?alimentary?.perfusion.value:0)
+    }
+    function vessel() { detail!.draw(depth,clock,w,h,auto,tracer,reduced.matches?undefined:head,get(5)?.cortex) }
+    function base() {
+      if(region?.key&&depth===0) crossing.mix(()=>paint(0),out=>paint(0,out,region.key!),region.weight)
+      else if (depth<=1) crossing.mix(() => paint(1),out => paint(0,out),1-ease(depth,.65,.84))
+      else if (direct) crossing.mix(() => paint(5),out => paint(1,out),1-ease(depth,3.07,3.73))
+      else if (emerging!=null && emerging>.49) crossing.mix(vessel,out=>paint(1,out),ease(emerging,.49,.55))
+      else if (depth<2) crossing.mix(vessel,out => paint(1,out),1-ease(depth,1.62,1.79))
+      else if (depth<=4) vessel()
+      else if (depth===5 && auto && (auto.view==='receptor'||auto.view==='adenosine')) {
+        pocket??=receptor(renderer)
+        const t = reduced.matches || auto.inspecting ? 1 : pocketDepth(auto)
+        crossing.mix(() => pocket!.draw(auto,t,reduced.matches),out => paint(5,out),1-ease(t,.37,.92))
+      } else crossing.mix(vessel,out => paint(5,out),ease(depth,4.43,4.57))
+    }
+    try {
+      const gastric=bodyFrame?.gastric
+      const resistance=bodyFrame?.resistance
+      const registered=resistance||gastric||renalGuide?.wall||fold||liverFlow||tracer&&(auto?.view==='gut'||auto?.view==='liver')
+      const mount=bodyFrame&&registered&&auto&&(!auto.inspecting||resistance||renalGuide?.carrier)?{
+        camera:crossing.place(bodyFrame.a,bodyFrame.pose,0,w/h,false,bodyFrame.pose.center,auto.pose),motion:breathingMotion,
+        resistance,carrier:renalGuide?.carrier,wall:gastric?.wall??renalGuide?.wall,gastric:gastric?.weight,pump:gastric?.pump,
+      }:undefined
+      const lens=auto&&renalGuide?.filter==null?slides.focus(auto,get(0)!,clock,tuft,tracer,observation,get(5),mount):undefined
+      const exchangePhase=auto && airWindow(observation)
+      const hormone=closeup(action)
+      const kidney=renalGuide?.filter??(auto&&!auto.inspecting&&tracer?.field?renalWindow(auto)?.weight:undefined)
+      if(kidney&&bodyFrame&&auto&&tuft&&renalField&&urine){
+        const {a,pose}=bodyFrame
+        const camera=crossing.place(a,pose,0,w/h,false,pose.center,auto.pose)
+        crossing.mix(base,out=>urine!.detail(renderer,out,camera,clock,tuft!,renalField,true),kidney,true)
+      } else if(hormone?.weight&&gland&&hormonal&&bodyFrame&&auto) {
+        const {a,pose}=bodyFrame
+        const camera=crossing.place(a,pose,0,w/h,false,pose.center,auto.pose)
+        const inner=(out:WebGLRenderTarget|null)=>hormonal!.detail(renderer,camera,out,gland,clock)
+        if(hormone.under&&lens)crossing.mix(()=>inner(null),lens.render,lens.weight,true)
+        else crossing.mix(base,inner,hormone.weight,true)
+      } else if(skin&&cuticle&&dermal?.detail&&bodyFrame&&auto) {
+        const {a,pose}=bodyFrame
+        const camera=crossing.place(a,pose,0,w/h,false,pose.center,auto.pose)
+        crossing.mix(base,out=>cuticle!.detail(renderer,camera,out,skin,clock),dermal.detail,true)
+      } else if(lens) {
+        const under=lens.under
+        crossing.mix(under?()=>under(null):base,lens.render,lens.weight,true)
+      } else if(exchangePhase && exchangePhase.weight>0 && auto && respiration && sac && bodyFrame) {
+        const {a,pose}=bodyFrame
+        const camera=crossing.place(a,pose,0,w/h,false,pose.center,auto.pose)
+        const frame=pulmonaryFrame(respiration.chest.sides[1],cardiacOrigin(a.vessels!),physiology)
+        crossing.mix(base,out=>sac!.draw(renderer,out,physiology,camera,frame,air),exchangePhase.weight,true)
+      } else base()
+      canvas.dataset.depth = depth.toFixed(4)
+      canvas.dataset.scale = displayed
+      if(auto&&state.buffering&&!buffering()&&!state.error)setView({buffering:false})
+    } catch (error) {
+      console.warn('Anatomy drawing failed',error)
+      setView({error:'Unable to draw this view. Retry'})
+      return
+    }
+    const settling = animating && !auto?.playing
+    if ((settling || animate || flight.moving) && !state.error) schedule()
+    else if (!auto) last = 0
+  }
+
+  const prompt = document.getElementById('describe')
+  const app = document.getElementById('app')
+  const transport = document.getElementById('transport')
+  let promptSpace = 0
+  const observer = new ResizeObserver(() => {
+    const box = prompt?.getBoundingClientRect()
+    const controlsHeight = transport?.offsetHeight ?? 0
+    if (box?.height) app?.style.setProperty('--prompt-height',box.height+'px')
+    promptSpace = box?.height ? canvas.getBoundingClientRect().bottom-box.top+20+controlsHeight : 0
+    schedule()
+  })
+  observer.observe(canvas)
+  if (prompt) observer.observe(prompt)
+  if (transport) observer.observe(transport)
+  const visibility = () => { last=0; schedule() }
+  const preference = () => { setView({moving:!reduced.matches}); schedule() }
+  reduced.addEventListener('change',preference)
+  document.addEventListener('visibilitychange',visibility)
+  function show(next: Body,exposure?: Transport,playback?: Frame,reading?:Observation) {
+    const changed = body!==next
+    const resume = active && !changed && !film && !playback
+    const previous = film
+    if (!playback || changed || playback.playing || previous && playback.film!==previous.film) returning=false
+    else if (!previous && active) returning = true
+    film = playback
+    tracer = exposure
+    observation=reading
+    if (resume) { schedule(); return }
+    if(!film&&view().buffering)setView({buffering:false})
+    if (changed) {
+      generation++
+      for(const id of pending)if(id.includes('-'))pending.delete(id)
+      primed=undefined
+      staged=undefined
+      setView({error:'',loading:true})
+      locomotor?.dispose()
+      locomotor=undefined
+      nerves?.dispose()
+      nerves=undefined
+      plexus?.dispose()
+      plexus=undefined
+      cuticle?.dispose()
+      cuticle=undefined
+      hormonal?.dispose()
+      hormonal=undefined
+      respiration?.dispose()
+      respiration=undefined
+      head?.dispose()
+      head=undefined
+      cortex=undefined
+      pump?.dispose()
+      pump=undefined
+      urine?.dispose()
+      urine=undefined
+      lymph?.dispose()
+      lymph=undefined
+      alimentary?.dispose()
+      alimentary=undefined
+      slides.release()
+      body = next
+      for (const [id,a] of cache) if (id.includes('-')) { a.dispose(); cache.delete(id) }
+      initialized.clear()
+      portraits.clear()
+      failed.clear()
+      detail?.clear()
+      flight.seek(0)
+    }
+    if (!active || changed) last=0
+    active = true
+    if (!get(0) && !view().loading) setView({loading:true})
+    if (film) {
+      cancelReturn()
+      prepare(observation?0:5)
+      schedule()
+    } else {
+      if (previous) elapsed = previous.minutes*60
+      navigate()
+    }
+  }
+  function hide() {
+    if (!active) return false
+    cancelReturn()
+    active=false
+    if(view().buffering)setView({buffering:false})
+    returning=false
+    film=undefined
+    tracer=undefined
+    observation=undefined
+    cancelAnimationFrame(raf)
+    raf=0
+    nav.hint(null)
+    return true
+  }
+  function dispose() {
+    disposed=true
+    hide()
+    clearTimeout(dismiss)
+    unsubscribe()
+    observer.disconnect()
+    app?.style.removeProperty('--prompt-height')
+    document.removeEventListener('visibilitychange',visibility)
+    reduced.removeEventListener('change',preference)
+    Object.values(cameras).forEach(c => c.destroy())
+    detach()
+    for (const a of cache.values()) a.dispose()
+    detail?.dispose()
+    respiration?.dispose()
+    locomotor?.dispose()
+    nerves?.dispose()
+    sac?.dispose()
+    plexus?.dispose()
+    hormonal?.dispose()
+    cuticle?.dispose()
+    head?.dispose()
+    fluid?.dispose()
+    tuft?.dispose()
+    lymph?.dispose()
+    urine?.dispose()
+    pump?.dispose()
+    alimentary?.dispose()
+    chambers?.dispose()
+    pocket?.dispose()
+    field.dispose()
+    slides.dispose()
+    solute.dispose()
+    blood.dispose()
+    crossing.dispose()
+    render.dispose()
+  }
+  return { show,hide,dispose }
+}
