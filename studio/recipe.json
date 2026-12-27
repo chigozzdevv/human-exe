@@ -1,0 +1,1259 @@
+{
+  "scenes": {
+    "female": {
+      "file": "bodies/female.glb",
+      "metadata": "bodies/female.json",
+      "geometrySha256": "0f7558b7d4c424e81fa5efe893d58a3f1ddd4b4624ffbc073c07c044beafe5c2",
+      "metadataSha256": "aab40a24cb206b40eda80447d8b202229941394bdd24804a10f1eb3ab20cb076",
+      "unit": "1 m",
+      "credit": "Adapted from Kristen Browne and Heidi Schlehlein, HuBMAP Human Reference Atlas 3D Reference Organ Set for Female v1.10 (2026), https://doi.org/10.48539/HBM637.DWBM.744, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Selection, alignment, grouping, simplification and recoloring. Includes Visible Human and Allen brain structures. Renal hila regrouped with kidneys. Illustrative breathing and cardiac morphs added.",
+      "materials": [
+        {
+          "name": "body",
+          "alphaMode": "BLEND",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5686274766921997,
+              0.7529411911964417,
+              0.8196078538894653,
+              0.12941177189350128
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "brain",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8078431487083435,
+              0.7058823704719543,
+              0.6509804129600525,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "spine",
+          "alphaMode": "BLEND",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.7803921699523926,
+              0.7803921699523926,
+              0.7411764860153198,
+              0.5843137502670288
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "atrium_L",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.929411768913269,
+              0.5137255191802979,
+              0.3921568691730499,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "ventricle_L",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.843137264251709,
+              0.3294117748737335,
+              0.27843138575553894,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "atrium_R",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.6823529601097107,
+              0.40784314274787903,
+              0.41960784792900085,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "ventricle_R",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.729411780834198,
+              0.3137255012989044,
+              0.30588236451148987,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "septum",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8352941274642944,
+              0.45490196347236633,
+              0.3843137323856354,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "valves",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              1,
+              0.8156862854957581,
+              0.6509804129600525,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "papillary",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8509804010391235,
+              0.5921568870544434,
+              0.47058823704719543,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "portal_in",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.9372549057006836,
+              0.6274510025978088,
+              0.29411765933036804,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "hepatic_out",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.43921568989753723,
+              0.7372549176216125,
+              0.7686274647712708,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "aorta",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.843137264251709,
+              0.40784314274787903,
+              0.34117648005485535,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "carotid",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.9333333373069763,
+              0.501960813999176,
+              0.364705890417099,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "vessels",
+          "alphaMode": "BLEND",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5411764979362488,
+              0.686274528503418,
+              0.772549033164978,
+              0.7607843279838562
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "lung_L",
+          "alphaMode": "BLEND",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.501960813999176,
+              0.7843137383460999,
+              0.8078431487083435,
+              0.3960784375667572
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "lung_R",
+          "alphaMode": "BLEND",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.501960813999176,
+              0.7843137383460999,
+              0.8078431487083435,
+              0.3960784375667572
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "trachea",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8470588326454163,
+              0.7803921699523926,
+              0.7254902124404907,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "bronchi",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8980392217636108,
+              0.8078431487083435,
+              0.6901960968971252,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "kidney_L",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.6745098233222961,
+              0.3803921639919281,
+              0.3921568691730499,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "kidney_R",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.6745098233222961,
+              0.3803921639919281,
+              0.3921568691730499,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "liver",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.6666666865348816,
+              0.3843137323856354,
+              0.3333333432674408,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "pancreas",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.843137264251709,
+              0.6392157077789307,
+              0.40392157435417175,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "gallbladder",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5137255191802979,
+              0.6000000238418579,
+              0.3686274588108063,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "duodenum",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.95686274766922,
+              0.6784313917160034,
+              0.4588235318660736,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "jejunum",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8705882430076599,
+              0.5843137502670288,
+              0.4588235318660736,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "ileum",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.843137264251709,
+              0.529411792755127,
+              0.4274509847164154,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "colon",
+          "alphaMode": "BLEND",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.7372549176216125,
+              0.4941176474094391,
+              0.47058823704719543,
+              0.5568627715110779
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        }
+      ]
+    },
+    "male": {
+      "file": "bodies/male.glb",
+      "metadata": "bodies/male.json",
+      "geometrySha256": "a734af1a44cdeb21c67e11c3449acf381d84868f96b1c22fe512c4fd8b9574b4",
+      "metadataSha256": "2fb53d470a1731bac801db945921ccb124ca075825a4b05a21064d05fafc1033",
+      "unit": "1 m",
+      "credit": "Adapted from Kristen Browne and Heidi Schlehlein, HuBMAP Human Reference Atlas 3D Reference Organ Set for Male v1.10 (2026), https://doi.org/10.48539/HBM833.WZWN.425, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Selection, alignment, grouping, simplification and recoloring. Includes Visible Human and Allen brain structures. Renal hila regrouped with kidneys. Illustrative breathing and cardiac morphs added.",
+      "materials": [
+        {
+          "name": "body",
+          "alphaMode": "BLEND",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5686274766921997,
+              0.7529411911964417,
+              0.8196078538894653,
+              0.12941177189350128
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "brain",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8078431487083435,
+              0.7058823704719543,
+              0.6509804129600525,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "spine",
+          "alphaMode": "BLEND",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.7803921699523926,
+              0.7803921699523926,
+              0.7411764860153198,
+              0.5843137502670288
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "atrium_L",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.929411768913269,
+              0.5137255191802979,
+              0.3921568691730499,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "ventricle_L",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.843137264251709,
+              0.3294117748737335,
+              0.27843138575553894,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "atrium_R",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.6823529601097107,
+              0.40784314274787903,
+              0.41960784792900085,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "ventricle_R",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.729411780834198,
+              0.3137255012989044,
+              0.30588236451148987,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "septum",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8352941274642944,
+              0.45490196347236633,
+              0.3843137323856354,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "valves",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              1,
+              0.8156862854957581,
+              0.6509804129600525,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "papillary",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8509804010391235,
+              0.5921568870544434,
+              0.47058823704719543,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "portal_in",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.9372549057006836,
+              0.6274510025978088,
+              0.29411765933036804,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "hepatic_out",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.43921568989753723,
+              0.7372549176216125,
+              0.7686274647712708,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "aorta",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.843137264251709,
+              0.40784314274787903,
+              0.34117648005485535,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "carotid",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.9333333373069763,
+              0.501960813999176,
+              0.364705890417099,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "vessels",
+          "alphaMode": "BLEND",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5411764979362488,
+              0.686274528503418,
+              0.772549033164978,
+              0.7607843279838562
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "lung_L",
+          "alphaMode": "BLEND",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.501960813999176,
+              0.7843137383460999,
+              0.8078431487083435,
+              0.3960784375667572
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "lung_R",
+          "alphaMode": "BLEND",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.501960813999176,
+              0.7843137383460999,
+              0.8078431487083435,
+              0.3960784375667572
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "trachea",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8470588326454163,
+              0.7803921699523926,
+              0.7254902124404907,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "bronchi",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8980392217636108,
+              0.8078431487083435,
+              0.6901960968971252,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "kidney_L",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.6745098233222961,
+              0.3803921639919281,
+              0.3921568691730499,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "kidney_R",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.6745098233222961,
+              0.3803921639919281,
+              0.3921568691730499,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "liver",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.6666666865348816,
+              0.3843137323856354,
+              0.3333333432674408,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "pancreas",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.843137264251709,
+              0.6392157077789307,
+              0.40392157435417175,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "gallbladder",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5137255191802979,
+              0.6000000238418579,
+              0.3686274588108063,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "duodenum",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.95686274766922,
+              0.6784313917160034,
+              0.4588235318660736,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "jejunum",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8705882430076599,
+              0.5843137502670288,
+              0.4588235318660736,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "ileum",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.843137264251709,
+              0.529411792755127,
+              0.4274509847164154,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "colon",
+          "alphaMode": "BLEND",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.7372549176216125,
+              0.4941176474094391,
+              0.47058823704719543,
+              0.5568627715110779
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        }
+      ]
+    },
+    "neuron": {
+      "file": "cells/cortex/neuron.glb",
+      "metadata": "cells/cortex/neuron.json",
+      "geometrySha256": "7e0c513d1c79dd60d6994ea07863bfba9d00e3e9c05e1380081700e3281c3a32",
+      "metadataSha256": "6bc78da56421d80e711e9f8b2f0399f30d174a02dad25c38a9a863c0357df2ab",
+      "unit": "100 µm",
+      "credit": "H01, Shapson-Coe et al. Science (2024) doi:10.1126/science.adk4858. Lichtman Lab, Harvard and Connectomics at Google. https://h01-release.storage.googleapis.com/data.html CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Segment 751294744. Mesh decoded, selected, recentered, scaled and recolored. Detailed view cropped.",
+      "materials": [
+        {
+          "name": "cortical_segment_751294744",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8745098114013672,
+              0.7254902124404907,
+              0.5843137502670288,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        }
+      ]
+    },
+    "detail": {
+      "file": "cells/cortex/detail.glb",
+      "metadata": "cells/cortex/neuron.json",
+      "geometrySha256": "e6dbb2a8c9c687e2534b2e742bc119e7dcc0ad3a69b33d7b5eeb7da4ea37bc63",
+      "metadataSha256": "6bc78da56421d80e711e9f8b2f0399f30d174a02dad25c38a9a863c0357df2ab",
+      "unit": "100 µm",
+      "credit": "H01, Shapson-Coe et al. Science (2024) doi:10.1126/science.adk4858. Lichtman Lab, Harvard and Connectomics at Google. https://h01-release.storage.googleapis.com/data.html CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Segment 751294744. Mesh decoded, selected, recentered, scaled and recolored. Detailed view cropped.",
+      "materials": [
+        {
+          "name": "cortical_segment_751294744",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8745098114013672,
+              0.7254902124404907,
+              0.5843137502670288,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        }
+      ]
+    },
+    "caffeine": {
+      "file": "bindings/caffeine.glb",
+      "metadata": "bindings/caffeine.json",
+      "geometrySha256": "4bf85da96753d3b0b8040490aa1bd99ba79b2b948441a230ce80082b9391ff6f",
+      "metadataSha256": "00905801a4a229e7c643227b4f76c190be61d15d11e97324db0c30498aa3b0e1",
+      "unit": "1 nm",
+      "credit": "PDB 5MZP, Cheng et al. Stabilized human A2A construct, protein trace omits fusion insert. Caffeine conformer A only.",
+      "materials": [
+        {
+          "name": "protein_trace",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.3607843220233917,
+              0.5803921818733215,
+              0.6784313917160034,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "ligand_N",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5098039507865906,
+              0.7921568751335144,
+              1,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "ligand_O",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              1,
+              0.43921568989753723,
+              0.364705890417099,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "ligand_C",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              1,
+              0.7607843279838562,
+              0.3921568691730499,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "ligand_bonds",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.9372549057006836,
+              0.8078431487083435,
+              0.5607843399047852,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "protein_context",
+          "alphaMode": "BLEND",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5882353186607361,
+              0.6823529601097107,
+              0.729411780834198,
+              0.5647059082984924
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        }
+      ]
+    },
+    "ibuprofen": {
+      "file": "bindings/ibuprofen.glb",
+      "metadata": "bindings/ibuprofen.json",
+      "geometrySha256": "2f226404f7694c54d77fe9084ce4754c6bc85d7c61cff7b579770739de88bb5f",
+      "metadataSha256": "a66f07e0bd2e52275348b957386d5cef2b60ebd6365afcb7a67f83d4799a3c1c",
+      "unit": "1 nm",
+      "credit": "PDB 4PH9, Orlando, Lucido and Malkowski. Mouse COX-2 chain A with ibuprofen. Other chain omitted.",
+      "materials": [
+        {
+          "name": "protein_trace",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.3607843220233917,
+              0.5803921818733215,
+              0.6784313917160034,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "ligand_O",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              1,
+              0.43921568989753723,
+              0.364705890417099,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "ligand_C",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              1,
+              0.7607843279838562,
+              0.3921568691730499,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "ligand_bonds",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.9372549057006836,
+              0.8078431487083435,
+              0.5607843399047852,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "protein_context",
+          "alphaMode": "BLEND",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5882353186607361,
+              0.6823529601097107,
+              0.729411780834198,
+              0.5647059082984924
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        }
+      ]
+    },
+    "salbutamol": {
+      "file": "bindings/salbutamol.glb",
+      "metadata": "bindings/salbutamol.json",
+      "geometrySha256": "07314de7a8cf9fb55fd5cbc7e904673b0349dd83742cec1e582a3960659e626b",
+      "metadataSha256": "14df1a1b8cb4dfc835337ff351d43e8bdf745d583a16f53f48bdc50cf653eea1",
+      "unit": "1 nm",
+      "credit": "PDB 7DHI, Yang et al. Salbutamol and beta-2 receptor chain R from engineered complex. Other chains omitted.",
+      "materials": [
+        {
+          "name": "protein_trace",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.3607843220233917,
+              0.5803921818733215,
+              0.6784313917160034,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "ligand_N",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5098039507865906,
+              0.7921568751335144,
+              1,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "ligand_O",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              1,
+              0.43921568989753723,
+              0.364705890417099,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "ligand_C",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              1,
+              0.7607843279838562,
+              0.3921568691730499,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "ligand_bonds",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.9372549057006836,
+              0.8078431487083435,
+              0.5607843399047852,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "protein_context",
+          "alphaMode": "BLEND",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5882353186607361,
+              0.6823529601097107,
+              0.729411780834198,
+              0.5647059082984924
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        }
+      ]
+    },
+    "digestion": {
+      "file": "references/digestion.glb",
+      "metadata": "references/digestion.json",
+      "geometrySha256": "7be927f7daaa9a22f91a7747c9e1ca0c74f7e5829f1feebfe1cfd9f36b9123c5",
+      "metadataSha256": "73c515218d82918b2702023d032de4bf652468a32906f0179453506530188943",
+      "unit": "1 m",
+      "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html . CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Three organs selected, reoriented, recentered, converted to metres and recolored. Separate atlas.",
+      "materials": [
+        {
+          "name": "esophagus",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8392156958580017,
+              0.5843137502670288,
+              0.4901960790157318,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "stomach",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8039215803146362,
+              0.46666666865348816,
+              0.3803921639919281,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        },
+        {
+          "name": "duodenum",
+          "alphaMode": "OPAQUE",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8666666746139526,
+              0.6117647290229797,
+              0.4470588266849518,
+              1
+            ],
+            "metallicFactor": 0.03999999910593033,
+            "roughnessFactor": 0.5199999809265137
+          }
+        }
+      ]
+    }
+  },
+  "clips": {
+    "breath": {
+      "start": 1,
+      "end": 401,
+      "source": {
+        "scenario": "ConsciousRespiration",
+        "reference": "StandardMale",
+        "version": "4.3.2",
+        "sha512": "4d1a34895a271bed131bc6d29c1a344c9b5bbbbbf4a9a6fc4489625527a5a5e1b3f202d339aa24d1212228cd7f69058aeb720dcab7a6de2ee35728cd973ea8da",
+        "file": "breathing.json",
+        "samples": 245,
+        "sha256": "59a82015e5043aa537655ff7af02981f4a56e770d31d4cba26eaa5ce3cccbb68"
+      },
+      "channels": [
+        "inhale"
+      ]
+    },
+    "cough": {
+      "start": 451,
+      "end": 4951,
+      "source": {
+        "scenario": "Cough",
+        "reference": "StandardMale",
+        "version": "4.3.2",
+        "sha512": "a3dc0c6eb588f736befb7255412a5a18eeb04308c720fb8e4c3c29500cc93f8fb61b3c0427e01fc40c77a556472d8bb9d3a8f05697fe16b70288c8d6ee9f15c3",
+        "file": "cough.json",
+        "samples": 364,
+        "sha256": "abc828267a75117a19e237ccebd8286d4b1cf3ecfc591bea288ca8f144575c8f"
+      },
+      "channels": [
+        "inhale"
+      ]
+    },
+    "exercise": {
+      "start": 5001,
+      "end": 111501,
+      "source": {
+        "scenario": "ExerciseStages",
+        "reference": "StandardMale",
+        "version": "4.3.2",
+        "sha512": "20d4c82074b47059083e67e4a6e0d66b632559651d671d2afe880fed43653104a95da751f2bb9c966a803beb60dc8d0ca50d29c0adc1b55ca202b69a44132b06",
+        "file": "exercise.json",
+        "samples": 431,
+        "sha256": "e63e4699d9500a4ca147b81ef7024189c4b31799a5edf28772fe26c1d09a7a30"
+      },
+      "channels": [
+        "contract",
+        "inhale"
+      ]
+    },
+    "exercise-vo2max": {
+      "start": 111551,
+      "end": 146051,
+      "source": {
+        "scenario": "ExerciseVO2max",
+        "reference": "StandardMale",
+        "version": "4.3.2",
+        "sha512": "b9a5f559e988717df35f07ae332bcb167b3ead4c20172d6ec1618df664e391a85c1a5f82e22eb9f0ee876ada97e8887fb88c0ebbca28a5b1a2014e16d9bbd8a3",
+        "file": "exercise.json",
+        "samples": 422,
+        "sha256": "e63e4699d9500a4ca147b81ef7024189c4b31799a5edf28772fe26c1d09a7a30"
+      },
+      "channels": [
+        "contract",
+        "inhale"
+      ]
+    },
+    "left-heart": {
+      "start": 146101,
+      "end": 146151,
+      "source": {
+        "file": "left-heart.csv",
+        "samples": 201,
+        "sha256": "c97fc70f8e11ac3429cb093e9b0d17ecd3b15f42929b06718ecb099e98855016",
+        "scenario": "Shi and Hose, MainWindKessel, final second of 32 s",
+        "version": "a47dc58"
+      },
+      "channels": [
+        "ventricle_L",
+        "atrium-contract"
+      ]
+    }
+  }
+}

@@ -1,0 +1,94 @@
+[
+  {
+    "file": "studio/assets/bodies/female.glb",
+    "metadata": "studio/assets/bodies/female.json",
+    "geometrySha256": "0f7558b7d4c424e81fa5efe893d58a3f1ddd4b4624ffbc073c07c044beafe5c2",
+    "metadataSha256": "aab40a24cb206b40eda80447d8b202229941394bdd24804a10f1eb3ab20cb076",
+    "coffeeViewerMeshes": [
+      "body",
+      "brain",
+      "spine",
+      "atrium_L",
+      "ventricle_L",
+      "atrium_R",
+      "ventricle_R",
+      "portal_in",
+      "hepatic_out",
+      "aorta",
+      "carotid",
+      "vessels",
+      "lung_L",
+      "lung_R",
+      "trachea",
+      "kidney_L",
+      "kidney_R",
+      "liver",
+      "duodenum",
+      "jejunum",
+      "ileum",
+      "colon"
+    ]
+  },
+  {
+    "file": "studio/assets/bodies/male.glb",
+    "metadata": "studio/assets/bodies/male.json",
+    "geometrySha256": "a734af1a44cdeb21c67e11c3449acf381d84868f96b1c22fe512c4fd8b9574b4",
+    "metadataSha256": "2fb53d470a1731bac801db945921ccb124ca075825a4b05a21064d05fafc1033",
+    "coffeeViewerMeshes": [
+      "body",
+      "brain",
+      "spine",
+      "atrium_L",
+      "ventricle_L",
+      "atrium_R",
+      "ventricle_R",
+      "portal_in",
+      "hepatic_out",
+      "aorta",
+      "carotid",
+      "vessels",
+      "lung_L",
+      "lung_R",
+      "trachea",
+      "kidney_L",
+      "kidney_R",
+      "liver",
+      "duodenum",
+      "jejunum",
+      "ileum",
+      "colon"
+    ]
+  },
+  {
+    "file": "studio/assets/cells/cortex/neuron.glb",
+    "metadata": "studio/assets/cells/cortex/neuron.json",
+    "geometrySha256": "7e0c513d1c79dd60d6994ea07863bfba9d00e3e9c05e1380081700e3281c3a32",
+    "metadataSha256": "6bc78da56421d80e711e9f8b2f0399f30d174a02dad25c38a9a863c0357df2ab",
+    "coffeeViewerMeshes": [
+      "cortical_segment_751294744"
+    ]
+  },
+  {
+    "file": "studio/assets/cells/cortex/detail.glb",
+    "metadata": "studio/assets/cells/cortex/neuron.json",
+    "geometrySha256": "e6dbb2a8c9c687e2534b2e742bc119e7dcc0ad3a69b33d7b5eeb7da4ea37bc63",
+    "metadataSha256": "6bc78da56421d80e711e9f8b2f0399f30d174a02dad25c38a9a863c0357df2ab",
+    "coffeeViewerMeshes": [
+      "cortical_segment_751294744"
+    ]
+  },
+  {
+    "file": "studio/assets/bindings/caffeine.glb",
+    "metadata": "studio/assets/bindings/caffeine.json",
+    "geometrySha256": "4bf85da96753d3b0b8040490aa1bd99ba79b2b948441a230ce80082b9391ff6f",
+    "metadataSha256": "00905801a4a229e7c643227b4f76c190be61d15d11e97324db0c30498aa3b0e1",
+    "coffeeViewerMeshes": [
+      "protein_trace",
+      "ligand_N",
+      "ligand_O",
+      "ligand_C",
+      "ligand_bonds",
+      "protein_context"
+    ]
+  }
+]
