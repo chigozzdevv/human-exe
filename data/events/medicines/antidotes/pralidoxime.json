@@ -1,0 +1,27 @@
+{
+  "order": 58,
+  "category": "Medicines",
+  "id": "pralidoxime",
+  "name": "Pralidoxime",
+  "route": "Intramuscular injection",
+  "aliases": [],
+  "subcategory": "Antidotes",
+  "status": "archive",
+  "refs": {
+    "Scenario": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Pralidoxime.json",
+    "Engine": "https://pulse.kitware.com/_drugs_methodology.html"
+  },
+  "focus": "Plasma exposure in the reference patient.",
+  "limit": "This case has no poisoning challenge. It cannot show reversal.",
+  "evidence": "Verified the archive digest and 26,501 time points across 8.8 minutes. Archived output only.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/antidotes/pralidoxime.json",
+    "primary": "Plasma pralidoxime",
+    "transport": {
+      "route": "muscular",
+      "effect": "exposure"
+    }
+  }
+}

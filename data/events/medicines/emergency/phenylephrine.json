@@ -1,0 +1,33 @@
+{
+  "order": 55,
+  "category": "Medicines",
+  "id": "phenylephrine",
+  "name": "Phenylephrine",
+  "route": "Infusion",
+  "aliases": [],
+  "subcategory": "Emergency circulation support",
+  "status": "archive",
+  "refs": {
+    "Scenario": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Phenylephrine.json",
+    "Engine": "https://pulse.kitware.com/_drugs_methodology.html"
+  },
+  "focus": "Heart rate and pressure changes in the infusion scenario.",
+  "limit": "The infusion cannot represent a nasal product.",
+  "evidence": "Verified the archive digest and 103,501 time points across 34.5 minutes. Archived output only.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/emergency/phenylephrine.json",
+    "primary": "Heart rate",
+    "scene": {
+      "type": "thorax",
+      "organs": [
+        "heart"
+      ]
+    },
+    "transport": {
+      "route": "infusion",
+      "effect": "pulse"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "order": 62,
+  "category": "Medicines",
+  "id": "lorazepam",
+  "name": "Lorazepam",
+  "route": "Injection scenario",
+  "aliases": [],
+  "subcategory": "Sedatives and anesthetics",
+  "status": "archive",
+  "refs": {
+    "Scenario": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Lorazepam.json",
+    "Engine": "https://pulse.kitware.com/_drugs_methodology.html"
+  },
+  "focus": "Drug concentration and the model sedation signal.",
+  "limit": "This recording cannot represent an oral medicine or an anxiety score.",
+  "evidence": "Verified the archive digest and 26,501 time points across 8.8 minutes. Archived output only.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/anesthetics/lorazepam.json",
+    "primary": "Plasma lorazepam",
+    "transport": {
+      "route": "injection",
+      "effect": "sedation"
+    }
+  }
+}

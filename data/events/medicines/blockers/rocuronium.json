@@ -1,0 +1,30 @@
+{
+  "order": 67,
+  "category": "Medicines",
+  "id": "rocuronium",
+  "name": "Rocuronium",
+  "route": "Injection scenario",
+  "aliases": [],
+  "subcategory": "Neuromuscular blockers",
+  "status": "archive",
+  "refs": {
+    "Scenario": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Rocuronium.json",
+    "PDB 9DMH": "https://www.rcsb.org/structure/9DMH",
+    "Blockade": "https://www.ncbi.nlm.nih.gov/books/NBK538301/",
+    "Engine": "https://pulse.kitware.com/_drugs_methodology.html"
+  },
+  "focus": "A changing signal for neuromuscular block.",
+  "limit": "The muscle block signal cannot indicate sedation or consciousness.",
+  "evidence": "Verified the archive digest and 16,501 time points across 5.5 minutes. Archived output only.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/blockers/rocuronium.json",
+    "primary": "Model neuromuscular block",
+    "transport": {
+      "route": "injection",
+      "effect": "block",
+      "mechanism": "competitive"
+    }
+  }
+}

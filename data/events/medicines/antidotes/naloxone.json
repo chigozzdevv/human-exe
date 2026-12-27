@@ -1,0 +1,35 @@
+{
+  "order": 57,
+  "category": "Medicines",
+  "id": "naloxone",
+  "name": "Naloxone",
+  "route": "Combined injection scenario",
+  "aliases": [],
+  "subcategory": "Antidotes",
+  "status": "archive",
+  "refs": {
+    "Scenario": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Naloxone.json",
+    "Engine": "https://pulse.kitware.com/_drugs_methodology.html",
+    "PDB 9PXU": "https://www.rcsb.org/structure/9PXU"
+  },
+  "focus": "The breathing and tidal volume traces in a combined fentanyl and naloxone scenario.",
+  "limit": "Two substances are present. The scenario cannot establish an individual rescue response.",
+  "evidence": "Verified the archive digest and 41,501 time points across 13.8 minutes. Archived output only.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/antidotes/naloxone.json",
+    "primary": "Breathing rate",
+    "scene": {
+      "type": "thorax",
+      "organs": [
+        "lungs"
+      ]
+    },
+    "transport": {
+      "route": "reversal",
+      "effect": "ventilation"
+    },
+    "binding": "9PXU"
+  }
+}

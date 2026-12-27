@@ -1,0 +1,29 @@
+{
+  "order": 60,
+  "category": "Medicines",
+  "id": "fentanyl",
+  "name": "Fentanyl",
+  "route": "Injection scenario",
+  "aliases": [],
+  "subcategory": "Opioid analgesics",
+  "status": "archive",
+  "refs": {
+    "Scenario": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Fentanyl.json",
+    "Engine": "https://pulse.kitware.com/_drugs_methodology.html",
+    "PDB 8EF5": "https://www.rcsb.org/structure/8EF5"
+  },
+  "focus": "Model respiratory-rate change and drug concentration.",
+  "limit": "No pain or safety inference.",
+  "evidence": "Verified the archive digest and 26,501 time points across 8.8 minutes. Archived output only.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/opioids/fentanyl.json",
+    "primary": "Change in breathing rate",
+    "transport": {
+      "route": "injection",
+      "effect": "ventilation"
+    },
+    "binding": "8EF5"
+  }
+}

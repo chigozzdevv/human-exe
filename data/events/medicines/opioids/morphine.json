@@ -1,0 +1,35 @@
+{
+  "order": 59,
+  "category": "Medicines",
+  "id": "morphine",
+  "name": "Morphine",
+  "route": "Injection scenario",
+  "aliases": [],
+  "subcategory": "Opioid analgesics",
+  "status": "archive",
+  "refs": {
+    "Scenario": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Morphine.json",
+    "Engine": "https://pulse.kitware.com/_drugs_methodology.html",
+    "PDB 8EF6": "https://www.rcsb.org/structure/8EF6"
+  },
+  "focus": "Model sedation signal and respiratory rate.",
+  "limit": "No pain or safety inference.",
+  "evidence": "Verified the archive digest and 26,501 time points across 8.8 minutes. Archived output only.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/opioids/morphine.json",
+    "primary": "Model sedation level",
+    "scene": {
+      "type": "thorax",
+      "organs": [
+        "lungs"
+      ]
+    },
+    "transport": {
+      "route": "injection",
+      "effect": "ventilation"
+    },
+    "binding": "8EF6"
+  }
+}

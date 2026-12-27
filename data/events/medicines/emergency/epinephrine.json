@@ -1,0 +1,37 @@
+{
+  "order": 53,
+  "category": "Medicines",
+  "id": "epinephrine",
+  "name": "Epinephrine",
+  "route": "Injection scenario",
+  "aliases": [
+    "adrenaline"
+  ],
+  "subcategory": "Emergency circulation support",
+  "status": "recording",
+  "refs": {
+    "Scenario": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Epinephrine.json",
+    "Engine": "https://pulse.kitware.com/_drugs_methodology.html",
+    "PDB 7BTS": "https://www.rcsb.org/structure/7BTS"
+  },
+  "focus": "Heart rate and mean arterial pressure through an isolated drug event.",
+  "limit": "The simulation used a standard patient. It does not model anaphylaxis recovery.",
+  "evidence": "Verified the archive digest and 26,501 time points across 8.8 minutes. Archived output only.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/emergency/epinephrine.json",
+    "primary": "Heart rate",
+    "scene": {
+      "type": "thorax",
+      "organs": [
+        "heart"
+      ]
+    },
+    "transport": {
+      "route": "injection",
+      "effect": "pulse"
+    },
+    "binding": "7BTS"
+  }
+}

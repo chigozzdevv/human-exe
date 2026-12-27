@@ -1,0 +1,33 @@
+{
+  "order": 61,
+  "category": "Medicines",
+  "id": "midazolam",
+  "name": "Midazolam",
+  "route": "Injection scenario",
+  "aliases": [],
+  "subcategory": "Sedatives and anesthetics",
+  "status": "archive",
+  "refs": {
+    "Scenario": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Midazolam.json",
+    "Engine": "https://pulse.kitware.com/_drugs_methodology.html"
+  },
+  "focus": "Model sedation signal alongside breathing.",
+  "limit": "An engine variable cannot establish consciousness.",
+  "evidence": "Verified the archive digest and 16,501 time points across 5.5 minutes. Archived output only.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/anesthetics/midazolam.json",
+    "primary": "Model sedation level",
+    "scene": {
+      "type": "thorax",
+      "organs": [
+        "lungs"
+      ]
+    },
+    "transport": {
+      "route": "injection",
+      "effect": "ventilation"
+    }
+  }
+}

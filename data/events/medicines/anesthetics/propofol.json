@@ -1,0 +1,29 @@
+{
+  "order": 63,
+  "category": "Medicines",
+  "id": "propofol",
+  "name": "Propofol",
+  "route": "Injection scenario",
+  "aliases": [],
+  "subcategory": "Sedatives and anesthetics",
+  "status": "archive",
+  "refs": {
+    "Scenario": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Propofol.json",
+    "Engine": "https://pulse.kitware.com/_drugs_methodology.html",
+    "PDB 6X3T": "https://www.rcsb.org/structure/6X3T"
+  },
+  "focus": "The modeled sedation signal and tidal volume over the recorded event.",
+  "limit": "Use as an anesthesia illustration only.",
+  "evidence": "Verified the archive digest and 16,501 time points across 5.5 minutes. Archived output only.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/anesthetics/propofol.json",
+    "primary": "Model sedation level",
+    "transport": {
+      "route": "injection",
+      "effect": "ventilation"
+    },
+    "binding": "6X3T"
+  }
+}

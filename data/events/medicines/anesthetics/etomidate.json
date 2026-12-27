@@ -1,0 +1,29 @@
+{
+  "order": 64,
+  "category": "Medicines",
+  "id": "etomidate",
+  "name": "Etomidate",
+  "route": "Injection scenario",
+  "aliases": [],
+  "subcategory": "Sedatives and anesthetics",
+  "status": "archive",
+  "refs": {
+    "Scenario": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Etomidate.json",
+    "Engine": "https://pulse.kitware.com/_drugs_methodology.html",
+    "PDB 9FG9": "https://www.rcsb.org/structure/9FG9"
+  },
+  "focus": "Drug concentration and the model sedation signal.",
+  "limit": "No individual level of consciousness can be inferred.",
+  "evidence": "Verified the archive digest and 26,501 time points across 8.8 minutes. Archived output only.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/anesthetics/etomidate.json",
+    "primary": "Plasma etomidate",
+    "transport": {
+      "route": "injection",
+      "effect": "sedation"
+    },
+    "binding": "9FG9"
+  }
+}

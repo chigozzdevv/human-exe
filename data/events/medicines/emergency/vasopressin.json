@@ -1,0 +1,33 @@
+{
+  "order": 56,
+  "category": "Medicines",
+  "id": "vasopressin",
+  "name": "Vasopressin",
+  "route": "Infusion",
+  "aliases": [],
+  "subcategory": "Emergency circulation support",
+  "status": "archive",
+  "refs": {
+    "Scenario": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Vasopressin.json",
+    "Engine": "https://pulse.kitware.com/_drugs_methodology.html"
+  },
+  "focus": "Blood pressure response on the archive clock.",
+  "limit": "No extrapolation to a patient in shock.",
+  "evidence": "Verified the archive digest and 361,501 time points across 120.5 minutes. Archived output only.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/emergency/vasopressin.json",
+    "primary": "Mean arterial pressure",
+    "scene": {
+      "type": "thorax",
+      "organs": [
+        "heart"
+      ]
+    },
+    "transport": {
+      "route": "infusion",
+      "effect": "pulse"
+    }
+  }
+}

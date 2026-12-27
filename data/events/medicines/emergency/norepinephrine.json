@@ -1,0 +1,35 @@
+{
+  "order": 54,
+  "category": "Medicines",
+  "id": "norepinephrine",
+  "name": "Norepinephrine",
+  "route": "Infusion",
+  "aliases": [
+    "noradrenaline"
+  ],
+  "subcategory": "Emergency circulation support",
+  "status": "archive",
+  "refs": {
+    "Scenario": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Norepinephrine.json",
+    "Engine": "https://pulse.kitware.com/_drugs_methodology.html"
+  },
+  "focus": "Mean arterial pressure during the recorded intervention.",
+  "limit": "Use the recorded reference only. No treatment target.",
+  "evidence": "Verified the archive digest and 481,501 time points across 160.5 minutes. Archived output only.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/emergency/norepinephrine.json",
+    "primary": "Mean arterial pressure",
+    "scene": {
+      "type": "thorax",
+      "organs": [
+        "heart"
+      ]
+    },
+    "transport": {
+      "route": "infusion",
+      "effect": "pulse"
+    }
+  }
+}

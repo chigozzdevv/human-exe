@@ -1,0 +1,32 @@
+{
+  "order": 68,
+  "category": "Medicines",
+  "id": "succinylcholine",
+  "name": "Succinylcholine",
+  "route": "Injection scenario",
+  "aliases": [
+    "suxamethonium"
+  ],
+  "subcategory": "Neuromuscular blockers",
+  "status": "archive",
+  "refs": {
+    "Scenario": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Succinylcholine.json",
+    "PDB 9DMH": "https://www.rcsb.org/structure/9DMH",
+    "Blockade": "https://www.ncbi.nlm.nih.gov/books/NBK538301/",
+    "Engine": "https://pulse.kitware.com/_drugs_methodology.html"
+  },
+  "focus": "The model’s neuromuscular block signal over time.",
+  "limit": "The recorded exposure differs from the rocuronium example. These two cases are unsuitable for a direct comparison.",
+  "evidence": "Verified the archive digest and 16,501 time points across 5.5 minutes. Archived output only.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/blockers/succinylcholine.json",
+    "primary": "Model neuromuscular block",
+    "transport": {
+      "route": "injection",
+      "effect": "block",
+      "mechanism": "depolarizing"
+    }
+  }
+}

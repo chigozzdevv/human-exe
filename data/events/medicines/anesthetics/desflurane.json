@@ -1,0 +1,27 @@
+{
+  "order": 66,
+  "category": "Medicines",
+  "id": "desflurane",
+  "name": "Desflurane",
+  "route": "Inhaled anesthetic",
+  "aliases": [],
+  "subcategory": "Sedatives and anesthetics",
+  "status": "archive",
+  "refs": {
+    "Scenario": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Desflurane.json",
+    "Engine": "https://pulse.kitware.com/_drugs_methodology.html"
+  },
+  "focus": "Exposure to the inhaled anesthetic and the model sedation signal.",
+  "limit": "Specific to the recorded equipment and gas protocol.",
+  "evidence": "Verified the archive digest and 54,001 time points across 18.0 minutes. Archived output only.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/anesthetics/desflurane.json",
+    "primary": "Plasma desflurane",
+    "transport": {
+      "route": "inhaled",
+      "effect": "sedation"
+    }
+  }
+}
