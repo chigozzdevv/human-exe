@@ -149,7 +149,7 @@ export function storage(tract:Tract) {
 export type Storage=ReturnType<typeof storage>
 
 // Close each short interval at its two rims before integrating its signed volume.
-export function bowelVolume({positions,axis,groups}:Pick<Tract,'positions'|'axis'|'groups'>) {
+export function bowelVolume({positions,axis,groups,sweep}:Pick<Tract,'positions'|'axis'|'groups'|'sweep'>) {
   const order=groups[2],steps=order.length/(24*6)
   const cumulative=new Float64Array(steps+1)
   const a=new Vector3(),b=new Vector3(),c=new Vector3(),q=new Vector3(),center=new Vector3()
@@ -172,16 +172,28 @@ export function bowelVolume({positions,axis,groups}:Pick<Tract,'positions'|'axis
     cumulative[k]+=cumulative[k-1]
   }
   const capacity=cumulative[steps]
-  function distance(ml:number) {
-    if(ml>=capacity) return 1
+  const current=new Float64Array(steps+1)
+  let pose=-1
+  function curve(fill:number) {
+    if(!sweep||!fill)return cumulative
+    if(pose!==fill){
+      sweep.measure(fill,current)
+      pose=fill
+    }
+    return current
+  }
+  const volume=(fill:number)=>curve(fill)[steps]
+  function distance(ml:number,fill=0) {
+    const amounts=curve(fill)
+    if(ml>=amounts[steps]) return 1
     if(ml<=0) return 0
     let a=0,b=steps
     while(b-a>1) {
       const i=(a+b)>>1
-      if(cumulative[i]>ml) b=i
+      if(amounts[i]>ml) b=i
       else a=i
     }
-    return (a+(ml-cumulative[a])/(cumulative[b]-cumulative[a]))/steps
+    return (a+(ml-amounts[a])/(amounts[b]-amounts[a]))/steps
   }
-  return {capacity,distance,cumulative}
+  return {capacity,distance,cumulative,volume}
 }

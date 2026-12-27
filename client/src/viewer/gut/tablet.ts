@@ -7,18 +7,27 @@ import { noise } from '../texture.ts'
 import type { Digestive } from './trace.ts'
 
 type Pool=ReturnType<typeof gastric>
+const reach=.0051
+
+// Fit the long axis to both shoulders of the capsule on a curved path.
+function bend(curve:Digestive['swallow'],at:number,p:Vector3,axis:Vector3,next:Vector3) {
+  const span=Math.min(at,1-at,reach/curve.getLength())
+  if(span<=1e-6){
+    curve.getTangentAt(at,axis)
+    return
+  }
+  curve.getPointAt(at-span,next)
+  curve.getPointAt(at+span,axis)
+  p.multiplyScalar(.56).addScaledVector(next,.22).addScaledVector(axis,.22)
+  axis.sub(next).normalize()
+}
+
 export function locate(a:Digestive,d:Swallowed,pool:Pool,p:Vector3,axis:Vector3,next:Vector3) {
   const {transit,serving}=d
   const bowel=a.sweep?.travel(pool.distention)??a.intestine
   if(transit<0) {
     a.swallow.getPointAt(d.position,p)
-    const span=Math.min(d.position,1-d.position,.0051/a.swallow.getLength())
-    if(span>1e-5){
-      a.swallow.getPointAt(d.position-span,next)
-      a.swallow.getPointAt(d.position+span,axis)
-      p.multiplyScalar(.56).addScaledVector(next,.22).addScaledVector(axis,.22)
-      axis.sub(next).normalize()
-    }else a.swallow.getTangentAt(d.position,axis)
+    bend(a.swallow,d.position,p,axis,next)
     return
   }
   const fall=serving.pourSeconds
@@ -37,13 +46,17 @@ export function locate(a:Digestive,d:Swallowed,pool:Pool,p:Vector3,axis:Vector3,
     const settle=ease(transit,fall,fall+.76)
     p.lerp(pool.inlet.v3,1-settle)
     pool.inlet.getTangent(1,axis).lerp(next,settle).normalize()
-    if(t>.84)axis.lerp(bowel.getTangent(0,next),.5*ease(t,.84,1)).normalize()
+    const remaining=p.distanceTo(bowel.getPoint(0,next))
+    if(t>.84&&remaining<reach)axis.lerp(bowel.getTangent(0,next),.5*(1-ease(remaining,0,reach))).normalize()
     return
   }
-  const u=Math.min(a.capacity.distance(d.moved),bowel.getUtoTmapping(d.intestinal,0))
+  const front=a.capacity.distance(d.moved,pool.distention)
+  const u=Math.min(front,bowel.getUtoTmapping(d.intestinal,0))
   bowel.getPoint(u,p)
-  bowel.getTangent(u,axis)
-  if(u<.01)axis.lerp(pool.route.getTangent(1,next),.5*(1-ease(u,0,.01))).normalize()
+  if(u<front)bend(bowel,d.intestinal,p,axis,next)
+  else bowel.getTangent(u,axis)
+  const cleared=p.distanceTo(bowel.getPoint(0,next))
+  if(cleared<reach)axis.lerp(pool.route.getTangent(1,next),.5*(1-ease(cleared,0,reach))).normalize()
 }
 
 export function tablet(a:Digestive,pose=respiratoryPose()) {

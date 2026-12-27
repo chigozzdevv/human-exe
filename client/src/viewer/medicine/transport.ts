@@ -26,7 +26,7 @@ export function enteric(a:Digestive,tap:ReturnType<typeof registerVillus>,v:Ente
   const p=new Vector3(),origin=new Vector3()
   const pool=gastric(a,{freshMl:input.fresh,gastricMl:meal.water??0},input)
   const lead=(a.villus.station-36)/240
-  const reach=Math.min(a.capacity.distance(input.moved),lead)
+  const reach=Math.min(a.capacity.distance(input.moved,pool.distention),lead)
   const angle=Math.log1p(v.stamp/100)
   const residue=input.solidity*(1-input.gate)
   const rate=4*(1-input.solidity)*residue*ease(input.transit,1,60)

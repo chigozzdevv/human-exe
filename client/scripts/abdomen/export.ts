@@ -50,16 +50,14 @@ export async function generate(destination:string,verify?:(body:Body,tract:Tract
         append(key,key==='skin'?outerShell(faces):faces)
       }
       append('blood',triangles(a.vessels!.fluid))
-      if(verify&&!candidate){
-        const region=[...a.parts.values()].filter(m=>m.geometry.userData.regions)
-        const box=new Box3()
-        for(const mesh of [...region,...a.vessels!.arbor!.grafts]){
-          mesh.geometry.computeBoundingBox()
-          box.copy(mesh.geometry.boundingBox!).applyMatrix4(mesh.matrixWorld)
-          box.min.multiplyScalar(1000)
-          box.max.multiplyScalar(1000)
-          if(area.intersectsBox(box))append('regional',triangles(mesh))
-        }
+      const region=[...a.parts.values()].filter(m=>m.geometry.userData.regions)
+      const box=new Box3()
+      for(const mesh of [...region,...a.vessels!.arbor!.grafts]){
+        mesh.geometry.computeBoundingBox()
+        box.copy(mesh.geometry.boundingBox!).applyMatrix4(mesh.matrixWorld)
+        box.min.multiplyScalar(1000)
+        box.max.multiplyScalar(1000)
+        if(area.intersectsBox(box))append('regional',triangles(mesh))
       }
     }
     for(const key of ['abdominal_muscles','iliopsoas_l','iliopsoas_r']) {

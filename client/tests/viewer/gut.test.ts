@@ -1,9 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { joined } from './rims.ts'
+import guides from '../../../data/parameters/intestine.json' with { type:'json' }
+import { displaced,liquidColumn,type Digestive } from '../../src/viewer/gut/trace.ts'
+import { depth } from '../../src/viewer/gut/liquid.ts'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { Box3, Matrix4, OrthographicCamera, Vector3, Triangle } from 'three'
+import { Box3, Matrix4, OrthographicCamera, Ray, Vector3, Triangle } from 'three'
 import { outerShell,surface,triangles } from '../../scripts/alignment/surface.ts'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { unpack } from '../../src/viewer/gut/format.ts'
@@ -378,6 +381,49 @@ test('The carrier and the drink share gastric emptying, mixing and intestinal li
   }
 })
 
+function outletClearance(tract:Digestive,pill:ReturnType<typeof tablet>){
+  const {positions,axis,storage,groups}=tract
+  const points=new Map<number,Vector3>()
+  const point=(i:number)=>{
+    if(!points.has(i))points.set(i,vec())
+    return points.get(i)!
+  }
+  const faces:Triangle[]=[]
+  for(const row of groups.slice(1,3))for(let j=0;j<row.length;j+=3){
+    const s=axis.getW(row[j])
+    if(s>=32&&s<=42)faces.push(new Triangle(point(row[j]),point(row[j+1]),point(row[j+2])))
+  }
+  const mesh=pill.group
+  const {length,radius}=mesh.geometry.parameters
+  const top=vec().setY(length/2),bottom=vec().setY(-length/2)
+  const ray=new Ray(bottom,vec().setY(1)),hit=vec(),q=vec(),inverse=new Matrix4()
+  function clear(a:Vector3,b:Vector3){
+    const distance=ray.distanceSqToSegment(a,b,hit)
+    return hit.y>top.y||distance>radius**2
+  }
+  // In capsule coordinates every point on the wall must clear the entire shaft and both caps.
+  function outside(face:Triangle){
+    if(ray.intersectTriangle(face.a,face.b,face.c,false,hit)&&hit.y<=top.y)return false
+    for(const cap of [top,bottom])if(face.closestPointToPoint(cap,q).distanceToSquared(cap)<=radius**2)return false
+    return clear(face.a,face.b)&&clear(face.b,face.c)&&clear(face.c,face.a)
+  }
+  assert.ok(faces.length>0)
+  for(let elapsed=625;elapsed<=1050;elapsed++){
+    const meal=delivery({route:'capsule',coated:true},{elapsed,strength:{},release:null,absorption:null})!
+    const d=meal.oral!
+    const pool=gastric(tract,{freshMl:d.fresh,gastricMl:meal.water!},d)
+    pill.set(d,1,pool)
+    assert.ok(mesh.visible)
+    mesh.updateMatrixWorld()
+    inverse.copy(mesh.matrixWorld).invert()
+    for(const [i,p] of points){
+      p.fromBufferAttribute(positions,i).addScaledVector(q.fromBufferAttribute(storage.offset,i),pool.distention)
+      tract.sweep!.transform(p,axis.getW(i),pool.distention,p).applyMatrix4(inverse)
+    }
+    assert.ok(faces.every(outside),'Capsule contacts wall at '+elapsed+' s')
+  }
+}
+
 for(const body of ['female','male']) {
   test(body+' capsule follows the bolus through the bend, gastric inlet, outlet and proximal intestine',async()=>{
     const id='anatomy-'+body
@@ -419,6 +465,7 @@ for(const body of ['female','male']) {
           assert.ok(wall.inside(v),elapsed+' s at vertex '+i)
         }
       }
+      outletClearance(tract,pill)
       const transform=new Matrix4()
       const runs:number[][]=[]
       for(const elapsed of [923,2000,460,923]){
@@ -453,7 +500,63 @@ for(const body of ['female','male']) {
   })
 }
 
-for(const body of ['female','male']){
+for(const body of ['female','male'] as const){
+  test(body+' displaced liquid advances from one inlet and never wraps at the outlet',async()=>{
+    const id='overview-'+body
+    const a=await prepare(load(id),id,scaffold)
+    try {
+      const tract=a.digestive!,guide=guides[body]
+      const errors=guide.points.map((xyz,i)=>vec().fromArray(xyz).multiplyScalar(.001).distanceTo(tract.sweep!.center(54+i)!))
+      assert.ok(errors.reduce((sum,value)=>sum+value,0)/errors.length<.035)
+      const camera=new OrthographicCamera(),pose=respiratoryPose()
+      for(const station of [54,104,173,207,235,262,296,324,370,396]){
+        const center=tract.sweep!.center(station)!
+        frameCamera(camera,{center,span:.009,yaw:.7,pitch:-.3,shift:0},.55,4)
+        near(reveal(tract,camera,view(),pose),1)
+      }
+      const {rim,normal}=tract.sweep!.surface(tract.positions.count)
+      const mesh=tract.groups[2]
+      const edge=vec(),sum=vec(),cross=vec(),first=vec(),next=vec()
+      function area(h:number) {
+        let total=0
+        for(let i=0;i<960;i++){
+          sum.set(0,0,0)
+          for(let j=0;j<=24;j++){
+            const index=mesh[(24*i+j%24)*6]
+            next.set(rim.getX(index),rim.getY(index),rim.getZ(index))
+            next.lerp(first.fromBufferAttribute(tract.positions,index),Math.min(1,h/Math.max(.00001,rim.getW(index))))
+            if(j)sum.add(cross.crossVectors(edge,next))
+            edge.copy(next)
+            if(!h)near(first.fromBufferAttribute(normal,index).length(),1,1e-6)
+          }
+          total+=sum.length()/2
+        }
+        return total
+      }
+      const all=area(1)
+      for(const f of [0,.02,.1,.25,.5,.8,.97,1])near(area(depth(f))/all,f,.005)
+      for(const fill of [0,.255,1]){
+        const capacity=tract.capacity.volume(fill)
+        const seen=new Map<number,number>()
+        let first=-1
+        for(let i=0;i<=150;i++){
+          const emptied=capacity*i/50
+          let count=0
+          displaced(tract,fill,emptied,(id,x)=>{
+            if(first===-1)first=id
+            if(i>51)assert.notEqual(id,first)
+            assert.ok(x>=0&&x<=tract.capacity.distance(emptied,fill))
+            if(seen.has(id))assert.ok(x>seen.get(id)!)
+            seen.set(id,x)
+            count++
+          })
+          if(i===0)assert.equal(count,0)
+          if(i>50)assert.ok(count>100&&count<=224)
+        }
+        assert.ok(seen.size>450)
+      }
+    }finally{ a.dispose() }
+  })
   test(body+' dissolved and solid contents follow the moving lumen through every intestinal bend',async()=>{
     const id='anatomy-'+body
     const a=await prepare(load(id),id,scaffold)
@@ -474,6 +577,12 @@ for(const body of ['female','male']){
           const center=ring.reduce((p,i)=>p.add(at(i)),vec()).divideScalar(ring.length)
           for(const [i,j] of ring.entries())faces.push(new Triangle(center,at(ring[(i+1)%ring.length]),at(j)))
         }
+        const cross=vec()
+        const enclosed=faces.reduce((v,{a,b,c})=>v+a.dot(cross.crossVectors(b,c)),0)/6000
+        const volume=a.digestive!.capacity.volume(fill)
+        near(volume,enclosed,.001)
+        const column=liquidColumn(a.digestive!,fill,volume,volume*.32,fill*8)
+        near(a.digestive!.capacity.distance(volume,fill),1)
         const wall=surface(faces)
         const path=sweep!.travel(fill)
         assert.equal(path.points.length,rows+1)
@@ -485,6 +594,8 @@ for(const body of ['female','male']){
           for(const angle of [i*2.4,-i*2.4]){
             sweep!.content(u,angle,.65,fill,point)
             assert.ok(wall.inside(point.multiplyScalar(1000)),'dissolved tracer'+where)
+            sweep!.content(u,angle,.53,fill,point,column)
+            assert.ok(wall.inside(point.multiplyScalar(1000)),'liquid parcel'+where)
           }
           if(!i)continue
           const q=sweep!.center(36+i/(rows/240))!

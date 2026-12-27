@@ -62,6 +62,7 @@ Human.exe/
 │   │   │   ├── envelope.ts
 │   │   │   ├── export.ts
 │   │   │   ├── fit.ts
+│   │   │   ├── guide.ts
 │   │   │   ├── organs.ts
 │   │   │   ├── shape.ts
 │   │   │   └── wall.ts
@@ -428,6 +429,7 @@ Human.exe/
 │   │   │   │   ├── granules.ts
 │   │   │   │   ├── index.ts
 │   │   │   │   ├── lining.ts
+│   │   │   │   ├── liquid.ts
 │   │   │   │   ├── material.ts
 │   │   │   │   ├── mesentery.ts
 │   │   │   │   ├── mucosa.ts
@@ -826,6 +828,7 @@ Human.exe/
 │   │   ├── ibuprofen.json
 │   │   ├── iliac.json
 │   │   ├── intake.json
+│   │   ├── intestine.json
 │   │   ├── lipoprotein.json
 │   │   ├── lobule.json
 │   │   ├── lung.json

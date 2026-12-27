@@ -14,7 +14,7 @@ const gate=.35
 export function releasePath(a:Digestive,d:Swallowed,pool:Pool) {
   const origin=new Vector3()
   locate(a,d,pool,origin,new Vector3(),new Vector3())
-  const reach=Math.min(a.capacity.distance(d.moved),(a.villus.station-36)/240)
+  const reach=Math.min(a.capacity.distance(d.moved,pool.distention),(a.villus.station-36)/240)
   return (t:number,p:Vector3,radius=0,angle=0)=>{
     if(t<gate){
       const u=t/gate

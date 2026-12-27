@@ -12,6 +12,11 @@ export const uniforms=(pose:RespiratoryPose)=>({
 
 export const wallVertex=`${projectTissue}
   attribute vec4 axis;
+  #ifdef MENISCUS
+    attribute vec4 rim;
+    varying float surface;
+    uniform float reach,contents;
+  #endif
   #if ORGAN < 2
     attribute vec3 peristalsis;
   #endif
@@ -34,8 +39,17 @@ export const wallVertex=`${projectTissue}
   varying float station;
   void main(){
     vec3 p=position,n=normal,center=axis.xyz;
-    vec3 d=position-center;
     float q=axis.w;
+    #ifdef MENISCUS
+      float lead=reach*960.-(q-36.)*4.;
+      float wavelet=sin(q*.89-3.*phase);
+      float depth=(contents+.14*contents*(1.-contents)*wavelet)*smoothstep(0.,4.,lead);
+      surface=smoothstep(depth-.08,depth+.038,rim.w);
+      n=mix(normalize(position-center),normal,surface);
+      p=mix(rim.xyz,position,min(1.,depth/max(.00001,rim.w)));
+      p=mix(p,center,.012);
+    #endif
+    vec3 d=p-center;
     #if ORGAN < 2
       p+=peristalsis;
     #endif
@@ -109,10 +123,13 @@ const tissueFragment=`
     float ridge=0.;
     float local=1.-smoothstep(.004,.012,distance(world,focusPoint));
     #if ORGAN == 2
-      float plica=.5+.5*sin(station*6.9+.016*rest.z+1.4*mottling+.53*sin(1.69*station));
-      ridge=pow(plica,2.7)*(.65+.35*pore);
+      float i=(station-36.)*4.;
+      float plica=.5+.5*sin(.916*i+1.42*sin(.19*i)+.97*sin(.062*i)+1.48*(mottling-.5));
+      float distal=1.-.64*smoothstep(506.,935.,i);
+      ridge=plica*plica*(.62+.38*pore)*distal;
     #elif ORGAN == 3
-      ridge=.5+.5*cos(.98*station+2.19*mottling+1.13*sin(.432*station));
+      float i=(station-277.)*2.;
+      ridge=.5+.5*cos(.748*i+.94*sin(.108*i)+.502*sin(.263*i)+1.57*(mottling-.5));
     #elif ORGAN == 1
       ridge=.5+.5*cos(.42*rest.x+.16*rest.y-.29*rest.z+7.5*mottling+1.16*fleck(rest*.027));
     #else
@@ -175,6 +192,9 @@ const fluidFragment=`
   uniform float level,phase,strength,aperture,reach,contents,mixing,amount,impact;
   uniform vec3 dark,light,splash,focusPoint;
   uniform float openFold;
+  #ifdef MENISCUS
+    varying float surface;
+  #endif
   varying vec3 world,vN;
   #if ORGAN >= 0
     varying vec3 radial;
@@ -183,6 +203,9 @@ const fluidFragment=`
   `+noise+`
   void main(){
     float clear=occlusion();
+    #ifdef MENISCUS
+      clear*=1.-.69*smoothstep(.015,.068,lens.z);
+    #endif
     if(clear>.988)discard;
     float wet=1.;
     float head=0.;
@@ -196,10 +219,8 @@ const fluidFragment=`
       float x=(station-36.)/240.;
       if(x>reach || contents<.001) discard;
       float wave=sin(station*.89-3.*phase);
-      float pocket=contents*.86+.2+.18*wave;
-      wet=smoothstep(.0,.23,pocket-(.5+radial.y*88.));
-      wet*=smoothstep(.0,.009,reach-x);
-      clear*=1.-.69*smoothstep(.015,.068,lens.z);
+      wet=smoothstep(.0,.0017,reach-x)*smoothstep(.0,.087,contents);
+      head=length(radial)*2400.*(1.-surface)*contents;
       wet*=1.-.83*openFold*(1.-smoothstep(.004,.012,distance(world,focusPoint)));
       if(wet<.005) discard;
     #endif
@@ -233,7 +254,7 @@ const fluidFragment=`
     #endif
     #if ORGAN == 2
       float lead=reach-(station-36.)/240.;
-      pool=.43+.31*wave;
+      pool=.16+.65*surface+.12*wave;
       foam=.34*(1.-smoothstep(.0,.025,lead))+.11*smoothstep(.4,.68,crema);
     #endif
     float depth=1.-exp(-head*.064);
@@ -257,8 +278,9 @@ export function finish(shared:ReturnType<typeof uniforms>,region:number,layer:'s
   const liquid=layer==='liquid'
   const defines:Record<string,number>={ORGAN:region}
   if(layer==='lining') defines.INSIDE=1
+  if(liquid&&region===2)defines.MENISCUS=1
   return new ShaderMaterial({
-    uniforms:shared,transparent:true,defines,depthTest:true,depthWrite:layer!=='shell',side:liquid?DoubleSide:FrontSide,
+    uniforms:shared,transparent:true,defines,depthTest:true,depthWrite:layer==='lining'||liquid&&region!==2,side:liquid?DoubleSide:FrontSide,
     vertexShader:region>=0 ? wallVertex : `${projectTissue}
       varying vec3 world,vN;
       void main(){ world=position; vN=normalMatrix*normal; gl_Position=projectTissue(position); }`,

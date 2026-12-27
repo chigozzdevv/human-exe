@@ -30,7 +30,7 @@ fn ease(v: f64, lower: f64, upper: f64) -> f64 {
     a * a * (3.0 - 2.0 * a)
 }
 
-fn source(g: &Tract) -> Rod {
+fn source(g: &Tract) -> Result<Rod> {
     let mut base = vec![];
     let mut radii = vec![];
     let f = g.female;
@@ -123,13 +123,26 @@ fn source(g: &Tract) -> Rod {
             continue;
         }
         if small(i) {
-            let scale = if f { 1.0 } else { 1.17 };
-            let target = scale * (5.88 - 0.74 * ease(i as f64, 80.0, 240.0));
+            let scale = if f { 1.0 } else { 1.15 };
+            let target = scale
+                * (6.08 + 0.67 * ease(i as f64, 86.0, 119.0) - 0.69 * ease(i as f64, 130.0, 240.0));
             *radius = 0.17 * *radius + 0.83 * target;
         } else {
             let scale = if f { 1.0 } else { 1.16 };
             *radius = 0.27 * *radius
                 + 0.73 * scale * (17.9 - 3.3 * ease((i - START) as f64, 10.0, 130.0));
+        }
+    }
+    let mut atlas: serde_json::Value =
+        serde_json::from_str(include_str!("../../../../data/parameters/intestine.json"))?;
+    let key = if f { "female" } else { "male" };
+    let path: Vec<[f64; 3]> = serde_json::from_value(atlas[key]["points"].take())?;
+    ensure!(path.len() == 217, "Incomplete intestinal guide");
+    for (i, xyz) in (18..235).zip(path) {
+        if i != at {
+            let p = V::from(xyz);
+            ensure!(p.iter().all(|x| x.is_finite()), "Invalid intestinal guide");
+            base[i] = p.lerp(&base[i], ease(i as f64, 220., 235.));
         }
     }
     let mut length = vec![0.0];
@@ -148,14 +161,14 @@ fn source(g: &Tract) -> Rod {
     for (i, &d) in length.iter().enumerate().skip(1) {
         bind.push(if i == START { 0.0 } else { bind[i - 1] + d })
     }
-    Rod {
+    Ok(Rod {
         female: f,
         base,
         radii,
         length,
         bind,
         normals,
-    }
+    })
 }
 
 struct Limit {
@@ -428,7 +441,7 @@ fn widths(p: &[V], walls: &[&Target]) -> Vec<f64> {
 }
 
 pub fn solve(g: &Tract, walls: &[Target], shape: &[u8]) -> Result<Vec<u8>> {
-    let rod = source(g);
+    let rod = source(g)?;
     let mut sac = g.groups[7]
         .iter()
         .filter(|face| face.iter().all(|&j| g.stations[j] <= 277.0))
@@ -441,10 +454,19 @@ pub fn solve(g: &Tract, walls: &[Target], shape: &[u8]) -> Result<Vec<u8>> {
     let walls = walls.iter().chain([&caecum]).collect::<Vec<_>>();
     let mut p = rod.base.clone();
     p.extend(rod.radii.iter().map(|&radius| V::new(radius, 0.0, 0.0)));
-    let mut e = vec![];
     let mut table = g.vertices.clone();
     let mut floor = f64::MAX;
-    for (index, frame) in shape.chunks_exact(1584 * 16).enumerate() {
+    let mut max_step = 0.0_f64;
+    let keyframes = shape.chunks_exact(1584 * 16);
+    let total = keyframes.len();
+    ensure!(
+        total > 1 && keyframes.remainder().is_empty(),
+        "Incomplete stomach poses"
+    );
+    let mut output = vec![0u8; total * COUNT * 16];
+    // Resolve tight spaces at full distension before following the same passage back to rest.
+    for (index, frame) in keyframes.clone().chain(keyframes.rev()).enumerate() {
+        let returning = index >= total;
         for row in frame.chunks_exact(16) {
             let sample = |j: usize| f32::from_le_bytes(row[j..j + 4].try_into().unwrap()) as f64;
             table[sample(0) as usize] = V::new(sample(4), sample(8), sample(12))
@@ -454,7 +476,13 @@ pub fn solve(g: &Tract, walls: &[Target], shape: &[u8]) -> Result<Vec<u8>> {
             .map(|face| face.map(|k| table[k]))
             .collect::<Vec<_>>();
         let wall = Wall::new(&mut sac);
-        let count = if index == 0 { 74 } else { 32 };
+        let count = if index == 0 {
+            74
+        } else if returning {
+            20
+        } else {
+            32
+        };
         let prev = p.clone();
         for k in 0..count {
             let planes = collision(&p, &walls, &wall);
@@ -471,7 +499,13 @@ pub fn solve(g: &Tract, walls: &[Target], shape: &[u8]) -> Result<Vec<u8>> {
                 if index != 0 {
                     for i in 0..COUNT {
                         let diff = q[i] - prev[i];
-                        let k = if small(i) { 0.24 } else { 0.17 };
+                        let k = if returning {
+                            1.23
+                        } else if small(i) {
+                            0.24
+                        } else {
+                            0.17
+                        };
                         g[i] += k * diff;
                         value += 0.5 * k * diff.norm_squared()
                     }
@@ -479,19 +513,26 @@ pub fn solve(g: &Tract, walls: &[Target], shape: &[u8]) -> Result<Vec<u8>> {
                 value
             });
         }
+        if !returning {
+            continue;
+        }
+        let pose = total * 2 - 1 - index;
+        let start = pose * COUNT * 16;
+        let dest = &mut output[start..start + COUNT * 16];
         let radii = widths(&p, &walls);
-        for i in 0..COUNT {
+        for (i, row) in dest.chunks_exact_mut(16).enumerate() {
             let v = p[i];
-            for a in [v.x, v.y, v.z, radii[i]] {
-                ensure!(a.is_finite());
-                e.extend_from_slice(&(a as f32).to_le_bytes());
+            if index > total {
+                max_step = max_step.max((v - prev[i]).norm());
+            }
+            floor = floor.min(radii[i]);
+            for (bytes, a) in row.chunks_exact_mut(4).zip([v.x, v.y, v.z, radii[i]]) {
+                ensure!(a.is_finite(), "Nonfinite bowel fit");
+                bytes.copy_from_slice(&(a as f32).to_le_bytes());
             }
         }
-        for radius in radii {
-            floor = floor.min(radius);
-        }
     }
-    ensure!(floor > 0.0, "Closed intestinal section");
-    println!("Minimum intestinal radius {floor:.2} mm");
-    Ok(e)
+    ensure!(floor > 2.0, "Narrow intestinal section at {floor:.2} mm");
+    println!("Minimum intestinal radius {floor:.2} mm, largest section movement {max_step:.2} mm");
+    Ok(output)
 }

@@ -54,7 +54,7 @@ export function registerVillus(tract:Digestive,network:VascularModel){
 
 export function bendView(tract:Digestive,start:Framing,amounts:{gastricMl?:number|null,emptiedMl?:number|null},phase:number,portrait:number) {
   const distention=expansion(amounts.gastricMl??0)
-  const front=tract.capacity.distance(amounts.emptiedMl??0)
+  const front=tract.capacity.distance(amounts.emptiedMl??0,distention)
   const end=(tract.villus.station-36)/240
   const center=new Vector3(),sample=new Vector3()
   const u=Math.min(end,front)
@@ -67,7 +67,9 @@ export function bendView(tract:Digestive,start:Framing,amounts:{gastricMl?:numbe
   center.divideScalar(91)
   const step=ease(phase,0,.066)
   const bend=approach(start,center,.161*portrait,step,.09,-.094)
-  return approach(bend,tract.villus.inner,.012*portrait,ease(phase,.132,.213),-.28,-.215)
+  const near=ease(front,end-.081,end)
+  const framing=approach(bend,tract.villus.inner,.012*portrait,near*ease(phase,.132,.213),-.28,-.215)
+  return {framing,arrival:ease(front,end,end+.012)}
 }
 
 export function foldView(tap:Portal,t:number,aspect:number){

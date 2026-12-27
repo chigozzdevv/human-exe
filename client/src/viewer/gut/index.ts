@@ -12,7 +12,8 @@ import type { RespiratoryPose } from '../heart/motion.ts'
 import { ease } from '../atlas/journey.ts'
 import type { View } from '../atlas/state.ts'
 import { wallRegions } from './format.ts'
-import { type Digestive, front } from './trace.ts'
+import { expansion } from './storage.ts'
+import { type Digestive, liquidColumn } from './trace.ts'
 import type { VascularModel } from '../flow/routes.ts'
 import { villi } from './fold.ts'
 import { granules } from './granules.ts'
@@ -31,13 +32,27 @@ export function reveal(a:Digestive,camera:OrthographicCamera,view:View,pose:Resp
   if(!['all','organs'].includes(view.system)) return 0
   const span=camera.top-camera.bottom
   if(frame && !frame.inspecting && !['body','stomach','gut','blood'].includes(frame.view)) return 0
-  const point=new Vector3()
-  let coverage=0
-  for(const anchor of [a.stomach,a.villus.inner,a.villus.outer,a.villus.returnSite.p,...a.swallow.points.filter((_,i)=>i%6===0)]) {
-    pose.point(anchor,point).project(camera)
-    coverage=Math.max(coverage,1-ease(Math.max(Math.abs(point.x),Math.abs(point.y)),.72,1.6))
-  }
   const wet=s?.balance
+  const point=new Vector3(),sample=new Vector3()
+  const width=camera.right-camera.left
+  let coverage=0
+  function visit(anchor:Vector3,radius=0){
+    pose.point(anchor,point).project(camera)
+    const gap=Math.max(Math.abs(point.x)-2*radius/width,Math.abs(point.y)-2*radius/span)
+    coverage=Math.max(coverage,1-ease(gap,.72,1.6))
+  }
+  visit(a.stomach,.047)
+  visit(a.villus.inner)
+  visit(a.villus.outer)
+  visit(a.villus.returnSite.p)
+  for(let i=0;i<a.swallow.points.length&&coverage<1;i+=2)visit(a.swallow.points[i],.012)
+  if(a.sweep&&coverage<1&&span<.43){
+    const fill=expansion(wet?.gastricMl??0)
+    for(let station=36;station<=409&&coverage<1;station++){
+      const center=a.sweep.center(station)
+      if(center)visit(a.sweep.transform(center,station,fill,sample),station<277?.011:.023)
+    }
+  }
   const inTransit=s?.field?.boluses.reduce((sum,sip)=>sum+sip.volume,0)??0
   const content=wet?wet.liquid+wet.lumenMl+inTransit:0
   const interest=frame?.view==='blood'?(s?.balance?.15:1)*(1-ease(frame.progress,0,.12)):frame?.view==='gut'&&!frame.inspecting?1-.85*ease(intestinalPhase(frame.progress),.72,.86):1
@@ -98,7 +113,15 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
     }
     attach(layer(inner),i,'lining')
     attach(layer(outer),i,'shell')
-    if(i===1||i===2) attach(layer(inner),i,'liquid')
+    if(i===1||i===2){
+      const fluid=layer(inner)
+      if(i===2){
+        const {rim,normal}=a.sweep.surface(a.positions.count)
+        fluid.setAttribute('rim',rim)
+        fluid.setAttribute('normal',normal)
+      }
+      attach(fluid,i,'liquid')
+    }
   }
   const solids=particles(188,false,[[1,.82,.35],[.88,.53,.42]],pose)
   const p=new Vector3()
@@ -147,8 +170,9 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
       u.dark.value.set(s.liquid?.dark??'#849098').convertLinearToSRGB()
       u.light.value.set(s.liquid?.light??'#c0dae1').convertLinearToSRGB()
       u.aperture.value=1-Math.exp(-b.outflow)
-      u.reach.value=front(a,s)
-      u.contents.value=Math.min(1,b.lumenMl/(Math.max(.005,u.reach.value)*a.capacity.capacity))
+      const liquid=liquidColumn(a,fill.distention,b.emptiedMl,b.lumenMl,time)
+      u.reach.value=liquid.reach
+      u.contents.value=liquid.level
       u.mixing.value=b.freshMl/Math.max(.1,b.liquid)
       u.amount.value=Math.min(1,2*b.liquid/Math.max(1,b.gastricMl))
     } else if(food){
@@ -168,8 +192,9 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
       u.light.value.set(food.serving?.food.portion.light??(food.meal?0xf1d69c:0xd1effc)).convertLinearToSRGB()
       if(food.serving)u.dark.value.copy(u.light.value).multiplyScalar(.53)
       u.aperture.value=incoming?1-Math.exp(-incoming.outflow):Number(food.meal&&food.water!=null)
-      u.reach.value=a.capacity.distance(food.moved??0)
-      u.contents.value=(food.chyme??0)/Math.max(1,food.moved??0)
+      const liquid=liquidColumn(a,fill.distention,food.moved??0,food.chyme??0,time)
+      u.reach.value=liquid.reach
+      u.contents.value=liquid.level
       u.mixing.value=food.meal?.68:food.oral?food.oral.fresh/Math.max(.01,total):.12
       u.amount.value=1
       if(food.meal&&!food.serving?.food.portion.liquid) for(let i=0;i<184;i++){

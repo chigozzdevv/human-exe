@@ -1,5 +1,6 @@
-import { CatmullRomCurve3,Vector3 } from 'three'
+import { CatmullRomCurve3,MathUtils,Vector3 } from 'three'
 import { rings } from './bends.ts'
+import { meniscus,type Column } from './liquid.ts'
 import { baseline,displacement,frames } from './sections.ts'
 import type { Motion } from './format.ts'
 import type { Station } from '../flow/walls.ts'
@@ -52,12 +53,20 @@ export function registerBowel(points:Vector3[],station:number[],groups:Uint32Arr
   for(let i=1;i<960;i++){
     const {c,r,t,u,v}=rest[i]
     if(Math.abs(t.dot(u))>1e-6)throw Error('Unstable intestinal frame')
+    const free=MathUtils.smoothstep(Math.min(i,960-i,Math.abs(i-444)),0,8)
+    const amplitude=.104*free*(.28+.72*MathUtils.smoothstep(i,24,99)*(1-MathUtils.smoothstep(i,506,935)))
+    const tilt=.0124*i+.79*Math.sin(.065*i)
+    const folds=.916*i+1.42*Math.sin(.19*i)+.97*Math.sin(.062*i)
     for(let j=0;j<24;j++){
       const [x,y]=angles[j]
       const p=points[inside[i][j]],q=points[outside[i][j]]
       const a=i===444?c.distanceTo(site.p)-site.radius:r
-      const outer=i===444?a:a*(1-.023*(.5+.5*Math.cos(j*Math.PI/4+i*.2)))
-      const inner=outer-Math.min(.00158,outer*.28)
+      const angle=j*Math.PI/12
+      const oval=.5+.5*Math.cos(2*angle+tilt)
+      const outer=a*(1-free*(.009+.048*oval+.009*Math.sin(3*angle-tilt)))
+      const arc=MathUtils.smoothstep(Math.cos(angle+.14*i+.96*Math.sin(.18*i)),-.81,-.045)
+      const crest=.5+.5*Math.sin(folds+.87*Math.sin(angle-tilt))
+      const inner=outer*(1-amplitude*arc*crest*crest)-Math.min(.00158,outer*.28)
       p.copy(c).addScaledVector(u,x*inner).addScaledVector(v,y*inner)
       q.copy(c).addScaledVector(u,x*outer).addScaledVector(v,y*outer)
     }
@@ -97,11 +106,17 @@ export function registerBowel(points:Vector3[],station:number[],groups:Uint32Arr
     }
     const extremes=layers[1][i].map(sweep)
     const r=Math.max(...extremes)
+    const zone=MathUtils.smoothstep(i,0,9)*(1-MathUtils.smoothstep(i,221,251))
+    const sacs=.748*i+.94*Math.sin(.108*i)+.502*Math.sin(.263*i)
     for(const [side,rows] of layers.entries()){
       for(const j of rows[i]){
         tmp.subVectors(points[j],origin.c)
         const x=tmp.dot(origin.u),y=tmp.dot(origin.v),length=Math.hypot(x,y)
-        const radius=next.r*(.61+.38*length/r)-(side?0:.00118)
+        const angle=Math.atan2(y,x)+.138*Math.sin(.07*i)
+        const bands=.5+.5*Math.cos(3*angle)
+        const waist=.5+.5*Math.cos(sacs+.94*Math.sin(angle+.05*i))
+        const ridges=.082*bands**3+.115*waist**3*(1-.62*bands)
+        const radius=next.r*(.61+.38*length/r)*(1-zone*ridges)-(side?0:.00118)
         const ratio=radius/length
         points[j].copy(next.c).addScaledVector(next.u,x*ratio).addScaledVector(next.v,y*ratio)
       }
@@ -125,8 +140,9 @@ export function registerBowel(points:Vector3[],station:number[],groups:Uint32Arr
   }
   const section=inside.map(ring=>ring.map(i=>points[i]))
   const edge=section.length-1
+  const liquid=meniscus(points,inside,rest)
   const along=new Vector3()
-  function content(u:number,angle:number,radius:number,t:number,out:Vector3){
+  function content(u:number,angle:number,radius:number,t:number,out:Vector3,column?:Column){
     const row=Math.max(0,Math.min(1,u))*edge
     const index=Math.min(edge-1,Math.floor(row))
     const turn=angle/(2*Math.PI)
@@ -135,6 +151,7 @@ export function registerBowel(points:Vector3[],station:number[],groups:Uint32Arr
     const amount=Math.max(0,Math.min(.65,radius))
     const at=(i:number,p:Vector3)=>{
       p.lerpVectors(section[i][j],section[i][next],phase-j).lerp(rest[i].c,1-amount)
+      if(column)liquid.immerse(p,i,j,next,phase-j,amount,column)
       return transform(p,36+i*.25,t,p)
     }
     return at(index,out).lerp(at(index+1,along),row-index)
@@ -149,5 +166,30 @@ export function registerBowel(points:Vector3[],station:number[],groups:Uint32Arr
     path.updateArcLengths()
     return path
   }
-  return {data,count,steps,center,transform,travel,content}
+  const left=angles.map(()=>new Vector3()),right=angles.map(()=>new Vector3())
+  const a=new Vector3(),b=new Vector3(),cross=new Vector3()
+  const volume=(x:Vector3,y:Vector3,z:Vector3)=>x.dot(cross.crossVectors(y,z))
+  function measure(t:number,cumulative:Float64Array) {
+    let prev=left,next=right
+    transform(rest[0].c,36,t,a)
+    for(let j=0;j<24;j++)transform(section[0][j],36,t,prev[j])
+    for(let i=1;i<=edge;i++){
+      const s=36+i/4
+      transform(rest[i].c,s,t,b)
+      for(let j=0;j<24;j++)transform(section[i][j],s,t,next[j])
+      let v=0
+      for(let j=0;j<24;j++){
+        const h=(j+1)%24
+        v+=volume(prev[j],prev[h],next[h])+volume(prev[j],next[h],next[j])
+        v+=volume(a,prev[h],prev[j])+volume(b,next[j],next[h])
+      }
+      if(!(v>0)) throw Error('Invalid moving intestinal section '+i)
+      cumulative[i]=cumulative[i-1]+v*1e6/6
+      a.copy(b)
+      const swap=prev
+      prev=next
+      next=swap
+    }
+  }
+  return {data,count,steps,center,transform,travel,content,measure,surface:liquid.surface}
 }

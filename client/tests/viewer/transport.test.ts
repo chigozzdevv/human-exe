@@ -125,7 +125,7 @@ for(const body of ['female','male'] as const) {
         tributaries(a.vessels!,{levels:new Float32Array(edges.length)},vitals(source.motion),light,()=>assert.fail('No trace before entry'))
         const bowel=player.cut.intervals.find(s=>s.id==='gut')!
         const exchangeSite=(villus.station-36)/240
-        let previous=0,visible=0,particles=0
+        let previous=0,visible=0,particles=0,reach=0
         for(let i=0;i<=1000;i++){
           const progress=i/1000
           const phase=intestinalPhase(progress)
@@ -138,7 +138,14 @@ for(const body of ['female','male'] as const) {
           const current=player.current()
           const signal=coffeeTransport(current)
           const amount=uptake(a.digestive!,signal)
-          if(front(a.digestive!,signal)<exchangeSite)assert.equal(amount,0)
+          const lead=front(a.digestive!,signal)
+          assert.ok(lead+1e-6>=reach)
+          reach=lead
+          if(lead<exchangeSite){
+            assert.equal(amount,0)
+            assert.ok(phase<.21)
+          }
+          if(phase>=.21&&phase<.68)assert.ok(amount>0)
           if(phase>=.37&&phase<.6){
             assert.ok(amount>0)
             const detail=closeup(current)!

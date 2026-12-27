@@ -74,8 +74,8 @@ export function guided(a: Anatomy, base: Framing, frame: Frame, aspect=1.5, rena
     if(view==='gut') {
       const fold=bendView(a.digestive,pylorus,frame.values,p,portrait)
       const tap=registerVillus(a.digestive,a.vessels!)
-      const entry=focusFold(fold,tap,p,aspect,ease(p,.176,.234))
-      if(p<.78)return entry
+      const entry=focusFold(fold.framing,tap,p,aspect,fold.arrival*ease(p,.176,.234))
+      if(p<.78||!fold.arrival)return entry
       const target=circulationView(a.vessels!).portal(p)
       const rise=ease(p,.78,.895),arc=ease(p,.866,1)
       const first=approach(entry,target,.058*portrait,rise,-.24,.06)

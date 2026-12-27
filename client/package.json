@@ -14,6 +14,7 @@
     "test:anatomy": "node --experimental-strip-types scripts/abdomen/check.ts",
     "organs": "node --experimental-strip-types scripts/abdomen/organs.ts",
     "wall": "node --experimental-strip-types scripts/abdomen/wall.ts",
+    "intestine": "node --experimental-strip-types scripts/abdomen/guide.ts",
     "abdomen": "node --experimental-strip-types scripts/abdomen/fit.ts",
     "pulmonary": "node --experimental-strip-types scripts/pleura/perfusion.ts",
     "lumen": "node --experimental-strip-types scripts/pleura/reconstruct.ts",
