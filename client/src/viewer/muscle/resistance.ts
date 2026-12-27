@@ -1,0 +1,72 @@
+import { Matrix4,Vector3 } from 'three'
+import type { Medicine } from '../../simulation/medicine/index.ts'
+import type { Vitals } from '../../simulation/vitals.ts'
+import { approach,ease,type Framing } from '../atlas/journey.ts'
+import type { VascularModel } from '../flow/routes.ts'
+import type { RespiratoryPose } from '../heart/motion.ts'
+import { circuitPath } from '../medicine/circuit.ts'
+import { pulse } from '../micro/artery.ts'
+import { orientation } from '../micro/window.ts'
+import { angstrom } from '../micro/apical.ts'
+import { membraneFrame } from '../micro/transmembrane.ts'
+import { muscleScale,resistanceRadius } from './connection.ts'
+
+export const mediaRadius=resistanceRadius+2.8
+
+export function resistanceVisit(net:VascularModel,base:Framing,aspect:number,m:Medicine,vital:Vitals,motion:RespiratoryPose){
+  if(m.effect!=='pressure')return
+  const {site,phase:t,locked}=m
+  const entering=site==='artery'&&!locked
+  const leaving=site==='body'&&m.from==='pressure'&&!locked
+  if(!entering&&!leaving&&site!=='binding'&&site!=='pressure')return
+  const supply=circuitPath(net,'brachial').muscle!
+  const {segment}=supply.afferent
+  const zoom=entering?ease(t,.755,1):leaving?1-ease(t,.01,.772):1
+  if(!zoom)return
+  const follow=entering?ease(t,.755,.984):1
+  const arrive=entering?ease(t,.762,.86):zoom
+  const tracker=supply.inlet.getPointAt(segment.at*(1-(1-follow)**2))
+  const baseSpan=.00161/Math.min(1,aspect**.68)
+  const approachSpan=base.span**(1-zoom)*baseSpan**zoom
+  const locate=approach(base,motion.point(tracker),approachSpan,arrive)
+  const binding=site==='binding'
+  const pressure=site==='pressure'
+  const turn=binding?(locked?1:ease(t,0,.212)):pressure?(locked?1:1-ease(t,.765,1)):0
+  const timing=binding?(locked?1:ease(t,.29,.703)):pressure&&!locked&&m.from==='binding'?1-ease(t,.071,.372):0
+  const focus=binding?(locked?1:ease(t,.677,.861)):pressure&&!locked&&m.from==='binding'?1-ease(t,0,.103):0
+  const changes=pulse(m.at.systolic,m.at.diastolic,vital.heart.pressure[6])
+  const delta=changes.width**2-resistanceRadius**2
+  const surface=new Vector3(0,-Math.sqrt(mediaRadius**2+delta),0)
+  const phase=pressure?ease(t,.23,.74):0
+  const origin=new Vector3(4*Math.sin(phase*Math.PI),-3.6*Math.sin(phase*Math.PI),0)
+  const home=motion.point(origin.applyMatrix4(segment.world))
+  const span=(129-29*Math.sin(phase*Math.PI))*muscleScale/Math.min(1,aspect**.83)
+  const close=approach(locate,home,span,turn)
+  const frame=orientation(close,segment.world,-.19+.33*phase,.087+.036*turn,ease(zoom,.033,.955))
+  const opening=locked?1:binding?ease(t,.126,.287):pressure?1-ease(t,.666,.806):0
+  const weight=Math.max(ease(turn,.88,1),1-ease(close.span*Math.max(1,aspect),.000302,.000593))
+  const receptor=m.binding?.membrane?m.binding:undefined
+  if(!receptor||(!timing&&(!binding||t<=.19)))return {pose:frame,supply,segment,weight,delta,opening,changes,focus,zoom}
+  const basis=new Matrix4().makeScale(angstrom/muscleScale,angstrom/muscleScale,angstrom/muscleScale)
+  const world=basis.setPosition(surface).premultiply(segment.world)
+  const target=membraneFrame(receptor).ligand.clone().multiplyScalar(focus)
+  const position=motion.point(target.applyMatrix4(world))
+  const size=123*Math.pow(.183,focus)*angstrom/Math.min(1,aspect**.76)
+  const view=approach(frame,position,size,timing)
+  const pose=orientation({...view,roll:frame.roll},world,-.179+.227*focus,.078+.126*focus,timing)
+  const ligand=membraneFrame(receptor).ligand
+  const amount=m.levels[supply.supply.branch.index]
+  const strength=binding&&!locked?ease(t,.19,.279)*(1-Math.exp(-35*amount))*(1-ease(t,.69,.779)):0
+  const distance=16*(1-ease(t,.288,.696))*sizeFactor(pose.span*1e6)
+  const local=world.clone().invert()
+  const particle=ligand.clone().addScaledVector(new Vector3(-.56,1,.035),distance*1e4)
+  const marker=particle.clone().applyMatrix4(world).applyMatrix4(segment.local)
+  const molecular={world,local,focus,weight:ease(timing,.492,.708),marker:particle,strength}
+  return {pose,supply,segment,weight,delta,opening,changes,focus,zoom,molecular,marker,strength}
+}
+
+function sizeFactor(span:number){
+  return span/(span+82)
+}
+
+export type Resistance=NonNullable<ReturnType<typeof resistanceVisit>>
