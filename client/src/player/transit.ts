@@ -1,0 +1,83 @@
+export const inflow=.178
+export const pulmonary=.357
+export const returning=.541
+export const outflow=.649
+export const headward=.726
+
+export const transit=[
+  ['portal',0],['liver',.066],['hepatic',.143],['ivc',inflow],
+  ['ra',.223],['rv',.294],['trunk',pulmonary],
+  ['rLung',.426],['rAlveoli',.494],['la',.561],
+  ['lv',.612],['root',outflow],['arch',.699],
+  ['archL',.718],['lCarotid',.939],['lBrain',1],
+] as const
+
+const passages=[
+  {end:inflow,place:'portal',label:'Portal vein → liver',action:'Portal blood enters the liver and returns through the hepatic veins.'},
+  {end:pulmonary,place:'heart',label:'Right heart → lungs',action:'The right atrium receives returning blood. The right ventricle pumps it into the pulmonary artery.'},
+  {end:returning,place:'lungs',label:'Lungs · Gas exchange',action:'Blood takes up oxygen and releases carbon dioxide in the lungs. The tracer follows one branch back to the heart.'},
+  {end:outflow,place:'heart',label:'Left heart → aorta',action:'Pulmonary veins feed the left atrium. The left ventricle pumps oxygenated blood into the aorta.'},
+  {end:1,place:'blood',label:'Carotid artery → brain',action:'Flow divides at the aortic arch. The camera follows the left carotid artery toward the brain.'},
+] as const
+
+export function passageAt(t:number) {
+  return passages.find(v=>t<v.end)??passages[passages.length-1]
+}
+
+export function intestinalPhase(t:number){
+  const u=Math.min(1,Math.max(0,(t-.43)/.57))
+  return .31*t+.69*u*u*(1.84-.84*u)
+}
+
+type Visit=import('../simulation/itinerary.ts').Visit & {effect:string}
+
+export type Inlet='forearm'|'thigh'|'duct'
+export interface Handoff {
+  t:number
+  weight:number
+  renal:number
+  gastric?:number
+  brachial?:number
+  entry?:{region:Inlet,progress:number}
+}
+
+export function transitAt(v:Visit,route?:string):Handoff|undefined{
+  const {site,from,next,phase:p}=v
+  if(v.locked||v.effect==='aerosol')return
+  const smooth=(a:number,b:number)=>{
+    const t=Math.max(0,Math.min(1,(p-a)/(b-a)))
+    return t*t*(3-2*t)
+  }
+  const into=(a:number,b:number,weight=1)=>({t:a+(b-a)*p,weight,renal:0})
+  const exit=1-smooth(.78,1)
+  if(site==='vein'&&next==='heart')return into(inflow,.214,smooth(.18,.64))
+  if(site==='heart'){
+    const gastric=next==='stomach'&&v.effect==='gastric'
+    const end=next==='lungs'?pulmonary:(next==='kidney'||gastric)?.699:outflow
+    const leave=next==='lungs'||next==='kidney'||next==='artery'||gastric?1:exit
+    const include=from==='vein'?1:smooth(.006,.219)
+    if(from==='vein'||from==='liver'||from==='sinusoid'||from==='portal'){
+      const start=from==='vein'?.214:from==='portal'?.059:.143
+      return into(start,end,include*leave)
+    }
+    if(from==='skin'||from==='duct'||from==='muscle'||from==='infusion'){
+      const region=from==='duct'?'duct':from==='muscle'||route==='injection'?'thigh':'forearm'
+      const arrival=next==='lungs'?.58:.376
+      const t=.223+(end-.223)*Math.max(0,(p-arrival)/(1-arrival))
+      return {t,weight:smooth(.002,.103)*leave,renal:0,entry:{region,progress:Math.min(1,p/arrival)}}
+    }
+    if(from==='lungs'||from==='alveolus')return into(.494,end,include*leave)
+    if(next==='lungs'||next==='artery'||next==='kidney')return into(.223,end,include)
+  }
+  if(site==='lungs'&&from==='heart')return into(pulmonary,returning,next==='artery'?1:exit)
+  if(v.effect==='pressure'){
+    if(site==='artery'&&from==='heart')
+      return {t:outflow+(.699-outflow)*smooth(0,.31),weight:1,renal:0,brachial:smooth(.31,.794)}
+    if(site==='binding'||site==='pressure')return {t:.699,weight:1,renal:0,brachial:1}
+    if(site==='body'&&from==='pressure')return {t:.699,weight:1-smooth(.073,.863),renal:0,brachial:1}
+  }
+  if(site==='artery'&&(from==='lungs'||from==='heart'))return into(from==='heart'?outflow:returning,.699,next==='kidney'?1:exit)
+  if(site==='stomach'&&from==='heart'&&next==='gland'&&v.effect==='gastric')
+    return {t:.699,weight:1-smooth(.825,1),renal:0,gastric:p}
+  if(site==='kidney'&&(from==='artery'||from==='heart'))return {t:.699,weight:1-smooth(.59,.989),renal:smooth(0,.87)}
+}

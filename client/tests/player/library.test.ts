@@ -1,0 +1,206 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { interpret, reply } from '#assistant'
+import { library, resolve } from '#events'
+import { session, type Body } from '#player'
+import { transitAt,type Handoff } from '../../src/player/transit.ts'
+import type { Observation } from '../../src/simulation/activity.ts'
+import { recording } from '#simulation'
+import { encode } from '../../src/sync/storage.ts'
+
+function open(id: string, selection = 0, body: Body = 'female') {
+  const { plan } = interpret(id, body, selection)
+  assert.ok(plan)
+  return session(resolve(id, selection), plan)
+}
+
+test('all 117 events resolve by ID and alias with a body experience for each run', () => {
+  assert.equal(library.size, 117)
+  let runs=0,fields=0
+  for (const [id, e] of library) {
+    const terms = new Set([id, ...e.aliases])
+    if (id !== 'coffee') terms.add(e.name)
+    for (const term of terms) {
+      const result = interpret(term, 'female')
+      assert.equal(result.plan?.event ?? result.entry?.id, id, term)
+      assert.ok(result.plan, term)
+    }
+    assert.ok(e.tracks.length, id)
+    for(const selection of e.tracks.keys()) {
+      const run=resolve(id,selection)
+      assert.ok(run.journey||run.depiction,id+' lacks an anatomical presentation')
+      assert.deepEqual(run.references,['female','male'])
+      runs++
+      fields+=Object.keys(run.signals).length
+    }
+  }
+  assert.equal(runs,142)
+  assert.equal(fields,862)
+  for (const term of ['water with coffee', 'IV ibuprofen', '200 mg losartan', 'exercise and coffee',
+    'exercise 3 times', 'deep breathing plus exercise', 'show me aspirin and alcohol', 'smoking with subtitles'])
+    assert.ok(!interpret(term, 'male').plan, term)
+})
+
+test('every timeline round trips through the clock, including every stored row and gap', t => {
+  let rows = 0, runs = 0, channels = 0
+  for (const [id, entry] of library) {
+    if (resolve(id).journey) continue
+    for (const [selection, track] of entry.tracks.entries()) {
+      const p = open(id, selection)
+      assert.equal(p.current().source, track.time[0])
+      const fields = track.groups.flatMap(g => g.series)
+      channels += fields.length
+      for (const [i, source] of track.time.entries()) {
+        p.seek(p.cut.seek(source))
+        const frame = p.current()
+        assert.equal(frame.row, i, id)
+        assert.equal(frame.sampled, source)
+        assert.deepEqual(Object.values(frame.values), fields.map(f => f.values[i]))
+        if (i) {
+          p.seek(p.cut.seek((source + track.time[i - 1]) / 2))
+          assert.equal(p.current().row, i - 1)
+          p.step(1)
+          assert.equal(p.current().row, i)
+        }
+        rows++
+      }
+      assert.equal(p.current().film, 30)
+      p.step(-1)
+      assert.equal(p.current().row, track.time.length - 2)
+      runs++
+    }
+  }
+  t.diagnostic(JSON.stringify({ rows, runs, channels }))
+})
+
+test('missing readings, source units and nonzero starts survive questions and seeking', () => {
+  const p = open('water')
+  reply(p, 'Go to 2517.98 seconds', 0)
+  assert.ok(Number.isFinite(p.current().values['0-0']))
+  reply(p, 'Go to 2518 seconds', 0)
+  assert.match(reply(p, 'What is the current value?', 0), /Unavailable/)
+  const f = p.current()
+  p.signal('1-0')
+  assert.equal(p.current().source, f.source)
+  assert.ok(Number.isFinite(p.current().values['1-0']))
+  const sugar = open('glucose', 1)
+  assert.equal(sugar.current().source, 15)
+  assert.match(reply(sugar, 'Compare', 0), /Sucrose/)
+  assert.match(reply(sugar, 'Go to 0 min', 0), /Outside/)
+  const nicotine = open('nicotine-patch')
+  assert.match(reply(nicotine, 'Go to 10 min', 0), /percent/)
+  reply(nicotine, 'Go to 70%', 0)
+  assert.equal(nicotine.current().source, 70)
+})
+
+test('invalid data cannot become a recording', () => {
+  const track = library.get('exercise')!.tracks[0]
+  for (const time of [[], [0], [0, 0], [0, Infinity], [1, 0], [0, 1]])
+    assert.throws(() => recording({ ...track, time }))
+  const invalid = JSON.parse(JSON.stringify({ ...track, clock: 'unknown' }))
+  assert.throws(() => recording(invalid))
+})
+
+test('reopening preserves the bookmark, time, signal and pose while paused on both references', () => {
+  for (const [id, e] of library) for (const i of e.tracks.keys()) {
+    const p = open(id, i)
+    p.seek(19)
+    p.signal(Object.keys(p.event.signals).at(-1)!)
+    p.orbit(0.3, -0.2, 1.7)
+    const before = p.current()
+    p.bookmark()
+    p.reference('male')
+    if (p.event.journey) p.compare(8)
+    p.replay(p.event.journey ? 'brain' : 'run', 0.5, 0)
+    p.clock.tick(2000)
+    const saved = JSON.parse(encode(p.snapshot()))
+    const resumed = session(resolve(id, i), saved.plan, saved)
+    assert.equal(resumed.clock.playing, false)
+    assert.deepEqual(resumed.snapshot(), saved)
+    resumed.restore()
+    const after = resumed.current()
+    for (const field of ['film', 'source', 'values', 'body', 'signal', 'pose', 'chart', 'view', 'rate'] as const)
+      assert.deepEqual(before[field], after[field], field)
+    for (const change of [{ film: 300 }, { signal: 'nonsense' }, { pose: null }, { rate: -1 }]) {
+      const invalid = { ...saved, position: { ...saved.position, ...change } }
+      assert.throws(() => session(resolve(id, i), saved.plan, invalid))
+    }
+    assert.throws(() => session(resolve(id, i), saved.plan, { ...saved, source: 'obsolete' }))
+  }
+})
+
+test('motion comes only from absolute rates and lung volume, and is reversible', () => {
+  assert.equal(resolve('fentanyl').motion, undefined)
+  for (const id of ['breath', 'exercise', 'cough']) {
+    const p = open(id)
+    const motion = p.event.motion
+    assert.ok(motion)
+    const samples = []
+    for (let i = 0; i <= 100; i++) {
+      p.seek(30 * i / 100)
+      samples.push(motion(p.current()))
+    }
+    assert.ok(samples.every(s => s.heart >= 0 && s.heart <= 1 && s.lungs >= 0 && s.lungs <= 1))
+    assert.ok(samples.some(s => s.lungs > 0.25))
+    assert.equal(samples.some(s => s.heart > 0), id === 'exercise')
+    for (let i = 100; i >= 0; i--) {
+      p.seek(30 * i / 100)
+      assert.deepEqual(motion(p.current()), samples[i])
+    }
+  }
+})
+
+test('preparations, signal selection and recorded chapter boundaries', () => {
+  const exercise = interpret('Track heart rate during exercise in 60 seconds', 'female').plan
+  assert.ok(exercise)
+  const p = session(resolve('exercise'), exercise)
+  assert.equal(p.current().signal, '2-0')
+  assert.equal(p.current().values['2-0'], 72.05)
+  reply(p, 'Replay recovery at half speed', 0)
+  assert.equal(p.current().source, 1830.02)
+  assert.equal(p.current().values['0-0'], 0)
+  p.clock.tick(60000)
+  assert.equal(p.current().values['2-0'], 105.83)
+  p.restore()
+  assert.equal(p.current().source, 0)
+  const breath = open('breath')
+  reply(breath, 'Replay peak', 0)
+  assert.equal(breath.current().source, 1.04)
+  for (const [request, expected] of [
+    ['Show me paracetamol', 'paracetamol'], ['Boiled eggs after exercise in 30 seconds', 'eggs'],
+    ['What happens if I drink milk?', 'milk'], ['What happens during a deep breath?', 'breath'],
+  ]) assert.equal(interpret(request, 'male').plan?.event, expected)
+  assert.equal(interpret('Enteric-coated capsule', 'male').plan?.selection, 1)
+  assert.equal(interpret('600 ml of full-fat uht milk', 'male').plan?.selection, 1)
+  assert.ok(!interpret('Drink aspirin', 'male').plan)
+})
+
+test('each recording enters and leaves the vascular camera on the same branch',()=>{
+  const routed=new Set()
+  for(const [id,e] of library)for(const index of e.tracks.keys()){
+    const {plan}=interpret(id,'female',index)
+    assert.ok(plan)
+    const p=session(resolve(id,index),plan)
+    const scene=p.event.depiction
+    if(!scene)continue
+    let previous:Handoff|undefined
+    let last=''
+    for(let n=0;n<=125;n++){
+      p.seek(plan.seconds*n/125)
+      const sample:Observation=scene.sample(p.current())
+      const v=sample.medicine??sample.visit
+      if(!v||sample.axis||v.site===last)continue
+      const route=sample.exposure?.spec.route
+      const enter=transitAt({...v,phase:0},route)
+      const message=id+' '+index+' / '+last+' → '+v.site
+      assert.ok(Math.abs((enter?.weight??0)-(previous?.weight??0))<1e-8,message)
+      if(enter?.weight)assert.ok(Math.abs(previous!.t-enter.t)<1e-8,message)
+      previous=transitAt({...v,phase:1},route)
+      if(previous)routed.add(id)
+      assert.equal(transitAt({...v,locked:true},route),undefined)
+      last=v.site
+    }
+    assert.ok(!previous?.weight,id)
+  }
+  for(const id of ['ondansetron','ciprofloxacin','pralidoxime','losartan','furosemide'])assert.ok(routed.has(id))
+})

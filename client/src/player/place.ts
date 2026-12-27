@@ -1,0 +1,20 @@
+import type { Experience } from '#events'
+import type { Frame } from './types.ts'
+
+export function sceneAt(event:Experience,frame:Frame) {
+  const scene=event.depiction
+  if(frame.inspecting)return frame.view
+  if(event.journey?.place)return event.journey.place(frame)
+  if(!scene)return frame.view
+  const o=scene.sample(frame)
+  if(o.medicine)return o.medicine.site
+  if(o.visit)return o.visit.site
+  let name=frame.view,length=Infinity
+  for(const [key,[start,end]]of Object.entries(scene.sections)){
+    if(o.progress>=start&&o.progress<=end&&end-start<length){
+      name=key
+      length=end-start
+    }
+  }
+  return name
+}
