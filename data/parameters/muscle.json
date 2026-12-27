@@ -1,0 +1,31 @@
+{
+  "units": "m",
+  "reference": "Point in an interior interval shared by both mesh resolutions in the fitted forearm group and rectus femoris.",
+  "kinematics": {
+    "description": "Sagittal stepping example driven by the timing of recorded work. Joint centres in the y,z plane are fitted to each registered body. Cadence, ranges and nerve excitation illustrate motion without estimating gait or joint loads.",
+    "jointSurfaces": "https://www.ncbi.nlm.nih.gov/books/NBK500017/",
+    "ligaments": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5581380/",
+    "fibularAttachments": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7083988/",
+    "motionLimits": "HRA v1.10 tissue outlines are registered against both limbs at rest and sampled bend angles. Tissue displacements, load and gait are illustrative. This example does not estimate joint stresses.",
+    "patella": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3728417/",
+    "quadriceps": "https://www.ncbi.nlm.nih.gov/books/NBK513334/",
+    "knee": "https://www.ncbi.nlm.nih.gov/books/NBK532891/",
+    "patellarTendon": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3831286/"
+  },
+  "female": {
+    "hinges": {
+      "l": [[0.853,-0.036],[0.484,-0.007],[0.073,-0.016],[0.482,0.031]],
+      "r": [[0.853,-0.037],[0.484,-0.007],[0.073,-0.015],[0.482,0.030]]
+    },
+    "forearm": { "l": [0.203533, 0.949309, -0.018127], "r": [-0.198970, 0.949426, -0.018547] },
+    "thigh": { "l": [0.113679, 0.719208, 0.050263], "r": [-0.114149, 0.719012, 0.049379] }
+  },
+  "male": {
+    "hinges": {
+      "l": [[0.896,-0.022],[0.467,-0.022],[0.070,-0.029],[0.459,0.013]],
+      "r": [[0.897,-0.022],[0.467,-0.022],[0.070,-0.030],[0.459,0.013]]
+    },
+    "forearm": { "l": [0.237251, 0.983704, 0.000346], "r": [-0.236066, 0.983704, 0.000847] },
+    "thigh": { "l": [0.083578, 0.757693, 0.044906], "r": [-0.081873, 0.757613, 0.044885] }
+  }
+}

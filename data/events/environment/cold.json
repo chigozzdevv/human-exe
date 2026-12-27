@@ -1,0 +1,33 @@
+{
+  "order": 112,
+  "category": "Environmental exposures",
+  "id": "cold-water",
+  "name": "Cold-water immersion",
+  "route": "",
+  "aliases": [
+    "cold plunge",
+    "cold water",
+    "submersion"
+  ],
+  "subcategory": "Cold",
+  "status": "archive",
+  "refs": {
+    "ColdWaterSubmersion": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/energyenvironment/ColdWaterSubmersion.json"
+  },
+  "focus": "Skin and core temperatures, heart rate and breathing rate.",
+  "limit": "Fixed reference scenario only. No prediction for the person looking at it.",
+  "evidence": "",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "environment/cold.json",
+    "primary": "Skin temperature",
+    "scene": {
+      "type": "thorax",
+      "organs": [
+        "heart",
+        "lungs"
+      ]
+    }
+  }
+}

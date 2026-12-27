@@ -1,0 +1,49 @@
+{
+  "order": 110,
+  "category": "Physical activities",
+  "id": "breath",
+  "name": "Deep breathing",
+  "route": "",
+  "aliases": [
+    "deep breath",
+    "breathing"
+  ],
+  "subcategory": "Breathing",
+  "status": "archive",
+  "refs": {
+    "RespiratoryEMG": "https://doi.org/10.1016/j.dib.2019.104217",
+    "ConsciousRespiration": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/miscellaneous/ConsciousRespiration.json"
+  },
+  "focus": "Lung volume and airflow in an eight-second model or a ten-second recording of rib surface muscle activity and airflow.",
+  "limit": "The recording gives relative volume after drift correction. The nerve paths and gas transfer are modelled.",
+  "evidence": "",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "activities/breathing.json",
+    "primary": ["Lung volume", "Surface EMG"],
+    "preparations": {
+      "pulse breathing": 0,
+      "diaphragm emg": 1,
+      "surface emg": 1,
+      "recorded breathing": 1,
+      "breathing with emg": 1,
+      "diaphragm and airflow": 1,
+      "emg": 1
+    },
+    "scene": {
+      "type": "thorax",
+      "organs": [
+        "lungs"
+      ]
+    },
+    "chapter": {
+      "id": "peak",
+      "scenario": "ConsciousRespiration",
+      "title": "From peak volume",
+      "rule": "maximum",
+      "signal": "Lung volume",
+      "unit": "mL"
+    }
+  }
+}

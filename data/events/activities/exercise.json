@@ -1,0 +1,48 @@
+{
+  "order": 109,
+  "category": "Physical activities",
+  "id": "exercise",
+  "name": "Exercise and recovery",
+  "route": "",
+  "aliases": [
+    "workout",
+    "exercising",
+    "physical activity"
+  ],
+  "subcategory": "Exercise",
+  "status": "archive",
+  "refs": {
+    "ExerciseStages": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/energyenvironment/ExerciseStages.json",
+    "ExerciseVO2max": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/energyenvironment/ExerciseVO2max.json"
+  },
+  "focus": "Heart rate, breathing rate, oxygen use and metabolic power. The second run also includes sweat rate.",
+  "limit": "Fixed reference scenario only. No prediction for the person looking at it.",
+  "evidence": "",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "activities/exercise.json",
+    "primary": [
+      "Work rate level",
+      "Heart rate"
+    ],
+    "preparations": {
+      "exercise stages": 0,
+      "exercise vo2max": 1
+    },
+    "scene": {
+      "type": "thorax",
+      "organs": [
+        "heart",
+        "lungs"
+      ]
+    },
+    "chapter": {
+      "id": "recovery",
+      "title": "Recovery",
+      "rule": "after-positive",
+      "signal": "Work rate level",
+      "scenario": "ExerciseStages"
+    }
+  }
+}
