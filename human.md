@@ -1,0 +1,2470 @@
+# Human.exe
+
+**Choose a body, describe an event and follow the change from the whole human down to the structures involved.** The same event stays in progress as you move between organs, vessels, cells and molecules. A pause freezes the selected moment so you can inspect it, ask a question or go back.
+
+> Show me what happens inside my body after drinking coffee. Compress eight hours into 30 seconds and slow down at the brain.
+
+The drink travels through the digestive tract. Caffeine enters portal blood. The camera follows the circulation and moves closer at the brain. While that happens, the liver keeps processing caffeine and the kidneys keep collecting material for excretion. Asking “Where is the caffeine now?” should account for these simultaneous processes, even when the camera shows a single receptor.
+
+[Try it](readme.md#try-it) · [Experience](#experience) · [Coverage](#coverage) · [Decisions](#decisions) · [Interaction](#interaction) · [Time](#time) · [Anatomy](#visuals) · [Architecture](#architecture) · [Research](#research) · [Validation](#validation) · [Roadmap](#roadmap) · [All events](#events) · [Credits](#credits) · [Files](folder.md)
+
+<a id="experience"></a>
+
+## 1. The experience
+
+Human.exe is an educational model for people who want to see where a change starts and how it affects the rest of the body. A teacher can stop at a vessel, examine an explanation at a smaller scale and then compare the scene with the numerical record. Someone exploring freely can begin with an organ instead of an event.
+
+| Action | Visible behavior | Contract |
+|---|---|---|
+| Choose | A full-screen body, reference selector, zoom controls and one prompt. | Use that body's geometry, landmarks, organs, attachments and registered routes. |
+| Describe | A request, a name or an alias. The prompt can offer a choice of preparation. | Resolve one supported event and input protocol. Keep the request visible if it needs editing. |
+| Watch | The camera follows the process. The prompt becomes a playback control. | All visible changes, elapsed time and measurements refer to one selected run. |
+| Interrupt | Pause, drag, pan, zoom, select a structure or ask a question. | Manual movement gives the viewer camera control. The camera has no authority to alter the physical state. |
+| Return | Replay a process or return to the bookmarked time and view. | Reconstruct the state deterministically and restore the selection, clock, camera and comparison. |
+
+**What body selection means.** The two references have different shapes and some different structures. A route can have different spatial coordinates, dimensions or subdivisions in each. Switching the anatomical reference does not infer body weight, sex-specific clearance, health, hormone levels or disease. Study populations belong to the selected protocol. Hormone examples have their own explicit inputs.
+
+**What the product can answer.** A supported input can show the sequence of events, read a measurement at a specified time or explain a modeled interaction. Results apply to the described example. The product cannot diagnose illness, prescribe treatment, identify a safe dose or make an individual prediction from a prompt.
+
+<a id="coverage"></a>
+
+## 2. Coverage
+
+The library contains **117 events in 10 categories**. Each has an anatomical presentation. The original 115 entries are included, together with two independent endocrine examples. A preparation, source population or experimental condition can add a run. A run can expose several measurements. The 862 measurement choices below count signals within runs, including repeated measurements in different preparations.
+
+| Category | Events | Runs | Measurement choices |
+|---|---:|---:|---:|
+| Medicines | 68 | 73 | 191 |
+| Foods and meals | 26 | 40 | 474 |
+| Drinks | 5 | 5 | 130 |
+| Vitamins | 2 | 3 | 6 |
+| Other supplements | 2 | 2 | 3 |
+| Nicotine products | 3 | 6 | 12 |
+| Cannabis | 2 | 2 | 6 |
+| Physical activities | 2 | 4 | 17 |
+| Environmental exposures | 2 | 2 | 7 |
+| Physiological responses | 5 | 5 | 16 |
+| **Total** | **117** | **142** | **862** |
+
+### Depth of the experience
+
+| Mechanism | Events | Runs | What drives the picture |
+|---|---:|---:|---|
+| Oral caffeine | 2 | 2 | Versioned transport, a directed journey, digestive motion, simultaneous regional balances, cellular and molecular detail. Coffee and the caffeine component of an energy drink use the same solute. |
+| Medicine transport | 23 | 23 | A registered administration route, a named transport record and linked compartments or actions. The available fields depend on the particular compound and protocol. |
+| Exposure and response | 69 | 81 | Prepared time series linked to named locations. Route, intake, release, distribution and effect cues are enabled separately. Some runs begin with a measured response and have no supported intake curve. |
+| Individual foods | 11 | 22 | A shared meal model with preparation-specific composition and explicit assumptions for digestive contents, nutrient handling and disposal. |
+| Digestive examples | 3 | 3 | Standard meal, water and water with sodium use their own digestive records. |
+| Chest, activity and fluid responses | 7 | 9 | Recorded responses and local motion models for exercise, deep breathing, altitude, cold water, cough, stress and fluid loss. |
+| Hormone rhythms | 2 | 2 | A menstrual cycle and testosterone example with distinct source clocks and feedback illustrations. |
+
+A run qualifies for the library when it has a bounded numerical record or calculation, a valid anatomical presentation, an identifiable source and controls that can seek and replay it. Each [event entry](#events) states what its source supports. The numerical and visual detail can differ substantially. In particular, a plasma curve alone cannot tell us what happened inside an organ or establish an effect on symptoms. The scene may explain a relevant structure while the chart reports the plasma curve.
+
+The [event index](folder.md#index) links to the underlying files. [Catalog checks](client/scripts/catalog.ts) compare the published entries to the actual definitions, run selections and measurements.
+
+<a id="decisions"></a>
+
+## 3. Product decisions
+
+1. **Keep the anatomy reusable.** An organ owns its shape, tissue behavior, landmarks and connections. An event specifies a stimulus and the permitted model. The same swallowing passage can carry another supported liquid without adding drink names to the oesophagus.
+2. **Keep anatomy in place.** The body stays in one navigable space. A close view of a structure starts at a registered point, follows the current pose and returns to the same location. At microscopic scales, a representative sample occupies a defined local frame.
+3. **Use one clock for the event.** The camera can linger at the brain while the kidneys continue to filter. Holding on a detail changes how much viewing time it receives. A pause freezes the underlying state.
+4. **Separate amounts from presentation.** The engine owns a quantity and its units. Rendering may amplify displacement, thin a crowd of cells or show a tracer in a contrasting color. Counting particles on screen is never a measurement.
+5. **Explain the source of a value.** Give the input, tissue, time origin, units and source. Distinguish an observed endpoint from an interpolated sample, a calculation and an anatomical illustration.
+6. **Allow only supported comparisons.** Keep the same elapsed time and change the declared parameter. Two study groups with different designs cannot establish a controlled comparison by sharing a time axis.
+7. **Keep the assistant constrained.** Language interpretation selects a supported action. A local calculation or record supplies the values used in the answer. Unknown inputs stay unresolved.
+8. **Protect the viewer's place.** A late download, failed question or navigation change must leave a recoverable run. Repeated seeks to the same time and parameters should yield the same amounts, phase and locations.
+
+### Evidence vocabulary
+
+| Term | Interpretation |
+|---|---|
+| Model calculation | Equations and a parameter set determine the result. Its meaning depends on the assumptions and reference population. |
+| Fixed simulation | A named external or local model was run in advance. Replaying the result preserves its original settings. |
+| Study record | Values reported for a defined population and procedure. Group averages, variability and single observations must keep their original meanings. |
+| Figure estimate | Approximate values taken from a plot. Calibration, resolution and omitted uncertainty limit precision. |
+| Fitted anatomy | A named surface or structure placed using landmarks on a reference body. The registration is an adaptation. |
+| Reconstruction | Geometry or connectivity inferred to complete a route, fill a gap or explain a mechanism. A plausible fit still requires independent anatomical review. |
+| Illustration | Authored motion, material response or local detail that helps explain a process. It supplies no additional measured endpoint. |
+
+A single experience can combine all of these. For example, a deposited receptor structure establishes the arrangement of its resolved atoms in the experiment. The animated approach of a molecule, its timing and the number of molecules visible remain presentation choices.
+
+<a id="interaction"></a>
+
+## 4. Requests and interaction
+
+### Starting a run
+
+The [local interpreter](client/src/assistant/interpret.ts) normalizes names, aliases, preparation phrases and whole-number durations. The [event definition](data/events/) owns the route and permitted preparations. The [player](client/src/player/) validates the resolved plan against the catalog before starting.
+
+| Example | Expected outcome |
+|---|---|
+| “Coffee” | Begin the fixed oral caffeine example at the first sip. |
+| “Show me what happens inside the human body after drinking coffee. Compress the next eight hours into 30 seconds, but slow down when we reach the brain.” | Keep the chosen body, select 480 model minutes and devote more viewing time to the brain. |
+| “Exercise in 10 seconds” | Use the selected exercise record and compress its source interval into ten seconds. |
+| “Rice” | Resolve the rice event and offer its available preparations. |
+| “Fasted paracetamol” | Use the fasted record. The fed record is a separate selection. |
+| “Brain” | Focus on the structure without inventing an event. |
+| “Coffee and exercise”, “coffee IV” or “two cups of coffee” | Keep the request editable. The combination, route or amount exceeds the supported input. |
+
+The directed caffeine experience accepts a horizon of 60–1,440 whole minutes and a film duration of 10–120 whole seconds. The default is eight hours in 30 seconds. A focus can allocate extra time to the gut, blood, brain, cell, receptor or liver. A recording keeps its own time origin and range. Choosing another signal in the same run preserves the timestamp. Changing preparation selects a different run.
+
+### Asking about the scene
+
+The combined control fades after three seconds of inactivity during playback. Pointer movement, a tap, scrolling, keyboard activity or focus restores it. Opening the question field gives the viewer a stable time to inspect. A local response can read the available signal, explain a structure, move to a supported view or start a bounded replay.
+
+| Question | Answer or action |
+|---|---|
+| “Where is the caffeine now?” | Read the tracked amounts at the current model time. Several regions may contain it at once. |
+| “What changed in the last 30 minutes?” | Compare the available values at two source times within the selected interval. |
+| “Replay where it entered the blood at half speed.” | Play the relevant chapter at 0.5× with a return point. |
+| “Replay the lungs” | Follow a pulmonary route from the right heart toward the left heart. The right heart, left heart and carotid passage can also be replayed separately. |
+| “Replay the brain capillary at half speed” | Follow the branching vessels toward the tissue window. “Replay the arteriole” and “Replay venous return from the brain” cover the approach and the return. |
+| “What if caffeine cleared faster?” | Compare the caffeine model at a three-hour half-life against the selected run. The slower comparison uses eight hours. |
+| “How many receptors are occupied?” | Explain the limit of the structural view. The experiment supplies no individual occupancy measurement. |
+
+The [command handler](client/src/assistant/reply.ts) and [scene context](client/src/assistant/boundless.ts) constrain what a question can change. The optional hosted interpreter receives the submitted prompt and a bounded description of the scene. The client checks the returned command again. A failed or unsupported response leaves local controls available.
+
+### Moving around the body
+
+Drag to orbit. Scroll or Shift-drag to pan above or below the current focus. Pinch towards the cursor, use the zoom buttons or double-click to move closer to a target. The viewer can move from head to feet at high magnification. A menu opens exploration, measurements, prompt editing and credits. The scene keeps the prompt and player together so a question never requires leaving the event.
+
+<a id="time"></a>
+
+## 5. Time, playback and evidence
+
+Four time coordinates have separate jobs.
+
+| Coordinate | Meaning | On pause or seek |
+|---|---|---|
+| Source time | Elapsed time in the model or the timestamp of a recording, with the original unit and origin. | Sample the chosen instant. Preserve nonzero starts, holds and gaps. |
+| Film time | The viewer's position in the directed edit. | A seek may move to an earlier process. More than one view can correspond to the same source time. |
+| Motion phase | A repeatable position in a heartbeat, breath, swallow, stride or transport cycle. | Reconstruct from the same source time and applicable motion record. A fast edit can use an illustrative cadence so motion remains visible. |
+| Wall time | The browser's elapsed frame time. | Account for speed, loading, visibility and interruptions. A loading stall cannot advance the model past the missing scene. |
+
+The [timeline](client/src/player/clock.ts) validates forward source intervals and positive shot weights. Each shot receives its share of the requested film duration. Within a moving shot, source time interpolates between its endpoints. A hold has a positive film duration and a fixed source time. Camera easing can continue through that hold. The last film frame is pinned to the final source time. A focused edit uses different weights on the same run.
+
+**Reversibility.** The [session](client/src/player/session.ts) keeps a bookmark before inspection or chapter replay. Return restores it. Timeline seeking pauses at a selected position. A late reply or download belongs to the request that started it. The player defers guided playback while a required scene loads, caps catch-up after a stall and pauses when the document becomes hidden. Slow hardware and loading can extend the actual viewing time.
+
+### The 30-second edit
+
+These are the boundaries produced by the [current edit](data/parameters/caffeine-tour.json) for the opening example, rounded to hundredths of a second. The drink uses a five-hour reference half-life. The brain peak anchors the hold. Changing the focus, duration, horizon or model parameters can change the boundaries.
+
+| Film seconds | Model time | Camera subject |
+|---|---|---|
+| 0–3.36 | 0–6 s | Approach the first swallow, follow the liquid through a moving oesophagus. |
+| 3.36–5.60 | 6–60 s | Follow repeated sips into the stomach and see the liquid mix. |
+| 5.60–8.73 | 1–8 min | Trace gastric outflow, intestinal folds and passage through a representative villus. |
+| 8.73–11.64 | 8–18 min | Follow portal delivery, hepatic return, the heart and pulmonary circulation. |
+| 11.64–16.23 | 18–27.25 min | Move along the cerebral supply towards a smaller vessel and the blood–brain interface. |
+| 16.23–18.36 | 27.25 min, held | Inspect cortical tissue and the cellular context. |
+| 18.36–21.04 | 27.25 min, held | Inspect a receptor and its binding pocket. |
+| 21.04–24.63 | 27.25–120 min | Pull back from the sample and re-establish the whole body. |
+| 24.63–27.76 | 120–420 min | Revisit metabolism, products and renal handling. |
+| 27.76–30 | 420–480 min | Return to the whole body and account for what remains. |
+
+The camera order is editorial. Caffeine can enter circulation before the camera visits a vessel. Processing in the liver continues long before the liver close-up. Holding the brain frame makes the structural explanation legible without assigning the animation a measured binding time.
+
+### Reading a recording
+
+Keep the original population, units, sample times and endpoint definitions. The measurement view selects a valid stored reading at the cursor. The visualization can interpolate supported motion between samples. A missing reading stays unavailable and breaks the plotted line. A zero is a numerical result.
+
+| Example | Last valid time | First missing time |
+|---|---:|---:|
+| Water, stomach contents | 2,517.98 s | 2,518 s |
+| Water with sodium, stomach contents | 2,517.98 s | 2,518 s |
+| Standard meal, stomach carbohydrate | 720 s | 721 s |
+| Standard meal, stomach protein | 1,690 s | 1,691 s |
+
+The remaining readings continue on their own grids. A quantity reported in g/L and a quantity reported in g/dL must retain their respective units. The [library tests](client/tests/player/library.test.ts) exercise missing readings, different units and nonzero time origins.
+
+<a id="visuals"></a>
+
+## 6. Anatomy, motion and visual design
+
+The body fills the available space. A visible landmark leads the eye into a closer view. Supply, return and surrounding tissue stay in place as the body turns. Context comes from the nearby anatomy and the current process. Persistent lists of structures would obscure that relationship.
+
+### Spatial registration
+
+- **Body.** Use one spatial frame per anatomical reference. Three.js world coordinates use meters. Geometry preparation works in millimeters where indicated. Fitted landmarks establish the transforms into each organ. Apply each unit conversion once at its boundary.
+- **Organ.** Keep the outside shape visible while using controlled transparency, surface shading or a section to reveal the relevant interior. Tissue thickness, grazing highlights, surface variation and depth help distinguish a lumen from its wall.
+- **Vessel.** Keep the course of the vessel visible before entering its local frame. The wall, tracer, blood cells and selected structure must follow the same motion transform. A close-up explains a selected location rather than replacing the navigation hierarchy.
+- **Tissue and cell.** Position the local specimen using an anchor, orientation and scale. Preserve the approach direction and the exit point. Human microscopy, reconstructed tissue and procedural detail each retain their source identity.
+- **Molecule.** Preserve the geometry of resolved structures. A molecular view may explain a possible interaction. It cannot identify an individual molecule from an earlier shot.
+
+The [atlas](client/src/viewer/atlas/) streams overview and detailed anatomy. The [camera](client/src/viewer/atlas/camera.ts), [guided passage](client/src/viewer/atlas/passage.ts) and [transport landmarks](client/src/player/transit.ts) share anatomical references. Zooming closer increases available detail. It should never silently reinterpret the selected target as a different organ.
+
+<a id="vessels"></a>
+
+### Blood supply and return
+
+The [circulation](client/src/simulation/circulation.ts) defines directed edges, tissue exchange and return paths. Major routes share junctions. The [lumen builder](client/src/viewer/flow/walls.ts) joins cross-sections into a continuous surface. A station records position and radius. Its cross-section can be bound to source triangles or reconstructed between named landmarks.
+
+**Geometric time.** For a tapered segment of length `L` with end radii `r` and `s`, its volume is `πL(r² + rs + s²)/3`. The [column sampler](client/src/viewer/flow/routes.ts) uses cumulative volume when placing a parcel. That avoids treating equal distances through a narrow and a wide vessel as equal transit times. The modeled volume of a physiological compartment can include smaller vessels and unresolved tissue. A mesh volume alone is insufficient to determine it.
+
+**Regional connections.** The [wall build](client/scripts/walls/) recovers BodyParts3D surfaces and fits them to each reference. It preserves source identifiers and uses regional labels when a side or location contradicts the source label. The [branch build](client/scripts/arbor/) considers wall contact, vessel type, territory, radius and the named parent chains in the [HRA vascular table](https://github.com/hubmapconsortium/hra-vccf/blob/main/Vessel.csv). It uses the same parent assignment in both detail levels. A fitted sleeve can close a short missing segment. Crossing surfaces alone cannot authorize a transfer between an artery and a vein.
+
+The female reference has 1,099 regional surfaces and the male reference has 1,091. Detailed views use 218 and 205 fitted connections respectively. Overviews use 228 and 216 because a coarser surface can lose a contact. The [reduction step](client/scripts/walls/decimate.ts) protects open rims, narrow branches and junctions. [Tests](client/tests/viewer/arbor.test.ts) compare each surface's Euler characteristic, open edges, edges shared by more than two faces and orientation conflicts between resolutions. Some source meshes contain such defects. The connected flow graph does not certify a watertight wall for every source surface.
+
+**What flows through a smaller branch.** A connected region receives its parent signal. The projection divides relative weight among daughters in proportion to the cube of fitted radius, normalized at each junction. This is a geometric approximation informed by [Murray's branching rule and its limitations](https://pmc.ncbi.nlm.nih.gov/articles/PMC3000688/). The projection maps travel along the wall triangles to a sampled position in the parent flow. A pulse has a separate direction and distance along each tree, including side branches attached at the final station of a larger vessel. The shader reads blood, tracer and product signals from the same texture used by the principal lumen. Weights subdivide a region and create no additional blood or solute. Readings on small vessels describe the parent region. Local pressures, individual capillary transit times and unobserved collateral flows remain unresolved.
+
+**Portal circulation.** Absorbed material reaches the liver through portal supply. The liver also receives arterial blood. The inputs mix in a modeled exchange region and return through the hepatic veins. A portal branch within the liver conducts blood towards that exchange, even though its anatomical name includes “vein”. The [lobule](client/src/viewer/liver/lobule.ts) checks that inflows sum to outflow. The [fitted branches](client/src/viewer/liver/tributaries.ts) connect a portal branch (`FJ3126`) and an arterial branch (`FJ3091`) through five parallel sinusoids to a hepatic vein (`FJ2415`). Each reconstructed opening shares a rim with the surrounding wall. The [perfusion view](client/src/viewer/liver/perfusion.ts) uses the relative volumes and flow shares of those paths and compresses travel along distant branches. The location and number of sinusoids are illustrative. The [pulmonary branches](client/src/viewer/flow/lobes.ts) likewise separate delivery, exchange and return.
+
+**Intestinal exchange.** The terminal digestive bed divides into seven groups, each with three parallel routes. The [mesenteric network](client/src/viewer/gut/mesentery.ts) assigns relative flow using the resistance of tapered segments in series and parallel. The associated villous bed has separate supply and drainage openings. The [lymphatic collector](client/src/viewer/lymph/entry.ts) starts at a blind end and empties towards a fitted lymph node. This represents the [branching organization of intestinal mucosa](https://pubmed.ncbi.nlm.nih.gov/6764345/) and the distinction between [blood and lymphatic transport](https://pmc.ncbi.nlm.nih.gov/articles/PMC7000543/). Counts, dimensions and local flow shares describe a reconstruction.
+
+The [intestinal lining](client/src/viewer/gut/lining.ts) places each villus on a triangle of the folded surface. It stores the weights of the three corners so the root follows the same patch of wall through a contraction. The central villus connects to the exchange bed. The surrounding shapes vary in height, spacing and orientation to illustrate [mucosal architecture](https://pmc.ncbi.nlm.nih.gov/articles/PMC1860495/). Their distribution is procedural.
+
+The [portal fit](client/scripts/walls/portal.ts) smooths changes in caliber while preserving endpoint joins, local clearance and the integrated volume assigned to the branch. Diameters in the visualization can be smaller than [sonographic reference diameters](https://pmc.ncbi.nlm.nih.gov/articles/PMC4579749/). The fitted radius cannot be used for clinical velocity or pressure estimates. The [vascular checks](client/tests/viewer/vessels.test.ts) require a connected lumen without open or folded walls, contained tracer paths, positive branch shares and stable registration across resolutions.
+
+<a id="registration-order"></a>
+
+#### Rebuilding the connected anatomy
+
+Start with the checked-in anatomy and an initial build in `client/`. Set `BP3D` to the uncompressed BodyParts3D 4.0 `isa_BP3D_4.0_obj_99` directory, `HRA_VESSELS` to the HRA `Vessel.csv` file and `HRA_NERVES` to the original SPARC 307 v8 `nervesWithVagus.exf` file. Run the sequence in a working copy. Each step replaces derived files used by later steps.
+
+```sh
+npm run vessels -- --renal
+npm run volumes
+npm run lumen
+npm run nerves -- "$HRA_NERVES"
+npm run organs -- "$BP3D"
+npm run pleura
+npm run walls -- "$BP3D"
+npm run pulmonary
+npm run arbor -- "$HRA_VESSELS" "$BP3D"
+npm run build
+npm run check
+```
+
+The [regional fit](client/scripts/vascular/build.ts) preserves branches outside the kidney junctions. It fits the two resolutions together, then transfers the fit to the playback reference. The [volume pass](client/scripts/vascular/volumes.ts) measures the resulting vessel segments after the pelvic and visceral insertions. A topology change requires rebuilding those insertions before measuring them. The lung fit reads the registered organs before vessel replacement. Pulmonary territories and secondary branches then use the new vessel walls.
+
+### Rendering and interaction
+
+Preserve the outline of the person, the depth of the organs and the orientation of the current location. Transparent tissue should reveal contents, motion and contact with the wall. A highlight identifies the subject of attention. The caffeine view uses gold for the parent tracer and a contrasting product signal. Marker count and apparent diameter are chosen for visibility. Quantitative readings belong in Measurements.
+
+The [render passes](client/src/viewer/atlas/render.ts) combine surface properties, depth, section planes and selected overlays. Closed structures must remain readable from more than one angle. Culling includes a motion allowance. Distant objects can use fewer triangles, while close-ups retain fine folds, red-cell shape and cellular or molecular detail. A change of resolution must keep the same connections and landmarks.
+
+Provide keyboard focus, readable action labels, accessible measurement text and alternatives to color alone. A new animation should be checked for sudden scale jumps, disorienting reversals, blocked controls and motion sensitivity on a small screen.
+
+<a id="architecture"></a>
+
+## 7. System design
+
+An event describes what enters or changes. The anatomy describes where it can happen. A calculation or recording supplies values over time. The player combines these inputs into a frame. The camera, measurements and assistant all read that frame.
+
+### Data and code
+
+| Source | Contents and use |
+|---|---|
+| [Events](data/events/) | One JSON definition per event. Each names the route, input, aliases, references, limits, supported selections and presentation. |
+| [Recordings](data/recordings/) | Time axes, associated signals, units, gaps and source descriptions for particular preparations or conditions. |
+| [Transport](data/transport/) | Supplementary profiles including flow, transfer rates, delivery and timing for supported recordings. Each profile belongs to a specific source protocol. |
+| [Parameters](data/parameters/) | Model constants, reference cases, organ relationships, physiological protocols, anatomical guides and motion settings. |
+| [Sources](data/sources/) | Reference data, study metadata, integrity checks and Pulse attribution. |
+| [Studio](studio/) | Editable art, reference geometry, motion captures, fitted anatomy and the processing record for the 3D assets. |
+| [Engine](engine/src/) | Shared Rust calculations compiled for the browser and native checks. |
+| [Tools](tools/src/) | Reproducible conversions and independent comparisons that can run without a browser. |
+| [Client](client/src/) | React and TypeScript, Zustand, Tailwind CSS, Three.js, the player and local interpretation. Vite builds the hosted and offline versions. |
+| [Server](server/src/) | Rust and Axum for hosting, releases, storage, optional pairing and constrained inference. |
+
+### From a request to a frame
+
+1. **Resolve the input.** The [catalog](client/src/player/catalog.ts) and [assistant](client/src/assistant/) interpret the request against the available events. Normalize aliases, preserve distinctions between routes and ask for a selection if more than one protocol fits. A language model can propose an action. The client validates it.
+2. **Create the run.** The [session](client/src/player/session.ts) checks the event, reference, route, selection and time interval. A calculated run accepts only the settings its model defines. A recording retains the original measurements and protocol. A comparison has its own result and shares the source clock.
+3. **Resolve time.** The player maps the position in the presentation to elapsed source time. At that time it reads the run, computes the current chapter and selects a view. The same inputs reconstruct the frame after a seek. The source time and sampled time may differ on sparse records.
+4. **Apply physiology.** The [simulation](client/src/simulation/) maps values to body functions. Each mechanism accepts the quantities it can use. A regional blood-flow fraction can distribute an existing cardiac output. A recorded plasma value alone cannot determine local tissue exposure. The renderer receives a description of the change, its location and any representative motion.
+5. **Draw and explain.** The [viewer](client/src/viewer/) uses the reference atlas, active channels, motion, scale and camera. The assistant can find a named structure, select a measurement or invoke a replay. It reads values from the run and identifies unsupported quantities.
+6. **Return.** The [checkpoint](client/src/player/snapshot.ts) records the run and source revision, selection, signal, pose, position, comparison and inspection state. A bookmark protects the original moment while the viewer examines a detail. Replaying an older compatible result preserves its original calculation and timing.
+
+### Extending the body
+
+The same reference can swallow a liquid, inhale an aerosol or begin exercise. These inputs enter through different mechanisms. A new beverage can reuse the liquid transit and blood-flow model when its parameters meet that model's assumptions. A new inhaler needs evidence about its delivery route and affected sites. Exercise can change perfusion without introducing a substance. Adding an event must preserve the resting state and every unrelated run.
+
+Use the same anatomical identifiers for a site, the structure to inspect and its connections. Validate the mapping on both bodies and at both detail levels. Keep material identity, location, amount, concentration, rate and visual emphasis separate. A camera hold or a color change cannot create a transfer. Where several signals coexist, the quantity shown in Measurements must name the selected signal and unit.
+
+### Execution and failure handling
+
+A local run needs no account. The [intake solver](client/src/simulation/kinetics.ts) reads WebAssembly results into a separate array before the next call can overwrite them. An optional worker prepares common inputs. Misses use the same solver synchronously. Fixed recordings retain their time grid. Malformed inputs, incomplete tables, unsupported routes and incompatible saved states must fail explicitly.
+
+The hosted build can fetch versioned geometry from Cloudflare R2. It verifies the expected digest before decoding a pack and can retry the matching local copy. The offline build embeds the assets and WebAssembly. A failed anatomy load must leave an explanation and a way back. Measurements remain useful when 3D is unavailable.
+
+Pairing is optional. The browser keeps a local checkpoint. Paired devices read and conditionally update a MongoDB record through Axum. A revision conflict requires an explicit choice of which copy to keep. Credentials stay out of the checkpoint. The hosted service can submit a request to Boundless Inference when configured. Navigation and time controls remain local. See [hosting and session behavior](readme.md#hosted-configuration) for the data sent, deployment requirements and rollback procedure.
+
+<a id="research"></a>
+
+## 8. Research foundations
+
+Every scene needs an anatomical reference and a reason to show it. Geometry establishes which structures are available. A model or study establishes which quantities can change over time. The scene must identify how a quantity relates to the highlighted structure, including whether the relationship is illustrative.
+
+### Anatomical references
+
+The bodies used for exploration and playback come from [open-anatomy-3d 0.1.0](https://github.com/MervinR07/open-anatomy-3d/blob/main/ATTRIBUTION.md). They combine [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html) © The Database Center for Life Science, HuBMAP Human Reference Atlas female organs and a MakeHuman female surface. The surface is CC0. BodyParts3D, the HuBMAP assets and the adapted models are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Human.exe fits additional organs, reconstructs missing junctions and adds interior surfaces, motion, local detail and section controls. [Mesh checksums](studio/assets/atlas/manifest.json) identify the exact files.
+
+The studio also retains a separate reference from the [HuBMAP Human Reference Atlas](https://humanatlas.io/3d-reference-library) united organ sets, version 1.10. The studio models each have 28 anatomical groups. The original sets differ in mesh count, dimensions and organ positions. Their corresponding landmarks must be resolved independently.
+
+| Anatomical reference | [Male v1.10](https://cdn.humanatlas.io/digital-objects/ref-organ/united-male/v1.10/metadata.json) | [Female v1.10](https://cdn.humanatlas.io/digital-objects/ref-organ/united-female/v1.10/metadata.json) |
+|---|---:|---:|
+| Source download | [GLB, 241.6 MB](https://cdn.humanatlas.io/digital-objects/ref-organ/united-male/v1.10/assets/3d-vh-m-united.glb) | [GLB, 374.5 MB](https://cdn.humanatlas.io/digital-objects/ref-organ/united-female/v1.10/assets/3d-vh-f-united.glb) |
+| Geometry nodes / total nodes | 918 / 1,129 | 956 / 1,160 |
+| Original triangles | 6,881,494 | 7,756,626 |
+| Geometry nodes with exact names in the anatomy dictionary | 709 in [male crosswalk](https://cdn.humanatlas.io/digital-objects/ref-organ/united-male/v1.10/assets/crosswalk.csv) | 742 in [female crosswalk](https://cdn.humanatlas.io/digital-objects/ref-organ/united-female/v1.10/assets/crosswalk.csv) |
+| Display geometry, 28 groups | 347,298 triangles, 8.46 MB | 355,417 triangles, 8.68 MB |
+
+The source counts describe the united reference sets. The browser uses the [anatomy and overview packs](studio/assets/atlas/) with separate [interior models](studio/assets/interiors/) and [registration data](studio/assets/alignment/). Their counts differ from the source downloads.
+
+An organ can span several meshes. An ontology ID identifies the concept. The source crosswalk, component membership, laterality and parent transforms establish what should actually be highlighted. For example, the jejunum has different source spellings in the two references.
+
+| Concept | Stable key | Male node | Female node |
+|---|---|---|---|
+| Brain group | `UBERON:0000955` | `Allen_brain` | `Allen_brain` |
+| Left ventricle | `UBERON:0002084` | `VH_M_heart_left_ventricle` | `VH_F_left_ventricle` |
+| Hepatic portal vein | `UBERON:0001639` | `VH_M_hepatic_portal_vein` | `VH_F_hepatic_portal_vein` |
+| Jejunum | `UBERON:0002115` | `VH_M_jejunum` | `VH_F_jejenum` |
+| Trachea | `UBERON:0003126` | `VH_M_trachea` | `VH_F_trachea` |
+
+A bounding-box center can fall outside a concave structure. Surface intersections, centerlines, internal coordinates and attachment points locate the camera and the paths. Preserving these anchors during motion matters as much as fitting the resting pose.
+
+**Digestive anatomy.** The [BodyParts3D collection](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/README_e.html) includes the esophagus, stomach and duodenum as FJ2563, FJ2564 and FJ2573 in the [part-of archive](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_BP3D_4.0_obj_99.zip). The working tract uses the inner and outer walls of the [SPARC gastrointestinal scaffold](https://doi.org/10.26275/w7su-jcsw) by Lin, Christie and Hunter. The [fit](client/scripts/abdomen/) joins it to each body and checks the deformation from resting volume to a filled stomach. The intestinal close-up follows a patch on the moving lining. Its [villous capillaries](https://eurjanat.com/v1/journal/paper.php?id=140028cc), [epithelium](https://pmc.ncbi.nlm.nih.gov/articles/PMC10246847/) and [lacteal](https://histologyguide.com/EM-view/EM-313-lacteals/10-photo-1.html) are representative reconstructions.
+
+A preliminary alignment used the trachea, kidneys, gallbladder and pancreas as five landmarks. The root mean square error was 22.1 mm for the male reference and 20.2 mm for the female reference. The held-out duodenum center differed by 32.2 mm and 26.2 mm, respectively. The shapes and landmark definitions come from different specimens. These errors motivated local fitting. They describe the preliminary registration only.
+
+**Vascular anatomy.** The [HRA Vasculature Common Coordinate Framework](https://pmc.ncbi.nlm.nih.gov/articles/PMC10356915/) supplies named relationships. The [table](https://github.com/hubmapconsortium/hra-vccf/blob/main/Vessel.csv) used by the build has SHA-256 `98083124c28c093bfc345d4b9726461dbe13721913d8e713b26cab12cfe48931`. Parent selection also requires compatible spatial evidence. Where that table lacks a match, topology is inferred. A [radius-based approximation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3000688/) gives relative branch weights. Neither these weights nor the bridge geometry is a measured local velocity. Variations in the [suprascapular vessels](https://pmc.ncbi.nlm.nih.gov/articles/PMC4555201/) illustrate why a single arrangement cannot represent everyone.
+
+**Cardiopulmonary passage.** The [chamber surfaces](client/src/viewer/heart/) retain twelve open rims from the ventricular and atrial reference meshes. The [connectors](client/src/viewer/heart/conduit.ts) follow the moving rim vertices at ten junctions. Each paired pulmonary return uses two openings at a common lung outlet. The [valve leaflets](client/src/viewer/heart/leaflets.ts) follow the fitted rings and chamber cycle. Forty [chordae](client/src/viewer/heart/chordae.ts) join atrioventricular margins to five [fitted papillary anchors](data/parameters/valves.json) on moving wall vertices. The ring shape, leaflet motion and cords illustrate [valve anatomy](https://pmc.ncbi.nlm.nih.gov/articles/PMC2440405/) and [chordal attachments](https://pmc.ncbi.nlm.nih.gov/articles/PMC7148526/). They supply no tissue stress or valve disease estimate. The lung model extends the registered conducting airways using [branching geometry](https://pubmed.ncbi.nlm.nih.gov/11016416/) and pairs terminal regions with arterial delivery and venous return.
+
+**Conducting airways.** The [airway builder](tools/src/bin/airway/) reconstructs a continuous airway through the registered trachea and bronchi. The female reference has 65 outlets into 4,167 smaller branches with 2,116 terminal ends. The male reference has 80 outlets into 7,662 branches with 3,869 terminal ends. These counts reflect the sampling and reconstruction of the two source meshes. They do not establish a difference between populations. The [airway checks](client/tests/viewer/airway.test.ts) follow the model from the mouth, compare shared rims and check particle clearance.
+
+**Respiratory units.** [Inhaled volume](client/src/viewer/chest/ventilation.ts) advances through the airway tree during inspiration and reverses during expiration. A [150 mL dead space](engine/src/breath.rs) and the fitted volume of each lung set the scale. One detailed acinus per lung uses a weight of 1 in 30,000 across both lungs, drawn from [estimates of acinar number](https://pmc.ncbi.nlm.nih.gov/articles/PMC5026132/). Other terminal paths divide the remaining allocation on each side. The detailed [alveolar duct](client/src/viewer/chest/) uses dimensions informed by [human acinar casts](https://doi.org/10.1002/ar.1092200410). A capillary network links a pulmonary artery to a pulmonary vein around the duct. The markers describe the timing of ventilation, local perfusion and gas exchange. Predicting particle deposition or individual alveolar flow would require other models.
+
+**Working muscle.** In both forearms and both thighs, a [side branch](client/src/viewer/muscle/connection.ts) connects the arterial lumen to 39 capillary routes and a venous outlet. A [pressure calculation](client/src/viewer/muscle/bed.ts) divides relative flow across 169 segments at 132 points. The [muscle model](client/src/simulation/limb.ts) allocates 64% of leg inflow and 47% of arm inflow to working tissue. These assumed shares subdivide existing flows. The small field of view represents many such units. Each red cell marker advances with cumulative perfusion, slows for inspection and deforms in the narrower passages. The [cell and vessel checks](client/tests/viewer/muscle.test.ts) compare flow at junctions, both wall resolutions, red cell volume and clearance. [Red cell deformation](https://pubmed.ncbi.nlm.nih.gov/5778020/) and [human mitochondrial organization](https://pubmed.ncbi.nlm.nih.gov/30655224/) inform the illustration. Individual cell trajectories and intracellular oxygen gradients are illustrative.
+
+**Resistance vessels.** The [losartan view](client/src/viewer/muscle/resistance.ts) follows arterial blood to the left forearm. A 672 µm section of the feeding arteriole opens along its length. Its two rims remain on the vessel as the lumen expands and contracts. The reference diameter of 64 µm and its response to pressure illustrate [resistance artery function](https://pubmed.ncbi.nlm.nih.gov/28095233/). The recording supplies systolic and diastolic pressure. It gives no local vessel diameter.
+
+The gold marker approaches an AT₁ receptor on a smooth muscle cell. The [deposited structure](https://www.rcsb.org/structure/9ZXC) is an engineered complex with a nanobody. The viewer selects the receptor region and parent losartan, aligns seven helices using [UniProt P30556](https://www.uniprot.org/uniprotkb/P30556/entry) and adds a representative membrane. [Losartan and E3174](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9949448f-c3b9-44ee-94ed-c1aca8c90f39) both act at this receptor. Only the parent pose is shown. Crossing time, occupancy and the location of any individual molecule are unknown. The [registration tests](client/tests/viewer/resistance.test.ts) compare the two rims, moving wall, cells and binding site during forward and reverse playback.
+
+**Cortical vessels.** The [pial reconstruction](client/scripts/pial/) registers 129 arterial and 121 venous endpoints from [Ii et al.](https://doi.org/10.5281/zenodo.14638706) to the cortical surface. Each hemisphere has 512 local territories with inflow and outflow. The [tree geometry](https://doi.org/10.1371/journal.pcbi.1007943) between landmarks is approximate. The [cerebral connections](client/src/viewer/flow/cerebral.ts) link four openings in the regional supply and return to these networks. A [penetrating branch and a draining branch](client/src/viewer/flow/perforator.ts) connect a detailed exchange window. The [registration checks](client/tests/viewer/cerebral.test.ts) exercise both bodies and both levels of detail. They check seam continuity, clearance, flow direction and the forward and return views. The landmarks, cortical surface and microscopic sample come from different people.
+
+**Gastric glands.** In the omeprazole run, the enteric formulation passes through the stomach before intestinal release. Absorbed medicine returns through the arterial circulation to the stomach. The [gland model](client/src/viewer/gland/) splits a small arterial supply into six ascending capillary paths. They connect near the surface and drain through a venule toward portal blood. [Human gastric microvascular casts](https://pubmed.ncbi.nlm.nih.gov/6706070/) guide the arrangement. The [interface tests](client/tests/viewer/gland.test.ts) check perfusion, wall clearance and alignment to the secretory cell.
+
+The close-up follows a parietal cell to its proton pump. [PDB 6JXK](https://www.rcsb.org/structure/6JXK) supplies the two porcine subunits in a rubidium-bound state. Ten transmembrane regions of [ATP4A](https://www.uniprot.org/uniprotkb/P19156/entry) orient the complex. Gold locates the sulfur of [Cys813](https://pmc.ncbi.nlm.nih.gov/articles/PMC1637016/). The deposited structure contains no omeprazole. Active pump fraction, secretion and stomach pH come from the selected simulation.
+
+**Liver.** The [liver reconstruction](client/scripts/liver/) uses 21 consecutive sections, 299–319, from [Xing and Bader's human liver electron microscopy masks](https://doi.org/10.5281/zenodo.17360859). Each pair of labels stays in the original field at 16 nm in the image plane and 50 nm between sections. The [3D view](client/src/viewer/liver/reticulum.ts) uses teal for endoplasmic reticulum and copper for mitochondria. The surrounding plates follow the [organization of a hepatic lobule](https://www.aasld.org/liver-fellow-network/core-series/pathology-pearls/normal-liver-histology-101). Their shapes, the surface detail below the image resolution, solute markers and the selected enzyme location are illustrative. The enzyme view uses [CYP1A2 structure 2HI4](https://www.rcsb.org/structure/2HI4) with heme retained and the deposited inhibitor omitted. The sequence that compares caffeine with [paraxanthine](https://pubchem.ncbi.nlm.nih.gov/compound/4687) illustrates the reaction. The two structures cannot establish a binding pose, the path of an atom during the reaction or the rate of conversion. The time course comes from the selected run.
+
+**Kidneys.** The [renal model](client/src/viewer/renal/) places a representative nephron in the outer cortex of each kidney. The afferent arteriole branches from the renal blood supply. Blood passes through the filter's capillaries, exits through the efferent arteriole and flows around the proximal tubule before returning to the venous side. Fluid crosses into Bowman's space and passes through the opening into the tubule. The animation distinguishes reabsorption from onward flow through the collecting system, ureter and bladder. [Columbia's kidney histology](https://histologylab.ctl.columbia.edu/lab12/kidney/) describes these relationships.
+
+The left close-up uses the [HRA glomerulus](https://doi.org/10.48539/HBM523.RDFD.869). The [placement and scale](data/parameters/nephron.json) put the outer capsule near 200 µm across and the proximal segment near 49 µm. [Human glomerular measurements](https://doi.org/10.1111/j.1469-7580.2007.00715.x) and [reported tubule dimensions](https://doi.org/10.1208/s12248-016-9942-x) guide the scale. The surrounding capsule, neck, brush border, exchange sites and connecting branches are reconstructions. The independent tissue reference cannot identify individual cells in either body. The route after the proximal segment compresses many branches and the collecting duct system into one visible passage per side. The [camera and geometry checks](client/tests/viewer/renal.test.ts) test registration and continuity. Marker counts illustrate the simulated quantities.
+
+Furosemide brings the camera to the thick ascending limb, where [loop diuretics inhibit salt recovery](https://pmc.ncbi.nlm.nih.gov/articles/PMC6682831/). The tubular sodium concentration, whole-body excretion rate and integrated amount of sodium passed into urine have different units and different meanings. The membrane view uses the [predicted human NKCC2 subunit](https://www.rcsb.org/structure/AF_AFQ13621F1). Groups of one cyan sodium ion, one violet potassium ion and two green chloride ions illustrate the [transport ratio](https://journals.physiology.org/doi/10.1152/physrev.00055.2017). Their positions and movement are illustrative. The model supplies no bound pose for furosemide, molecular rate or measurement of carrier occupancy.
+
+The [proximal tubule](client/src/viewer/micro/epithelium.ts) has a [brush border](https://peir.path.uab.edu/wiki/Histologic%3AChapter_15) with microvilli about 1.2 µm long. A membrane frame at one tip anchors the human SGLT2 complex. The viewer retains resolved atoms from chain A and the recorded inhibitor, omitting MAP17 and other components. The dapagliflozin run pairs its structure with a urine glucose series and a matched control. The empagliflozin record supplies plasma exposure only. The camera can visit its binding site without assigning a local concentration or a urine glucose response.
+
+Other spatial references include the [Visible Human Project](https://www.nlm.nih.gov/research/visible/index.html), [Open Anatomy abdomen atlas](https://www.openanatomy.org/atlas-pages/atlas-spl-abdomen.html) and [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy). [3D Slicer](https://slicer.readthedocs.io/en/latest/user_guide/modules/segmentations.html) and [TotalSegmentator](https://github.com/wasserth/TotalSegmentator) offer a possible reconstruction workflow for suitable scans. Each source needs its own anatomical and rights review.
+
+The [HRA release notes](https://humanatlas.io/release-notes/v2.6) describe the wider collection. The per-organ version, mesh names and crosswalks above identify the two reference bodies. [OpenTwin XR](https://github.com/Opening-Science/open-twin-xr) and [Ana3D](https://ana3d.app/en/about/) provide useful examples of layer selection and picking. Hosted products such as [BioDigital Human](https://www.biodigital.com/product/developer-toolkits) and [Zygote](https://www.zygote.com/help) require separate evaluation of integration terms, including the [BioDigital terms](https://www.biodigital.com/terms).
+
+### Human cortical reconstruction
+
+The [Harvard and Google H01 study](https://doi.org/10.1126/science.adk4858) reconstructs approximately one cubic millimeter of human cortex. The [H01 release](https://h01-release.storage.googleapis.com/data.html) includes individually addressable reconstructions. A small selection can illustrate a cortical branch without transferring the full imaging dataset.
+
+- The [SWC archive](https://h01-release.storage.googleapis.com/data/20210601/proofread_104/skeletons/104_proofread_neurons_swc.zip) contains 3,327 files for 104 segment IDs. Multiple disconnected portions can belong to one segment. An isolated endpoint may simply be a crop boundary.
+- The four source partitions contain 3,845,914 positions and 3,842,587 edges. For this export, multiplying SWC positions by 32, 32 and 33 along the three axes reproduced the shard positions in nanometers. This position conversion must stay specific to the export.
+- Segment **751294744** has 43,927 skeleton points. Its reconstructed surface spans approximately 378.5 × 391.8 × 174.6 µm. Its extent differed from the skeleton by less than 0.26 µm on each axis.
+- The overview and the 18 µm detail crop share an origin and axes. One display unit corresponds to 100 µm. The crop has open edges. The camera should enter the detail view only when those boundaries are outside the visible area or masked.
+
+The [neuropil export](client/scripts/cortex/) includes a capillary, surrounding tissue and the inhibitory contact 50564751. The [H01 data](https://h01-release.storage.googleapis.com/data.html) establish geometry and annotations. A path through 81 capillary sections anchors [representative barrier layers](https://pmc.ncbi.nlm.nih.gov/articles/PMC7849738/), pericytes and astrocyte endfeet. The six tracer paths use spaces in the segmentation. Permeability, local caffeine concentration and receptor locations are outside the measurements in this specimen.
+
+The [microvascular reconstruction](client/scripts/cortex/capillaries.ts) uses the connected portion of segment 688 in the H01 vessel mask at 0.512 × 0.512 × 1.056 µm spacing. The crop extends from (−360, −190, −40) to (420, 440, 145) µm relative to (2447328, 502944, 34122) nm. It contains 739,611 connected voxels. The extraction follows 23 centerline traces and preserves the 81 sections across the barrier window. [The packed network](data/parameters/capillaries.json) records 2,476 stations including fitted supply and return. The [reconstruction script](client/scripts/cortex/fit.ts) adjusts smoothed centers by at most 1.3 µm for clearance. This is an adjustment limit within the fit. The tissue can change shape during [specimen preparation](https://doi.org/10.3389/fcell.2022.849469).
+
+The [relative flow calculation](client/src/viewer/flow/pressure.ts) balances 64 channels at 42 internal junctions between an assigned inlet and outlet. It integrates inverse fourth powers of local radii to weight resistance. Twenty-two weighted paths carry the existing regional signal without adding circulating volume. Fitted connections, the 72 µm arteriolar lumen, cell motion and the path taken in the [camera descent](client/src/viewer/flow/descent.ts) are representative. The scan does not establish branch direction, live caliber, speed or pressure.
+
+The [Neuroglancer skeleton](https://github.com/google/neuroglancer/blob/master/src/datasource/precomputed/skeletons.md), [sharding](https://github.com/google/neuroglancer/blob/master/src/datasource/precomputed/sharded.md) and [multiresolution mesh](https://github.com/google/neuroglancer/blob/master/src/datasource/precomputed/meshes.md) specifications describe the representation. The reconstruction supplies static anatomy. It provides no evidence of a caffeine response in this cell or of a particular receptor at the highlighted location.
+
+### Molecular views and chemical identity
+
+A familiar name can resolve to several chemical forms, routes or products. [PubChem](https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest) identifies compounds. [IUPHAR/BPS](https://www.guidetopharmacology.org/) and [ChEMBL](https://www.ebi.ac.uk/chembl/) provide target and assay context. A ligand record alone cannot establish the physiological effect of a formulated product.
+
+| Compound | Structural reference | What can be shown |
+|---|---|---|
+| [Caffeine, CID 2519](https://pubchem.ncbi.nlm.nih.gov/compound/2519) | [5MZP](https://www.rcsb.org/structure/5MZP) · [Cheng et al.](https://doi.org/10.1016/j.str.2017.06.012) | An engineered human adenosine A₂A receptor with caffeine. The display uses the receptor portion of chain A and the 14 ligand atoms of conformer A. |
+| [Salbutamol, CID 2083](https://pubchem.ncbi.nlm.nih.gov/compound/2083) | [7DHI](https://www.rcsb.org/structure/7DHI) · [Yang et al.](https://doi.org/10.1093/nsr/nwaa284) | Human β₂ receptor chain R with its selected 17-atom ligand. The molecular structure and the airway illustration are distinct views. |
+| [Ibuprofen, CID 3672](https://pubchem.ncbi.nlm.nih.gov/compound/3672) | [4PH9](https://www.rcsb.org/structure/4PH9) · [Orlando, Lucido and Malkowski](https://doi.org/10.1016/j.jsb.2014.11.005) | Mouse COX-2 chain A with the selected 15-atom ligand. The species label must remain visible. |
+
+The binding GLB uses 1 nm per display unit. The guided comparison uses ångströms. [2YDO](https://www.rcsb.org/structure/2YDO) supplies the adenosine-bound human A₂A construct. [5MZP](https://www.rcsb.org/structure/5MZP) supplies the caffeine-bound construct. The [registration script](client/scripts/receptor.ts) checks both source hashes, selects chain A and aligns 45 corresponding Cα positions within 12 Å of the caffeine center. The root mean square separation after rigid alignment is 0.845 Å. It preserves breaks in the backbone and the ligand coordinates within each complex. To reproduce, place the two archived PDB files in a directory and run `node --experimental-strip-types scripts/receptor.ts /path/to/directory` from `client/`. The output is [receptor.json](data/parameters/receptor.json). A static structure can show the ligand already in its pocket. It supplies no trajectory for binding. The two deposited 5MZP conformer occupancies, 0.55 and 0.45, describe alternative configurations in the experiment. They cannot estimate the fraction of receptors occupied in the viewer’s brain.
+
+A [human PET experiment with intravenous caffeine](https://pubmed.ncbi.nlm.nih.gov/22966134/) studied [A₁ receptors](https://jnm.snmjournals.org/content/53/11/1723). The [coffee and A₂A PET study](https://pubmed.ncbi.nlm.nih.gov/35001424/) measured striatal binding in five people with Parkinson’s disease. Neither study supports a universal A₂A occupancy percentage for a cup of coffee.
+
+**Chemical identity.** The PubChem property records for [caffeine](https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/caffeine/property/Title,MolecularFormula,InChIKey/JSON) (C₈H₁₀N₄O₂), [ibuprofen](https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/ibuprofen/property/Title,MolecularFormula,InChIKey/JSON) (C₁₃H₁₈O₂) and [salbutamol](https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/salbutamol/property/Title,MolecularFormula,InChIKey/JSON) (C₁₃H₂₁NO₃) provide a check on molecular identity. Preserve the bound ligand’s stereochemistry and distinguish a base compound from a formulated salt. An [IUPHAR/BPS ligand record](https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=407) can support a target lookup. The primary experiment determines the interpreted endpoint.
+
+### Other research resources
+
+| Resource | Contribution | Boundary |
+|---|---|---|
+| [Human Organ Atlas](https://human-organ-atlas.esrf.fr/) and [hierarchical imaging](https://pmc.ncbi.nlm.nih.gov/articles/PMC12978218/) | Registered views across resolutions of an organ specimen. | Confirm the exact regions, alignment and terms for each volume. |
+| [HRA functional tissue units](https://humanatlas.io/2d-ftu-illustrations) and [cell-type resources](https://humanatlas.io/overview-data) | Tissue organization and annotation. | A cell-type label supplies no time-varying exposure. |
+| [Google Body and the open viewer](https://opensource.googleblog.com/2012/01/google-body-becomes-zygote-body-built.html) | Layer selection and search interaction. | Viewer code and anatomical imagery carry distinct permissions. |
+| [Google GNM](https://google.github.io/GNM/index.html) and [MuJoCo](https://deepmind.google/blog/open-sourcing-mujoco/) | Potential head geometry, joint motion and pose support. | Mechanics alone do not predict physiology. |
+| [AlphaFold DB](https://alphafold.ebi.ac.uk/faq) and [Mol*](https://molstar.org/docs/v5/plugin/instance/) | Structural references, confidence inspection and molecular visualization. | Preserve the [database terms](https://alphafold.ebi.ac.uk/assets/License-Disclaimer.pdf). A predicted structure cannot establish a measured ligand pose or rate. |
+| [GlucoFM](https://research.google/blog/glucofm-foundation-model-for-continuous-glucose-monitoring/) and [MedGemma](https://developers.google.com/health-ai-developer-foundations/medgemma/model-card-v1.5) | Research on sensor patterns and interpreting medical imagery. | Neither supplies the current state of a Human.exe run. |
+
+### Physiome and model selection
+
+The [IUPS Physiome Project](https://www.iups.org/activities/physiome-project) supports work across scales. Human.exe draws on three parts of that ecosystem.
+
+1. **Executable equations.** The [Physiome Model Repository](https://models.physiomeproject.org/) preserves model versions and their dependencies. [CellML](https://www.cellml.org/) represents equations and units. A protocol such as [SED-ML](https://sed-ml.org/) defines simulation conditions. A working import alone establishes little about a new experiment.
+2. **Spatial scaffolds.** The [whole-body scaffold](https://models.physiomeproject.org/e/d6a/view), [gastrointestinal tract](https://models.physiomeproject.org/e/bc2) and [stomach](https://models.physiomeproject.org/e/8f0) offer spatial regions and landmarks. Their coordinates must be registered to the intended display anatomy.
+3. **Reproducible experiments.** [Physiome Journal](https://journal.physiomeproject.org/about) publishes reproducibility work, including [SBML](https://sbml.org/) examples. A quantitative result remains tied to a particular protocol, parameter set, solver and version. The [curation guidance](https://aucklandphysiomerepository.readthedocs.io/en/latest/cellmlcuration.html) distinguishes transcription, reproducibility and physical checks.
+
+**Spatial integration.** The [whole-body workflow provenance](https://models.physiomeproject.org/workspace/add/rawfile/3e9561c182f1dfb932b7ea898bfd37c6ad4a4d33/human_body_provenance.json) specifies MAP Client 0.25.0 and scaffoldmaker 0.19.1. The [associated workspace](https://models.physiomeproject.org/workspace/add/@@file/3e9561c182f1dfb932b7ea898bfd37c6ad4a4d33/) describes a workflow for generating a scaffold. The [SPARC whole-body scaffold by Soltani et al.](https://doi.org/10.26275/bbvg-gj86) supplies nerve paths for the [registered nervous system](client/scripts/neural/). [SPARC scaffolds](https://docs.sparc.science/docs/organ-scaffolds), [scaffoldmaker](https://github.com/ABI-Software/scaffoldmaker) and [ZincJS](https://github.com/alan-wu/ZincJS) are candidates for retaining anatomical coordinates across scales. Related efforts include [PMR2](https://www.auckland.ac.nz/en/abi/our-research/research-groups-themes/12-labours-project/tools-and-resources/physiome-model-repository.html), [12 Labours](https://www.auckland.ac.nz/en/abi/our-research/research-groups-themes/12-labours-project/projects/framework-for-personalised-physiome-modelling.html) and the [European Virtual Human Twins initiative](https://digital-strategy.ec.europa.eu/en/policies/virtual-human-twins).
+
+**Left-heart component.** [Shi and Hose’s Windkessel model](https://models.physiomeproject.org/e/43) describes a left-heart pump and simplified systemic circuit. The [pinned model](https://models.physiomeproject.org/workspace/cardiovascular_circulation_windkessel/rawfile/a47dc58c5d9bfff363de6a4ab2528d4513640d76/MainWindKessel.cellml) and its imports form an eleven-file experiment. Eight invalid MathML identifiers required normalization for parsing. The equations were retained.
+
+The [libOpenCOR](https://github.com/opencor/libopencor) reference run used [version 2.20261211.0](https://pypi.org/project/libopencor/2.20261211.0/) and CVODE over 32 seconds, with 6,401 samples at 5 ms intervals. The final second contains 201 samples including both endpoints. Tighter integration settings changed the last-cycle ventricular volume by at most 0.000270 mL. Agreement between the native and [WebAssembly](https://www.npmjs.com/package/@opencor/libopencor) runs was within 0.00000407 mL for the checked channel. These are numerical consistency checks. The experiment supplies no right-heart dynamics, ECG or effect of caffeine.
+
+**Closed circulation.** The [Heldt et al. reference](https://models.physiomeproject.org/exposure/ff8be5f140e68612284488cf9879eb5f/lpc.cellml/license_citation) supplies a second numerical comparison. The [native implementation](tools/src/bin/heldt/) is run separately from the [interactive heart](engine/src/heart.rs). Their volumes, rate settings and states must be reported independently.
+
+**Compartment models.** The [dapagliflozin v0.10.0 model](https://zenodo.org/records/23618447) contains 24 compartments, 41 species and 57 reactions in its flattened form. A fixed run and control in [libRoadRunner](https://libroadrunner.readthedocs.io/en/latest/) produced 481 finite samples over 480 minutes. The peak-normalized difference between solver settings was below 2 × 10⁻⁷ for the selected signals. A concentration in liver plasma cannot be converted to the amount in an entire liver without additional spaces and volumes. Related examples include [glimepiride](https://journal.physiomeproject.org/articles/S000033) and [losartan](https://journal.physiomeproject.org/articles/S000035).
+
+**Coupled physiology.** [Pulse](https://pulse.kitware.com/_about_pulse.html) provides cardiovascular, respiratory, energy and environmental outputs under specified scenarios. The reference replays use saved Pulse 4.3.2 results for the StandardMale preset linked from [release 4.4.1](https://gitlab.kitware.com/physiology/engine/-/tree/REL_4_4_1). The release holding the references and the engine that generated the results have separate version identities. The [BioGears](https://github.com/BioGearsEngine/core) and Pulse projects share historical assumptions, as described in the [Pulse notice](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/NOTICE).
+
+The Pulse [workbook](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/Data.xlsx), [scenario directory](https://gitlab.kitware.com/physiology/engine/-/tree/REL_4_4_1/data/human/adult/scenarios) and [baseline pointers](https://gitlab.kitware.com/physiology/engine/-/tree/REL_4_4_1/data/human/adult/baselines/scenarios) distinguish an available substance from an executable case with retrievable outputs. The substance table in that release includes albuterol, oxygen, glucose and insulin. Caffeine and ibuprofen require separate sources. The [energy model](https://pulse.kitware.com/_energy_methodology.html) and [gastrointestinal model](https://pulse.kitware.com/_gastrointestinal_methodology.html) describe the assumptions behind exercise and meal outputs.
+
+**Organ-level pharmacokinetics.** [PK-Sim and MoBi](https://www.open-systems-pharmacology.org/OSP-PBPK-Model-Library/) support investigation of explicit tissue spaces. The [caffeine project](https://github.com/Open-Systems-Pharmacology/Example_Caffeine) contains six protocols and six simulations. Its stored outputs covered a mucosal absorption fraction and venous plasma variables. No stored brain concentration was identified. Human.exe computes a separate brain compartment from explicit assumptions. The [model comparison](client/scripts/compare.ts) checks the selected protocol and its available outputs independently.
+
+[PK-DB](https://academic.oup.com/nar/article/49/D1/D1358/5957165) is useful for identifying study protocols and observations. Relevant precedents for systems integration and interactive teaching include [HumMod](https://pmc.ncbi.nlm.nih.gov/articles/PMC3082131/), [Whole Person Physiome](https://github.com/wholepersonproject/wpp-models) and [Bodylight.js](https://www.jmir.org/2019/7/e14160/).
+
+**Further model evaluation.** Compare the [v12 desktop requirements](https://docs.open-systems-pharmacology.org/v12/open-systems-pharmacology-suite/getting-started), [R interface requirements](https://github.com/Open-Systems-Pharmacology/OSPSuite-R/blob/main/README.md#installation) and [simulation loader](https://www.open-systems-pharmacology.org/OSPSuite-R/reference/loadSimulation.html) when reproducing the Open Systems Pharmacology examples. Record the actual engine and solver used for each exported run. The [caffeine reproduction in mrgsolve](https://github.com/pbr26/caffeine_pbpk_mrgsolve) has a [calibration script](https://github.com/pbr26/caffeine_pbpk_mrgsolve/blob/main/R/05_calibrate_validate.R) that fits parameters to observations. A comparison with those same data measures fit. Assess predictive performance on held-out studies.
+
+**Data reuse.** Candidate caffeine studies in PK-DB include [Lelo](https://pk-db.com/api/v1/studies/PKDB00047/), [Patwardhan](https://pk-db.com/api/v1/studies/PKDB00057/), [Carrillo](https://pk-db.com/api/v1/studies/PKDB00017/) and [Laizure](https://pk-db.com/api/v1/studies/PKDB00470/). Each study needs an independent check of its original publication, sampling protocol, permitted uses and attribution. Public discoverability alone does not confer redistribution rights.
+
+[JustPhysiology](https://justphysiology.com/pages/learn), [Bodylight](https://bodylight.physiome.cz/) and [simglucose](https://github.com/jxx123/simglucose) also illustrate ways of presenting physiological experiments and controls to learners.
+
+<a id="validation"></a>
+
+## 9. Quantitative examples and limitations
+
+### Caffeine transport
+
+The reference drink contains 100 mg of caffeine in 240 mL. Twelve sips start four seconds apart. A bolus takes five seconds to traverse the esophagus. The [intake parameters](data/parameters/intake.json) specify an initial gastric volume of 35 mL, a 13-minute emptying parameter and simplified uptake and mixing. A [water experiment](https://doi.org/10.1021/mp500210c) informs the emptying assumption. A cup with milk, sugar or different solids can behave differently.
+
+The [transport engine](engine/src/circulation/transfer.rs) advances dissolved material through the gut, portal blood, liver, heart, pulmonary circuit, systemic supply, exchanging tissues and return. The model uses a [reference distribution space](https://www.accessdata.fda.gov/drugsatfda_docs/nda/99/020793_000_Cafcit_lbl.pdf#page=3) of 0.6 L/kg, or 42 L for 70 kg. This is an effective volume. The circulation itself contains 5 L. The brain transfer coefficient of 1,620 mL/min extrapolates a [preclinical estimate](https://pmc.ncbi.nlm.nih.gov/articles/PMC3044085/) to 1,350 g with a unit partition assumption. It is not a human measurement of receptor occupancy.
+
+Track the input across mutually exclusive destinations. Blood and tissue amounts are already included in systemic caffeine. Excretion into the collecting system precedes release from the body. A void at six hours is an example event. The named primary product and the remaining products are subdivisions of converted material.
+
+```text
+input = unswallowed + esophagus + stomach + lumen + gut wall
+      + systemic parent + converted parent + urinary parent
+
+converted parent = circulating and tissue products + urinary products
+urinary material = renal pelvis + ureters + bladder contents + voided material
+```
+
+For the combined ledger, express products as the mass of caffeine that produced them. The [primary pathway](https://pubmed.ncbi.nlm.nih.gov/2913277/) assigns 80% of conversion to paraxanthine. To report the mass of paraxanthine itself, multiply its caffeine equivalent by 180.16/194.19. The [reference half-life](https://doi.org/10.1111/j.1365-2125.1986.tb05246.x) is 3.1 hours. The parent and primary product share a distribution model. Other products remain pooled. The system does not simulate all atoms or every secondary enzyme reaction.
+
+| Caffeine half-life | Arterial peak in mg/L | Time of arterial peak | Time of peak brain amount | Systemic parent at 8 h | Converted by 8 h | Urinary parent by 8 h |
+|---|---:|---:|---:|---:|---:|---:|
+| 3 h | 2.522 | 22.50 min | 25.92 min | 16.871 mg | 82.607 mg | 0.522 mg |
+| 5 h | 2.731 | 23.83 min | 27.25 min | 33.155 mg | 66.414 mg | 0.432 mg |
+| 8 h | 2.859 | 24.75 min | 28.17 min | 49.504 mg | 50.165 mg | 0.331 mg |
+
+These are outputs of `oral.4`, rounded after calculation. The [earlier registrations](data/parameters/volumes.json) retain their original lumen volumes for saved `oral.2` and `oral.3` calculations. The current registration follows the revised kidney branches. The saved source identifier checks both sets of body volumes for new runs. In the five-hour run the remaining modeled paraxanthine at eight hours is 17.219 mg. Of the unchanged caffeine routed to urine, 0.362 mg has left the body. The rest remains in the collecting system or bladder. Changing the half-life scales both elimination routes. The model does not estimate individual organ concentrations, drug interactions, sleep loss or a person's tolerance.
+
+### Comparison with human studies
+
+The [comparison script](client/scripts/compare.ts) takes the peripheral venous signal, adjusts the effective volume to a reference weight, spreads the intake over the reported interval and samples on each study's grid. This differs from taking the maximum of a continuously sampled arterial curve. The peak of an average curve and a mean of individual peaks can differ even for the same cohort.
+
+| Study condition | Mean peak in mg/L | Calculated peak in mg/L | Mean peak time in minutes | Calculated peak time in minutes |
+|---|---:|---:|---:|---:|
+| [Teekachunhatean et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC3603218/), oral coffee, 1 min | 2.47 | 2.22 | 26.4 | 60 |
+| [White et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC4898153/), hot coffee, 20 min | 3.74 | 2.96 | 59 | 60 |
+| Cold coffee, 2 min | 3.64 | 3.00 | 62 | 40 |
+| Cold coffee, 20 min | 3.56 | 2.96 | 64 | 60 |
+| Sugar-free energy drink, 2 min | 3.36 | 3.00 | 70 | 40 |
+| Sugar-free energy drink, 20 min | 3.14 | 2.96 | 82 | 60 |
+
+The first study used 96.34 mg in 180 mL in 11 participants. The 12-hour area under the curve was 13.05 mg·h/L in the report and 15.10 mg·h/L in the calculation. White et al. studied 160 mg in 450 mL in 24 participants. Calculated peak concentrations are lower across these conditions. The shared water-based model gives identical predictions for equal doses and durations. It has no separate term for temperature, a milk or sugar mixture, a water chase or different beverage ingredients.
+
+The optional [Open Systems Pharmacology model input](https://github.com/Open-Systems-Pharmacology/Caffeine-Model/tree/834013accafac0b92527ad4b1e89e99f9da03023) supplies observations and reference parameters. The comparison uses the Kaplan observations and a fixed linear calculation. It does not execute PK-Sim. These comparisons identify discrepancies. They do not establish predictive accuracy in a new population.
+
+### Circulation
+
+At 77 beats per minute the [Heldt comparison](tools/src/bin/heldt/) gives a left ventricular output of 85.059 mL per beat with 5,329.577 mL in circulation. The interactive model gives 77.704 mL with 5,000 mL in circulation, an 8.65% lower output per beat. Unshifted left ventricular volume and pressure have root mean square differences of 32.138 mL and 56.373 mmHg. Phase, filling and pressure behavior differ. A closed mass balance cannot by itself validate a pressure waveform.
+
+### Exercise and recovery
+
+The [exercise stages scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/energyenvironment/ExerciseStages.json) illustrates why a shared clock matters. External work falls to zero while several simulated internal signals remain elevated. The following values use the original recording at full resolution.
+
+| Model time | Work level | Heart rate, min⁻¹ | Breaths, min⁻¹ | Metabolic power, W |
+|---|---:|---:|---:|---:|
+| Start | 0 | 72.05 | 11.90 | 84.13 |
+| Just before final stop, 1,830.00 s | 0.20 | 177.20 | 18.87 | 323.97 |
+| First zero-work sample, 1,830.02 s | 0 | 177.20 | 18.87 | 323.95 |
+| One minute later | 0 | 177.20 | 17.86 | 261.79 |
+| Last sample, 2,130 s | 0 | 105.83 | 14.42 | 137.64 |
+
+The reduced chart keeps the 1,830.02 s transition. Its preceding sample is at 1,829.86 s. The precise 1,830.00 s comparison requires the full recording. The heart-rate plateau belongs to this particular simulation. The final frame must preserve its remaining elevation without inventing a recovery trajectory beyond the last sample.
+
+### Ibuprofen illustration
+
+The normalized oral model starts at 100% of its example input. With a half-life of 1.9 hours, absorption rates of 2.0, 1.4 and 0.9 h⁻¹ produce peak times of approximately 62, 78 and 101 minutes. The [tablet label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b19b8c34-e0c1-4982-92fc-34dbe7384935) provides a broad timing comparison. These curves do not establish enzyme inhibition, relief of pain, organ injury or the mass of drug in a particular organ. The structural reference is a separate illustration of mouse COX-2.
+
+### Inhaler recording and airway illustration
+
+The [Pulse inhaler scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Albuterol.json) begins before the recorded intervention. Actuation is logged at 32.98 s. The first positive deposited-mass readings occur at 33.02 s. This timing describes the simulation, without establishing clinical onset. The [methodology](https://pulse.kitware.com/_inhaler_methodology.html) provides the model context.
+
+
+Inspiratory resistance changes from 1.5000 to 1.2755 cmH₂O·s/L during the 330-second run. The separate bronchodilation variable stays at zero. The app can plot resistance and tracheal deposition. It cannot infer airway diameter or percentage relief from these outputs. The [albuterol aerosol label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e31d8d13-ac19-4738-97d4-d7790ce2e8e3) reports a threshold for a change in forced expiratory volume. It cannot determine airway radius.
+
+### Food studies
+
+The ingredient calculations use [food composition](data/parameters/foods.json) and common reference transfer rates. They separate carbohydrate, protein and fat where the input supports them. Their curves illustrate digestion and availability. They cannot predict blood glucose, insulin or the effects of a mixed meal from its ingredient names alone.
+
+Prepared dishes retain the protocol of the original comparison. Milk and Cheddar share one study. Milk and yoghurt share another. The butter and olive oil entries describe separate arms of one semolina breakfast comparison. Boiled eggs follow exercise. A salmon burger represents a meal. The data cannot isolate every ingredient.
+
+The [mixed-meal study in Okada](https://doi.org/10.1002/fsn3.550) reports three groups of 80 participants. Each group had one meal and its own glucose reference day. The charts retain 0, 30, 60, 90 and 120 minutes, with means and standard errors. The three meals cannot be ranked as if every participant tried all three. For group A, Table 3 and the Figure 1 caption disagree at 30 minutes. The reference chart follows the table and exposes the discrepancy.
+
+The [rice and acarbose study](https://doi.org/10.2196/98441) contributes summary results from two arms. A mean and standard deviation for the two-hour area cannot reconstruct the shape of the original time course. The sugar comparison likewise preserves the 15-minute first plotted reading and the pre-drink baseline. It supplies no observation at the instant of drinking.
+
+<a id="work"></a>
+
+<a id="roadmap"></a>
+
+## 10. End-to-end build roadmap
+
+**The test of a connected body is what happens when the viewer looks away.** Pause as a sip passes behind the airway. Turn to the chest, inspect a vessel, change magnification and return to the throat. The contents must still occupy the same point in the same swallow. Resume, then switch to the liver. Processing must reflect the amount delivered so far, including time spent watching the gut.
+
+[Shared state](#first-build) · [Chest](#chest) · [Oral transport](#coffee-build) · [Release tests](#journey-tests) · [Eleven systems](#systems-plan) · [Extending the library](#rollout)
+
+The steps below describe the working implementation, the checks needed to change it and the limits of the evidence. A build can pass integration tests while an anatomical reconstruction still needs review. The [event reference](#events) gives the scope of each input.
+
+<a id="first-build"></a>
+
+### Steps 0–1 · Establish a repeatable run
+
+1. **Resolve the request.** [Interpretation](client/tests/assistant/interpret.test.ts) accepts both “inside my body” and “inside the human body” in the opening request. Select an existing reference, event, protocol and time range. A model suggestion passes through the same input checks as a local parse.
+2. **Capture the inputs.** A [session](client/src/player/session.ts) holds the reference, versioned run, time mapping, signal, comparison and view. Separate simulation time, presentation time and local inspection. A camera hold can leave the simulation clock stationary.
+3. **Sample the body.** The [engine](engine/src/) and [recording readers](client/src/simulation/) supply the quantities for a given time. Geometry, light and camera sample the result. Re-entering a view must reproduce that state, even after a backward seek or a delayed asset load.
+4. **Register the anatomy.** Store points, orientations, vessel sections and tissue coordinates in the appropriate reference. Compose deformation and camera transforms once. Refit an anatomical join when its source changes. Rebuild downstream assets and run the same tests in both detail levels.
+5. **Verify a return.** The [transport test](client/tests/viewer/transport.test.ts) compares the 125 digestive marker positions across inspection and restoration. The [navigation tests](client/tests/viewer/journey.test.ts) cover switching destinations in flight, interrupting a transition and returning to a paused frame.
+
+<a id="chest"></a>
+
+### Steps 2–3 · Connect heart, lungs and working tissue
+
+| Interface | Implementation | Check |
+|---|---|---|
+| Chamber and valve | [Heart geometry](client/src/viewer/heart/) uses fitted chamber walls, opening rims and attachments. The [pump](engine/src/heart.rs) exchanges blood with the circuit. | Preserve total blood when replacing reservoir volumes. Check inlet minus outlet against chamber change and verify closed valves. Reject absent or broken opening rims. |
+| Vessel and tissue | [Primary vessels](client/src/viewer/flow/) share sections at junctions. The [regional branches](client/src/viewer/arbor/) attach to named upstream or downstream territories. | Follow each region to a root, verify the direction and check motion and tracer registration at both detail levels. Preserve local timing and the distinction between measured and inferred anatomy. |
+| Breath and perfusion | Chest motion moves lung surfaces, diaphragm, branching airways and pulmonary supply. The [lung fit](client/scripts/pleura/) assigns exchange territories to the moving anatomy. | Trace the right-heart outlet to the pulmonary bed and back to the left atrium. Check inflow, outflow, gas balances and whether small branches remain inside the lung. |
+| Work and return | The [muscle view](client/src/viewer/muscle/) relates task, local delivery and return to the selected activity. | Replay the same workload and recovery at different speeds. Compare only signals belonging to the selected run. |
+
+The [Heldt calculation](tools/src/bin/heldt/) supplies an independent cardiovascular comparison. Its starting volumes, assumptions and resulting stroke volume differ from the interactive circuit. The [quantitative comparison](#validation) documents this difference. Neither a calibrated valve surface nor an entire individual's flow field can be inferred from a single cardiac output.
+
+<a id="coffee-build"></a>
+
+### Steps 4–6 · Follow transport across biological scales
+
+Coffee supplies an oral liquid and a particular solute. The body supplies the digestive path, connected blood supply, tissue interfaces, metabolism and drainage. An energy drink can select the same caffeine transport. A different preparation must specify which processes and quantities its evidence supports.
+
+| Passage | Visible handoff | Test at the interface |
+|---|---|---|
+| Mouth to stomach | The bolus moves with the contracting passage. The stomach receives the delivered liquid and changes shape. | Track the moving wall and contents through both references. Check that the lumen remains behind the airway, the fill level encloses the requested volume and neighboring surfaces remain clear. |
+| Outlet to bowel | Contents enter a continuous bowel path. A local fold and villous bed are registered to the moving surface. | Follow the outlet to the fold and back. Check liquid and dissolved mass independently. Changing the cutaway must leave absorption unchanged. |
+| Gut wall to portal blood | The [villous vessels](client/src/viewer/gut/) use arterial supply and venous drainage. A [fitted opening](client/src/viewer/flow/seam.ts) joins the small vessel to the larger wall. A separate lymphatic collector carries supported lipid cues. | Verify both sides of each shared rim, the entry and exit direction and the concentration sampled on the downstream branch. |
+| Liver and systemic return | Portal and hepatic arterial supply meet in the liver. Blood returns through the hepatic veins, heart and lungs. The [transfer model](engine/src/circulation/transfer.rs) accounts for parent compound, specified products and removal. | Compare delivery, conversion, export, tissue storage and cumulative loss at the same instant. Use compatible mass or molar units and preserve any unresolved product pool. |
+| Cerebral supply to tissue | A registered branch leads to a representative capillary and barrier. The scene can hold at a model peak and move into a human cortical sample, cell membrane and binding pocket. | Verify the crossing in each direction, use the same tissue exposure when paused and keep independent molecular structures identifiable. The selected specimen is illustrative of the site. |
+| Renal supply to storage | The [kidney view](client/src/viewer/renal/) follows the afferent arteriole through the filter, then shows blood returning around the tubule and filtrate moving toward the bladder. | Disable filtration, test a void during transit and reconcile kidney output, material in transit, bladder contents and material already voided. |
+
+The geometry describes linked scales. A close-up can magnify a representative structure or slow movement enough to see it. Tracer count and speed on screen are visual encodings. Read concentration, elapsed time and transferred amount from the model when those quantities are available.
+
+### Step 7 · Direct and interrupt the experience
+
+Run the [30-second edit](#time). Pause as the drink enters the bowel, move the camera manually and ask where the caffeine is. Revisit absorption, then return to the original view. At the brain, ask what changed over the last 30 minutes. Use the actual elapsed interval, truncated at the start of the run. Return to the overview, change the selected measurement and compare with a compatible run.
+
+The [director](client/src/player/) may change the screen time spent on a process. It may not move the substance. A new run, a direct seek and a restored checkpoint at the same model time should agree. Keep a selected location visible as detail arrives. Manual movement takes control immediately, including during a guided transition.
+
+<a id="journey-tests"></a>
+
+### Step 8 · Verify a releasable build
+
+| Gate | Required evidence |
+|---|---|
+| Inputs and timing | Test both body references, supported aliases, protocol choices, unsupported combinations, held frames, reversal, return and saved-session compatibility. Compare focused and unfocused endpoints. |
+| Quantities | Test units, non-negative amounts, balance, known zeros, missing data, source clocks and valid comparison intervals. Check duration, peak, integrated exposure and recovery where available. Record model disagreement separately from numerical tolerance. |
+| Anatomy | Rebuild both detail levels. Check attachments, direction, laterality, shared openings, tissue clearance, volume and motion across the supported range. Review reconstructed joins and local specimen placement with an anatomist. |
+| Interaction | Play by keyboard, touch and pointer. Check focus, reduced motion, text alternatives, resizing, close inspection and cancellation. Ask about a measured quantity, an illustrative cue and an unavailable result. |
+| Failure recovery | Exercise a missing asset, interrupted request, absent graphics context, offline replay and an incompatible save. Preserve available readings and local interaction. Verify recovery without silently switching runs. |
+| Performance | Measure first usable view, seek latency, high-detail transfer, frame time and memory on named hardware. The target 95th-percentile frame times are 16.7 ms on desktop and 33.3 ms on a mid-range phone. A narrow desktop viewport is a layout check. Physical phones require separate measurements. |
+| Publication | Verify source versions, modifications, attribution, redistribution rights and interpretation. Have new viewers identify the entry into blood, the site of conversion and how to return to each without instructions. Confirm these tasks on the intended devices. |
+| Release and recovery | Build the client, WebAssembly and manifests together. Verify hashes and staged assets before activation. Exercise a previous release and restore the selected one. Keep private service credentials on the server. |
+
+[Build and verification commands](readme.md) cover local reproducibility. The [browser harness](client/scripts/browser.ts) exercises the running product. A local result cannot certify production storage, service configuration, third-party permissions, clinical validity or usability with new viewers.
+
+<a id="systems-plan"></a>
+
+### Step 9 · Reuse the same human across systems
+
+Each row identifies a connection that can be inspected in the product and a boundary on its interpretation. Some connections carry modeled quantities. Others couple a specific recording or illustration to anatomy.
+
+| System | Shared connection | Scope |
+|---|---|---|
+| Cardiovascular | Chamber flow, valve motion, systemic and pulmonary delivery and venous return | Regional flow and transport, with estimated subdivisions in secondary branches. |
+| Respiratory | Ventilation, lung motion, local gas exchange and vascular return | Supported breathing and environmental cases, with representative alveolar tissue. |
+| Muscular | Limb movement, task demand, oxygen use and recovery | Selected task and source clocks. Local fibers explain movement. |
+| Skeletal | Rib movement, joint transforms and attached structures | Geometry and movement constraints. Bone remodeling and fracture mechanics are outside this model. |
+| Digestive and hepatic | Intake, mixing, absorption, portal transport, conversion and return | Meal composition, drug release and solute balances depend on the selected input. |
+| Urinary | Renal perfusion, filtration, reabsorption, drainage and bladder storage | Separate rates from cumulative amounts. Each record specifies which transfers it supports. |
+| Nervous | Central and peripheral pathways, nerve impulses, local motor targets and brain exposure | Selected recordings, reconstructed paths and representative cellular mechanisms. |
+| Endocrine | Pancreatic signals, glucose handling, stress and hormone trajectories | Named responses or reference profiles. Endocrine actions cannot be combined arbitrarily. |
+| Integumentary | External contact, skin perfusion, thermal response and water loss | Selected exposures and recordings. Skin delivery has its own input and timing. |
+| Lymphatic and immune | Intestinal collector, lipid transport, lymph return and local immune-cell detail | Representative routing and microscopic context. There is no whole-body immune-response prediction. |
+| Reproductive | Reference-specific pelvic anatomy, regional perfusion, venous return and hormone signals | Anatomical reference and endocrine protocol remain separate choices. |
+
+<a id="rollout"></a>
+
+### Extending the library
+
+The original 115 events and two hormone examples share the [event index](folder.md#index). Use these six contrasting cases to check changes to the common body.
+
+| Reference case | What to compare |
+|---|---|
+| [Coffee](#event-coffee) | Keep the same sip, blood distribution and tissue amounts while changing focus or replay speed. Check the parent compound and products at eight hours. |
+| [Deep breathing](data/events/activities/breathing.json) | Compare the signs of airflow, volume change and chest movement through inspiration and expiration on the recorded clock. |
+| [Exercise](data/events/activities/exercise.json) | Match work, oxygen uptake, metabolic power, heart rate and breathing to one exercise and recovery protocol. |
+| [Omeprazole](#event-omeprazole) | Distinguish enteric release, transport back to gastric tissue, active pumps and the pH response. |
+| [Furosemide](#event-furosemide) | Start with the recorded injection. Check urine flow and sodium excretion separately and compare rates with integrated amounts. |
+| [Losartan](#event-losartan) | Keep parent drug, E3174, blood pressure and control curves on the same source clock. |
+
+To add an event, define its supported input and preparation under [data/events](data/events/), choose an existing mechanism where it applies and record the evidence for each visible effect. Add a transfer only when its origin, destination, units and balance are defined. Give an unsupported effect an explicit limit. Test the new case and at least one existing user of the same mechanism. A new input should require no edits to either reference body unless it introduces a new anatomical structure.
+
+<a id="events"></a>
+
+## 11. Event reference
+
+[Files by category](folder.md#index) · [Mechanisms](#coverage) · [Evidence definitions](#decisions) · [Methods and limits](#validation)
+
+Each entry identifies the preparation, supported measurements, time range, source and limits. Sample counts refer to the stored or generated record. The camera can interpolate the view between samples. The sampling interval still limits the precision of any answer. The numbering follows the event index and does not indicate clinical importance.
+
+<a id="events-medicines"></a>
+
+### Medicines
+
+#### Pain and inflammation
+
+<a id="event-paracetamol"></a>
+
+##### 001 · Paracetamol tablet
+
+Exposure and tissue context · Oral tablet · [Definition](data/events/medicines/pain/paracetamol.json)
+
+- **Paracetamol · Fasted** · Fixed model run · 0–12 hours · 721 samples · Plasma concentration (mg/L)
+- **Paracetamol · Fed** · Fixed model run · 0–12 hours · 721 samples · Plasma concentration (mg/L)
+
+**Also accepts** · apap, paracetamol, acetaminophen
+
+Plasma only. No PK-Sim metabolites, pain relief or injury prediction.
+
+Tablet exposure cannot predict pain relief or injury.
+
+[PK-Sim](https://github.com/Open-Systems-Pharmacology/Paracetamol-Model) · [Food comparison](https://pmc.ncbi.nlm.nih.gov/articles/PMC9232434/) · [Snapshot](https://github.com/Open-Systems-Pharmacology/Paracetamol-Model/blob/25c711511186ca64432a52320afa06f4a152f05e/Paracetamol-Model.json)
+
+<a id="event-ibuprofen"></a>
+
+##### 002 · Ibuprofen tablet
+
+Exposure and tissue context · Oral tablet · [Definition](data/events/medicines/pain/ibuprofen.json)
+
+- **Ibuprofen · absorption 2 h⁻¹** · Normalized illustration · 0–480 minutes · 481 samples · Example input (%)
+- **Ibuprofen · absorption 1.4 h⁻¹** · Normalized illustration · 0–480 minutes · 481 samples · Example input (%)
+- **Ibuprofen · absorption 0.9 h⁻¹** · Normalized illustration · 0–480 minutes · 481 samples · Example input (%)
+
+**Also accepts** · ibuprofen
+
+No pain relief or individual dose prediction.
+
+[Food comparison](https://pubmed.ncbi.nlm.nih.gov/25784216/) · [Paper](https://doi.org/10.1007/s13318-022-00766-9) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Morse_2022_ibuprofen.R) · [PDB 4PH9 · Ibuprofen](https://www.rcsb.org/structure/4PH9)
+
+<a id="event-aspirin"></a>
+
+##### 003 · Enteric-coated aspirin
+
+Exposure and tissue context · Enteric-coated tablet or capsule · [Definition](data/events/medicines/pain/aspirin.json)
+
+- **Enteric-coated aspirin · Tablet** · Fixed model run · 0–120 hours · 1441 samples · Plasma aspirin (µmol/L), Plasma salicylate (µmol/L)
+- **Enteric-coated aspirin · Capsule** · Fixed model run · 0–120 hours · 1441 samples · Plasma aspirin (µmol/L), Plasma salicylate (µmol/L)
+
+**Also accepts** · aspirin, acetylsalicylic acid, enteric-coated acetylsalicylic acid, enteric-coated tablet, enteric-coated capsule
+
+Five-day study protocol. No generic single-tablet or platelet prediction.
+
+[Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC12433208/) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Koh_2025_aspirin.R) · [PDB 5F1A · Salicylate](https://www.rcsb.org/structure/5F1A)
+
+<a id="event-diclofenac"></a>
+
+##### 004 · Diclofenac
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/pain/diclofenac.json)
+
+- **Diclofenac** · Fixed model run · 0–12 hours · 721 samples · Plasma concentration (ng/mL), Absorption depot (mg), Peripheral amount (mg), Cleared amount (mg), Unavailable fraction (mg)
+
+Actual residence varies. The model does not measure pain relief.
+
+[Playback reference](https://doi.org/10.1208/s12248-012-9324-y) · [diclofenac model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Henin_2012_diclofenac.R) · [Paper](https://doi.org/10.1038/s41540-018-0062-3) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Thiel_2018_diclofenac_painrelief.R) · [PDB 1PXX · Diclofenac](https://www.rcsb.org/structure/1PXX)
+
+<a id="event-naproxen"></a>
+
+##### 005 · Naproxen
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/pain/naproxen.json)
+
+- **Osteoarthritis · study arms** · Fixed model run · 0–2016 hours · 13 samples · WOMAC pain (points (0–10))
+
+Summary-level evidence only. No acute or individual pain trajectory.
+
+[Paper](https://doi.org/10.1002/psp4.12299) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Boucher_2018_naproxen_mbma.R) · [PDB 3NT1 · Naproxen](https://www.rcsb.org/structure/3NT1)
+
+<a id="event-prednisone"></a>
+
+##### 006 · Prednisone
+
+Drug delivery and response · Injection scenario · [Definition](data/events/medicines/pain/prednisone.json)
+
+- **Prednisone** · Pulse recording · 0–530 seconds · 297 samples · Plasma prednisone (µg/L)
+
+Research injection scenario only. No inflammation signal or oral treatment outcome.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Prednisone.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html)
+
+#### Diabetes and metabolism
+
+<a id="event-metformin"></a>
+
+##### 007 · Metformin
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/diabetes/metformin.json)
+
+- **Metformin** · Fixed model run · 0–12 hours · 49 samples · Plasma concentration (µg/mL)
+
+Tissue distribution and glucose response come from separate implementations. Validate any link.
+
+[Paper 1](https://doi.org/10.1371/journal.pone.0249594) · [Model 1](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zake_2021_metformin_human_pbpk.R) · [Paper 2](https://doi.org/10.1111/j.1365-2125.2012.04260.x) · [Model 2](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chae_2012_metformin.R) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Metformin-Model/blob/master/Metformin-Model.json) · [PDB 8JTS · Metformin](https://www.rcsb.org/structure/8JTS)
+
+<a id="event-regular-human-insulin"></a>
+
+##### 008 · Regular human insulin
+
+Exposure and tissue context · Subcutaneous · [Definition](data/events/medicines/diabetes/insulin.json)
+
+- **Regular human insulin · clamp** · Fixed model run · 0–10 hours · 121 samples · Insulin (mU/L), Glucose infusion rate (mg/kg/min)
+
+**Also accepts** · human insulin, insulin
+
+A clamp holds glucose near a target during research. An ordinary meal needs a separate model.
+
+[Glucose model](https://github.com/Open-Systems-Pharmacology/Glucose-Insulin-Model) · [Paper](https://doi.org/10.1002/psp4.12189) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Ruppel_2017_insulin.R) · [PDB 6SOF · Insulin](https://www.rcsb.org/structure/6SOF)
+
+<a id="event-acarbose"></a>
+
+##### 009 · Acarbose
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/diabetes/acarbose.json)
+
+- **Rice challenge · placebo and swallowed acarbose** · Figure estimate · 0–120 minutes · 5 samples · Blood glucose change (mg/dL)
+
+The findings apply to the rice protocol. Other meals require independent evidence.
+
+[Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC13742775/) · [PDB 1B2Y · Acarbose-derived oligosaccharide](https://www.rcsb.org/structure/1B2Y)
+
+<a id="event-dapagliflozin"></a>
+
+##### 010 · Dapagliflozin
+
+Drug delivery and response · Oral · [Definition](data/events/medicines/diabetes/dapagliflozin.json)
+
+- **Dapagliflozin** · Fixed model run · 0–28800 seconds · 481 samples · Drug in venous plasma (µmol/L), Glucose passed into urine (mmol)
+
+The urine trace shows a cumulative amount. Blood glucose and urinary concentration are separate quantities.
+
+[Physiome](https://journal.physiomeproject.org/articles/S000034) · [Archive](https://zenodo.org/records/23618447) · [Model XML](https://github.com/matthiaskoenig/dapagliflozin-model/blob/0.10.0/models/dapagliflozin_body_flat.xml) · [PDB 8HEZ](https://www.rcsb.org/structure/8HEZ)
+
+<a id="event-empagliflozin"></a>
+
+##### 011 · Empagliflozin
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/diabetes/empagliflozin.json)
+
+- **Empagliflozin** · Fixed model run · 0–24 hours · 97 samples · Plasma concentration (nmol/L)
+
+The selected model covers exposure. Do not substitute a different kidney drug’s results.
+
+[Paper](https://doi.org/10.1007/s13300-016-0174-y) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Baron_2016_empagliflozin.R) · [PDB 7VSI · Empagliflozin](https://www.rcsb.org/structure/7VSI)
+
+<a id="event-glimepiride"></a>
+
+##### 012 · Glimepiride
+
+Drug delivery and response · Oral · [Definition](data/events/medicines/diabetes/glimepiride.json)
+
+- **Glimepiride** · Fixed model run · 0–28800 seconds · 481 samples · Parent drug in plasma (µmol/L), Metabolite M1 in plasma (µmol/L), Metabolite M2 in plasma (µmol/L)
+
+The model output covers drug disposition only. No glucose response is shown.
+
+[Physiome](https://journal.physiomeproject.org/articles/S000033) · [Study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12540372/) · [Model XML](https://github.com/matthiaskoenig/glimepiride-model/blob/0.6.2/models/glimepiride_body_flat.xml)
+
+<a id="event-glibenclamide"></a>
+
+##### 013 · Glibenclamide
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/diabetes/glibenclamide.json)
+
+- **Glibenclamide · study day** · Fixed model run · 0–8 hours · 97 samples · Blood glucose (mmol/L)
+
+**Also accepts** · glyburide
+
+Fixed study population with type 2 diabetes. No personalized response.
+
+[Paper](https://doi.org/10.2147/CPAA.S102674) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Rambiritch_2016_glibenclamide_dose_glucoseprofile.R) · [PDB 5YKF · Glibenclamide](https://www.rcsb.org/structure/5YKF)
+
+<a id="event-liraglutide"></a>
+
+##### 014 · Liraglutide
+
+Exposure and tissue context · Subcutaneous · [Definition](data/events/medicines/diabetes/liraglutide.json)
+
+- **Liraglutide** · Fixed model run · 0–24 hours · 97 samples · Total liraglutide (mg/L)
+
+Exposure only. The glucose, insulin and glucagon meal interaction requires matched baseline and meal inputs.
+
+Reproduce the specific meal and hormone model before showing this interaction.
+
+[Paper](https://doi.org/10.1002/psp4.12752) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Bosch_2022_liraglutide_qsp.R)
+
+<a id="event-semaglutide"></a>
+
+##### 015 · Semaglutide
+
+Exposure and tissue context · Subcutaneous · [Definition](data/events/medicines/diabetes/semaglutide.json)
+
+- **Semaglutide** · Fixed model run · 0–168 hours · 169 samples · Plasma concentration (nmol/L)
+
+Weekly exposure only. Hjerpsted meal curves are separate, noncommercial study material.
+
+The meal study followed 12 weeks of treatment. It cannot show instant weight loss or a first-injection meal response.
+
+[Meal study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5836914/) · [Paper](https://doi.org/10.1007/s13300-018-0458-5) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/CarlssonPetri_2018_semaglutide.R) · [PDB 7KI0 · Semaglutide (resolved segment)](https://www.rcsb.org/structure/7KI0)
+
+<a id="event-tirzepatide"></a>
+
+##### 016 · Tirzepatide
+
+Exposure and tissue context · Subcutaneous · [Definition](data/events/medicines/diabetes/tirzepatide.json)
+
+- **Tirzepatide · fixed weekly model** · Fixed model run · 0–12096 hours · 4033 samples · Fat mass (kg), Fat-free mass (kg), Plasma concentration (ng/mL)
+
+Exposure is computed internally. The fixed weekly scenario does not reproduce trial escalation.
+
+The body composition model needs an exposure input. Use a long study clock.
+
+[Paper](https://doi.org/10.1002/cpt.3750) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chigutsa_2025_tirzepatide.R) · [PDB 7FIM · Tirzepatide (resolved segment)](https://www.rcsb.org/structure/7FIM)
+
+#### Heart and blood pressure
+
+<a id="event-losartan"></a>
+
+##### 017 · Losartan
+
+Drug delivery and response · Oral · [Definition](data/events/medicines/heart/losartan.json)
+
+- **Losartan** · Fixed model run · 0–28800 seconds · 481 samples · Active metabolite E3174 (µmol/L), Systolic pressure (mmHg), Diastolic pressure (mmHg)
+
+One virtual reference. Personal blood pressure responses can differ.
+
+[Physiome](https://journal.physiomeproject.org/articles/S000035) · [Study](https://doi.org/10.3390/pharmaceutics18020262) · [Model XML](https://github.com/matthiaskoenig/losartan-model/blob/0.8.0/models/losartan_body_flat.xml) · [PDB 9ZXC](https://www.rcsb.org/structure/9ZXC)
+
+<a id="event-amlodipine"></a>
+
+##### 018 · Amlodipine
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/heart/amlodipine.json)
+
+- **Amlodipine** · Fixed model run · 0–24 hours · 97 samples · Plasma concentration (ng/mL)
+
+This component comes from combination studies. Avoid assigning the full blood pressure response to one drug.
+
+[Paper](https://doi.org/10.1002/cpdd.17) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Song_2013_amlodipine.R) · [PDB 7JPX · Amlodipine](https://www.rcsb.org/structure/7JPX)
+
+<a id="event-lisinopril"></a>
+
+##### 019 · Lisinopril
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/heart/lisinopril.json)
+
+- **Lisinopril** · Fixed model run · 0–12 hours · 49 samples · Plasma concentration (ng/mL)
+
+Use only the studied hypertension cohorts. A first tablet is a different scenario.
+
+[Paper](https://doi.org/10.1111/j.1365-2125.1989.tb05335.x) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Thomson_1989_lisinopril.R) · [PDB 1O86 · Lisinopril](https://www.rcsb.org/structure/1O86)
+
+<a id="event-enalapril"></a>
+
+##### 020 · Enalapril
+
+Exposure and tissue context · Oral tablet · [Definition](data/events/medicines/heart/enalapril.json)
+
+- **Enalapril and enalaprilat** · Fixed model run · 0–24 hours · 241 samples · Enalapril (µg/L), Enalaprilat (µg/L)
+
+No blood pressure curve from this model alone.
+
+[Paper](https://doi.org/10.3389/fped.2019.00281) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Faisal_2019_enalapril_reference.R) · [PDB 9QAV · Enalaprilat](https://www.rcsb.org/structure/9QAV)
+
+<a id="event-metoprolol"></a>
+
+##### 021 · Metoprolol
+
+Exposure and tissue context · Oral, immediate-release tartrate · [Definition](data/events/medicines/heart/metoprolol.json)
+
+- **Metoprolol** · Fixed model run · 0–12 hours · 49 samples · Plasma concentration (ng/mL)
+
+Older adults in the source study. Heart rate requires separate data.
+
+[Paper](https://doi.org/10.1111/cts.70677) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chai_2026_metoprolol.R)
+
+<a id="event-digoxin"></a>
+
+##### 022 · Digoxin
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/heart/digoxin.json)
+
+- **Digoxin** · Fixed model run · 0–24 hours · 1441 samples · Venous plasma (ng/mL), Arterial blood (ng/mL), Portal blood (ng/mL), Stomach contents (µg), Duodenum contents (µg), Jejunum contents (µg), Ileum contents (µg), Large bowel contents (µg), Gut walls (µg), Liver (µg), Kidneys (µg), Lungs (µg), Heart (µg), Brain (µg), Muscle (µg), Skin (µg), Adipose (µg), Spleen (µg), Other tissues (µg), Renal loss (µg), Hepatic loss (µg), Unabsorbed loss (µg)
+
+These are model estimates. Intracellular pump binding, heart rate and individual treatment response are outside this run.
+
+[Playback reference](https://doi.org/10.3390/pharmaceutics17111394) · [digoxin pbpk model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Gu_2025_digoxin_pbpk.R) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Digoxin-Model/blob/master/Digoxin-Model.json) · [PDB 4RET · Digoxin](https://www.rcsb.org/structure/4RET)
+
+#### Diuretics
+
+<a id="event-furosemide"></a>
+
+##### 023 · Furosemide
+
+Drug delivery and response · Intravenous injection · [Definition](data/events/medicines/diuretics/furosemide.json)
+
+- **Furosemide** · Archived simulation · 0–1830 seconds · 611 samples · Urine production (mL/min), Sodium excretion rate (g/day)
+
+An injection recording with a reference patient. Keep it separate from a tablet.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Furosemide.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html)
+
+<a id="event-hydrochlorothiazide"></a>
+
+##### 024 · Hydrochlorothiazide
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/diuretics/hydrochlorothiazide.json)
+
+- **Hydrochlorothiazide** · Fixed model run · 0–24 hours · 97 samples · Plasma concentration (ng/mL)
+
+The exposure model comes from combination studies. No direct urine volume estimate.
+
+[Paper](https://doi.org/10.1002/cpdd.17) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Song_2013_hydrochlorothiazide.R) · [PDB 9BWT · Hydrochlorothiazide](https://www.rcsb.org/structure/9BWT)
+
+<a id="event-spironolactone"></a>
+
+##### 025 · Spironolactone
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/diuretics/spironolactone.json)
+
+- **Spironolactone** · Fixed model run · 0–24 hours · 721 samples · Spironolactone (ng/mL), Canrenone (ng/mL), Modeled receptor inhibition (%), Absorption depot (mg), Peripheral canrenone (mg equivalent), Other removal (mg equivalent), Canrenone removal (mg equivalent)
+
+This isolated subsystem does not estimate potassium, kidney function or urine output.
+
+[Playback reference](https://doi.org/10.3390/ph17081041) · [spironolactone qsp model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Meid_2024_spironolactone_qsp.R) · [PDB 3VHU · Spironolactone](https://www.rcsb.org/structure/3VHU)
+
+#### Cholesterol
+
+<a id="event-atorvastatin"></a>
+
+##### 026 · Atorvastatin
+
+Exposure and tissue context · Oral, repeated study schedule · [Definition](data/events/medicines/cholesterol/atorvastatin.json)
+
+- **Atorvastatin · 28 days** · Fixed model run · 0–672 hours · 29 samples · LDL cholesterol (mg/dL)
+
+The response model has no anatomical plaque removal signal.
+
+[Paper](https://doi.org/10.1111/bcp.12405) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Kakara_2014_atorvastatin.R) · [PDB 8PKN · Atorvastatin](https://www.rcsb.org/structure/8PKN) · [ApoB100 · human LDL](https://www.rcsb.org/structure/9EA7) · [LDL composition](https://www.ncbi.nlm.nih.gov/books/NBK305896/)
+
+<a id="event-simvastatin"></a>
+
+##### 027 · Simvastatin
+
+Exposure and tissue context · Oral, repeated study schedule · [Definition](data/events/medicines/cholesterol/simvastatin.json)
+
+- **Simvastatin · first day** · Fixed model run · 0–24 hours · 97 samples · Simvastatin (ng/mL), Simvastatin acid (ng/mL)
+- **Simvastatin · two weeks** · Fixed model run · 0–336 hours · 57 samples · Circulating LDL (nmol/L)
+
+Use separate clocks for exposure and response.
+
+[Paper](https://doi.org/10.3389/fphar.2017.00635) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/PichardoAlmarza_2017_simvastatin_qsp.R) · [PDB 1HW9 · Simvastatin acid](https://www.rcsb.org/structure/1HW9) · [ApoB100 · human LDL](https://www.rcsb.org/structure/9EA7) · [LDL composition](https://www.ncbi.nlm.nih.gov/books/NBK305896/)
+
+#### Blood clotting
+
+<a id="event-warfarin"></a>
+
+##### 028 · Warfarin
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/clotting/warfarin.json)
+
+- **S-warfarin · delayed response** · Fixed model run · 0–168 hours · 169 samples · S-warfarin (mg/L), Change in INR (ratio change)
+
+The model tracks the S form and INR. No personal bleeding risk or dosing tool.
+
+[Paper](https://doi.org/10.1038/sj.clpt.6100084) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Hamberg_2007_warfarin_s.R) · [PDB 6WV3 · S-warfarin](https://www.rcsb.org/structure/6WV3)
+
+<a id="event-clopidogrel"></a>
+
+##### 029 · Clopidogrel
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/clotting/clopidogrel.json)
+
+- **Clopidogrel and H4** · Fixed model run · 0–4 hours · 49 samples · Clopidogrel (ng/mL), H4 (ng/mL)
+
+An active metabolite curve cannot establish an individual’s platelet response.
+
+[Paper](https://doi.org/10.1007/s00228-017-2334-z) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Danielak_2017_clopidogrel.R)
+
+#### Stomach acid
+
+<a id="event-omeprazole"></a>
+
+##### 030 · Omeprazole
+
+Drug delivery and response · Oral, enteric-coated · [Definition](data/events/medicines/acid/omeprazole.json)
+
+- **Omeprazole** · Fixed model run · 0–28800 seconds · 481 samples · Active proton pumps (model units), Stomach acidity (pH)
+
+Acidity cannot tell us how much discomfort a person feels.
+
+[Archive](https://zenodo.org/records/23622747) · [Project](https://github.com/matthiaskoenig/omeprazole-model) · [Model XML](https://github.com/matthiaskoenig/omeprazole-model/blob/0.9.0/models/omeprazole_body_flat.xml)
+
+<a id="event-famotidine"></a>
+
+##### 031 · Famotidine
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/acid/famotidine.json)
+
+- **Famotidine · hourly gastric pH** · Figure estimate · 60–360 minutes · 6 samples · Previous hour · mean gastric pH (pH)
+
+The published hourly summaries cannot reconstruct continuous readings.
+
+[Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/) · [PDB 7UL3 · Famotidine](https://www.rcsb.org/structure/7UL3)
+
+<a id="event-lansoprazole"></a>
+
+##### 032 · Lansoprazole
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/acid/lansoprazole.json)
+
+- **Lansoprazole · hourly gastric pH** · Figure estimate · 60–360 minutes · 6 samples · Previous hour · mean gastric pH (pH)
+
+The published hourly summaries cannot reconstruct continuous readings.
+
+[Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/)
+
+<a id="event-vonoprazan"></a>
+
+##### 033 · Vonoprazan
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/acid/vonoprazan.json)
+
+- **Vonoprazan · hourly gastric pH** · Figure estimate · 60–360 minutes · 6 samples · Previous hour · mean gastric pH (pH)
+
+The published hourly summaries cannot reconstruct continuous readings.
+
+[Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/) · [PDB 5YLU · Vonoprazan](https://www.rcsb.org/structure/5YLU)
+
+#### Nausea
+
+<a id="event-ondansetron"></a>
+
+##### 034 · Ondansetron
+
+Exposure and tissue context · Intravenous · [Definition](data/events/medicines/nausea/ondansetron.json)
+
+- **Ondansetron** · Fixed model run · 0–12 hours · 241 samples · Plasma concentration (ng/mL)
+
+Use the adult subset. No nausea score.
+
+[Paper](https://doi.org/10.1046/j.1365-2125.1998.00756.x) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/deAlwis_1998_ondansetron.R) · [PDB 6W1M · Ondansetron](https://www.rcsb.org/structure/6W1M)
+
+#### Airways and allergy
+
+<a id="event-salbutamol"></a>
+
+##### 035 · Salbutamol inhaler
+
+Drug delivery and response · Inhaled aerosol · [Definition](data/events/medicines/airways/salbutamol.json)
+
+- **Albuterol** · Pulse recording · 0–330 seconds · 297 samples · Inspiratory resistance (cmH₂O s/L), Deposited in trachea (µg)
+
+**Also accepts** · salbutamol, albuterol, albuterol inhaler
+
+Aerosol measurements describe six regions. Local particle paths are illustrative. The resistance trace does not measure individual airway diameters.
+
+[Pulse](https://pulse.kitware.com/_drugs_methodology.html) · [Archive](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Albuterol.json) · [PDB 7DHI](https://www.rcsb.org/structure/7DHI)
+
+<a id="event-montelukast"></a>
+
+##### 036 · Montelukast
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/airways/montelukast.json)
+
+- **Montelukast** · Fixed model run · 0–24 hours · 481 samples · Plasma concentration (ng/mL), Pending input (mg), Cleared amount (mg)
+
+The fit is non-unique and does not measure airway response. The chewable study is separate.
+
+[Playback reference](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2002/21-409_Singulair_BioPharmr.pdf#page=55) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Montelukast-Model/blob/master/Montelukast.json)
+
+<a id="event-fexofenadine"></a>
+
+##### 037 · Fexofenadine
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/airways/fexofenadine.json)
+
+- **Fexofenadine** · Fixed model run · 0–6 hours · 361 samples · Whole blood concentration (ng/mL), Absorption depot (mg), Cumulative model input (mg), Peripheral amount (mg), Cleared amount (mg)
+
+The apple juice comparison is outside this protocol.
+
+[Playback reference](https://doi.org/10.1007/s40262-024-01470-4) · [fexofenadine model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Gaspar_2025_fexofenadine.R) · [Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC5351340/)
+
+<a id="event-levocetirizine"></a>
+
+##### 038 · Levocetirizine
+
+Exposure and tissue context · Oral tablet · [Definition](data/events/medicines/airways/levocetirizine.json)
+
+- **Levocetirizine** · Fixed model run · 0–36 hours · 361 samples · Plasma concentration (ng/mL)
+
+Adult concentration data and pediatric skin-response data came from different cohorts. Keep them separate.
+
+[Skin study](https://doi.org/10.1016/j.jaci.2005.04.010) · [Paper](https://doi.org/10.3390/pharmaceutics16010146) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Jeong_2024_levocetirizine.R)
+
+#### Antibiotics
+
+<a id="event-amoxicillin"></a>
+
+##### 039 · Amoxicillin
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/antibiotics/amoxicillin.json)
+
+- **Amoxicillin** · Fixed model run · 0–8 hours · 161 samples · Central concentration (mg/L)
+
+This is a model-based scenario. No infection treatment prediction.
+
+[Paper](https://doi.org/10.3390/antibiotics12050838) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Carral_2023_amoxicillin.R)
+
+<a id="event-azithromycin"></a>
+
+##### 040 · Azithromycin
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/antibiotics/azithromycin.json)
+
+- **Azithromycin · tissue distribution** · Fixed model run · 0–73.45 hours · 290 samples · Unbound plasma (mg/L), Muscle interstitial fluid (mg/L), Adipose interstitial fluid (mg/L), White-cell cytosol (mg/L)
+
+Display drug distribution only. Tissue concentration does not measure infection clearance.
+
+[Paper](https://doi.org/10.1128/AAC.02904-14) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zheng_2014_azithromycin.R) · [White blood cell morphology](https://histology.leeds.ac.uk/home/blood/blood_wbc/)
+
+<a id="event-clarithromycin"></a>
+
+##### 041 · Clarithromycin
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/antibiotics/clarithromycin.json)
+
+- **Clarithromycin** · Fixed model run · 0–96 hours · 769 samples · Plasma concentration (mg/L), 14-hydroxyclarithromycin (mg/L), Cumulative model input (mg), Model removal (mg equivalent)
+
+Apparent metabolite parameters absorb the unknown formation fraction. Cumulative removal uses parent equivalents.
+
+[Playback reference](https://doi.org/10.1128/AAC.01193-08) · [clarithromycin model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Abduljalil_2009_clarithromycin.R) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Clarithromycin-Model/blob/master/Clarithromycin-Model.json)
+
+<a id="event-ciprofloxacin"></a>
+
+##### 042 · Ciprofloxacin
+
+Exposure and tissue context · Intravenous · [Definition](data/events/medicines/antibiotics/ciprofloxacin.json)
+
+- **Ciprofloxacin** · Fixed model run · 0–12 hours · 49 samples · Unbound plasma concentration (mg/L)
+
+This case cannot represent an oral tablet.
+
+[Paper](https://doi.org/10.1007/s00228-020-02873-5) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Abdulla_2020_ciprofloxacin.R)
+
+<a id="event-doxycycline"></a>
+
+##### 043 · Doxycycline
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/antibiotics/doxycycline.json)
+
+- **Doxycycline** · Fixed model run · 0–48 hours · 193 samples · Plasma concentration (µg/L)
+
+Match the original formulation and meal conditions.
+
+[Paper](https://doi.org/10.1128/AAC.02401-16) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Hopkins_2017_doxycycline.R)
+
+<a id="event-metronidazole"></a>
+
+##### 044 · Metronidazole
+
+Exposure and tissue context · Intravenous · [Definition](data/events/medicines/antibiotics/metronidazole.json)
+
+- **Metronidazole · unbound concentrations** · Fixed model run · 0–8 hours · 161 samples · Free plasma (mg/L), Brain extracellular fluid (mg/L), Cerebrospinal fluid (mg/L)
+
+The study involved neurocritical care patients. Keep this as a specialist view.
+
+[Paper](https://doi.org/10.3390/antibiotics11101293) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chauzy_2022_metronidazole_pbpk.R)
+
+<a id="event-cefuroxime-axetil"></a>
+
+##### 045 · Cefuroxime axetil
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/antibiotics/cefuroxime-axetil.json)
+
+- **Cefuroxime axetil suspension** · Fixed model run · 0–12 hours · 145 samples · Cefuroxime (mg/L)
+
+Keep the studied oral formulation and reference population.
+
+[Paper](https://doi.org/10.1128/AAC.00054-09) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Bulitta_2009_cefuroxime_axetil.R)
+
+<a id="event-rifampicin"></a>
+
+##### 046 · Rifampicin
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/antibiotics/rifampicin.json)
+
+- **Rifampicin** · Fixed model run · 0–7 hours · 71 samples · Plasma concentration (mg/L)
+
+**Also accepts** · rifampin
+
+Patient cohort. Drug levels alone cannot establish treatment outcome.
+
+[Paper](https://doi.org/10.1128/AAC.01833-10) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chigutsa_2011_rifampicin.R)
+
+#### Malaria
+
+<a id="event-artemether-lumefantrine"></a>
+
+##### 047 · Artemether–lumefantrine
+
+Exposure and tissue context · Oral combination · [Definition](data/events/medicines/malaria/artemether-lumefantrine.json)
+
+- **Artemether–lumefantrine** · Fixed model run · 0–168 hours · 1345 samples · Artemether (ng/mL), Dihydroartemisinin (ng/mL), Lumefantrine (ng/mL), Desbutyl-lumefantrine (ng/mL), Artemether input (mg), Lumefantrine input (mg), Artemether removal (mg equivalent), Lumefantrine removal (mg equivalent)
+
+**Also accepts** · artemether, lumefantrine
+
+The curves are paired population estimates. They do not predict parasite clearance or clinical benefit.
+
+[Playback reference](https://doi.org/10.1002/bcp.70301) · [artemether model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Ding_2026_artemether.R) · [lumefantrine model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Ding_2026_lumefantrine.R) · [Paper 2](https://doi.org/10.1371/journal.pmed.1002579) · [Model 2](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Kloprogge_2018_lumefantrine.R)
+
+#### Antifungal
+
+<a id="event-fluconazole"></a>
+
+##### 048 · Fluconazole
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/antifungals/fluconazole.json)
+
+- **Fluconazole** · Fixed model run · 0–24 hours · 721 samples · Plasma concentration (mg/L), Cerebrospinal fluid (mg/L), Absorption depot (mg), Peripheral amount (mg), Cleared amount (mg)
+
+The fluid compartment cannot resolve concentrations within individual brain regions or predict treatment response.
+
+[Playback reference](https://doi.org/10.1128/AAC.00885-18) · [fluconazole model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Stott_2018_fluconazole.R) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Fluconazole-Model/blob/main/Fluconazole-Model.json)
+
+#### Antiviral
+
+<a id="event-efavirenz"></a>
+
+##### 049 · Efavirenz
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/antivirals/efavirenz.json)
+
+- **Efavirenz** · Fixed model run · 0–144 hours · 865 samples · Plasma concentration (mg/L), Pending input (mg), Peripheral amount (mg), Cleared amount (mg)
+
+The short study does not establish individual effects or long-term exposure.
+
+[Playback reference](https://doi.org/10.1128/AAC.01813-16) · [efavirenz model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Robarge_2017_efavirenz.R) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Efavirenz-Model/blob/master/Efavirenz-Model.json)
+
+#### Nervous system
+
+<a id="event-carbamazepine"></a>
+
+##### 050 · Carbamazepine
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/neurology/carbamazepine.json)
+
+- **Carbamazepine** · Fixed model run · 0–72 hours · 433 samples · Carbamazepine (µmol/L), 10,11-epoxide (µmol/L), 2-hydroxycarbamazepine (µmol/L), 3-hydroxycarbamazepine (µmol/L), Absorption depot (µmol), Cleared metabolites (µmol)
+
+Repeated exposure and individual genetic effects are outside this run.
+
+[Playback reference](https://doi.org/10.1111/bcp.14667) · [carbamazepine model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Yip_2021_carbamazepine.R) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Carbamazepine-Model/blob/main/Carbamazepine-Model.json)
+
+<a id="event-escitalopram"></a>
+
+##### 051 · Escitalopram
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/neurology/escitalopram.json)
+
+- **Escitalopram** · Fixed model run · 0–72 hours · 289 samples · Plasma concentration (µg/mL)
+
+No mood or symptom forecasts.
+
+[Paper](https://doi.org/10.1208/aapsj080102) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Areberg_2006_escitalopram.R) · [PDB 5I71 · Escitalopram](https://www.rcsb.org/structure/5I71)
+
+<a id="event-gabapentin"></a>
+
+##### 052 · Gabapentin
+
+Exposure and tissue context · Oral · [Definition](data/events/medicines/neurology/gabapentin.json)
+
+- **Gabapentin** · Fixed model run · 0–8 hours · 33 samples · Central concentration (µg/mL)
+
+Hospital cohort. No subjective pain or sedation forecast.
+
+[Paper](https://doi.org/10.3390/pharmaceutics16121514) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/AlZubaydi_2024_gabapentin.R) · [PDB 8FD7 · Gabapentin](https://www.rcsb.org/structure/8FD7)
+
+#### Emergency circulation support
+
+<a id="event-epinephrine"></a>
+
+##### 053 · Epinephrine
+
+Drug delivery and response · Injection scenario · [Definition](data/events/medicines/emergency/epinephrine.json)
+
+- **Epinephrine** · Archived simulation · 0–530 seconds · 531 samples · Heart rate (beats/min), Mean arterial pressure (mmHg)
+
+**Also accepts** · adrenaline
+
+The simulation used a standard patient. It does not model anaphylaxis recovery.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Epinephrine.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [PDB 7BTS](https://www.rcsb.org/structure/7BTS)
+
+<a id="event-norepinephrine"></a>
+
+##### 054 · Norepinephrine
+
+Drug delivery and response · Infusion · [Definition](data/events/medicines/emergency/norepinephrine.json)
+
+- **Norepinephrine** · Pulse recording · 0–9630 seconds · 325 samples · Mean arterial pressure (mmHg), Heart rate (beats/min)
+
+**Also accepts** · noradrenaline
+
+Use the recorded reference only. No treatment target.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Norepinephrine.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html)
+
+<a id="event-phenylephrine"></a>
+
+##### 055 · Phenylephrine
+
+Drug delivery and response · Infusion · [Definition](data/events/medicines/emergency/phenylephrine.json)
+
+- **Phenylephrine** · Pulse recording · 0–2070 seconds · 347 samples · Heart rate (beats/min), Mean arterial pressure (mmHg)
+
+The infusion cannot represent a nasal product.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Phenylephrine.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html)
+
+<a id="event-vasopressin"></a>
+
+##### 056 · Vasopressin
+
+Drug delivery and response · Infusion · [Definition](data/events/medicines/emergency/vasopressin.json)
+
+- **Vasopressin** · Pulse recording · 0–7230 seconds · 341 samples · Mean arterial pressure (mmHg), Heart rate (beats/min)
+
+No extrapolation to a patient in shock.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Vasopressin.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html)
+
+#### Antidotes
+
+<a id="event-naloxone"></a>
+
+##### 057 · Naloxone
+
+Drug delivery and response · Combined injection scenario · [Definition](data/events/medicines/antidotes/naloxone.json)
+
+- **Naloxone** · Pulse recording · 0–830 seconds · 318 samples · Breathing rate (breaths/min), Tidal volume (mL)
+
+Two substances are present. The scenario cannot establish an individual rescue response.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Naloxone.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [PDB 9PXU](https://www.rcsb.org/structure/9PXU)
+
+<a id="event-pralidoxime"></a>
+
+##### 058 · Pralidoxime
+
+Drug delivery and response · Intramuscular injection · [Definition](data/events/medicines/antidotes/pralidoxime.json)
+
+- **Pralidoxime** · Pulse recording · 0–530 seconds · 298 samples · Plasma pralidoxime (µg/L)
+
+This case has no poisoning challenge. It cannot show reversal.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Pralidoxime.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html)
+
+#### Opioid analgesics
+
+<a id="event-morphine"></a>
+
+##### 059 · Morphine
+
+Drug delivery and response · Injection scenario · [Definition](data/events/medicines/opioids/morphine.json)
+
+- **Morphine** · Pulse recording · 0–530 seconds · 278 samples · Model sedation level (fraction), Breathing rate (breaths/min)
+
+No pain or safety inference.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Morphine.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [PDB 8EF6](https://www.rcsb.org/structure/8EF6)
+
+<a id="event-fentanyl"></a>
+
+##### 060 · Fentanyl
+
+Drug delivery and response · Injection scenario · [Definition](data/events/medicines/opioids/fentanyl.json)
+
+- **Fentanyl** · Pulse recording · 0–530 seconds · 336 samples · Change in breathing rate (breaths/min), Plasma fentanyl (µg/L)
+
+No pain or safety inference.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Fentanyl.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [PDB 8EF5](https://www.rcsb.org/structure/8EF5)
+
+#### Sedatives and anesthetics
+
+<a id="event-midazolam"></a>
+
+##### 061 · Midazolam
+
+Drug delivery and response · Injection scenario · [Definition](data/events/medicines/anesthetics/midazolam.json)
+
+- **Midazolam** · Pulse recording · 0–330 seconds · 296 samples · Model sedation level (fraction), Breathing rate (breaths/min)
+
+An engine variable cannot establish consciousness.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Midazolam.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html)
+
+<a id="event-lorazepam"></a>
+
+##### 062 · Lorazepam
+
+Drug delivery and response · Injection scenario · [Definition](data/events/medicines/anesthetics/lorazepam.json)
+
+- **Lorazepam** · Pulse recording · 0–530 seconds · 318 samples · Plasma lorazepam (µg/L), Model sedation level (fraction)
+
+This recording cannot represent an oral medicine or an anxiety score.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Lorazepam.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html)
+
+<a id="event-propofol"></a>
+
+##### 063 · Propofol
+
+Drug delivery and response · Injection scenario · [Definition](data/events/medicines/anesthetics/propofol.json)
+
+- **Propofol** · Pulse recording · 0–330 seconds · 314 samples · Model sedation level (fraction), Tidal volume (mL)
+
+Use as an anesthesia illustration only.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Propofol.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [PDB 6X3T](https://www.rcsb.org/structure/6X3T)
+
+<a id="event-etomidate"></a>
+
+##### 064 · Etomidate
+
+Drug delivery and response · Injection scenario · [Definition](data/events/medicines/anesthetics/etomidate.json)
+
+- **Etomidate** · Pulse recording · 0–530 seconds · 301 samples · Plasma etomidate (µg/L), Model sedation level (fraction)
+
+No individual level of consciousness can be inferred.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Etomidate.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [PDB 9FG9](https://www.rcsb.org/structure/9FG9)
+
+<a id="event-ketamine"></a>
+
+##### 065 · Ketamine
+
+Drug delivery and response · Injection scenario · [Definition](data/events/medicines/anesthetics/ketamine.json)
+
+- **Ketamine** · Pulse recording · 0–530 seconds · 295 samples · Mean arterial pressure (mmHg), Model sedation level (fraction)
+
+No depiction of a subjective state.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Ketamine.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html)
+
+<a id="event-desflurane"></a>
+
+##### 066 · Desflurane
+
+Drug delivery and response · Inhaled anesthetic · [Definition](data/events/medicines/anesthetics/desflurane.json)
+
+- **Desflurane** · Pulse recording · 0–1080 seconds · 310 samples · Plasma desflurane (µg/L), Model sedation level (fraction)
+
+Specific to the recorded equipment and gas protocol.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Desflurane.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html)
+
+#### Neuromuscular blockers
+
+<a id="event-rocuronium"></a>
+
+##### 067 · Rocuronium
+
+Drug delivery and response · Injection scenario · [Definition](data/events/medicines/blockers/rocuronium.json)
+
+- **Rocuronium** · Pulse recording · 0–330 seconds · 267 samples · Model neuromuscular block (fraction)
+
+The muscle block signal cannot indicate sedation or consciousness.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Rocuronium.json) · [PDB 9DMH](https://www.rcsb.org/structure/9DMH) · [Blockade](https://www.ncbi.nlm.nih.gov/books/NBK538301/) · [Engine](https://pulse.kitware.com/_drugs_methodology.html)
+
+<a id="event-succinylcholine"></a>
+
+##### 068 · Succinylcholine
+
+Drug delivery and response · Injection scenario · [Definition](data/events/medicines/blockers/succinylcholine.json)
+
+- **Succinylcholine** · Pulse recording · 0–330 seconds · 291 samples · Model neuromuscular block (fraction)
+
+**Also accepts** · suxamethonium
+
+The recorded exposure differs from the rocuronium example. These two cases are unsuitable for a direct comparison.
+
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Succinylcholine.json) · [PDB 9DMH](https://www.rcsb.org/structure/9DMH) · [Blockade](https://www.ncbi.nlm.nih.gov/books/NBK538301/) · [Engine](https://pulse.kitware.com/_drugs_methodology.html)
+
+<a id="events-foods"></a>
+
+### Foods and meals
+
+#### Grains and starches
+
+<a id="event-rice"></a>
+
+##### 069 · Rice
+
+Digestion and nutrient transfer · Oral · [Definition](data/events/foods/starches/rice.json)
+
+- **Cooked white rice · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+- **Cooked brown rice · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+
+**Also accepts** · boiled polished rice, white rice, boiled rice
+
+The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.
+
+[USDA FDC 169757](https://fdc.nal.usda.gov/food-details/169757/nutrients) · [USDA FDC 169704](https://fdc.nal.usda.gov/food-details/169704/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/) · [Nigerian foods study](https://pubmed.ncbi.nlm.nih.gov/7168000/) · [Rice and chickpeas study](https://pmc.ncbi.nlm.nih.gov/articles/PMC9596526/)
+
+<a id="event-bread"></a>
+
+##### 070 · Bread
+
+Digestion and nutrient transfer · Oral · [Definition](data/events/foods/starches/bread.json)
+
+- **White bread · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+- **Whole wheat bread · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+
+The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.
+
+[USDA FDC 174924](https://fdc.nal.usda.gov/food-details/174924/nutrients) · [USDA FDC 172688](https://fdc.nal.usda.gov/food-details/172688/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/)
+
+<a id="event-pasta"></a>
+
+##### 071 · Pasta
+
+Digestion and nutrient transfer · Oral · [Definition](data/events/foods/starches/pasta.json)
+
+- **Plain cooked pasta · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+- **Whole wheat pasta · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+
+**Also accepts** · macaroni, spaghetti
+
+The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.
+
+[USDA FDC 168928](https://fdc.nal.usda.gov/food-details/168928/nutrients) · [USDA FDC 168910](https://fdc.nal.usda.gov/food-details/168910/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/)
+
+<a id="event-potatoes"></a>
+
+##### 072 · Potatoes
+
+Digestion and nutrient transfer · Oral · [Definition](data/events/foods/starches/potatoes.json)
+
+- **Boiled potatoes · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+- **Baked potatoes with skin · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+- **Pan-fried hash browns · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+
+**Also accepts** · boiled potato, potato
+
+The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.
+
+[USDA FDC 170438](https://fdc.nal.usda.gov/food-details/170438/nutrients) · [USDA FDC 170093](https://fdc.nal.usda.gov/food-details/170093/nutrients) · [USDA FDC 167605](https://fdc.nal.usda.gov/food-details/167605/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/)
+
+<a id="event-yam"></a>
+
+##### 073 · Yam
+
+Digestion and nutrient transfer · Oral · [Definition](data/events/foods/starches/yam.json)
+
+- **Cooked yam · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+
+**Also accepts** · boiled yam
+
+The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response. The USDA record combines boiled and baked yam.
+
+[USDA FDC 170072](https://fdc.nal.usda.gov/food-details/170072/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Nigerian foods study](https://pubmed.ncbi.nlm.nih.gov/7168000/)
+
+#### Legumes
+
+<a id="event-beans"></a>
+
+##### 074 · Beans
+
+Digestion and nutrient transfer · Oral · [Definition](data/events/foods/legumes/beans.json)
+
+- **Boiled cowpeas · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+- **Boiled black beans · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+- **Boiled kidney beans · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+
+**Also accepts** · cowpeas, black eyed peas, cooked beans, boiled beans
+
+The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.
+
+[USDA FDC 173759](https://fdc.nal.usda.gov/food-details/173759/nutrients) · [USDA FDC 173735](https://fdc.nal.usda.gov/food-details/173735/nutrients) · [USDA FDC 175194](https://fdc.nal.usda.gov/food-details/175194/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/) · [Nigerian foods study](https://pubmed.ncbi.nlm.nih.gov/7168000/)
+
+<a id="event-chickpeas"></a>
+
+##### 075 · Chickpeas
+
+Digestion and nutrient transfer · Oral · [Definition](data/events/foods/legumes/chickpeas.json)
+
+- **Boiled chickpeas · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+
+**Also accepts** · chickpea, garbanzo beans
+
+The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.
+
+[USDA FDC 173757](https://fdc.nal.usda.gov/food-details/173757/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Rice and chickpeas study](https://pmc.ncbi.nlm.nih.gov/articles/PMC9596526/)
+
+#### Fruit
+
+<a id="event-apple"></a>
+
+##### 076 · Apple
+
+Digestion and nutrient transfer · Oral · [Definition](data/events/foods/fruit/apple.json)
+
+- **Raw apple with skin · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+- **Unsweetened applesauce · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+- **Unsweetened apple juice · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+
+**Also accepts** · whole apple, raw apple, apples
+
+The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response. The preparations differ in composition only.
+
+[USDA FDC 171688](https://fdc.nal.usda.gov/food-details/171688/nutrients) · [USDA FDC 171695](https://fdc.nal.usda.gov/food-details/171695/nutrients) · [USDA FDC 173933](https://fdc.nal.usda.gov/food-details/173933/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Apple MRI study](https://pubmed.ncbi.nlm.nih.gov/32805050/)
+
+<a id="event-grapes"></a>
+
+##### 077 · Grapes
+
+Digestion and nutrient transfer · Oral · [Definition](data/events/foods/fruit/grapes.json)
+
+- **Raw grapes · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+
+**Also accepts** · red grapes, green grapes
+
+The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.
+
+[USDA FDC 174683](https://fdc.nal.usda.gov/food-details/174683/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/)
+
+<a id="event-plantain"></a>
+
+##### 078 · Plantain
+
+Digestion and nutrient transfer · Oral · [Definition](data/events/foods/fruit/plantain.json)
+
+- **Boiled green plantain · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+- **Baked yellow plantain · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+- **Fried green plantain · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+
+**Also accepts** · boiled plantain, boiled unripe plantain, green plantain
+
+The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.
+
+[USDA FDC 168216](https://fdc.nal.usda.gov/food-details/168216/nutrients) · [USDA FDC 169131](https://fdc.nal.usda.gov/food-details/169131/nutrients) · [USDA FDC 168199](https://fdc.nal.usda.gov/food-details/168199/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Nigerian foods study](https://pubmed.ncbi.nlm.nih.gov/7168000/)
+
+<a id="event-mixed-berries"></a>
+
+##### 079 · Mixed berries
+
+Digestion and nutrient transfer · Oral · [Definition](data/events/foods/fruit/mixed-berries.json)
+
+- **Strawberries, raspberries and blackberries · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
+
+**Also accepts** · berries
+
+The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response. The mixture uses equal masses of three raw fruits.
+
+[USDA FDC 167762](https://fdc.nal.usda.gov/food-details/167762/nutrients) · [USDA FDC 167755](https://fdc.nal.usda.gov/food-details/167755/nutrients) · [USDA FDC 173946](https://fdc.nal.usda.gov/food-details/173946/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/)
+
+#### Eggs, meat and fish
+
+<a id="event-eggs"></a>
+
+##### 080 · Boiled eggs after exercise
+
+Exposure and tissue context · Oral · [Definition](data/events/foods/protein/eggs.json)
+
+- **Boiled eggs** · Figure estimate · 0–300 minutes · 12 samples · Plasma leucine (µmol/L), Branched-chain amino acids (µmol/L)
+
+**Also accepts** · boiled eggs, eggs, five hard-boiled eggs after cycling and strength training
+
+The participants completed an hour of exercise before eating. Keep the exercise and the five-egg portion together.
+
+[Fuchs et al. (2022) · Figure 3A and B](https://pmc.ncbi.nlm.nih.gov/articles/PMC9644172/#fig3) · [PDB 5DJ4 · Leucine](https://www.rcsb.org/structure/5DJ4)
+
+<a id="event-chicken"></a>
+
+##### 081 · Chicken breast cooked in olive oil
+
+Exposure and tissue context · Oral · [Definition](data/events/foods/protein/chicken.json)
+
+- **Chicken** · Figure estimate · 0–300 minutes · 10 samples · Plasma leucine (µmol/L), Plasma lysine (µmol/L)
+
+**Also accepts** · chicken, 174 g of diced chicken breast prepared with 7 g of olive oil
+
+The preparation includes 7 g of olive oil. The two chart series cover only times shared by the article text and the figure.
+
+[Kouw et al. (2022) · Figure 2a and b](https://doi.org/10.1017/S0007114521004906) · [PDB 5DJ4 · Leucine](https://www.rcsb.org/structure/5DJ4)
+
+<a id="event-beef"></a>
+
+##### 082 · Ground-beef patty
+
+Exposure and tissue context · Oral · [Definition](data/events/foods/protein/beef.json)
+
+- **Beef** · Figure estimate · 0–360 minutes · 11 samples · Total essential amino acids (µmol/L)
+
+**Also accepts** · beef, one cooked 4 oz beef patty, about 113 g
+
+Use the fixed patty. A steak, sandwich or different portion needs a separate study. The plotted points are unevenly spaced.
+
+[Church et al. (2024) · Figure 3A](https://pmc.ncbi.nlm.nih.gov/articles/PMC11600063/#fig3)
+
+<a id="event-fish"></a>
+
+##### 083 · Salmon burger meal
+
+Exposure and tissue context · Oral · [Definition](data/events/foods/protein/fish.json)
+
+- **Salmon meal** · Figure estimate · 0–300 minutes · 6 samples · Serum isoleucine (baseline = 100), Serum valine (baseline = 100)
+
+**Also accepts** · fish, salmon, salmon burger with toast, vegetables and dressing
+
+A mixed meal with toast, vegetables and dressing in women with rheumatoid arthritis. The results cannot be generalized to plain fish or a typical healthy adult.
+
+[Lindqvist et al. (2025) · Figure 3C and D](https://pmc.ncbi.nlm.nih.gov/articles/PMC12106552/#Fig3)
+
+#### Dairy
+
+<a id="event-milk"></a>
+
+##### 084 · Milk
+
+Exposure and tissue context · Oral · [Definition](data/events/foods/dairy/milk.json)
+
+- **Milk & Cheddar** · Figure estimate · 0–300 minutes · 14 samples · Plasma leucine (µmol/L)
+- **Milk & yoghurt** · Figure estimate · 0–360 minutes · 10 samples · Change in serum glucose (mmol/L), Change in serum insulin (pmol/L)
+
+**Also accepts** · 370 ml of 2% fairlife milk, 600 ml of full-fat uht milk
+
+These are two studies with different milk products, participants and portions. Keep the curves separate.
+
+[de Hart et al. (2021) · Figure 3B](https://pmc.ncbi.nlm.nih.gov/articles/PMC7917914/#nutrients-13-00614-f003) · [Hillesheim et al. (2025) · Figure 2A and D](https://pmc.ncbi.nlm.nih.gov/articles/PMC12519632/#Fig2) · [PDB 5DJ4 · Leucine](https://www.rcsb.org/structure/5DJ4) · [PDB 3FGU · Glucose](https://www.rcsb.org/structure/3FGU)
+
+<a id="event-yoghurt"></a>
+
+##### 085 · Full-fat yoghurt
+
+Exposure and tissue context · Oral · [Definition](data/events/foods/dairy/yoghurt.json)
+
+- **Milk & yoghurt** · Figure estimate · 0–360 minutes · 10 samples · Change in serum glucose (mmol/L), Change in serum insulin (pmol/L)
+
+**Also accepts** · yoghurt, yogurt, 600 ml of full-fat yoghurt
+
+The trial used a specific full-fat yoghurt made with the same milk as its comparator. Keep the 600 mL study portion.
+
+[Hillesheim et al. (2025) · Figure 2A and D](https://pmc.ncbi.nlm.nih.gov/articles/PMC12519632/#Fig2) · [PDB 3FGU · Glucose](https://www.rcsb.org/structure/3FGU)
+
+<a id="event-cheese"></a>
+
+##### 086 · Low-fat Cheddar
+
+Exposure and tissue context · Oral · [Definition](data/events/foods/dairy/cheese.json)
+
+- **Milk & Cheddar** · Figure estimate · 0–300 minutes · 14 samples · Plasma leucine (µmol/L)
+
+**Also accepts** · cheddar, cheese, 65 g of low-fat cheddar aged for one month
+
+This young Cheddar does not represent all cheeses.
+
+[de Hart et al. (2021) · Figure 3B](https://pmc.ncbi.nlm.nih.gov/articles/PMC7917914/#nutrients-13-00614-f003) · [PDB 5DJ4 · Leucine](https://www.rcsb.org/structure/5DJ4)
+
+#### Fats and oils
+
+<a id="event-butter"></a>
+
+##### 087 · Butter in a semolina breakfast
+
+Exposure and tissue context · Oral · [Definition](data/events/foods/fats/butter.json)
+
+- **Butter & olive oil** · Figure estimate · 0–420 minutes · 5 samples · Change in plasma triglycerides (mmol/L), Free fatty acids in plasma (mmol/L)
+
+**Also accepts** · butter, breakfast with 42 g butter
+
+The study measured the complete breakfast. The butter provided 35 g of added fat.
+
+[Svensson, Rosenquist and Ohlsson (2011) · Figure 1A and B](https://pmc.ncbi.nlm.nih.gov/articles/PMC3141546/#F1)
+
+<a id="event-olive-oil"></a>
+
+##### 088 · Olive oil in a semolina breakfast
+
+Exposure and tissue context · Oral · [Definition](data/events/foods/fats/olive-oil.json)
+
+- **Butter & olive oil** · Figure estimate · 0–420 minutes · 5 samples · Change in plasma triglycerides (mmol/L), Free fatty acids in plasma (mmol/L)
+
+**Also accepts** · extra-virgin olive oil, olive oil, breakfast with 35 g extra-virgin olive oil
+
+The fixed breakfast is shared with the butter comparison. This curve cannot be used for olive oil taken alone.
+
+[Svensson, Rosenquist and Ohlsson (2011) · Figure 1A and B](https://pmc.ncbi.nlm.nih.gov/articles/PMC3141546/#F1)
+
+#### Isolated sugars
+
+<a id="event-glucose"></a>
+
+##### 089 · Glucose in water
+
+Exposure and tissue context · oral · [Definition](data/events/foods/sugars/glucose.json)
+
+- **Glucose model** · Model run · 0–240 minutes · 241 samples · Plasma glucose (mmol/L), Plasma insulin (µIU/mL), Gut glucose (mg)
+- **Two sugars** · Study means · 15–120 minutes · 5 samples · Blood glucose (% change), Blood insulin (% change)
+- **Four groups** · Study means · 0–120 minutes · 4 samples · Plasma glucose (mg/dL), Insulin (µU/mL)
+
+**Also accepts** · dextrose, oral glucose, pure glucose
+
+Keep study arms and virtual model distinct. Body appearance cannot choose a response group.
+
+[Maas et al.](https://doi.org/10.1177/1932296814562607) · [E-DES teaching notebook](https://github.com/shauna-odonovan/Parameter_Indentifiability_EDES/blob/bb4548da15227da5b9ed67337070cc3e19f7766e/EDES_Model_Identifiability.ipynb) · [BioModels record via Eindhoven University of Technology](https://research.tue.nl/en/datasets/edes10/) · [Alkhudaydi and Spencer, Tables 3 and 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC12430597/) · [Publisher](https://www.mdpi.com/2072-6643/17/17/2849) · [Takahashi et al., Table 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC5831567/#tab2) · [PDB 4ZW9 · Glucose](https://www.rcsb.org/structure/4ZW9) · [PDB 3FGU · Glucose](https://www.rcsb.org/structure/3FGU)
+
+<a id="event-sucrose"></a>
+
+##### 090 · Table sugar in water
+
+Exposure and tissue context · oral · [Definition](data/events/foods/sugars/sucrose.json)
+
+- **Two sugars** · Study means · 15–120 minutes · 5 samples · Blood glucose (% change), Blood insulin (% change)
+
+**Also accepts** · sucrose, sugar water, table sugar
+
+The sucrose arm is a group-average replay. No simulated fructose path or individual responses.
+
+[Alkhudaydi and Spencer, Tables 3 and 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC12430597/) · [Publisher](https://www.mdpi.com/2072-6643/17/17/2849) · [PDB 3FGU · Glucose](https://www.rcsb.org/structure/3FGU)
+
+#### Reference meal
+
+<a id="event-standard-meal"></a>
+
+##### 091 · Standard meal
+
+Fluid and nutrient balance · [Definition](data/events/foods/meals/standard.json)
+
+- **Nutrition** · Pulse recording · 0–21600 seconds · 335 samples · Carbohydrate in stomach (g), Protein in stomach (g), Blood glucose (mg/dL), Insulin synthesis (pmol/min)
+
+The run begins with the default meal already present. It cannot identify individual foods or compute a custom meal.
+
+[Nutrition](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/nutrition/Nutrition.json)
+
+#### Mixed meals
+
+<a id="event-rice-beans"></a>
+
+##### 092 · Rice and beans
+
+Exposure and tissue context · Oral · [Definition](data/events/foods/meals/rice-beans.json)
+
+- **Rice and beans** · Study means · 0–120 minutes · 5 samples · Blood glucose (mg/dL)
+
+Compare each meal to its own group reference. Preserve baseline and sampling times. Do not rank meals as if each person tried all three. Table 3 and the Figure 1 caption disagree at 30 minutes for group A. This extraction follows Table 3. Check the discrepancy before public release.
+
+[Study](https://doi.org/10.1002/fsn3.550) · [PDB 3FGU · Glucose](https://www.rcsb.org/structure/3FGU)
+
+<a id="event-rice-plantain"></a>
+
+##### 093 · Rice and fried ripe plantain
+
+Exposure and tissue context · Oral · [Definition](data/events/foods/meals/rice-plantain.json)
+
+- **Rice and fried ripe plantain** · Study means · 0–120 minutes · 5 samples · Blood glucose (mg/dL)
+
+**Also accepts** · rice and plantain
+
+Compare each meal to its own group reference. Preserve baseline and sampling times. Do not rank meals as if each person tried all three. Table 3 and the Figure 1 caption disagree at 30 minutes for group A. This extraction follows Table 3. Check the discrepancy before public release.
+
+[Study](https://doi.org/10.1002/fsn3.550) · [PDB 3FGU · Glucose](https://www.rcsb.org/structure/3FGU)
+
+<a id="event-beans-plantain"></a>
+
+##### 094 · Beans and fried ripe plantain
+
+Exposure and tissue context · Oral · [Definition](data/events/foods/meals/beans-plantain.json)
+
+- **Beans and fried ripe plantain** · Study means · 0–120 minutes · 5 samples · Blood glucose (mg/dL)
+
+**Also accepts** · beans and plantain
+
+Compare each meal to its own group reference. Preserve baseline and sampling times. Do not rank meals as if each person tried all three. Table 3 and the Figure 1 caption disagree at 30 minutes for group A. This extraction follows Table 3. Check the discrepancy before public release.
+
+[Study](https://doi.org/10.1002/fsn3.550) · [PDB 3FGU · Glucose](https://www.rcsb.org/structure/3FGU)
+
+<a id="events-drinks"></a>
+
+### Drinks
+
+#### Water
+
+<a id="event-water"></a>
+
+##### 095 · Plain water
+
+Fluid and nutrient balance · [Definition](data/events/drinks/water.json)
+
+- **Water Ingestion** · Pulse recording · 0–3600 seconds · 295 samples · Water in stomach (mL), Blood volume (L), Blood sodium (g/L)
+
+The stomach measurement stops at 41 min 57.98 s. Leave the gap blank.
+
+[WaterIngestion](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/nutrition/WaterIngestion.json)
+
+<a id="event-water-with-sodium"></a>
+
+##### 096 · Water with added sodium
+
+Fluid and nutrient balance · [Definition](data/events/drinks/sodium.json)
+
+- **Sodium Ingestion** · Pulse recording · 0–3600 seconds · 336 samples · Water in stomach (mL), Blood volume (L), Blood sodium (g/L)
+
+**Also accepts** · salt water, sodium water
+
+Only the tested pair. No arbitrary salt levels, named sports drinks or hydration recommendations.
+
+[SodiumIngestion](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/nutrition/SodiumIngestion.json)
+
+#### Caffeinated drinks
+
+<a id="event-coffee"></a>
+
+##### 097 · Coffee or espresso
+
+Caffeine and metabolites · oral · [Definition](data/events/drinks/coffee.json)
+
+- **Coffee** · 55 model outputs · [Reference time course](data/parameters/caffeine-tour.json)
+
+**Also accepts** · caffeine, coffee, espresso
+
+Coffee, espresso and caffeine share one fixed example. No brew-specific, alertness or sleep prediction.
+
+[Transport assumptions](data/parameters/caffeine.json)
+
+<a id="event-energy-drink-caffeine"></a>
+
+##### 098 · Energy drink, caffeine only
+
+Caffeine and metabolites · oral · [Definition](data/events/drinks/energy.json)
+
+- **Energy drink** · 55 model outputs · [Reference time course](data/parameters/caffeine-tour.json)
+
+**Also accepts** · caffeine in an energy drink, energy drinks, energy drink, energy drink caffeine, energy drink caffeine only
+
+No brand, taurine, sugar, heartbeat, alertness or combined drink model.
+
+[White et al., caffeine exposure](https://pmc.ncbi.nlm.nih.gov/articles/PMC4898153/) · [Miles-Chan et al., beverage comparison](https://pmc.ncbi.nlm.nih.gov/articles/PMC4393199/) · [Transport assumptions](data/parameters/caffeine.json)
+
+#### Alcohol
+
+<a id="event-ethanol"></a>
+
+##### 099 · Alcoholic drink, ethanol only
+
+Exposure and tissue context · oral · [Definition](data/events/drinks/ethanol.json)
+
+- **Alcoholic drink, ethanol only** · Fixed model run · 0–8 hours · 961 samples · Arterial ethanol (mmol/L), Brain ethanol (mmol/L), Liver ethanol (mmol/L), Arterial acetaldehyde (µmol/L), Liver acetaldehyde (µmol/L), Portal ethanol (mmol/L), Stomach contents (mmol), Intestinal contents (mmol), Stomach tissue (mmol), Intestinal tissue (mmol), Lung tissue (mmol), Gastric removal (mmol), Hepatic conversion (mmol), Acetaldehyde removal (mmol)
+
+**Also accepts** · alcohol, ethanol
+
+This is a modified model with no whole-body metabolic optimizer. The reference remains male on either atlas. No individual blood alcohol, impairment or driving estimate.
+
+[Playback reference](https://doi.org/10.1371/journal.pcbi.1009110) · [ethanol pbpk model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zhu_2021_ethanol_pbpk.R) · [MATLAB driver](https://github.com/LMSE/HH-PBPK-Ethanol/blob/b14305aedf548f341dec41100c418010b0e16cce/main.m) · [Equations](https://github.com/LMSE/HH-PBPK-Ethanol/blob/b14305aedf548f341dec41100c418010b0e16cce/ODE.m)
+
+<a id="events-vitamins"></a>
+
+### Vitamins
+
+#### Vitamins
+
+<a id="event-vitamin-c"></a>
+
+##### 100 · Vitamin C tablet
+
+Exposure and tissue context · oral chewable tablet · [Definition](data/events/vitamins/c.json)
+
+- **Plasma ascorbate** · Figure estimate · 0–480 minutes · 13 samples · Plasma ascorbate change (µmol/L)
+- **Urinary ascorbate** · Figure estimate · 0–480 minutes · 9 samples · Urinary ascorbate change (µmol/mmol creatinine)
+
+**Also accepts** · ascorbic acid, vitamin c
+
+No immune protection claim or extrapolation to other vitamins.
+
+[Carr et al., Figures 2 and 3](https://pmc.ncbi.nlm.nih.gov/articles/PMC3847741/) · [Publisher](https://www.mdpi.com/2072-6643/5/11/4451) · [PDB 8JEW · Ascorbate](https://www.rcsb.org/structure/8JEW)
+
+<a id="event-vitamin-d3"></a>
+
+##### 101 · Vitamin D3
+
+Exposure and tissue context · oral · [Definition](data/events/vitamins/d3.json)
+
+- **Vitamin D3 · two weeks** · Fixed model run · 0–336 hours · 57 samples · Venous D3 (nmol/L), Venous 25(OH)D3 (nmol/L)
+
+**Also accepts** · cholecalciferol
+
+No deficiency diagnosis, supplement plan or instantaneous effect.
+
+[Huang and You plus supporting information](https://pmc.ncbi.nlm.nih.gov/articles/PMC8302240/) · [Alternative R implementation](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Huang_2021_cholecalciferol_pbpk.R) · [PDB 1J78 · 25-hydroxyvitamin D₃](https://www.rcsb.org/structure/1J78)
+
+<a id="events-supplements"></a>
+
+### Other supplements
+
+#### Creatine
+
+<a id="event-creatine-monohydrate"></a>
+
+##### 102 · Creatine monohydrate
+
+Exposure and tissue context · oral · [Definition](data/events/supplements/creatine.json)
+
+- **Creatine** · Study means · 0–480 minutes · 9 samples · Plasma creatine (% of peak)
+
+No muscle gain, muscle saturation, strength or exercise predictions.
+
+[Jäger et al., Table 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC2206055/#T2) · [PDB 9KRH · Creatine](https://www.rcsb.org/structure/9KRH)
+
+#### Melatonin
+
+<a id="event-melatonin"></a>
+
+##### 103 · Melatonin
+
+Exposure and tissue context · oral capsule · [Definition](data/events/supplements/melatonin.json)
+
+- **Melatonin · two release profiles** · Figure estimate · 0–480 minutes · 16 samples · Plasma melatonin (pg/mL)
+
+**Also accepts** · immediate release, sustained release
+
+No sleep onset, duration, quality or personal circadian prediction.
+
+[Thanawala et al., Figure 2 and Table 3](https://pmc.ncbi.nlm.nih.gov/articles/PMC11510348/) · [Publisher](https://www.mdpi.com/1999-4923/16/10/1248)
+
+<a id="events-nicotine"></a>
+
+### Nicotine products
+
+#### Inhaled
+
+<a id="event-cigarette-nicotine"></a>
+
+##### 104 · Cigarette, nicotine only
+
+Exposure and tissue context · inhaled, cigarette · [Definition](data/events/nicotine/cigarette.json)
+
+- **Cigarette, nicotine only · Run 1** · PK-Sim recording · 0–100 percent · 303 samples · Brain tissue (% of own peak), Peripheral venous plasma (% of own peak)
+- **Cigarette, nicotine only · Run 2** · PK-Sim recording · 0–100 percent · 303 samples · Brain tissue (% of own peak), Peripheral venous plasma (% of own peak)
+
+**Also accepts** · nicotine from a cigarette, smoking, cigarette
+
+Nicotine only. No smoke mixture, vaping, lung injury, addiction or effectiveness claim.
+
+[Kovar et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC7467963/) · [Open Systems Pharmacology](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/README.md) · [PK-Sim project](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/Nicotine-Cotinine-PBPK-Model.pksim5) · [PDB 9LH9](https://www.rcsb.org/structure/9LH9) · [PDB 9LH9 · Nicotine](https://www.rcsb.org/structure/9LH9)
+
+#### Gum
+
+<a id="event-nicotine-gum"></a>
+
+##### 105 · Nicotine gum
+
+Exposure and tissue context · oral mucosa and swallowed fraction · [Definition](data/events/nicotine/gum.json)
+
+- **Nicotine gum · Run 1** · PK-Sim recording · 0–100 percent · 303 samples · Brain tissue (% of own peak), Peripheral venous plasma (% of own peak)
+- **Nicotine gum · Run 2** · PK-Sim recording · 0–100 percent · 303 samples · Brain tissue (% of own peak), Peripheral venous plasma (% of own peak)
+- **Nicotine gum · Run 3** · PK-Sim recording · 0–100 percent · 303 samples · Brain tissue (% of own peak), Peripheral venous plasma (% of own peak)
+
+Nicotine only. No smoke mixture, vaping, lung injury, addiction or effectiveness claim.
+
+[Kovar et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC7467963/) · [Open Systems Pharmacology](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/README.md) · [PK-Sim project](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/Nicotine-Cotinine-PBPK-Model.pksim5) · [PDB 9LH9](https://www.rcsb.org/structure/9LH9) · [PDB 9LH9 · Nicotine](https://www.rcsb.org/structure/9LH9)
+
+#### Patch
+
+<a id="event-nicotine-patch"></a>
+
+##### 106 · Nicotine patch
+
+Exposure and tissue context · transdermal · [Definition](data/events/nicotine/patch.json)
+
+- **Nicotine patch · Run 1** · PK-Sim recording · 0–100 percent · 303 samples · Brain tissue (% of own peak), Peripheral venous plasma (% of own peak)
+
+**Also accepts** · transdermal nicotine
+
+Nicotine only. No smoke mixture, vaping, lung injury, addiction or effectiveness claim.
+
+[Kovar et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC7467963/) · [Open Systems Pharmacology](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/README.md) · [PK-Sim project](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/Nicotine-Cotinine-PBPK-Model.pksim5) · [PDB 9LH9](https://www.rcsb.org/structure/9LH9) · [PDB 9LH9 · Nicotine](https://www.rcsb.org/structure/9LH9)
+
+<a id="events-cannabis"></a>
+
+### Cannabis
+
+#### Oral
+
+<a id="event-thc-oral"></a>
+
+##### 107 · Oral THC
+
+Exposure and tissue context · oral · [Definition](data/events/cannabis/oral.json)
+
+- **Oral THC · reference model** · Fixed model run · 0–24 hours · 241 samples · THC (ng/mL), 11-OH-THC (ng/mL), THC-COOH (ng/mL)
+
+**Also accepts** · oral cannabis
+
+No generic cannabis, CBD-only product, intoxication score or drug test prediction.
+
+[Li et al.](https://pubmed.ncbi.nlm.nih.gov/39831603/) · [R implementation](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Li_2025_tetrahydrocannabinol.R)
+
+#### Inhaled
+
+<a id="event-thc-vaporized"></a>
+
+##### 108 · Vaporized cannabis (track THC)
+
+Exposure and tissue context · inhaled, vaporized medical cannabis · [Definition](data/events/cannabis/vaporized.json)
+
+- **Vaporized cannabis · serum** · Figure estimate · 10–480 minutes · 10 samples · Serum THC (ng/mL), Serum metabolite (ng/mL), Serum metabolite (ng/mL)
+
+**Also accepts** · vaporized thc, vaporized cannabis, vaporised cannabis
+
+Separate from oral THC and smoked products. No impairment, detection window or use advice.
+
+[Busardò et al., Figures 3 and 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC7828520/) · [Separate inhalation model with a different protocol](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Henthorn_2024_tetrahydrocannabinol.R)
+
+<a id="events-activities"></a>
+
+### Physical activities
+
+#### Exercise
+
+<a id="event-exercise"></a>
+
+##### 109 · Exercise and recovery
+
+Cardiorespiratory response · [Definition](data/events/activities/exercise.json)
+
+- **Exercise Stages** · Pulse recording · 0–2130 seconds · 431 samples · Work rate level (fraction), Metabolic power (W), Heart rate (beats/min), Breathing rate (breaths/min), Oxygen use (mL/min)
+- **Exercise VO2max** · Pulse recording · 0–690 seconds · 422 samples · Heart rate (beats/min), Breathing rate (breaths/min), Oxygen use (mL/min), Metabolic power (W), Sweat rate (mg/min)
+
+**Also accepts** · workout, exercising, physical activity
+
+Fixed reference scenario only. No prediction for the person looking at it.
+
+[ExerciseStages](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/energyenvironment/ExerciseStages.json) · [ExerciseVO2max](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/energyenvironment/ExerciseVO2max.json)
+
+#### Breathing
+
+<a id="event-breath"></a>
+
+##### 110 · Deep breathing
+
+Cardiorespiratory response · [Definition](data/events/activities/breathing.json)
+
+- **Conscious Respiration** · Pulse recording · 0–8 seconds · 245 samples · Lung volume (mL), Inspiratory flow (L/s), Expiratory flow (L/s)
+- **Diaphragm and airflow** · Human recording · 0–10 seconds · 501 samples · Surface EMG (µV), Spirometer flow (L/s), Adjusted airflow (L/s), Volume change (mL)
+
+**Also accepts** · deep breath, breathing
+
+The recording gives relative volume after drift correction. The nerve paths and gas transfer are modelled.
+
+[RespiratoryEMG](https://doi.org/10.1016/j.dib.2019.104217) · [ConsciousRespiration](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/miscellaneous/ConsciousRespiration.json)
+
+<a id="events-environment"></a>
+
+### Environmental exposures
+
+#### Altitude
+
+<a id="event-altitude"></a>
+
+##### 111 · High altitude
+
+Cardiorespiratory response · [Definition](data/events/environment/altitude.json)
+
+- **High Altitude Environment Change** · Pulse recording · 0–950 seconds · 379 samples · Heart rate (beats/min), Breathing rate (breaths/min), Oxygen saturation (fraction)
+
+**Also accepts** · altitude change
+
+Fixed reference scenario only. No prediction for the person looking at it.
+
+[HighAltitudeEnvironmentChange](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/energyenvironment/HighAltitudeEnvironmentChange.json)
+
+#### Cold
+
+<a id="event-cold-water"></a>
+
+##### 112 · Cold-water immersion
+
+Cardiorespiratory response · [Definition](data/events/environment/cold.json)
+
+- **Cold Water Submersion** · Pulse recording · 0–5450 seconds · 379 samples · Skin temperature (°C), Core temperature (°C), Heart rate (beats/min), Breathing rate (breaths/min)
+
+**Also accepts** · cold plunge, cold water, submersion
+
+Fixed reference scenario only. No prediction for the person looking at it.
+
+[ColdWaterSubmersion](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/energyenvironment/ColdWaterSubmersion.json)
+
+<a id="events-responses"></a>
+
+### Physiological responses
+
+#### Respiratory
+
+<a id="event-cough"></a>
+
+##### 113 · Coughing
+
+Cardiorespiratory response · [Definition](data/events/responses/cough.json)
+
+- **Cough** · Pulse recording · 0–90 seconds · 364 samples · Lung volume (mL), Inspiratory flow (L/s), Expiratory flow (L/s)
+
+**Also accepts** · cough
+
+Fixed reference scenario only. No prediction for the person looking at it.
+
+[Cough](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/patient/Cough.json)
+
+#### Stress
+
+<a id="event-stress"></a>
+
+##### 114 · Acute stress
+
+Cardiorespiratory response · [Definition](data/events/responses/stress.json)
+
+- **Acute Stress** · Pulse recording · 0–1820 seconds · 373 samples · Heart rate (beats/min), Breathing rate (breaths/min), Mean arterial pressure (mmHg), Blood epinephrine (µg/L)
+
+**Also accepts** · stress
+
+The adrenal gland illustrates the human mechanism. Pulse applies release at the renal vessels and measures systemic and aortic epinephrine.
+
+[Physiology](https://pulse.kitware.com/_endocrine_methodology.html) · [PDB 7BTS](https://www.rcsb.org/structure/7BTS) · [AcuteStress](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/patient/AcuteStress.json)
+
+#### Fluid balance
+
+<a id="event-fluid-loss"></a>
+
+##### 115 · Fluid loss through sweating
+
+Cardiorespiratory response · [Definition](data/events/responses/fluid-loss.json)
+
+- **Moderate Dehydration With Salt Water** · Pulse recording · 0–14520 seconds · 428 samples · Blood volume (L), Blood sodium (g/dL), Sweat rate (mg/min), Heart rate (beats/min)
+
+**Also accepts** · sweating, sweat, dehydration
+
+Fixed reference scenario only. No prediction for the person looking at it.
+
+[ModerateDehydrationWithSaltWater](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/nutrition/ModerateDehydrationWithSaltWater.json)
+
+#### Hormone references
+
+<a id="event-menstrual-cycle"></a>
+
+##### 116 · Menstrual cycle
+
+Serum hormones · [Definition](data/events/responses/menstrual-cycle.json)
+
+- **Standardised ovulatory cycle** · Phase medians · 0–29 days · 30 samples · Estradiol (pmol/L), Luteinizing hormone (IU/L), Progesterone (nmol/L)
+
+**Also accepts** · ovarian cycle, menstrual hormones, estradiol cycle, cycle hormones, ovulation, ovulation cycle, luteinizing hormone, progesterone, estradiol
+
+The subphase medians do not describe a single person or predict fertility. The ovary and uterus appear on the female reference. The other reference keeps the same study values in a blood view. The detailed tissue and circulation illustrate anatomy. Marker density follows the relative serum value. Secretory rates and tissue concentrations are unknown.
+
+[Anckaert et al., 2021](https://doi.org/10.1016/j.plabm.2021.e00211) · [Table 1 and Supplement S3](https://pmc.ncbi.nlm.nih.gov/articles/PMC8042396/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Cycle physiology](https://www.ncbi.nlm.nih.gov/books/NBK279054/) · [PDB 1A52](https://www.rcsb.org/structure/1A52) · [PDB 1A28](https://www.rcsb.org/structure/1A28) · [Tissue reference](https://histology.siu.edu/erg/ovary.htm)
+
+<a id="event-testosterone"></a>
+
+##### 117 · Daytime testosterone
+
+Serum hormones · [Definition](data/events/responses/testosterone.json)
+
+- **Daytime testosterone** · Fitted ratios · 8–16 hours · 97 samples · Total testosterone (% of 08:00)
+
+**Also accepts** · testosterone rhythm, testosterone levels, testosterone throughout the day, daily testosterone, testosterone over the day, testosterone cycle, testosterone in blood
+
+The measurements refer to the study group. They cannot establish a hormone level for the selected body. Testicular anatomy is available on the male reference. The other reference retains the blood and receptor views. The detailed tissue and circulation illustrate anatomy. Marker density follows the relative serum value. Secretory rates and tissue concentrations are unknown.
+
+[Brambilla et al., 2009](https://pubmed.ncbi.nlm.nih.gov/19088162/) · [Daytime ratios](https://pmc.ncbi.nlm.nih.gov/articles/PMC2681273/) · [Testosterone physiology](https://www.ncbi.nlm.nih.gov/books/NBK526128/) · [PDB 2AM9](https://www.rcsb.org/structure/2AM9) · [Tissue reference](https://histology.leeds.ac.uk/home/male/sertoli_cells/)
+
+<a id="credits"></a>
+
+## 12. Sources and attribution
+
+The [research foundations](#research) explain how each material is used. The [event reference](#events) links to the studies, models and protocols for each case. The following credits identify the shared material and its transformations.
+
+### Anatomy and molecular references
+
+**Anatomy.** Kristen Browne and Heidi Schlehlein, HuBMAP Human Reference Atlas, 2026. *3D Reference Organ Set for Female, v1.10* (`10.48539/HBM637.DWBM.744`) and *3D Reference Organ Set for Male, v1.10* (`10.48539/HBM833.WZWN.425`). [Female source](https://cdn.humanatlas.io/digital-objects/ref-organ/united-female/v1.10/metadata.json) · [Male source](https://cdn.humanatlas.io/digital-objects/ref-organ/united-male/v1.10/metadata.json) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Includes Visible Human and Allen brain structures. Selected layers, grouped, aligned, simplified, recolored, staged and lit for Human.exe.
+
+**Exploration models.** [MervinR07, open-anatomy-3d](https://github.com/MervinR07/open-anatomy-3d/blob/main/ATTRIBUTION.md) combines BodyParts3D, HuBMAP anatomy and a MakeHuman surface. Human.exe fits vessels and organs, reconstructs interfaces, reduces meshes for distant views and adds materials and motion. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with the MakeHuman surface under CC0.
+
+**Vessels.** HuBMAP Human Reference Atlas [Vasculature Common Coordinate Framework](https://github.com/hubmapconsortium/hra-vccf) and [Vessel.csv](https://github.com/hubmapconsortium/hra-vccf/blob/main/Vessel.csv), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The regional network uses name matches and parent relationships. The matched table has SHA-256 `98083124c28c093bfc345d4b9726461dbe13721913d8e713b26cab12cfe48931`. The fitted bridges, reconstructed branches and local signal distribution are specific to Human.exe. [Ii et al., version 2](https://doi.org/10.5281/zenodo.14638706), CC BY 4.0, supplies 250 endpoints fitted to the cortex for the reconstructed pial trees.
+
+**Chest and nerves.** [Rodero et al., 2021, mesh 15](https://doi.org/10.5281/zenodo.4590294), CC BY 4.0. Chamber surfaces, outer wall and fiber directions extracted and fitted to each reference. Elias Soltani, Liam Fisher, David P. Nickerson, Peter Hunter and Nat Castaneda Ruan, [SPARC whole-body model 307 v8](https://doi.org/10.26275/bbvg-gj86), 2025, CC BY 4.0. Selected nerve pathways mapped into the body frame. Biagetti, Carnielli, Crippa, Falaschetti, Scacchia, Scalise and Turchetti, [diaphragm surface EMG and airflow](https://doi.org/10.1016/j.dib.2019.104217), 2019, CC BY 4.0. The recording retains its own acquisition time.
+
+**Digestive and urinary anatomy.** Lin, Christie and Hunter, [Generic human gastrointestinal tract scaffold](https://doi.org/10.26275/w7su-jcsw), SPARC, 2024, Creative Commons Attribution. The two walls are subdivided, fitted and deformed for playback. HuBMAP's united organ sets provide the Yao lymph node, kidney layers, collecting systems, bladder and pelvic anatomy. These are transformed to local landmarks. The connecting ducts include reconstructed segments. Heidi Schlehlein, Human Reference Atlas [3D Glomerulus FTU v1.0](https://doi.org/10.48539/HBM523.RDFD.869), 2026, CC BY 4.0. The mesh is simplified, small gaps are closed and 14 capillary routes are traced. The capsule, tubular path and return network are representative additions.
+
+**Liver tissue.** Cheng Xing and Gary Bader, [Multiscale human liver volume electron microscopy](https://doi.org/10.5281/zenodo.17360859). Reticulum and mitochondrial labels from sections 299–319 are cropped, reconstructed in 3D, smoothed and simplified. The source and derived volume remain under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The local view of [PDB 2HI4](https://www.rcsb.org/structure/2HI4) uses CYP1A2 and heme with the inhibitor omitted. The separate chemical comparison does not depict an observed catalytic trajectory.
+
+**Cortical reconstruction.** Shapson-Coe et al., [Science, 2024](https://doi.org/10.1126/science.adk4858). H01, Lichtman Lab at Harvard and Connectomics at Google. [Released data](https://h01-release.storage.googleapis.com/data.html) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Human cortical segment 751294744 and, in the interactive study, seven neighboring traces. Extracted, cropped, rescaled, recolored and rendered. The vessel mask is cropped, traced and connected to fitted vessels. The input shard has SHA-256 `018bf9e9e64e7e33847b08d5bb7029c6b9d7abc34d95f48b30d9bd7035a7e41e`.
+
+**Membrane proteins.** [Gastric pump 6JXK](https://doi.org/10.2210/pdb6JXK/pdb) · [Abe et al.](https://doi.org/10.7554/eLife.47701) and [losartan complex 9ZXC](https://doi.org/10.2210/pdb9ZXC/pdb) · [primary article](https://doi.org/10.1073/pnas.2602538123). The viewer uses selected coordinates from the Protein Data Bank and membrane annotations from [UniProt](https://www.uniprot.org/help/license), CC BY 4.0. It adds orientation, cutaway geometry, color and movement.
+
+**Renal transporters.** The proximal tubule uses [dapagliflozin 8HEZ](https://www.rcsb.org/structure/8HEZ) · [structure study](https://doi.org/10.1038/s41594-023-01134-0) and [empagliflozin 7VSI](https://www.rcsb.org/structure/7VSI) · [structure study](https://doi.org/10.1038/s41586-021-04212-9). Fourteen [SGLT2 membrane regions](https://www.uniprot.org/uniprotkb/P31639/entry) guide orientation.
+
+**Predicted NKCC2 structure.** [AlphaFold Protein Structure Database](https://alphafold.ebi.ac.uk/entry/Q13621), Google DeepMind and EMBL-EBI, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [license](https://alphafold.ebi.ac.uk/assets/License-Disclaimer.pdf) · [Jumper et al.](https://doi.org/10.1038/s41586-021-03819-2). The [coordinate conversion](client/scripts/cotransporter.ts) checks the sequence against [UniProt Q13621](https://www.uniprot.org/uniprotkb/Q13621/entry). It extracts residues 175–448 and 458–646 of AF-Q13621-F1 v6, retaining 3,519 non-hydrogen atoms from 463 residues with local confidence scores of at least 70. Ten backbone intervals orient the illustration in the membrane. The viewer applies its own colors and scale. The predicted coordinates describe one protein subunit.
+
+**Molecular structure.** Cheng et al., [PDB 5MZP](https://www.rcsb.org/structure/5MZP) · [primary article](https://doi.org/10.1016/j.str.2017.06.012). Archival coordinates under CC0. Stabilized human adenosine A₂A receptor construct with caffeine, conformer A. Selected chains and atoms, omitted fusion region, simplified protein trace and ligand bonds, rescaled and recolored.
+
+- **BodyParts3D.** “BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International”. [Source and terms](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The studio uses three reoriented and recolored upper digestive structures. The interactive atlas also restores vessels and selected internal organs from the version 4.0 geometry, corrects grouping and fits the surfaces to the two bodies.
+- **Airway.** Yang et al., [PDB 7DHI](https://www.rcsb.org/structure/7DHI) and [primary article](https://doi.org/10.1093/nsr/nwaa284). Selected receptor and salbutamol, simplified and recolored from CC0 coordinates.
+- **Cyclooxygenase.** Orlando, Lucido and Malkowski, [PDB 4PH9](https://www.rcsb.org/structure/4PH9) and [primary article](https://doi.org/10.1016/j.jsb.2014.11.005). Mouse COX-2 with ibuprofen. Selected chain and ligand, simplified and recolored from CC0 coordinates.
+
+### Physiology, models and recorded data
+
+**Heartbeat.** Yubing Shi and Rod Hose, University of Sheffield, *Lumped-parameter cardiovascular model with Windkessel after-load*. [PMR exposure 43](https://models.physiomeproject.org/e/43) · [pinned version](https://models.physiomeproject.org/workspace/cardiovascular_circulation_windkessel/@@file/a47dc58c5d9bfff363de6a4ab2528d4513640d76/) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The example uses eight normalized MathML identifiers and a single cycle from the numerical solution. See also Lloyd, Lawson, Hunter and Nielsen, *The CellML Model Repository*, Bioinformatics 24(18), 2122–2123 (2008).
+
+**Pulse Physiology Simulation Engine.** © 2018–2025 Kitware, Inc. and Contributors. Selected signals, gaps and summaries derive from version 4.3.2 outputs referenced in [release 4.4.1](https://gitlab.kitware.com/physiology/engine/-/tree/REL_4_4_1). [License](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/LICENSE) · [Notice](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/NOTICE).
+
+**Systems pharmacology.** N. Nemitz, M. Elias and M. König, [dapagliflozin model v0.10.0](https://zenodo.org/records/23618447) and [reproducibility article](https://journal.physiomeproject.org/articles/S000034). Selected signals from a fixed model and its control. The [glimepiride](#event-glimepiride), [losartan](#event-losartan) and [omeprazole](#event-omeprazole) entries identify their respective archives.
+
+**Nicotine.** [Kovar and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC7467963/) and the [Open Systems Pharmacology nicotine and cotinine model](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/README.md). Each of the six selected runs has a relative time axis and independently normalized signals.
+
+**Study data.** Each food, drink, medicine and supplement entry cites the relevant publication or model. A value transcribed from a table, an estimate from a figure and a calculation derived from either must retain separate descriptions. Where several entries share a study, credit the original study and identify the selected arm.
+
+### Material-specific references
+
+| Material | Records to retain |
+|---|---|
+| Cortical reconstruction | [H01 project page](https://h01-release.storage.googleapis.com/landing.html), release citation, crop, segment identity, transforms and license. |
+| Molecular structures | [wwPDB usage policy](https://www.wwpdb.org/about/usage-policies), [CC0](https://creativecommons.org/publicdomain/zero/1.0/), entry citation, selected chain and transformations. Treat published figures and copied site images separately. |
+| CellML | Windkessel [license and citation page](https://models.physiomeproject.org/e/43/MainWindKessel.cellml/license_citation), versioned model and imported dependencies. |
+| Pulse | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0), project notice and source version for each replay. |
+| Dapagliflozin | [Project terms](https://github.com/matthiaskoenig/dapagliflozin-model) and [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) for the model. Check software terms separately. |
+| Nicotine | [Kovar study](https://doi.org/10.1007/s40262-020-00880-4) and [versioned project](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/tree/36ed2f4e3e207cf401680c77691b485c69fbe206) with run-specific normalization. |
+| Typography | Manrope and IBM Plex Mono distributions and their [SIL Open Font License](https://openfontlicense.org/open-font-license-official-text/). |
+
+### Publication requirements
+
+Each distributed asset, dataset and component needs a record of its source, version, authors, applicable terms, required notices and modifications. Review rights for the intended use, including redistribution of meshes, derived data, code and publication figures. A citation alone does not establish permission. When rights or methods are unresolved, keep the source reference and withhold the affected material.
+
+[Return to the experience](#experience) · [Event coverage](#coverage) · [Project structure](folder.md)
+
+<a id="studio"></a>
+
+## 13. Studio assets and verification
+
+Open `studio/human.blend` in Blender 5.3. The female scene opens on an eight-second breathing preview. The male scene has the same clock and its own landmarks. In each body, expand the system collections and select a mesh to edit its shape keys. The body surface uses wire display in the viewport and a translucent material for renders. The other six scenes are independent, static references.
+
+### Playback
+
+Each marker pair is an independent recording. Set Blender’s preview range to the corresponding inclusive frames. For seconds within a recording, use (frame − first frame) / 50. The left-heart curves include subframe keys every 5 ms.
+
+| Engine clip | Frames | Seconds | Source samples | Binding |
+| --- | --- | ---: | ---: | --- |
+| breath | 1–401 | 8 | 245 | Pulse ConsciousRespiration, total lung volume |
+| cough | 451–4951 | 90 | 364 | Pulse Cough, total lung volume |
+| exercise | 5001–111501 | 2130 | 431 | Pulse ExerciseStages, heart and breathing rates |
+| exercise-vo2max | 111551–146051 | 690 | 422 | Pulse ExerciseVO2max, heart and breathing rates |
+| left-heart | 146101–146151 | 1 | 201 | Physiome left atrium and ventricle volumes |
+
+The four Pulse runs retain their StandardMale reference subject on both atlases. Their source rows in `studio/signals/` match the archived SHA-256 entries in `data/sources/pulse/inputs.json`. Each pulse file preserves the archive SHA-512, scenario, version, units and recorded values. Both signed airflow series remain available. See `studio/signals/pulse-license.txt` and `studio/signals/pulse-notice.txt`.
+
+The [Shi and Hose model](https://models.physiomeproject.org/workspace/cardiovascular_circulation_windkessel/rawfile/a47dc58c5d9bfff363de6a4ab2528d4513640d76/MainWindKessel.cellml) supplies the last second of the project's 32-second run. This component study stays outside the 115 events. It has no right-heart or caffeine response. Deformation amplitudes and directions are illustrative across all five clips. Neither an individual response nor anatomical strain can be read from a mesh.
+
+### Engine interface
+
+Use `studio/exports/manifest.json`. Each row supplies file, metadata, geometrySha256, metadataSha256 and meshes. The eight GLBs have baked coordinates, glTF Y up, uint32 indices, float32 attributes and no Draco compression. Bodies use metres with subject left at positive X. Each retains 28 groups. In the original atlas files, isolated renal hila had been grouped with the lungs. Each export moves those triangles and source IDs into the corresponding kidney. No input triangles were removed.
+
+Every animated mesh has one relative POSITION target in metres. Add weight × delta to the position before projection. For packed geometry, apply the layer scale once to both position and delta. Choose one clip at a time. On seek, evaluate from elapsed source seconds. Clear unused channels and respect reduced motion.
+
+- `inhale` drives lung_L, lung_R, bronchi and body. Normalize recorded total lung volume by its own run’s range. During exercise use 0.35 times the breathing cycle instead.
+- `contract` drives ventricle_L, ventricle_R, septum and papillary during exercise. The valves in this Blender clip stay fixed. The interactive heart uses a separate moving valve reconstruction. For either rate, integrate the linearly interpolated absolute rate per minute over source seconds, divide by 60 and evaluate (1 − cos(2π × cycles)) / 2. Phase and excursion are artistic choices.
+- `left-heart` uses only ventricle_L’s `contract` and atrium_L’s `atrium-contract`. Each uses one minus its own normalized volume. The browser’s combined heart layer omits this independent study.
+
+GLB samplers interpolate linearly. The app evaluates exercise phase directly and holds the last available lung-volume sample until the next row. Sample timestamps are shared. Between recorded samples expect differences in the visual interpolation.
+
+The neuron and its 18 µm radius crop share a frame at 100 µm per display unit. The detail has open boundaries. The neuron scene also holds seven independent H01 wire traces in a hidden collection, available as `studio/assets/cells/cortex/traces.bin` and `studio/assets/cells/cortex/traces.json`. They stay outside the surface GLBs. Binding views use 1 nm per display unit. 5MZP shows a stabilized human A₂A construct, 4PH9 shows mouse COX-2 and 7DHI shows an engineered β₂ receptor. These structures provide no binding trajectories. The BodyParts3D digestive inset uses metres and has no registration to HuBMAP. Source credits are embedded in the GLBs and companions.
+
+### Rebuild and verify
+
+From the root, run `cargo run --locked --bin studio` to rebuild eight scenes in memory and compare them with the reviewed exports. The command checks source hashes, renal regrouping, topology, positions, normal lengths, deformation deltas, time samples, weights and source metadata. It also checks all five clips on both atlases. To save new GLBs, companions and a manifest, run `cargo run --locked --bin studio -- target/studio`. Review the candidate set before replacing `studio/exports/` as a unit.
+
+The Rust exporter reads source GLBs, metadata, `studio/recipe.json` and the recordings in `studio/signals/`. It preserves source normals while regrouping vertices. The web packer recomputes normals after quantization. The original Blender scene remains an editable art source. Export mesh changes as source GLBs and update their reviewed hashes and materials to include them in a rebuild. The command does not read or write the Blender authoring file.
+
+After installing the app dependencies, run `npm run verify` in `client/` to replay the reviewed clips in Three.js. Rebuild the browser assets after any approved export change.
+
+<details>
+<summary>Original Blender and playback checks</summary>
+
+
+| Constraint | Required | Evidence | Measured | Status |
+| --- | --- | --- | --- | --- |
+| Editable master | Native scenes and controls | Blender 5.3 reopened human.blend | 8 scenes, 9 keyed surfaces on each body, 7 independent H01 wire traces | Pass |
+| female.glb | 28 groups, 355,417 triangles | Blender reimport, studio/exports | 28 groups, 355,417 triangles, 1.65783 m high | Pass |
+| male.glb | 28 groups, 347,298 triangles | Blender reimport, studio/exports | 28 groups, 347,298 triangles, 1.82486 m high | Pass |
+| neuron.glb | H01 751294744 | Blender bounds × 100 µm | 378.50 × 391.81 × 174.57 µm, 315,756 triangles | Pass |
+| detail.glb | Matching H01 crop | Blender geometry vs source | 178,736 triangles, 21.89 × 33.22 × 30.74 µm | Pass |
+| caffeine.glb | 5MZP | Blender import and companion | 6 layers, 50,840 triangles | Pass |
+| ibuprofen.glb | 4PH9 | Blender import and companion | 5 layers, 79,720 triangles | Pass |
+| salbutamol.glb | 7DHI | Blender import and companion | 6 layers, 56,496 triangles | Pass |
+| digestion.glb | Separate reference | Blender import, no registration | 3 organs, 4,248 triangles | Pass |
+| GLB compatibility | Baked transforms and uncompressed geometry | Blender and Three.js GLTFLoader, studio/exports/manifest.json | All 8 opened, identity transforms, uint32 indices, float32 positions | Pass |
+| Real inputs | Archived source rows | SHA-256 vs data/sources/pulse/inputs.json and heart-cycle.csv, numeric comparison to data/recordings/activities/breathing.json, data/recordings/responses/cough.json and data/recordings/activities/exercise.json | 4 Pulse runs match, including signed flows. 201 left-heart rows match the component run | Pass |
+| Browser packs | Preserve geometry and morphs | Decompress client/assets/*.bin.gz and compare values to GLBs | 8 packs, 13 layers per body, body, lungs and heart carry deltas. Maximum rounding error ≤0.5 quantization step | Pass |
+| File naming | Lowercase kebab-case | Review studio paths | All names pass | Pass |
+
+#### Reverse seek in Three.js
+
+Both bodies replayed every source timestamp in descending order with AnimationMixer. The comparison uses client/src/viewer/anatomy.ts for the four Pulse recordings and independent normalization of signals/left-heart.csv for the component study. The tolerance of 0.002 on a 0–1 weight is an engineering check for float32 timestamp rounding.
+
+| Clip | Required span | Source timestamps per body | Largest weight error | Status |
+| --- | --- | ---: | ---: | --- |
+| breath | 8 s | 245 | 0.00000014 | Pass |
+| cough | 90 s | 364 | 0.00000281 | Pass |
+| exercise | 2,130 s | 431 | 0.000643 | Pass |
+| exercise-vo2max | 690 s | 422 | 0.000264 | Pass |
+| left-heart | 1 s | 201 | 0.00000020 | Pass |
+
+The table records the original Blender checks. Run `cargo run --locked --bin studio` from the root for the Rust rebuild comparison. Run `node --experimental-strip-types studio/scripts/check-engine.ts` to verify playback. A separate check compared the built browser geometry with the exported arrays. The browser holds sampled lung volume between rows while GLBs interpolate. The heart component remains outside app events.
+
+The curves describe timing. The shape changes illustrate it. Clinical validity and rendered browser appearance were outside these geometry and playback checks. The molecular views are static and the digestive inset belongs to a different specimen.
+
+</details>
