@@ -1,0 +1,62 @@
+{
+  "id": "rice-beans",
+  "tracks": [
+    {
+      "title": "Rice and beans",
+      "kind": "Study means",
+      "clock": "minutes",
+      "time": [
+        0,
+        30,
+        60,
+        90,
+        120
+      ],
+      "groups": [
+        {
+          "name": "Blood glucose",
+          "unit": "mg/dL",
+          "series": [
+            {
+              "name": "Meal day",
+              "values": [
+                77.875,
+                87.25,
+                91,
+                91.125,
+                91.25
+              ],
+              "sem": [
+                3.125,
+                2.596,
+                3.268,
+                3.791,
+                4.233
+              ]
+            },
+            {
+              "name": "Reference day",
+              "values": [
+                72.625,
+                125.275,
+                107.375,
+                94.875,
+                89.5
+              ],
+              "sem": [
+                4.009,
+                14.481,
+                12.365,
+                6.993,
+                5.134
+              ]
+            }
+          ]
+        }
+      ],
+      "note": "Table 3 · Group A · 80 participants. Each group had its own reference day. Values are means with standard errors.",
+      "credit": "Kingsley Omage and Sylvia O. Omage. Food Science & Nutrition 6(1), pp. 220–228. © 2017 the authors. · CC BY 4.0 · Transcribed the two mean and SEM series per table. Labeled meals by preparation. Kept groups and days separate.",
+      "citation": "https://doi.org/10.1002/fsn3.550"
+    }
+  ]
+}

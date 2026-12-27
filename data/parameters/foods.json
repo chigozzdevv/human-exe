@@ -1,0 +1,215 @@
+{
+  "archive": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+  "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0",
+  "credit": "USDA FoodData Central, SR Legacy, April 2018. CC0 1.0.",
+  "units": "g/100 g",
+  "fields": {
+    "1003": "protein",
+    "1004": "fat",
+    "1005": "carbohydrate",
+    "1051": "water",
+    "1079": "fiber"
+  },
+  "rows": {
+    "167605": {
+      "name": "Potatoes, hash brown, refrigerated, prepared, pan-fried in canola oil",
+      "protein": 3.24,
+      "fiber": 3.6,
+      "fat": 10.3,
+      "carbohydrate": 33.99,
+      "water": 50.57
+    },
+    "167755": {
+      "name": "Raspberries, raw",
+      "carbohydrate": 11.94,
+      "fat": 0.65,
+      "water": 85.75,
+      "fiber": 6.5,
+      "protein": 1.2
+    },
+    "167762": {
+      "name": "Strawberries, raw",
+      "water": 90.95,
+      "fat": 0.3,
+      "fiber": 2,
+      "protein": 0.67,
+      "carbohydrate": 7.68
+    },
+    "168199": {
+      "name": "Plantains, green, fried",
+      "protein": 1.5,
+      "fiber": 3.5,
+      "fat": 11.81,
+      "carbohydrate": 49.17,
+      "water": 36.08
+    },
+    "168216": {
+      "name": "Plantains, green, boiled",
+      "protein": 1.09,
+      "fiber": 2.6,
+      "fat": 0.08,
+      "carbohydrate": 29.15,
+      "water": 69.08
+    },
+    "168910": {
+      "name": "Pasta, whole-wheat, cooked (Includes foods for USDA's Food Distribution Program)",
+      "fat": 1.71,
+      "carbohydrate": 30.07,
+      "water": 61.8,
+      "protein": 5.99,
+      "fiber": 3.9
+    },
+    "168928": {
+      "name": "Pasta, cooked, unenriched, without added salt",
+      "water": 62.13,
+      "fat": 0.93,
+      "protein": 5.8,
+      "fiber": 1.8,
+      "carbohydrate": 30.86
+    },
+    "169131": {
+      "name": "Plantains, yellow, baked",
+      "fat": 0.16,
+      "carbohydrate": 41.37,
+      "water": 55.87,
+      "protein": 1.52,
+      "fiber": 2.2
+    },
+    "169704": {
+      "name": "Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)",
+      "fiber": 1.6,
+      "protein": 2.74,
+      "water": 70.27,
+      "fat": 0.97,
+      "carbohydrate": 25.58
+    },
+    "169757": {
+      "name": "Rice, white, long-grain, regular, unenriched, cooked without salt",
+      "fat": 0.28,
+      "carbohydrate": 28.17,
+      "water": 68.44,
+      "protein": 2.69,
+      "fiber": 0.4
+    },
+    "170072": {
+      "name": "Yam, cooked, boiled, drained, or baked, without salt",
+      "carbohydrate": 27.48,
+      "protein": 1.49,
+      "fiber": 3.9,
+      "fat": 0.14,
+      "water": 70.13
+    },
+    "170093": {
+      "name": "Potatoes, baked, flesh and skin, without salt",
+      "fiber": 2.2,
+      "protein": 2.5,
+      "water": 74.89,
+      "fat": 0.13,
+      "carbohydrate": 21.15
+    },
+    "170438": {
+      "name": "Potatoes, boiled, cooked in skin, flesh, without salt",
+      "carbohydrate": 20.13,
+      "fat": 0.1,
+      "water": 76.98,
+      "protein": 1.87,
+      "fiber": 1.8
+    },
+    "171688": {
+      "name": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+      "carbohydrate": 13.81,
+      "fat": 0.17,
+      "water": 85.56,
+      "fiber": 2.4,
+      "protein": 0.26
+    },
+    "171695": {
+      "name": "Applesauce, canned, unsweetened, without added ascorbic acid (Includes foods for USDA's Food Distribution Program)",
+      "fat": 0.1,
+      "water": 88.22,
+      "fiber": 1.1,
+      "protein": 0.17,
+      "carbohydrate": 11.27
+    },
+    "172688": {
+      "name": "Bread, whole-wheat, commercially prepared",
+      "fat": 3.5,
+      "carbohydrate": 42.71,
+      "water": 39.01,
+      "protein": 12.45,
+      "fiber": 6
+    },
+    "173735": {
+      "name": "Beans, black, mature seeds, cooked, boiled, without salt",
+      "fat": 0.54,
+      "carbohydrate": 23.71,
+      "water": 65.74,
+      "protein": 8.86,
+      "fiber": 8.7
+    },
+    "173757": {
+      "name": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+      "fiber": 7.6,
+      "carbohydrate": 27.42,
+      "fat": 2.59,
+      "water": 60.21,
+      "protein": 8.86
+    },
+    "173759": {
+      "name": "Cowpeas, common (blackeyes, crowder, southern), mature seeds, cooked, boiled, without salt",
+      "carbohydrate": 20.76,
+      "fat": 0.53,
+      "water": 70.04,
+      "protein": 7.73,
+      "fiber": 6.5
+    },
+    "173933": {
+      "name": "Apple juice, canned or bottled, unsweetened, without added ascorbic acid",
+      "fat": 0.13,
+      "carbohydrate": 11.3,
+      "water": 88.24,
+      "protein": 0.1,
+      "fiber": 0.2
+    },
+    "173946": {
+      "name": "Blackberries, raw",
+      "fat": 0.49,
+      "water": 88.15,
+      "protein": 1.39,
+      "fiber": 5.3,
+      "carbohydrate": 9.61
+    },
+    "174683": {
+      "name": "Grapes, red or green (European type, such as Thompson seedless), raw",
+      "water": 80.54,
+      "fat": 0.16,
+      "protein": 0.72,
+      "fiber": 0.9,
+      "carbohydrate": 18.1
+    },
+    "174924": {
+      "name": "Bread, white, commercially prepared (includes soft bread crumbs)",
+      "fiber": 2.7,
+      "fat": 3.33,
+      "carbohydrate": 49.42,
+      "water": 36.42,
+      "protein": 8.85
+    },
+    "175194": {
+      "name": "Beans, kidney, red, mature seeds, cooked, boiled, without salt",
+      "carbohydrate": 22.8,
+      "fat": 0.5,
+      "water": 66.94,
+      "protein": 8.67,
+      "fiber": 7.4
+    }
+  },
+  "serving": {
+    "grams": 100,
+    "sips": 8,
+    "intervalSeconds": 10,
+    "transitSeconds": 6,
+    "drinkMl": 100,
+    "pourSeconds": 0.3
+  }
+}

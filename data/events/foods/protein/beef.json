@@ -1,0 +1,39 @@
+{
+  "order": 82,
+  "category": "Foods and meals",
+  "id": "beef",
+  "name": "Ground-beef patty",
+  "route": "Oral",
+  "aliases": [
+    "beef",
+    "one cooked 4 oz beef patty, about 113 g"
+  ],
+  "subcategory": "Eggs, meat and fish",
+  "status": "recording",
+  "refs": {
+    "Church et al. (2024) · Figure 3A": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11600063/#fig3"
+  },
+  "focus": "Combined concentration of essential amino acids for six hours in eight adults.",
+  "limit": "Use the fixed patty. A steak, sandwich or different portion needs a separate study. The plotted points are unevenly spaced.",
+  "evidence": "Approximate group values from published human study figures. Specific preparation at rest.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "foods/protein/beef.json",
+    "primary": "Total essential amino acids",
+    "pathway": {
+      "route": "meal",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "plasma",
+        "muscle"
+      ],
+      "signals": {
+        "amino": "0-0"
+      },
+      "process": "amino"
+    }
+  }
+}

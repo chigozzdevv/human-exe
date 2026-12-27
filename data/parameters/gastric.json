@@ -1,0 +1,16 @@
+{
+  "reference": "BodyParts3D",
+  "clearanceMm": 0.92,
+  "tissueMm": 0.52,
+  "regions": {
+    "anterior": { "vessels": [1936, 1971, 2122, 3511, 3512, 3529], "axis": [0, 0, 1] },
+    "lateral": { "vessels": [3604, 3605], "axis": [-0.65, 0, 1] },
+    "costal": { "vessels": [1979], "axis": [0.78, 0.45, 0.47] },
+    "hepatic": { "vessels": [2415], "axis": [0, 0.79, 1] },
+    "posterior": { "vessels": [2562, 3400], "axis": [0, 0, -1] },
+    "colic": { "vessels": [3428, 3542, 3543, 3638], "axis": [-0.38, 0, -1] },
+    "lesser": { "vessels": [3499, 3500, 3594], "axis": [-1, 0.37, 0.34] },
+    "greaterLeft": { "vessels": [3502], "axis": [2, 0, 1] },
+    "greaterRight": { "vessels": [3596, 3597], "axis": [-0.56, 0.56, 1] }
+  }
+}

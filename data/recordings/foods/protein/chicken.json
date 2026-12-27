@@ -1,0 +1,76 @@
+{
+  "id": "chicken",
+  "tracks": [
+    {
+      "title": "Chicken",
+      "kind": "Figure estimate",
+      "clock": "minutes",
+      "time": [
+        0,
+        15,
+        30,
+        60,
+        90,
+        120,
+        150,
+        180,
+        240,
+        300
+      ],
+      "groups": [
+        {
+          "name": "Plasma leucine",
+          "unit": "µmol/L",
+          "series": [
+            {
+              "name": "Chicken breast",
+              "values": [
+                110,
+                115,
+                140,
+                200,
+                245,
+                260,
+                265,
+                250,
+                220,
+                180
+              ]
+            }
+          ],
+          "digits": 0,
+          "rounding": 5,
+          "statistic": "Mean"
+        },
+        {
+          "name": "Plasma lysine",
+          "unit": "µmol/L",
+          "series": [
+            {
+              "name": "Chicken breast",
+              "values": [
+                145,
+                160,
+                195,
+                270,
+                300,
+                310,
+                290,
+                265,
+                215,
+                165
+              ]
+            }
+          ],
+          "digits": 0,
+          "rounding": 5,
+          "statistic": "Mean"
+        }
+      ],
+      "note": "12 men · Follow two amino acids in blood after 174 g of diced chicken breast cooked in olive oil. Each point represents the group average. The two curves reach their highest plotted points at different times. They describe amino acids circulating in blood. Muscle gain cannot be read from these curves.",
+      "credit": "Kouw et al. (2022) · Ingestion of an ample amount of meat substitute based on a lysine-enriched, plant-based protein blend stimulates postprandial muscle protein synthesis to a similar extent as an isonitrogenous amount of chicken in healthy, young men · CC BY 4.0 · Human.exe estimated and rounded the group curves from the published figure. The points omit error bars and individual variation. The filled circles represent chicken. The plant comparison is omitted. Only times shared by the text and figure are shown. The figure also appears to show 45 and 210 minutes.",
+      "citation": "https://www.cambridge.org/core/journals/british-journal-of-nutrition/article/ingestion-of-an-ample-amount-of-meat-substitute-based-on-a-lysineenriched-plantbased-protein-blend-stimulates-postprandial-muscle-protein-synthesis-to-a-similar-extent-as-an-isonitrogenous-amount-of-chicken-in-healthy-young-men/C2D38B2FEE572F54021418CB4607624A#f2",
+      "study": "chicken"
+    }
+  ]
+}

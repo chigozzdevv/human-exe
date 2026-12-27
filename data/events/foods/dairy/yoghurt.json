@@ -1,0 +1,45 @@
+{
+  "order": 85,
+  "category": "Foods and meals",
+  "id": "yoghurt",
+  "name": "Full-fat yoghurt",
+  "route": "Oral",
+  "aliases": [
+    "yoghurt",
+    "yogurt",
+    "600 ml of full-fat yoghurt"
+  ],
+  "subcategory": "Dairy",
+  "status": "recording",
+  "refs": {
+    "Hillesheim et al. (2025) · Figure 2A and D": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12519632/#Fig2",
+    "PDB 3FGU · Glucose": "https://www.rcsb.org/structure/3FGU"
+  },
+  "focus": "Six hours of changes in serum glucose and insulin in the 14 younger men.",
+  "limit": "The trial used a specific full-fat yoghurt made with the same milk as its comparator. Keep the 600 mL study portion.",
+  "evidence": "Approximate group values from published human study figures. Specific preparation at rest.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "foods/dairy/yoghurt.json",
+    "primary": "Change in serum glucose",
+    "binding": "3FGU",
+    "pathway": {
+      "route": "meal",
+      "areas": [
+        "absorption",
+        "portal",
+        "plasma",
+        "pancreas",
+        "islet",
+        "binding"
+      ],
+      "signals": {
+        "glucose": "0-1",
+        "insulin": "1-1"
+      },
+      "primary": "0-1",
+      "process": "sugar"
+    }
+  }
+}

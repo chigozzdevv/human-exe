@@ -1,0 +1,45 @@
+{
+  "order": 90,
+  "category": "Foods and meals",
+  "id": "sucrose",
+  "name": "Table sugar in water",
+  "route": "oral",
+  "aliases": [
+    "sucrose",
+    "sugar water",
+    "table sugar"
+  ],
+  "subcategory": "Isolated sugars",
+  "status": "recording",
+  "refs": {
+    "Alkhudaydi and Spencer, Tables 3 and 4": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12430597/",
+    "Publisher": "https://www.mdpi.com/2072-6643/17/17/2849",
+    "PDB 3FGU · Glucose": "https://www.rcsb.org/structure/3FGU"
+  },
+  "focus": "Blood glucose and insulin changes at five time points after the drink.",
+  "limit": "The sucrose arm is a group-average replay. No simulated fructose path or individual responses.",
+  "evidence": "Checked both unsupplemented arms in the same crossover study. Twenty adults completed the study.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "foods/sugars/sucrose.json",
+    "primary": "Blood glucose",
+    "drinkable": true,
+    "binding": "3FGU",
+    "pathway": {
+      "route": "study",
+      "areas": [
+        "plasma",
+        "pancreas",
+        "islet",
+        "binding"
+      ],
+      "signals": {
+        "glucose": "0-1",
+        "insulin": "1-1"
+      },
+      "primary": "0-1",
+      "process": "sugar"
+    }
+  }
+}

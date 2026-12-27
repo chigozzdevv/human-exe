@@ -1,0 +1,44 @@
+{
+  "order": 86,
+  "category": "Foods and meals",
+  "id": "cheese",
+  "name": "Low-fat Cheddar",
+  "route": "Oral",
+  "aliases": [
+    "cheddar",
+    "cheese",
+    "65 g of low-fat cheddar aged for one month"
+  ],
+  "subcategory": "Dairy",
+  "status": "recording",
+  "refs": {
+    "de Hart et al. (2021) · Figure 3B": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7917914/#nutrients-13-00614-f003",
+    "PDB 5DJ4 · Leucine": "https://www.rcsb.org/structure/5DJ4"
+  },
+  "focus": "Five hours of plasma leucine after Cheddar, with a milk comparison matched for protein.",
+  "limit": "This young Cheddar does not represent all cheeses.",
+  "evidence": "Approximate group values from published human study figures. Specific preparation at rest.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "foods/dairy/cheese.json",
+    "primary": "Plasma leucine",
+    "binding": "5DJ4",
+    "pathway": {
+      "route": "meal",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "plasma",
+        "muscle",
+        "binding"
+      ],
+      "signals": {
+        "amino": "0-1"
+      },
+      "primary": "0-1",
+      "process": "amino"
+    }
+  }
+}

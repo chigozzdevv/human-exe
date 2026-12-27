@@ -1,0 +1,45 @@
+{
+  "order": 80,
+  "category": "Foods and meals",
+  "id": "eggs",
+  "name": "Boiled eggs after exercise",
+  "route": "Oral",
+  "aliases": [
+    "boiled eggs",
+    "eggs",
+    "five hard-boiled eggs after cycling and strength training"
+  ],
+  "subcategory": "Eggs, meat and fish",
+  "status": "recording",
+  "refs": {
+    "Fuchs et al. (2022) · Figure 3A and B": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9644172/#fig3",
+    "PDB 5DJ4 · Leucine": "https://www.rcsb.org/structure/5DJ4"
+  },
+  "focus": "Plasma leucine and total branched-chain amino acids over five hours of recovery in 15 young men.",
+  "limit": "The participants completed an hour of exercise before eating. Keep the exercise and the five-egg portion together.",
+  "evidence": "Approximate group values from published human study figures. After exercise.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "foods/protein/eggs.json",
+    "primary": "Plasma leucine",
+    "binding": "5DJ4",
+    "pathway": {
+      "route": "meal",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "plasma",
+        "muscle",
+        "binding"
+      ],
+      "signals": {
+        "amino": "0-0",
+        "other": "1-0"
+      },
+      "primary": "0-0",
+      "process": "amino"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "fish",
+  "tracks": [
+    {
+      "title": "Salmon meal",
+      "kind": "Figure estimate",
+      "clock": "minutes",
+      "time": [
+        0,
+        30,
+        60,
+        120,
+        180,
+        300
+      ],
+      "groups": [
+        {
+          "name": "Serum isoleucine",
+          "unit": "baseline = 100",
+          "series": [
+            {
+              "name": "Salmon meal",
+              "values": [
+                100,
+                135,
+                165,
+                235,
+                245,
+                175
+              ]
+            }
+          ],
+          "digits": 0,
+          "rounding": 5,
+          "statistic": "Index of group medians"
+        },
+        {
+          "name": "Serum valine",
+          "unit": "baseline = 100",
+          "series": [
+            {
+              "name": "Salmon meal",
+              "values": [
+                100,
+                120,
+                130,
+                170,
+                170,
+                150
+              ]
+            }
+          ],
+          "digits": 0,
+          "rounding": 5,
+          "statistic": "Index of group medians"
+        }
+      ],
+      "note": "24 women in the study · Women with rheumatoid arthritis ate a salmon burger with toast, vegetables and dressing. Follow two amino acids in their blood relative to the fasting group level. A reading of 200 means twice the fasting group median. The curves represent the full meal in this specific study group. A plain fillet or another fish needs separate evidence.",
+      "credit": "Lindqvist et al. (2025) · A randomized controlled cross-over trial of differences in acute effects on serum metabolites from isocaloric meals based on red meat, fatty fish, or soy protein · CC BY 4.0 · Human.exe estimated and rounded the group curves from the published figure. The points omit error bars and individual variation. The units in the caption and on the axes differ. We indexed the blue salmon curves to their own fasting group medians of 100 and rounded to 5 index points. These are ratios of medians.",
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12106552/#Fig3",
+      "study": "salmon"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "order": 69,
+  "category": "Foods and meals",
+  "id": "rice",
+  "name": "Rice",
+  "route": "Oral",
+  "aliases": [
+    "boiled polished rice",
+    "white rice",
+    "boiled rice"
+  ],
+  "subcategory": "Grains and starches",
+  "status": "model",
+  "refs": {
+    "USDA FDC 169757": "https://fdc.nal.usda.gov/food-details/169757/nutrients",
+    "USDA FDC 169704": "https://fdc.nal.usda.gov/food-details/169704/nutrients",
+    "Reference absorption equation": "https://doi.org/10.1038/s41540-020-00159-1",
+    "Carbohydrate appearance": "https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf",
+    "Lipid transfer": "https://doi.org/10.1016/j.metop.2026.100522",
+    "Stanford study": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/",
+    "Nigerian foods study": "https://pubmed.ncbi.nlm.nih.gov/7168000/",
+    "Rice and chickpeas study": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9596526/"
+  },
+  "focus": "Follow a fixed 100 g serving from swallowing through intestinal uptake, portal blood and lymphatic lipid transport.",
+  "limit": "The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.",
+  "evidence": "USDA FoodData Central supplies the composition. The curves use an independent educational model. Additional study links provide context only.",
+  "related": [],
+  "terms": "USDA FoodData Central, SR Legacy, April 2018. CC0 1.0. Values in grams per 100 g of edible food.",
+  "playback": {
+    "kind": "recorded",
+    "model": "meal",
+    "primary": "Carbohydrate",
+    "portions": [
+      {
+        "title": "Cooked white rice",
+        "light": "#f0daa1",
+        "ingredients": [
+          169757
+        ]
+      },
+      {
+        "title": "Cooked brown rice",
+        "light": "#c19756",
+        "ingredients": [
+          169704
+        ]
+      }
+    ],
+    "preparations": {
+      "cooked white rice": 0,
+      "boiled polished rice": 0,
+      "white rice": 0,
+      "boiled rice": 0,
+      "cooked brown rice": 1,
+      "brown rice": 1
+    }
+  }
+}

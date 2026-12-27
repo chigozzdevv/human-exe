@@ -1,0 +1,135 @@
+{
+  "id": "sucrose",
+  "tracks": [
+    {
+      "title": "Two sugars",
+      "kind": "Study means",
+      "clock": "minutes",
+      "time": [
+        15,
+        30,
+        60,
+        90,
+        120
+      ],
+      "groups": [
+        {
+          "name": "Blood glucose",
+          "unit": "% change",
+          "series": [
+            {
+              "name": "Glucose",
+              "values": [
+                43.3,
+                63.57,
+                51.13,
+                21.74,
+                -0.57
+              ],
+              "meanChange": [
+                2.03,
+                2.98,
+                2.4,
+                1.02,
+                null
+              ],
+              "sdOfChange": [
+                0.95,
+                1.46,
+                1.72,
+                1.53,
+                null
+              ],
+              "changeUnit": "mmol/L"
+            },
+            {
+              "name": "Sucrose",
+              "values": [
+                38.32,
+                60.69,
+                26.95,
+                -5.7,
+                -20.1
+              ],
+              "meanChange": [
+                1.83,
+                2.9,
+                1.29,
+                -0.27,
+                -0.96
+              ],
+              "sdOfChange": [
+                0.87,
+                0.95,
+                1.38,
+                0.84,
+                2.18
+              ],
+              "changeUnit": "mmol/L"
+            }
+          ]
+        },
+        {
+          "name": "Blood insulin",
+          "unit": "% change",
+          "series": [
+            {
+              "name": "Glucose",
+              "values": [
+                287.71,
+                431.62,
+                385.92,
+                282.77,
+                96.21
+              ],
+              "meanChange": [
+                159.9,
+                239.88,
+                214.48,
+                157.15,
+                53.47
+              ],
+              "sdOfChange": [
+                139.24,
+                95.3,
+                114.6,
+                146.51,
+                76.64
+              ],
+              "changeUnit": "pmol/L"
+            },
+            {
+              "name": "Sucrose",
+              "values": [
+                296.71,
+                439.28,
+                325.98,
+                120.48,
+                29.66
+              ],
+              "meanChange": [
+                164.07,
+                242.9,
+                180.25,
+                66.62,
+                16.4
+              ],
+              "sdOfChange": [
+                125.7,
+                125.01,
+                94.02,
+                58.57,
+                32.78
+              ],
+              "changeUnit": "pmol/L"
+            }
+          ]
+        }
+      ],
+      "note": "The same 20 adults tried glucose and sucrose in water on separate visits. Both drinks contained the same mass of sugar. Each line shows change from its own baseline, measured 15 minutes before the drink. At 60 minutes, the two group means differ. This comparison does not establish a general ranking of sugars.",
+      "credit": "H. M. S. Alkhudaydi and J. P. E. Spencer (2025) · Effects of Raspberry Leaf Tea Polyphenols on Postprandial Glucose and Insulin Responses in Healthy Adults · CC BY 4.0 · Selected the two sugar-only arms, transcribed the reported percentages and separate mean changes and SDs, and shortened labels. The malformed absolute glucose value and SD at 120 min in the glucose arm are null. The reported percentage is intact.",
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12430597/",
+      "study": "sugars"
+    }
+  ]
+}

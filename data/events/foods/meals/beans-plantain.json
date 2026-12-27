@@ -1,0 +1,40 @@
+{
+  "order": 94,
+  "category": "Foods and meals",
+  "id": "beans-plantain",
+  "name": "Beans and fried ripe plantain",
+  "route": "Oral",
+  "aliases": [
+    "beans and plantain"
+  ],
+  "subcategory": "Mixed meals",
+  "status": "measurements",
+  "refs": {
+    "Study": "https://doi.org/10.1002/fsn3.550",
+    "PDB 3FGU · Glucose": "https://www.rcsb.org/structure/3FGU"
+  },
+  "focus": "Mean blood glucose at five time points for study group C.",
+  "limit": "Compare each meal to its own group reference. Preserve baseline and sampling times. Do not rank meals as if each person tried all three. Table 3 and the Figure 1 caption disagree at 30 minutes for group A. This extraction follows Table 3. Check the discrepancy before public release.",
+  "evidence": "",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "foods/meals/beans-plantain.json",
+    "primary": "Blood glucose",
+    "binding": "3FGU",
+    "pathway": {
+      "route": "meal",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "plasma",
+        "binding"
+      ],
+      "signals": {
+        "glucose": "0-0"
+      },
+      "process": "sugar"
+    }
+  }
+}

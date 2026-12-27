@@ -1,0 +1,42 @@
+{
+  "order": 88,
+  "category": "Foods and meals",
+  "id": "olive-oil",
+  "name": "Olive oil in a semolina breakfast",
+  "route": "Oral",
+  "aliases": [
+    "extra-virgin olive oil",
+    "olive oil",
+    "breakfast with 35 g extra-virgin olive oil"
+  ],
+  "subcategory": "Fats and oils",
+  "status": "recording",
+  "refs": {
+    "Svensson, Rosenquist and Ohlsson (2011) · Figure 1A and B": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3141546/#F1"
+  },
+  "focus": "Seven hours of triglyceride changes and free fatty acid concentrations in 19 women.",
+  "limit": "The fixed breakfast is shared with the butter comparison. This curve cannot be used for olive oil taken alone.",
+  "evidence": "Approximate group values from published human study figures. Part of a mixed meal.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "foods/fats/olive-oil.json",
+    "primary": "Change in plasma triglycerides",
+    "pathway": {
+      "route": "meal",
+      "areas": [
+        "lacteal",
+        "lymph",
+        "duct",
+        "heart",
+        "plasma"
+      ],
+      "signals": {
+        "lipid": "0-1",
+        "other": "1-1"
+      },
+      "primary": "0-1",
+      "process": "lipid"
+    }
+  }
+}

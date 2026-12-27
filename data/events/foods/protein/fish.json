@@ -1,0 +1,41 @@
+{
+  "order": 83,
+  "category": "Foods and meals",
+  "id": "fish",
+  "name": "Salmon burger meal",
+  "route": "Oral",
+  "aliases": [
+    "fish",
+    "salmon",
+    "salmon burger with toast, vegetables and dressing"
+  ],
+  "subcategory": "Eggs, meat and fish",
+  "status": "recording",
+  "refs": {
+    "Lindqvist et al. (2025) · Figure 3C and D": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12106552/#Fig3"
+  },
+  "focus": "Serum isoleucine and valine over five hours as indices of the fasting group medians.",
+  "limit": "A mixed meal with toast, vegetables and dressing in women with rheumatoid arthritis. The results cannot be generalized to plain fish or a typical healthy adult.",
+  "evidence": "Approximate group values from published human study figures. Part of a mixed meal.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "foods/protein/fish.json",
+    "primary": "Serum isoleucine",
+    "pathway": {
+      "route": "meal",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "plasma",
+        "muscle"
+      ],
+      "signals": {
+        "amino": "0-0",
+        "other": "1-0"
+      },
+      "process": "amino"
+    }
+  }
+}

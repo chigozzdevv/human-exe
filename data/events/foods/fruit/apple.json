@@ -1,0 +1,69 @@
+{
+  "order": 76,
+  "category": "Foods and meals",
+  "id": "apple",
+  "name": "Apple",
+  "route": "Oral",
+  "aliases": [
+    "whole apple",
+    "raw apple",
+    "apples"
+  ],
+  "subcategory": "Fruit",
+  "status": "model",
+  "refs": {
+    "USDA FDC 171688": "https://fdc.nal.usda.gov/food-details/171688/nutrients",
+    "USDA FDC 171695": "https://fdc.nal.usda.gov/food-details/171695/nutrients",
+    "USDA FDC 173933": "https://fdc.nal.usda.gov/food-details/173933/nutrients",
+    "Reference absorption equation": "https://doi.org/10.1038/s41540-020-00159-1",
+    "Carbohydrate appearance": "https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf",
+    "Lipid transfer": "https://doi.org/10.1016/j.metop.2026.100522",
+    "Apple MRI study": "https://pubmed.ncbi.nlm.nih.gov/32805050/"
+  },
+  "focus": "Follow a fixed 100 g serving from swallowing through intestinal uptake, portal blood and lymphatic lipid transport.",
+  "limit": "The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response. The preparations differ in composition only.",
+  "evidence": "USDA FoodData Central supplies the composition. The curves use an independent educational model. Additional study links provide context only.",
+  "related": [],
+  "terms": "USDA FoodData Central, SR Legacy, April 2018. CC0 1.0. Values in grams per 100 g of edible food.",
+  "playback": {
+    "kind": "recorded",
+    "model": "meal",
+    "primary": "Carbohydrate",
+    "portions": [
+      {
+        "title": "Raw apple with skin",
+        "light": "#db9a57",
+        "ingredients": [
+          171688
+        ]
+      },
+      {
+        "title": "Unsweetened applesauce",
+        "light": "#d9b566",
+        "ingredients": [
+          171695
+        ]
+      },
+      {
+        "title": "Unsweetened apple juice",
+        "light": "#d29427",
+        "ingredients": [
+          173933
+        ],
+        "liquid": true
+      }
+    ],
+    "preparations": {
+      "raw apple with skin": 0,
+      "whole apple": 0,
+      "raw apple": 0,
+      "apples": 0,
+      "unsweetened applesauce": 1,
+      "applesauce": 1,
+      "apple purée": 1,
+      "apple puree": 1,
+      "unsweetened apple juice": 2,
+      "apple juice": 2
+    }
+  }
+}

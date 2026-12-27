@@ -1,0 +1,26 @@
+{
+  "order": 91,
+  "category": "Foods and meals",
+  "id": "standard-meal",
+  "name": "Standard meal",
+  "route": "",
+  "aliases": [],
+  "subcategory": "Reference meal",
+  "status": "archive",
+  "refs": {
+    "Nutrition": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/nutrition/Nutrition.json"
+  },
+  "focus": "Blood glucose, insulin production and the stomach contents of a reference meal.",
+  "limit": "The run begins with the default meal already present. It cannot identify individual foods or compute a custom meal.",
+  "evidence": "",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "foods/meals/standard.json",
+    "primary": "Carbohydrate in stomach",
+    "scene": {
+      "type": "digestion",
+      "organ": "stomach"
+    }
+  }
+}

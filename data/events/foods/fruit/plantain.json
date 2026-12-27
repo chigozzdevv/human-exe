@@ -1,0 +1,68 @@
+{
+  "order": 78,
+  "category": "Foods and meals",
+  "id": "plantain",
+  "name": "Plantain",
+  "route": "Oral",
+  "aliases": [
+    "boiled plantain",
+    "boiled unripe plantain",
+    "green plantain"
+  ],
+  "subcategory": "Fruit",
+  "status": "model",
+  "refs": {
+    "USDA FDC 168216": "https://fdc.nal.usda.gov/food-details/168216/nutrients",
+    "USDA FDC 169131": "https://fdc.nal.usda.gov/food-details/169131/nutrients",
+    "USDA FDC 168199": "https://fdc.nal.usda.gov/food-details/168199/nutrients",
+    "Reference absorption equation": "https://doi.org/10.1038/s41540-020-00159-1",
+    "Carbohydrate appearance": "https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf",
+    "Lipid transfer": "https://doi.org/10.1016/j.metop.2026.100522",
+    "Nigerian foods study": "https://pubmed.ncbi.nlm.nih.gov/7168000/"
+  },
+  "focus": "Follow a fixed 100 g serving from swallowing through intestinal uptake, portal blood and lymphatic lipid transport.",
+  "limit": "The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.",
+  "evidence": "USDA FoodData Central supplies the composition. The curves use an independent educational model. Additional study links provide context only.",
+  "related": [],
+  "terms": "USDA FoodData Central, SR Legacy, April 2018. CC0 1.0. Values in grams per 100 g of edible food.",
+  "playback": {
+    "kind": "recorded",
+    "model": "meal",
+    "primary": "Carbohydrate",
+    "portions": [
+      {
+        "title": "Boiled green plantain",
+        "light": "#d8bb7f",
+        "ingredients": [
+          168216
+        ]
+      },
+      {
+        "title": "Baked yellow plantain",
+        "light": "#e3a52f",
+        "ingredients": [
+          169131
+        ]
+      },
+      {
+        "title": "Fried green plantain",
+        "light": "#e08323",
+        "ingredients": [
+          168199
+        ]
+      }
+    ],
+    "preparations": {
+      "boiled green plantain": 0,
+      "boiled plantain": 0,
+      "boiled unripe plantain": 0,
+      "green plantain": 0,
+      "baked yellow plantain": 1,
+      "baked plantain": 1,
+      "baked ripe plantain": 1,
+      "fried green plantain": 2,
+      "fried green plantains": 2,
+      "fried unripe plantain": 2
+    }
+  }
+}

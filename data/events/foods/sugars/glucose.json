@@ -1,0 +1,110 @@
+{
+  "order": 89,
+  "category": "Foods and meals",
+  "id": "glucose",
+  "name": "Glucose in water",
+  "route": "oral",
+  "aliases": [
+    "dextrose",
+    "oral glucose",
+    "pure glucose"
+  ],
+  "subcategory": "Isolated sugars",
+  "status": "recording",
+  "refs": {
+    "Maas et al.": "https://doi.org/10.1177/1932296814562607",
+    "E-DES teaching notebook": "https://github.com/shauna-odonovan/Parameter_Indentifiability_EDES/blob/bb4548da15227da5b9ed67337070cc3e19f7766e/EDES_Model_Identifiability.ipynb",
+    "BioModels record via Eindhoven University of Technology": "https://research.tue.nl/en/datasets/edes10/",
+    "Alkhudaydi and Spencer, Tables 3 and 4": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12430597/",
+    "Publisher": "https://www.mdpi.com/2072-6643/17/17/2849",
+    "Takahashi et al., Table 2": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5831567/#tab2",
+    "PDB 4ZW9 · Glucose": "https://www.rcsb.org/structure/4ZW9",
+    "PDB 3FGU · Glucose": "https://www.rcsb.org/structure/3FGU"
+  },
+  "focus": "Gut glucose, plasma glucose and plasma insulin on the reference model clock. Two separate study comparisons.",
+  "limit": "Keep study arms and virtual model distinct. Body appearance cannot choose a response group.",
+  "evidence": "Recomputed the teaching equations over four hours and checked 241 minute marks. Two integrators agreed. Zero input remained at baseline.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "foods/sugars/glucose.json",
+    "primary": [
+      "Plasma glucose",
+      "Blood glucose",
+      "Plasma glucose"
+    ],
+    "preparations": {
+      "glucose model": 0,
+      "glucose two sugars": 1,
+      "glucose four groups": 2
+    },
+    "drinkable": true,
+    "pathway": [
+      {
+        "route": "liquid",
+        "areas": [
+          "absorption",
+          "portal",
+          "pancreas",
+          "islet",
+          "plasma",
+          "brain",
+          "binding"
+        ],
+        "signals": {
+          "glucose": "0-0",
+          "insulin": "1-0",
+          "gut": "2-0"
+        },
+        "binding": "4ZW9",
+        "process": "sugar"
+      },
+      {
+        "route": "study",
+        "areas": [
+          "plasma",
+          "pancreas",
+          "islet",
+          "binding"
+        ],
+        "signals": {
+          "glucose": "0-0",
+          "insulin": "1-0"
+        },
+        "binding": "3FGU",
+        "process": "sugar"
+      },
+      {
+        "route": "liquid",
+        "areas": [
+          "absorption",
+          "portal",
+          "plasma",
+          "pancreas",
+          "islet",
+          "binding"
+        ],
+        "signals": {
+          "glucose": "0-0",
+          "insulin": "1-0"
+        },
+        "binding": "3FGU",
+        "process": "sugar",
+        "arms": [
+          {
+            "glucose": "0-1",
+            "insulin": "1-1"
+          },
+          {
+            "glucose": "0-2",
+            "insulin": "1-2"
+          },
+          {
+            "glucose": "0-3",
+            "insulin": "1-3"
+          }
+        ]
+      }
+    ]
+  }
+}

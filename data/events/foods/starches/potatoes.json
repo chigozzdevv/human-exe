@@ -1,0 +1,65 @@
+{
+  "order": 72,
+  "category": "Foods and meals",
+  "id": "potatoes",
+  "name": "Potatoes",
+  "route": "Oral",
+  "aliases": [
+    "boiled potato",
+    "potato"
+  ],
+  "subcategory": "Grains and starches",
+  "status": "model",
+  "refs": {
+    "USDA FDC 170438": "https://fdc.nal.usda.gov/food-details/170438/nutrients",
+    "USDA FDC 170093": "https://fdc.nal.usda.gov/food-details/170093/nutrients",
+    "USDA FDC 167605": "https://fdc.nal.usda.gov/food-details/167605/nutrients",
+    "Reference absorption equation": "https://doi.org/10.1038/s41540-020-00159-1",
+    "Carbohydrate appearance": "https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf",
+    "Lipid transfer": "https://doi.org/10.1016/j.metop.2026.100522",
+    "Stanford study": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/"
+  },
+  "focus": "Follow a fixed 100 g serving from swallowing through intestinal uptake, portal blood and lymphatic lipid transport.",
+  "limit": "The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.",
+  "evidence": "USDA FoodData Central supplies the composition. The curves use an independent educational model. Additional study links provide context only.",
+  "related": [],
+  "terms": "USDA FoodData Central, SR Legacy, April 2018. CC0 1.0. Values in grams per 100 g of edible food.",
+  "playback": {
+    "kind": "recorded",
+    "model": "meal",
+    "primary": "Carbohydrate",
+    "portions": [
+      {
+        "title": "Boiled potatoes",
+        "light": "#e9c572",
+        "ingredients": [
+          170438
+        ]
+      },
+      {
+        "title": "Baked potatoes with skin",
+        "light": "#d19b4b",
+        "ingredients": [
+          170093
+        ]
+      },
+      {
+        "title": "Pan-fried hash browns",
+        "light": "#b77a34",
+        "ingredients": [
+          167605
+        ]
+      }
+    ],
+    "preparations": {
+      "boiled potatoes": 0,
+      "boiled potato": 0,
+      "potato": 0,
+      "baked potatoes with skin": 1,
+      "baked potato": 1,
+      "baked potatoes": 1,
+      "pan-fried hash browns": 2,
+      "hash browns": 2
+    }
+  }
+}

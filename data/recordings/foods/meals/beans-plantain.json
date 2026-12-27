@@ -1,0 +1,62 @@
+{
+  "id": "beans-plantain",
+  "tracks": [
+    {
+      "title": "Beans and fried ripe plantain",
+      "kind": "Study means",
+      "clock": "minutes",
+      "time": [
+        0,
+        30,
+        60,
+        90,
+        120
+      ],
+      "groups": [
+        {
+          "name": "Blood glucose",
+          "unit": "mg/dL",
+          "series": [
+            {
+              "name": "Meal day",
+              "values": [
+                83.75,
+                95.75,
+                97.125,
+                93.625,
+                81.625
+              ],
+              "sem": [
+                2.469,
+                3.604,
+                2.401,
+                3.354,
+                2.809
+              ]
+            },
+            {
+              "name": "Reference day",
+              "values": [
+                69.875,
+                125.375,
+                104,
+                111,
+                98.75
+              ],
+              "sem": [
+                1.445,
+                6.456,
+                7.737,
+                18.811,
+                9.013
+              ]
+            }
+          ]
+        }
+      ],
+      "note": "Table 5 · Group C · 80 participants. Each group had its own reference day. Values are means with standard errors.",
+      "credit": "Kingsley Omage and Sylvia O. Omage. Food Science & Nutrition 6(1), pp. 220–228. © 2017 the authors. · CC BY 4.0 · Transcribed the two mean and SEM series per table. Labeled meals by preparation. Kept groups and days separate.",
+      "citation": "https://doi.org/10.1002/fsn3.550"
+    }
+  ]
+}

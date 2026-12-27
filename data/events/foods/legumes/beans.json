@@ -1,0 +1,70 @@
+{
+  "order": 74,
+  "category": "Foods and meals",
+  "id": "beans",
+  "name": "Beans",
+  "route": "Oral",
+  "aliases": [
+    "cowpeas",
+    "black eyed peas",
+    "cooked beans",
+    "boiled beans"
+  ],
+  "subcategory": "Legumes",
+  "status": "model",
+  "refs": {
+    "USDA FDC 173759": "https://fdc.nal.usda.gov/food-details/173759/nutrients",
+    "USDA FDC 173735": "https://fdc.nal.usda.gov/food-details/173735/nutrients",
+    "USDA FDC 175194": "https://fdc.nal.usda.gov/food-details/175194/nutrients",
+    "Reference absorption equation": "https://doi.org/10.1038/s41540-020-00159-1",
+    "Carbohydrate appearance": "https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf",
+    "Lipid transfer": "https://doi.org/10.1016/j.metop.2026.100522",
+    "Stanford study": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/",
+    "Nigerian foods study": "https://pubmed.ncbi.nlm.nih.gov/7168000/"
+  },
+  "focus": "Follow a fixed 100 g serving from swallowing through intestinal uptake, portal blood and lymphatic lipid transport.",
+  "limit": "The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.",
+  "evidence": "USDA FoodData Central supplies the composition. The curves use an independent educational model. Additional study links provide context only.",
+  "related": [],
+  "terms": "USDA FoodData Central, SR Legacy, April 2018. CC0 1.0. Values in grams per 100 g of edible food.",
+  "playback": {
+    "kind": "recorded",
+    "model": "meal",
+    "primary": "Carbohydrate",
+    "portions": [
+      {
+        "title": "Boiled cowpeas",
+        "light": "#cfa36d",
+        "ingredients": [
+          173759
+        ]
+      },
+      {
+        "title": "Boiled black beans",
+        "light": "#633b3e",
+        "ingredients": [
+          173735
+        ]
+      },
+      {
+        "title": "Boiled kidney beans",
+        "light": "#99402e",
+        "ingredients": [
+          175194
+        ]
+      }
+    ],
+    "preparations": {
+      "boiled cowpeas": 0,
+      "cowpeas": 0,
+      "black eyed peas": 0,
+      "cooked beans": 0,
+      "boiled beans": 0,
+      "boiled black beans": 1,
+      "black beans": 1,
+      "boiled kidney beans": 2,
+      "kidney beans": 2,
+      "red beans": 2
+    }
+  }
+}

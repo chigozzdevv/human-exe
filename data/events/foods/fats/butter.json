@@ -1,0 +1,41 @@
+{
+  "order": 87,
+  "category": "Foods and meals",
+  "id": "butter",
+  "name": "Butter in a semolina breakfast",
+  "route": "Oral",
+  "aliases": [
+    "butter",
+    "breakfast with 42 g butter"
+  ],
+  "subcategory": "Fats and oils",
+  "status": "recording",
+  "refs": {
+    "Svensson, Rosenquist and Ohlsson (2011) · Figure 1A and B": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3141546/#F1"
+  },
+  "focus": "Seven hours of triglyceride changes and free fatty acid concentrations in 19 women.",
+  "limit": "The study measured the complete breakfast. The butter provided 35 g of added fat.",
+  "evidence": "Approximate group values from published human study figures. Part of a mixed meal.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "foods/fats/butter.json",
+    "primary": "Change in plasma triglycerides",
+    "pathway": {
+      "route": "meal",
+      "areas": [
+        "lacteal",
+        "lymph",
+        "duct",
+        "heart",
+        "plasma"
+      ],
+      "signals": {
+        "lipid": "0-0",
+        "other": "1-0"
+      },
+      "primary": "0-0",
+      "process": "lipid"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "id": "rice-plantain",
+  "tracks": [
+    {
+      "title": "Rice and fried ripe plantain",
+      "kind": "Study means",
+      "clock": "minutes",
+      "time": [
+        0,
+        30,
+        60,
+        90,
+        120
+      ],
+      "groups": [
+        {
+          "name": "Blood glucose",
+          "unit": "mg/dL",
+          "series": [
+            {
+              "name": "Meal day",
+              "values": [
+                76.375,
+                110.25,
+                95.375,
+                90.625,
+                84.5
+              ],
+              "sem": [
+                2.017,
+                7.228,
+                4.555,
+                5.916,
+                2.952
+              ]
+            },
+            {
+              "name": "Reference day",
+              "values": [
+                72.875,
+                122.875,
+                106.125,
+                106.25,
+                96.125
+              ],
+              "sem": [
+                3.796,
+                2.985,
+                3.912,
+                12.209,
+                7.657
+              ]
+            }
+          ]
+        }
+      ],
+      "note": "Table 4 · Group B · 80 participants. Each group had its own reference day. Values are means with standard errors.",
+      "credit": "Kingsley Omage and Sylvia O. Omage. Food Science & Nutrition 6(1), pp. 220–228. © 2017 the authors. · CC BY 4.0 · Transcribed the two mean and SEM series per table. Labeled meals by preparation. Kept groups and days separate.",
+      "citation": "https://doi.org/10.1002/fsn3.550"
+    }
+  ]
+}

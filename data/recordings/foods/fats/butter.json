@@ -1,0 +1,81 @@
+{
+  "id": "butter",
+  "tracks": [
+    {
+      "title": "Butter & olive oil",
+      "kind": "Figure estimate",
+      "clock": "minutes",
+      "time": [
+        0,
+        60,
+        180,
+        300,
+        420
+      ],
+      "groups": [
+        {
+          "name": "Change in plasma triglycerides",
+          "unit": "mmol/L",
+          "series": [
+            {
+              "name": "Butter meal",
+              "values": [
+                0,
+                0.39,
+                0.45,
+                0.05,
+                -0.17
+              ]
+            },
+            {
+              "name": "Olive oil meal",
+              "values": [
+                0,
+                0.34,
+                0.57,
+                0.17,
+                -0.17
+              ]
+            }
+          ],
+          "digits": 2,
+          "rounding": 0.01,
+          "statistic": "Mean change from fasting"
+        },
+        {
+          "name": "Free fatty acids in plasma",
+          "unit": "mmol/L",
+          "series": [
+            {
+              "name": "Butter meal",
+              "values": [
+                0.35,
+                0.2,
+                0.3,
+                0.51,
+                0.54
+              ]
+            },
+            {
+              "name": "Olive oil meal",
+              "values": [
+                0.33,
+                0.14,
+                0.29,
+                0.47,
+                0.54
+              ]
+            }
+          ],
+          "digits": 2,
+          "rounding": 0.01,
+          "statistic": "Mean concentration"
+        }
+      ],
+      "note": "19 women · On separate mornings, 19 women ate a breakfast with either butter or extra-virgin olive oil mixed into semolina pudding. Each supplied 35 g of added fat. The first chart shows change from fasting. The second shows concentration. The study found no statistically significant difference in total triglyceride response across the three breakfasts tested.",
+      "credit": "Svensson, Rosenquist and Ohlsson (2011) · Postprandial lipid responses to an alpha-linolenic acid-rich oil, olive oil and butter in women: A randomized crossover trial · CC BY 2.0 · Human.exe estimated and rounded the group curves from the published figure. The points omit error bars and individual variation. Squares are butter and circles are olive oil. The third oil is omitted. The triglyceride values overlap at seven hours.",
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3141546/#F1",
+      "study": "breakfast"
+    }
+  ]
+}

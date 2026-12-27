@@ -1,0 +1,77 @@
+{
+  "order": 84,
+  "category": "Foods and meals",
+  "id": "milk",
+  "name": "Milk",
+  "route": "Oral",
+  "aliases": [
+    "370 ml of 2% fairlife milk",
+    "600 ml of full-fat uht milk"
+  ],
+  "subcategory": "Dairy",
+  "status": "recording",
+  "refs": {
+    "de Hart et al. (2021) · Figure 3B": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7917914/#nutrients-13-00614-f003",
+    "Hillesheim et al. (2025) · Figure 2A and D": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12519632/#Fig2",
+    "PDB 5DJ4 · Leucine": "https://www.rcsb.org/structure/5DJ4",
+    "PDB 3FGU · Glucose": "https://www.rcsb.org/structure/3FGU"
+  },
+  "focus": "Leucine over five hours with 2% milk or changes in glucose and insulin over six hours with full-fat milk.",
+  "limit": "These are two studies with different milk products, participants and portions. Keep the curves separate.",
+  "evidence": "Approximate group values from published human study figures. Specific preparation at rest.",
+  "related": [
+    {
+      "id": "yoghurt",
+      "variant": "600 mL of full-fat UHT milk",
+      "minutes": 360
+    }
+  ],
+  "playback": {
+    "kind": "recorded",
+    "recording": "foods/dairy/milk.json",
+    "primary": [
+      "Plasma leucine",
+      "Change in serum glucose"
+    ],
+    "preparations": {
+      "370 ml of 2% fairlife milk": 0,
+      "600 ml of full fat uht milk": 1
+    },
+    "drinkable": true,
+    "pathway": [
+      {
+        "route": "liquid",
+        "areas": [
+          "absorption",
+          "portal",
+          "liver",
+          "plasma",
+          "muscle",
+          "binding"
+        ],
+        "signals": {
+          "amino": "0-0"
+        },
+        "binding": "5DJ4",
+        "process": "amino"
+      },
+      {
+        "route": "liquid",
+        "areas": [
+          "absorption",
+          "portal",
+          "plasma",
+          "pancreas",
+          "islet",
+          "binding"
+        ],
+        "signals": {
+          "glucose": "0-0",
+          "insulin": "1-0"
+        },
+        "binding": "3FGU",
+        "process": "sugar"
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "order": 81,
+  "category": "Foods and meals",
+  "id": "chicken",
+  "name": "Chicken breast cooked in olive oil",
+  "route": "Oral",
+  "aliases": [
+    "chicken",
+    "174 g of diced chicken breast prepared with 7 g of olive oil"
+  ],
+  "subcategory": "Eggs, meat and fish",
+  "status": "recording",
+  "refs": {
+    "Kouw et al. (2022) · Figure 2a and b": "https://doi.org/10.1017/S0007114521004906",
+    "PDB 5DJ4 · Leucine": "https://www.rcsb.org/structure/5DJ4"
+  },
+  "focus": "Plasma leucine and lysine for five hours in a group of 12 young men.",
+  "limit": "The preparation includes 7 g of olive oil. The two chart series cover only times shared by the article text and the figure.",
+  "evidence": "Approximate group values from published human study figures. Specific preparation at rest.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "foods/protein/chicken.json",
+    "primary": "Plasma leucine",
+    "binding": "5DJ4",
+    "pathway": {
+      "route": "meal",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "plasma",
+        "muscle",
+        "binding"
+      ],
+      "signals": {
+        "amino": "0-0",
+        "other": "1-0"
+      },
+      "primary": "0-0",
+      "process": "amino"
+    }
+  }
+}
