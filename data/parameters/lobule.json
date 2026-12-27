@@ -1,0 +1,8 @@
+{
+  "reference": "BodyParts3D",
+  "portal": "FJ3126",
+  "artery": "FJ3091",
+  "vein": "FJ2415",
+  "female": { "centreMm": [-2.59, 1147.31, 39.64], "yaw": -0.48 },
+  "male": { "centreMm": [15.30, 1216.74, 54.76], "yaw": -0.355 }
+}
