@@ -1,9 +1,10 @@
 import './engine.ts'
-import { packAtlas } from './atlas.ts'
 import { packAssets } from './pack.ts'
 import { copyFileSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs'
 
-const packs = { ...packAssets(), ...await packAtlas(), ...await packAtlas('interiors') }
+const geometry = packAssets()
+const { packAtlas } = await import('./atlas.ts')
+const packs = { ...geometry, ...await packAtlas(), ...await packAtlas('interiors') }
 const folder = 'public/models'
 mkdirSync(folder, { recursive: true })
 for (const file of readdirSync(folder)) {
