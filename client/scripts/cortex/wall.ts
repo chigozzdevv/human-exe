@@ -1,6 +1,7 @@
-import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three'
+import { BufferGeometry, Float32BufferAttribute, Triangle, Vector3 } from 'three'
 import { exchangeBed,type Channel,type Station } from '../../src/viewer/flow/capillaries.ts'
 import { refine } from '../subdivide.ts'
+import { surface } from '../alignment/surface.ts'
 import { junction } from '../vascular/junction.ts'
 
 const sides=12
@@ -107,4 +108,31 @@ export function capillaryWall(paths:Station[][],capillary:Set<Station>){
   geometry.setIndex(indices)
   geometry.computeVertexNormals()
   return {geometry,inlet:terminal}
+}
+
+export function clearances(geometry:BufferGeometry,paths:Station[][],points:Station[]){
+  const {position}=geometry.attributes
+  const vertices=Array.from({length:position.count},(_,i)=>new Vector3().fromBufferAttribute(position,i))
+  const faces:Triangle[]=[],indices=geometry.index!.array
+  for(let i=0;i<indices.length;i+=3){
+    faces.push(new Triangle(vertices[indices[i]],vertices[indices[i+1]],vertices[indices[i+2]]))
+  }
+  const wall=surface(faces)
+  const nearest=new Map(points.map(node=>[node,node.r]))
+  const p=new Vector3(),surfaceAt=new Vector3(),normal=new Vector3()
+  for(const path of paths)for(let i=1;i<path.length;i++){
+    const a=path[i-1],b=path[i]
+    const length=a.v.distanceTo(b.v)
+    const n=Math.ceil(length/(.14*Math.min(a.r,b.r)))
+    let limit=Infinity
+    for(let j=0;j<n;j++){
+      p.lerpVectors(a.v,b.v,(j+.5)/n)
+      limit=Math.min(limit,wall.nearest(p,surfaceAt,normal))
+    }
+    // Distance to a fixed surface changes by at most the distance between samples.
+    limit-=length/(2*n)+.004
+    if(limit<=0)throw Error('No cortical clearance at '+a.v.toArray())
+    for(const node of [a,b])nearest.set(node,Math.min(nearest.get(node)!,limit))
+  }
+  return points.map(node=>Math.floor(1000*nearest.get(node)!))
 }

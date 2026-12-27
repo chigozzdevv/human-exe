@@ -3,6 +3,7 @@ import {
   Vector3, type OrthographicCamera, type WebGLRenderer, type WebGLRenderTarget,
 } from 'three'
 import type { Vitals } from '../../simulation/vitals.ts'
+import { field,type scan } from './scan.ts'
 import { markers, capillaryMarkers, type Concentrations } from './markers.ts'
 import { pial,territory } from './pial.ts'
 import { particles } from './particles.ts'
@@ -73,7 +74,7 @@ export function cerebralRoute(body:Anatomy,brain:Anatomy,sampled?:Sample) {
   return {bed,core,transform,site,tissueSite,world,tangent,start,end,paths,projection,capillary,zoomRange,ring}
 }
 
-export function cerebral(body:Anatomy,brain:Anatomy,sampled?:Sample) {
+export function cerebral(body:Anatomy,brain:Anatomy,sampled?:Sample,volume?:ReturnType<typeof scan>) {
   const network=body.vessels!
   const route=cerebralRoute(body,brain,sampled)
   const areas=[true,false].map(left=>territory(network,brain.parts.get('cortex')!,route,left))
@@ -84,15 +85,18 @@ export function cerebral(body:Anatomy,brain:Anatomy,sampled?:Sample) {
   micro.scale.setScalar(1e-6)
   const scene=new Group()
   micro.renderOrder=1
-  const dots=particles(1728,false)
+  const stem=capillaryMarkers(route)
+  const dots=particles(1536+stem.transit.capacity('plasma',16),false)
   const trees=areas.map((area,i)=>pial(area,route,map.ends[i]))
   scene.add(...trees.map(t=>t.scene))
-  const stem=capillaryMarkers(route)
   scene.add(macro,micro,dots.points)
+  const tissue=volume&&route.projection&&field(volume,route.world.clone().multiply(route.projection),true)
+  if(tissue)scene.add(tissue.mesh)
   const projected=new Vector3()
   function draw(renderer:WebGLRenderer,camera:OrthographicCamera,out:WebGLRenderTarget|null,depth:number,clock:number,vital:Vitals,s?:Concentrations) {
     const span=camera.top-camera.bottom
     const focus=1-ease(span,.004,.12)
+    tissue?.align(route.site,span*1e6,focus)
     const extent=camera.far-camera.near
     const next=ease(depth,.61,.86)*(s?.81:.58)
     macro.material.uniforms.alpha.value=next*ease(span,.00065,.0057)
@@ -131,6 +135,7 @@ export function cerebral(body:Anatomy,brain:Anatomy,sampled?:Sample) {
   }
   function dispose() {
     dots.dispose()
+    tissue?.dispose()
     for(const tree of trees)tree.dispose()
     for(const mesh of [macro,micro]) {mesh.geometry.dispose();mesh.material.dispose()}
   }

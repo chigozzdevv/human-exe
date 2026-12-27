@@ -59,6 +59,9 @@ export function checkTransit(head:ReturnType<typeof cerebral>,shell:Pick<ReturnT
   const transform=world.clone().premultiply(new Matrix4().makeScale(1e6,1e6,1e6))
   assert.ok(sampled&&projection)
   assert.equal(transit.legs.length,22)
+  for(const station of head.route.paths[0].slice(head.route.zoomRange[0],head.route.zoomRange[1])){
+    assert.ok(station.clearance&&station.clearance>0&&station.clearance<=station.r+.001)
+  }
   const exposure={strength:1,product:1,tissue:0,net:0}
   const p=new Vector3()
   for(const feed of transit.feeds){
@@ -73,7 +76,7 @@ export function checkTransit(head:ReturnType<typeof cerebral>,shell:Pick<ReturnT
       assert.ok(Math.abs(fraction-leg.line.fraction)<.001)
     }
   }
-  for(const t of [0,12.318,.52]){
+  for(const t of [0,12.318,.521,19.41]){
     const close:Vector3[]=[]
     corticalFlow(sampled,t,exposure,q=>close.push(q.clone().applyMatrix4(projection)))
     for(const kind of ['cell','plasma'] as const){
@@ -99,7 +102,7 @@ export function checkTransit(head:ReturnType<typeof cerebral>,shell:Pick<ReturnT
       })
       if(kind==='plasma')assert.equal(slots.size,corticalSolutes)
       else assert.ok(slots.size>=4&&slots.size<=5)
-      assert.ok(kind==='cell'?seen.size<1984:seen.size<4*(1830-68))
+      assert.ok(seen.size<transit.capacity(kind,1))
       let matches=0
       transit.each(kind,t+.0001,(point,_,__,id)=>{
         const before=seen.get(id)

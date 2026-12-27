@@ -4,7 +4,7 @@ import { Mesh } from 'three'
 import layout from '../../../data/parameters/pial.json' with {type:'json'}
 import { treePair } from '../../src/viewer/flow/tree.ts'
 import { wall } from './wall.ts'
-import { capillaryWall } from '../cortex/wall.ts'
+import { capillaryWall,clearances } from '../cortex/wall.ts'
 import { plexus } from '../../src/viewer/flow/plexus.ts'
 import bed from '../../../data/parameters/capillaries.json' with {type:'json'}
 import atlas from '../../../studio/assets/atlas/manifest.json' with {type:'json'}
@@ -41,7 +41,7 @@ export async function packCortex(raw:Buffer){
     return info.accessors.push({bufferView,count,...attrs})-1
   }
   if(atlas.cortical!==bed.source.cortical)throw Error('Stale cortical sample')
-  const {paths,capillary}=plexus(bed)
+  const {paths,capillary,points}=plexus(bed)
   for(const side of [1,-1,0]){
     const tree=side>0?layout.left:layout.right
     const {geometry,inlet}=side?wall(treePair(cortex,tree,side)):capillaryWall(paths,new Set(capillary))
@@ -66,7 +66,8 @@ export async function packCortex(raw:Buffer){
     const indices=accessor(new Uint8Array(index.buffer),'TRIANGLES',index.length,4,{componentType:5125,type:'SCALAR'})
     const mesh=info.meshes.push({primitives:[{attributes,indices}]})-1
     const name=side===0?'cortical_bed':side>0?'pial_l':'pial_r'
-    const node=info.nodes.push({mesh,name,scale:[1e-6,1e-6,1e-6],extras:{pial:{side,inlet,tree:side?tree:bed}}})-1
+    const source=side?tree:{...bed,clearance:clearances(geometry,paths,points)}
+    const node=info.nodes.push({mesh,name,scale:[1e-6,1e-6,1e-6],extras:{pial:{side,inlet,tree:source}}})-1
     info.scenes[0].nodes.push(node)
     geometry.dispose()
   }

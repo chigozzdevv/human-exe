@@ -23,7 +23,7 @@ test('embedded interior assets match the source inventory and the hosted, integr
   assert.deepEqual(Object.keys(interiors).sort(),Object.keys(details).sort())
   assert.equal(html.match(/id="interior-/g)?.length,Object.keys(details).length)
   for(const [id,record]of Object.entries(interiors)){
-    const ext=id==='tract'?'vtk':id==='kidney'?'vol':'glb'
+    const ext=id==='tract'?'vtk':id==='kidney'||id==='cortex'?'vol':'glb'
     const source=readFileSync('../studio/assets/interiors/'+id+'.'+ext)
     assert.equal(sha(source),details[id as keyof typeof details])
     const entry='id="interior-'+id+'">'

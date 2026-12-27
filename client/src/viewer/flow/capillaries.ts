@@ -1,7 +1,7 @@
 import type { Vector3 } from 'three'
 import { perfusion } from './pressure.ts'
 
-export type Station={v:Vector3,r:number}
+export type Station={v:Vector3,r:number,clearance?:number}
 export type Channel={
   nodes:Station[],lengths:number[],volume:number[],resistance:number,
   start:number,end:number,flow:number,path:number,
@@ -73,7 +73,8 @@ function streamline(channels:Channel[],fraction:number){
       const length=c.lengths[i]-c.lengths[i-1]
       const area=(c.volume[i]-c.volume[i-1])/length
       // Compress the visible speed range while retaining the direction and relative share at each fork.
-      const time=length/81*(area/(Math.PI*36**2*Math.abs(c.flow)))**.24
+      const ratio=area/(Math.PI*49**2*Math.abs(c.flow))
+      const time=length*(.016+.17*Math.min(1.7,ratio**.81))
       route.push(c.nodes[forward?i:i-1])
       steps.push(steps.at(-1)!+time)
     }

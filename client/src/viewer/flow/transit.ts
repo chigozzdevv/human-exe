@@ -16,9 +16,9 @@ export const corticalSolutes=49
 const rate=.206
 const soluteRate=.281
 const spacing=54.6
-const fork=-11
-const lead=-24
-const end=21
+const fork=-55
+const start=(kind:Kind)=>kind==='cell'?-90:-67
+const end=60
 const join=400
 const span=40
 const wrap=(i:number,n:number)=>i-n*Math.floor(i/n)
@@ -45,6 +45,7 @@ function itinerary(line:Line,stations:Station[]){
   const outlet=route.findIndex(n=>n.v.x===545)
   const feeder=route.findIndex(n=>n.v.x===join)
   if(outlet<=feeder||feeder<0||entry!==-1&&exit-entry!==80)throw Error('Broken cortical passage')
+  const inner=route.map(({v,r,clearance})=>({v,r:Math.min(r,clearance??r)}))
   const before=steps[outlet],after=steps.at(-1)!
   const first=steps[entry],last=steps[exit]
   const knots=route.slice(0,outlet+1).map(node=>node.v.x)
@@ -64,19 +65,25 @@ function itinerary(line:Line,stations:Station[]){
         return change(a.r,b.r,x-i)
       }
     }
-    return sectionAt(route,steps,d,out)
+    const radius=sectionAt(inner,steps,d,out)
+    if(entry!==-1&&Math.abs(t)<half(kind)+.095){
+      const edge=stations[t<0?0:80]
+      return change(edge.r,radius,ease(out.distanceTo(edge.v),0,.19*edge.r))
+    }
+    return radius
   }
   function center(t:number,speed:number,kind:Kind,out:Vector3){
     if(t>=fork)return travel(t,kind,out)
+    const lead=start(kind)
     const u=(t-lead)/(fork-lead)
     const x=u>0?join+145*u*u+Math.min(16,speed)*(t-lead)*(1-u):join+speed*(t-lead)
-    const r=sectionAt(route,knots,Math.max(x,knots[0]),out)
+    const r=sectionAt(inner,knots,Math.max(x,knots[0]),out)
     if(x<=join)out.y+=(bend(x)-out.y)*ease(x,-550,-450)*(1-ease(x,375,join))
     return r
   }
   const beforeFork=new Vector3(),afterFork=new Vector3(),dir=new Vector3(),normal=new Vector3(0,1,0)
   const sides:Vector3[]=[]
-  const resolution=13
+  const resolution=7
   for(let j=0;j<=(end-fork)*resolution;j++){
     const age=fork+j/resolution
     center(age-.14,1,'cell',beforeFork)
@@ -130,6 +137,7 @@ function pool(legs:ReturnType<typeof itinerary>[],core:boolean,share:number,ring
     const n=blood?corticalCells:corticalSolutes
     const cadence=(blood?rate:soluteRate)*(core?1:total/share)
     const speedMin=blood?2.82:14.9
+    const lead=start(kind)
     const first=Math.floor((-time+lead-(950+distal.start)/speedMin)*cadence*n)-n
     const last=Math.ceil((-time+end+distal.stop)*cadence*n)+n
     const bias=core?0:.33
@@ -163,11 +171,12 @@ function pool(legs:ReturnType<typeof itinerary>[],core:boolean,share:number,ring
       const align=ease(p.x,join,533)
       const twist=.105*Math.sin(.0094*p.x-.412*time)+.069*Math.cos(1.34*time-.014*p.x)
       const phi=(blood?Math.atan2(b,a):id*2.114)+twist
-      const width=Math.min(32,Math.max(0,radius-(blood?5.1:1.28))*.56)
+      const width=Math.min(32,Math.max(0,radius-(blood?5.1:1.28))*.64)
       const split=ease(age,lead,fork-1)
       const relax=1-ease(age,end-3.3,end)
       const ringGap=core?ease(Math.abs(age),path.half(kind),path.half(kind)+.22):1
-      const delta=distance*(1+split*(width/32-1))*ease(x,-700,-550)*relax*ringGap
+      const offset=distance*(1+split*(width/32-1))
+      const delta=Math.min(offset,Math.max(0,radius-(blood?4.7:.64)))*ease(x,-700,-550)*relax*ringGap
       if(delta>.0001){
         path.lateral(age,y)
         y.lerp(up,1-split)
@@ -193,10 +202,17 @@ export function corticalTransit(lines:Line[],stations:Station[],ends:Ends,ring:R
   const share=legs.filter(s=>s.entry>=0).reduce((a,s)=>a+s.line.fraction,0)
   if(!(share>0&&share<1))throw Error('Cortical exchange requires perfusion')
   const distal=extension(ends)
+  function capacity(kind:Kind,stride:number){
+    const cells=kind==='cell'
+    const slots=cells?corticalCells:corticalSolutes
+    const duration=end+distal.stop-start(kind)+(950+distal.start)/(cells?2.82:14.9)
+    const total=slots*(duration*(cells?rate:soluteRate)/share+4)+8
+    return Math.ceil(total/stride)+2
+  }
   const feeds=[pool(legs,true,share,ring,distal),pool(legs,false,share,ring,distal)]
   function each(kind:Kind,clock:number,emit:Visit,stride=1,focus?:Vector3,reach=0){
     if(!Number.isInteger(stride)||stride<1||!Number.isFinite(clock))throw RangeError('Invalid cortical sample')
     for(const flow of feeds)flow.visit(kind,clock,emit,stride,focus,reach)
   }
-  return {each,share,legs,feeds}
+  return {each,share,legs,feeds,capacity}
 }

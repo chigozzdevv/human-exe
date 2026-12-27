@@ -9,6 +9,7 @@ import { erythrocyte,cellPaint } from './erythrocyte.ts'
 import type { cerebral } from './cerebral.ts'
 import type { Descent } from './descent.ts'
 import { signals,barrierFlow } from './exchange.ts'
+import { field } from './scan.ts'
 import { converted,soluteFade,soluteDepth } from './transit.ts'
 import { particles,seed } from './particles.ts'
 
@@ -21,6 +22,8 @@ export function bed(head:Head,neuron?:Specimen){
   const channel=sampled,projection=route.projection
   const series=slide(0x190f1b),blood=corpuscles(series,sampled)
   const root=new Group(),close=new Group()
+  const tissue=neuron?.volume&&field(neuron.volume,projection)
+  if(tissue)root.add(tissue.mesh)
   const context:Mesh[]=[]
   if(neuron){
     for(const [base,tint]of [[neuron.full,0xc58163],[neuron.layers.get('astrocytes')!,0x40868f],
@@ -75,10 +78,10 @@ export function bed(head:Head,neuron?:Specimen){
     return mesh
   }
   const front=wall(true),back=wall(false)
-  const dust=particles(1830)
+  const dust=particles(stem.transit.capacity('plasma',4)+128)
   const cell=erythrocyte(21)
   const paint=cellPaint(new Color(0x49131b),near,range)
-  const fleet=new InstancedMesh(cell,paint,1984)
+  const fleet=new InstancedMesh(cell,paint,stem.transit.capacity('cell',1))
   fleet.frustumCulled=false
   fleet.setColorAt(0,new Color())
   const o=new Object3D(),pigment=new Color()
@@ -94,6 +97,7 @@ export function bed(head:Head,neuron?:Specimen){
     range.value=span
     coat.value=opening
     section.value=detail
+    tissue?.align(focus,span,1)
     front.visible=back.visible=opening>0
     close.visible=opening>0&&focus.distanceToSquared(route.capillary[40].v)<16*span**2
     for(const mesh of context)mesh.visible=span<540
@@ -155,6 +159,7 @@ export function bed(head:Head,neuron?:Specimen){
     fleet.dispose()
     cell.dispose()
     dust.dispose()
+    tissue?.dispose()
   }
   return {head,root,refresh,dispose,fleet}
 }

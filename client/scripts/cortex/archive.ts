@@ -40,14 +40,16 @@ function contents(source:Buffer,base:number){
   })
 }
 
-export function* blocks(shard:Buffer,bits:number,selected:Map<number,Grid>) {
+export function* blocks(shard:Buffer,bits:number,selected:Map<number,Grid>,compressed=true) {
   const base=16*2**bits
   for(let i=0;i<2**bits;i++){
     const a=base+integer(shard,2*i),b=base+integer(shard,2*i+1)
     if(a===b)continue
     for(const {key,start,end} of contents(gunzipSync(shard.subarray(a,b)),base)){
       const q=selected.get(key)
-      if(q)yield {q,raw:gunzipSync(shard.subarray(start,end))}
+      if(!q)continue
+      const bytes=shard.subarray(start,end)
+      yield {q,raw:compressed?gunzipSync(bytes):bytes}
     }
   }
 }

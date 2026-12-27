@@ -1,7 +1,7 @@
 import { BufferAttribute, CatmullRomCurve3, Vector3, type Mesh } from 'three'
 
-export const cellSurface = new Vector3(1.588541,7.203126,-9.930132)
-export const capillary = new Vector3(8.104167,13.5625,1.041667)
+export const cellSurface = Object.freeze(new Vector3(1.588541,7.203126,-9.930132))
+export const capillary = Object.freeze(new Vector3(8.104167,13.5625,1.041667))
 
 type Segment = [number,number,number,number]
 

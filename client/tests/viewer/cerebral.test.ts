@@ -237,7 +237,7 @@ test('the vessel, contact and neuron share micrometre coordinates through all re
   const m=new MeshBasicMaterial({side:DoubleSide})
   try {
     const direction=cellSurface.clone().sub(capillary).normalize()
-    const ray=new Raycaster(capillary,direction,0,20)
+    const ray=new Raycaster(capillary.clone(),direction,0,20)
     for(const g of [cell.full,cell.fine]){
       const [hit]=ray.intersectObject(new Mesh(g,m))
       assert.ok(hit.point.distanceTo(cellSurface)<.018)
@@ -251,4 +251,33 @@ test('the vessel, contact and neuron share micrometre coordinates through all re
       assert.ok(hit&&hit.distance<.078)
     }
   } finally {cell.dispose();m.dispose()}
+})
+
+test('the H01 cortical field registers vessel labels at all 81 microscope stations',async()=>{
+  const {scan,coordinates}=await import('../../src/viewer/flow/scan.ts')
+  const bytes=Uint8Array.from(gunzipSync(readFileSync('assets/cortex.bin.gz')))
+  const field=scan(bytes.buffer)
+  const geometry=await load('cortical')
+  try{
+    const {width,height,depth,data}=field.image
+    assert.ok(data instanceof Uint8Array)
+    assert.deepEqual([width,height,depth],[240,240,80])
+    const dimensions=new Vector3(width,height,depth)
+    const colors=new Set<number>()
+    let somata=0
+    for(let i=0;i<data.length;i+=4){
+      colors.add(data[i])
+      if(data[i+1]>0)somata++
+    }
+    assert.equal(colors.size,16)
+    assert.equal(somata,505560)
+    for(const {center}of geometry.capillary!.stations){
+      const {x,y,z}=coordinates(center).multiply(dimensions).floor()
+      assert.ok(data[(x+width*(y+height*z))*4+2]>0,'Missing vessel at '+center.toArray())
+    }
+    assert.throws(()=>scan(new ArrayBuffer(64)),/Incomplete/)
+  }finally{
+    geometry.dispose()
+    field.dispose()
+  }
 })

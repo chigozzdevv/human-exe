@@ -181,7 +181,7 @@ export function createAtlas(renderer: WebGLRenderer) {
           ['both',()=>{
             if(!head||head.network!==a.vessels||head.sampled!==cortex.capillary){
               head?.dispose()
-              head=cerebral(a,brain,cortex.capillary)
+              head=cerebral(a,brain,cortex.capillary,cortex.cortex?.volume)
             }
             detail?.mount(head,cortex.cortex)
             return {scene:head.scene,camera:cameras[1].camera}
@@ -556,7 +556,7 @@ export function createAtlas(renderer: WebGLRenderer) {
     const brainFrame = depth>0 && (depth<2 || direct || emerging!=null&&emerging>.49) ? sample(1) : null
     if(brainFrame && get(0) && (head?.network!==get(0)!.vessels || head?.sampled!==get(5)?.capillary)) {
       head?.dispose()
-      head=cerebral(get(0)!,brainFrame.a,get(5)?.capillary)
+      head=cerebral(get(0)!,brainFrame.a,get(5)?.capillary,get(5)?.cortex?.volume)
     }
     if(brainFrame&&auto&&observation?.exposure){
       brainFrame.pose=neuralPose(brainFrame.a,brainFrame.pose,w/h,observation,head?.route.tissueSite)

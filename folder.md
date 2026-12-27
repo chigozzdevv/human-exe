@@ -99,6 +99,7 @@ Human.exe/
 │   │   │   ├── fit.ts
 │   │   │   ├── mask.ts
 │   │   │   ├── passage.ts
+│   │   │   ├── scan.ts
 │   │   │   ├── supply.ts
 │   │   │   ├── volume.ts
 │   │   │   └── wall.ts
@@ -389,6 +390,7 @@ Human.exe/
 │   │   │   │   ├── pressure.ts
 │   │   │   │   ├── receptor.ts
 │   │   │   │   ├── routes.ts
+│   │   │   │   ├── scan.ts
 │   │   │   │   ├── seam.ts
 │   │   │   │   ├── socket.ts
 │   │   │   │   ├── streamline.ts
@@ -812,6 +814,7 @@ Human.exe/
 │   │   ├── capillaries.json
 │   │   ├── channel.json
 │   │   ├── circulation.json
+│   │   ├── cortex.json
 │   │   ├── delivery.json
 │   │   ├── distribution.json
 │   │   ├── endocrine.json
@@ -1155,6 +1158,7 @@ Human.exe/
 │   │   │   ├── chambers.glb
 │   │   │   ├── chest-female.glb
 │   │   │   ├── chest-male.glb
+│   │   │   ├── cortex.vol
 │   │   │   ├── glomerulus.glb
 │   │   │   ├── hepatocyte.glb
 │   │   │   ├── kidney.vol

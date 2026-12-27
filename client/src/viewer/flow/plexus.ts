@@ -23,11 +23,13 @@ export function specimen(reference:Sample) {
   return new Matrix4().makeTranslation(1070,26,-28).multiply(frame.invert())
 }
 
-type Layout={points:number[][],sample:number,paths:number[][],traced:number[][]}
+type Layout={points:number[][],clearance?:number[],sample:number,paths:number[][],traced:number[][]}
 
 export function plexus(layout:Layout,sample?:Sample){
   const projection=sample && specimen(sample)
-  const points=layout.points.map(([x,y,z,r])=>({v:point(x*.001,y*.001,z*.001),r:r*.001}))
+  const points:Station[]=layout.points.map(([x,y,z,r],i)=>({
+    v:point(x*.001,y*.001,z*.001),r:r*.001,clearance:layout.clearance&&layout.clearance[i]*.001,
+  }))
   const capillary=points.slice(layout.sample,layout.sample+81)
   if(sample&&projection)for(const [i,station]of sample.stations.entries()){
     const node=capillary[i],v=station.center.clone().applyMatrix4(projection)
@@ -36,7 +38,7 @@ export function plexus(layout:Layout,sample?:Sample){
     node.r=station.radius
   }
   const paths=layout.paths.map(path=>path.map(index=>points[index]))
-  return {paths,projection,capillary}
+  return {paths,projection,capillary,points}
 }
 
 export function extension(path:Station[],start:boolean,mesh:BufferGeometry,rim:number[]){

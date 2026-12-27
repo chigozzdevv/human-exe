@@ -1,12 +1,13 @@
 import { Box3,BufferAttribute,type BufferGeometry,Mesh,Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { scan } from '../flow/scan.ts'
 import { tissuePath } from '../flow/cortex.ts'
 import { unpack } from '../geometry.ts'
 
 type Contact={id:string,kind:number,pre:number[],post:number[]}
 export type Specimen=Awaited<ReturnType<typeof specimen>>
 
-export async function specimen(tissue:ArrayBuffer,encoded:(id:string)=>string|undefined){
+export async function specimen(tissue:ArrayBuffer,encoded:(id:string)=>string|undefined,field?:ArrayBuffer){
   async function cell(id:string) {
     const [{geometry,scale}]=await unpack(id,encoded(id))
     const positions=Float32Array.from(geometry.attributes.position.array,n=>n*scale*100)
@@ -29,10 +30,12 @@ export async function specimen(tissue:ArrayBuffer,encoded:(id:string)=>string|un
   const pre=new Vector3().fromArray(site.pre),post=new Vector3().fromArray(site.post)
   const contact=post.clone().lerp(pre,.5)
   const box=new Box3().setFromCenterAndSize(contact,new Vector3(1.3,1.42,1.35))
+  const volume=field&&scan(field)
   const dispose=()=>{
+    volume?.dispose()
     for(const g of layers.values())g.dispose()
     full.dispose()
     fine.dispose()
   }
-  return {full,fine,layers,pre,post,contact,contacts,box,dispose,routes:routes.map(tissuePath)}
+  return {full,fine,volume,layers,pre,post,contact,contacts,box,dispose,routes:routes.map(tissuePath)}
 }

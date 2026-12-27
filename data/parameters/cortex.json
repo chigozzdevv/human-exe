@@ -1,0 +1,39 @@
+{
+  "title": "H01 human temporal cortex",
+  "source": "https://h01-release.storage.googleapis.com/data.html",
+  "citation": "Shapson-Coe et al., Science 384, 2024, doi:10.1126/science.adk4858",
+  "credit": "Lichtman Lab at Harvard University and Connectomics at Google",
+  "license": "CC BY 4.0",
+  "release": "20210601",
+  "anchorNm": [2447328, 502944, 34122],
+  "pitchNm": [2048, 2048, 2112],
+  "start": [1075, 171, 1],
+  "size": [240, 240, 80],
+  "changes": "Co-registered crop of the electron micrographs, soma locations and vessel labels. Intensities are windowed and quantized. The outlying texture repeats for visual continuity.",
+  "inputs": {
+    "em": {
+      "file": "4nm_raw/2048.0x2048.0x2112.0_hp_q60/0.shard",
+      "sha256": "07f59a1bed4af54b9ea09f330a6eb6f5cfa8be56b08a2d899c05eb996d1e2904",
+      "shape": [2016, 1393, 83],
+      "chunk": [64, 64, 64],
+      "bits": 2,
+      "reduction": [1, 1, 1]
+    },
+    "somata": {
+      "file": "cell_bodies/1024.0x1024.0x2112.0/0.shard",
+      "sha256": "7b8637340f5a2bc442d85b8c41e7e02619e62163ba9573ebe482a0de3b184e69",
+      "shape": [4031, 2785, 83],
+      "chunk": [128, 128, 64],
+      "bits": 2,
+      "reduction": [2, 2, 1]
+    },
+    "vessels": {
+      "file": "blood_vessels_segmented/1024x1024x1056/0.shard",
+      "sha256": "5e1f1830e754c64097a53423c6a468252b6917f5c4b8b6b4ed123318503ee83f",
+      "shape": [4031, 2785, 165],
+      "chunk": [64, 64, 64],
+      "bits": 5,
+      "reduction": [2, 2, 2]
+    }
+  }
+}

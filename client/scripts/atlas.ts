@@ -18,7 +18,7 @@ export async function packAtlas(group:'atlas'|'interiors'='atlas') {
   if(digest(filter)!==details.glomerulus)throw Error('Source changed for glomerulus')
   const renal=await (reference??=corpuscle(filter))
   const atlas = Object.fromEntries(await Promise.all(Object.entries(group==='atlas' ? sources : details).map(async ([id, expected]) => {
-    const raw = readFileSync('../studio/assets/' + group + '/' + id + (id==='tract'?'.vtk':id==='kidney'?'.vol':'.glb'))
+    const raw = readFileSync('../studio/assets/' + group + '/' + id + (id==='tract'?'.vtk':id==='kidney'||id==='cortex'?'.vol':'.glb'))
     if (digest(raw) !== expected) throw Error('Source changed for ' + id)
     const content=id.startsWith('renal-')?await renal.pack(raw):id==='brain'?await packCortex(raw):id==='tract'?fittedTract(raw):id.startsWith('chest-')?await airwayPack(raw,id.slice(6)):
       /^(overview|anatomy)-/.test(id)?aligned(raw,id,expected,{renal}):raw
