@@ -1,0 +1,218 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+import { test } from 'node:test'
+import { Mesh, MeshBasicMaterial, Triangle, Vector3 } from 'three'
+import type { Body } from '#player'
+import { prepare } from '../../src/viewer/atlas/assets.ts'
+import { catalog } from '../../src/viewer/atlas/catalog.ts'
+import { assemble, unpack } from '../../src/viewer/geometry.ts'
+import { connect, type VascularModel } from '../../src/viewer/flow/routes.ts'
+import { perfuse } from '../../src/viewer/flow/streams.ts'
+import { exposure } from '../../src/simulation/circulation.ts'
+import { outerShell, surface, triangles, vertices } from '../../scripts/alignment/surface.ts'
+
+function check(body: Body, network: VascularModel, skin: Triangle[], vessels: Mesh[], outer = surface(skin)) {
+  const shell = body === 'male' && network.id.includes('-') ? surface(skin) : outer
+  function enclosed(name: string, points: Vector3[], faces: Triangle[]) {
+    const outside = points.find(p => !outer.inside(p))
+    assert.ok(!outside, `${name} outside skin at ${outside?.toArray()} mm`)
+    const cut = faces.find(shell.intersects)
+    assert.ok(!cut, `${name} crosses skin near ${cut?.a.toArray()} mm`)
+  }
+  function checkMesh(mesh: Mesh) {
+    const points = vertices(mesh)
+    assert.ok(points.length && mesh.geometry.index?.count, mesh.name)
+    enclosed(mesh.name, points, triangles(mesh, points))
+  }
+  for (const vessel of vessels) checkMesh(vessel)
+  checkMesh(network.fluid)
+  for (const repair of network.repairs) checkMesh(repair)
+}
+
+for (const body of ['female', 'male'] as const) {
+  test(body + ' vessels and flow stay inside the detailed and overview skins', async () => {
+    let previous: Vector3[] | undefined
+    let outer: ReturnType<typeof surface> | undefined
+    for (const tier of ['anatomy', 'overview']) {
+      const id = tier + '-' + body
+      const bytes = gunzipSync(readFileSync('assets/' + id + '.bin.gz'))
+      const atlas = await prepare(Uint8Array.from(bytes).buffer, id)
+      const chest=atlas.bounds.get('pulmonary_vessels')!
+      const head=atlas.bounds.get('arteries_head')!
+      assert.ok(chest.max.y<head.min.y)
+      assert.ok(chest.intersectsBox(atlas.bounds.get('heart')!))
+      const skin = triangles(atlas.parts.get('skin')!)
+      const vessels = [...atlas.parts.values()].filter(m => catalog.get(m.name)?.system === 'vessels')
+      assert.equal(vessels.length, 22)
+      if (body === 'male' && tier === 'anatomy') outer = surface(outerShell(skin))
+      const network = atlas.vessels!
+      check(body, network, skin, vessels, outer)
+      continuity(network, vessels)
+      const samples = network.branches.flatMap(b => [.12,.51,.85].map(t => {
+        const p = new Vector3()
+        b.sample(t, p)
+        return p
+      }))
+      if (previous) assert.ok(samples.every((p,i) => p.distanceTo(previous![i]) < .00001), id+' detail switch displaced flow')
+      previous = samples
+      const carotid = network.branches.find(e=>e.to==='lCarotid')!
+      const y = body === 'female' ? 1471.30981 : 1558.23615
+      const i = carotid.stations.findIndex(s=>s.p.y*1000>y)
+      const a = carotid.stations[i-1].p.clone().multiplyScalar(1000)
+      const b = carotid.stations[i].p.clone().multiplyScalar(1000)
+      assert.equal(carotid.names[carotid.native[i-1]],'carotid_l')
+      assert.ok(surface(triangles(atlas.parts.get('carotid_l')!)).inside(a.lerp(b,(y-a.y)/(b.y-a.y))))
+      for (const kind of ['arteries', 'veins']) {
+        const chest = surface(triangles(atlas.parts.get(kind + '_thorax')!))
+        for (const side of ['l', 'r']) {
+          const name = kind + '_arm_' + side
+          const arm = triangles(atlas.parts.get(name)!)
+          assert.ok(arm.some(chest.intersects), id + ' detached shoulder at ' + name)
+        }
+      }
+      atlas.dispose()
+    }
+  })
+
+  test(body + ' playback vessels and flow stay enclosed at both ends of the breathing cycle', async () => {
+    const packed = readFileSync('assets/' + body + '.bin.gz').toString('base64')
+    const model = assemble(await unpack(body, packed), () => new MeshBasicMaterial())
+    const skin = model.children.find(m => m.name === 'body')!
+    const vessels = model.children.filter(m => m.name === 'circulation' || m.name === 'portal')
+    assert.equal(vessels.length, 2)
+    const network = connect(body,new Map(model.children.map(m=>[m.name,m])))
+    continuity(network, vessels)
+    for (const weight of [0, 1]) check(body, network, triangles(skin, vertices(skin, weight)), vessels)
+    network.dispose()
+    for (const mesh of model.children) {
+      mesh.geometry.dispose()
+      mesh.material.dispose()
+    }
+  })
+}
+
+function continuity(network: VascularModel, vessels: Mesh[]) {
+  const walls = new Map(vessels.map(m => [m.name, surface(triangles(m))]))
+  const { branches, fluid, id } = network
+  const index = fluid.geometry.index!.array
+  const count = fluid.geometry.attributes.position.count
+  const sides = new Set<number>()
+  const neighbors = Array.from({length:count},()=>[] as number[])
+  for (let i=0;i<index.length;i+=3) for(let k=0;k<3;k++) {
+    const a = index[i+k], b = index[i+(k+1)%3]
+    assert.ok(!sides.has(a*count+b),id+' repeated directed wall edge')
+    sides.add(a*count+b)
+    neighbors[a].push(b)
+  }
+  const seen = new Set([0])
+  for (const a of seen) for (const b of neighbors[a]) {
+    assert.ok(sides.has(b*count+a),id+' open wall')
+    seen.add(b)
+  }
+  assert.equal(seen.size,count,id+' disconnected vessel surface')
+  const faces = triangles(fluid)
+  const lumen = surface(faces)
+  assert.ok(!faces.some(lumen.intersects), id+' folded wall')
+  if(id.includes('-')){
+    const bed=network.mesentery!
+    const circulation=branches[bed.index]
+    const first=circulation.stations[bed.fork]
+    const last=circulation.stations.at(-1)!
+    assert.equal(circulation.to,'gut')
+    assert.equal(bed.routes.length,21)
+    assert.ok(Math.abs(bed.routes.reduce((sum,r)=>sum+r.share,0)-1)<1e-10)
+    const observed=new Map(bed.routes.map(route=>[route,0]))
+    for(let i=0;i<8192;i++){
+      const route=bed.choose(i)
+      observed.set(route,observed.get(route)!+1)
+    }
+    const p=new Vector3()
+    for(const path of bed.routes){
+      assert.ok(Math.abs(observed.get(path)!/8192-path.share)<.003)
+      assert.ok(path.stations[0].p.equals(first.p))
+      assert.ok(path.stations.at(-1)!.p.equals(last.p))
+      for(let k=1;k<path.stations.length;k++){
+        const a=path.stations[k-1],b=path.stations[k]
+        assert.ok(a.at<b.at&&a.radius>0&&b.radius>0)
+        assert.ok(!lumen.intersects(new Triangle(a.p.clone().multiplyScalar(1000),b.p.clone().multiplyScalar(1000),b.p.clone().multiplyScalar(1000))))
+        assert.ok(bed.sample(path,(a.at+b.at)/2,p)>0)
+        assert.ok(lumen.inside(p.multiplyScalar(1000)),id+' intestinal exchange')
+      }
+    }
+    const vein=branches.find(b=>b.from==='gut')!
+    assert.ok(vein.stations.every(s=>s.radius>.00058),id+' pinched mesenteric vein')
+  }
+  for(const view of network.beds.values()){
+    for(const v of view.nodes)assert.ok(lumen.inside(v.p.clone().multiplyScalar(1000)),id+' lung junction '+v.id)
+    for(const link of view.built){
+      for(let k=1;k<link.stations.length;k++){
+        const a=link.stations[k-1].p.clone().multiplyScalar(1000)
+        const b=link.stations[k].p.clone().multiplyScalar(1000)
+        assert.ok(!lumen.intersects(new Triangle(a,b,b)),id+' lung vessel wall at '+link.from+' → '+link.to)
+      }
+    }
+  }
+  const p = new Vector3()
+  for (const branch of branches) {
+    const line = branch.stations.map(s=>s.p.clone().multiplyScalar(1000))
+    const name = id+' '+branch.name
+    assert.ok(branch.volumeMl>0,name)
+    for (const next of branches.filter(n=>n.from===branch.to))
+      assert.ok(branch.stations.at(-1)!.p.equals(next.stations[0].p),name)
+    for (const [i,a] of line.entries()) {
+      assert.ok(lumen.inside(a),name+' station '+i)
+      if (!i) continue
+      const step = new Triangle(line[i-1],a,a)
+      assert.ok(!lumen.intersects(step),name+' wall crossing at '+i)
+      const native = branch.native[i-1]
+      if (native >= 0) assert.ok(!walls.get(branch.names[native])!.intersects(step),name+' crosses source wall at '+i)
+    }
+    for(let i=0;i<=30;i++) {
+      assert.ok(branch.sample(i/30,p)>0)
+      assert.ok(lumen.inside(p.multiplyScalar(1000)),name+' parcel '+i)
+    }
+  }
+
+  const levels = Float32Array.from(branches, e => exposure(e.index, .01, 5, network.body))
+  assert.ok(levels.some(v => v > 0))
+  perfuse(network, 3, null, levels)
+  const first = network.signal.array.slice()
+  const {address,signal,offsets,exchange,beds}=network
+  const countMain=branches.length
+  assert.equal(address.count,count)
+  const exchangeBranches=new Set([...beds.keys(),...network.acini.keys(),...network.muscles.map(s=>s.bed.index)])
+  if(id.includes('-'))assert.equal(network.muscles.length,4)
+  assert.deepEqual(new Set(exchange.keys()),exchangeBranches)
+  const visited=new Uint8Array(count)
+  for(const [index,rows]of network.sections.entries()){
+    for(const [j,ring]of rows.entries()){
+      const sample=address.getX(ring[0]),parent=address.getY(ring[0])
+      assert.ok(parent<countMain&&sample>=countMain&&sample<signal.count)
+      if(index<countMain){
+        assert.equal(sample,offsets[index]+j)
+        assert.equal(parent,index)
+      }else {
+        assert.ok(exchangeBranches.has(parent))
+        assert.ok(sample>=exchange.get(parent)!)
+      }
+      assert.equal(signal.getY(sample),signal.getY(offsets[parent]))
+      for(const v of ring) {
+        assert.equal(address.getX(v),sample)
+        assert.equal(address.getY(v),parent)
+        visited[v]++
+      }
+    }
+  }
+  assert.ok(visited.every(v=>v===1))
+  for (const { index } of branches) {
+    const sections = network.sections[index]
+    const vertex = sections[Math.floor(sections.length/2)][0]
+    const expected = 1-Math.exp(-2.8*levels[index])
+    assert.ok(Math.abs(network.signal.getY(network.address.getX(vertex))-expected) < 1e-6, id+' misplaced tracer '+index)
+  }
+  perfuse(network, 3.6, null, levels)
+  assert.ok(network.signal.array.some((v,i) => i%4===0 && Math.abs(v-first[i])>.001), id+' stationary blood')
+  perfuse(network, 3, null, levels)
+  assert.ok(network.signal.array.every((v,i) => Number.isFinite(v) && v===first[i]), id+' inconsistent seek')
+}
