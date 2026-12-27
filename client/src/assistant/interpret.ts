@@ -1,0 +1,118 @@
+import type { Entry, Interpretation } from '#events'
+import type { Body } from '#player'
+import { directed, find, library, terms, tourFor } from '#events'
+import { normalize, minutes } from './normalize.ts'
+
+const prefix = /^(?:please )?(?:(?:show me |tell me )?what happens (?:inside (?:the |my )?(?:human )?body )?(?:after |(?:when|if) i drink )|show (?:me )?|simulate |watch |follow |track |explore )?/
+const intake = /^(?:drinking |i (?:had|drank) |drink |oral )?(?:(?:a|1) cup of |(?:an?|the) |(100 mg (?:of )?))?(.+)$/
+const windowPattern = /^(?:(?:fit |compress |over |for |during )?(?:the )?(?:next )?(\d+) *(hours?|hrs?|h|minutes?|mins?|m)\b *)?(?:(?:into |in |play in )?(\d+) *(seconds?|secs?|s)\b *)?(?:(?:but |and )?(?:slow down (?:when we reach |at |on )|focus on |zoom (?:in )?on |highlight )(?:the )?([a-z ]+))?$/
+
+function tourPlan(raw: string, body: Body, selected?: ReturnType<typeof directed>): Interpretation {
+  const text = normalize(raw)
+  if (/[+\-−]|\d[.,]\d/.test(text)) return { error: 'Use unsigned whole durations.' }
+  if (/\b(music|subtitles|sound effects)\b/.test(text))
+    return { error: 'Only the built-in captions are available. Edit the request to continue.' }
+  const request = text.replace(prefix, '')
+  const drink = request.match(intake)
+  const tour = selected ?? (drink && tourFor(drink[2]))
+  const alias=drink && tour && [...tour.aliases].sort((a,b)=>b.length-a.length)
+    .find(term=>drink[2]===term||drink[2].startsWith(term+' '))
+  if (!tour || !drink || !alias) return { error: 'Use one event name or alias. Combinations, custom routes and unsupported outcomes require an edit.' }
+  if (drink[1] && alias !== tour.substance)
+    return { error: 'The fixed amount refers to ' + tour.substance + '.' }
+  const remaining = drink[2].slice(alias.length).trim()
+  const match = remaining.match(windowPattern)
+  if (!match) return { error: 'Unsupported request after “' + alias + '”. Use one time window, film length and focus.' }
+  const [, amount, unit, length, , target] = match
+  const focus = target && Object.hasOwn(tour.focusAliases, target) ? tour.focusAliases[target] : null
+  if (target && !focus) return { error: 'Choose one focus from gut, blood, brain, cell or liver.' }
+  const plan = Object.freeze({
+    body, event: tour.id, route: tour.route, halfLife: tour.parameters.default,
+    horizon: amount ? minutes(amount, unit) : tour.parameters.defaultMinutes, seconds: length ? Number(length) : 30, focus,
+  })
+  try {
+    tour.direct(plan)
+    return { plan }
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+function matchTerm<T>(choices: Record<string, T> | undefined, term: string) {
+  return choices && Object.entries(choices).find(([key]) => normalize(key) === term)?.[1]
+}
+
+const names = new Map<string, Set<Entry>>()
+for (const entry of library.values()) {
+  for (const name of terms(entry)) {
+    const key = normalize(name)
+    if (!key) continue
+    if (!names.has(key)) names.set(key, new Set())
+    names.get(key)!.add(entry)
+  }
+}
+
+const lead = /^(?:please )?(?:(?:show me |tell me )?what happens (?:inside (?:the |my )?(?:human )?body )?(?:after (?:i )?|during |when i |if i )|show (?:me )?|simulate |watch |follow |track |explore |play |replay )?(?:the |a |an )?/
+const verbs:Record<string,(entry:Entry)=>boolean>={
+  drink:e=>['Drinks','Foods and meals'].includes(e.category),
+  eat:e=>e.category==='Foods and meals',
+  take:e=>['Medicines','Vitamins','Other supplements'].includes(e.category),
+  inhale:e=>/^inhaled\b/i.test(e.route??''),
+  inject:e=>/injection|^intravenous|^subcutaneous/i.test(e.route??''),
+  apply:e=>e.route==='transdermal',
+  use:e=>['Nicotine products','Medicines'].includes(e.category),
+}
+const actions:Record<string,string>={drinking:'drink',eating:'eat',taking:'take',inhaling:'inhale',injecting:'inject',applying:'apply',using:'use'}
+
+export function interpret(raw: string, body: string, selection = 0): Interpretation {
+  if (typeof raw !== 'string' || raw.length > 480 || (body !== 'female' && body !== 'male'))
+    return { error: 'Choose a body and describe one event in up to 480 characters.' }
+  const text = normalize(raw)
+  const base = text.replace(lead, '')
+  const duration = base.match(/ (?:in|into|over) (\d+) *(?:s|secs?|seconds?)$/)
+  const request = duration ? base.slice(0, duration.index) : base
+  const target = request.match(/^(.+?) (?:during|after|for) (.+)$/)
+  const name = target && !names.has(request) && !tourFor(target[1].split(' ')[0]) ? target[2] : request
+  const action = name.split(' ')[0]
+  const verb = Object.hasOwn(actions,action)?actions[action]:action
+  const accepts = !names.has(name)&&Object.hasOwn(verbs,verb)&&verbs[verb]
+  const term = accepts ? name.slice(action.length + 1).replace(/^(a|an|the|my) /, '') : name
+  const matches = names.get(term)
+  if (!matches) return tourPlan(raw, body)
+  if (matches.size !== 1) return { error: 'Several events match. Use one full event name.' }
+  const [entry] = matches
+  const definition = find(entry.id)
+  if (definition.kind === 'directed') return tourPlan(raw, body, directed(entry.id))
+  const options = definition.kind === 'recorded' ? definition : null
+  if (accepts && (!accepts(entry) ||
+      (verb.startsWith('drink') && entry.category !== 'Drinks' && !options?.drinkable && !options?.portions)))
+    return { error: 'Use the supported preparation or route for ' + entry.name + '.' }
+  if (definition.kind === 'evidence') return { entry, error: 'Research only · ' + entry.name + ' · ' + definition.missing + ' · ' +
+    [entry.route, entry.focus, entry.evidence, entry.gap, entry.limit].filter(Boolean).join(' ') }
+  const seconds = duration ? Number(duration[1]) : 30
+  if (!Number.isInteger(seconds) || seconds < 10 || seconds > 120)
+    return { entry, error: 'Choose 10–120 whole seconds of film.' }
+  const { preparations, signals } = definition
+  const specified = matchTerm(preparations, term)
+  if (specified != null) selection = specified
+  if(accepts&&options?.portions&&verb==='drink'&&!options.portions[selection]?.liquid)
+    return {entry,error:'Choose a liquid preparation for this request.'}
+  const track = entry.tracks[selection]
+  if (!Number.isInteger(selection) || !track) return { entry, error: 'Choose an available run.' }
+  const focus = name !== request ? target![1] : matchTerm(signals, term)
+  let signal
+  if (focus) {
+    const candidates: string[] = []
+    track.groups.forEach((group, g) => {
+      if (normalize(group.name) === focus) candidates.push(g + '-0')
+      else group.series.forEach((line, i) => {
+        if (line.name && normalize(line.name) === focus) candidates.push(g + '-' + i)
+      })
+    })
+    if (candidates.length !== 1) return { entry, error: 'Select one supported signal for ' + entry.name + '. Combinations are unavailable.' }
+    signal = candidates[0]
+  }
+  return { entry, fixed: specified != null, plan: {
+    signal, event: entry.id, body, route: entry.route, seconds, selection, horizon: track.time.at(-1)!,
+  } }
+}
