@@ -1,0 +1,47 @@
+{
+  "order": 40,
+  "category": "Medicines",
+  "id": "azithromycin",
+  "name": "Azithromycin",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Antibiotics",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1128/AAC.02904-14",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zheng_2014_azithromycin.R",
+    "White blood cell morphology": "https://histology.leeds.ac.uk/home/blood/blood_wbc/"
+  },
+  "focus": "Compare plasma, muscle, fat and white blood cell compartments.",
+  "limit": "Display drug distribution only. Tissue concentration does not measure infection clearance.",
+  "evidence": "Zheng 2014 · fixed effects from nlmixr2lib, independent calculation. Three 500 mg oral study inputs, 24 h apart. Tissue submodels are driven by unbound plasma. White-cell cytosol shows only the unionized component. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/antibiotics/azithromycin.json",
+    "primary": "Unbound plasma",
+    "regions": {
+      "Unbound plasma": "vessels",
+      "Muscle interstitial fluid": "muscles"
+    },
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "heart",
+        "muscle",
+        "adipose",
+        "leukocyte"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "muscle": "1-0",
+        "fat": "2-0",
+        "cell": "3-0"
+      },
+      "process": "immune"
+    }
+  }
+}

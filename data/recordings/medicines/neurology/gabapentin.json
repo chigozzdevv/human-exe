@@ -1,0 +1,99 @@
+{
+  "id": "gabapentin",
+  "tracks": [
+    {
+      "title": "Gabapentin",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Study dose",
+      "time": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1,
+        1.25,
+        1.5,
+        1.75,
+        2,
+        2.25,
+        2.5,
+        2.75,
+        3,
+        3.25,
+        3.5,
+        3.75,
+        4,
+        4.25,
+        4.5,
+        4.75,
+        5,
+        5.25,
+        5.5,
+        5.75,
+        6,
+        6.25,
+        6.5,
+        6.75,
+        7,
+        7.25,
+        7.5,
+        7.75,
+        8
+      ],
+      "groups": [
+        {
+          "name": "Central concentration",
+          "unit": "µg/mL",
+          "digits": 5,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "Central concentration",
+              "values": [
+                0,
+                0.67762452,
+                1.2140623,
+                1.6349455,
+                1.961354,
+                2.2106212,
+                2.3969968,
+                2.5321921,
+                2.62583,
+                2.6858138,
+                2.7186326,
+                2.7296113,
+                2.7231171,
+                2.7027292,
+                2.6713787,
+                2.6314637,
+                2.5849437,
+                2.5334178,
+                2.478189,
+                2.4203164,
+                2.3606596,
+                2.2999134,
+                2.2386381,
+                2.1772832,
+                2.1162076,
+                2.0556958,
+                1.9959715,
+                1.9372085,
+                1.8795403,
+                1.8230669,
+                1.7678615,
+                1.7139754,
+                1.661442
+              ]
+            }
+          ]
+        }
+      ],
+      "credit": "AlZubaydi 2024 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Hospital cohort. One 300 mg oral input, saturable fraction 823/(1120+300), creatinine 1.3 mg/dL. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/AlZubaydi_2024_gabapentin.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ]
+}

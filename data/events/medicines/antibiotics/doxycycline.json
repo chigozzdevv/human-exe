@@ -1,0 +1,38 @@
+{
+  "order": 43,
+  "category": "Medicines",
+  "id": "doxycycline",
+  "name": "Doxycycline",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Antibiotics",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1128/AAC.02401-16",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Hopkins_2017_doxycycline.R"
+  },
+  "focus": "Drug absorption and the plasma concentration curve.",
+  "limit": "Match the original formulation and meal conditions.",
+  "evidence": "Hopkins 2017 · fixed effects from nlmixr2lib, independent calculation. Single 100 mg Doryx tablet. Fasted male reference, 70 kg fat-free mass. No delayed-release MPC adjustment. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/antibiotics/doxycycline.json",
+    "primary": "Plasma concentration",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "heart",
+        "plasma"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      },
+      "release": "doxycycline/0"
+    }
+  }
+}

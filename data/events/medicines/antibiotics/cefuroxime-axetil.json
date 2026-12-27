@@ -1,0 +1,37 @@
+{
+  "order": 45,
+  "category": "Medicines",
+  "id": "cefuroxime-axetil",
+  "name": "Cefuroxime axetil",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Antibiotics",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1128/AAC.00054-09",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Bulitta_2009_cefuroxime_axetil.R"
+  },
+  "focus": "Appearance of cefuroxime in blood after the oral precursor.",
+  "limit": "Keep the studied oral formulation and reference population.",
+  "evidence": "Bulitta 2009, Table 2 · fixed effects from nlmixr2lib, independent calculation. Healthy adult men. Suspension equivalent to 250 mg cefuroxime immediately after a high-fat breakfast. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/antibiotics/cefuroxime-axetil.json",
+    "primary": "Cefuroxime",
+    "pathway": {
+      "route": "liquid",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "heart",
+        "plasma"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "order": 46,
+  "category": "Medicines",
+  "id": "rifampicin",
+  "name": "Rifampicin",
+  "route": "Oral",
+  "aliases": [
+    "rifampin"
+  ],
+  "subcategory": "Antibiotics",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1128/AAC.01833-10",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chigutsa_2011_rifampicin.R"
+  },
+  "focus": "Plasma exposure in the study population.",
+  "limit": "Patient cohort. Drug levels alone cannot establish treatment outcome.",
+  "evidence": "Chigutsa 2011 · fixed effects from nlmixr2lib, independent calculation. Steady-state 600 mg component of Rifafour daily. Male TB study reference, 70 kg, zero variant copies at rs4149032. Transit density represented by 20 equal stages. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/antibiotics/rifampicin.json",
+    "primary": "Plasma concentration",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "plasma",
+        "lungs"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      },
+      "release": "rifampicin/0"
+    }
+  }
+}

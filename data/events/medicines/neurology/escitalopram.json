@@ -1,0 +1,42 @@
+{
+  "order": 51,
+  "category": "Medicines",
+  "id": "escitalopram",
+  "name": "Escitalopram",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Nervous system",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1208/aapsj080102",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Areberg_2006_escitalopram.R",
+    "PDB 5I71 · Escitalopram": "https://www.rcsb.org/structure/5I71"
+  },
+  "focus": "Show the measured or modeled plasma profile over time.",
+  "limit": "No mood or symptom forecasts.",
+  "evidence": "Areberg 2006 · fixed effects from nlmixr2lib, independent calculation. Single 20 mg oral dose. Pooled study centers, 79 kg and S/R-mephenytoin ratio 0.769. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/neurology/escitalopram.json",
+    "primary": "Plasma concentration",
+    "binding": "5I71",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "heart",
+        "plasma",
+        "brain",
+        "binding"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      },
+      "release": "escitalopram/0"
+    }
+  }
+}

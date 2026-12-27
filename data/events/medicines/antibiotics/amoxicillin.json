@@ -1,0 +1,37 @@
+{
+  "order": 39,
+  "category": "Medicines",
+  "id": "amoxicillin",
+  "name": "Amoxicillin",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Antibiotics",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.3390/antibiotics12050838",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Carral_2023_amoxicillin.R"
+  },
+  "focus": "Drug exposure in a virtual adult outpatient.",
+  "limit": "This is a model-based scenario. No infection treatment prediction.",
+  "evidence": "Carral 2023 · fixed effects from nlmixr2lib, independent calculation. Virtual male outpatient, 70 kg, CrCl 102 mL/min. First 1000 mg interval of the 8-hourly study schedule. Parallel first-order and saturable delayed input. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/antibiotics/amoxicillin.json",
+    "primary": "Central concentration",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "heart",
+        "artery",
+        "plasma"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      }
+    }
+  }
+}

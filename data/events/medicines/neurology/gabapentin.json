@@ -1,0 +1,41 @@
+{
+  "order": 52,
+  "category": "Medicines",
+  "id": "gabapentin",
+  "name": "Gabapentin",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Nervous system",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.3390/pharmaceutics16121514",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/AlZubaydi_2024_gabapentin.R",
+    "PDB 8FD7 · Gabapentin": "https://www.rcsb.org/structure/8FD7"
+  },
+  "focus": "Plasma concentration for a fixed adult study case.",
+  "limit": "Hospital cohort. No subjective pain or sedation forecast.",
+  "evidence": "AlZubaydi 2024 · fixed effects from nlmixr2lib, independent calculation. Hospital cohort. One 300 mg oral input, saturable fraction 823/(1120+300), creatinine 1.3 mg/dL. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/neurology/gabapentin.json",
+    "primary": "Central concentration",
+    "binding": "8FD7",
+    "pathway": {
+      "route": "capsule",
+      "areas": [
+        "absorption",
+        "portal",
+        "heart",
+        "plasma",
+        "brain",
+        "binding"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      },
+      "release": "gabapentin/0"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "order": 42,
+  "category": "Medicines",
+  "id": "ciprofloxacin",
+  "name": "Ciprofloxacin",
+  "route": "Intravenous",
+  "aliases": [],
+  "subcategory": "Antibiotics",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1007/s00228-020-02873-5",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Abdulla_2020_ciprofloxacin.R"
+  },
+  "focus": "Drug levels in the adult intensive care study.",
+  "limit": "This case cannot represent an oral tablet.",
+  "evidence": "Abdulla 2020 · fixed effects from nlmixr2lib, independent calculation. Adult ICU population. Third 400 mg IV infusion, 60 minutes every 12 hours. Model free concentration only. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/antibiotics/ciprofloxacin.json",
+    "primary": "Unbound plasma concentration",
+    "pathway": {
+      "route": "infusion",
+      "areas": [
+        "heart",
+        "lungs",
+        "artery",
+        "plasma"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      },
+      "release": "ciprofloxacin/0"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "order": 47,
+  "category": "Medicines",
+  "id": "artemether-lumefantrine",
+  "name": "Artemether–lumefantrine",
+  "route": "Oral combination",
+  "aliases": [
+    "artemether",
+    "lumefantrine"
+  ],
+  "subcategory": "Malaria",
+  "status": "model",
+  "refs": {
+    "Playback reference": "https://doi.org/10.1002/bcp.70301",
+    "artemether model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Ding_2026_artemether.R",
+    "lumefantrine model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Ding_2026_lumefantrine.R",
+    "Paper 2": "https://doi.org/10.1371/journal.pmed.1002579",
+    "Model 2": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Kloprogge_2018_lumefantrine.R"
+  },
+  "focus": "Compare the two parent compounds and their active metabolites through the same study schedule.",
+  "limit": "The curves are paired population estimates. They do not predict parasite clearance or clinical benefit.",
+  "evidence": "Ding et al. 2026, Tables 2 and 3, shared TRACII arm. Shared 45 kg, 28-year reference at 37.5 °C and 4.56 log10 parasites/µL, without amodiaquine. Study inputs of 80/480 mg at 0, 8, 24, 36, 48 and 60 hours. Artemether clearance changes by occasion. Lumefantrine uses dose-adjusted relative availability. The curves are paired population estimates. They do not predict parasite clearance or clinical benefit. Fixed educational example only.",
+  "related": [],
+  "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/malaria/artemether-lumefantrine.json",
+    "primary": "Artemether",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "sinusoid",
+        "heart",
+        "plasma"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "product": "1-0",
+        "second": "2-0",
+        "secondary": "3-0",
+        "input": "4-0",
+        "otherInput": "5-0"
+      },
+      "process": "combination"
+    }
+  }
+}

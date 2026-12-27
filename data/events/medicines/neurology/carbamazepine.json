@@ -1,0 +1,42 @@
+{
+  "order": 50,
+  "category": "Medicines",
+  "id": "carbamazepine",
+  "name": "Carbamazepine",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Nervous system",
+  "status": "model",
+  "refs": {
+    "Playback reference": "https://doi.org/10.1111/bcp.14667",
+    "carbamazepine model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Yip_2021_carbamazepine.R",
+    "PK-Sim file": "https://github.com/Open-Systems-Pharmacology/Carbamazepine-Model/blob/main/Carbamazepine-Model.json"
+  },
+  "focus": "Track the parent compound and three products on one molar scale.",
+  "limit": "Repeated exposure and individual genetic effects are outside this run.",
+  "evidence": "Yip et al. 2021, Table 5 and PICME I. Single immediate-release 400 mg reference in healthy adults without autoinduction, phenytoin or the EPHX1 homozygous variant. Hydroxylation is split equally between two routes. Repeated exposure and individual genetic effects are outside this run. Fixed educational example only.",
+  "related": [],
+  "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/neurology/carbamazepine.json",
+    "primary": "Carbamazepine",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "sinusoid",
+        "plasma"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "product": "1-0",
+        "secondary": "2-0",
+        "tertiary": "3-0",
+        "pending": "4-0"
+      }
+    }
+  }
+}

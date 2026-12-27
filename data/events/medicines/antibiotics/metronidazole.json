@@ -1,0 +1,44 @@
+{
+  "order": 44,
+  "category": "Medicines",
+  "id": "metronidazole",
+  "name": "Metronidazole",
+  "route": "Intravenous",
+  "aliases": [],
+  "subcategory": "Antibiotics",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.3390/antibiotics11101293",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chauzy_2022_metronidazole_pbpk.R"
+  },
+  "focus": "Compare free drug in plasma, brain extracellular fluid and cerebrospinal fluid.",
+  "limit": "The study involved neurocritical care patients. Keep this as a specialist view.",
+  "evidence": "Chauzy 2022 · fixed effects from nlmixr2lib, independent calculation. Neurocritical care model, 70 kg example, no external drainage. Steady state, 500 mg IV over 30 min every 8 h. Instantaneous model states, no dialysate averaging. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/antibiotics/metronidazole.json",
+    "primary": "Free plasma",
+    "regions": {
+      "Free plasma": "vessels",
+      "Brain extracellular fluid": "brain",
+      "Cerebrospinal fluid": "brain"
+    },
+    "pathway": {
+      "route": "infusion",
+      "areas": [
+        "heart",
+        "artery",
+        "plasma",
+        "brain",
+        "barrier"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "brain": "1-0",
+        "csf": "2-0"
+      }
+    }
+  }
+}

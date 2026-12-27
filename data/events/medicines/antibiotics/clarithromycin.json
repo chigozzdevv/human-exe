@@ -1,0 +1,41 @@
+{
+  "order": 41,
+  "category": "Medicines",
+  "id": "clarithromycin",
+  "name": "Clarithromycin",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Antibiotics",
+  "status": "model",
+  "refs": {
+    "Playback reference": "https://doi.org/10.1128/AAC.01193-08",
+    "clarithromycin model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Abduljalil_2009_clarithromycin.R",
+    "PK-Sim file": "https://github.com/Open-Systems-Pharmacology/Clarithromycin-Model/blob/master/Clarithromycin-Model.json"
+  },
+  "focus": "Compare the parent concentration with its 14-hydroxy metabolite.",
+  "limit": "Apparent metabolite parameters absorb the unknown formation fraction. Cumulative removal uses parent equivalents.",
+  "evidence": "Abduljalil et al. 2009, Table 1. Seven 500 mg oral suspension study inputs at 12-hour intervals for a reference 70 kg adult. Weibull absorption and a feedback compartment change apparent clearance over time. Apparent metabolite parameters absorb the unknown formation fraction. Cumulative removal uses parent equivalents. Fixed educational example only.",
+  "related": [],
+  "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/antibiotics/clarithromycin.json",
+    "primary": "Plasma concentration",
+    "pathway": {
+      "route": "liquid",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "sinusoid",
+        "heart",
+        "plasma"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "product": "1-0",
+        "input": "2-0"
+      }
+    }
+  }
+}

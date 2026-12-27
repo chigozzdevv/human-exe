@@ -1,0 +1,40 @@
+{
+  "order": 49,
+  "category": "Medicines",
+  "id": "efavirenz",
+  "name": "Efavirenz",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Antiviral",
+  "status": "model",
+  "refs": {
+    "Playback reference": "https://doi.org/10.1128/AAC.01813-16",
+    "efavirenz model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Robarge_2017_efavirenz.R",
+    "PK-Sim file": "https://github.com/Open-Systems-Pharmacology/Efavirenz-Model/blob/master/Efavirenz-Model.json"
+  },
+  "focus": "Follow two absorption pathways and a prolonged distribution phase.",
+  "limit": "The short study does not establish individual effects or long-term exposure.",
+  "evidence": "Robarge et al. 2017, final two-compartment model. Single oral 600 mg reference at 56 kg fat-free mass and 19 kg fat mass with normal CYP2B6 metabolism. Two delayed absorption components feed a common plasma compartment. The short study does not establish individual effects or long-term exposure. Fixed educational example only.",
+  "related": [],
+  "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/antivirals/efavirenz.json",
+    "primary": "Plasma concentration",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "heart",
+        "plasma"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "pending": "1-0",
+        "peripheral": "2-0"
+      }
+    }
+  }
+}

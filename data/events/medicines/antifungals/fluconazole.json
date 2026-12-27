@@ -1,0 +1,41 @@
+{
+  "order": 48,
+  "category": "Medicines",
+  "id": "fluconazole",
+  "name": "Fluconazole",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Antifungal",
+  "status": "model",
+  "refs": {
+    "Playback reference": "https://doi.org/10.1128/AAC.00885-18",
+    "fluconazole model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Stott_2018_fluconazole.R",
+    "PK-Sim file": "https://github.com/Open-Systems-Pharmacology/Fluconazole-Model/blob/main/Fluconazole-Model.json"
+  },
+  "focus": "Compare the timing of fluconazole in plasma and cerebrospinal fluid.",
+  "limit": "The fluid compartment cannot resolve concentrations within individual brain regions or predict treatment response.",
+  "evidence": "Stott et al. 2018, mean joint plasma and cerebrospinal fluid parameters. First 24 hours of the oral 800 mg arm in adults with cryptococcal meningitis. Apparent compartment volumes describe distribution. The fluid compartment cannot resolve concentrations within individual brain regions or predict treatment response. Fixed educational example only.",
+  "related": [],
+  "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/antifungals/fluconazole.json",
+    "primary": "Plasma concentration",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "heart",
+        "plasma",
+        "brain",
+        "csf"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "csf": "1-0",
+        "pending": "2-0"
+      }
+    }
+  }
+}
