@@ -1,0 +1,3313 @@
+{
+  "name": "Male",
+  "unit": "m",
+  "frame": "glTF Y up. Subject left at positive X. Offset relative to the HRA file.",
+  "world_shift_m": [
+    0,
+    0,
+    0
+  ],
+  "source_sha256": "fae3ac193835e9e24cd13a0d0f11e6788183b290b0691b9b83ec81d907d94581",
+  "credit": "Adapted from Kristen Browne and Heidi Schlehlein, HuBMAP Human Reference Atlas 3D Reference Organ Set for Male v1.10 (2026), https://doi.org/10.48539/HBM833.WZWN.425, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Selection, alignment, grouping, simplification and recoloring. Includes Visible Human and Allen brain structures. Renal hila regrouped with kidneys. Illustrative breathing and cardiac morphs added.",
+  "parts": {
+    "body": {
+      "source": [
+        {
+          "node": "VH_M_skin",
+          "ontology": "UBERON:0002097",
+          "node_extra": "UBERON:0002097"
+        }
+      ],
+      "original_triangles": 829184,
+      "triangles": 54998,
+      "min": [
+        -0.5210234522819519,
+        -0.9133775234222412,
+        -0.16733841598033905
+      ],
+      "max": [
+        0.5225028395652771,
+        0.9114848375320435,
+        0.1586512327194214
+      ],
+      "box_center": [
+        0.0007396936416625977,
+        -0.000946342945098877,
+        -0.004343591630458832
+      ]
+    },
+    "brain": {
+      "source": [
+        {
+          "node": "Allen_olfactory_bulb_L",
+          "ontology": "UBERON:0002264",
+          "node_extra": "UBERON:0002264"
+        },
+        {
+          "node": "Allen_anterior_olfactory_nucleus_L",
+          "ontology": "UBERON:0002266",
+          "node_extra": "UBERON:0002266"
+        },
+        {
+          "node": "Allen_piriform_region_L",
+          "ontology": "UBERON:0004725",
+          "node_extra": "UBERON:0004725"
+        },
+        {
+          "node": "Allen_frontal_agranular_insular_cortex_area_Fl_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_temporal_agranular_insular_cortex_area_Tl_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_head_of_caudate_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_body_of_caudate_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_tail_of_caudate_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_putamen_L",
+          "ontology": "UBERON:0008884",
+          "node_extra": "UBERON:0008884"
+        },
+        {
+          "node": "Allen_nucleus_accumbens_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_external_segment_of_globus_pallidus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_internal_segment_of_globus_pallidus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_claustrum_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_basal_forebrain_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_septal_nuclei_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_amygdaloid_complex_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_anterior_amygdaloid_area_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_central_nuclear_group_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_lateral_nucleus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_basolateral_nucleus_basal_nucleus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_basomedial_nucleus_accessory_basal_nucleus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_anterior_cortical_nucleus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_posterior_cortical_nucleus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_medial_nucleus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_amygdalohippocampal_area_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_bed_nucleus_of_stria_terminalis_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_thalamus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_anterior_nuclear_complex_of_thalamus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_lateral_dorsal_nucleus_of_thalamus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_mediodorsal_nucleus_of_thalamus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_reuniens_nucleus_medioventral_nucleus_of_thalamus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_lateral_posterior_nucleus_of_thalamus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_pulvinar_of_thalamus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_ventral_anterior_nucleus_of_thalamus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_ventral_lateral_nucleus_of_thalamus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_ventral_posterior_lateral_nucleus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_ventral_posterior_medial_nucleus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_dorsal_lateral_geniculate_nucleus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_medial_geniculate_nuclei_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_centromedian_nucleus_of_thalamus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_parafascicular_nucleus_of_thalamus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_habenular_nuclei_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_pineal_body_L",
+          "ontology": "UBERON:0001905",
+          "node_extra": "UBERON:0001905"
+        },
+        {
+          "node": "Allen_zona_incerta_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_supraoptic_region_of_HTH_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_preoptic_region_of_HTH_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_tuberal_region_of_HTH_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_white_matter_of_forebrain_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_anterior_commissure_L",
+          "ontology": "UBERON:0000935",
+          "node_extra": "UBERON:0000935"
+        },
+        {
+          "node": "Allen_corpus_callosum_L",
+          "ontology": "UBERON:0002336",
+          "node_extra": "UBERON:0002336"
+        },
+        {
+          "node": "Allen_fornix_L",
+          "ontology": "UBERON:0000052",
+          "node_extra": "UBERON:0000052"
+        },
+        {
+          "node": "Allen_mammillothalamic_tract_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_optic_tract_L",
+          "ontology": "UBERON:0001908",
+          "node_extra": "UBERON:0001908"
+        },
+        {
+          "node": "Allen_anterior_horn_of_lateral_ventricle_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_body_of_lateral_ventricle_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_posterior_horn_of_lateral_ventricle_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_inferior_horn_of_lateral_ventricle_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_third_ventricle_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_cerebellar_vermis_L",
+          "ontology": "UBERON:0004720",
+          "node_extra": "UBERON:0004720"
+        },
+        {
+          "node": "Allen_cerebellar_deep_nuclei_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_white_matter_of_hindbrain_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_olfactory_tract_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_primary_motor_cortex_L",
+          "ontology": "UBERON:0002703",
+          "node_extra": "UBERON:0002703"
+        },
+        {
+          "node": "Allen_superior_frontal_gyrus_L",
+          "ontology": "UBERON:0002661",
+          "node_extra": "UBERON:0002661"
+        },
+        {
+          "node": "Allen_middle_frontal_gyrus_L",
+          "ontology": "UBERON:0002702",
+          "node_extra": "UBERON:0002702"
+        },
+        {
+          "node": "Allen_inferior_frontal_gyrus_triangular_part_L",
+          "ontology": "UBERON:0002629",
+          "node_extra": "UBERON:0002629"
+        },
+        {
+          "node": "Allen_inferior_frontal_gyrus_opercular_part_L",
+          "ontology": "UBERON:0002980",
+          "node_extra": "UBERON:0002980"
+        },
+        {
+          "node": "Allen_gyrus_rectus_straight_gyrus_L",
+          "ontology": "UBERON:0004671",
+          "node_extra": "UBERON:0004671"
+        },
+        {
+          "node": "Allen_medial_orbital_gyrus_L",
+          "ontology": "UBERON:0002570",
+          "node_extra": "UBERON:0002570"
+        },
+        {
+          "node": "Allen_anterior_intermediate_orbital_gyrus_L",
+          "ontology": "UBERON:0002644",
+          "node_extra": "UBERON:0002644"
+        },
+        {
+          "node": "Allen_posterior_intermediate_orbital_gyrus_L",
+          "ontology": "UBERON:0002644",
+          "node_extra": "UBERON:0002644"
+        },
+        {
+          "node": "Allen_lateral_orbital_gyrus_L",
+          "ontology": "UBERON:0002564",
+          "node_extra": "UBERON:0002564"
+        },
+        {
+          "node": "Allen_paracentral_lobule_rostral_part_L",
+          "ontology": "UBERON:0035932",
+          "node_extra": "UBERON:0035932"
+        },
+        {
+          "node": "Allen_frontal_operculum_L",
+          "ontology": "UBERON:0002947",
+          "node_extra": "UBERON:0002947"
+        },
+        {
+          "node": "Allen_postcentral_gyrus_L",
+          "ontology": "UBERON:0002581",
+          "node_extra": "UBERON:0002581"
+        },
+        {
+          "node": "Allen_supraparietal_lobule_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_supramarginal_gyrus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_angular_gyrus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_precuneus_L",
+          "ontology": "UBERON:0006093",
+          "node_extra": "UBERON:0006093"
+        },
+        {
+          "node": "Allen_paracentral_lobule_caudal_part_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_superior_temporal_gyrus_L",
+          "ontology": "UBERON:0002769",
+          "node_extra": "UBERON:0002769"
+        },
+        {
+          "node": "Allen_middle_temporal_gyrus_L",
+          "ontology": "UBERON:0002771",
+          "node_extra": "UBERON:0002771"
+        },
+        {
+          "node": "Allen_inferior_temporal_gyrus_L",
+          "ontology": "UBERON:0002751",
+          "node_extra": "UBERON:0002751"
+        },
+        {
+          "node": "Allen_occipitotemporal_fusiform_gyrus_temporal_part_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_transverse_temporal_gyrus_Heschls_gyrus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_planum_temporale_L",
+          "ontology": "UBERON:0022268",
+          "node_extra": "UBERON:0022268"
+        },
+        {
+          "node": "Allen_temporal_pole_L",
+          "ontology": "UBERON:0002576",
+          "node_extra": "UBERON:0002576"
+        },
+        {
+          "node": "Allen_planum_polare_L",
+          "ontology": "UBERON:0023861",
+          "node_extra": "UBERON:0023861"
+        },
+        {
+          "node": "Allen_occipital_pole_L",
+          "ontology": "UBERON:0002902",
+          "node_extra": "UBERON:0002902"
+        },
+        {
+          "node": "Allen_cuneus_L",
+          "ontology": "UBERON:0006092",
+          "node_extra": "UBERON:0006092"
+        },
+        {
+          "node": "Allen_lingual_gyrus_medial_occipitotemporal_gyrus_L",
+          "ontology": "UBERON:0002943",
+          "node_extra": "UBERON:0002943"
+        },
+        {
+          "node": "Allen_lateral_occipitotemporal_fusiform_gyrus_occipital_part_L",
+          "ontology": "UBERON:0022364",
+          "node_extra": "UBERON:0022364"
+        },
+        {
+          "node": "Allen_inferior_occipital_gyrus_L",
+          "ontology": "UBERON:0014608",
+          "node_extra": "UBERON:0014608"
+        },
+        {
+          "node": "Allen_superior_occipital_gyrus_L",
+          "ontology": "UBERON:0002948",
+          "node_extra": "UBERON:0002948"
+        },
+        {
+          "node": "Allen_cingulate_gyrus_rostral_anterior_part_L",
+          "ontology": "UBERON:0002756",
+          "node_extra": "UBERON:0002756"
+        },
+        {
+          "node": "Allen_cingulate_gyrus_caudal_posterior_part_L",
+          "ontology": "UBERON:0002740",
+          "node_extra": "UBERON:0002740"
+        },
+        {
+          "node": "Allen_ingulo_parahippocampal_isthmus_L",
+          "ontology": "UBERON:0002738",
+          "node_extra": "UBERON:0002738"
+        },
+        {
+          "node": "Allen_subcallosal_gyrus_parolfactory_gyrus_L",
+          "ontology": "UBERON:0003020",
+          "node_extra": "UBERON:0003020"
+        },
+        {
+          "node": "Allen_anterior_parahippocampal_gyrus_L",
+          "ontology": "UBERON:0022383",
+          "node_extra": "UBERON:0022383"
+        },
+        {
+          "node": "Allen_posterior_parahippocampal_gyrus_L",
+          "ontology": "UBERON:0002657",
+          "node_extra": "UBERON:0002657"
+        },
+        {
+          "node": "Allen_gyrus_ambiens_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_long_insular_gyri_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_short_insular_gyri_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_limen_insula_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_pretectal_region_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_substantia_nigra_L",
+          "ontology": "UBERON:0002038",
+          "node_extra": "UBERON:0002038"
+        },
+        {
+          "node": "Allen_superior_colliculus_L",
+          "ontology": "UBERON:0001945",
+          "node_extra": "UBERON:0001945"
+        },
+        {
+          "node": "Allen_cerebral_peduncle_crus_cerebri_L",
+          "ontology": "UBERON:0002623",
+          "node_extra": "UBERON:0002623"
+        },
+        {
+          "node": "Allen_superior_cerebellar_peduncle_brachium_conjunctivum_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_cerebral_aqueduct_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_paravermis_of_cerebellum_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_lateral_hemisphere_of_cerebellum_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_basilar_part_of_pons_L",
+          "ontology": "UBERON:0002151",
+          "node_extra": "UBERON:0002151"
+        },
+        {
+          "node": "Allen_pontine_tegmentum_L",
+          "ontology": "UBERON:0003023",
+          "node_extra": "UBERON:0003023"
+        },
+        {
+          "node": "Allen_pyramidal_part_of_medulla_oblongata_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_tegmentum_of_medulla_oblongata_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_inferior_olive_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_middle_cerebellar_peduncle_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_fourth_ventricle_L",
+          "ontology": "UBERON:0002422",
+          "node_extra": "UBERON:0002422"
+        },
+        {
+          "node": "Allen_central_canal_of_medulla_oblongata_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_midline_nuclear_complex_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_lateral_olfactory_gyrus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_parietal_operculum_L",
+          "ontology": "UBERON:0002911",
+          "node_extra": "UBERON:0002911"
+        },
+        {
+          "node": "Allen_optic_radiation_L",
+          "ontology": "UBERON:0022264",
+          "node_extra": "UBERON:0022264"
+        },
+        {
+          "node": "Allen_posteroventral_putamen_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_atrium_of_lateral_ventricle_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_paracingulate_gyrus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_rostral_gyrus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_frontomarginal_gyrus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_frontal_pole_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_inferior_cerebellar_peduncle_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_perirhinal_gyrus_rostral_part_of_FuGt_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_head_of_hippocampus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_body_of_hippocampus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_tail_of_hippocampus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_olfactory_bulb_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_anterior_olfactory_nucleus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_piriform_region_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_frontal_agranular_insular_cortex_area_Fl_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_temporal_agranular_insular_cortex_area_Tl_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_head_of_caudate_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_body_of_caudate_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_tail_of_caudate_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_putamen_R",
+          "ontology": "UBERON:0008885",
+          "node_extra": "UBERON:0008885"
+        },
+        {
+          "node": "Allen_nucleus_accumbens_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_external_segment_of_globus_pallidus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_internal_segment_of_globus_pallidus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_claustrum_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_basal_forebrain_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_septal_nuclei_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_amygdaloid_complex_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_anterior_amygdaloid_area_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_central_nuclear_group_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_lateral_nucleus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_basolateral_nucleus_basal_nucleus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_basomedial_nucleus_accessory_basal_nucleus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_anterior_cortical_nucleus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_posterior_cortical_nucleus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_medial_nucleus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_amygdalohippocampal_area_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_bed_nucleus_of_stria_terminalis_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_thalamus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_anterior_nuclear_complex_of_thalamus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_lateral_dorsal_nucleus_of_thalamus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_mediodorsal_nucleus_of_thalamus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_reuniens_nucleus_medioventral_nucleus_of_thalamus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_lateral_posterior_nucleus_of_thalamus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_pulvinar_of_thalamus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_ventral_anterior_nucleus_of_thalamus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_ventral_lateral_nucleus_of_thalamus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_ventral_posterior_lateral_nucleus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_ventral_posterior_medial_nucleus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_dorsal_lateral_geniculate_nucleus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_medial_geniculate_nuclei_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_centromedian_nucleus_of_thalamus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_parafascicular_nucleus_of_thalamus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_habenular_nuclei_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_pineal_body_R",
+          "ontology": "UBERON:0001905",
+          "node_extra": "UBERON:0001905"
+        },
+        {
+          "node": "Allen_zona_incerta_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_supraoptic_region_of_HTH_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_white_matter_of_forebrain_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_anterior_commissure_R",
+          "ontology": "UBERON:0000935",
+          "node_extra": "UBERON:0000935"
+        },
+        {
+          "node": "Allen_corpus_callosum_R",
+          "ontology": "UBERON:0002336",
+          "node_extra": "UBERON:0002336"
+        },
+        {
+          "node": "Allen_fornix_R",
+          "ontology": "UBERON:0000052",
+          "node_extra": "UBERON:0000052"
+        },
+        {
+          "node": "Allen_mammillothalamic_tract_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_optic_tract_R",
+          "ontology": "UBERON:0001908",
+          "node_extra": "UBERON:0001908"
+        },
+        {
+          "node": "Allen_anterior_horn_of_lateral_ventricle_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_body_of_lateral_ventricle_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_posterior_horn_of_lateral_ventricle_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_inferior_horn_of_lateral_ventricle_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_third_ventricle_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_cerebellar_vermis_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_cerebellar_deep_nuclei_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_white_matter_of_hindbrain_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_olfactory_tract_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_primary_motor_cortex_R",
+          "ontology": "UBERON:0002703",
+          "node_extra": "UBERON:0002703"
+        },
+        {
+          "node": "Allen_superior_frontal_gyrus_R",
+          "ontology": "UBERON:0002661",
+          "node_extra": "UBERON:0002661"
+        },
+        {
+          "node": "Allen_middle_frontal_gyrus_R",
+          "ontology": "UBERON:0002702",
+          "node_extra": "UBERON:0002702"
+        },
+        {
+          "node": "Allen_inferior_frontal_gyrus_triangular_part_R",
+          "ontology": "UBERON:0002629",
+          "node_extra": "UBERON:0002629"
+        },
+        {
+          "node": "Allen_inferior_frontal_gyrus_opercular_part_R",
+          "ontology": "UBERON:0002980",
+          "node_extra": "UBERON:0002980"
+        },
+        {
+          "node": "Allen_gyrus_rectus_straight_gyrus_R",
+          "ontology": "UBERON:0004671",
+          "node_extra": "UBERON:0004671"
+        },
+        {
+          "node": "Allen_medial_orbital_gyrus_R",
+          "ontology": "UBERON:0002570",
+          "node_extra": "UBERON:0002570"
+        },
+        {
+          "node": "Allen_anterior_intermediate_orbital_gyrus_R",
+          "ontology": "UBERON:0002644",
+          "node_extra": "UBERON:0002644"
+        },
+        {
+          "node": "Allen_posterior_intermediate_orbital_gyrus_R",
+          "ontology": "UBERON:0002644",
+          "node_extra": "UBERON:0002644"
+        },
+        {
+          "node": "Allen_lateral_orbital_gyrus_R",
+          "ontology": "UBERON:0002564",
+          "node_extra": "UBERON:0002564"
+        },
+        {
+          "node": "Allen_paracentral_lobule_rostral_part_R",
+          "ontology": "UBERON:0035932",
+          "node_extra": "UBERON:0035932"
+        },
+        {
+          "node": "Allen_frontal_operculum_R",
+          "ontology": "UBERON:0002947",
+          "node_extra": "UBERON:0002947"
+        },
+        {
+          "node": "Allen_postcentral_gyrus_R",
+          "ontology": "UBERON:0002581",
+          "node_extra": "UBERON:0002581"
+        },
+        {
+          "node": "Allen_supraparietal_lobule_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_supramarginal_gyrus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_angular_gyrus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_precuneus_R",
+          "ontology": "UBERON:0006093",
+          "node_extra": "UBERON:0006093"
+        },
+        {
+          "node": "Allen_paracentral_lobule_caudal_part_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_superior_temporal_gyrus_R",
+          "ontology": "UBERON:0002769",
+          "node_extra": "UBERON:0002769"
+        },
+        {
+          "node": "Allen_middle_temporal_gyrus_R",
+          "ontology": "UBERON:0002771",
+          "node_extra": "UBERON:0002771"
+        },
+        {
+          "node": "Allen_inferior_temporal_gyrus_R",
+          "ontology": "UBERON:0002751",
+          "node_extra": "UBERON:0002751"
+        },
+        {
+          "node": "Allen_occipitotemporal_fusiform_gyrus_temporal_part_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_transverse_temporal_gyrus_Heschls_gyrus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_planum_temporale_R",
+          "ontology": "UBERON:0022268",
+          "node_extra": "UBERON:0022268"
+        },
+        {
+          "node": "Allen_temporal_pole_R",
+          "ontology": "UBERON:0002576",
+          "node_extra": "UBERON:0002576"
+        },
+        {
+          "node": "Allen_planum_polare_R",
+          "ontology": "UBERON:0023861",
+          "node_extra": "UBERON:0023861"
+        },
+        {
+          "node": "Allen_occipital_pole_R",
+          "ontology": "UBERON:0002902",
+          "node_extra": "UBERON:0002902"
+        },
+        {
+          "node": "Allen_cuneus_R",
+          "ontology": "UBERON:0006092",
+          "node_extra": "UBERON:0006092"
+        },
+        {
+          "node": "Allen_lingual_gyrus_medial_occipitotemporal_gyrus_R",
+          "ontology": "UBERON:0002943",
+          "node_extra": "UBERON:0002943"
+        },
+        {
+          "node": "Allen_lateral_occipitotemporal_fusiform_gyrus_occipital_part_R",
+          "ontology": "UBERON:0022364",
+          "node_extra": "UBERON:0022364"
+        },
+        {
+          "node": "Allen_inferior_occipital_gyrus_R",
+          "ontology": "UBERON:0014608",
+          "node_extra": "UBERON:0014608"
+        },
+        {
+          "node": "Allen_superior_occipital_gyrus_R",
+          "ontology": "UBERON:0002948",
+          "node_extra": "UBERON:0002948"
+        },
+        {
+          "node": "Allen_cingulate_gyrus_rostral_anterior_part_R",
+          "ontology": "UBERON:0002756",
+          "node_extra": "UBERON:0002756"
+        },
+        {
+          "node": "Allen_cingulate_gyrus_caudal_posterior_part_R",
+          "ontology": "UBERON:0002740",
+          "node_extra": "UBERON:0002740"
+        },
+        {
+          "node": "Allen_ingulo_parahippocampal_isthmus_R",
+          "ontology": "UBERON:0002738",
+          "node_extra": "UBERON:0002738"
+        },
+        {
+          "node": "Allen_subcallosal_gyrus_parolfactory_gyrus_R",
+          "ontology": "UBERON:0003020",
+          "node_extra": "UBERON:0003020"
+        },
+        {
+          "node": "Allen_anterior_parahippocampal_gyrus_R",
+          "ontology": "UBERON:0022383",
+          "node_extra": "UBERON:0022383"
+        },
+        {
+          "node": "Allen_posterior_parahippocampal_gyrus_R",
+          "ontology": "UBERON:0002657",
+          "node_extra": "UBERON:0002657"
+        },
+        {
+          "node": "Allen_gyrus_ambiens_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_long_insular_gyri_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_short_insular_gyri_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_limen_insula_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_pretectal_region_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_red_nucleus_R",
+          "ontology": "UBERON:0001947",
+          "node_extra": "UBERON:0001947"
+        },
+        {
+          "node": "Allen_substantia_nigra_R",
+          "ontology": "UBERON:0002038",
+          "node_extra": "UBERON:0002038"
+        },
+        {
+          "node": "Allen_superior_colliculus_R",
+          "ontology": "UBERON:0001945",
+          "node_extra": "UBERON:0001945"
+        },
+        {
+          "node": "Allen_inferior_colliculus_R",
+          "ontology": "UBERON:0001946",
+          "node_extra": "UBERON:0001946"
+        },
+        {
+          "node": "Allen_cerebral_peduncle_crus_cerebri_R",
+          "ontology": "UBERON:0002623",
+          "node_extra": "UBERON:0002623"
+        },
+        {
+          "node": "Allen_superior_cerebellar_peduncle_brachium_conjunctivum_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_cerebral_aqueduct_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_paravermis_of_cerebellum_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_lateral_hemisphere_of_cerebellum_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_basilar_part_of_pons_R",
+          "ontology": "UBERON:0002151",
+          "node_extra": "UBERON:0002151"
+        },
+        {
+          "node": "Allen_pontine_tegmentum_R",
+          "ontology": "UBERON:0003023",
+          "node_extra": "UBERON:0003023"
+        },
+        {
+          "node": "Allen_pyramidal_part_of_medulla_oblongata_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_tegmentum_of_medulla_oblongata_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_inferior_olive_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_inferior_cerebellar_peduncle_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_middle_cerebellar_peduncle_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_fourth_ventricle_R",
+          "ontology": "UBERON:0002422",
+          "node_extra": "UBERON:0002422"
+        },
+        {
+          "node": "Allen_central_canal_of_medulla_oblongata_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_midline_nuclear_complex_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_lateral_olfactory_gyrus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_parietal_operculum_R",
+          "ontology": "UBERON:0002911",
+          "node_extra": "UBERON:0002911"
+        },
+        {
+          "node": "Allen_optic_radiation_R",
+          "ontology": "UBERON:0022264",
+          "node_extra": "UBERON:0022264"
+        },
+        {
+          "node": "Allen_posteroventral_putamen_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_atrium_of_lateral_ventricle_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_paracingulate_gyrus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_rostral_gyrus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_frontomarginal_gyrus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_frontal_pole_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_perirhinal_gyrus_rostral_part_of_FuGt_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_hypothalamus_L",
+          "ontology": "UBERON:0001898",
+          "node_extra": "UBERON:0001898"
+        },
+        {
+          "node": "Allen_hypothalamus_R",
+          "ontology": "UBERON:0001898",
+          "node_extra": "UBERON:0001898"
+        },
+        {
+          "node": "Allen_subthalamic_nucleus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_mammillary_region_of_HTH_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_midbrain_tegmentum_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_tuberal_region_of_HTH_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_preoptic_region_of_HTH_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_midbrain_tegmentum_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_red_nucleus_L",
+          "ontology": "UBERON:0001947",
+          "node_extra": "UBERON:0001947"
+        },
+        {
+          "node": "Allen_inferior_colliculus_L",
+          "ontology": "UBERON:0001946",
+          "node_extra": "UBERON:0001946"
+        },
+        {
+          "node": "Allen_mammillary_region_of_HTH_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_subthalamic_nucleus_L",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_head_of_hippocampus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_body_of_hippocampus_R",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "Allen_tail_of_hippocampus_R",
+          "ontology": null,
+          "node_extra": "-"
+        }
+      ],
+      "original_triangles": 652562,
+      "triangles": 57416,
+      "min": [
+        -0.06857675313949585,
+        0.756519079208374,
+        -0.08434139937162399
+      ],
+      "max": [
+        0.06916973739862442,
+        0.9028667211532593,
+        0.082314133644104
+      ],
+      "box_center": [
+        0.0002964921295642853,
+        0.8296929001808167,
+        -0.0010136328637599945
+      ]
+    },
+    "spine": {
+      "source": [
+        {
+          "node": "VH_M_cervical_vertebra_1",
+          "ontology": "UBERON:0001092",
+          "node_extra": "UBERON:0001092"
+        },
+        {
+          "node": "VH_M_cervical_vertebra_2",
+          "ontology": "UBERON:0001093",
+          "node_extra": "UBERON:0001093"
+        },
+        {
+          "node": "VH_M_cervical_vertebra_3",
+          "ontology": "UBERON:0004612",
+          "node_extra": "UBERON:0004612"
+        },
+        {
+          "node": "VH_M_cervical_vertebra_4",
+          "ontology": "UBERON:0004613",
+          "node_extra": "UBERON:0004613"
+        },
+        {
+          "node": "VH_M_cervical_vertebra_5",
+          "ontology": "UBERON:0004614",
+          "node_extra": "UBERON:0004614"
+        },
+        {
+          "node": "VH_M_cervical_vertebra_6",
+          "ontology": "UBERON:0004615",
+          "node_extra": "UBERON:0004615"
+        },
+        {
+          "node": "VH_M_cervical_vertebra_7",
+          "ontology": "UBERON:0004616",
+          "node_extra": "UBERON:0004616"
+        },
+        {
+          "node": "VH_M_thoracic_vertebra_1",
+          "ontology": "UBERON:0004626",
+          "node_extra": "UBERON:0004626"
+        },
+        {
+          "node": "VH_M_thoracic_vertebra_2",
+          "ontology": "UBERON:0004627",
+          "node_extra": "UBERON:0004627"
+        },
+        {
+          "node": "VH_M_thoracic_vertebra_3",
+          "ontology": "UBERON:0004628",
+          "node_extra": "UBERON:0004628"
+        },
+        {
+          "node": "VH_M_thoracic_vertebra_4",
+          "ontology": "UBERON:0004629",
+          "node_extra": "UBERON:0004629"
+        },
+        {
+          "node": "VH_M_thoracic_vertebra_5",
+          "ontology": "UBERON:0004630",
+          "node_extra": "UBERON:0004630"
+        },
+        {
+          "node": "VH_M_thoracic_vertebra_6",
+          "ontology": "UBERON:0004631",
+          "node_extra": "UBERON:0004631"
+        },
+        {
+          "node": "VH_M_thoracic_vertebra_7",
+          "ontology": "UBERON:0004632",
+          "node_extra": "UBERON:0004632"
+        },
+        {
+          "node": "VH_M_thoracic_vertebra_8",
+          "ontology": "UBERON:0011050",
+          "node_extra": "UBERON:0011050"
+        },
+        {
+          "node": "VH_M_thoracic_vertebra_9",
+          "ontology": "UBERON:0004633",
+          "node_extra": "UBERON:0004633"
+        },
+        {
+          "node": "VH_M_thoracic_vertebra_10",
+          "ontology": "UBERON:0004634",
+          "node_extra": "UBERON:0004634"
+        },
+        {
+          "node": "VH_M_thoracic_vertebra_11",
+          "ontology": "UBERON:0004635",
+          "node_extra": "UBERON:0004635"
+        },
+        {
+          "node": "VH_M_thoracic_vertebra_12",
+          "ontology": "UBERON:0004636",
+          "node_extra": "UBERON:0004636"
+        },
+        {
+          "node": "VH_M_lumbar_vertebra_5",
+          "ontology": "UBERON:0004621",
+          "node_extra": "UBERON:0004621"
+        },
+        {
+          "node": "VH_M_lumbar_vertebra_4",
+          "ontology": "UBERON:0004620",
+          "node_extra": "UBERON:0004620"
+        },
+        {
+          "node": "VH_M_lumbar_vertebra_3",
+          "ontology": "UBERON:0004619",
+          "node_extra": "UBERON:0004619"
+        },
+        {
+          "node": "VH_M_lumbar_vertebra_2",
+          "ontology": "UBERON:0004618",
+          "node_extra": "UBERON:0004618"
+        },
+        {
+          "node": "VH_M_lumbar_vertebra_1",
+          "ontology": "UBERON:0004617",
+          "node_extra": "UBERON:0004617"
+        }
+      ],
+      "original_triangles": 320442,
+      "triangles": 12377,
+      "min": [
+        -0.04930710047483444,
+        0.14664475619792938,
+        -0.115855373442173
+      ],
+      "max": [
+        0.05995067581534386,
+        0.7626326084136963,
+        0.0181873869150877
+      ],
+      "box_center": [
+        0.005321787670254707,
+        0.45463868975639343,
+        -0.04883399233222008
+      ]
+    },
+    "atrium_L": {
+      "source": [
+        {
+          "node": "VH_M_left_cardiac_atrium",
+          "ontology": "UBERON:0002079",
+          "node_extra": "UBERON:0002079"
+        }
+      ],
+      "original_triangles": 33946,
+      "triangles": 5500,
+      "min": [
+        -0.03212624415755272,
+        0.4565158188343048,
+        -0.015037212520837784
+      ],
+      "max": [
+        0.04084567353129387,
+        0.5287811756134033,
+        0.03194030746817589
+      ],
+      "box_center": [
+        0.004359714686870575,
+        0.49264848232269287,
+        0.008451547473669052
+      ]
+    },
+    "ventricle_L": {
+      "source": [
+        {
+          "node": "VH_M_heart_left_ventricle",
+          "ontology": "UBERON:0002084",
+          "node_extra": "UBERON:0002084"
+        }
+      ],
+      "original_triangles": 9350,
+      "triangles": 9350,
+      "min": [
+        0.004538715351372957,
+        0.4258945882320404,
+        -0.004836521111428738
+      ],
+      "max": [
+        0.08090293407440186,
+        0.5027065873146057,
+        0.08776848763227463
+      ],
+      "box_center": [
+        0.04272082448005676,
+        0.46430057287216187,
+        0.04146598279476166
+      ]
+    },
+    "atrium_R": {
+      "source": [
+        {
+          "node": "VH_M_right_cardiac_atrium",
+          "ontology": "UBERON:0002078",
+          "node_extra": "UBERON:0002078"
+        }
+      ],
+      "original_triangles": 48186,
+      "triangles": 4362,
+      "min": [
+        -0.043502677232027054,
+        0.4325975775718689,
+        0.0027039782144129276
+      ],
+      "max": [
+        0.008866463787853718,
+        0.5288434624671936,
+        0.06639448553323746
+      ],
+      "box_center": [
+        -0.017318107187747955,
+        0.48072052001953125,
+        0.03454923257231712
+      ]
+    },
+    "ventricle_R": {
+      "source": [
+        {
+          "node": "VH_M_heart_right_ventricle",
+          "ontology": "UBERON:0002080",
+          "node_extra": "UBERON:0002080"
+        }
+      ],
+      "original_triangles": 27622,
+      "triangles": 9799,
+      "min": [
+        -0.02386610023677349,
+        0.4233677387237549,
+        0.024753984063863754
+      ],
+      "max": [
+        0.059610895812511444,
+        0.5210598111152649,
+        0.09026508778333664
+      ],
+      "box_center": [
+        0.017872396856546402,
+        0.4722137749195099,
+        0.05750953406095505
+      ]
+    },
+    "septum": {
+      "source": [
+        {
+          "node": "VH_M_interventricular_septum",
+          "ontology": "UBERON:0002094",
+          "node_extra": "UBERON:0002094"
+        }
+      ],
+      "original_triangles": 8074,
+      "triangles": 4200,
+      "min": [
+        0.006603926420211792,
+        0.42701956629753113,
+        0.016760440543293953
+      ],
+      "max": [
+        0.05851176381111145,
+        0.4994867146015167,
+        0.08348012715578079
+      ],
+      "box_center": [
+        0.03255784511566162,
+        0.4632531404495239,
+        0.0501202829182148
+      ]
+    },
+    "valves": {
+      "source": [
+        {
+          "node": "VH_M_mitral_valve",
+          "ontology": "UBERON:0002135",
+          "node_extra": "UBERON:0002135"
+        },
+        {
+          "node": "VH_M_tricuspid_valve",
+          "ontology": "UBERON:0002134",
+          "node_extra": "UBERON:0002134"
+        },
+        {
+          "node": "VH_M_aortic_valve",
+          "ontology": "UBERON:0002137",
+          "node_extra": "UBERON:0002137"
+        },
+        {
+          "node": "VH_M_pulmonary_valve",
+          "ontology": "UBERON:0002146",
+          "node_extra": "UBERON:0002146"
+        }
+      ],
+      "original_triangles": 34926,
+      "triangles": 5496,
+      "min": [
+        -0.024360567331314087,
+        0.4368521273136139,
+        -0.003432569559663534
+      ],
+      "max": [
+        0.04103517532348633,
+        0.5206595063209534,
+        0.06453129649162292
+      ],
+      "box_center": [
+        0.00833730399608612,
+        0.4787558317184448,
+        0.030549364164471626
+      ]
+    },
+    "papillary": {
+      "source": [
+        {
+          "node": "VH_M_papillary_muscle_of_heart_anterior",
+          "ontology": "FMA:7264",
+          "node_extra": "FMA:7264"
+        },
+        {
+          "node": "VH_M_papillary_muscle_of_heart_anterolateral",
+          "ontology": "FMA:7265",
+          "node_extra": "FMA:7265"
+        },
+        {
+          "node": "VH_M_papillary_muscle_of_heart_medial",
+          "ontology": "FMA:7262",
+          "node_extra": "FMA:7262"
+        },
+        {
+          "node": "VH_M_papillary_muscle_of_heart_posterior",
+          "ontology": "FMA:7261",
+          "node_extra": "FMA:7261"
+        },
+        {
+          "node": "VH_M_papillary_muscle_of_heart_posteromedial",
+          "ontology": "FMA:7267",
+          "node_extra": "FMA:7267"
+        }
+      ],
+      "original_triangles": 2015,
+      "triangles": 2015,
+      "min": [
+        0.007330066524446011,
+        0.43141618371009827,
+        0.02344626933336258
+      ],
+      "max": [
+        0.060096606612205505,
+        0.4836224913597107,
+        0.08533120155334473
+      ],
+      "box_center": [
+        0.033713337033987045,
+        0.4575193524360657,
+        0.05438873544335365
+      ]
+    },
+    "portal_in": {
+      "source": [
+        {
+          "node": "VH_M_superior_mesenteric_vein",
+          "ontology": "UBERON:0001182",
+          "node_extra": "UBERON:0001182"
+        },
+        {
+          "node": "VH_M_left_branch_of_portal_vein",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "VH_M_right_branch_of_portal_vein",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "VH_M_portal_vein",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "VH_M_hepatic_portal_vein",
+          "ontology": "UBERON:0001639",
+          "node_extra": "UBERON:0001639"
+        }
+      ],
+      "original_triangles": 11800,
+      "triangles": 10499,
+      "min": [
+        -0.0761559009552002,
+        0.13622939586639404,
+        -0.014438100159168243
+      ],
+      "max": [
+        0.018270699307322502,
+        0.38784539699554443,
+        0.06684839725494385
+      ],
+      "box_center": [
+        -0.028942599892616272,
+        0.26203739643096924,
+        0.026205148547887802
+      ]
+    },
+    "hepatic_out": {
+      "source": [
+        {
+          "node": "VH_M_right_hepatic_vein",
+          "ontology": "FMA:14338",
+          "node_extra": "FMA:14338"
+        },
+        {
+          "node": "VH_M_left_hepatic_vein",
+          "ontology": "FMA:14339",
+          "node_extra": "FMA:14339"
+        },
+        {
+          "node": "VH_M_middle_hepatic_vein",
+          "ontology": "FMA:14340",
+          "node_extra": "FMA:14340"
+        }
+      ],
+      "original_triangles": 6558,
+      "triangles": 4998,
+      "min": [
+        -0.11188790202140808,
+        0.32454416155815125,
+        -0.016926299780607224
+      ],
+      "max": [
+        -0.0023066001012921333,
+        0.4274007976055145,
+        0.09130389988422394
+      ],
+      "box_center": [
+        -0.05709725245833397,
+        0.3759724795818329,
+        0.03718879818916321
+      ]
+    },
+    "aorta": {
+      "source": [
+        {
+          "node": "VH_M_aortic_arch",
+          "ontology": "UBERON:0001508",
+          "node_extra": "UBERON:0001508"
+        },
+        {
+          "node": "VH_M_ascending_aorta",
+          "ontology": "UBERON:0001496",
+          "node_extra": "UBERON:0001496"
+        },
+        {
+          "node": "VH_M_descending_aorta_a",
+          "ontology": "UBERON:0001514",
+          "node_extra": "UBERON:0001514"
+        },
+        {
+          "node": "VH_M_descending_aorta_b",
+          "ontology": "UBERON:0001514",
+          "node_extra": "UBERON:0001514"
+        }
+      ],
+      "original_triangles": 17326,
+      "triangles": 6898,
+      "min": [
+        -0.015418770723044872,
+        0.18743984401226044,
+        -0.0385725237429142
+      ],
+      "max": [
+        0.023800425231456757,
+        0.5695561170578003,
+        0.03972577303647995
+      ],
+      "box_center": [
+        0.004190827254205942,
+        0.37849798798561096,
+        0.0005766246467828751
+      ]
+    },
+    "carotid": {
+      "source": [
+        {
+          "node": "VH_M_left_common_carotid_artery_a",
+          "ontology": "UBERON:0001536",
+          "node_extra": "UBERON:0001536"
+        },
+        {
+          "node": "VH_M_left_common_carotid_artery_b",
+          "ontology": "UBERON:0001536",
+          "node_extra": "UBERON:0001536"
+        }
+      ],
+      "original_triangles": 3697,
+      "triangles": 3399,
+      "min": [
+        0.004901200067251921,
+        0.5682877898216248,
+        0.012451699934899807
+      ],
+      "max": [
+        0.03246859833598137,
+        0.6830633282661438,
+        0.031809400767087936
+      ],
+      "box_center": [
+        0.01868489943444729,
+        0.6256755590438843,
+        0.02213055081665516
+      ]
+    },
+    "vessels": {
+      "source": [
+        {
+          "node": "VH_M_ophthalmic_vein_L",
+          "ontology": "UBERON:0011191",
+          "node_extra": "UBERON:0011191"
+        },
+        {
+          "node": "VH_M_superior_ophthalmic_vein_L",
+          "ontology": "FMA:51249",
+          "node_extra": "FMA:51249"
+        },
+        {
+          "node": "VH_M_inferior_ophthalmic_vein_L",
+          "ontology": "FMA:51251",
+          "node_extra": "FMA:51251"
+        },
+        {
+          "node": "VH_M_central_retinal_vein_L",
+          "ontology": "FMA:51885",
+          "node_extra": "FMA:51885"
+        },
+        {
+          "node": "VH_M_ophthalmic_vein_R",
+          "ontology": "UBERON:0011191",
+          "node_extra": "UBERON:0011191"
+        },
+        {
+          "node": "VH_M_superior_ophthalmic_vein_R",
+          "ontology": "FMA:51248",
+          "node_extra": "FMA:51248"
+        },
+        {
+          "node": "VH_M_inferior_ophthalmic_vein_R",
+          "ontology": "FMA:51250",
+          "node_extra": "FMA:51250"
+        },
+        {
+          "node": "VH_M_central_retinal_vein_R",
+          "ontology": "FMA:51884",
+          "node_extra": "FMA:51884"
+        },
+        {
+          "node": "VH_M_central_retinal_artery_L",
+          "ontology": "FMA:49881",
+          "node_extra": "FMA:49881"
+        },
+        {
+          "node": "VH_M_opthalmic_artery_L",
+          "ontology": "UBERON:0001619",
+          "node_extra": "UBERON:0001619"
+        },
+        {
+          "node": "VH_M_long_posterior_ciliary_artery_L",
+          "ontology": "FMA:49958",
+          "node_extra": "FMA:49958"
+        },
+        {
+          "node": "VH_M_central_retinal_artery_R",
+          "ontology": "FMA:49880",
+          "node_extra": "FMA:49880"
+        },
+        {
+          "node": "VH_M_opthalmic_artery_R",
+          "ontology": "UBERON:0001619",
+          "node_extra": "UBERON:0001619"
+        },
+        {
+          "node": "VH_M_long_posterior_ciliary_artery_R",
+          "ontology": "FMA:49957",
+          "node_extra": "FMA:49957"
+        },
+        {
+          "node": "VH_M_inferior_mesenteric_vein",
+          "ontology": "UBERON:0001215",
+          "node_extra": "UBERON:0001215"
+        },
+        {
+          "node": "VH_M_median_sacral_vein",
+          "ontology": "UBERON:0006687",
+          "node_extra": "UBERON:0006687"
+        },
+        {
+          "node": "VH_M_sigmoid_vein",
+          "ontology": "FMA:15395",
+          "node_extra": "FMA:15395"
+        },
+        {
+          "node": "VH_M_superior_rectal_vein",
+          "ontology": "UBERON:0035040",
+          "node_extra": "UBERON:0035040"
+        },
+        {
+          "node": "VH_M_common_iliac_vein_L",
+          "ontology": "FMA:21388",
+          "node_extra": "FMA:21388"
+        },
+        {
+          "node": "VH_M_common_iliac_vein_R",
+          "ontology": "FMA:21387",
+          "node_extra": "FMA:21387"
+        },
+        {
+          "node": "VH_M_inferior_pancreaticoduodenal_vein",
+          "ontology": "FMA:0329299",
+          "node_extra": "FMA:0329299"
+        },
+        {
+          "node": "VH_M_external_iliac_vein_L",
+          "ontology": "UBERON:0001316",
+          "node_extra": "UBERON:0001316"
+        },
+        {
+          "node": "VH_M_external_iliac_vein_R",
+          "ontology": "UBERON:0001316",
+          "node_extra": "UBERON:0001316"
+        },
+        {
+          "node": "VH_M_inferior_rectal_vein_L",
+          "ontology": "FMA:21314",
+          "node_extra": "FMA:21314"
+        },
+        {
+          "node": "VH_M_inferior_rectal_vein_R",
+          "ontology": "FMA:21313",
+          "node_extra": "FMA:21313"
+        },
+        {
+          "node": "VH_M_internal_pudendal_vein_L",
+          "ontology": "UBERON:0018252",
+          "node_extra": "UBERON:0018252"
+        },
+        {
+          "node": "VH_M_internal_pudendal_vein_R",
+          "ontology": "UBERON:0018252",
+          "node_extra": "UBERON:0018252"
+        },
+        {
+          "node": "VH_M_internal_iliac_vein_L",
+          "ontology": "UBERON:0001317",
+          "node_extra": "UBERON:0001317"
+        },
+        {
+          "node": "VH_M_internal_iliac_vein_R",
+          "ontology": "UBERON:0001317",
+          "node_extra": "UBERON:0001317"
+        },
+        {
+          "node": "VH_M_left_colic_vein",
+          "ontology": "FMA:15394",
+          "node_extra": "FMA:15394"
+        },
+        {
+          "node": "VH_M_ileocolic_vein",
+          "ontology": "UBERON:0001219",
+          "node_extra": "UBERON:0001219"
+        },
+        {
+          "node": "VH_M_right_colic_vein",
+          "ontology": "FMA:15407",
+          "node_extra": "FMA:15407"
+        },
+        {
+          "node": "VH_M_middle_colic_vein",
+          "ontology": "UBERON:0001218",
+          "node_extra": "UBERON:0001218"
+        },
+        {
+          "node": "VH_M_middle_rectal_vein_L",
+          "ontology": "FMA:18895",
+          "node_extra": "FMA:18895"
+        },
+        {
+          "node": "VH_M_middle_rectal_vein_R",
+          "ontology": "FMA:18894",
+          "node_extra": "FMA:18894"
+        },
+        {
+          "node": "VH_M_right_colic_artery",
+          "ontology": "FMA:14811",
+          "node_extra": "FMA:14811"
+        },
+        {
+          "node": "VH_M_middle_colic_artery",
+          "ontology": "UBERON:0001196",
+          "node_extra": "UBERON:0001196"
+        },
+        {
+          "node": "VH_M_left_colic_artery",
+          "ontology": "FMA:14826",
+          "node_extra": "FMA:14826"
+        },
+        {
+          "node": "VH_M_ileocolic_artery",
+          "ontology": "UBERON:0035548",
+          "node_extra": "UBERON:0035548"
+        },
+        {
+          "node": "VH_M_sigmoid_artery_a",
+          "ontology": "UBERON:0035180",
+          "node_extra": "UBERON:0035180"
+        },
+        {
+          "node": "VH_M_sigmoid_artery_b",
+          "ontology": "UBERON:0035180",
+          "node_extra": "UBERON:0035180"
+        },
+        {
+          "node": "VH_M_sigmoid_artery_c",
+          "ontology": "UBERON:0035180",
+          "node_extra": "UBERON:0035180"
+        },
+        {
+          "node": "VH_M_inferior_mesenteric_artery",
+          "ontology": "UBERON:0001183",
+          "node_extra": "UBERON:0001183"
+        },
+        {
+          "node": "VH_M_superior_mesenteric_artery",
+          "ontology": "UBERON:0001182",
+          "node_extra": "UBERON:0001182"
+        },
+        {
+          "node": "VH_M_marginal_artery_of_Drummond",
+          "ontology": "FMA:14824",
+          "node_extra": "FMA:14824"
+        },
+        {
+          "node": "VH_M_renal_vein_L",
+          "ontology": "UBERON:0001142",
+          "node_extra": "UBERON:0001142"
+        },
+        {
+          "node": "VH_M_renal_vein_R",
+          "ontology": "UBERON:0001141",
+          "node_extra": "UBERON:0001141"
+        },
+        {
+          "node": "VH_M_left_renal_artery",
+          "ontology": "UBERON:0001186",
+          "node_extra": "UBERON:0001186"
+        },
+        {
+          "node": "VH_M_right_renal_artery",
+          "ontology": "UBERON:0001185",
+          "node_extra": "UBERON:0001185"
+        },
+        {
+          "node": "VH_M_brachiocephalic_artery_b",
+          "ontology": "UBERON:0001529",
+          "node_extra": "UBERON:0001529"
+        },
+        {
+          "node": "VH_M_brachiocephalic_artery_a",
+          "ontology": "UBERON:0001529",
+          "node_extra": "UBERON:0001529"
+        },
+        {
+          "node": "VH_M_left_subclavian_artery_a",
+          "ontology": "UBERON:0001584",
+          "node_extra": "UBERON:0001584"
+        },
+        {
+          "node": "VH_M_left_subclavian_artery_b",
+          "ontology": "UBERON:0001584",
+          "node_extra": "UBERON:0001584"
+        },
+        {
+          "node": "VH_M_left_anterior_descending_artery",
+          "ontology": "FMA:8636",
+          "node_extra": "FMA:8636"
+        },
+        {
+          "node": "VH_M_right_marginal_artery",
+          "ontology": "FMA:3818",
+          "node_extra": "FMA:3818"
+        },
+        {
+          "node": "VH_M_right_posterior_descending_artery",
+          "ontology": "FMA:3840",
+          "node_extra": "FMA:3840"
+        },
+        {
+          "node": "VH_M_diagonal_branch_of_anterior_descending_branch_of_left_coronary_artery",
+          "ontology": "FMA:3860",
+          "node_extra": "FMA:3860"
+        },
+        {
+          "node": "VH_M_left_coronary_artery",
+          "ontology": "UBERON:0001626",
+          "node_extra": "UBERON:0001626"
+        },
+        {
+          "node": "VH_M_right_coronary_artery",
+          "ontology": "UBERON:0001625",
+          "node_extra": "UBERON:0001625"
+        },
+        {
+          "node": "VH_M_diagonal_branch_of_left_anterior_descending_artery",
+          "ontology": "FMA:3860",
+          "node_extra": "FMA:3860"
+        },
+        {
+          "node": "VH_M_left_marginal_branch",
+          "ontology": "FMA:3902",
+          "node_extra": "FMA:3902"
+        },
+        {
+          "node": "VH_M_pulmonary_artery_L",
+          "ontology": "UBERON:0001652",
+          "node_extra": "UBERON:0001652"
+        },
+        {
+          "node": "VH_M_pulmonary_artery_R",
+          "ontology": "UBERON:0001651",
+          "node_extra": "UBERON:0001651"
+        },
+        {
+          "node": "VH_M_pulmonary_trunk",
+          "ontology": "UBERON:0002333",
+          "node_extra": "UBERON:0002333"
+        },
+        {
+          "node": "VH_M_great_cardiac_vein",
+          "ontology": "UBERON:0006958",
+          "node_extra": "UBERON:0006958"
+        },
+        {
+          "node": "VH_M_middle_cardiac_vein",
+          "ontology": "UBERON:0009687",
+          "node_extra": "UBERON:0009687"
+        },
+        {
+          "node": "VH_M_oblique_vein_of_left_atrium",
+          "ontology": "FMA:4715",
+          "node_extra": "FMA:4715"
+        },
+        {
+          "node": "VH_M_anterior_cardiac_vein",
+          "ontology": "FMA:76767",
+          "node_extra": "FMA:76767"
+        },
+        {
+          "node": "VH_M_coronary_sinus",
+          "ontology": "UBERON:0005438",
+          "node_extra": "UBERON:0005438"
+        },
+        {
+          "node": "VH_M_posterior_vein_of_left_ventricle",
+          "ontology": "FMA:4712",
+          "node_extra": "FMA:4712"
+        },
+        {
+          "node": "VH_M_small_cardiac_vein",
+          "ontology": "UBERON:0035374",
+          "node_extra": "UBERON:0035374"
+        },
+        {
+          "node": "VH_M_pulmonary_vein_R_inf",
+          "ontology": "FMA:49911",
+          "node_extra": "FMA:49911"
+        },
+        {
+          "node": "VH_M_pulmonary_vein_R_sup",
+          "ontology": "FMA:49914",
+          "node_extra": "FMA:49914"
+        },
+        {
+          "node": "VH_M_pulmonary_vein_L_inf",
+          "ontology": "FMA:49913",
+          "node_extra": "FMA:49913"
+        },
+        {
+          "node": "VH_M_pulmonary_vein_L_sup",
+          "ontology": "FMA:49916",
+          "node_extra": "FMA:49916"
+        },
+        {
+          "node": "VH_M_brachiocephalic_vein_L",
+          "ontology": "FMA:4761",
+          "node_extra": "FMA:4761"
+        },
+        {
+          "node": "VH_M_brachiocephalic_vein_R",
+          "ontology": "FMA:4751",
+          "node_extra": "FMA:4751"
+        },
+        {
+          "node": "VH_M_superior_vena_cava",
+          "ontology": "FMA:4720",
+          "node_extra": "FMA:4720"
+        },
+        {
+          "node": "VH_M_inferior_vena_cava_b",
+          "ontology": "FMA:10951",
+          "node_extra": "FMA:10951"
+        },
+        {
+          "node": "VH_M_inferior_vena_cava_a",
+          "ontology": "FMA:10951",
+          "node_extra": "FMA:10951"
+        },
+        {
+          "node": "VH_M_splenic_vein",
+          "ontology": "UBERON:0003713",
+          "node_extra": "UBERON:0003713"
+        },
+        {
+          "node": "VH_M_splenic_artery",
+          "ontology": "UBERON:0001194",
+          "node_extra": "UBERON:0001194"
+        },
+        {
+          "node": "VH_M_cystic_vein",
+          "ontology": "UBERON:0035392",
+          "node_extra": "UBERON:0035392"
+        },
+        {
+          "node": "VH_M_cystic_artery",
+          "ontology": "UBERON:0039222",
+          "node_extra": "UBERON:0039222"
+        },
+        {
+          "node": "VH_M_celiac_trunk",
+          "ontology": "FMA:14812",
+          "node_extra": "FMA:14812"
+        },
+        {
+          "node": "VH_M_left_hepatic_artery",
+          "ontology": "FMA:14779",
+          "node_extra": "FMA:14779"
+        },
+        {
+          "node": "VH_M_proper_hepatic_artery",
+          "ontology": "FMA:14772",
+          "node_extra": "FMA:14772"
+        },
+        {
+          "node": "VH_M_posterior_segmental_right_hepatic_artery",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "VH_M_right_hepatic_artery",
+          "ontology": "FMA:14778",
+          "node_extra": "FMA:14778"
+        },
+        {
+          "node": "VH_M_anterior_segmental_right_hepatic_artery",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "VH_M_common_hepatic_artery",
+          "ontology": "UBERON:0005436",
+          "node_extra": "UBERON:0005436"
+        },
+        {
+          "node": "VH_M_middle_hepatic_artery_branch_of_left_hepatic_artery",
+          "ontology": null,
+          "node_extra": "-"
+        }
+      ],
+      "original_triangles": 377157,
+      "triangles": 35912,
+      "min": [
+        -0.06710010021924973,
+        -0.04307226091623306,
+        -0.09045270085334778
+      ],
+      "max": [
+        0.12442509084939957,
+        0.8287920951843262,
+        0.09695706516504288
+      ],
+      "box_center": [
+        0.02866249531507492,
+        0.39285990595817566,
+        0.0032521821558475494
+      ]
+    },
+    "lung_L": {
+      "source": [
+        {
+          "node": "VH_M_hilum_L",
+          "ontology": "UBERON:0004887",
+          "node_extra": "UBERON:0004887"
+        },
+        {
+          "node": "VH_M_hilum_upper_L",
+          "ontology": "UBERON:0004887",
+          "node_extra": "UBERON:0004887"
+        },
+        {
+          "node": "VH_M_left_lingula_superior_bronchopulmonary_segment",
+          "ontology": "FMA:7374",
+          "node_extra": "FMA:7374"
+        },
+        {
+          "node": "VH_M_left_posterior_bronchopulmonary_segment",
+          "ontology": "FMA:7386",
+          "node_extra": "FMA:7386"
+        },
+        {
+          "node": "VH_M_left_anterior_bronchopulmonary_segment",
+          "ontology": "FMA:7373",
+          "node_extra": "FMA:7373"
+        },
+        {
+          "node": "VH_M_left_apical_bronchopulmonary_segment",
+          "ontology": "FMA:7385",
+          "node_extra": "FMA:7385"
+        },
+        {
+          "node": "VH_M_left_lingula_inferior_bronchopulmonary_segment",
+          "ontology": "FMA:7375",
+          "node_extra": "FMA:7375"
+        },
+        {
+          "node": "VH_M_hilum_lower_L",
+          "ontology": "UBERON:0004887",
+          "node_extra": "UBERON:0004887"
+        },
+        {
+          "node": "VH_M_left_anterior_basal_bronchopulmonary_segment",
+          "ontology": "FMA:7378",
+          "node_extra": "FMA:7378"
+        },
+        {
+          "node": "VH_M_left_lateral_basal_bronchopulmonary_segment",
+          "ontology": "FMA:7379",
+          "node_extra": "FMA:7379"
+        },
+        {
+          "node": "VH_M_left_medial_basal_bronchopulmonary_segment",
+          "ontology": "FMA:7377",
+          "node_extra": "FMA:7377"
+        },
+        {
+          "node": "VH_M_left_posetrior_basal_bronchopulmonary_segment",
+          "ontology": "FMA:7508",
+          "node_extra": "FMA:7508"
+        },
+        {
+          "node": "VH_M_left_superior_bronchopulmonary_segment",
+          "ontology": "FMA:7376",
+          "node_extra": "FMA:7376"
+        }
+      ],
+      "triangles": 7654,
+      "min": [
+        0.0044259000569581985,
+        0.3940720856189728,
+        -0.09103427082300186
+      ],
+      "max": [
+        0.134442999958992,
+        0.6147493124008179,
+        0.09747370332479477
+      ],
+      "box_center": [
+        0.06943444907665253,
+        0.5044106841087341,
+        0.003219716250896454
+      ],
+      "input_group_triangles_before_simplification": 13245
+    },
+    "lung_R": {
+      "source": [
+        {
+          "node": "VH_M_hilum_R",
+          "ontology": "UBERON:0004888",
+          "node_extra": "UBERON:0004888"
+        },
+        {
+          "node": "VH_M_right_lateral_bronchopulmonary_segment",
+          "ontology": "FMA:7361",
+          "node_extra": "FMA:7361"
+        },
+        {
+          "node": "VH_M_right_medial_bronchopulmonary_segment",
+          "ontology": "FMA:7360",
+          "node_extra": "FMA:7360"
+        },
+        {
+          "node": "VH_M_hilum_middle_R",
+          "ontology": "UBERON:0004888",
+          "node_extra": "UBERON:0004888"
+        },
+        {
+          "node": "VH_M_hilum_lower_R",
+          "ontology": "UBERON:0004888",
+          "node_extra": "UBERON:0004888"
+        },
+        {
+          "node": "VH_M_right_anterior_basal_bronchopulmonary_segment",
+          "ontology": "FMA:7364",
+          "node_extra": "FMA:7364"
+        },
+        {
+          "node": "VH_M_right_lateral_basal_bronchopulmonary_segment",
+          "ontology": "FMA:7363",
+          "node_extra": "FMA:7363"
+        },
+        {
+          "node": "VH_M_right_medial_basal_bronchopulmonary_segment",
+          "ontology": "FMA:7365",
+          "node_extra": "FMA:7365"
+        },
+        {
+          "node": "VH_M_right_posterior_basal_bronchopulmonary_segment",
+          "ontology": "FMA:7362",
+          "node_extra": "FMA:7362"
+        },
+        {
+          "node": "VH_M_right_superior_bronchopulmonary_segment",
+          "ontology": "FMA:7366",
+          "node_extra": "FMA:7366"
+        },
+        {
+          "node": "VH_M_right_apical_bronchopulmonary_segment",
+          "ontology": "FMA:7338",
+          "node_extra": "FMA:7338"
+        },
+        {
+          "node": "VH_M_right_posterior_bronchopulmonary_segment",
+          "ontology": "FMA:7339",
+          "node_extra": "FMA:7339"
+        },
+        {
+          "node": "VH_M_right_anterior_bronchopulmonary_segment",
+          "ontology": "FMA:7359",
+          "node_extra": "FMA:7359"
+        },
+        {
+          "node": "VH_M_hilum_upper_R",
+          "ontology": "UBERON:0004888",
+          "node_extra": "UBERON:0004888"
+        }
+      ],
+      "triangles": 8033,
+      "min": [
+        -0.12495376914739609,
+        0.38561201095581055,
+        -0.09223979711532593
+      ],
+      "max": [
+        -0.0014045999851077795,
+        0.6131877899169922,
+        0.09729210287332535
+      ],
+      "box_center": [
+        -0.06317918747663498,
+        0.49939990043640137,
+        0.00252615287899971
+      ],
+      "input_group_triangles_before_simplification": 16522
+    },
+    "trachea": {
+      "source": [
+        {
+          "node": "VH_M_trachea",
+          "ontology": "UBERON:0003126",
+          "node_extra": "UBERON:0003126"
+        },
+        {
+          "node": "VH_M_tracheal_cartilage",
+          "ontology": "UBERON:0003604",
+          "node_extra": "UBERON:0003604"
+        },
+        {
+          "node": "VH_M_carina",
+          "ontology": "UBERON:0006679",
+          "node_extra": "UBERON:0006679"
+        }
+      ],
+      "original_triangles": 44042,
+      "triangles": 6493,
+      "min": [
+        -0.019397808238863945,
+        0.5341249704360962,
+        -0.012845524586737156
+      ],
+      "max": [
+        0.012531611137092113,
+        0.6601772308349609,
+        0.054177023470401764
+      ],
+      "box_center": [
+        -0.0034330985508859158,
+        0.5971511006355286,
+        0.02066574990749359
+      ]
+    },
+    "bronchi": {
+      "source": [
+        {
+          "node": "VH_M_left_main_bronchus",
+          "ontology": "UBERON:0002178",
+          "node_extra": "UBERON:0002178"
+        },
+        {
+          "node": "VH_M_right_main_bronchus",
+          "ontology": "UBERON:0002177",
+          "node_extra": "UBERON:0002177"
+        },
+        {
+          "node": "VH_M_left_superior_lobar_bronchus",
+          "ontology": "UBERON:0012065",
+          "node_extra": "UBERON:0012065"
+        },
+        {
+          "node": "VH_M_left_inferior_lobar_bronchus",
+          "ontology": "UBERON:0012066",
+          "node_extra": "UBERON:0012066"
+        },
+        {
+          "node": "VH_M_left_superior_bronchus",
+          "ontology": "FMA:7504",
+          "node_extra": "FMA:7504"
+        },
+        {
+          "node": "VH_M_left_posterior_basal_bronchus",
+          "ontology": "FMA:7508",
+          "node_extra": "FMA:7508"
+        },
+        {
+          "node": "VH_M_left_medial_basal_bronchus",
+          "ontology": "FMA:7505",
+          "node_extra": "FMA:7505"
+        },
+        {
+          "node": "VH_M_left_apical_bronchus",
+          "ontology": "FMA:7426",
+          "node_extra": "FMA:7426"
+        },
+        {
+          "node": "VH_M_left_anterior_bronchus",
+          "ontology": "FMA:7428",
+          "node_extra": "FMA:7428"
+        },
+        {
+          "node": "VH_M_left_lingular_bronchus",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "VH_M_left_lingula_superior_bronchus",
+          "ontology": "FMA:7430",
+          "node_extra": "FMA:7430"
+        },
+        {
+          "node": "VH_M_left_lingula_inferior_bronchus",
+          "ontology": "FMA:7431",
+          "node_extra": "FMA:7431"
+        },
+        {
+          "node": "VH_M_left_lateral_basal_bronchus",
+          "ontology": "FMA:7507",
+          "node_extra": "FMA:7507"
+        },
+        {
+          "node": "VH_M_left_anterior_basal_bronchus",
+          "ontology": "FMA:7506",
+          "node_extra": "FMA:7506"
+        },
+        {
+          "node": "VH_M_right_intermediate_bronchus",
+          "ontology": "FMA:7415",
+          "node_extra": "FMA:7415"
+        },
+        {
+          "node": "VH_M_right_middle_lobar_bronchus",
+          "ontology": "FMA:7401",
+          "node_extra": "FMA:7401"
+        },
+        {
+          "node": "VH_M_right_superior_lobar_bronchus",
+          "ontology": "FMA:7397",
+          "node_extra": "FMA:7397"
+        },
+        {
+          "node": "VH_M_right_anterior_bronchus",
+          "ontology": "FMA:7400",
+          "node_extra": "FMA:7400"
+        },
+        {
+          "node": "VH_M_right_lateral_basal_bronchus",
+          "ontology": "FMA:7419",
+          "node_extra": "FMA:7419"
+        },
+        {
+          "node": "VH_M_right_lateral_bronchus",
+          "ontology": "FMA:7402",
+          "node_extra": "FMA:7402"
+        },
+        {
+          "node": "VH_M_right_lower_lobar_bronchus",
+          "ontology": "FMA:7404",
+          "node_extra": "FMA:7404"
+        },
+        {
+          "node": "VH_M_right_medial_basal_bronchus",
+          "ontology": "FMA:7417",
+          "node_extra": "FMA:7417"
+        },
+        {
+          "node": "VH_M_right_medial_bronchus",
+          "ontology": "FMA:7403",
+          "node_extra": "FMA:7403"
+        },
+        {
+          "node": "VH_M_right_posterior_basal",
+          "ontology": "FMA:7420",
+          "node_extra": "FMA:7420"
+        },
+        {
+          "node": "VH_M_right_posterior_bronchus",
+          "ontology": "FMA:7399",
+          "node_extra": "FMA:7399"
+        },
+        {
+          "node": "VH_M_right_superior_bronchus",
+          "ontology": "FMA:7416",
+          "node_extra": "FMA:7416"
+        },
+        {
+          "node": "VH_M_right_apical_bronchus",
+          "ontology": "FMA:7416",
+          "node_extra": "FMA:7416"
+        },
+        {
+          "node": "VH_M_right_anterior_basal_bronchus",
+          "ontology": "FMA:7399",
+          "node_extra": "FMA:7399"
+        },
+        {
+          "node": "VH_M_bronchus",
+          "ontology": "UBERON:0002185",
+          "node_extra": "UBERON:0002185"
+        }
+      ],
+      "original_triangles": 148608,
+      "triangles": 16722,
+      "min": [
+        -0.10955917835235596,
+        0.4177611470222473,
+        -0.07868372648954391
+      ],
+      "max": [
+        0.11771461367607117,
+        0.594706654548645,
+        0.061637237668037415
+      ],
+      "box_center": [
+        0.004077717661857605,
+        0.5062339305877686,
+        -0.00852324441075325
+      ]
+    },
+    "kidney_L": {
+      "source": [
+        {
+          "node": "VH_M_outer_cortex_of_kidney_L",
+          "ontology": "UBERON:0002189",
+          "node_extra": "UBERON:0002189"
+        },
+        {
+          "node": "VH_M_hilum_of_kidney_L",
+          "ontology": "UBERON:0008716",
+          "node_extra": "UBERON:0008716"
+        }
+      ],
+      "triangles": 7837,
+      "min": [
+        0.03434750810265541,
+        0.2512085437774658,
+        -0.06742746382951736
+      ],
+      "max": [
+        0.10853438079357147,
+        0.3554898500442505,
+        0.013428588397800922
+      ],
+      "box_center": [
+        0.07144094258546829,
+        0.30334919691085815,
+        -0.02699943818151951
+      ],
+      "reassigned_triangles": 3838,
+      "input_group_triangles_before_simplification": 16088
+    },
+    "kidney_R": {
+      "source": [
+        {
+          "node": "VH_M_outer_cortex_of_kidney_R",
+          "ontology": "UBERON:0002189",
+          "node_extra": "UBERON:0002189"
+        },
+        {
+          "node": "VH_M_hilum_of_kidney_R",
+          "ontology": "UBERON:0008716",
+          "node_extra": "UBERON:0008716"
+        }
+      ],
+      "triangles": 8461,
+      "min": [
+        -0.09684233367443085,
+        0.2289026975631714,
+        -0.05145757645368576
+      ],
+      "max": [
+        -0.031436845660209656,
+        0.3416464328765869,
+        0.02482379972934723
+      ],
+      "box_center": [
+        -0.06413958966732025,
+        0.28527456521987915,
+        -0.013316888362169266
+      ],
+      "reassigned_triangles": 4461,
+      "input_group_triangles_before_simplification": 15770
+    },
+    "liver": {
+      "source": [
+        {
+          "node": "VH_M_caudate_lobe_of_liver",
+          "ontology": "UBERON:0001117",
+          "node_extra": "UBERON:0001117"
+        },
+        {
+          "node": "VH_M_right_posteroinferior_segment",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "VH_M_right_posterosuperior_segment",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "VH_M_right_anterosuperior_segment",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "VH_M_right_anteroinferior_segment",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "VH_M_left_anterolateral_segment",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "VH_M_left_posterolateral_segment",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "VH_M_left_superiomedial_segment",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "VH_M_left_inferomedial_segment",
+          "ontology": null,
+          "node_extra": "-"
+        },
+        {
+          "node": "VH_M_quadrate_lobe_of_liver",
+          "ontology": "UBERON:0001116",
+          "node_extra": "UBERON:0001116"
+        }
+      ],
+      "original_triangles": 16813,
+      "triangles": 16813,
+      "min": [
+        -0.13227854669094086,
+        0.28109419345855713,
+        -0.08463399112224579
+      ],
+      "max": [
+        0.057068441063165665,
+        0.453429639339447,
+        0.10733488202095032
+      ],
+      "box_center": [
+        -0.037605054676532745,
+        0.3672619163990021,
+        0.011350445449352264
+      ]
+    },
+    "pancreas": {
+      "source": [
+        {
+          "node": "VH_M_body_of_pancreas",
+          "ontology": "UBERON:0001150",
+          "node_extra": "UBERON:0001150"
+        },
+        {
+          "node": "VH_M_tail_of_pancreas",
+          "ontology": "UBERON:0001151",
+          "node_extra": "UBERON:0001151"
+        },
+        {
+          "node": "VH_M_head_of_pancreas",
+          "ontology": "UBERON:0001069",
+          "node_extra": "UBERON:0001069"
+        },
+        {
+          "node": "VH_M_neck_of_pancreas",
+          "ontology": "FMA:14517",
+          "node_extra": "FMA:14517"
+        },
+        {
+          "node": "VH_M_uncinate_process_of_the_pancreas",
+          "ontology": "UBERON:0010373",
+          "node_extra": "UBERON:0010373"
+        }
+      ],
+      "original_triangles": 38930,
+      "triangles": 7797,
+      "min": [
+        -0.03409169986844063,
+        0.30343881249427795,
+        -0.03256624937057495
+      ],
+      "max": [
+        0.07732934504747391,
+        0.3756278157234192,
+        0.05121589079499245
+      ],
+      "box_center": [
+        0.02161882258951664,
+        0.33953332901000977,
+        0.009324820712208748
+      ]
+    },
+    "gallbladder": {
+      "source": [
+        {
+          "node": "VH_M_gallbladder",
+          "ontology": "UBERON:0002110",
+          "node_extra": "UBERON:0002110"
+        }
+      ],
+      "original_triangles": 1990,
+      "triangles": 1990,
+      "min": [
+        -0.09709583222866058,
+        0.3309827446937561,
+        0.02141488902270794
+      ],
+      "max": [
+        -0.05469267815351486,
+        0.3727317750453949,
+        0.09420215338468552
+      ],
+      "box_center": [
+        -0.07589425146579742,
+        0.3518572449684143,
+        0.0578085221350193
+      ]
+    },
+    "duodenum": {
+      "source": [
+        {
+          "node": "VH_M_duodenum_ascending",
+          "ontology": "FMA:14930",
+          "node_extra": "FMA:14930"
+        },
+        {
+          "node": "VH_M_duodenum_descending",
+          "ontology": "FMA:14928",
+          "node_extra": "FMA:14928"
+        },
+        {
+          "node": "VH_M_duodenum_horizonal",
+          "ontology": "FMA:14929",
+          "node_extra": "FMA:14929"
+        },
+        {
+          "node": "VH_M_duodenum_superior",
+          "ontology": "FMA:7206",
+          "node_extra": "FMA:7206"
+        },
+        {
+          "node": "VH_M_duodenal_ampulla",
+          "ontology": "UBERON:0013644",
+          "node_extra": "UBERON:0013644"
+        }
+      ],
+      "original_triangles": 3250,
+      "triangles": 3250,
+      "min": [
+        -0.04934873431921005,
+        0.273224413394928,
+        0.010133132338523865
+      ],
+      "max": [
+        0.05835217237472534,
+        0.3652014136314392,
+        0.0780576691031456
+      ],
+      "box_center": [
+        0.004501719027757645,
+        0.3192129135131836,
+        0.04409540072083473
+      ]
+    },
+    "jejunum": {
+      "source": [
+        {
+          "node": "VH_M_jejunum",
+          "ontology": "UBERON:0002115",
+          "node_extra": "UBERON:0002115"
+        }
+      ],
+      "original_triangles": 19739,
+      "triangles": 11499,
+      "min": [
+        -0.024438900873064995,
+        0.1942894011735916,
+        0.001969600096344948
+      ],
+      "max": [
+        0.12604522705078125,
+        0.36409059166908264,
+        0.11812979727983475
+      ],
+      "box_center": [
+        0.05080316215753555,
+        0.2791900038719177,
+        0.06004969775676727
+      ]
+    },
+    "ileum": {
+      "source": [
+        {
+          "node": "VH_M_ileum",
+          "ontology": "UBERON:0002116",
+          "node_extra": "UBERON:0002116"
+        },
+        {
+          "node": "VH_M_ileum_terminal",
+          "ontology": "FMA:14966",
+          "node_extra": "FMA:14966"
+        }
+      ],
+      "original_triangles": 9133,
+      "triangles": 9133,
+      "min": [
+        -0.06174842640757561,
+        0.09983012825250626,
+        0.017616987228393555
+      ],
+      "max": [
+        0.08484277874231339,
+        0.23576140403747559,
+        0.12413256615400314
+      ],
+      "box_center": [
+        0.011547176167368889,
+        0.16779576241970062,
+        0.07087478041648865
+      ]
+    },
+    "colon": {
+      "source": [
+        {
+          "node": "VH_M_ascending_colon",
+          "ontology": "UBERON:0001156",
+          "node_extra": "UBERON:0001156"
+        },
+        {
+          "node": "VH_M_descending_colon",
+          "ontology": "UBERON:0001158",
+          "node_extra": "UBERON:0001158"
+        },
+        {
+          "node": "VH_M_hepatic_flexure_of_colon",
+          "ontology": "UBERON:0022277",
+          "node_extra": "UBERON:0022277"
+        },
+        {
+          "node": "VH_M_rectum",
+          "ontology": "UBERON:0001052",
+          "node_extra": "UBERON:0001052"
+        },
+        {
+          "node": "VH_M_sigmoid_colon",
+          "ontology": "UBERON:0001159",
+          "node_extra": "UBERON:0001159"
+        },
+        {
+          "node": "VH_M_splenic_flexure_of_colon",
+          "ontology": "UBERON:0022276",
+          "node_extra": "UBERON:0022276"
+        },
+        {
+          "node": "VH_M_transverse_colon",
+          "ontology": "UBERON:0001157",
+          "node_extra": "UBERON:0001157"
+        },
+        {
+          "node": "VH_M_ileocecal_valve",
+          "ontology": "UBERON:0000569",
+          "node_extra": "UBERON:0000569"
+        },
+        {
+          "node": "VH_M_caecum",
+          "ontology": "UBERON:0001153",
+          "node_extra": "UBERON:0001153"
+        },
+        {
+          "node": "VH_M_vermiform_appendix",
+          "ontology": "UBERON:0001154",
+          "node_extra": "UBERON:0001154"
+        }
+      ],
+      "original_triangles": 34178,
+      "triangles": 14397,
+      "min": [
+        -0.11625245213508606,
+        -0.03862396255135536,
+        -0.08622802793979645
+      ],
+      "max": [
+        0.14334653317928314,
+        0.4114677309989929,
+        0.13897919654846191
+      ],
+      "box_center": [
+        0.013547040522098541,
+        0.18642188608646393,
+        0.026375584304332733
+      ]
+    }
+  },
+  "glb": {
+    "bytes": 10889836,
+    "sha256": "a67f2bea07a4b4548ae8b0e1d429708750032b580be42d63ee68905b055b30cd",
+    "triangles": 347298,
+    "layers": 28
+  },
+  "clips": {
+    "breath": {
+      "start": 1,
+      "end": 401,
+      "source": {
+        "scenario": "ConsciousRespiration",
+        "reference": "StandardMale",
+        "version": "4.3.2",
+        "sha512": "4d1a34895a271bed131bc6d29c1a344c9b5bbbbbf4a9a6fc4489625527a5a5e1b3f202d339aa24d1212228cd7f69058aeb720dcab7a6de2ee35728cd973ea8da",
+        "file": "breathing.json",
+        "samples": 245,
+        "sha256": "59a82015e5043aa537655ff7af02981f4a56e770d31d4cba26eaa5ce3cccbb68"
+      },
+      "channels": [
+        "inhale"
+      ]
+    },
+    "cough": {
+      "start": 451,
+      "end": 4951,
+      "source": {
+        "scenario": "Cough",
+        "reference": "StandardMale",
+        "version": "4.3.2",
+        "sha512": "a3dc0c6eb588f736befb7255412a5a18eeb04308c720fb8e4c3c29500cc93f8fb61b3c0427e01fc40c77a556472d8bb9d3a8f05697fe16b70288c8d6ee9f15c3",
+        "file": "cough.json",
+        "samples": 364,
+        "sha256": "abc828267a75117a19e237ccebd8286d4b1cf3ecfc591bea288ca8f144575c8f"
+      },
+      "channels": [
+        "inhale"
+      ]
+    },
+    "exercise": {
+      "start": 5001,
+      "end": 111501,
+      "source": {
+        "scenario": "ExerciseStages",
+        "reference": "StandardMale",
+        "version": "4.3.2",
+        "sha512": "20d4c82074b47059083e67e4a6e0d66b632559651d671d2afe880fed43653104a95da751f2bb9c966a803beb60dc8d0ca50d29c0adc1b55ca202b69a44132b06",
+        "file": "exercise.json",
+        "samples": 431,
+        "sha256": "e63e4699d9500a4ca147b81ef7024189c4b31799a5edf28772fe26c1d09a7a30"
+      },
+      "channels": [
+        "contract",
+        "inhale"
+      ]
+    },
+    "exercise-vo2max": {
+      "start": 111551,
+      "end": 146051,
+      "source": {
+        "scenario": "ExerciseVO2max",
+        "reference": "StandardMale",
+        "version": "4.3.2",
+        "sha512": "b9a5f559e988717df35f07ae332bcb167b3ead4c20172d6ec1618df664e391a85c1a5f82e22eb9f0ee876ada97e8887fb88c0ebbca28a5b1a2014e16d9bbd8a3",
+        "file": "exercise.json",
+        "samples": 422,
+        "sha256": "e63e4699d9500a4ca147b81ef7024189c4b31799a5edf28772fe26c1d09a7a30"
+      },
+      "channels": [
+        "contract",
+        "inhale"
+      ]
+    },
+    "left-heart": {
+      "start": 146101,
+      "end": 146151,
+      "source": {
+        "file": "left-heart.csv",
+        "samples": 201,
+        "sha256": "c97fc70f8e11ac3429cb093e9b0d17ecd3b15f42929b06718ecb099e98855016",
+        "scenario": "Shi and Hose, MainWindKessel, final second of 32 s",
+        "version": "a47dc58"
+      },
+      "channels": [
+        "ventricle_L",
+        "atrium-contract"
+      ]
+    }
+  }
+}

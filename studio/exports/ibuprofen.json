@@ -1,0 +1,30 @@
+{
+  "pdb": "4PH9",
+  "doi": "https://doi.org/10.2210/pdb4PH9/pdb",
+  "source": "https://files.rcsb.org/download/4PH9.pdb",
+  "sha256": "55978886dc5cc2cda79642fcba9e8acea3e0b4c450138e6646a2a68bca010e8c",
+  "credit": "PDB 4PH9, Orlando, Lucido and Malkowski. Mouse COX-2 chain A with ibuprofen. Other chain omitted.",
+  "licence": "CC0 archival coordinates",
+  "angstroms_per_display_unit": 10,
+  "source_center_A": [
+    13.008133333333335,
+    23.487199999999998,
+    25.2556
+  ],
+  "chain": "A",
+  "ligand": "IBP",
+  "residue": 601,
+  "alternative": null,
+  "ligand_atom_records": 15,
+  "visual_bond_pairs": 15,
+  "ca_nodes": 551,
+  "ca_fragments": 1,
+  "nearby_atom_points": 59,
+  "changes": "Isolated chain and ligand. Smoothed C-alpha cartoon with breaks preserved, nearby atoms simplified, ligand connectivity from CONECT with order omitted. Recentered, scaled and recolored. No docking or dynamic calculation.",
+  "glb": {
+    "bytes": 1923380,
+    "sha256": "8f0cf10b6113eb5fb6603a38177ef96aa4e5d7a4984ce9f08ac0bf0fdddc70f8",
+    "triangles": 79720,
+    "layers": 5
+  }
+}

@@ -1,0 +1,226 @@
+[
+  {
+    "file": "studio/exports/female.glb",
+    "metadata": "studio/exports/female.json",
+    "geometrySha256": "71b4af420d09e92ca96195ac3c1734e68801ab3f04c294de27e405e19968087e",
+    "metadataSha256": "8d49236be4d1a0a3a46de0e87849d26abb969ec50306b3fbb36cfb1f376fba01",
+    "meshes": [
+      "body",
+      "brain",
+      "spine",
+      "atrium_L",
+      "ventricle_L",
+      "atrium_R",
+      "ventricle_R",
+      "septum",
+      "valves",
+      "papillary",
+      "portal_in",
+      "hepatic_out",
+      "aorta",
+      "carotid",
+      "vessels",
+      "lung_L",
+      "lung_R",
+      "trachea",
+      "bronchi",
+      "kidney_L",
+      "kidney_R",
+      "liver",
+      "pancreas",
+      "gallbladder",
+      "duodenum",
+      "jejunum",
+      "ileum",
+      "colon"
+    ],
+    "coffeeViewerMeshes": [
+      "body",
+      "brain",
+      "spine",
+      "atrium_L",
+      "ventricle_L",
+      "atrium_R",
+      "ventricle_R",
+      "portal_in",
+      "hepatic_out",
+      "aorta",
+      "carotid",
+      "vessels",
+      "lung_L",
+      "lung_R",
+      "trachea",
+      "kidney_L",
+      "kidney_R",
+      "liver",
+      "duodenum",
+      "jejunum",
+      "ileum",
+      "colon"
+    ]
+  },
+  {
+    "file": "studio/exports/male.glb",
+    "metadata": "studio/exports/male.json",
+    "geometrySha256": "a67f2bea07a4b4548ae8b0e1d429708750032b580be42d63ee68905b055b30cd",
+    "metadataSha256": "9f87caf33bd9f308aafd0259019b4275112b6a4020dafbef67dfd533298c16b4",
+    "meshes": [
+      "body",
+      "brain",
+      "spine",
+      "atrium_L",
+      "ventricle_L",
+      "atrium_R",
+      "ventricle_R",
+      "septum",
+      "valves",
+      "papillary",
+      "portal_in",
+      "hepatic_out",
+      "aorta",
+      "carotid",
+      "vessels",
+      "lung_L",
+      "lung_R",
+      "trachea",
+      "bronchi",
+      "kidney_L",
+      "kidney_R",
+      "liver",
+      "pancreas",
+      "gallbladder",
+      "duodenum",
+      "jejunum",
+      "ileum",
+      "colon"
+    ],
+    "coffeeViewerMeshes": [
+      "body",
+      "brain",
+      "spine",
+      "atrium_L",
+      "ventricle_L",
+      "atrium_R",
+      "ventricle_R",
+      "portal_in",
+      "hepatic_out",
+      "aorta",
+      "carotid",
+      "vessels",
+      "lung_L",
+      "lung_R",
+      "trachea",
+      "kidney_L",
+      "kidney_R",
+      "liver",
+      "duodenum",
+      "jejunum",
+      "ileum",
+      "colon"
+    ]
+  },
+  {
+    "file": "studio/exports/neuron.glb",
+    "metadata": "studio/exports/neuron.json",
+    "geometrySha256": "c0176a835d508b6247368c0e0cb32d66cde320ca57ca7963327ad508bb18f795",
+    "metadataSha256": "559c21ed2a274267620ddd5881a34dcc8c4307e6ce43cafff4179dbb055c2202",
+    "meshes": [
+      "cortical_segment_751294744"
+    ],
+    "coffeeViewerMeshes": [
+      "cortical_segment_751294744"
+    ]
+  },
+  {
+    "file": "studio/exports/detail.glb",
+    "metadata": "studio/exports/detail.json",
+    "geometrySha256": "500bdce533622cf581c699661d2f60ce073078d2e8c3ee198eff02b1af55b54c",
+    "metadataSha256": "12b24d6724613cb6e97da7ab80548c1daa98e2abb5930542f75b1bd82c3a756c",
+    "meshes": [
+      "cortical_segment_751294744"
+    ],
+    "coffeeViewerMeshes": [
+      "cortical_segment_751294744"
+    ]
+  },
+  {
+    "file": "studio/exports/caffeine.glb",
+    "metadata": "studio/exports/caffeine.json",
+    "geometrySha256": "114419cc3751e9a65d8f014f89a41dd8b10964d790f831daa509c6a6d287ace0",
+    "metadataSha256": "80fd224adf03af17f3dd1937ab6b1a9a67b1f29941f15f7f87df00b67fa230dd",
+    "meshes": [
+      "protein_trace",
+      "ligand_N",
+      "ligand_O",
+      "ligand_C",
+      "ligand_bonds",
+      "protein_context"
+    ],
+    "coffeeViewerMeshes": [
+      "protein_trace",
+      "ligand_N",
+      "ligand_O",
+      "ligand_C",
+      "ligand_bonds",
+      "protein_context"
+    ]
+  },
+  {
+    "file": "studio/exports/ibuprofen.glb",
+    "metadata": "studio/exports/ibuprofen.json",
+    "geometrySha256": "8f0cf10b6113eb5fb6603a38177ef96aa4e5d7a4984ce9f08ac0bf0fdddc70f8",
+    "metadataSha256": "94a6b1ecb72659ebc821e82cc98f927d3b51663b0404694bf397e5352d899b0c",
+    "meshes": [
+      "protein_trace",
+      "ligand_O",
+      "ligand_C",
+      "ligand_bonds",
+      "protein_context"
+    ],
+    "coffeeViewerMeshes": [
+      "protein_trace",
+      "ligand_O",
+      "ligand_C",
+      "ligand_bonds",
+      "protein_context"
+    ]
+  },
+  {
+    "file": "studio/exports/salbutamol.glb",
+    "metadata": "studio/exports/salbutamol.json",
+    "geometrySha256": "5511e5140334db60747a511235bd5a2d31110c4d42cc355fddc99574ae9afa54",
+    "metadataSha256": "9f01bed1e5d95322e5c2974ac6f4571d53f20e0e68c9e064ff4627ff11395372",
+    "meshes": [
+      "protein_trace",
+      "ligand_N",
+      "ligand_O",
+      "ligand_C",
+      "ligand_bonds",
+      "protein_context"
+    ],
+    "coffeeViewerMeshes": [
+      "protein_trace",
+      "ligand_N",
+      "ligand_O",
+      "ligand_C",
+      "ligand_bonds",
+      "protein_context"
+    ]
+  },
+  {
+    "file": "studio/exports/digestion.glb",
+    "metadata": "studio/exports/digestion.json",
+    "geometrySha256": "05a98cc0e159e16112c965b8131894979abea3808d3c803a6a82ef4e9c655bcd",
+    "metadataSha256": "a419efa2b4e5c06f2ce36f2cdda9262cba8a5e12211748b54e5bc258a9ad67a5",
+    "meshes": [
+      "esophagus",
+      "stomach",
+      "duodenum"
+    ],
+    "coffeeViewerMeshes": [
+      "esophagus",
+      "stomach",
+      "duodenum"
+    ]
+  }
+]
