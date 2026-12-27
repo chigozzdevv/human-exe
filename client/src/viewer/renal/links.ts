@@ -2,17 +2,13 @@ import {
   BufferGeometry,Float32BufferAttribute,Group,Mesh,Vector3,
 } from 'three'
 import {boundaries,cuff,geometry,type Surface} from '../flow/collar.ts'
+import {taper} from './connection.ts'
 import {basal,lumen} from './capsule.ts'
 import {unit,reach,type Site} from './site.ts'
 import type {glomerulus} from './tuft.ts'
 
 type Filter=Awaited<ReturnType<typeof glomerulus>>
 type Kind='inlet'|'outlet'|'tubule'
-function taper(site:Site,p:Vector3){
-  const d=Math.min(p.distanceTo(site.wall.proximal.center),p.distanceTo(site.wall.ascending.center))
-  const t=Math.min(1,Math.max(0,(d-.000176)/.000187))
-  return .48+.52*t*t*(3-2*t)
-}
 const size={inlet:[3.68,3.11],outlet:[3.3,2.958],tubule:[basal,lumen]}
 
 export function gates(g:Filter,kind:Kind) {
@@ -106,25 +102,27 @@ export function conduit(site:BranchSite,kind:Kind){
   const edge=site.openings[kind].map(p=>p.clone().applyMatrix4(site.world))
   faceAway(edge,origin,tangent)
   const start=(kind==='tubule'?3.2:6.5)*unit
-  const count=Math.ceil((length-start)/(kind==='outlet'?.000016:kind==='tubule'?.00002:.00004))
+  const graft=kind==='tubule'?undefined:site.joins[kind]
+  const end=graft?.edge.length?graft.length-.000085:length
+  const count=Math.ceil((end-start)/(kind==='outlet'?.000016:kind==='tubule'?.00002:.00004))
   const g=new BufferGeometry()
   const points=edge.flatMap(p=>p.toArray()),faces:number[]=[],radial:number[]=points.map(()=>0)
   const x=edge[0].clone().sub(origin).normalize(),y=new Vector3(),v=new Vector3()
   const first=Array.from({length:12},(_,i)=>edge.length+i)
   for(let i=0;i<=count;i++){
-    const d=start+(length-start)*i/count
+    const d=start+(end-start)*i/count
     const t=reverse?1-d/length:d/length
     const p=source.getPointAt(t)
     const axis=source.getTangentAt(t)
     if(reverse)axis.negate()
     x.addScaledVector(axis,-axis.dot(x)).normalize()
     y.crossVectors(axis,x)
-    const radius=unit*size[kind][0]*(kind==='outlet'?taper(site,p):1)
+    const radius=unit*size[kind][0]*(kind==='outlet'?taper(site,p):1)+(graft?.delta(d)??0)
     for(let j=0;j<12;j++){
       const a=j*Math.PI/6
       v.copy(x).multiplyScalar(Math.cos(a)).addScaledVector(y,Math.sin(a))
       const k=points.length/3,next=edge.length+i*12+(j+1)%12
-      const scale=Math.min(1,(d-start)/.0028)
+      const scale=Math.min(1,(d-start)/.0028,graft?(end-d)/.0017:1)
       radial.push(v.x*scale,v.y*scale,v.z*scale)
       points.push(p.x+v.x*radius,p.y+v.y*radius,p.z+v.z*radius)
       if(i>0)faces.push(k-12,next-12,k,k,next-12,next)
@@ -132,6 +130,18 @@ export function conduit(site:BranchSite,kind:Kind){
   }
   const seam=[...edge,...first.map(i=>new Vector3().fromArray(points,i*3))]
   cuff({points:seam,index:faces},edge.map((_,i)=>i),first)
+  if(graft?.edge.length){
+    const last=first.map(i=>i+12*count)
+    const rim=last.map(i=>new Vector3().fromArray(points,i*3))
+    const base=last[0]
+    for(const point of graft.edge){
+      point.toArray(points,points.length)
+      radial.push(0,0,0)
+    }
+    const joint:Surface={points:[...rim,...graft.edge],index:[]}
+    cuff(joint,last.map(i=>i-base),graft.edge.map((_,i)=>i+12))
+    for(const index of joint.index)faces.push(base+index)
+  }
   g.setIndex(faces)
   g.setAttribute('position',new Float32BufferAttribute(points,3))
   g.setAttribute('radial',new Float32BufferAttribute(radial,3))

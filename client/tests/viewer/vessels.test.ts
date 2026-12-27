@@ -174,6 +174,60 @@ function continuity(network: VascularModel, vessels: Mesh[]) {
     }
   }
 
+  if(id.includes('-')){
+    assert.equal(network.kidneys.length,2)
+    const q=new Vector3(),next=new Vector3()
+    for(const k of network.kidneys){
+      const {supply,drain,transit,clock,unit,bed}=k
+      assert.ok(supply.t<.417&&drain.t>.583)
+      assert.ok(unit.inlet.getPointAt(0).distanceTo(supply.p)<1e-10)
+      assert.ok(unit.outlet.getPointAt(1).distanceTo(drain.p)<1e-10)
+      for(const port of [supply,drain]){
+        bed.sample(port.t,p)
+        assert.ok(transit(port.t,0,q)!>0)
+        assert.ok(p.distanceTo(q)<1e-9)
+      }
+      const visited=new Set()
+      for(let lane=0;lane<400&&visited.size<28;lane++){
+        const pair=clock.lane(lane)
+        if(visited.has(pair))continue
+        visited.add(pair)
+        for(const t of [.417,.583]){
+          transit(t-1e-8,lane,p)
+          transit(t+1e-8,lane,q)
+          assert.ok(p.distanceTo(q)<1e-8)
+        }
+        for(let i=0;i<=72;i++){
+          const f=.417+.166*i/72
+          assert.ok(transit(f,lane,p)!>0)
+          clock.place(clock.length*i/72,lane,q,unit).applyMatrix4(unit.world)
+          assert.ok(p.distanceTo(q)<1e-9)
+          assert.ok(lumen.inside(p.multiplyScalar(1000)),id+' '+k.side+' renal lane '+lane+' / '+i)
+        }
+      }
+      assert.equal(visited.size,28)
+      for(const key of ['inlet','outlet'] as const){
+        const path=unit[key]
+        const steps=Math.ceil(path.getLength()/.000015)
+        p.copy(path.getPointAt(0)).multiplyScalar(1000)
+        for(let i=1;i<=steps;i++){
+          path.getPointAt(i/steps,q).multiplyScalar(1000)
+          assert.ok(!lumen.intersects(new Triangle(p,q,q)),id+' '+k.side+' '+key+' at '+i)
+          p.copy(q)
+        }
+      }
+      for(const time of [0,.875,33.8]){
+        let count=0
+        clock.particles(time,unit,(v,f,particle)=>{
+          assert.ok(f>=0&&f<=1&&Number.isInteger(particle))
+          next.copy(v).multiplyScalar(1000)
+          assert.ok(lumen.inside(next),id+' renal tracer '+k.side+' / '+particle)
+          count++
+        })
+        assert.ok(count>0&&count<=89)
+      }
+    }
+  }
   const levels = Float32Array.from(branches, e => exposure(e.index, .01, 5, network.body))
   assert.ok(levels.some(v => v > 0))
   perfuse(network, 3, null, levels)
@@ -181,7 +235,7 @@ function continuity(network: VascularModel, vessels: Mesh[]) {
   const {address,signal,offsets,exchange,beds}=network
   const countMain=branches.length
   assert.equal(address.count,count)
-  const exchangeBranches=new Set([...beds.keys(),...network.acini.keys(),...network.muscles.map(s=>s.bed.index)])
+  const exchangeBranches=new Set([...beds.keys(),...network.acini.keys(),...network.kidneys.map(k=>k.bed.index),...network.muscles.map(s=>s.bed.index)])
   if(id.includes('-'))assert.equal(network.muscles.length,4)
   assert.deepEqual(new Set(exchange.keys()),exchangeBranches)
   const visited=new Uint8Array(count)

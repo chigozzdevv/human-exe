@@ -289,7 +289,7 @@ for(const sex of ['female','male']){
         wallProjection(s,body.vessels!)
         carrierProjection(s,body.vessels!)
         if(resolution==='anatomy')separation(s)
-        if(s.side==='l'&&resolution==='anatomy')await checkLinks(s)
+        if(resolution==='anatomy')await checkLinks(s)
         assert.ok(body.bounds.get('bladder')!.containsPoint(s.canal.getPoint(1)))
         const pelvis=r.map.get('renal_pelvis_'+s.code)!
         const gap=new Box3().setFromObject(pelvis).distanceToPoint(s.canal.getPoint(0))
@@ -310,7 +310,10 @@ for(const sex of ['female','male']){
         }
         const v=new Vector3()
         for(let i=0;i<2;i++){
-          s.bed.sample([.26,.72][i],v)
+          const port=i?s.connected.drain:s.connected.supply
+          assert.equal(s.connected.unit.joins[i?'outlet':'inlet'].edge.length,10)
+          assert.equal(Math.floor(s.bed.stationAt(port.t)),Math.floor(s.bed.stationAt([.26,.72][i])))
+          s.bed.sample(port.t,v)
           assert.ok(v.distanceTo(i?s.venous:s.pole)<1e-7)
         }
       }

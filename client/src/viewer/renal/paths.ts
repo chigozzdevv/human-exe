@@ -1,4 +1,6 @@
 import {CatmullRomCurve3,Vector3} from 'three'
+import {seed} from '../flow/particles.ts'
+import type {Site} from './site.ts'
 import {perfusion} from '../flow/pressure.ts'
 import {ease} from '../atlas/journey.ts'
 
@@ -146,6 +148,46 @@ export function nephron(pattern:TuftRoutes,aff:CatmullRomCurve3,eff:CatmullRomCu
     return {sample,start,a,b,t,s}
   }
   const exchanges=Array.from({length:82},(_,i)=>recovery(1+22*i/81))
-  return {paths,links,drain,aff,eff,loops,returns,vein,stem,openings,exchanges,filtration}
+  return {pattern,paths,links,drain,aff,eff,loops,returns,vein,stem,openings,exchanges,filtration}
 }
 export type Nephron=ReturnType<typeof nephron>
+
+export function renalTransit({paths}:Nephron){
+  const start=paths[0].start
+  const cap=start+232
+  const outlet=cap+paths[0].endStem-paths[0].endLoop
+  const reunion=outlet+133
+  const length=reunion+paths[0].length-paths[0].reunion
+  const weights:number[]=[]
+  let sum=0
+  for(const path of paths)weights.push(sum+=path.share)
+  function lane(ordinal:number){
+    const t=seed(11*ordinal+1)*sum
+    return paths[weights.findIndex(w=>w>t)]??paths.at(-1)!
+  }
+  function place(q:number,index:number,p:Vector3,site?:Site){
+    if(site&&q<0)return site.extend('inlet',-q,p)
+    if(site&&q>length)return site.extend('outlet',q-length,p)
+    const path=lane(index)
+    const distance=q<=start?q:q<=cap?start+(q-start)*(path.endLoop-start)/(cap-start):
+      q<=outlet?path.endLoop+q-cap:q<=reunion?
+        path.endStem+(q-outlet)*(path.reunion-path.endStem)/(reunion-outlet):path.reunion+q-reunion
+    return path.blood(distance,p)
+  }
+  const count=Math.floor(length/3.62)
+  function particles(seconds:number,site:Site,visit:(v:Vector3,t:number,id:number)=>void){
+    const span=length/count
+    const skipped=Math.ceil((site.lengths.inlet+length+site.lengths.outlet)/(span*88))
+    const time=seconds*71/span+.45
+    const from=Math.ceil((time-(length+site.lengths.outlet)/span)/skipped)
+    const to=Math.floor((time+site.lengths.inlet/span)/skipped)
+    const q=new Vector3()
+    for(let i=from;i<=to;i++){
+      const id=i*skipped
+      const distance=(time-id)*span
+      place(distance,id,q,site).applyMatrix4(site.world)
+      visit(q,ease(distance,start,cap),id)
+    }
+  }
+  return {start,cap,length,lane,place,count,particles}
+}

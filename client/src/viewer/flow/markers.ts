@@ -49,7 +49,8 @@ export function markers(network:VascularModel,source:Concentrations,vital:Vitals
       const bed=network.beds.get(index)
       const region=bed?.distribute(id)??-1
       const gut=network.mesentery?.index===index?network.mesentery:null
-      const unit=region<0?network.acini.get(index)?.transit(point.fraction,id,p):undefined
+      const kidney=path.from.endsWith('Kidney')?network.kidneys.find(k=>k.bed.index===index):undefined
+      const unit=kidney?kidney.transit(point.fraction,id,p):region<0?network.acini.get(index)?.transit(point.fraction,id,p):undefined
       const at=region<0||gut?path.stationAt(point.fraction):0
       const r=unit??(gut&&at>=gut.fork?gut.sample(gut.choose(id),(at-gut.fork)*.5,p)
         :bed&&region>=0?bed.sample(region,point.fraction,p):path.sampleAt(at,p))

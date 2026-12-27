@@ -17,7 +17,8 @@ export function papillaAt(body:Body,side:'l'|'r'){
 
 type Opening={p:Vector3,n:Vector3,center:Vector3,radius:number}
 
-export function site(tuft:Vector3,papilla:Vector3,pole:Vector3,venous:Vector3,ports?:Opening[]){
+export function site(tuft:Vector3,papilla:Vector3,ports:[Opening,Opening]){
+  const [{p:pole},{p:venous}]=ports
   const inward=papilla.clone().sub(tuft)
   const right=inward.clone().setY(0).normalize()
   if(right.lengthSq()<.99||inward.length()<.003)throw Error('Invalid cortical origin')
@@ -49,12 +50,11 @@ export function site(tuft:Vector3,papilla:Vector3,pole:Vector3,venous:Vector3,po
   }
   const start=place(supplyTip)
   const rim=(side:number)=>{
-    if(!ports)return []
     const {center,n}=ports[side]
     return [center,center.clone().addScaledVector(n,.00085)]
   }
   const departure=rim(0)
-  const inlet=curve(pole,...departure,(departure[1]??pole).clone().lerp(start,.57).addScaledVector(front,-.0011),
+  const inlet=curve(pole,...departure,departure[1].clone().lerp(start,.57).addScaledVector(front,-.0011),
     at(151,208,-148),at(78,122,-35),start)
   const convoluted=coil(.085,.046,1)
   const descending=[point(.52,.084,.009),point(.72,.074,.009),point(.8,.054,.023)]
@@ -99,12 +99,12 @@ export function site(tuft:Vector3,papilla:Vector3,pole:Vector3,venous:Vector3,po
     const i=Math.floor(t)
     const u=dist[i]+(dist[i+1]-dist[i])*(t-i)
     const length=k?u:path.getLength()-u
-    const radius=ports?.[k].radius??0
+    const radius=ports[k].radius
     const reach=k?point(.56,-.054,-.044).distanceTo(venous)*.67:length*.78
     function delta(d:number){
       return Math.max(0,radius-unit*(k?2.958:3.11))*Math.min(1,Math.max(0,1-(length-d)/reach))**1.13
     }
-    return {u:u/path.getLength(),length,delta}
+    return {length,delta,edge:[] as Vector3[]}
   }
   const joins={inlet:junction(inlet,0,1),outlet:junction(outlet,1,outlet.points.length-2)}
   const paths={inlet,outlet,tubule}

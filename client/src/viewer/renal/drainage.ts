@@ -6,6 +6,7 @@ import type { Frame } from '#player'
 import type { Field } from '../../simulation/oral.ts'
 import type { Filtration } from '../../simulation/nutrition.ts'
 import type { Medicine } from '../../simulation/medicine/index.ts'
+import type { Concentrations } from '../flow/markers.ts'
 import { edgeIndex,type Transport } from '../../simulation/transport.ts'
 import { ease } from '../atlas/journey.ts'
 import type { View } from '../atlas/state.ts'
@@ -163,7 +164,7 @@ export function drainage(renal:Renal,pose:RespiratoryPose) {
     add(conduit(s,'tubule'),'tubule_'+s.code,5,0xefbb78,.97)
   }
   const p=new Vector3()
-  function draw(renderer:WebGLRenderer,camera:OrthographicCamera,out:WebGLRenderTarget|null,view:View,weight:number,clock:number,s?:Transport,medicine?:Medicine,fluid?:Filtration,highDetail=false) {
+  function draw(renderer:WebGLRenderer,camera:OrthographicCamera,out:WebGLRenderTarget|null,view:View,weight:number,clock:number,s?:Transport,medicine?:Medicine,fluid?:Filtration,highDetail=false,blood?:Concentrations) {
     const zoom=1-ease(camera.top-camera.bottom,.017,.11)
     const focus=view.focus
     time.value=clock/(s?.field?.serving.ureterSeconds??12)
@@ -185,6 +186,10 @@ export function drainage(renal:Renal,pose:RespiratoryPose) {
     const sizeFactor=.011+.989*ease(span,.0016,.068)
     dots.begin(renderer.domElement.height,renderer.getPixelRatio(),4*coverage,26,weight*coverage)
     for(const route of renal.sides) {
+      if(blood&&!(route.side==='l'&&highDetail))route.connected.clock.particles(clock,route,(q,t,id)=>{
+        const mark=renalTracer(route.side,blood.levels,blood.products,t,id)
+        dots.add(q,.00086*sizeFactor,.7*mark.weight,mark.violet)
+      })
       if(!s?.field)continue
       const field=s.field.renal[route.k]
       for(const [region,curve,count,speed,size] of [
@@ -198,15 +203,6 @@ export function drainage(renal:Renal,pose:RespiratoryPose) {
           const front=fraction(time.value+(route.side==='r'?.23:.66))*1.52-.22
           const intensity=region==='ureter'?.29+.71*Math.exp(-280*(t-front)**2):1
           dots.add(p,size*sizeFactor,weight*intensity,violet)
-        }
-      }
-      for(const end of [0,1] as const){
-        const path=end?route.outlet:route.inlet
-        for(let i=0;i<28;i++){
-          const t=fraction(seed(i+end*47)+clock*1.16)
-          const mark=renalTracer(route.side,s.levels,s.field.products,end,i)
-          path.getPointAt(t,p)
-          dots.add(p,.00086*sizeFactor,.7*mark.weight,mark.violet)
         }
       }
     }

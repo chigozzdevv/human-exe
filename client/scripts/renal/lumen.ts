@@ -28,6 +28,45 @@ function orient(loop:Vector3[],p:Vector3,axis:Vector3) {
   if(n.dot(axis)<0)loop.reverse()
 }
 
+function alignRims(surface:Surface,ports:number[][]){
+  const {points,index}=surface
+  const border=new Set(ports.flat())
+  const n=points.length
+  const next=(i:number,d=1)=>i-i%3+(i+d)%3
+  const neighbors=new Map<number,number>()
+  for(let i=0;i<index.length;i++)neighbors.set(index[i]*n+index[next(i)],i)
+  if(neighbors.size!==index.length)throw Error('Repeated edge in renal lumen')
+  function side(i:number,a:number,b:number,c:number){
+    for(const [j,id]of [a,b,c].entries())index[next(i,j)]=id
+    for(let j=0;j<3;j++){
+      const k=next(i,j)
+      neighbors.set(index[k]*n+index[next(k)],k)
+    }
+  }
+  // A triangle made only of rim vertices can collapse after the change to body coordinates.
+  for(let pass=0;pass<n;pass++){
+    let changed=false
+    for(let i=0;i<index.length;i+=3){
+      if(!border.has(index[i])||!border.has(index[i+1])||!border.has(index[i+2]))continue
+      for(let j=i;j<i+3;j++){
+        const a=index[j],b=index[next(j)],c=index[next(j,2)]
+        const k=neighbors.get(b*n+a)
+        if(k==null)continue
+        const d=index[next(k,2)]
+        if(border.has(d)||neighbors.has(d*n+c))continue
+        neighbors.delete(a*n+b)
+        neighbors.delete(b*n+a)
+        side(j,d,b,c)
+        side(k,d,c,a)
+        changed=true
+        break
+      }
+    }
+    if(!changed)return
+  }
+  throw Error('Unresolved renal rim')
+}
+
 export function lumen(g:Filter){
   const {paths,aff,vein}=g.model
   const sites:{p:Vector3,t:number}[]=[]
@@ -73,9 +112,10 @@ export function lumen(g:Filter){
     orient(border,p,axis)
     cuff(surface,edge.reverse(),border.map(v=>surface.points.push(v)-1))
   }
-  const clean=reduce(surface,10300)
+  const clean=reduce(surface,14900)
   const ports=rings(clean).sort((a,b)=>b.length-a.length)
   if(ports.length!==2||ports[0].length!==110||ports[1].length!==34)throw Error('Unexpected renal lumen ends')
+  alignRims(clean,ports)
   const phase=clean.points.map(q=>{
     let d=Infinity,t=0
     for(const v of sites){
@@ -84,5 +124,7 @@ export function lumen(g:Filter){
     }
     return Math.round(t*1024)
   })
-  return {points:clean.points.flatMap(v=>v.toArray().map(x=>Math.round(x*10000))),index:clean.index,ports,phase}
+  const {pattern,eff}=g.model
+  const course={pattern,aff:aff.points.map(v=>v.toArray()),eff:eff.points.map(v=>v.toArray())}
+  return {course,points:clean.points.flatMap(v=>v.toArray().map(x=>Math.round(x*10000))),index:clean.index,ports,phase}
 }

@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs'
 import { CatmullRomCurve3, Vector3 } from 'three'
 import { route } from '../alignment/path.ts'
 import { rim } from '../../src/viewer/renal/rim.ts'
-import { decodeRenal } from '../../src/viewer/renal/fit.ts'
+import { urinaryAtlas } from '../../src/viewer/renal/fit.ts'
 import { buffer,coordinates,mm,region,space } from './space.ts'
 
 const guide={
@@ -23,8 +23,8 @@ const output={
 const exclude=['bladder','kidney_r','kidney_l','ureter_l','ureter_r','reproductive']
 
 for(const body of ['female','male'] as const){
-  const {high,vessels,geometry,dispose}=await region(body,'ureters')
-  const renal=await decodeRenal(buffer('renal-'+body),high.parts,vessels)
+  const {high,geometry,dispose}=await region(body,'ureters')
+  const renal=await urinaryAtlas(buffer('renal-'+body),high.parts,body)
   const rest=space([...geometry].filter(([k])=>!exclude.includes(k)).flatMap(([,t])=>t))
   const bladder=space(geometry.get('bladder')!)
   for(const s of renal.sides){

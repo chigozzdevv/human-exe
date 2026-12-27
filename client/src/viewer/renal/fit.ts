@@ -7,7 +7,7 @@ import { pelvicFrame } from '../pelvis/fit.ts'
 import { scatter } from '../flow/particles.ts'
 import { rim } from './rim.ts'
 import { ureter } from './ureter.ts'
-import { cortex,site } from './site.ts'
+import { cortex } from './site.ts'
 
 function transverse(mesh:Mesh) {
   const pos=mesh.geometry.attributes.position
@@ -60,7 +60,7 @@ function cavity(map:Map<string,Mesh>,reservoir:Vector3) {
   return positions
 }
 
-export async function decodeRenal(buffer:ArrayBuffer,parts:Map<string,Mesh>,vessels:VascularModel) {
+export async function urinaryAtlas(buffer:ArrayBuffer,parts:Map<string,Mesh>,body:Body) {
   const {scene}=await new GLTFLoader().parseAsync(buffer,'')
   const map=new Map<string,Mesh>()
   const filter=new Map<string,Mesh>()
@@ -73,29 +73,25 @@ export async function decodeRenal(buffer:ArrayBuffer,parts:Map<string,Mesh>,vess
   const gate=(name:string)=>boundaries(filter.get(name)!.geometry)[0]
   const openings={inlet:gate('inlet'),outlet:gate('outlet'),tubule:gate('tubule')}
   for(const m of filter.values())m.geometry.computeVertexNormals()
-  const fit=pelvicFrame(vessels.body)
-  const reservoir=chamberOrigin(parts.get('bladder')!,vessels.body)
+  const fit=pelvicFrame(body)
+  const reservoir=chamberOrigin(parts.get('bladder')!,body)
   for(const [name,m] of map) if(name.includes('urinary_bladder')||name.startsWith('ureteral_orifice')) m.geometry.applyMatrix4(fit)
   const sides=(['r','l'] as const).map((side,k)=>{
     const code=side.toUpperCase()
     const kidney=bounds(parts.get('kidney_'+side)!)
-    const bed=vessels.branches.find(b=>b.from===side+'Kidney')!
-    const pole=new Vector3(),venous=new Vector3()
-    bed.sample(.26,pole)
-    bed.sample(.72,venous)
     const organ=center(kidney)
     const capsule=map.get('kidney_capsule_'+code)!
     const align=register(bounds(capsule),kidney)
     const region=Array.from(map).filter(([n])=>n.includes('_'+code) && !n.startsWith('ureter'))
     for(const [,m] of region) m.geometry.applyMatrix4(align)
-    const tuft=cortex(vessels.body,side)
+    const tuft=cortex(body,side)
     const closest=(prefix:string,q:Vector3)=>region.filter(([n])=>n.startsWith(prefix)).map(([,m])=>center(bounds(m)))
       .sort((a,b)=>a.distanceToSquared(q)-b.distanceToSquared(q))[0]
     const papilla=closest('renal_papilla',tuft)
     const minor=closest('minor_calyx',papilla)
     const major=closest('major_calyx',minor)
     const funnel=map.get('renal_pelvis_'+code)!
-    if(code==='R'&&vessels.body==='female'){
+    if(code==='R'&&body==='female'){
       const position=funnel.geometry.attributes.position
       const axis=new Vector3(-.033,1.0448,-.0108),q=new Vector3()
       for(let i=0;i<position.count;i++){
@@ -109,15 +105,14 @@ export async function decodeRenal(buffer:ArrayBuffer,parts:Map<string,Mesh>,vess
     }
     const hilum=center(bounds(funnel))
     const tube=map.get('ureter_'+code)!
-    const {course,wall,drain}=ureter(vessels.body,side)
+    const {course,wall,drain}=ureter(body,side)
     const orifice=map.get('ureteral_orifice_'+code)!
     const opening=rim(orifice,center(bounds(orifice)).multiplyScalar(1000)).center.multiplyScalar(.001)
     tube.geometry.dispose()
     tube.geometry=wall
     const canal=drain(reservoir)
     const pelvis=new CatmullRomCurve3([papilla,minor,major,hilum,course[0]])
-    const unit=site(tuft,papilla,pole,venous)
-    return {side,k,code,bed,organ,opening,openings,canal,pelvis,course,...unit}
+    return {side,k,code,papilla,organ,opening,openings,canal,pelvis,course}
   })
   for(const m of map.values()) m.geometry.computeVertexNormals()
   const outlet=parts.get('urethra')!
@@ -129,4 +124,20 @@ export async function decodeRenal(buffer:ArrayBuffer,parts:Map<string,Mesh>,vess
   }
   return {sides,filter,reservoir,fluid:cavity(map,reservoir),map,urethra,dispose}
 }
+export async function decodeRenal(buffer:ArrayBuffer,parts:Map<string,Mesh>,vessels:VascularModel) {
+  const atlas=await urinaryAtlas(buffer,parts,vessels.body)
+  try {
+    const sides=atlas.sides.map(side=>{
+      const connected=vessels.kidneys.find(k=>k.side===side.side)
+      if(!connected)throw Error('Missing renal circulation')
+      if(connected.unit.papilla.distanceTo(side.papilla)>1e-8)throw Error('Renal papilla and calyx are misaligned')
+      return {...side,...connected.unit,connected,bed:connected.bed}
+    })
+    return {...atlas,sides}
+  }catch(error){
+    atlas.dispose()
+    throw error
+  }
+}
+
 export type Renal=Awaited<ReturnType<typeof decodeRenal>>

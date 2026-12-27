@@ -678,7 +678,7 @@ export function createAtlas(renderer: WebGLRenderer) {
           nerves.draw(renderer,camera,out,show,physiology,observation,stance,reduced.matches?0:clock,mesh,fill)
         }
       }
-      if (filtration>.001) urine?.draw(renderer,camera,out,surface,filtration,clock,tracer,med,observation?.filtration,!!corpuscle)
+      if (filtration>.001) urine?.draw(renderer,camera,out,surface,filtration,clock,tracer,med,observation?.filtration,!!corpuscle,dye)
       if(corpuscle&&tuft&&renalField)urine?.detail(renderer,out,camera,clock,tuft,renalField,false)
       const urinary=n===0 && filtration>.001 && urinaryPart(surface.focus)
       if(urinary)

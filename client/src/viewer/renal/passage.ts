@@ -7,7 +7,7 @@ import {fraction,particles,scatter,seed} from '../flow/particles.ts'
 import {erythrocyte} from '../flow/erythrocyte.ts'
 import {amount,renalTracer} from './drainage.ts'
 import {reach,type Site} from './site.ts'
-import type {Nephron} from './paths.ts'
+import {renalTransit,type Nephron} from './paths.ts'
 
 export type RenalFlow=Transport|{
   levels:Float32Array
@@ -26,34 +26,13 @@ export function productReturnShare(flow:Transport) {
 }
 
 export function passage(s:Slide,model:Nephron){
-  const {paths,openings,exchanges}=model
-  const start=paths[0].start
-  const cap=start+232
-  const outlet=cap+paths[0].endStem-paths[0].endLoop
-  const reunion=outlet+133
-  const length=reunion+paths[0].length-paths[0].reunion
-  const count=Math.floor(length/3.62)
+  const {openings,exchanges}=model
+  const {start,cap,length,place,count}=renalTransit(model)
   const margin=Math.floor(reach*count/length)
   const capacity=count+2*margin
   const red=s.group(capacity,s.membrane(0xbd1123,.074,1,.8),erythrocyte(16))
   const markers=particles(capacity+3*openings.length)
   s.scene.add(markers.points)
-  const weights:number[]=[]
-  let sum=0
-  for(const path of paths)weights.push(sum+=path.share)
-  function lane(ordinal:number){
-    const t=seed(11*ordinal+1)*sum
-    return paths[weights.findIndex(w=>w>t)]??paths.at(-1)!
-  }
-  function place(q:number,index:number,p:ReturnType<typeof point>,site?:Site){
-    if(site&&q<0)return site.extend('inlet',-q,p)
-    if(site&&q>length)return site.extend('outlet',q-length,p)
-    const path=lane(index)
-    const distance=q<=start?q:q<=cap?start+(q-start)*(path.endLoop-start)/(cap-start):
-      q<=outlet?path.endLoop+q-cap:q<=reunion?
-        path.endStem+(q-outlet)*(path.reunion-path.endStem)/(reunion-outlet):path.reunion+q-reunion
-    return path.blood(distance,p)
-  }
   const p=point()
   function draw(renderer:WebGLRenderer,fluid:RenalFlow,clock:number,site?:Site){
     const section='strength' in fluid?undefined:fluid.field?.renal[1].tubule

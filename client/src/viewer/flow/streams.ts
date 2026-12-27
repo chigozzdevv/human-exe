@@ -77,7 +77,8 @@ export function perfuse(model: VascularModel, tick: number, selected: number | n
     const startAt=model.muscles.some(u=>u.bed.index===parent)?exchangeStart:.417
     const row=pulses[parent]
     const b=branches[parent]
-    const emphasis=light?.[parent]??(region?0:selected==null?.79:parent===selected?1.51:.15)
+    const emphasis=light?.[parent]??(region?(region==='urinary'&&territory.urinary.has(parent)?1.36:0):
+      selected==null?.79:parent===selected?1.51:.15)
     const gold=levels?1-Math.exp(-2.8*levels[parent]):0
     for(let k=0;k<=steps;k++){
       const t=k/steps

@@ -1,3 +1,4 @@
+import { renalBed,type Lumen } from '../renal/connection.ts'
 import { attachMuscles } from '../muscle/connection.ts'
 import { BufferGeometry, Float32BufferAttribute, Mesh, Uint8BufferAttribute, Vector3 } from 'three'
 import { extend,type AcinarSite,type AcinarConnection } from '../chest/connection.ts'
@@ -58,6 +59,8 @@ export function walls(parts: Map<string, Mesh>, main: Channel[],beds=new Map<num
     if(i>=main.length)return 6
     return c.to==='intestinal'||c.to==='gut'||c.from==='gut'?32:10
   })
+  const nephron:Lumen|undefined=limbs?parts.get('kidney_l')?.geometry.userData.glomerulus:undefined
+  const registered=main.map(b=>!!nephron&&b.from.endsWith('Kidney'))
   const vertices: Vector3[] = []
   const sections = channels.map(c => c.stations.map(()=> [] as number[]))
   const cells: number[] = [], labels: number[] = []
@@ -67,7 +70,7 @@ export function walls(parts: Map<string, Mesh>, main: Channel[],beds=new Map<num
   function face(a: number, b: number, c: number, branch: number, repair: boolean) {
     cells.push(a,b,c)
     labels.push(owners[branch])
-    if (repair && (branch<main.length||branch>=firstLobule)) {
+    if (repair && !registered[branch] && (branch<main.length||branch>=firstLobule)) {
       const owner = channels[branch].names[0]
       if (!additions.has(owner)) additions.set(owner,[])
       additions.get(owner)!.push(a,b,c)
@@ -195,6 +198,19 @@ export function walls(parts: Map<string, Mesh>, main: Channel[],beds=new Map<num
     exchange.push({index:sections.length,parent:unit.bed.index,phase:unit.phase})
     sections.push(unit.rows)
   }
+  const kidneys=nephron&&limbs?(['r','l'] as const).map(side=>renalBed(limbs.body,side,nephron,{
+    wall:{points:vertices,index:cells},labels,branches:limbs.branches,sections,
+  })):[]
+  for(const unit of kidneys){
+    const parent=unit.bed.index
+    exchange.push({index:sections.length,parent,phase:unit.phase})
+    sections.push(unit.rows)
+    const channel=main[parent]
+    if(channel.native.some(t=>t>=0))throw Error('Unexpected native renal link')
+    const repair=additions.get(channel.names[0])!
+    for(let i=0;i<labels.length;i++)if(labels[i]===parent)
+      repair.push(cells[3*i],cells[3*i+1],cells[3*i+2])
+  }
   const supply=new Uint8Array(vertices.length)
   for(const [i,b] of main.entries()){
     const name=b.names[0]
@@ -240,7 +256,7 @@ export function walls(parts: Map<string, Mesh>, main: Channel[],beds=new Map<num
   })
   geometry.setAttribute('respiratory',new Uint8BufferAttribute(respiratory,1))
   const fluid = new Mesh(geometry,repairs[0].material)
-  return { fluid, sections, ...flow, labels, repairs, beds, acini, muscles, airSites, mesentery, dispose() {
+  return { fluid, sections, ...flow, labels, repairs, beds, acini, muscles, kidneys, airSites, mesentery, dispose() {
     flow.texture.dispose()
     geometry.dispose()
     for (const m of repairs) { m.removeFromParent(); m.geometry.dispose() }
