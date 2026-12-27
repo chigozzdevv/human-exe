@@ -1,0 +1,14 @@
+{
+  "region": "Gastric corpus",
+  "innerFace": 1508,
+  "artery": "FJ3499",
+  "targetsUm": {
+    "female": [[0, 0, -1900], [5000, -18000, 6000]],
+    "male": [[0, 0, -1900], [3000, -10000, 8000]]
+  },
+  "vein": "FJ3500",
+  "depthUm": 324,
+  "pitUm": 156,
+  "baseUm": 668,
+  "vesselRadiusUm": 5.68
+}
