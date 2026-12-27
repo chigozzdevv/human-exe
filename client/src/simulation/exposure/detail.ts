@@ -1,0 +1,88 @@
+import type { Frame } from '#player'
+import { names,type Site } from '../itinerary.ts'
+import { describeSite,type BindingSite } from '../sites.ts'
+import type { Readout } from './signals.ts'
+import type { Role,Pathway } from './path.ts'
+
+const subjects:Partial<Record<Site,Role[]>>={
+  heart:['heart','arterial','plasma'],lungs:['lungs','plasma'],artery:['arterial','lipid','plasma'],
+  lipoprotein:['lipid'],plasma:['plasma','arterial','lipid','glucose','amino','inr','clamp','second','product','secondary','tertiary','insulin','other'],
+  liver:['liver','productLiver','hepatic','product','lipid','plasma'],portal:['portal','glucose','amino','plasma'],
+  sinusoid:['productLiver','liver','product','secondary','tertiary','hepatic'],brain:['brain','csf','plasma'],
+  barrier:['brain','arterial','plasma'],skin:['skin','plasma'],pancreas:['glucose','insulin','plasma'],islet:['glucose','insulin'],
+  csf:['csf','plasma'],stomach:['stomach','ph'],gland:['ph'],gut:['gut','jejunum','ileum','pending'],
+  absorption:['wall','input','pending','gut'],kidney:['kidney','renal','urine','inhibition','plasma'],bladder:['urine'],
+  adipose:['fat','lean'],leukocyte:['cell','plasma'],muscle:['muscle','clamp','amino','plasma'],joint:['score'],
+  lymph:['lipid'],lacteal:['lipid'],duct:['lipid'],infusion:['plasma'],
+}
+const narrative:Partial<Record<Site,string>>={
+  swallow:'A swallow travels down the oesophagus. Its size, transit and the liquid around it illustrate oral entry.',
+  stomach:'The stomach receives and mixes the swallowed material. The fluid level is illustrative.',
+  gut:'The cutaway reveals the folds inside the small intestine. Particle positions illustrate mixing and release.',
+  absorption:'A villus brings the intestinal lining close to a capillary. Local transfer and the position of each marker are illustrative.',
+  portal:'Blood from the intestine joins the portal vein on its way to the liver.',
+  sinusoid:'Portal and arterial blood mix in a liver sinusoid. The two colors distinguish compounds. Their relative brightness cannot measure a conversion rate.',
+  heart:'The reference heart moves blood from its right side to the lungs and from its left side to the body.',
+  lipoprotein:'ApoB100 wraps around an LDL particle. Its path follows the human structure 9EA7. The lipid shell and core are representative. Blood LDL does not determine the size of a single particle.',
+  plasma:'The sample shows blood cells moving through plasma. Marker intensity follows each recorded signal relative to its own range.',
+  artery:'The aorta distributes blood from the left ventricle.',
+  infusion:'An infusion enters the venous circulation. The location on the arm is representative.',
+  leukocyte:'The white-cell reading covers the uncharged fraction in the cytosol. These measurements cannot establish infection clearance.',
+  barrier:'Brain tissue and circulating blood have separate signals. The passage across one representative brain capillary illustrates the interface.',
+  csf:'The ventricular space contains cerebrospinal fluid. Its concentration is distinct from a brain tissue measurement.',
+  trachea:'Inhaled material passes through the trachea.',
+  airway:'The bronchi divide into smaller airways on the way to the air sacs.',
+  alveolus:'The wall of an air sac separates inhaled material from pulmonary blood. The local transfer pattern is illustrative.',
+  gland:'The dots represent acidity in the stomach. The study reports a mean pH over the previous hour. It gives no instantaneous pump activity.',
+  pancreas:'The pancreas is shown as a reference location. A blood measurement alone gives no local secretion rate.',
+  islet:'Insulin and glucose were sampled in blood. Granules in this islet illustrate release. Individual cell output is unknown.',
+  lacteal:'A central lymphatic vessel collects packaged fat in the villus. The route is illustrative.',
+  lymph:'Lymph passes through a representative mesenteric node. The measurements cover blood only.',
+  duct:'The thoracic duct returns lymph to the venous circulation.',
+  adipose:'This sample illustrates fat tissue. The individual cells have no measured size or composition.',
+  bladder:'The study reports the urinary ratio to creatinine. It does not give the volume in the bladder.',
+  joint:'The knee illustrates a joint. The pain score is an average over a trial arm, with no local inflammation measurement.',
+}
+const number=(v:number)=>Number(v.toPrecision(4)).toString()
+
+export function describe(label:string,spec:Pathway,site:Site,frame:Frame,d:Readout,binding?:BindingSite):[string,string]{
+  if(site==='binding'&&binding)return describeSite(binding)
+  const values=(subjects[site]??[]).map(role=>d.labels[role]).filter(f=>f!=null)
+  const selected=values.length?values.slice(0,site==='plasma'?4:2):Object.values(d.labels).slice(0,1)
+  const text=selected.map(field=>{
+    const v=frame.values[field.key]
+    return field.label+' '+(v==null?'unavailable':number(v)+' '+field.unit)
+  }).join(' · ')
+  const stamp=number(frame.sampled)+' '+({hours:'h',days:'d',seconds:'s',minutes:'min',percent:'% of this recording'})[d.clock]
+  const release=d.release!=null&&['skin','gut','absorption','infusion'].includes(site)?
+    ' The model has delivered '+number(d.release*100)+'% of the available first input to the central compartment.':''
+  let description=narrative[site]??'This anatomy shows a reference location. The readings cover only the named samples.'
+  const cue=names[site]
+  if(site==='body') {
+    description=spec.process==='relative'?'Time is a fraction of this run. Each quantity uses its own peak.':spec.route==='study'?
+      'Playback covers the recorded outcomes. No intake timing is inferred.':'The body shows a reference route. Only the named measurements are quantitative.'
+    return [label,description+' '+stamp+' · '+text+'.']
+  }
+  if(site==='skin'){
+    description=spec.route==='patch'?'Material from a patch crosses the skin to reach small vessels. The transfer pattern is illustrative.':
+      'The sample shows the first depot among fat cells beneath the skin. The local spread and capillary uptake are illustrative.'
+  }
+  if(site==='mouth')description=spec.route==='buccal'?'Nicotine can enter through the lining of the mouth. A swallowed fraction also reaches the gut. The split is unknown here.':
+    'An inhaled aerosol passes from the mouth to the airways. Its visible droplets illustrate the route.'
+  if(site==='stomach'&&spec.process==='acid')description=narrative.gland!
+  if(site==='stomach'&&spec.route==='buccal')description='The swallowed portion can reach the stomach. The recording only quantifies brain and peripheral blood.'
+  if(site==='plasma'&&spec.process==='pain')description='The circulation here is a reference. The trial provides a pain score only.'
+  if(site==='plasma'&&spec.process==='coagulation')description='The S form and change in INR use different units. No individual clotting event can be inferred.'
+  if(site==='plasma'&&spec.process==='platelet')description='Blood carries the parent compound and the H4 metabolite. The platelet is a reference. No aggregation response was recorded.'
+  if(site==='plasma'&&spec.process==='clamp')description='The second reading is the glucose infusion used in the clamp study. It is a rate, separate from blood glucose concentration.'
+  if(site==='brain'&&d.labels.csf&&!d.labels.brain)description='This reference brain contains the ventricular spaces. The recorded signal is in cerebrospinal fluid.'
+  if(site==='portal'&&!d.labels.portal)description+=' The recording gives no local portal measurement.'
+  if(site==='barrier'&&spec.process==='relative')description+=' Each series uses its own maximum.'
+  const field=values[0]
+  const value=field&&frame.values[field.key]
+  const suffix=field&&value!=null&&field.unit.length<20&&!(site==='plasma'&&spec.process==='pain')&&
+    (site==='plasma'||site==='gland'||site==='joint'||site==='leukocyte'||site==='islet'||site==='adipose'||
+      site==='barrier'||site==='csf'||site==='bladder'||d.labels[site as Role])?
+      ' · '+(field.unit==='pH'?'pH '+number(value):number(value)+' '+field.unit):''
+  return [cue+suffix,description+release+' '+stamp+' · '+text+'.']
+}
