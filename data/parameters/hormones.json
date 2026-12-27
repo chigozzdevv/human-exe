@@ -1,0 +1,25 @@
+{
+  "cycle": {
+    "citation": "Anckaert et al., Practical Laboratory Medicine 25 (2021), e00211, Table 1 and Supplementary Table S3",
+    "source": "https://doi.org/10.1016/j.plabm.2021.e00211",
+    "terms": "https://creativecommons.org/licenses/by/4.0/",
+    "phase": ["Early follicular","Mid follicular","Late follicular","Ovulatory","Early luteal","Mid luteal","Late luteal"],
+    "range": [[0,4.333],[4.334,8.667],[8.668,13],[14,16],[17,20.333],[20.334,24.667],[24.668,29]],
+    "n": [78,83,84,79,85,81,84],
+    "medians": [
+      {"name":"Estradiol","unit":"pmol/L","values":[125,172,464,817,390,505,396]},
+      {"name":"Luteinizing hormone","unit":"IU/L","values":[6.41,7.36,8.52,24,9.66,5.36,5]},
+      {"name":"Progesterone","unit":"nmol/L","values":[0.380,0.210,0.188,1.59,22.6,39.2,18.2]}
+    ]
+  },
+  "daytime": {
+    "citation": "Brambilla et al., Journal of Clinical Endocrinology and Metabolism 94 (2009), 907–913, Results, Total testosterone",
+    "source": "https://doi.org/10.1210/jc.2008-1902",
+    "terms": "Numerical ratios described in the results. Derived time course by Human.exe.",
+    "hours": [8,12,16],
+    "ratios": [
+      {"age":30,"values":[1,0.85,0.76]},
+      {"age":70,"values":[1,0.93,0.89]}
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "order": 114,
+  "category": "Physiological responses",
+  "id": "stress",
+  "name": "Acute stress",
+  "route": "",
+  "aliases": [
+    "stress"
+  ],
+  "subcategory": "Stress",
+  "status": "archive",
+  "refs": {
+    "Physiology": "https://pulse.kitware.com/_endocrine_methodology.html",
+    "PDB 7BTS": "https://www.rcsb.org/structure/7BTS",
+    "AcuteStress": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/patient/AcuteStress.json"
+  },
+  "focus": "Epinephrine concentration, heart rate, breathing rate and mean arterial pressure.",
+  "limit": "The adrenal gland illustrates the human mechanism. Pulse applies release at the renal vessels and measures systemic and aortic epinephrine.",
+  "evidence": "",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "responses/stress.json",
+    "primary": "Heart rate",
+    "binding": "7BTS",
+    "scene": {
+      "type": "thorax",
+      "organs": [
+        "heart",
+        "lungs"
+      ]
+    }
+  }
+}

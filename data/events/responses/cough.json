@@ -1,0 +1,37 @@
+{
+  "order": 113,
+  "category": "Physiological responses",
+  "id": "cough",
+  "name": "Coughing",
+  "route": "",
+  "aliases": [
+    "cough"
+  ],
+  "subcategory": "Respiratory",
+  "status": "archive",
+  "refs": {
+    "Cough": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/patient/Cough.json"
+  },
+  "focus": "Lung volume and air flow around the event. No infection or droplet model.",
+  "limit": "Fixed reference scenario only. No prediction for the person looking at it.",
+  "evidence": "",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "responses/cough.json",
+    "primary": "Lung volume",
+    "scene": {
+      "type": "thorax",
+      "organs": [
+        "lungs"
+      ]
+    },
+    "chapter": {
+      "id": "peak",
+      "title": "From peak volume",
+      "rule": "maximum",
+      "signal": "Lung volume",
+      "unit": "mL"
+    }
+  }
+}

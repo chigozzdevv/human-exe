@@ -1,0 +1,12 @@
+{
+  "units": "m",
+  "reference": "Interior points in the shared chord of each atlas detail pair. They anchor representative tissue samples.",
+  "female": {
+    "pancreas": [0.0225446, 1.0833184, 0.0121003],
+    "adrenal_r": [-0.0293663, 1.0989251, -0.0083073]
+  },
+  "male": {
+    "pancreas": [0.0177852, 1.123226, 0.0250427],
+    "adrenal_r": [-0.040894, 1.1512692, -0.0132988]
+  }
+}

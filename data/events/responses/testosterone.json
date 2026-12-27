@@ -1,0 +1,40 @@
+{
+  "category": "Physiological responses",
+  "route": "",
+  "subcategory": "Hormone references",
+  "status": "reference",
+  "id": "testosterone",
+  "order": 117,
+  "name": "Daytime testosterone",
+  "aliases": [
+    "testosterone rhythm",
+    "testosterone levels",
+    "testosterone throughout the day",
+    "daily testosterone",
+    "testosterone over the day",
+    "testosterone cycle",
+    "testosterone in blood"
+  ],
+  "refs": {
+    "Brambilla et al., 2009": "https://pubmed.ncbi.nlm.nih.gov/19088162/",
+    "Daytime ratios": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2681273/",
+    "Testosterone physiology": "https://www.ncbi.nlm.nih.gov/books/NBK526128/",
+    "PDB 2AM9": "https://www.rcsb.org/structure/2AM9",
+    "Tissue reference": "https://histology.leeds.ac.uk/home/male/sertoli_cells/"
+  },
+  "focus": "Changes in total serum testosterone relative to 08:00 for two reference ages.",
+  "evidence": "An independent log-cosine fit through the paper’s ratios at 08:00, 12:00 and 16:00 for ages 30 and 70.",
+  "terms": "Numerical ratios cited from the study results. The derived series was calculated by Human.exe.",
+  "limit": "The measurements refer to the study group. They cannot establish a hormone level for the selected body. Testicular anatomy is available on the male reference. The other reference retains the blood and receptor views. The detailed tissue and circulation illustrate anatomy. Marker density follows the relative serum value. Secretory rates and tissue concentrations are unknown.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "responses/testosterone.json",
+    "binding": "2AM9",
+    "primary": "Total testosterone",
+    "rhythm": "daytime",
+    "signals": {
+      "testosterone age 30": "age 30",
+      "testosterone age 70": "age 70"
+    }
+  }
+}

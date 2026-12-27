@@ -1,0 +1,32 @@
+{
+  "order": 115,
+  "category": "Physiological responses",
+  "id": "fluid-loss",
+  "name": "Fluid loss through sweating",
+  "route": "",
+  "aliases": [
+    "sweating",
+    "sweat",
+    "dehydration"
+  ],
+  "subcategory": "Fluid balance",
+  "status": "archive",
+  "refs": {
+    "ModerateDehydrationWithSaltWater": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/nutrition/ModerateDehydrationWithSaltWater.json"
+  },
+  "focus": "Blood volume, blood sodium, sweat rate and pulse in a different starting condition. This is a separate run from the plain-water comparison.",
+  "limit": "Fixed reference scenario only. No prediction for the person looking at it.",
+  "evidence": "",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "responses/fluid-loss.json",
+    "primary": "Blood volume",
+    "scene": {
+      "type": "thorax",
+      "organs": [
+        "heart"
+      ]
+    }
+  }
+}
