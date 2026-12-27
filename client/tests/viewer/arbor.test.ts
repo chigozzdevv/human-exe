@@ -1,0 +1,229 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+import { test } from 'node:test'
+import { Triangle,Vector3,type Mesh } from 'three'
+import { prepare } from '../../src/viewer/atlas/assets.ts'
+import { type WallRegion } from '../../src/viewer/flow/walls.ts'
+import { type VascularModel } from '../../src/viewer/flow/routes.ts'
+import { perfuse } from '../../src/viewer/flow/streams.ts'
+import { regionalFlow } from '../../src/simulation/perfusion.ts'
+import { vitals } from '../../src/simulation/vitals.ts'
+import { topology,compatible,decimate } from '../../scripts/walls/decimate.ts'
+import { components } from '../../scripts/walls/regions.ts'
+import { surface,triangles,vertices } from '../../scripts/alignment/surface.ts'
+
+function blocks(mesh:Mesh,active:Map<WallRegion,Triangle[]>,check=false){
+  const {geometry}=mesh
+  const regions=geometry.userData.regions as WallRegion[]
+  const points=vertices(mesh)
+  const ix=geometry.index!.array,faces=triangles(mesh,points)
+  const invariants:number[][]=[]
+  let at=0
+  for(const part of regions){
+    const {first,count,length}=part
+    active.set(part,faces.slice(at/3,(at+length)/3))
+    if(check){
+      const local=points.slice(first,first+count),faces=ix.slice(at,at+length).map(v=>v-first)
+      const paths=components(local,faces)
+      const {chi,boundary,pinch,reverse}=topology({points:local,faces:Array.from(faces)})
+      invariants.push([chi,boundary,pinch,reverse])
+      assert.equal(paths.length,1,mesh.name+' '+part.id)
+      assert.equal(new Set(paths[0]).size,count)
+    }
+    at+=length
+  }
+  assert.equal(at,ix.length)
+  return invariants
+}
+
+function geometry(net:VascularModel,parts:Map<string,Mesh>){
+  const {assigned,grafts,byId}=net.arbor!
+  const surfaces=new Map<WallRegion,Triangle[]>()
+  const boundaries:number[][]=[]
+  for(const organ of parts.values())if(organ.geometry.userData.regions)boundaries.push(...blocks(organ,surfaces,true))
+  const fittings=new Map<WallRegion,Triangle[]>()
+  for(const m of grafts)blocks(m,fittings,true)
+  const tubes=new Map([...fittings].map(([r,f])=>[assigned.get(r)!.patch,f]))
+  const trunk=net.branches.map(()=>[] as Triangle[])
+  for(const [i,t]of triangles(net.fluid).entries())trunk[net.labels[i]].push(t)
+  const closest=new Vector3(),normal=new Vector3()
+  const hulls=new Map<number,ReturnType<typeof surface>>()
+  function hull(i:number){
+    const old=hulls.get(i)
+    if(old)return old
+    const f=i<0?trunk[-1-i]:surfaces.get(byId[i].record)!
+    const wall=surface(f)
+    hulls.set(i,wall)
+    return wall
+  }
+  assert.equal(surfaces.size,byId.length)
+  assert.ok(byId.length>1000)
+  for(const {record,link}of byId){
+    const {patch,parent,atParent,atPatch}=link
+    const key=net.id+' '+patch+' '+record.id+' to '+parent
+    const a=hull(patch),b=hull(parent)
+    const start=new Vector3().fromArray(atParent),end=new Vector3().fromArray(atPatch)
+    assert.ok(a.nearest(end,closest,normal)<.0001,key+' on daughter')
+    assert.ok(b.nearest(start,closest,normal)<.0001,key+' on parent')
+    if(link.enclosed){
+      assert.ok(record.reconstructed&&parent<0&&net.branches[link.route].stations.some(v=>a.inside(v.p.clone().multiplyScalar(1000))),key)
+    }else if(link.sleeve){
+      const faces=tubes.get(patch)!
+      assert.ok(faces?.some(a.intersects),key+' distal weld')
+      assert.ok(faces.some(b.intersects),key+' proximal weld')
+    }else assert.ok(start.distanceTo(end)<.00002,key+' shared contact')
+  }
+  return boundaries
+}
+
+function timing(net:VascularModel,parts:Map<string,Mesh>){
+  const {assigned,flows,order,byId}=net.arbor!
+  assert.equal(new Set(order).size,byId.length)
+  const end=order.slice()
+  for(const {link}of byId){
+    let j=link.parent
+    while(j>=0){
+      end[j]=Math.max(end[j],order[link.patch])
+      j=byId[j].link.parent
+    }
+  }
+  for(const m of flows){
+    const g=m.geometry,phases=g.getAttribute('currentPhase')
+    const path=g.getAttribute('tributaries')
+    assert.equal(path.count,phases.count)
+    const fitting=!!g.getAttribute('supply')&&net.arbor!.grafts.some(s=>s.geometry===g)
+    const source=fitting?g:parts.get(m.name)!.geometry
+    for(const r of source.userData.regions as WallRegion[]){
+      if(!fitting&&r.reconstructed)continue
+      const link=assigned.get(r)!,e=net.branches[link.route]
+      const [entry,exit,low,peak]=link.transit
+      assert.ok(entry>=0&&entry<=1.00000001&&e.flow>0)
+      const intrahepatic=e.from==='portal'&&/portal vein/i.test(r.label??'')
+      assert.equal(exit,r.vein&&!intrahepatic?0:1,net.id+' '+r.id+' direction')
+      if(r.id==='FJ3597')assert.equal(e.from,'gut')
+      if(r.id==='FJ3502')assert.equal(e.from,'splenic')
+      if(r.id==='FJ3500'||r.id==='FJ3595'){
+        assert.equal(net.arbor!.byId[link.parent].record.id,'FJ1853')
+        const [start,end]=net.arbor!.byId[link.parent].link.transit
+        assert.ok(link.origin!>0)
+        assert.ok(Math.abs(entry-(start+(end-start)*link.origin!))<1e-6)
+      }
+      let min=Infinity,max=-Infinity
+      const sign=exit?1:-1
+      for(let j=r.first;j<r.first+r.count;j++){
+        assert.equal(path.getX(j),order[link.patch])
+        assert.equal(path.getY(j),end[link.patch])
+        const t=sign*(phases.getX(j)-(link.origin??0))
+        assert.ok(t>=low-1e-7&&t<=peak+1e-7)
+        if(fitting)assert.ok(t>=max)
+        min=Math.min(min,t)
+        max=Math.max(max,t)
+      }
+      if(!fitting){
+        assert.ok(max>min,net.id+' static '+r.id+' '+link.patch)
+        assert.ok(Math.abs(max-peak)<1e-7)
+      }
+    }
+  }
+}
+
+function balance(net:VascularModel){
+  const {byId,flows,order}=net.arbor!
+  const descendants=new Uint16Array(order.length)
+  const terms=net.branches.map(()=>0)
+  const parents=new Set(byId.map(({link})=>link.parent))
+  const tick=vitals(9.708)
+  for(const {record,link}of byId){
+    const {route,patch,share}=link
+    const edge=net.branches[route]
+    assert.equal(record.vein,edge.pool==='vein'||edge.pool==='pulmonary'&&edge.to==='la')
+    const visited=new Set<number>()
+    let at=patch
+    while(at>=0){
+      assert.ok(!visited.has(at))
+      visited.add(at)
+      descendants[at]++
+      assert.ok(order[at]<=order[patch])
+      const step=byId[at]
+      assert.equal(step.link.route,route)
+      assert.equal(step.record.vein,record.vein)
+      at=step.link.parent
+    }
+    assert.equal(-1-at,route)
+    if(!parents.has(patch))terms[route]+=regionalFlow(edge,tick)*share
+  }
+  for(const {link}of byId){
+    let j=link.patch
+    while(j>=0){
+      assert.ok(order[link.patch]-order[j]<descendants[j])
+      j=byId[j].link.parent
+    }
+  }
+  for(const e of net.branches)if(parents.has(-1-e.index))assert.ok(Math.abs(terms[e.index]-regionalFlow(e,tick))<1e-8,e.name)
+  const levels=Float32Array.from(net.branches,(_,i)=>.001*(i+1))
+  const products=levels.map(v=>v*.43)
+  perfuse(net,tick.seconds,null,levels,products,tick)
+  for(const m of flows){
+    const g=m.geometry,a=g.getAttribute('currentAddress')
+    assert.equal(a.count,g.getAttribute('position').count)
+    for(let i=0;i<a.count;i++){
+      const id=a.getY(i),index=a.getX(i)
+      assert.ok(index>=net.offsets[id]&&index<=net.offsets[id]+net.pulses[id].length-1)
+      assert.ok(Math.abs(net.signal.getY(Math.floor(index))-(1-Math.exp(-2.8*levels[id])))<1e-6)
+      assert.ok(Math.abs(net.signal.getX(id)-(1-Math.exp(-2.8*products[id])))<1e-6)
+    }
+  }
+  for(const {index}of net.branches){
+    assert.ok(Math.abs(net.signal.getY(index)-.708)<1e-6)
+  }
+  const first=net.signal.array.slice()
+  perfuse(net,tick.seconds+1,null)
+  assert.notDeepEqual(net.signal.array,first)
+  perfuse(net,tick.seconds,null,levels,products,tick)
+  assert.deepEqual(net.signal.array,first)
+}
+
+for(const body of ['female','male']){
+  test(body+' peripheral vessels keep their attachments, supply and direction at both resolutions',async()=>{
+    let expected:unknown,edges:unknown
+    for(const tier of ['anatomy','overview']){
+      const id=tier+'-'+body
+      const a=await prepare(Uint8Array.from(gunzipSync(readFileSync('assets/'+id+'.bin.gz'))).buffer,id)
+      try{
+        const network=a.vessels!
+        assert.ok(network.arbor)
+        const topology=network.arbor.byId.map(({record,link})=>[record.id,record.vein,link.parent,link.route,link.share])
+        if(expected)assert.deepEqual(topology,expected)
+        expected=topology
+        balance(network)
+        timing(network,a.parts)
+        const boundary=geometry(network,a.parts)
+        if(edges)assert.deepEqual(boundary,edges)
+        edges=boundary
+      }finally{a.dispose()}
+    }
+  })
+}
+
+test('a narrow branch keeps both open rims and the same wall topology when reduced',()=>{
+  const points:Vector3[]=[],faces:number[]=[]
+  const sides=19
+  for(let j=0;j<=18;j++){
+    const r=.13+.006*(j-9)**2
+    for(let i=0;i<sides;i++){
+      const a=2*Math.PI*i/sides
+      points.push(new Vector3(r*Math.cos(a),r*Math.sin(a),j*.1))
+      if(!j)continue
+      const m=(j-1)*sides+i,n=(j-1)*sides+(i+1)%sides
+      faces.push(m,n,m+sides,n,n+sides,m+sides)
+    }
+  }
+  const before=topology({points,faces})
+  const reduced=decimate({points,faces},before,.04,.11)
+  assert.ok(reduced.length<faces.length/2)
+  const after=topology({points,faces:reduced})
+  assert.ok(compatible(before,after))
+  assert.equal(after.boundary,2*sides)
+  assert.deepEqual(before.lock,after.lock)
+})
