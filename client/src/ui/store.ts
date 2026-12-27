@@ -1,0 +1,146 @@
+import { create } from 'zustand'
+import { initialRun, resolve } from '#events'
+import { sceneAt } from '../player/place.ts'
+import { session, type Body, type Frame, type Plan, type Player, type Snapshot } from '#player'
+import { tourDepth } from '../viewer/atlas/journey.ts'
+import { inspect, level, selectSystem, toDepth, view } from '../viewer/atlas/state.ts'
+import { bindSync } from '#sync'
+import { config } from '../config.ts'
+import { warmModels } from './prepare.ts'
+import type { Mode } from './elements.ts'
+
+type State = {
+  mode: Mode
+  exploring: boolean
+  details: boolean
+  submitted: string
+  prompt: string
+  selection: number
+  player: Player
+  frame: Frame
+  asking: boolean
+  answer: string
+  graphics: boolean
+  assistant: boolean
+  sync: boolean
+}
+
+const initial = initialRun()
+const player = session(initial.event,initial.plan)
+export const useHuman = create<State>(() => ({
+  submitted:'', details: false, player, frame: player.current(), mode: 'choose', exploring: false, asking: false, answer: '', graphics: false,
+  assistant: false, sync: false, selection: 0, prompt: '',
+}))
+export function cinematic(s: State) {
+  return s.mode === 'readings' && s.graphics && !s.frame.chart && !!(s.player.event.subject || s.player.event.depiction)
+}
+export const state = useHuman.getState
+export const update = useHuman.setState
+let scheduled = 0
+let sync: ReturnType<typeof bindSync> | undefined
+
+export function redraw() {
+  if (!scheduled) scheduled = requestAnimationFrame(now => {
+    scheduled = 0
+    const viewer = state()
+    const { player, mode } = viewer
+    const guided = cinematic(viewer) && !!(player.event.journey || player.event.depiction)
+    if(guided&&(view().buffering||view().error))player.clock.defer(now)
+    else if(guided)player.clock.advance(now)
+    else player.clock.tick(now)
+    const frame = player.current()
+    update({ frame })
+    if (mode === 'readings') sync?.checkpoint(frame.playing)
+    if (frame.playing) redraw()
+  })
+}
+
+export function act(change: (p: Player) => void, clear = true) {
+  const { player } = state()
+  change(player)
+  update({ frame: player.current(), ...(clear ? { answer: '' } : {}) })
+  redraw()
+}
+
+export function choose(body: Body) {
+  act(p => { p.reference(body); p.reset() })
+}
+
+const localSites=new Map(Object.entries({
+  heart:'heart',swallow:'esophagus',stomach:'stomach',gut:'small_intestine',absorption:'small_intestine',
+  gland:'stomach',villus:'small_intestine',enterocyte:'small_intestine',sinusoid:'liver',conversion:'liver',hepatocyte:'liver',cyp:'liver',
+  liver:'liver',lungs:'lung_l',airway:'bronchi',trachea:'trachea',mouth:'tongue',alveolus:'lung_l',
+  kidney:'kidney_l',glomerulus:'kidney_l',tubule:'kidney_l',ureter:'ureter_l',bladder:'bladder',
+  pancreas:'pancreas',islet:'pancreas',adrenal:'adrenal_l',medulla:'adrenal_l',
+}))
+
+export function explore() {
+  const { player, mode, exploring } = state()
+  if (mode === 'readings') {
+    player.clock.pause()
+    const { event } = player
+    const frame = player.current()
+    const { run,signal } = frame
+    const place=sceneAt(event,frame)
+    const region = event.track && run.track ? event.regions?.[run.track.groups[run.channels[signal].group].name] : undefined
+    const focus=localSites.get(place)
+    const vessels=['blood','plasma','artery','vein','infusion','portal','leukocyte','pressure','lipoprotein'].includes(place)
+    const global=place==='run'||place==='body'
+    selectSystem(focus?'all':vessels?'vessels':['fibre','muscle','forearm','junction'].includes(place)?'muscles':
+      global&&region&&region!=='brain'?region:'all')
+    if(event.journey&&tourDepth(frame)>.5)toDepth(tourDepth(frame))
+    else if(['brain','csf','barrier'].includes(place)||global&&region==='brain')level('brain')
+    else if(focus)inspect(focus)
+    sync?.capture()
+    update({ mode: 'choose', frame: player.current(), exploring: true, details:false })
+  } else if (exploring) {
+    update({ mode: 'readings', frame: player.current(), exploring: false })
+  }
+  redraw()
+}
+
+export function edit() {
+  const { player, mode: current } = state()
+  player.clock.pause()
+  if (current === 'readings') sync?.capture()
+  player.seek(0)
+  player.chart(false)
+  update({ mode: 'choose', exploring: false, details:false, prompt:state().submitted, frame: player.current(), asking: false, answer: '' })
+  redraw()
+}
+
+export function start(plan: Plan, saved?: Snapshot) {
+  const event = resolve(plan.event, plan.selection)
+  const player = session(event, plan, saved)
+  if (!saved) player.play(performance.now())
+  const prompt = !saved ? state().prompt : !event.track
+    ? event.name + ' for ' + plan.horizon + ' min in ' + plan.seconds + ' s' + (plan.focus ? ' focus on ' + plan.focus : '')
+    : event.name + ' in ' + plan.seconds + ' s'
+  if (view().scale !== 'body' || view().system !== 'all' || view().focus || view().head) selectSystem('all')
+  update({ player, frame: player.current(), exploring: false, details:false, asking: false, answer: '', mode: 'readings', submitted:prompt, prompt:'', selection: plan.selection ?? 0 })
+  if (!saved) sync?.capture()
+  redraw()
+}
+
+export function bind() {
+  const stop=warmModels()
+  sync = bindSync({
+    read: () => state().mode === 'readings' ? state().player.snapshot() : null,
+    restore: snapshot => start(snapshot.plan, snapshot),
+    reset: () => { state().player.clock.pause(); update({ mode: 'choose', exploring: false, asking: false }); redraw() },
+  })
+  void config.then(({ assistant, sync }) => update({ assistant, sync }))
+  const visibility = () => {
+    if (document.hidden) state().player.clock.pause()
+    redraw()
+  }
+  document.addEventListener('visibilitychange', visibility)
+  redraw()
+  return () => {
+    stop?.()
+    sync?.destroy()
+    document.removeEventListener('visibilitychange', visibility)
+    cancelAnimationFrame(scheduled)
+    scheduled = 0
+  }
+}

@@ -1,0 +1,183 @@
+@import "tailwindcss" source("./");
+
+@font-face{font-family:Manrope;src:url('../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:Plex;src:url('../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2');font-display:swap}
+
+:root {
+  color-scheme: dark;
+  --ink: #edf3f2;
+  --sub: #abbcbd;
+  --line: #2d4044;
+  --ice: #92e7d2;
+  --warm: #ffbc7c;
+  --pad: clamp(18px, 4vw, 68px);
+  font: 500 16px/1.5 Manrope, sans-serif;
+  color: var(--ink);
+  background: #091012;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, p, fieldset { margin: 0 }
+a { color: var(--ice) }
+h1 { font-size: clamp(36px, 4vw, 62px); font-weight: 530; line-height: 1.07; letter-spacing: -.052em; margin: 16px 0 20px; text-wrap: balance }
+h2 { font-weight: 560; margin: 0 0 1em }
+h3 { font-size: 16px; margin: 24px 0 8px }
+p { color: var(--sub); text-wrap: pretty }
+small, .bar, #film, #time, #branch {
+  font: 400 12px/1.45 Plex, monospace;
+  letter-spacing: .04em;
+  color: var(--sub);
+}
+small { text-transform: uppercase }
+input, button, select, textarea, .pair label {
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  background: #101c1f;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+  padding: 10px 14px;
+}
+button, select, .pair label, summary { cursor: pointer }
+button, .pair label { font-weight: 620 }
+button:hover, select:hover, .pair label:hover { background: #1b2d30 }
+input { accent-color: var(--ice) }
+input[type=range] { display: block; cursor: pointer; width: 100%; padding: 0; margin: 0; height: 32px }
+input:focus-visible, select:focus-visible, button:focus-visible, textarea:focus-visible, canvas:focus-visible, a:focus-visible {
+  outline: 2px solid var(--warm);
+  outline-offset: 3px;
+}
+button:disabled { opacity: .45; cursor: default }
+.primary { background: var(--ice); color: #042822; border-color: transparent }
+.primary:hover { background: #bef6e5 }
+.primary span { float: right }
+.row, .line { display: flex; align-items: center; gap: 9px }
+.line { justify-content: space-between }
+.row { flex-wrap: wrap }
+.grow, .pair label, #question { flex: 1; min-width: 0 }
+textarea { width: 100% }
+header { padding: 16px var(--pad); border-bottom: 1px solid var(--line) }
+.brand { gap: 0; font-size: 21px; font-weight: 700; letter-spacing: -.05em }
+.brand svg { margin-right: 10px; color: var(--ice) }
+.brand span { color: var(--sub); font-weight: 460 }
+header button, header select, #stage button { font-size: 13px; padding: 8px 12px; background: #0b1518c9 }
+header button:hover, #stage button:hover { color: var(--ice) }
+#sidebar { padding: 36px 24px 36px var(--pad) }
+#sidebar small { color: var(--ice) }
+#readings { max-width: 480px }
+.pair { border: 0; padding: 0; margin: 26px 0 12px }
+.pair label { padding: 18px 14px }
+.pair label:has(:checked), button[aria-current=true] { border-color: var(--ice); color: var(--ice); background: #16312d }
+textarea { resize: vertical; line-height: 1.65; font-size: 16px; padding: 16px }
+#chapters button { font-size: 12px; padding: 7px 10px; border-radius: 16px }
+#answer, #peak, #caption { font-size: 14px; line-height: 1.55 }
+#hold { color: var(--warm) }
+#title { font-size: clamp(30px, 3vw, 48px); margin: 10px 0 }
+.metrics { border-block: 1px solid var(--line); padding: 15px 0; margin: 20px 0 }
+.metrics select, #questions select { font-size: 13px; padding: 7px 9px }
+.metrics label, #chart label { color: var(--sub); font-size: 13px }
+.value { font-size: clamp(32px, 3.8vw, 56px); font-weight: 510; letter-spacing: -.045em; font-variant-numeric: tabular-nums }
+#unit { font-size: 20px; color: var(--sub); letter-spacing: 0 }
+#branch { color: var(--warm); margin-bottom: 8px }
+#peak { font-size: 12px; margin-top: 6px }
+#questions, #ask { margin-top: 14px }
+#question { font-size: 13px; padding-inline: 8px }
+#stage {
+  position: sticky;
+  align-self: stretch;
+  top: 0;
+  min-height: 470px;
+  max-height: 100dvh;
+  background: radial-gradient(ellipse at 50% 48%, #13282cc9, transparent 68%);
+  overflow: hidden;
+}
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab }
+#scene:active { cursor: grabbing }
+#scene:focus-visible { outline-offset: -5px }
+#stage-top, #stage-bottom { position: absolute; left: 5%; right: var(--pad); pointer-events: none }
+#stage-top { top: 22px }
+#stage-bottom { bottom: 22px }
+#stage button { pointer-events: auto }
+#scale, .bar { text-shadow: 0 1px 6px #000 }
+.bar { display: grid; gap: 6px }
+#measure { height: 6px; border: 1px solid; border-top: none }
+#notice { position: absolute; width: min(90%, 360px); top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; pointer-events: none }
+#notice:empty { display: none }
+#chart { position: absolute; inset: 14% 6% 8%; display: flex; flex-direction: column; justify-content: center }
+#plot { width: 100%; min-height: 0; flex: 1; cursor: crosshair; font: 14px Plex, monospace }
+#curve, #comparison { fill: none; stroke: var(--ice); stroke-width: 2.5 }
+#comparison { stroke: var(--warm); stroke-dasharray: 5 3 }
+#marker { stroke: var(--sub) }
+#point { fill: var(--ice) }
+#second { fill: var(--warm) }
+#ticks line { stroke: var(--line) }
+#ticks text { fill: var(--sub) }
+#chart-label { font-size: 14px; color: var(--ice) }
+#chart-label span { color: var(--warm) }
+#chart .row { gap: 18px }
+#transport { z-index: 1; padding: 12px var(--pad) 20px; border-top: 1px solid var(--line); background: #0b1518; position: sticky; bottom: 0 }
+#chapters { margin-bottom: 14px }
+#play { min-width: 88px }
+#transport .line { gap: clamp(10px, 1.7vw, 26px) }
+#elapsed { display: grid; gap: 2px; min-width: 100px }
+#time { font-size: 17px; color: var(--ink) }
+#hold { font-size: 10px; min-height: 15px; white-space: nowrap }
+dialog { margin: auto; overflow: auto; max-height: 84dvh; width: min(590px, 91vw); border-radius: 16px; padding: 28px; background: #101c1f; color: var(--ink); border: 1px solid var(--line) }
+dialog::backdrop { background: #010809b8 }
+dialog form { float: right }
+dialog p, details { font-size: 14px; margin: 12px 0 }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+table { width: 100%; border-collapse: collapse; font: 13px Plex, monospace }
+td, th { padding: 6px; text-align: right; border-bottom: 1px solid var(--line) }
+@media(max-width: 800px) {
+  header { padding-block: 12px }
+  #workspace { display: flex; flex-direction: column; justify-content: center }
+  #sidebar { width: 100%; padding: 20px var(--pad) }
+  #sidebar > * { margin: auto; max-width: 560px }
+  #stage { order: -1; position: relative; min-height: 320px; height: 44dvh }
+  #stage-top { top: 10px }
+  #stage-bottom { bottom: 10px }
+  #chart { inset: 14% var(--pad) 4% }
+  #scale { max-width: 58%; font-size: 10px }
+  #transport { padding-block: 10px; position: sticky }
+  #chapters { gap: 5px; overflow: auto; flex-wrap: nowrap; margin-bottom: 8px; padding: 4px }
+  #chapters button { white-space: nowrap }
+  #film { display: none }
+  #play, #rate { min-width: auto; padding: 8px }
+  #elapsed { min-width: 78px }
+  #time { font-size: 14px }
+  #hold { font-size: 9px }
+  #app { padding-bottom: env(safe-area-inset-bottom) }
+  h1 { margin-block: 10px }
+}
+@media(max-width: 480px) {
+  header select, header button { font-size: 12px; padding: 6px }
+  .brand { font-size: 18px }
+  .brand svg { width: 24px; margin-right: 6px }
+  header .row { gap: 6px }
+  #plot { font-size: 18px }
+  #workspace:has(#readings:not([hidden])) { padding-bottom: 14px }
+}
+
+#describe select, #signal { max-width: 100% }
+#answer:not(:empty) { margin-top: 10px; color: var(--ice); overflow-wrap: anywhere }
+#branch, #caption, #unit, #title { overflow-wrap: anywhere }
+#ask, #answer { scroll-margin-block: 12px 145px }
+#sidebar:has(#questions:not([hidden])) .metrics { margin: 12px 0; padding: 10px 0 }
+#sidebar:has(#questions:not([hidden])) .value { font-size: 32px }
+#sidebar:has(#questions:not([hidden])) #peak { display: none }
+#sidebar:has(#questions:not([hidden])) #caption { display: none }
+@media(min-width: 801px) {
+  #app { height: 100dvh }
+  #workspace { min-height: 0; overflow: hidden }
+  #stage { min-height: 0 }
+  #sidebar { max-height: 100%; overflow-y: auto; scrollbar-width: thin }
+  #sidebar:has(#questions:not([hidden])) { padding-block: 14px }
+  #ask, #answer { scroll-margin-bottom: 10px }
+}
+@media(max-width: 800px) {
+  #workspace:has(#questions:not([hidden])) #stage { height: 29dvh; min-height: 220px }
+  #question { font-size: 16px }
+  #sidebar { overflow-wrap: anywhere }
+}
