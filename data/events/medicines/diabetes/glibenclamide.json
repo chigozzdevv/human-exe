@@ -1,0 +1,40 @@
+{
+  "order": 13,
+  "category": "Medicines",
+  "id": "glibenclamide",
+  "name": "Glibenclamide",
+  "route": "Oral",
+  "aliases": [
+    "glyburide"
+  ],
+  "subcategory": "Diabetes and metabolism",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.2147/CPAA.S102674",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Rambiritch_2016_glibenclamide_dose_glucoseprofile.R",
+    "PDB 5YKF · Glibenclamide": "https://www.rcsb.org/structure/5YKF"
+  },
+  "focus": "The study’s eight-hour blood glucose profile.",
+  "limit": "Fixed study population with type 2 diabetes. No personalized response.",
+  "evidence": "Rambiritch 2016, model 5 · fixed effects from nlmixr2lib, independent calculation. Type 2 diabetes cohort, 2.5 mg daily study phase after two weeks. Fourier baseline with a fixed fractional effect, no individual meal kinetics. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/diabetes/glibenclamide.json",
+    "primary": "Blood glucose",
+    "binding": "5YKF",
+    "pathway": {
+      "route": "study",
+      "areas": [
+        "pancreas",
+        "binding",
+        "plasma"
+      ],
+      "signals": {
+        "glucose": "0-0"
+      },
+      "process": "sugar"
+    }
+  }
+}

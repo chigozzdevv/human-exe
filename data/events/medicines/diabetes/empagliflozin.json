@@ -1,0 +1,41 @@
+{
+  "order": 11,
+  "category": "Medicines",
+  "id": "empagliflozin",
+  "name": "Empagliflozin",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Diabetes and metabolism",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1007/s13300-016-0174-y",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Baron_2016_empagliflozin.R",
+    "PDB 7VSI · Empagliflozin": "https://www.rcsb.org/structure/7VSI"
+  },
+  "focus": "Plasma concentration over time for a reference population.",
+  "limit": "The selected model covers exposure. Do not substitute a different kidney drug’s results.",
+  "evidence": "Baron 2016, Table S1 · fixed effects from nlmixr2lib, independent calculation. 10 mg oral daily at steady state, non-Asian male never-smoker, age 50 y, BMI 25, eGFR 100. All lab ratios set to one at model centers. Total protein has conflicting units, so no absolute protein value is used. Plasma exposure only, molecular mass 450.91 g/mol. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/diabetes/empagliflozin.json",
+    "primary": "Plasma concentration",
+    "binding": "7VSI",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "heart",
+        "kidney",
+        "binding"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      },
+      "release": "empagliflozin/0"
+    }
+  }
+}

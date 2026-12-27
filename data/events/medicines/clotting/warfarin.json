@@ -1,0 +1,41 @@
+{
+  "order": 28,
+  "category": "Medicines",
+  "id": "warfarin",
+  "name": "Warfarin",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Blood clotting",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1038/sj.clpt.6100084",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Hamberg_2007_warfarin_s.R",
+    "PDB 6WV3 · S-warfarin": "https://www.rcsb.org/structure/6WV3"
+  },
+  "focus": "Delayed changes in the blood clotting test called INR.",
+  "limit": "The model tracks the S form and INR. No personal bleeding risk or dosing tool.",
+  "evidence": "Hamberg 2007, Tables 2 and 4 · fixed effects from nlmixr2lib, independent calculation. Single 10 mg racemic study input, 5 mg S fraction. Age 71 model center, CYP2C9 *1/*1, VKORC1 GG. Only the INR increment is computed because the individual baseline is unknown. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/clotting/warfarin.json",
+    "primary": "S-warfarin",
+    "binding": "6WV3",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "binding",
+        "plasma"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "inr": "1-0"
+      },
+      "process": "coagulation"
+    }
+  }
+}

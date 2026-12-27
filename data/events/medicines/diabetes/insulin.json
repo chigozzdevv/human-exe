@@ -1,0 +1,45 @@
+{
+  "order": 8,
+  "category": "Medicines",
+  "id": "regular-human-insulin",
+  "name": "Regular human insulin",
+  "route": "Subcutaneous",
+  "aliases": [
+    "human insulin",
+    "insulin"
+  ],
+  "subcategory": "Diabetes and metabolism",
+  "status": "model",
+  "refs": {
+    "Glucose model": "https://github.com/Open-Systems-Pharmacology/Glucose-Insulin-Model",
+    "Paper": "https://doi.org/10.1002/psp4.12189",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Ruppel_2017_insulin.R",
+    "PDB 6SOF · Insulin": "https://www.rcsb.org/structure/6SOF"
+  },
+  "focus": "Insulin concentration and the glucose infusion required to hold blood sugar steady in a clamp.",
+  "limit": "A clamp holds glucose near a target during research. An ordinary meal needs a separate model.",
+  "evidence": "Ruppel 2017 · fixed effects from nlmixr2lib, independent calculation. 15 IU subcutaneous study arm, healthy volunteers, glucose clamp. The effect compartment follows central amount. No inhaled input or meal. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/diabetes/insulin.json",
+    "primary": "Insulin",
+    "binding": "6SOF",
+    "pathway": {
+      "route": "injection",
+      "release": "regular-human-insulin/0",
+      "areas": [
+        "heart",
+        "plasma",
+        "muscle",
+        "binding"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "clamp": "1-0"
+      },
+      "process": "clamp"
+    }
+  }
+}

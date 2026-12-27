@@ -1,0 +1,42 @@
+{
+  "order": 20,
+  "category": "Medicines",
+  "id": "enalapril",
+  "name": "Enalapril",
+  "route": "Oral tablet",
+  "aliases": [],
+  "subcategory": "Heart and blood pressure",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.3389/fped.2019.00281",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Faisal_2019_enalapril_reference.R",
+    "PDB 9QAV · Enalaprilat": "https://www.rcsb.org/structure/9QAV"
+  },
+  "focus": "Conversion of the parent medicine into active enalaprilat.",
+  "limit": "No blood pressure curve from this model alone.",
+  "evidence": "Faisal 2019, reference arm · fixed effects from nlmixr2lib, independent calculation. Two 5 mg reference tablets, 69.76 kg. Apparent concentrations use the source maleate mass convention. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/heart/enalapril.json",
+    "primary": "Enalapril",
+    "binding": "9QAV",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "sinusoid",
+        "heart",
+        "plasma",
+        "binding"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "product": "1-0"
+      }
+    }
+  }
+}

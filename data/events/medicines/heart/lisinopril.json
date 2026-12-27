@@ -1,0 +1,41 @@
+{
+  "order": 19,
+  "category": "Medicines",
+  "id": "lisinopril",
+  "name": "Lisinopril",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Heart and blood pressure",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1111/j.1365-2125.1989.tb05335.x",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Thomson_1989_lisinopril.R",
+    "PDB 1O86 · Lisinopril": "https://www.rcsb.org/structure/1O86"
+  },
+  "focus": "Concentration over a study interval at steady state.",
+  "limit": "Use only the studied hypertension cohorts. A first tablet is a different scenario.",
+  "evidence": "Thomson 1989, Table 3 · fixed effects from nlmixr2lib, independent calculation. Steady state, 10 mg daily. Hypertension reference without heart failure, 65 y, 70 kg, creatinine 70 µmol/L. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/heart/lisinopril.json",
+    "primary": "Plasma concentration",
+    "binding": "1O86",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "heart",
+        "lungs",
+        "plasma",
+        "binding"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      },
+      "release": "lisinopril/0"
+    }
+  }
+}

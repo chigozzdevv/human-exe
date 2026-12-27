@@ -1,0 +1,39 @@
+{
+  "order": 29,
+  "category": "Medicines",
+  "id": "clopidogrel",
+  "name": "Clopidogrel",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Blood clotting",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1007/s00228-017-2334-z",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Danielak_2017_clopidogrel.R"
+  },
+  "focus": "Parent drug and active H4 metabolite in plasma.",
+  "limit": "An active metabolite curve cannot establish an individual’s platelet response.",
+  "evidence": "Danielak 2017 · fixed effects from nlmixr2lib, independent calculation. Adult coronary study cohort, 75 mg daily, CYP2C19 *2 non-carrier. Computed values can fall below the assay limit of 0.25 ng/mL. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/clotting/clopidogrel.json",
+    "primary": "Clopidogrel",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "sinusoid",
+        "plasma"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "product": "1-0"
+      },
+      "process": "platelet"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "order": 7,
+  "category": "Medicines",
+  "id": "metformin",
+  "name": "Metformin",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Diabetes and metabolism",
+  "status": "model",
+  "refs": {
+    "Paper 1": "https://doi.org/10.1371/journal.pone.0249594",
+    "Model 1": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zake_2021_metformin_human_pbpk.R",
+    "Paper 2": "https://doi.org/10.1111/j.1365-2125.2012.04260.x",
+    "Model 2": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chae_2012_metformin.R",
+    "PK-Sim file": "https://github.com/Open-Systems-Pharmacology/Metformin-Model/blob/master/Metformin-Model.json",
+    "PDB 8JTS · Metformin": "https://www.rcsb.org/structure/8JTS"
+  },
+  "focus": "Trace intestinal absorption, liver distribution and renal clearance. A separate model describes glucose response.",
+  "limit": "Tissue distribution and glucose response come from separate implementations. Validate any link.",
+  "evidence": "Chae 2012, Table 2 · fixed effects from nlmixr2lib, independent calculation. Single 500 mg Diabex tablet. Healthy Korean men, CrCl 106.5 mL/min. Plasma only, no tissue or glucose calculation. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/diabetes/metformin.json",
+    "primary": "Plasma concentration",
+    "binding": "8JTS",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "binding",
+        "heart",
+        "plasma"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      },
+      "release": "metformin/0"
+    }
+  }
+}

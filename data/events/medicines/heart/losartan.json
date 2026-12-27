@@ -1,0 +1,30 @@
+{
+  "order": 17,
+  "category": "Medicines",
+  "id": "losartan",
+  "name": "Losartan",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Heart and blood pressure",
+  "status": "recording",
+  "refs": {
+    "Physiome": "https://journal.physiomeproject.org/articles/S000035",
+    "Study": "https://doi.org/10.3390/pharmaceutics18020262",
+    "Model XML": "https://github.com/matthiaskoenig/losartan-model/blob/0.8.0/models/losartan_body_flat.xml",
+    "PDB 9ZXC": "https://www.rcsb.org/structure/9ZXC"
+  },
+  "focus": "Follow liver conversion to E3174 and changes in systolic and diastolic pressure.",
+  "limit": "One virtual reference. Personal blood pressure responses can differ.",
+  "evidence": "Ran 481 time points over eight simulated hours, with a no-input control and tighter numerical tolerances. The fixed example has no personal calibration.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/heart/losartan.json",
+    "primary": "Active metabolite E3174",
+    "transport": {
+      "route": "oral",
+      "effect": "pressure"
+    },
+    "binding": "9ZXC"
+  }
+}

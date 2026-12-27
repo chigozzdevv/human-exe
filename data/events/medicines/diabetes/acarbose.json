@@ -1,0 +1,75 @@
+{
+  "order": 9,
+  "category": "Medicines",
+  "id": "acarbose",
+  "name": "Acarbose",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Diabetes and metabolism",
+  "status": "study",
+  "refs": {
+    "Paper": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13742775/",
+    "PDB 1B2Y · Acarbose-derived oligosaccharide": "https://www.rcsb.org/structure/1B2Y"
+  },
+  "focus": "Compare glucose changes after a rice meal with placebo versus acarbose.",
+  "limit": "The findings apply to the rice protocol. Other meals require independent evidence.",
+  "evidence": "Sekine and Nakajima (2026), Fig. 1, T1 and T2 · CC BY 4.0. 15 healthy young women, crossover. 150 g heated white rice after placebo or swallowed acarbose. The plotted 60 min means appear higher than at 30 min despite the article’s early peak wording. The two simultaneous intake arms are excluded. Estimated means from figure markers. Error bars omitted.",
+  "related": [],
+  "summary": {
+    "version": 1,
+    "scope": "Independent study summary from the earlier research kit. No 3D event is enabled by this file.",
+    "id": "rice-acarbose-study",
+    "title": "Rice with placebo or acarbose",
+    "kind": "study-summary",
+    "studyDesign": "Randomized crossover, 15 healthy young women. Only T1 and T2 are included.",
+    "metric": "Two-hour incremental blood glucose area above baseline, ignoring negative excursions",
+    "unit": "mg·h/dL",
+    "arms": [
+      {
+        "arm": "T1",
+        "label": "Rice with placebo",
+        "mean": 79.6,
+        "sd": 26.2
+      },
+      {
+        "arm": "T2",
+        "label": "Rice with oral acarbose",
+        "mean": 26.9,
+        "sd": 17.3
+      }
+    ],
+    "limitations": "These summaries cannot reconstruct a time course. Figure 1 reports a time course separately. Do not apply these numbers to other foods, personal responses or different protocols.",
+    "source": {
+      "citation": "Airi Sekine and Kei Nakajima. JMIR Formative Research. 2026, 10, e98441. © 2026 the authors. Originally published in JMIR Formative Research.",
+      "title": "Oral Acarbose Inhibits Baseline Salivary Amylase and Blunts Early Postprandial Glycemia: Randomized Cross-Over Study",
+      "url": "https://doi.org/10.2196/98441",
+      "openText": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13742775/",
+      "table": "Table 1",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected the placebo and conventional oral acarbose arms. Separated means from standard deviations and shortened labels."
+    }
+  },
+  "terms": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ Figure marker estimates, rounded. No artwork reproduced.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/diabetes/acarbose.json",
+    "primary": "Blood glucose change",
+    "binding": "1B2Y",
+    "pathway": {
+      "route": "meal",
+      "areas": [
+        "binding",
+        "absorption",
+        "portal",
+        "liver",
+        "plasma"
+      ],
+      "signals": {
+        "glucose": "0-1"
+      },
+      "primary": "0-1",
+      "process": "sugar"
+    }
+  }
+}

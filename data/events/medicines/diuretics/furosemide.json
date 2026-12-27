@@ -1,0 +1,27 @@
+{
+  "order": 23,
+  "category": "Medicines",
+  "id": "furosemide",
+  "name": "Furosemide",
+  "route": "Intravenous injection",
+  "aliases": [],
+  "subcategory": "Diuretics",
+  "status": "recording",
+  "refs": {
+    "Scenario": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Furosemide.json",
+    "Engine": "https://pulse.kitware.com/_drugs_methodology.html"
+  },
+  "focus": "Urine production and sodium excretion in a fixed kidney simulation.",
+  "limit": "An injection recording with a reference patient. Keep it separate from a tablet.",
+  "evidence": "Verified the archive digest and 91,501 time points across 30.5 minutes. Archived output only.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/diuretics/furosemide.json",
+    "primary": "Urine production",
+    "transport": {
+      "route": "injection",
+      "effect": "diuresis"
+    }
+  }
+}

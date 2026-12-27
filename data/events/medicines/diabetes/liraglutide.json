@@ -1,0 +1,38 @@
+{
+  "order": 14,
+  "category": "Medicines",
+  "id": "liraglutide",
+  "name": "Liraglutide",
+  "route": "Subcutaneous",
+  "aliases": [],
+  "subcategory": "Diabetes and metabolism",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1002/psp4.12752",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Bosch_2022_liraglutide_qsp.R"
+  },
+  "focus": "Meal response with glucose, insulin and glucagon.",
+  "limit": "Reproduce the specific meal and hormone model before showing this interaction.",
+  "evidence": "Bosch 2022, Watson exposure submodel · fixed effects from nlmixr2lib, independent calculation. Subcutaneous drug exposure only. Fixed 70 kg example, daily 1.2 mg at steady state. Linear mass equivalent. No glucose, insulin, glucagon or meal response. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "gap": "Exposure only. The glucose, insulin and glucagon meal interaction requires matched baseline and meal inputs.",
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/diabetes/liraglutide.json",
+    "primary": "Total liraglutide",
+    "pathway": {
+      "route": "injection",
+      "areas": [
+        "heart",
+        "artery",
+        "plasma",
+        "pancreas"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      },
+      "release": "liraglutide/0"
+    }
+  }
+}

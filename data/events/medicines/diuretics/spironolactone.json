@@ -1,0 +1,44 @@
+{
+  "order": 25,
+  "category": "Medicines",
+  "id": "spironolactone",
+  "name": "Spironolactone",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Diuretics",
+  "status": "model",
+  "refs": {
+    "Playback reference": "https://doi.org/10.3390/ph17081041",
+    "spironolactone qsp model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Meid_2024_spironolactone_qsp.R",
+    "PDB 3VHU · Spironolactone": "https://www.rcsb.org/structure/3VHU"
+  },
+  "focus": "Compare spironolactone with the later canrenone peak and modeled mineralocorticoid receptor inhibition.",
+  "limit": "This isolated subsystem does not estimate potassium, kidney function or urine output.",
+  "evidence": "Meid et al. 2024, Appendix C, drug and metabolite component. Single oral 25 mg study amount with three absorption stages. Canrenone is expressed in ng/mL for the static Emax relationship. Amounts follow the model’s mass convention. This isolated subsystem does not estimate potassium, kidney function or urine output. Fixed educational example only.",
+  "related": [],
+  "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/diuretics/spironolactone.json",
+    "primary": "Spironolactone",
+    "binding": "3VHU",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "sinusoid",
+        "plasma",
+        "kidney",
+        "binding"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "product": "1-0",
+        "inhibition": "2-0",
+        "pending": "3-0"
+      }
+    }
+  }
+}

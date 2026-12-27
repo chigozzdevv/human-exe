@@ -1,0 +1,41 @@
+{
+  "order": 18,
+  "category": "Medicines",
+  "id": "amlodipine",
+  "name": "Amlodipine",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Heart and blood pressure",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1002/cpdd.17",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Song_2013_amlodipine.R",
+    "PDB 7JPX · Amlodipine": "https://www.rcsb.org/structure/7JPX"
+  },
+  "focus": "Absorption delay and plasma exposure.",
+  "limit": "This component comes from combination studies. Avoid assigning the full blood pressure response to one drug.",
+  "evidence": "Song 2013, Table S4 · fixed effects from nlmixr2lib, independent calculation. 5 mg oral component, first interval. Combination studies, age 50.9 y and 91.5 kg proxy centers. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/heart/amlodipine.json",
+    "primary": "Plasma concentration",
+    "binding": "7JPX",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "heart",
+        "artery",
+        "plasma",
+        "binding"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      },
+      "release": "amlodipine/0"
+    }
+  }
+}

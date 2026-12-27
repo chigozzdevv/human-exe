@@ -1,0 +1,41 @@
+{
+  "order": 15,
+  "category": "Medicines",
+  "id": "semaglutide",
+  "name": "Semaglutide",
+  "route": "Subcutaneous",
+  "aliases": [],
+  "subcategory": "Diabetes and metabolism",
+  "status": "model",
+  "refs": {
+    "Meal study": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5836914/",
+    "Paper": "https://doi.org/10.1007/s13300-018-0458-5",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/CarlssonPetri_2018_semaglutide.R",
+    "PDB 7KI0 · Semaglutide (resolved segment)": "https://www.rcsb.org/structure/7KI0"
+  },
+  "focus": "Weekly drug exposure and a separate measured post-meal glucose comparison.",
+  "limit": "The meal study followed 12 weeks of treatment. It cannot show instant weight loss or a first-injection meal response.",
+  "evidence": "Carlsson Petri 2018, Table S3 · fixed effects from nlmixr2lib, independent calculation. Weekly 1 mg subcutaneous maintenance at steady state. Reference woman under 65, 85 kg, White non-Hispanic, normal renal function, abdominal site. Molecular mass 4113.6 g/mol. No meal response. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "gap": "Weekly exposure only. Hjerpsted meal curves are separate, noncommercial study material.",
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/diabetes/semaglutide.json",
+    "primary": "Plasma concentration",
+    "binding": "7KI0",
+    "pathway": {
+      "route": "injection",
+      "areas": [
+        "heart",
+        "plasma",
+        "pancreas",
+        "binding"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      },
+      "release": "semaglutide/0"
+    }
+  }
+}

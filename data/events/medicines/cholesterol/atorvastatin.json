@@ -1,0 +1,42 @@
+{
+  "order": 26,
+  "category": "Medicines",
+  "id": "atorvastatin",
+  "name": "Atorvastatin",
+  "route": "Oral, repeated study schedule",
+  "aliases": [],
+  "subcategory": "Cholesterol",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1111/bcp.12405",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Kakara_2014_atorvastatin.R",
+    "PDB 8PKN · Atorvastatin": "https://www.rcsb.org/structure/8PKN",
+    "ApoB100 · human LDL": "https://www.rcsb.org/structure/9EA7",
+    "LDL composition": "https://www.ncbi.nlm.nih.gov/books/NBK305896/"
+  },
+  "focus": "LDL cholesterol trend over time.",
+  "limit": "The response model has no anatomical plaque removal signal.",
+  "evidence": "Kakara 2014, Table 2 · fixed effects from nlmixr2lib, independent calculation. Age 62 reference, no ezetimibe. Model covariate 10 mg/day throughout, daily samples. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/cholesterol/atorvastatin.json",
+    "primary": "LDL cholesterol",
+    "binding": "8PKN",
+    "pathway": {
+      "route": "study",
+      "areas": [
+        "plasma",
+        "lipoprotein",
+        "liver",
+        "binding",
+        "artery"
+      ],
+      "signals": {
+        "lipid": "0-0"
+      },
+      "process": "ldl"
+    }
+  }
+}

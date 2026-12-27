@@ -1,0 +1,28 @@
+{
+  "order": 12,
+  "category": "Medicines",
+  "id": "glimepiride",
+  "name": "Glimepiride",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Diabetes and metabolism",
+  "status": "recording",
+  "refs": {
+    "Physiome": "https://journal.physiomeproject.org/articles/S000033",
+    "Study": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12540372/",
+    "Model XML": "https://github.com/matthiaskoenig/glimepiride-model/blob/0.6.2/models/glimepiride_body_flat.xml"
+  },
+  "focus": "Watch the parent drug and liver metabolites M1 and M2 in venous plasma.",
+  "limit": "The model output covers drug disposition only. No glucose response is shown.",
+  "evidence": "Ran 481 time points over eight simulated hours, with a no-input control and tighter numerical tolerances. The fixed example has no personal calibration.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/diabetes/glimepiride.json",
+    "primary": "Parent drug in plasma",
+    "transport": {
+      "route": "oral",
+      "effect": "conversion"
+    }
+  }
+}

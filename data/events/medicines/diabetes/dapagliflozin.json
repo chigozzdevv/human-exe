@@ -1,0 +1,30 @@
+{
+  "order": 10,
+  "category": "Medicines",
+  "id": "dapagliflozin",
+  "name": "Dapagliflozin",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Diabetes and metabolism",
+  "status": "recording",
+  "refs": {
+    "Physiome": "https://journal.physiomeproject.org/articles/S000034",
+    "Archive": "https://zenodo.org/records/23618447",
+    "Model XML": "https://github.com/matthiaskoenig/dapagliflozin-model/blob/0.10.0/models/dapagliflozin_body_flat.xml",
+    "PDB 8HEZ": "https://www.rcsb.org/structure/8HEZ"
+  },
+  "focus": "Follow the drug in blood and the cumulative amount of glucose excreted into urine.",
+  "limit": "The urine trace shows a cumulative amount. Blood glucose and urinary concentration are separate quantities.",
+  "evidence": "Ran 481 time points over eight simulated hours, with a no-input control and tighter numerical tolerances. The fixed example has no personal calibration.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/diabetes/dapagliflozin.json",
+    "primary": "Drug in venous plasma",
+    "transport": {
+      "route": "oral",
+      "effect": "glucose"
+    },
+    "binding": "8HEZ"
+  }
+}

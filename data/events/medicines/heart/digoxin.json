@@ -1,0 +1,62 @@
+{
+  "order": 22,
+  "category": "Medicines",
+  "id": "digoxin",
+  "name": "Digoxin",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Heart and blood pressure",
+  "status": "model",
+  "refs": {
+    "Playback reference": "https://doi.org/10.3390/pharmaceutics17111394",
+    "digoxin pbpk model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Gu_2025_digoxin_pbpk.R",
+    "PK-Sim file": "https://github.com/Open-Systems-Pharmacology/Digoxin-Model/blob/master/Digoxin-Model.json",
+    "PDB 4RET · Digoxin": "https://www.rcsb.org/structure/4RET"
+  },
+  "focus": "Track intestinal transit, portal delivery, cardiac tissue distribution and renal removal.",
+  "limit": "These are model estimates. Intracellular pump binding, heart rate and individual treatment response are outside this run.",
+  "evidence": "Gu, Shao and Jiang 2025, Supplement Tables S1–S4. Single oral 0.25 mg in the published healthy 70 kg reference. Six intestinal segments feed a flow-limited organ network. Portal blood is a flow-weighted mixture. Tissue signals give amounts. These are model estimates. Intracellular pump binding, heart rate and individual treatment response are outside this run. Fixed educational example only.",
+  "related": [],
+  "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/heart/digoxin.json",
+    "primary": "Venous plasma",
+    "binding": "4RET",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "heart",
+        "binding",
+        "plasma",
+        "kidney"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "arterial": "1-0",
+        "portal": "2-0",
+        "stomach": "3-0",
+        "gut": "4-0",
+        "jejunum": "5-0",
+        "ileum": "6-0",
+        "colon": "7-0",
+        "wall": "8-0",
+        "liver": "9-0",
+        "kidney": "10-0",
+        "lungs": "11-0",
+        "heart": "12-0",
+        "brain": "13-0",
+        "muscle": "14-0",
+        "skin": "15-0",
+        "fat": "16-0",
+        "spleen": "17-0",
+        "renal": "19-0",
+        "hepatic": "20-0",
+        "removed": "21-0"
+      }
+    }
+  }
+}

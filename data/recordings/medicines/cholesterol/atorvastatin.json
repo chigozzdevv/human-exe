@@ -1,0 +1,91 @@
+{
+  "id": "atorvastatin",
+  "tracks": [
+    {
+      "title": "Atorvastatin · 28 days",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Treatment start",
+      "time": [
+        0,
+        24,
+        48,
+        72,
+        96,
+        120,
+        144,
+        168,
+        192,
+        216,
+        240,
+        264,
+        288,
+        312,
+        336,
+        360,
+        384,
+        408,
+        432,
+        456,
+        480,
+        504,
+        528,
+        552,
+        576,
+        600,
+        624,
+        648,
+        672
+      ],
+      "groups": [
+        {
+          "name": "LDL cholesterol",
+          "unit": "mg/dL",
+          "digits": 1,
+          "statistic": "Fixed effects",
+          "series": [
+            {
+              "name": "LDL cholesterol",
+              "values": [
+                152,
+                138.31106,
+                127.27907,
+                118.38834,
+                111.22325,
+                105.44887,
+                100.79528,
+                97.044916,
+                94.022483,
+                91.58669,
+                89.623672,
+                88.041666,
+                86.766719,
+                85.739234,
+                84.911178,
+                84.243844,
+                83.706036,
+                83.272613,
+                82.923316,
+                82.641816,
+                82.414954,
+                82.232124,
+                82.084781,
+                81.966036,
+                81.87034,
+                81.793217,
+                81.731063,
+                81.680974,
+                81.640606
+              ]
+            }
+          ]
+        }
+      ],
+      "credit": "Kakara 2014, Table 2 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Age 62 reference, no ezetimibe. Model covariate 10 mg/day throughout, daily samples. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Kakara_2014_atorvastatin.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "order": 24,
+  "category": "Medicines",
+  "id": "hydrochlorothiazide",
+  "name": "Hydrochlorothiazide",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Diuretics",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1002/cpdd.17",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Song_2013_hydrochlorothiazide.R",
+    "PDB 9BWT · Hydrochlorothiazide": "https://www.rcsb.org/structure/9BWT"
+  },
+  "focus": "Drug levels over the absorption and clearance phases.",
+  "limit": "The exposure model comes from combination studies. No direct urine volume estimate.",
+  "evidence": "Song 2013 · fixed effects from nlmixr2lib, independent calculation. 12.5 mg oral component, first interval. Combination studies, male reference, age 49.5 y, 90.7 kg, CrCl 117.5 mL/min. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/diuretics/hydrochlorothiazide.json",
+    "primary": "Plasma concentration",
+    "binding": "9BWT",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "heart",
+        "plasma",
+        "kidney",
+        "binding"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      },
+      "release": "hydrochlorothiazide/0"
+    }
+  }
+}

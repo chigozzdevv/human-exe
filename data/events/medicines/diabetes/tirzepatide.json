@@ -1,0 +1,44 @@
+{
+  "order": 16,
+  "category": "Medicines",
+  "id": "tirzepatide",
+  "name": "Tirzepatide",
+  "route": "Subcutaneous",
+  "aliases": [],
+  "subcategory": "Diabetes and metabolism",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1002/cpt.3750",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chigutsa_2025_tirzepatide.R",
+    "PDB 7FIM · Tirzepatide (resolved segment)": "https://www.rcsb.org/structure/7FIM"
+  },
+  "focus": "Model trends in fat mass and fat-free mass across a long study.",
+  "limit": "The body composition model needs an exposure input. Use a long study clock.",
+  "evidence": "Chigutsa 2025, coupled exposure and response · fixed effects from nlmixr2lib, independent calculation. Non-Asian male reference with obesity, no type 2 diabetes. Constant 5 mg weekly model input for 72 weeks. No escalation, so this does not reproduce individual trial schedules. Three-hour samples, including the state immediately before each weekly input. Body composition is modeled, not measured by imaging. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "gap": "Exposure is computed internally. The fixed weekly scenario does not reproduce trial escalation.",
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/diabetes/tirzepatide.json",
+    "primary": "Fat mass",
+    "binding": "7FIM",
+    "pathway": {
+      "route": "injection",
+      "release": "tirzepatide/0",
+      "areas": [
+        "heart",
+        "plasma",
+        "pancreas",
+        "binding",
+        "adipose"
+      ],
+      "signals": {
+        "fat": "0-0",
+        "lean": "1-0",
+        "plasma": "2-0"
+      },
+      "process": "composition"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "order": 21,
+  "category": "Medicines",
+  "id": "metoprolol",
+  "name": "Metoprolol",
+  "route": "Oral, immediate-release tartrate",
+  "aliases": [],
+  "subcategory": "Heart and blood pressure",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1111/cts.70677",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chai_2026_metoprolol.R"
+  },
+  "focus": "Plasma concentrations in the reference cohort.",
+  "limit": "Older adults in the source study. Heart rate requires separate data.",
+  "evidence": "Chai 2026, Table 3 · fixed effects from nlmixr2lib, independent calculation. 12.5 mg immediate-release tartrate every 12 h at steady state. Sparse trough data, absorption rate fixed. Older CKM cohort, score ≤11, no CYP2D6 *10 homozygosity. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/heart/metoprolol.json",
+    "primary": "Plasma concentration",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "plasma",
+        "heart"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      },
+      "release": "metoprolol/0"
+    }
+  }
+}
