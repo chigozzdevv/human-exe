@@ -1,0 +1,35 @@
+{
+  "order": 98,
+  "category": "Drinks",
+  "id": "energy-drink-caffeine",
+  "name": "Energy drink, caffeine only",
+  "route": "oral",
+  "aliases": [
+    "caffeine in an energy drink",
+    "energy drinks",
+    "energy drink",
+    "energy drink caffeine",
+    "energy drink caffeine only"
+  ],
+  "subcategory": "Caffeinated drinks",
+  "status": "analytical",
+  "refs": {
+    "White et al., caffeine exposure": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4898153/",
+    "Miles-Chan et al., beverage comparison": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4393199/"
+  },
+  "focus": "Follow the caffeine component of a drink through absorption, circulation, brain exposure and clearance.",
+  "limit": "No brand, taurine, sugar, heartbeat, alertness or combined drink model.",
+  "evidence": "The caffeine model uses the same 100 mg input in 240 mL across beverages for comparison. The other ingredients are excluded.",
+  "related": [],
+  "playback": {
+    "kind": "directed",
+    "model": "caffeine",
+    "title": "Energy drink",
+    "recording": "drinks/energy.json",
+    "previousPrimary": "Caffeine amount",
+    "liquid": {
+      "dark": "#635224",
+      "light": "#debd61"
+    }
+  }
+}

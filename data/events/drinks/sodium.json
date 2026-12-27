@@ -1,0 +1,29 @@
+{
+  "order": 96,
+  "category": "Drinks",
+  "id": "water-with-sodium",
+  "name": "Water with added sodium",
+  "route": "",
+  "aliases": [
+    "salt water",
+    "sodium water"
+  ],
+  "subcategory": "Water",
+  "status": "archive",
+  "refs": {
+    "SodiumIngestion": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/nutrition/SodiumIngestion.json"
+  },
+  "focus": "Compare blood sodium and blood volume across two fixed one-hour runs.",
+  "limit": "Only the tested pair. No arbitrary salt levels, named sports drinks or hydration recommendations.",
+  "evidence": "",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "drinks/sodium.json",
+    "primary": "Water in stomach",
+    "scene": {
+      "type": "digestion",
+      "organ": "stomach"
+    }
+  }
+}

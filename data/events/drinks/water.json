@@ -1,0 +1,26 @@
+{
+  "order": 95,
+  "category": "Drinks",
+  "id": "water",
+  "name": "Plain water",
+  "route": "",
+  "aliases": [],
+  "subcategory": "Water",
+  "status": "archive",
+  "refs": {
+    "WaterIngestion": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/nutrition/WaterIngestion.json"
+  },
+  "focus": "Water in the stomach, blood volume and blood sodium.",
+  "limit": "The stomach measurement stops at 41 min 57.98 s. Leave the gap blank.",
+  "evidence": "",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "drinks/water.json",
+    "primary": "Water in stomach",
+    "scene": {
+      "type": "digestion",
+      "organ": "stomach"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "order": 97,
+  "category": "Drinks",
+  "id": "coffee",
+  "name": "Coffee or espresso",
+  "route": "oral",
+  "aliases": [
+    "caffeine",
+    "coffee",
+    "espresso"
+  ],
+  "subcategory": "Caffeinated drinks",
+  "status": "analytical",
+  "refs": {},
+  "focus": "Follow caffeine from a swallow through absorption, circulation, brain tissue and receptor binding to a liver breakdown example.",
+  "limit": "Coffee, espresso and caffeine share one fixed example. No brew-specific, alertness or sleep prediction.",
+  "evidence": "",
+  "related": [],
+  "playback": {
+    "kind": "directed",
+    "model": "caffeine",
+    "title": "Coffee",
+    "recording": "drinks/coffee.json"
+  }
+}

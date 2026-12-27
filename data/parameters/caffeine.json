@@ -1,0 +1,19 @@
+{
+  "id": "halfLifeH",
+  "choices": [
+    3,
+    5,
+    8
+  ],
+  "default": 5,
+  "dose": 100,
+  "liquid": { "dark": "#451508", "light": "#b96829" },
+  "defaultMinutes": 480,
+  "absorptionPerHour": 4,
+  "volumeLitres": 49,
+  "source": "https://doi.org/10.3389/fphar.2021.752826",
+  "horizonS": [
+    3600,
+    86400
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "order": 99,
+  "category": "Drinks",
+  "id": "ethanol",
+  "name": "Alcoholic drink, ethanol only",
+  "route": "oral",
+  "aliases": [
+    "alcohol",
+    "ethanol"
+  ],
+  "subcategory": "Alcohol",
+  "status": "model",
+  "refs": {
+    "Playback reference": "https://doi.org/10.1371/journal.pcbi.1009110",
+    "ethanol pbpk model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zhu_2021_ethanol_pbpk.R",
+    "MATLAB driver": "https://github.com/LMSE/HH-PBPK-Ethanol/blob/b14305aedf548f341dec41100c418010b0e16cce/main.m",
+    "Equations": "https://github.com/LMSE/HH-PBPK-Ethanol/blob/b14305aedf548f341dec41100c418010b0e16cce/ODE.m"
+  },
+  "focus": "Follow ethanol from the stomach and intestine to portal and systemic circulation, brain and liver. Compare the downstream acetaldehyde signal.",
+  "limit": "This is a modified model with no whole-body metabolic optimizer. The reference remains male on either atlas. No individual blood alcohol, impairment or driving estimate.",
+  "evidence": "Independent amount-based adaptation of Zhu et al. 2021, Fig. 4 reference and supplementary equations. Male reference aged 25.6, 74.5 kg, 180 cm, 20% body fat. Oral study amount 0.25 g/kg, 20% drink fraction. Only the source’s 80% available pool enters the modeled lumen. Equal amount transfers correct the source’s inconsistent lumen and arterial volume factors. The base enzyme model uses normal activity and a 1/360 systemic acetaldehyde formation fraction. This is a modified model with no whole-body metabolic optimizer. The reference remains male on either atlas. No individual blood alcohol, impairment or driving estimate. Fixed educational example only.",
+  "related": [],
+  "terms": "Computed from the published model parameters, PLOS article CC BY 4.0, and reference equations. Independent Rust calculations with corrected material balance. No third-party solver code or study observations distributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "drinks/ethanol.json",
+    "primary": "Arterial ethanol",
+    "pathway": {
+      "route": "liquid",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "sinusoid",
+        "heart",
+        "brain",
+        "barrier"
+      ],
+      "signals": {
+        "arterial": "0-0",
+        "brain": "1-0",
+        "liver": "2-0",
+        "product": "3-0",
+        "productLiver": "4-0",
+        "portal": "5-0",
+        "stomach": "6-0",
+        "gut": "7-0",
+        "wall": "9-0",
+        "lungs": "10-0",
+        "hepatic": "12-0"
+      },
+      "process": "oxidation"
+    }
+  }
+}

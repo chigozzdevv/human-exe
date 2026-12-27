@@ -1,0 +1,881 @@
+{
+  "peakSeconds": 1635,
+  "references": [
+    "female",
+    "male"
+  ],
+  "signals": {
+    "systemic": [
+      "Caffeine in blood and tissues",
+      "mg"
+    ],
+    "gut": [
+      "Remaining before uptake",
+      "mg"
+    ],
+    "plasma": [
+      "Arterial model",
+      "mg/L"
+    ],
+    "pending": [
+      "In cup",
+      "mg"
+    ],
+    "esophagus": [
+      "Oesophagus",
+      "mg"
+    ],
+    "stomach": [
+      "Stomach",
+      "mg"
+    ],
+    "gastricMl": [
+      "Stomach contents",
+      "mL"
+    ],
+    "outflow": [
+      "Stomach outflow",
+      "mL/min"
+    ],
+    "freshMl": [
+      "Unmixed drink",
+      "mL"
+    ],
+    "mixedMl": [
+      "Mixed drink in stomach",
+      "mL"
+    ],
+    "lumenMl": [
+      "Drink in small intestine",
+      "mL"
+    ],
+    "wallMl": [
+      "Fluid in intestinal lining",
+      "mL"
+    ],
+    "absorbedMl": [
+      "Fluid absorbed to date",
+      "mL"
+    ],
+    "lumen": [
+      "Intestinal lumen",
+      "mg"
+    ],
+    "wall": [
+      "Intestinal lining",
+      "mg"
+    ],
+    "uptake": [
+      "Entry into portal circulation",
+      "mg/min"
+    ],
+    "portalFlux": [
+      "Portal delivery",
+      "mg/min"
+    ],
+    "blood": [
+      "Blood",
+      "mg"
+    ],
+    "brain": [
+      "Model brain tissue",
+      "mg"
+    ],
+    "exchange": [
+      "Net brain exchange",
+      "mg/min"
+    ],
+    "liver": [
+      "Model liver tissue",
+      "mg"
+    ],
+    "formation": [
+      "Hepatic conversion",
+      "mg/min"
+    ],
+    "converted": [
+      "Transformed",
+      "mg equivalent"
+    ],
+    "primary": [
+      "Paraxanthine pathway total",
+      "mg equivalent"
+    ],
+    "myocardium": ["Heart muscle", "mg"],
+    "lungTissue": ["Lung tissue", "mg"],
+    "bowelTissue": ["Intestinal tissue after uptake", "mg"],
+    "spleenTissue": ["Spleen tissue", "mg"],
+    "renalTissue": ["Kidney tissue", "mg"],
+    "pelvic": ["Pelvic tissue pool", "mg"],
+    "gonadal": ["Gonadal tissue", "mg"],
+    "bladderWall": ["Bladder wall tissue", "mg"],
+    "peripheral": ["Other model tissue", "mg"],
+    "venous": ["Arm vein model", "mg/L"],
+    "primaryMass": ["Paraxanthine in blood and tissues", "mg"],
+    "primaryPlasma": ["Arterial paraxanthine", "mg/L"],
+    "primaryFormed": ["Paraxanthine formed", "µmol"],
+    "primaryCleaved": ["Further metabolism of paraxanthine", "µmol"],
+    "primaryUrine": ["Paraxanthine delivered to urine", "mg"],
+    "primaryBladder": ["Paraxanthine in bladder", "mg"],
+    "primaryVoided": ["Voided paraxanthine", "mg"],
+    "products": [
+      "Circulating and retained products",
+      "mg equivalent"
+    ],
+    "kidneys": [
+      "Renal blood",
+      "mg"
+    ],
+    "filtered": [
+      "Filtration",
+      "mg/min"
+    ],
+    "returned": [
+      "Reabsorption",
+      "mg/min"
+    ],
+    "tubules": [
+      "Tubular caffeine",
+      "mg"
+    ],
+    "pelvisParent": [
+      "Caffeine in renal pelvises",
+      "mg"
+    ],
+    "pelvisProduct": [
+      "Products in renal pelvises",
+      "mg equivalent"
+    ],
+    "ureterParent": [
+      "Caffeine in ureters",
+      "mg"
+    ],
+    "ureterProduct": [
+      "Products in ureters",
+      "mg equivalent"
+    ],
+    "bladder": [
+      "Bladder contents",
+      "mg equivalent"
+    ],
+    "outside": [
+      "Voided",
+      "mg equivalent"
+    ],
+    "retained": [
+      "Retained including products",
+      "mg equivalent"
+    ],
+    "removed": [
+      "Converted or passed into urine",
+      "mg equivalent"
+    ],
+    "rate": [
+      "Rate of parent loss",
+      "mg/h"
+    ]
+  },
+  "chapters": {
+    "body": "Body",
+    "gut": "Intestine",
+    "brain": "Brain",
+    "cell": "Cell",
+    "receptor": "A₂A",
+    "liver": "Liver"
+  },
+  "focuses": [
+    "gut",
+    "blood",
+    "brain",
+    "cell",
+    "receptor",
+    "liver"
+  ],
+  "replayThrough": {
+    "brain": "receptor",
+    "gut": "blood"
+  },
+  "explanations": {
+    "brain": "The cerebral capillaries exchange caffeine with a model tissue compartment. There is no measured brain concentration or personal prediction.",
+    "receptor": "Adenosine activates A₂A. Caffeine can occupy the same pocket and block activation. The viewer compares structures 2YDO and 5MZP. Occupancy is unknown.",
+    "cell": "The H01 cortical reconstruction is a different specimen. There is no caffeine reading for this individual cell.",
+    "liver": "The liver receives portal and arterial blood. Modelled conversion produces a circulating pool of downstream products expressed in caffeine equivalents.",
+    "gut": "Each sip enters the stomach. Dissolved caffeine reaches intestinal folds and passes through the lining into blood draining to the portal vein.",
+    "body": "The atlas supplies anatomy. Both references use the same fixed input and physiology.",
+    "blood": "Circulation carries caffeine and its products through the same branching network. Gold traces caffeine and violet marks products.",
+    "heart": "The right heart sends blood to the lungs. The left heart supplies the body. The model uses pressure differences to open and close each valve.",
+    "lungs": "At a pulmonary capillary oxygen passes into blood and carbon dioxide passes into the air space.",
+    "stomach": "The drink enters the stomach in sips. The outlet releases liquid into the intestinal lumen.",
+    "kidney": "Renal blood delivers caffeine and its products for filtration. Some caffeine returns to blood, and the remaining material enters urine."
+  },
+  "views": {
+    "body": {
+      "label": "Whole body",
+      "caption": "The gold traces a 100 mg caffeine example from the mouth to the stomach.",
+      "subject": "body",
+      "highlight": [
+        "gut"
+      ],
+      "explanation": "body",
+      "camera": {
+        "from": "body",
+        "to": "gut",
+        "start": 0.55,
+        "stop": 1
+      }
+    },
+    "gut": {
+      "label": "Absorption",
+      "caption": "Caffeine crosses the intestinal lining and enters portal blood.",
+      "subject": "organ",
+      "highlight": [
+        "gut"
+      ],
+      "explanation": "gut",
+      "camera": {
+        "from": "gut",
+        "to": "blood",
+        "start": 0.69,
+        "stop": 1
+      }
+    },
+    "blood": {
+      "label": "Circulation",
+      "caption": "Gold marks caffeine moving with the blood. Violet marks its breakdown products.",
+      "subject": "organ",
+      "highlight": [
+        "portal",
+        "circulation"
+      ],
+      "explanation": "blood",
+      "camera": {
+        "from": "blood",
+        "to": "brain",
+        "arc": 0.45
+      }
+    },
+    "brain": {
+      "label": "Brain",
+      "caption": "Caffeine can block adenosine receptors. The model gives no local brain concentration.",
+      "subject": "organ",
+      "highlight": [
+        "brain"
+      ],
+      "explanation": "brain",
+      "camera": {
+        "from": "brain",
+        "zoom": 0.15,
+        "yaw": -0.56,
+        "pitch": 0.08
+      }
+    },
+    "cell": {
+      "label": "Cortical cell",
+      "caption": "A separate H01 sample illustrates a path from a capillary toward a neuron.",
+      "subject": "neuron",
+      "highlight": [
+        "cell"
+      ],
+      "explanation": "cell",
+      "camera": {
+        "from": "cell",
+        "to": "branch"
+      }
+    },
+    "synapse": {
+      "label": "Cortical synapse",
+      "caption": "The H01 volume identifies both sides of this contact. Its molecular targets are unknown.",
+      "subject": "detail",
+      "highlight": ["surface"],
+      "explanation": "cell",
+      "camera": {
+        "from": "surface"
+      }
+    },
+    "surface": {
+      "label": "Cell surface",
+      "caption": "An 18 µm radius crop from the same H01 segment. No cellular caffeine measurement.",
+      "subject": "detail",
+      "highlight": [
+        "surface"
+      ],
+      "explanation": "cell",
+      "camera": {
+        "from": "surface"
+      }
+    },
+    "adenosine": {
+      "label": "Adenosine bound",
+      "caption": "Adenosine as recorded in the A₂A pocket of 2YDO.",
+      "subject": "caffeine",
+      "highlight": ["receptor"],
+      "explanation": "receptor",
+      "camera": {
+        "from": "pocket"
+      }
+    },
+    "receptor": {
+      "label": "Caffeine bound",
+      "caption": "Adenosine and caffeine occupy the A₂A pocket in separate structures. Occupancy in the brain is unknown.",
+      "subject": "caffeine",
+      "highlight": [
+        "receptor"
+      ],
+      "explanation": "receptor",
+      "camera": {
+        "from": "approach",
+        "to": "pocket",
+        "fixed": "pocket"
+      }
+    },
+    "back": {
+      "label": "Cortical branch",
+      "caption": "Back at the H01 sample. Model time advances again.",
+      "subject": "neuron",
+      "highlight": [
+        "back"
+      ],
+      "explanation": "cell",
+      "camera": {
+        "from": "branch",
+        "to": "cell",
+        "start": 0,
+        "stop": 1
+      }
+    },
+    "wide": {
+      "label": "Distribution",
+      "caption": "Returning to the reference atlas. The model follows unchanged caffeine.",
+      "subject": "body",
+      "highlight": [
+        "wide"
+      ],
+      "explanation": "body",
+      "camera": {
+        "from": "brain",
+        "to": "body",
+        "fixed": "body"
+      }
+    },
+    "barrier": {
+      "label": "Blood–brain barrier",
+      "caption": "A cortical capillary and its lining separate the circulating blood from brain tissue.",
+      "subject": "body",
+      "highlight": [
+        "brain"
+      ],
+      "explanation": "brain",
+      "camera": {
+        "from": "brain"
+      }
+    },
+    "sinusoid": {
+      "label": "Hepatic sinusoid",
+      "caption": "Portal and arterial blood mix between plates of liver cells before returning to the hepatic vein.",
+      "subject": "body",
+      "highlight": [
+        "liver"
+      ],
+      "explanation": "liver",
+      "camera": {
+        "from": "liver"
+      }
+    },
+    "hepatocyte": {
+      "label": "Hepatocyte",
+      "caption": "Inside a liver cell, teal marks the endoplasmic reticulum and copper marks mitochondria.",
+      "subject": "body",
+      "highlight": ["liver"],
+      "explanation": "liver",
+      "camera": {"from": "liver"}
+    },
+    "cyp": {
+      "label": "CYP1A2",
+      "caption": "The human CYP1A2 structure shows heme and the central iron. The original inhibitor is omitted.",
+      "subject": "body",
+      "highlight": ["liver"],
+      "explanation": "liver",
+      "camera": {"from": "liver"}
+    },
+    "conversion": {
+      "label": "Caffeine conversion",
+      "caption": "The heavy-atom structure illustrates the product of N3-demethylation.",
+      "subject": "body",
+      "highlight": [
+        "liver"
+      ],
+      "explanation": "liver",
+      "camera": {
+        "from": "liver"
+      }
+    },
+    "liver": {
+      "label": "Elimination",
+      "caption": "Caffeine can become paraxanthine in the liver. Removal is a whole-system estimate.",
+      "subject": "organ",
+      "highlight": [
+        "liver"
+      ],
+      "explanation": "liver",
+      "camera": {
+        "from": "liver",
+        "to": "body",
+        "start": 0.75,
+        "stop": 1
+      }
+    },
+    "end": {
+      "label": "What remains",
+      "caption": "Compare half-lives at this same instant to see how the assumption changes the estimate.",
+      "subject": "body",
+      "highlight": [
+        "heart"
+      ],
+      "explanation": "body",
+      "camera": {
+        "from": "body"
+      }
+    },
+    "heart": {
+      "label": "Heart",
+      "caption": "The right heart sends blood to the lungs. The left heart supplies the body. The model uses pressure differences to open and close each valve.",
+      "subject": "body",
+      "highlight": [
+        "heart"
+      ],
+      "explanation": "heart",
+      "camera": {
+        "from": "blood"
+      }
+    },
+    "lungs": {
+      "label": "Lungs",
+      "caption": "At a pulmonary capillary oxygen passes into blood and carbon dioxide passes into the air space.",
+      "subject": "body",
+      "highlight": [
+        "lung_l"
+      ],
+      "explanation": "lungs",
+      "camera": {
+        "from": "blood"
+      }
+    },
+    "swallow": {
+      "label": "Oesophagus",
+      "caption": "Swallowed liquid moves down the oesophagus toward the stomach.",
+      "subject": "body",
+      "highlight": ["esophagus"],
+      "explanation": "body",
+      "camera": { "from": "body" }
+    },
+    "stomach": {
+      "label": "Stomach",
+      "caption": "The drink enters the stomach in sips. The outlet releases liquid into the intestinal lumen.",
+      "subject": "body",
+      "highlight": [
+        "stomach"
+      ],
+      "explanation": "stomach",
+      "camera": {
+        "from": "gut"
+      }
+    },
+    "villus": {
+      "label": "Intestinal villus",
+      "caption": "The lining of a villus separates the gut contents from its capillary network.",
+      "subject": "body",
+      "highlight": [
+        "small_intestine"
+      ],
+      "explanation": "gut",
+      "camera": {
+        "from": "gut"
+      }
+    },
+    "enterocyte": {
+      "label": "Intestinal lining",
+      "caption": "Absorbed caffeine enters the capillaries beneath these cells.",
+      "subject": "body",
+      "highlight": [
+        "small_intestine"
+      ],
+      "explanation": "gut",
+      "camera": {
+        "from": "gut"
+      }
+    },
+    "tubule": {
+      "label": "Renal tubule",
+      "caption": "Gold follows unchanged caffeine returning to blood. Violet represents pooled products in the filtrate.",
+      "subject": "body",
+      "highlight": ["kidney_l"],
+      "explanation": "kidney",
+      "camera": {"from": "liver"}
+    },
+    "glomerulus": {
+      "label": "Glomerulus",
+      "caption": "Small solutes pass from blood into the space surrounding the glomerular capillaries.",
+      "subject": "body",
+      "highlight": [
+        "kidney_l"
+      ],
+      "explanation": "kidney",
+      "camera": {
+        "from": "liver"
+      }
+    },
+    "bladder": {
+      "label": "Bladder",
+      "caption": "Urine accumulates here between modelled emptying events.",
+      "subject": "body",
+      "highlight": [
+        "kidney_l"
+      ],
+      "explanation": "kidney",
+      "camera": {
+        "from": "liver"
+      }
+    },
+    "ureter": {
+      "label": "Ureter",
+      "caption": "Urine travels from each kidney toward the bladder.",
+      "subject": "body",
+      "highlight": [
+        "kidney_l"
+      ],
+      "explanation": "kidney",
+      "camera": {
+        "from": "liver"
+      }
+    },
+    "kidney": {
+      "label": "Kidneys",
+      "caption": "Renal blood delivers caffeine and its products for filtration. Some caffeine returns to blood, and the remaining material enters urine.",
+      "subject": "body",
+      "highlight": [
+        "kidney_l"
+      ],
+      "explanation": "kidney",
+      "camera": {
+        "from": "liver"
+      }
+    }
+  },
+  "subjects": {
+    "body": {
+      "asset": "atlas",
+      "units": 1,
+      "unit": "m",
+      "scale": "Body",
+      "source": "HuBMAP · v1.10"
+    },
+    "organ": {
+      "asset": "atlas",
+      "units": 1,
+      "unit": "m",
+      "scale": "Organ",
+      "source": "HuBMAP · v1.10"
+    },
+    "neuron": {
+      "asset": "neuron",
+      "units": 100,
+      "unit": "µm",
+      "scale": "Cell",
+      "source": "H01 · 751294744"
+    },
+    "detail": {
+      "asset": "detail",
+      "units": 100,
+      "unit": "µm",
+      "scale": "Cell",
+      "source": "H01 · 18 µm crop"
+    },
+    "caffeine": {
+      "asset": "caffeine",
+      "units": 1,
+      "unit": "nm",
+      "scale": "Molecule",
+      "source": "PDB · 5MZP"
+    }
+  },
+  "targets": {
+    "female": {
+      "body": [
+        -0.006,
+        0.075,
+        0.023,
+        1.84,
+        -0.24,
+        0.02
+      ],
+      "gut": [
+        -0.006,
+        0.227,
+        0.05,
+        0.39,
+        0.23,
+        0.11
+      ],
+      "blood": [
+        -0.037,
+        0.324,
+        0.011,
+        0.41,
+        -0.35,
+        0.08
+      ],
+      "brain": [
+        -0.006,
+        0.823,
+        0.014,
+        0.23,
+        -0.96,
+        0.2
+      ],
+      "liver": [
+        -0.011,
+        0.387,
+        0.007,
+        0.37,
+        -0.4,
+        0.18
+      ]
+    },
+    "male": {
+      "body": [
+        0.001,
+        -0.001,
+        -0.004,
+        2,
+        -0.24,
+        0.02
+      ],
+      "gut": [
+        0.032,
+        0.233,
+        0.063,
+        0.39,
+        0.23,
+        0.11
+      ],
+      "blood": [
+        -0.047,
+        0.282,
+        0.037,
+        0.42,
+        -0.35,
+        0.08
+      ],
+      "brain": [
+        0,
+        0.83,
+        -0.001,
+        0.23,
+        -0.96,
+        0.2
+      ],
+      "liver": [
+        -0.038,
+        0.367,
+        0.011,
+        0.35,
+        -0.4,
+        0.18
+      ]
+    },
+    "cell": [
+      0.035,
+      0.5,
+      0.53,
+      4.65,
+      -0.19,
+      0.02
+    ],
+    "branch": [
+      0,
+      0,
+      0,
+      1.35,
+      0.32,
+      0.13
+    ],
+    "pocket": [
+      0,
+      0,
+      0,
+      1.27,
+      -0.434,
+      0.372
+    ],
+    "surface": [
+      0,
+      0,
+      0,
+      0.26,
+      -0.12,
+      0.17
+    ],
+    "approach": [
+      0,
+      0,
+      0,
+      2.7,
+      -0.05,
+      0.15
+    ]
+  },
+  "emphasis": {
+    "brain": {
+      "revision": "brain2",
+      "extra": {
+        "brain": 1.625,
+        "cell": 0.625,
+        "receptor": 1.25
+      }
+    }
+  },
+  "stages": [
+    {
+      "view": "body",
+      "until": "arrival",
+      "weight": 3.75
+    },
+    {
+      "view": "stomach",
+      "until": 1,
+      "weight": 2.5,
+      "chapter": "body"
+    },
+    {
+      "view": "gut",
+      "until": 8,
+      "weight": 3.5
+    },
+    {
+      "view": "blood",
+      "until": 18,
+      "weight": 3.25,
+      "chapter": "gut"
+    },
+    {
+      "view": "brain",
+      "until": "peak",
+      "weight": 3.5
+    },
+    {
+      "view": "cell",
+      "until": "peak",
+      "weight": 1.75
+    },
+    {
+      "view": "receptor",
+      "until": "peak",
+      "weight": 1.75
+    },
+    {
+      "view": "back",
+      "until": "returnStart",
+      "weight": 1.25,
+      "chapter": "cell"
+    },
+    {
+      "view": "wide",
+      "until": "returnEnd",
+      "weight": 2.75,
+      "chapter": "body"
+    },
+    {
+      "view": "liver",
+      "until": "finish",
+      "weight": 3.5,
+      "extended": true
+    },
+    {
+      "view": "end",
+      "until": "end",
+      "weight": 2.5,
+      "chapter": "body",
+      "extended": true
+    }
+  ],
+  "returnMinutes": 120,
+  "closingMinutes": 60,
+  "focusAliases": {
+    "gut": "gut",
+    "intestine": "gut",
+    "small intestine": "gut",
+    "absorption": "gut",
+    "blood": "blood",
+    "bloodstream": "blood",
+    "circulation": "blood",
+    "heart": "blood",
+    "lungs": "blood",
+    "heart and lungs": "blood",
+    "pulmonary circulation": "blood",
+    "brain": "brain",
+    "cell": "cell",
+    "cortical cell": "cell",
+    "receptor": "receptor",
+    "adenosine receptor": "receptor",
+    "binding pocket": "receptor",
+    "liver": "liver"
+  },
+  "archive": [
+    {
+      "view": "body",
+      "until": 1,
+      "weight": 2
+    },
+    {
+      "view": "gut",
+      "until": 18,
+      "weight": 4
+    },
+    {
+      "view": "blood",
+      "until": 42,
+      "weight": 4,
+      "chapter": "gut"
+    },
+    {
+      "view": "brain",
+      "until": "peak",
+      "weight": 5
+    },
+    {
+      "view": "cell",
+      "until": "peak",
+      "weight": 3
+    },
+    {
+      "view": "receptor",
+      "until": "peak",
+      "weight": 2
+    },
+    {
+      "view": "back",
+      "until": "returnStart",
+      "weight": 1,
+      "chapter": "cell"
+    },
+    {
+      "view": "wide",
+      "until": "returnEnd",
+      "weight": 3,
+      "chapter": "body"
+    },
+    {
+      "view": "liver",
+      "until": "finish",
+      "weight": 4,
+      "extended": true
+    },
+    {
+      "view": "end",
+      "until": "end",
+      "weight": 2,
+      "chapter": "body",
+      "extended": true
+    }
+  ]
+}
