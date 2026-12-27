@@ -1,0 +1,24 @@
+{
+  "source": "https://publications.imp.fu-berlin.de/950/1/pilari.pdf#page=7",
+  "scope": "The fixed tissue volumes scale the organ volumes per kilogram in Pilari and Huisinga to 70 kg. They serve as apparent mixing spaces with unit partition. The remaining capacity represents all other tissues combined and is assigned to the upper, lower, pelvic, gonadal and bladder beds by resting flow. Each region exchanges with its feeding blood pool in both directions.",
+  "units": "mL",
+  "tissues": [
+    { "from": "coronary", "id": "myocardium", "volume": 329 },
+    { "from": "lLung", "id": "lungLeft", "volume": 266 },
+    { "from": "rLung", "id": "lungRight", "volume": 266 },
+    { "from": "bowel", "id": "bowelTissue", "volume": 1197 },
+    { "from": "spleen", "id": "spleenTissue", "volume": 182 },
+    { "from": "lKidney", "id": "renalLeft", "volume": 154 },
+    { "from": "rKidney", "id": "renalRight", "volume": 154 },
+    { "from": "lHand", "id": "upperLeft", "volume": null },
+    { "from": "rHand", "id": "upperRight", "volume": null },
+    { "from": "lFoot", "id": "lowerLeft", "volume": null },
+    { "from": "rFoot", "id": "lowerRight", "volume": null },
+    { "from": "lPelvic", "id": "pelvicLeft", "volume": null },
+    { "from": "rPelvic", "id": "pelvicRight", "volume": null },
+    { "from": "lGonad", "id": "gonadLeft", "volume": null },
+    { "from": "rGonad", "id": "gonadRight", "volume": null },
+    { "from": "lVesical", "id": "bladderLeft", "volume": null },
+    { "from": "rVesical", "id": "bladderRight", "volume": null }
+  ]
+}

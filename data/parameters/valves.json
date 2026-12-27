@@ -1,0 +1,14 @@
+{
+  "source": "Rodero et al. Mesh 15, chambers.glb",
+  "reference": "https://doi.org/10.5281/zenodo.4590294",
+  "method": "Fitted anchors for a representative chordal fan on the ventricular side of each atrioventricular valve.",
+  "tricuspid": [
+    { "region": 2, "vertex": 7497, "crownMm": [51.044, 29.168, 24.947] },
+    { "region": 1, "vertex": 589, "crownMm": [56.781, 37.229, 41.098] },
+    { "region": 2, "vertex": 7903, "crownMm": [53.389, 25.153, 57.396] }
+  ],
+  "mitral": [
+    { "region": 1, "vertex": 5542, "crownMm": [80.980, 54.346, 33.010] },
+    { "region": 1, "vertex": 13997, "crownMm": [103.195, 51.356, 49.752] }
+  ]
+}
