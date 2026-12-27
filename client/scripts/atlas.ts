@@ -1,0 +1,31 @@
+import { createHash } from 'node:crypto'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
+import { airwayPack } from './alignment/airways.ts'
+import { packCortex } from './pial/pack.ts'
+import { aligned } from './alignment/pack.ts'
+import { corpuscle } from './renal/corpuscle.ts'
+import { fittedTract } from './tract.ts'
+import sources from '../../studio/assets/atlas/manifest.json' with { type: 'json' }
+
+import details from '../../studio/assets/interiors/manifest.json' with { type: 'json' }
+
+let reference:ReturnType<typeof corpuscle>|undefined
+
+export async function packAtlas(group:'atlas'|'interiors'='atlas') {
+  const digest = (data: Buffer) => createHash('sha256').update(data).digest('hex')
+  const filter=readFileSync('../studio/assets/interiors/glomerulus.glb')
+  if(digest(filter)!==details.glomerulus)throw Error('Source changed for glomerulus')
+  const renal=await (reference??=corpuscle(filter))
+  const atlas = Object.fromEntries(await Promise.all(Object.entries(group==='atlas' ? sources : details).map(async ([id, expected]) => {
+    const raw = readFileSync('../studio/assets/' + group + '/' + id + (id==='tract'?'.vtk':'.glb'))
+    if (digest(raw) !== expected) throw Error('Source changed for ' + id)
+    const content=id.startsWith('renal-')?await renal.pack(raw):id==='brain'?await packCortex(raw):id==='tract'?fittedTract(raw):id.startsWith('chest-')?await airwayPack(raw,id.slice(6)):
+      /^(overview|anatomy)-/.test(id)?aligned(raw,id,expected,{renal}):raw
+    const buffer = gzipSync(content, { level: 6 })
+    writeFileSync('assets/' + id + '.bin.gz', buffer)
+    return [id, { bytes: content.length, sha256: digest(buffer) }] as const
+  })))
+  writeFileSync('assets/'+group+'.json', JSON.stringify(atlas))
+  return atlas
+}
