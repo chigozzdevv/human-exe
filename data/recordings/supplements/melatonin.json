@@ -1,0 +1,87 @@
+{
+  "id": "melatonin",
+  "tracks": [
+    {
+      "title": "Melatonin · two release profiles",
+      "kind": "Figure estimate",
+      "clock": "minutes",
+      "time": [
+        0,
+        15,
+        30,
+        45,
+        60,
+        79.8,
+        100.2,
+        120,
+        139.8,
+        160.2,
+        180,
+        240,
+        300,
+        360,
+        420,
+        480
+      ],
+      "origin": "Oral administration",
+      "credit": "Thanawala et al. (2024), Fig. 2 · CC BY 4.0",
+      "note": "16 healthy participants, crossover, 5 mg capsules. Nominal times from the methods, including the 1.33 h sample. The densely spaced 1–1.67 h markers have uncertain horizontal placement. Values near the axis are unresolved. Only the first eight hours are plotted. Estimated means from figure markers. Error bars omitted.",
+      "groups": [
+        {
+          "name": "Plasma melatonin",
+          "unit": "pg/mL",
+          "series": [
+            {
+              "name": "Sustained release",
+              "values": [
+                null,
+                null,
+                5200,
+                7200,
+                null,
+                null,
+                7200,
+                6200,
+                5600,
+                4800,
+                4000,
+                2600,
+                1600,
+                1100,
+                700,
+                600
+              ]
+            },
+            {
+              "name": "Immediate release",
+              "values": [
+                null,
+                2800,
+                18300,
+                19700,
+                null,
+                null,
+                13100,
+                10600,
+                8200,
+                6400,
+                5000,
+                3000,
+                1100,
+                600,
+                200,
+                null
+              ]
+            }
+          ],
+          "statistic": "Approximate mean",
+          "rounding": 100,
+          "digits": 0
+        }
+      ],
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11510348/",
+      "terms": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ Figure marker estimates, rounded. No artwork reproduced.",
+      "missing": "Null means unresolved marker. No interpolation."
+    }
+  ]
+}

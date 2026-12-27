@@ -1,0 +1,139 @@
+{
+  "id": "vitamin-c",
+  "tracks": [
+    {
+      "title": "Plasma ascorbate",
+      "kind": "Figure estimate",
+      "clock": "minutes",
+      "time": [
+        0,
+        30,
+        60,
+        90,
+        120,
+        150,
+        180,
+        210,
+        240,
+        300,
+        360,
+        420,
+        480
+      ],
+      "origin": "Ingestion",
+      "credit": "Carr et al. (2013), Fig. 2 · CC BY 3.0",
+      "note": "Nine men, crossover. Change from baseline after 200 mg vitamin C as chewable tablets or 1.5 Sungold kiwifruit. Estimated means from figure markers. Error bars omitted.",
+      "groups": [
+        {
+          "name": "Plasma ascorbate change",
+          "unit": "µmol/L",
+          "series": [
+            {
+              "name": "Tablet",
+              "values": [
+                0,
+                5,
+                18,
+                18,
+                21,
+                23,
+                26,
+                22,
+                21,
+                20,
+                18,
+                18,
+                20
+              ]
+            },
+            {
+              "name": "Kiwifruit",
+              "values": [
+                0,
+                9,
+                19,
+                27,
+                28,
+                22,
+                24,
+                19,
+                15,
+                18,
+                16,
+                14,
+                15
+              ]
+            }
+          ],
+          "statistic": "Approximate mean",
+          "rounding": 1,
+          "digits": 0
+        }
+      ],
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3847741/",
+      "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    },
+    {
+      "title": "Urinary ascorbate",
+      "kind": "Figure estimate",
+      "clock": "minutes",
+      "time": [
+        0,
+        60,
+        120,
+        180,
+        240,
+        300,
+        360,
+        420,
+        480
+      ],
+      "origin": "Ingestion",
+      "credit": "Carr et al. (2013), Fig. 3 · CC BY 3.0",
+      "note": "Nine men, crossover. Change from baseline after 200 mg vitamin C as chewable tablets or 1.5 Sungold kiwifruit. Estimated means from figure markers. Error bars omitted.",
+      "groups": [
+        {
+          "name": "Urinary ascorbate change",
+          "unit": "µmol/mmol creatinine",
+          "series": [
+            {
+              "name": "Tablet",
+              "values": [
+                0,
+                7,
+                74,
+                143,
+                126,
+                105,
+                86,
+                57,
+                39
+              ]
+            },
+            {
+              "name": "Kiwifruit",
+              "values": [
+                0,
+                27,
+                145,
+                194,
+                171,
+                120,
+                100,
+                77,
+                45
+              ]
+            }
+          ],
+          "statistic": "Approximate mean",
+          "rounding": 1,
+          "digits": 0
+        }
+      ],
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3847741/",
+      "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ]
+}

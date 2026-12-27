@@ -1,0 +1,41 @@
+{
+  "order": 107,
+  "category": "Cannabis",
+  "id": "thc-oral",
+  "name": "Oral THC",
+  "route": "oral",
+  "aliases": [
+    "oral cannabis"
+  ],
+  "subcategory": "Oral",
+  "status": "model",
+  "refs": {
+    "Li et al.": "https://pubmed.ncbi.nlm.nih.gov/39831603/",
+    "R implementation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Li_2025_tetrahydrocannabinol.R"
+  },
+  "focus": "THC, 11-hydroxy-THC and THC-COOH from the oral model.",
+  "limit": "No generic cannabis, CBD-only product, intoxication score or drug test prediction.",
+  "evidence": "Li 2025, Table 1 · fixed effects from nlmixr2lib, independent calculation. Pooled adult model. Single oral 5 mg study input. Effective fraction 0.144. Source mass convention for metabolites. No impairment or formulation-specific inference. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "cannabis/oral.json",
+    "primary": "THC",
+    "pathway": {
+      "route": "liquid",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "sinusoid",
+        "plasma"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "product": "1-0",
+        "secondary": "2-0"
+      }
+    }
+  }
+}

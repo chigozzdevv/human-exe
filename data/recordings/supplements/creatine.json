@@ -1,0 +1,58 @@
+{
+  "id": "creatine-monohydrate",
+  "tracks": [
+    {
+      "title": "Creatine",
+      "kind": "Study means",
+      "clock": "minutes",
+      "time": [
+        0,
+        30,
+        60,
+        90,
+        120,
+        180,
+        240,
+        360,
+        480
+      ],
+      "groups": [
+        {
+          "name": "Plasma creatine",
+          "unit": "% of peak",
+          "series": [
+            {
+              "name": "Monohydrate",
+              "values": [
+                5.3157,
+                64.1292,
+                100,
+                86.7305,
+                73.1067,
+                47.5784,
+                32.524,
+                18.7295,
+                13.5713
+              ],
+              "sdScaledToSamePeak": [
+                3.3469,
+                24.3733,
+                14.1357,
+                20.8951,
+                21.2758,
+                22.8901,
+                17.6926,
+                11.4582,
+                8.4657
+              ]
+            }
+          ]
+        }
+      ],
+      "note": "Six volunteers were followed for eight hours. This view isolates the creatine monohydrate arm and sets its highest group mean to 100%. The highest measured mean was at one hour. The study followed blood levels. This curve cannot show muscle growth, training results or strength.",
+      "credit": "R. Jäger, R. C. Harris, M. Purpura and M. Francaux (2007) · Comparison of new forms of creatine in raising plasma creatine levels · CC BY 2.0 · Selected the monohydrate arm, converted hours to minutes and divided mean and SD by the largest tabulated mean. Table 2 lacks an explicit unit, so only relative values are shown.",
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2206055/",
+      "study": "creatine"
+    }
+  ]
+}

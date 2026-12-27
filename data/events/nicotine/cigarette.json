@@ -1,0 +1,50 @@
+{
+  "order": 104,
+  "category": "Nicotine products",
+  "id": "cigarette-nicotine",
+  "name": "Cigarette, nicotine only",
+  "route": "inhaled, cigarette",
+  "aliases": [
+    "nicotine from a cigarette",
+    "smoking",
+    "cigarette"
+  ],
+  "subcategory": "Inhaled",
+  "status": "archive",
+  "refs": {
+    "Kovar et al.": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7467963/",
+    "Open Systems Pharmacology": "https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/README.md",
+    "PK-Sim project": "https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/Nicotine-Cotinine-PBPK-Model.pksim5",
+    "PDB 9LH9": "https://www.rcsb.org/structure/9LH9",
+    "PDB 9LH9 · Nicotine": "https://www.rcsb.org/structure/9LH9"
+  },
+  "focus": "Nicotine in peripheral venous plasma and brain tissue.",
+  "limit": "Nicotine only. No smoke mixture, vaping, lung injury, addiction or effectiveness claim.",
+  "evidence": "2 archived cases with changing brain and blood nicotine values. No new solver run.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "nicotine/cigarette.json",
+    "primary": "Brain tissue",
+    "regions": {
+      "Brain tissue": "brain",
+      "Peripheral venous plasma": "vessels"
+    },
+    "binding": "9LH9",
+    "pathway": {
+      "route": "inhaled",
+      "areas": [
+        "heart",
+        "artery",
+        "brain",
+        "barrier",
+        "binding"
+      ],
+      "signals": {
+        "brain": "0-0",
+        "plasma": "1-0"
+      },
+      "process": "relative"
+    }
+  }
+}

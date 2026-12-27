@@ -1,0 +1,38 @@
+{
+  "order": 102,
+  "category": "Other supplements",
+  "id": "creatine-monohydrate",
+  "name": "Creatine monohydrate",
+  "route": "oral",
+  "aliases": [],
+  "subcategory": "Creatine",
+  "status": "recording",
+  "refs": {
+    "Jäger et al., Table 2": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2206055/#T2",
+    "PDB 9KRH · Creatine": "https://www.rcsb.org/structure/9KRH"
+  },
+  "focus": "Relative plasma creatine at nine measured time points.",
+  "limit": "No muscle gain, muscle saturation, strength or exercise predictions.",
+  "evidence": "Checked the monohydrate arm in a six-person study and scaled its mean to the highest measured mean.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "supplements/creatine.json",
+    "primary": "Plasma creatine",
+    "binding": "9KRH",
+    "pathway": {
+      "route": "liquid",
+      "areas": [
+        "absorption",
+        "portal",
+        "heart",
+        "plasma",
+        "muscle",
+        "binding"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "order": 101,
+  "category": "Vitamins",
+  "id": "vitamin-d3",
+  "name": "Vitamin D3",
+  "route": "oral",
+  "aliases": [
+    "cholecalciferol"
+  ],
+  "subcategory": "Vitamins",
+  "status": "model",
+  "refs": {
+    "Huang and You plus supporting information": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8302240/",
+    "Alternative R implementation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Huang_2021_cholecalciferol_pbpk.R",
+    "PDB 1J78 · 25-hydroxyvitamin D₃": "https://www.rcsb.org/structure/1J78"
+  },
+  "focus": "Vitamin D3 and 25-hydroxyvitamin D3 on a longer clock.",
+  "limit": "No deficiency diagnosis, supplement plan or instantaneous effect.",
+  "evidence": "Huang and You 2021, Run009b, test arm 1 · fixed effects from nlmixr2lib, independent calculation. Repeated oral input 12.5 µg daily for 14 days. Baseline 25(OH)D 48 nmol/L from test arm 1. Healthy adult reference, 384.64 g/mol. Six-hour model grid, no replication of individual measurements. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed. Huang article CC BY-NC-ND 4.0. No study curves or software reproduced.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "vitamins/d3.json",
+    "primary": "Venous D3",
+    "binding": "1J78",
+    "pathway": {
+      "route": "liquid",
+      "areas": [
+        "lacteal",
+        "lymph",
+        "duct",
+        "liver",
+        "plasma",
+        "binding"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "product": "1-0"
+      }
+    }
+  }
+}

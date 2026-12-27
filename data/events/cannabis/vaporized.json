@@ -1,0 +1,43 @@
+{
+  "order": 108,
+  "category": "Cannabis",
+  "id": "thc-vaporized",
+  "name": "Vaporized cannabis (track THC)",
+  "route": "inhaled, vaporized medical cannabis",
+  "aliases": [
+    "vaporized thc",
+    "vaporized cannabis",
+    "vaporised cannabis"
+  ],
+  "subcategory": "Inhaled",
+  "status": "study",
+  "refs": {
+    "Busardò et al., Figures 3 and 4": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7828520/",
+    "Separate inhalation model with a different protocol": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Henthorn_2024_tetrahydrocannabinol.R"
+  },
+  "focus": "Serum THC and metabolites in one mixed-cannabinoid study with 14 participants.",
+  "limit": "Separate from oral THC and smoked products. No impairment, detection window or use advice.",
+  "evidence": "Busardò et al. (2021), Figs. 3 and 4 · CC BY 4.0. 14 participants, mixed-cannabinoid FM2 preparation. Serum only. THC read on a log axis. Only common 10 min to 8 h post-administration times retained. No extrapolation to 24 h. Estimated means from figure markers. Error bars omitted.",
+  "related": [],
+  "terms": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ Figure marker estimates, rounded. No artwork reproduced.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "cannabis/vaporized.json",
+    "primary": "Serum THC",
+    "pathway": {
+      "route": "study",
+      "areas": [
+        "lungs",
+        "heart",
+        "plasma",
+        "liver",
+        "sinusoid"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "product": "1-0",
+        "secondary": "2-0"
+      }
+    }
+  }
+}

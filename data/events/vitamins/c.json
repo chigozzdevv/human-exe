@@ -1,0 +1,63 @@
+{
+  "order": 100,
+  "category": "Vitamins",
+  "id": "vitamin-c",
+  "name": "Vitamin C tablet",
+  "route": "oral chewable tablet",
+  "aliases": [
+    "ascorbic acid",
+    "vitamin c"
+  ],
+  "subcategory": "Vitamins",
+  "status": "study",
+  "refs": {
+    "Carr et al., Figures 2 and 3": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3847741/",
+    "Publisher": "https://www.mdpi.com/2072-6643/5/11/4451",
+    "PDB 8JEW · Ascorbate": "https://www.rcsb.org/structure/8JEW"
+  },
+  "focus": "Plasma ascorbate and urinary excretion in a nine-person crossover study.",
+  "limit": "No immune protection claim or extrapolation to other vitamins.",
+  "evidence": "Carr et al. (2013), Fig. 2 · CC BY 3.0. Nine men, crossover. Change from baseline after 200 mg vitamin C as chewable tablets or 1.5 Sungold kiwifruit. Estimated means from figure markers. Error bars omitted.",
+  "related": [],
+  "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "vitamins/c.json",
+    "primary": [
+      "Plasma ascorbate change",
+      "Urinary ascorbate change"
+    ],
+    "preparations": {
+      "vitamin c plasma": 0,
+      "vitamin c urine": 1
+    },
+    "binding": "8JEW",
+    "pathway": [
+      {
+        "route": "chewable",
+        "areas": [
+          "absorption",
+          "binding",
+          "portal",
+          "heart",
+          "plasma"
+        ],
+        "signals": {
+          "plasma": "0-0"
+        }
+      },
+      {
+        "route": "study",
+        "areas": [
+          "kidney",
+          "binding",
+          "bladder"
+        ],
+        "signals": {
+          "urine": "0-0"
+        },
+        "process": "urine"
+      }
+    ]
+  }
+}

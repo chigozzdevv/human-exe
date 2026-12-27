@@ -1,0 +1,49 @@
+{
+  "order": 103,
+  "category": "Other supplements",
+  "id": "melatonin",
+  "name": "Melatonin",
+  "route": "oral capsule",
+  "aliases": [
+    "immediate release",
+    "sustained release"
+  ],
+  "subcategory": "Melatonin",
+  "status": "study",
+  "refs": {
+    "Thanawala et al., Figure 2 and Table 3": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11510348/",
+    "Publisher": "https://www.mdpi.com/1999-4923/16/10/1248"
+  },
+  "focus": "Two study-average plasma profiles.",
+  "limit": "No sleep onset, duration, quality or personal circadian prediction.",
+  "evidence": "Thanawala et al. (2024), Fig. 2 · CC BY 4.0. 16 healthy participants, crossover, 5 mg capsules. Nominal times from the methods, including the 1.33 h sample. The densely spaced 1–1.67 h markers have uncertain horizontal placement. Values near the axis are unresolved. Only the first eight hours are plotted. Estimated means from figure markers. Error bars omitted.",
+  "related": [],
+  "terms": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ Figure marker estimates, rounded. No artwork reproduced.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "supplements/melatonin.json",
+    "primary": "Plasma melatonin",
+    "signals": {
+      "immediate release": "immediate release",
+      "sustained release": "sustained release"
+    },
+    "pathway": {
+      "route": "capsule",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "heart",
+        "plasma"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      },
+      "arms": [
+        {
+          "plasma": "0-1"
+        }
+      ]
+    }
+  }
+}
