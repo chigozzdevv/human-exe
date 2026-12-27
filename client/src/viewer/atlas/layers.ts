@@ -1,3 +1,5 @@
+import { Vector3,type Box3,type OrthographicCamera } from 'three'
+import { ease } from './journey.ts'
 import { urinaryPart } from '../renal/drainage.ts'
 import { localView,reproductive } from '../pelvis/fit.ts'
 import { belongs, catalog } from './catalog.ts'
@@ -5,6 +7,17 @@ import type { Anatomy } from './assets.ts'
 import type { View } from './state.ts'
 
 const enclosing = new Set(['skull', 'ribs_l', 'ribs_r', 'sternum', 'mandible', 'teeth'])
+export function cranialExposure(view:View,depth:number,camera:OrthographicCamera,bounds?:Box3) {
+  if(!bounds||view.focus||view.surface!=='glass'||view.system!=='all'||depth>=.8)return 0
+  const span=camera.top-camera.bottom
+  const ratio=bounds.getSize(new Vector3()).y/span
+  const center=bounds.getCenter(new Vector3()).project(camera)
+  const visible=1-ease(Math.hypot(center.x,center.y),.67,1.63)
+  const close=.8*visible*ease(ratio,.19,.42)
+  const entry=Math.max(close,ease(depth,.036,.296))
+  return entry*(1-ease(depth,.445,.799))*ease(view.opacity,0,14)
+}
+
 export function layer(key: string, model: Anatomy, state: View) {
   const { focus, surface, system } = state
   if(model.scale==='body'&&surface==='glass'&&(focus==='spinal_cord'||focus?.startsWith('nerve_'))){

@@ -1,5 +1,5 @@
 varying vec2 vUv;
-uniform float reveal;
+uniform float reveal,cranium;
 uniform sampler2D organMap,organDepth;
 uniform sampler2D outlineMap,solidMap,outlineDepth,solidDepth;
 uniform vec2 pixel;
@@ -229,5 +229,19 @@ void main(){
    }else color=mix(color,bg,.46*clear);
  }
  if(isolate>0.&&m!=24.)color=mix(color,bg,isolate);
+ if(cranium>0.){
+   vec4 bone=texture2D(organMap,uv);
+   if(oid(bone)>.5){
+     float d=texture2D(organDepth,uv).x;
+     vec3 n=unpackN(bone);
+     float edge=pow(1.-n.z,1.76);
+     float ao=occlusion(organDepth,uv,d,8.);
+     vec3 ivory=tissueLight(bone,d,ao,uv);
+     float beneath=1.-.91*smoothstep(.00012,.0012,d-md);
+     float density=m==24.?.145:.46;
+     vec3 glaze=mix(ivory,vec3(.62,.78,.935)*(.49+.34*n.z+.35*edge),.46);
+     color=mix(color,glaze,cranium*beneath*(density+.25*edge));
+   }
+ }
  gl_FragColor=vec4(color+noise*(.013+min(1.,o+m)*.008),1.);
 }

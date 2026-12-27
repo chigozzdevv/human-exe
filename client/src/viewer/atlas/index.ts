@@ -48,6 +48,7 @@ import { orbit, type Navigation } from './camera.ts'
 import { resolution } from './resolution.ts'
 import { warmup } from './prime.ts'
 import { compositor } from './render.ts'
+import { cranialExposure } from './layers.ts'
 import { tourDepth, depthOf, ease, journey, registerHead, stops, visibleStop } from './journey.ts'
 import { withdrawal } from '../flow/descent.ts'
 import { guided, passage, pocketDepth,travelPose } from './passage.ts'
@@ -582,7 +583,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       if (auto && !between) cameras[n].camera.copy(camera)
       const isolate = n===0 ? ease(depth,.23,.76) : 0
       const surface = focus ? {...current,focus,surface:'glass' as const,opacity:focus==='pituitary'?16:25} : between ? { ...current, focus:null, surface:'glass' as const,
-        opacity:n===0 ? current.opacity*(1-isolate) : n===1 ? current.opacity+(.94*100-current.opacity)*ease(depth,1,1.55) : current.opacity } : current
+        opacity:n===0 ? current.opacity*(1-ease(depth,.51,.784)) : n===1 ? current.opacity+(.94*100-current.opacity)*ease(depth,1,1.55) : current.opacity } : current
       const contact=surface.focus==='synapse'||auto?.view==='synapse'
       if(n===5&&a.cortex&&(contact||!surface.focus&&surface.surface==='glass')){
         slides.cerebral(a).mounted(renderer,out,camera,clock,contact)
@@ -612,6 +613,8 @@ export function createAtlas(renderer: WebGLRenderer) {
       const hepatic=directed&&auto.view==='liver'&&tracer?.field?
         ease(auto.progress,.018,.093)*(1-ease(auto.progress,.778,.836)):n===0&&action&&tissue?tissue.hepatic:0
       const opening=hepatic?{organ:'liver',weight:hepatic}:undefined
+      const skull=n===0&&!opening?cranialExposure(surface,depth,camera,a.bounds.get('brain')):0
+      const layer=skull?{organ:'skull',weight:skull}:opening
       const link=n===0?vascular:undefined
       const light=link?circuitLight(a.vessels!,link):transit!=null?passageLight(a.vessels!,transit):opening?organLight(a.vessels!,opening):undefined
       const follow=escort?slides.corpus(a).illuminate(exit,escort*ease(link?.gastric??1,.471,.724),light):undefined
@@ -656,7 +659,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       if(atlas&&(cortex?.body!==mesh||cortex.brain!==atlas))cortex=cortexLayer(mesh,atlas)
       const overlays=atlas?cortex?.parts:fed?alimentary?.moving:undefined
       render.paint(mesh,surface,camera,clock,frame.cut,frame.unsettled || between || !!auto?.playing,Math.max(isolate,immersion),out,!!tracer||!!med,
-        Math.max(chest,escort,exposure,filtration,ventilation,aperture,tissue?.liver??0,surface.focus?.startsWith('nerve_')?.5:0),detailWall,filtration>.42,pulmonary,physiology,stance,overlays,Math.max(escort,tracking?chest:0),opening)
+        Math.max(chest,escort,exposure,filtration,ventilation,aperture,tissue?.liver??0,surface.focus?.startsWith('nerve_')?.5:0),detailWall,filtration>.42,pulmonary,physiology,stance,overlays,Math.max(escort,tracking?chest:0),layer)
       const pelvis=localView(surface.focus)&&surface.surface==='glass'
       if (n===0 && (!surface.focus||pelvis) && surface.surface!=='slice') {
         const foreground=Math.max(tissue?.gut??0,tissue?.urinary??0)*(1-tracking)*(1-escort)

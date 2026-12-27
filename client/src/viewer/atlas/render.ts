@@ -33,7 +33,7 @@ export function compositor(renderer: WebGLRenderer) {
   const screen = new OrthographicCamera(-1, 1, 1, -1, 0, 2)
   const uniforms = {
     outlineMap: { value: shell.texture }, solidMap: { value: inner.texture },
-    organMap:{value:organ.texture},organDepth:{value:organ.depthTexture},reveal:{value:0},
+    organMap:{value:organ.texture},organDepth:{value:organ.depthTexture},reveal:{value:0},cranium:{value:0},
     outlineDepth: { value: shell.depthTexture }, solidDepth: { value: inner.depthTexture },
     pixel: { value: new Vector2() }, sceneSize: { value: new Vector2() },
     cut: { value: 110 }, opacity: { value: .27 }, cell: { value: 0 }, range: { value: 1 },
@@ -98,7 +98,8 @@ export function compositor(renderer: WebGLRenderer) {
     u.sceneSize.value.set(width, height)
     const pulse = physiology ? {beat:physiology.heart.beat,breath:physiology.lung.breath} : motion(elapsed)
     if(model.vessels) heart.copy(cardiacOrigin(model.vessels))
-    const inside: Part[] = []
+    const inside: Part[] = [],bones:Part[]=[]
+    const cranium=opening?.organ==='skull'&&!slice
     const crop=model.scale==='body'&&!slice&&span<1.23
     if(crop)region.frame(camera)
     try {
@@ -110,7 +111,8 @@ export function compositor(renderer: WebGLRenderer) {
         original.visible=false
         if(renal && urinaryPart(key) || respiratory && pulmonaryPart(key)) continue
         const mesh=key==='heart' && epicardium ? epicardium : overlays?.get(key)??original
-        const which = layer(key, model, state)
+        const bone=cranium&&(key==='skull'||key==='mandible'||key==='teeth')
+        const which = bone?'bone':layer(key, model, state)
         mesh.visible=false
         if(!which)continue
         const cull=crop&&!(stance&&mesh.geometry.hasAttribute('joints'))
@@ -119,6 +121,7 @@ export function compositor(renderer: WebGLRenderer) {
         if(cull&&!region.includes(mesh,margin))continue
         mesh.visible = which === 'shell' && state.opacity > 0
         if (which === 'inner') inside.push(mesh)
+        if (which === 'bone') bones.push(mesh)
         const m = mesh.material.uniforms
         applyPose(mesh.material,stance)
         m.beat.value = pulse.beat
@@ -136,12 +139,17 @@ export function compositor(renderer: WebGLRenderer) {
       renderer.setRenderTarget(inner)
       if (slice) section(inside, camera, plane)
       else renderer.render(model.root, camera)
-      const selected=opening&&model.parts.get(opening.organ)
-      u.reveal.value=selected&&selected.visible&&!slice?opening!.weight:0
-      if(u.reveal.value>0&&selected){
+      const selected=!cranium&&opening?model.parts.get(opening.organ):undefined
+      u.cranium.value=bones.length&&opening?opening.weight:0
+      u.reveal.value=selected?.visible&&!slice&&opening?opening.weight:0
+      if(bones.length||u.reveal.value>0){
         organ.setSize(width,height)
         renderer.setRenderTarget(organ)
-        renderer.render(selected,camera)
+        if(bones.length){
+          for(const mesh of inside)mesh.visible=false
+          for(const mesh of bones)mesh.visible=true
+          renderer.render(model.root,camera)
+        }else if(selected)renderer.render(selected,camera)
       }
       renderer.setRenderTarget(out)
       renderer.render(panel, screen)

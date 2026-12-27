@@ -1,13 +1,38 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Vector3, OrthographicCamera } from 'three'
+import { Box3, Vector3, OrthographicCamera } from 'three'
 import { directed } from '#events'
 import { session } from '#player'
 import { approach, tourDepth, depthOf, frameCamera, journey, lastStop, registerHead, visibleStop } from '../../src/viewer/atlas/journey.ts'
+import { cranialExposure } from '../../src/viewer/atlas/layers.ts'
 import { destination } from '../../src/viewer/atlas/request.ts'
-import { retreat, selectSystem, travel, view, visit } from '../../src/viewer/atlas/state.ts'
+import { home, retreat, selectSystem, travel, view, visit } from '../../src/viewer/atlas/state.ts'
 
 const coffee = directed('coffee')
+
+test('skull and jaw hold their registration on either side of the brain approach',()=>{
+  const eye=new OrthographicCamera()
+  const head=new Vector3(0,1.6,0)
+  const bounds=new Box3().setFromCenterAndSize(head,new Vector3(.15,.126,.19))
+  const state={...view(),...home}
+  const window=(span:number,depth:number,center=head)=>{
+    frameCamera(eye,{center,span,yaw:-.51,pitch:.02,shift:0},1.5,4)
+    return cranialExposure(state,depth,eye,bounds)
+  }
+  assert.equal(window(1.9,0),0)
+  assert.equal(window(.3,0,new Vector3(0,.93,0)),0)
+  assert.ok(window(.3,0)>.7)
+  assert.ok(window(.3,.39)>.96)
+  assert.equal(window(.3,.81),0)
+  const inwards=Array.from({length:101},(_,i)=>window(.6-.004*i,i/100))
+  const back=Array.from({length:101},(_,i)=>window(.6-.004*(100-i),(100-i)/100))
+  assert.deepEqual(inwards,back.reverse())
+  for(let i=1;i<inwards.length;i++)assert.ok(Math.abs(inwards[i]-inwards[i-1])<.07)
+  for(const surface of ['slice','surface'] as const)
+    assert.equal(cranialExposure({...state,surface},.35,eye,bounds),0)
+  assert.equal(cranialExposure({...state,opacity:0},.35,eye,bounds),0)
+  assert.equal(cranialExposure({...state,focus:'pituitary'},.35,eye,bounds),0)
+})
 
 test('travel waits for geometry, reverses in place, then lands at the original framing', () => {
   const flight = journey()
