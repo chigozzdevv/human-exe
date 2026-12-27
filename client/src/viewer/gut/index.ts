@@ -1,0 +1,226 @@
+import {
+  BufferAttribute, BufferGeometry, DataTexture, FloatType, Mesh, RGBAFormat, Scene, Vector3,
+  type OrthographicCamera, type ShaderMaterial, type WebGLRenderer, type WebGLRenderTarget,
+} from 'three'
+import { visibility } from '../visibility.ts'
+import type { Frame } from '#player'
+import { intestinalPhase } from '../../player/transit.ts'
+import type { Contents } from '../../simulation/nutrition.ts'
+import { particles,scatter,seed } from '../flow/particles.ts'
+import type { Transport } from '../../simulation/transport.ts'
+import type { RespiratoryPose } from '../heart/motion.ts'
+import { ease } from '../atlas/journey.ts'
+import type { View } from '../atlas/state.ts'
+import { wallRegions } from './format.ts'
+import { type Digestive, front } from './trace.ts'
+import type { VascularModel } from '../flow/routes.ts'
+import { villi } from './fold.ts'
+import { granules } from './granules.ts'
+import { tablet } from './tablet.ts'
+import { gastric, stream } from './pour.ts'
+import { peristalsis } from './swallow.ts'
+import type { Part } from '../atlas/assets.ts'
+import { tissue } from '../atlas/tissue.ts'
+import { pigment } from '../atlas/catalog.ts'
+import { finish, uniforms, wallVertex } from './material.ts'
+
+export function reveal(a:Digestive,camera:OrthographicCamera,view:View,pose:RespiratoryPose,s?:Transport,frame?:Frame) {
+  if(view.surface!=='glass') return 0
+  if(view.focus==='nerve_vagus'||view.focus==='nerve_gastric')return .58
+  if(view.focus) return wallRegions.some(k=>view.focus===k)?1:0
+  if(!['all','organs'].includes(view.system)) return 0
+  const span=camera.top-camera.bottom
+  if(frame && !frame.inspecting && !['body','stomach','gut','blood'].includes(frame.view)) return 0
+  const point=new Vector3()
+  let coverage=0
+  for(const anchor of [a.stomach,a.villus.inner,a.villus.outer,a.villus.returnSite.p,...a.swallow.points.filter((_,i)=>i%6===0)]) {
+    pose.point(anchor,point).project(camera)
+    coverage=Math.max(coverage,1-ease(Math.max(Math.abs(point.x),Math.abs(point.y)),.72,1.6))
+  }
+  const wet=s?.balance
+  const inTransit=s?.field?.boluses.reduce((sum,sip)=>sum+sip.volume,0)??0
+  const content=wet?wet.liquid+wet.lumenMl+inTransit:0
+  const interest=frame?.view==='blood'?(s?.balance?.15:1)*(1-ease(frame.progress,0,.12)):frame?.view==='gut'&&!frame.inspecting?1-.85*ease(intestinalPhase(frame.progress),.72,.86):1
+  if(frame?.inspecting && !['swallow','stomach','gut','body'].includes(frame.view)) return 0
+  return Math.max(.58*ease(content,0,6),1-ease(span,.33,.84))*coverage*interest
+}
+
+export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:VascularModel) {
+  const stage=visibility()
+  const scene=new Scene(),surface=new Scene()
+  const brush=villi(a,pose,vessels)
+  surface.add(...brush.objects)
+  const shared=uniforms(pose)
+  if(!a.sweep)throw Error('Missing intestinal registration')
+  const {data,count,steps}=a.sweep
+  const motion=new DataTexture(data,count*3/2,steps*2,RGBAFormat,FloatType)
+  motion.needsUpdate=true
+  shared.sections.value=motion
+  const pill=tablet(a,pose)
+  const coated=granules(a,pose)
+  scene.add(pill.group,coated.mesh)
+  const throat=peristalsis(a)
+  const plane=new BufferGeometry()
+  const inlet=stream(a)
+  const film=new BufferAttribute(new Float32Array(3*a.groups[1].length),3)
+  plane.setAttribute('position',film)
+  const meshes:{object:Mesh<BufferGeometry,ShaderMaterial>,region:number,liquid:boolean}[]=[]
+  function attach(geometry:BufferGeometry,region:number,kind:'lining'|'liquid'|'shell',free=false) {
+    const material=finish(shared,free?(geometry===plane?-1:geometry===inlet.geometry?-2:-3):region,kind)
+    const object=new Mesh(geometry,material)
+    object.frustumCulled=false
+    object.renderOrder=kind==='lining'?1:kind==='shell'?3:2
+    meshes.push({object,region,liquid:kind==='liquid'})
+    scene.add(object)
+    return object
+  }
+  const moving=new Map<string,Part>()
+  for(const [i,{geometry,outer,inner,name}] of a.surfaces.entries()) {
+    if(i<=1)geometry.setAttribute('peristalsis',throat.contour)
+    if(i===1)geometry.setAttribute('expand',a.storage.offset)
+    const atlas=tissue(pigment(name,'body'),new Vector3())
+    atlas.vertexShader=wallVertex
+    atlas.defines={ORGAN:i}
+    Object.assign(atlas.uniforms,shared)
+    const mask=new Mesh(geometry,atlas)
+    mask.name=name
+    mask.frustumCulled=false
+    moving.set(name,mask)
+    function layer(indices:Uint32Array) {
+      const patch=new BufferGeometry()
+      patch.setIndex(new BufferAttribute(indices,1))
+      patch.setAttribute('position',a.positions)
+      patch.setAttribute('axis',a.axis)
+      patch.setAttribute('normal',geometry.getAttribute('normal'))
+      if(i<=1) patch.setAttribute('peristalsis',throat.contour)
+      if(i===1) patch.setAttribute('expand',a.storage.offset)
+      return patch
+    }
+    attach(layer(inner),i,'lining')
+    attach(layer(outer),i,'shell')
+    if(i===1||i===2) attach(layer(inner),i,'liquid')
+  }
+  const solids=particles(188,false,[[1,.82,.35],[.88,.53,.42]],pose)
+  const p=new Vector3()
+  scene.add(solids.points)
+  attach(inlet.geometry,1,'liquid',true)
+  attach(throat.slug,0,'liquid',true)
+  attach(plane,1,'liquid',true)
+  shared.focusPoint.value.copy(a.villus.outer)
+  function update(renderer:WebGLRenderer,camera:OrthographicCamera,view:View,strength:number,
+    time:number,s?:Transport,food?:Contents,expose=0) {
+    const b=s?.balance
+    const u=shared
+    u.strength.value=strength
+    u.phase.value=time
+    u.opacity.value=view.opacity/100
+    const span=camera.top-camera.bottom
+    u.lens.value.set(renderer.domElement.width,renderer.domElement.height,span,camera.far-camera.near)
+    u.reveal.value=expose
+    u.openFold.value=1-ease(span,.022,.13)
+    const incoming=food?.serving??food?.oral
+    u.solid.value=0
+    coated.mesh.visible=false
+    if(!food)pill.set(undefined,strength)
+    if(!food && !b)a.storage.fill(0)
+    throat.update(s?.field?.boluses??incoming?.boluses??[])
+    u.distention.value=0
+    u.impact.value=0
+    solids.begin(renderer.domElement.height,renderer.getPixelRatio(),2.5,12,strength)
+    function update({level,distention,plane:triangles}:ReturnType<typeof a.storage.fill>){
+      u.level.value=level
+      u.distention.value=distention
+      for(const [i,p] of triangles.entries()) film.setXYZ(i,p.x,p.y,p.z)
+      if(triangles.length){
+        film.clearUpdateRanges()
+        film.addUpdateRange(0,3*triangles.length)
+        film.needsUpdate=true
+      }
+      plane.setDrawRange(0,triangles.length)
+    }
+    if(b && s) {
+      const fill=gastric(a,b,s.field)
+      inlet.update(fill,time)
+      u.splash.value.copy(fill.inlet.v3)
+      u.impact.value=fill.impact
+      update(fill)
+      u.dark.value.set(s.liquid?.dark??'#849098').convertLinearToSRGB()
+      u.light.value.set(s.liquid?.light??'#c0dae1').convertLinearToSRGB()
+      u.aperture.value=1-Math.exp(-b.outflow)
+      u.reach.value=front(a,s)
+      u.contents.value=Math.min(1,b.lumenMl/(Math.max(.005,u.reach.value)*a.capacity.capacity))
+      u.mixing.value=b.freshMl/Math.max(.1,b.liquid)
+      u.amount.value=Math.min(1,2*b.liquid/Math.max(1,b.gastricMl))
+    } else if(food){
+      const total=food.water??0
+      const fill=gastric(a,{gastricMl:total,freshMl:food.oral?.fresh??total},incoming)
+      pill.set(food.oral,strength,fill)
+      if(food.oral?.coating)coated.release(food.oral,fill,strength,time)
+      if(pill.group.visible){
+        u.bolus.value.copy(pill.group.position)
+        u.solid.value=ease(food.oral!.solidity,.01,.11)
+      }
+      inlet.update(fill,time)
+      u.splash.value.copy(fill.inlet.v3)
+      u.impact.value=fill.impact
+      update(fill)
+      u.dark.value.set(food.meal?0x977049:0x226b80).convertLinearToSRGB()
+      u.light.value.set(food.serving?.food.portion.light??(food.meal?0xf1d69c:0xd1effc)).convertLinearToSRGB()
+      if(food.serving)u.dark.value.copy(u.light.value).multiplyScalar(.53)
+      u.aperture.value=incoming?1-Math.exp(-incoming.outflow):Number(food.meal&&food.water!=null)
+      u.reach.value=a.capacity.distance(food.moved??0)
+      u.contents.value=(food.chyme??0)/Math.max(1,food.moved??0)
+      u.mixing.value=food.meal?.68:food.oral?food.oral.fresh/Math.max(.01,total):.12
+      u.amount.value=1
+      if(food.meal&&!food.serving?.food.portion.liquid) for(let i=0;i<184;i++){
+        const type=i%8
+        const quantity=type<5?food.carbohydrate:type<7?food.protein:food.fat
+        if(quantity==null||seed(i)>quantity)continue
+        const theta=i*2.4+time*.47,r=.401*Math.sqrt(scatter(i*31))
+        const height=.07+.48*scatter(i*29)+.045*Math.sin(i+time*.751)
+        if(!a.storage.sample(height,.5+r*Math.cos(theta),.5+r*Math.sin(theta),p))continue
+        solids.add(p,.0017+.00191*scatter(i*17),.89,type<5?0:type<7?1:.44)
+      }
+    }
+    stage.frame(camera)
+    surface.visible=brush.update(camera,u.distention.value,expose*Number(!view.focus||view.focus==='small_intestine'))
+    solids.end()
+    for(const {object,region,liquid} of meshes) {
+      const filled=food&&((object.geometry!==inlet.geometry&&object.geometry!==throat.slug)||!!incoming)&&
+        (region===2?food.chyme!=null:food.water!=null)
+      const pathway=(view.focus==='nerve_vagus'||view.focus==='nerve_gastric')&&region<2
+      object.visible=(pathway||!view.focus||wallRegions[region]===view.focus) && (!liquid || !!b || !!filled)
+        &&stage.visible(a.surfaces[region].geometry.boundingBox!,region===1?.068:.039)
+    }
+  }
+  function draw(renderer:WebGLRenderer,camera:OrthographicCamera,target:WebGLRenderTarget|null) {
+    const was=renderer.autoClear
+    renderer.autoClear=false
+    renderer.setRenderTarget(target)
+    try {
+      renderer.clearDepth()
+      renderer.render(scene,camera)
+      if(surface.visible){
+        renderer.clearDepth()
+        renderer.render(surface,camera)
+      }
+    } finally {
+      renderer.autoClear=was
+      renderer.setRenderTarget(null)
+    }
+  }
+  return {scene,surface,draw,update,moving,tract:a,perfusion:brush.perfusion,get distention(){return shared.distention.value},dispose(){
+    for(const {object} of meshes) {
+      object.geometry.dispose()
+      object.material.dispose()
+    }
+    for(const part of moving.values())part.material.dispose()
+    motion.dispose()
+    brush.dispose()
+    surface.clear()
+    pill.dispose()
+    coated.dispose()
+    solids.dispose()
+    scene.clear()
+  }}
+}

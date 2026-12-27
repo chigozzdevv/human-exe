@@ -1,0 +1,108 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+import { Vector3 } from 'three'
+import { prepare } from '../../src/viewer/atlas/assets.ts'
+import { locate } from '../../src/viewer/endocrine/fit.ts'
+import { endocrine } from '../../src/viewer/endocrine/index.ts'
+import { secretoryBed } from '../../src/viewer/endocrine/granules.ts'
+import { interpret,reply } from '#assistant'
+import { session } from '#player'
+import { resolve } from '#events'
+
+function open(id:string) {
+  const plan=interpret(id,'female').plan!
+  const event=resolve(plan.event)
+  const p=session(event,plan)
+  const at=(t:number)=>{
+    p.seek(p.cut.seek(t))
+    return event.depiction!.sample(p.current())
+  }
+  return {p,at}
+}
+function close(a:number,b:number,tol=1e-6){
+  assert.ok(Math.abs(a-b)<tol,a+' vs '+b)
+}
+
+for(const body of ['female','male'])test(body+' adrenal and pancreatic capillaries join anatomical branches at both resolutions',async()=>{
+  const network=secretoryBed()
+  for(const tier of ['overview','anatomy']) {
+    const id=tier+'-'+body
+    const a=await prepare(Uint8Array.from(gunzipSync(readFileSync('assets/'+id+'.bin.gz'))).buffer,id)
+    try{
+      for(const key of ['pancreas','adrenal'] as const) {
+        const site=locate(a,key)
+        const model=endocrine(site)
+        assert.ok(site.depth>.001)
+        const p=new Vector3()
+        for(const branch of network.curves) {
+          close(site.inlet.getPointAt(1).distanceTo(branch.getPoint(0).applyMatrix4(site.frame)),0,1e-8)
+          close(site.outlet.getPointAt(0).distanceTo(branch.getPoint(1).applyMatrix4(site.frame)),0,1e-8)
+        }
+        site.arterial.branch.sample(site.arterial.t,p)
+        close(p.distanceTo(site.inlet.getPointAt(0)),0,1e-8)
+        site.venous.branch.sample(site.venous.t,p)
+        close(p.distanceTo(site.outlet.getPointAt(1)),0,1e-8)
+        model.dispose()
+      }
+    } finally{a.dispose()}
+  }
+})
+
+test('pancreatic close-up distinguishes absorption from glucose and synthesis from insulin level',()=>{
+  const {at,p}=open('Standard meal')
+  const start=at(0)
+  assert.equal(start.gut?.water,50)
+  assert.equal(start.gut?.carbohydrate,1)
+  assert.equal(start.gut?.fat,1)
+  assert.equal(at(120).gut?.water,null)
+  const peak=at(720)
+  assert.equal(peak.hormone?.organ,'pancreas')
+  close(peak.hormone!.activity,1)
+  assert.ok(peak.gut!.insulin!<1)
+  assert.equal(peak.visit?.site,'islet')
+  const later=at(736)
+  close(later.gut!.insulin!,1)
+  assert.equal(later.gut!.carbohydrate,undefined)
+  assert.equal(later.physiology!.at.absorption,3.3)
+  assert.equal(at(1200).gut?.absorption,0)
+  close(at(21600).physiology!.at.absorptionTotal!,59.9775)
+  assert.deepEqual(at(720),peak)
+  assert.match(reply(p,'Show me the pancreatic islet',0),/beta cells/)
+})
+
+test('water and sodium recordings preserve missing volume, independent ureter flow and urine production',()=>{
+  for(const name of ['Plain water','Salt water']){
+    const challenge=name==='Salt water'
+    const {at}=open(name)
+    const start=at(0)
+    close(start.gut!.water!,1049.992)
+    close(at(2517.98).gut!.water!,.002)
+    const gap=at(2518)
+    assert.equal(gap.gut?.water,null)
+    const end=at(3600)
+    const {sides,ml,voided,filtered}=end.filtration!
+    assert.equal(voided,0)
+    close(ml,challenge?1.56045783:59.37063417)
+    close(sides!.L.ml,challenge?.77311333:29.68197333)
+    close(sides!.L.ml,sides!.R.ml)
+    assert.notEqual(sides!.L.ml+sides!.R.ml,ml)
+    assert.equal(!!sides!.R.rate,!challenge)
+    assert.ok(filtered>0)
+    if(challenge)assert.match(end.detail,/Do not reproduce/)
+    assert.deepEqual(at(0),start)
+  }
+})
+
+test('stress replay uses the original activation intervals and keeps both epinephrine readings',()=>{
+  const {at}=open('Acute stress')
+  const early=at(100)
+  assert.equal(early.hormone?.organ,'adrenal')
+  close(early.hormone!.activity,.3)
+  close(at(377).hormone!.activity,0)
+  close(at(894).hormone!.activity,.6)
+  close(at(1291).hormone!.activity,.9)
+  assert.ok(early.physiology!.at.aorta!>0)
+  assert.deepEqual(at(100),early)
+})
