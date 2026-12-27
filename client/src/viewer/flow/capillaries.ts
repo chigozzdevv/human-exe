@@ -80,7 +80,7 @@ function streamline(channels:Channel[],fraction:number){
   }
   const duration=steps.at(-1)!
   const sample=(t:number,p:Vector3)=>sectionAt(route,steps,duration*t,p)
-  return {channels,fraction,duration,route,sample}
+  return {channels,fraction,duration,route,steps,sample}
 }
 
 // Resolve parallel branches by their channel identity, including those with identical endpoints.

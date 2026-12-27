@@ -5,6 +5,7 @@ import { circulationView } from './course.ts'
 import { distribution } from './streams.ts'
 import type { VascularModel } from './routes.ts'
 import { seed, fraction, scatter, type particles } from './particles.ts'
+import { converted,corticalTransit } from './transit.ts'
 import { exchangeBed,sectionAt,streamlines } from './capillaries.ts'
 import type { cerebralRoute } from './cerebral.ts'
 import { ease } from '../atlas/journey.ts'
@@ -130,6 +131,7 @@ export function capillaryMarkers(route:Route) {
   const [inlet,outlet]=route.zoomRange
   const graph=exchangeBed([path.slice(inlet,outlet+1),...route.paths.slice(1)])
   const lines=streamlines(graph)
+  const transit=corticalTransit(lines,route.capillary,{path,lengths,inlet,outlet},route.ring)
   const end=lengths.at(-1)!
   function sample(d:number) {
     const r=sectionAt(path,lengths,d,p)
@@ -151,27 +153,12 @@ export function capillaryMarkers(route:Route) {
     const level=1-Math.exp(-19*source.levels[i])
     const product=source.products?1-Math.exp(-19*source.products[i]):0
     if(level+product<=.001)return
-    for(let j=0;j<59;j++){
-      const u=fraction(seed(j)+clock*.23)
-      const d=end*u
-      const close=ease(d,lengths[inlet-4],lengths[inlet])*(1-ease(d,lengths[outlet],lengths[outlet+4]))
-      const alpha=(1-near*close)*Math.min(1,15*u,15*(1-u))
-      if(alpha<.001)continue
-      const r=sample(d)
-      const converted=j%4===1
-      emit(p,1.81*r,alpha*(converted?product:level),Number(converted))
-    }
-    if(near<=.001)return
-    for(const [id,line]of lines.entries()){
-      const count=4+Math.round(line.fraction*76)
-      for(let k=0;k<count;k++){
-        const u=fraction((k+scatter(id)+.52*scatter(id*23+k))/count+clock/line.duration)
-        const alpha=near*Math.min(1,26*u,26*(1-u),.16+line.fraction*19)
-        const r=line.sample(u,p)
-        const converted=(k+id)%4===1
-        emit(p.applyMatrix4(route.world),1.52e-6*r,alpha*(converted?product:level),Number(converted))
-      }
-    }
+    transit.each('plasma',clock,(q,_,radius,id,__,index,___,alpha)=>{
+      const violet=converted(id,index)
+      const region=ease(radius,48,170)
+      const signal=(violet?product:level)*alpha*(near+(1-near)*region)
+      if(signal>.001)emit(p.copy(q).applyMatrix4(route.world),1.48e-6*radius,signal,Number(violet))
+    },16)
   }
-  return {draw,sample,p,end,graph,lines,drain}
+  return {draw,sample,p,end,graph,lines,transit,drain}
 }

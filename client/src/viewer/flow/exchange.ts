@@ -1,5 +1,6 @@
 import { Vector3 } from 'three'
 import { edgeIndex, type Transport } from '../../simulation/transport.ts'
+import { corticalSolutes,soluteDepth,soluteRing,soluteFade } from './transit.ts'
 import { capillary } from './cortex.ts'
 import type { Sample } from './plexus.ts'
 import { particles, seed, fraction,scatter } from './particles.ts'
@@ -16,21 +17,27 @@ export function signals(s:Transport):CorticalSignal {
 }
 
 export function corticalFlow(sample:Sample,clock:number,signal:CorticalSignal,add:ReturnType<typeof particles>['add']) {
-  const {site,stations,x,y,routes}=sample
-  const {strength,product,tissue,net}=signal
+  const {stations,x,y}=sample
+  const {strength,product}=signal
   const p=new Vector3()
-  const flow=net===null?0:Math.abs(net)
-  for(let i=0;i<49;i++) {
-    const t=fraction(scatter(i+45)+clock*.281)
+  for(let i=0;i<corticalSolutes;i++) {
+    const t=soluteDepth(i,clock)
     const h=t*(stations.length-1),k=Math.floor(h)
     const a=stations[k],b=stations[k+1]
-    const r=(a.radius+(b.radius-a.radius)*(h-k))*(.959+.018*scatter(i+14))
+    const r=(a.radius+(b.radius-a.radius)*(h-k))*soluteRing(i)
     const angle=2.41*i+clock*.33
     p.lerpVectors(a.center,b.center,h-k).addScaledVector(x,r*Math.cos(angle)).addScaledVector(y,r*Math.sin(angle))
-    const fade=Math.sin(Math.PI*t)**.5
+    const fade=soluteFade(t)
     add(p,.784,fade*(i%3?strength:product),Number(i%3===0))
   }
+  barrierFlow(sample,clock,signal,add)
+}
+
+export function barrierFlow(sample:Sample,clock:number,{tissue,net}:CorticalSignal,add:ReturnType<typeof particles>['add']) {
+  const {site,routes}=sample
   if(!routes.length)return
+  const p=new Vector3()
+  const flow=net===null?0:Math.abs(net)
   for(let i=0;i<42;i++) {
     const route=routes[i%routes.length]
     const phase=fraction(scatter(i+11)+clock*8.4/(route.length+3))

@@ -1,5 +1,6 @@
 import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three'
 import { exchangeBed,type Channel,type Station } from '../../src/viewer/flow/capillaries.ts'
+import { refine } from '../subdivide.ts'
 import { junction } from '../vascular/junction.ts'
 
 const sides=12
@@ -91,10 +92,19 @@ export function capillaryWall(paths:Station[][],capillary:Set<Station>){
       previous=next
     }
   }
+  const rims=new Set(terminal.flat())
+  const smooth=vertices.map(({x},i)=>rims.has(i)?0:Math.max(0,Math.min(1,(Math.abs(x-1070)-188)/69)))
+  const indices=refine(vertices,faces,{
+    amount:i=>smooth[i],
+    insert(i,j){
+      smooth.push((smooth[i]+smooth[j])*.5)
+      for(let k=0;k<2;k++)signal.push((signal[2*i+k]+signal[2*j+k])*.5)
+    },
+  })
   const geometry=new BufferGeometry()
   geometry.setAttribute('position',new Float32BufferAttribute(vertices.flatMap(v=>v.toArray()),3))
   geometry.setAttribute('territory',new Float32BufferAttribute(signal,2))
-  geometry.setIndex(faces)
+  geometry.setIndex(indices)
   geometry.computeVertexNormals()
   return {geometry,inlet:terminal}
 }

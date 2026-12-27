@@ -67,7 +67,10 @@ export function cerebralRoute(body:Anatomy,brain:Anatomy,sampled?:Sample) {
   trunk.unshift(...upstream)
   trunk.push(...attach(end,last.v,last.r,false).reverse())
   const tissueSite=capillary[Math.floor(capillary.length/2)].v.clone().applyMatrix4(world)
-  return {bed,core,transform,site,tissueSite,world,tangent,start,end,paths,projection,capillary,zoomRange}
+  const ring=sampled&&projection?{
+    x:sampled.x.clone().transformDirection(projection),y:sampled.y.clone().transformDirection(projection),
+  }:undefined
+  return {bed,core,transform,site,tissueSite,world,tangent,start,end,paths,projection,capillary,zoomRange,ring}
 }
 
 export function cerebral(body:Anatomy,brain:Anatomy,sampled?:Sample) {
@@ -81,7 +84,7 @@ export function cerebral(body:Anatomy,brain:Anatomy,sampled?:Sample) {
   micro.scale.setScalar(1e-6)
   const scene=new Group()
   micro.renderOrder=1
-  const dots=particles(1400,false)
+  const dots=particles(1728,false)
   const trees=areas.map((area,i)=>pial(area,route,map.ends[i]))
   scene.add(...trees.map(t=>t.scene))
   const stem=capillaryMarkers(route)

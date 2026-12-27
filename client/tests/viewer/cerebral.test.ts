@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { checkExchange,checkDescent } from './capillaries.ts'
+import { checkExchange,checkDescent,checkTransit } from './capillaries.ts'
 import { joined } from './rims.ts'
 import { checkFeed, checkTree } from './pial.ts'
 import test from 'node:test'
@@ -69,6 +69,7 @@ test('cerebral magnification shares the supply, exchange site and venous return 
         assert.ok(brain.bounds.get('cortex')!.containsPoint(tissueSite))
         const marks=capillaryMarkers(model.route)
         checkExchange(model.micro.geometry,world,marks)
+        checkTransit(model,hull)
         checkDescent(model)
         let length=0
         for(const [i,node] of route.entries()) {

@@ -221,6 +221,7 @@ Human.exe/
 │   │   ├── reference.ts
 │   │   ├── release.ts
 │   │   ├── sites.ts
+│   │   ├── subdivide.ts
 │   │   ├── tract.ts
 │   │   ├── urinary.ts
 │   │   ├── verify.ts
@@ -394,6 +395,7 @@ Human.exe/
 │   │   │   │   ├── streams.ts
 │   │   │   │   ├── taper.ts
 │   │   │   │   ├── tracer.ts
+│   │   │   │   ├── transit.ts
 │   │   │   │   ├── tree.ts
 │   │   │   │   ├── ventricles.ts
 │   │   │   │   ├── wall.glsl

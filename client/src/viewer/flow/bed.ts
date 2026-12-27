@@ -5,14 +5,15 @@ import { membrane } from '../micro/membrane.ts'
 import { corpuscles } from '../micro/corpuscle.ts'
 import type { Specimen } from '../micro/specimen.ts'
 import { slide } from '../micro/slide.ts'
-import { erythrocyte } from './erythrocyte.ts'
+import { erythrocyte,cellPaint } from './erythrocyte.ts'
 import type { cerebral } from './cerebral.ts'
 import type { Descent } from './descent.ts'
-import { signals,corticalFlow } from './exchange.ts'
-import { fraction,particles,scatter,seed } from './particles.ts'
+import { signals,barrierFlow } from './exchange.ts'
+import { converted,soluteFade,soluteDepth } from './transit.ts'
+import { particles,seed } from './particles.ts'
 
 type Head=ReturnType<typeof cerebral>
-const red=0xa62736
+type Focus=Pick<Descent,'center'|'span'|'detail'|'opening'>
 
 export function bed(head:Head,neuron?:Specimen){
   const {sampled,route,stem}=head
@@ -62,7 +63,7 @@ export function bed(head:Head,neuron?:Specimen){
         color+=vec3(.051,.019,.02)*(1.-edge)+vec3(.19,.093,.091)*edge;
         color+=vec3(.37,.18,.13)*highlight(normalize(N))*depth;
       `,
-      opacity:front?'weight*(.123+.61*rim+.135*wall)*(1.-.13*tintBed.y)*(P.x<390.?coat:1.)':'weight',
+      opacity:front?'weight*(.123+.61*rim+.135*wall)*(1.-.13*tintBed.y)*mix(coat,1.,smoothstep(355.,399.,P.x))':'weight',
     })
     material.transparent=true
     material.side=front?FrontSide:BackSide
@@ -74,79 +75,76 @@ export function bed(head:Head,neuron?:Specimen){
     return mesh
   }
   const front=wall(true),back=wall(false)
-  const particlesInBed=particles(700,false)
-  const cell=erythrocyte(13)
-  const paint=membrane(base,near,range,red,.175,1,1.49,{local:true})
-  const streams=stem.lines.map((line,i)=>{
-    const count=Math.ceil(11+line.duration*Math.sqrt(line.fraction)*8)
-    return {line,count,start:scatter(i+48)}
-  })
-  const fleet=new InstancedMesh(cell,paint,streams.reduce((sum,s)=>sum+s.count,0))
+  const dust=particles(1830)
+  const cell=erythrocyte(21)
+  const paint=cellPaint(new Color(0x49131b),near,range)
+  const fleet=new InstancedMesh(cell,paint,1984)
   fleet.frustumCulled=false
   fleet.setColorAt(0,new Color())
-  const o=new Object3D(),pigment=new Color(),axis=new Vector3()
+  const o=new Object3D(),pigment=new Color()
   const up=new Vector3(0,1,0),p=new Vector3(),q=new Vector3()
-  const micro=route.capillary[40].v
   front.renderOrder=1
   back.renderOrder=-1
-  root.add(back,front,fleet,close,particlesInBed.points)
-  function refresh(renderer:WebGLRenderer,camera:PerspectiveCamera,pose:Descent,clock:number,input:Transport){
-    const focus=pose.center
+  root.add(back,front,fleet,close,dust.points)
+  function refresh(renderer:WebGLRenderer,camera:PerspectiveCamera,pose:Focus,clock:number,input?:Transport){
+    const {center:focus,opening,detail,span}=pose
     const distance=camera.position.distanceTo(focus)
     const inverse=camera.quaternion.clone().invert()
-    near.value=distance-.23*pose.span
-    range.value=pose.span
-    coat.value=pose.opening
-    section.value=pose.detail
-    for(const mesh of context)mesh.visible=pose.span<540
-    const signal=signals(input)
-    const dust=particlesInBed
-    dust.begin(renderer.domElement.height,renderer.getPixelRatio(),4.1,21)
-    let n=0
-    for(const [j,{line,count,start}] of streams.entries()){
-      for(let k=0;k<count;k++){
-        const i=800*j+k
-        const t=fraction((k+start+.45*seed(41*i))/count+clock/line.duration)
-        const r=line.sample(t,p)
-        if(p.x<389||p.distanceToSquared(focus)>16*pose.span**2)continue
-        if(pose.detail>.2&&q.copy(focus).sub(p).applyQuaternion(inverse).z<-(.54+1-pose.detail)*pose.span)continue
-        const d=p.distanceToSquared(micro)
-        if(d<420)continue
-        const ratio=Math.min(.94,r*.197)
-        const width=ratio*(.9+.11*seed(27*i))
-        const tilt=ease(r,3,10)
-        const delta=r>6?Math.sqrt(scatter(i+5))*(r-5.2)*.68:0
-        const angle=9.03*i+clock*.49
-        line.sample(Math.max(0,t-.0001),q)
-        line.sample(Math.min(1,t+.0001),axis)
-        axis.sub(q).normalize()
-        q.set(0,Math.cos(angle),Math.sin(angle))
-        q.addScaledVector(axis,-q.dot(axis))
-        p.addScaledVector(q,delta)
-        if((k+j)%3===1){
-          const violet=i%4===0
-          const strength=violet?signal.product:signal.strength
-          dust.add(p,Math.min(4.7,1.54*r),strength*(.64+.34*seed(i)),Number(violet))
-        }
-        o.position.copy(p)
-        o.quaternion.setFromUnitVectors(up,axis)
-        o.rotateX(tilt*Math.sin(angle)*1.62)
-        o.rotateY(1.51*i+clock*.31)
-        o.scale.set(width,1.29-.48*tilt,width)
-        o.updateMatrix()
-        fleet.setMatrixAt(n,o.matrix)
-        fleet.setColorAt(n++,pigment.setHex(0xfff4ea).multiplyScalar(.71+.43*seed(5*i)))
-      }
+    near.value=distance-.23*span
+    range.value=span
+    coat.value=opening
+    section.value=detail
+    front.visible=back.visible=opening>0
+    close.visible=opening>0&&focus.distanceToSquared(route.capillary[40].v)<16*span**2
+    for(const mesh of context)mesh.visible=span<540
+    const reach=span*Math.max(3.6,camera.aspect*2)
+    function sectioned(pos:Vector3){
+      if(opening===0&&Math.abs(pos.x)>386)return true
+      return detail>.2&&q.copy(focus).sub(pos).applyQuaternion(inverse).z<-(.54+1-detail)*span
     }
+    let n=0
+    stem.transit.each('cell',clock,(v,axis,r,i,measured)=>{
+      if(measured||sectioned(v))return
+      const ratio=Math.min(1,r*.193)
+      const tilt=ease(r,3,10)
+      const width=ratio*(.936+.089*seed(27*i))
+      const angle=9.03*i+clock*.49
+      const wobble=.045*tilt*Math.sin(1.08*clock+i*17.5)
+      o.position.copy(v)
+      o.quaternion.setFromUnitVectors(up,axis)
+      o.rotateX(tilt*Math.sin(angle)*1.62)
+      o.rotateY(1.51*i+clock*.31)
+      o.rotateZ(tilt*(i*1.76+clock*.29))
+      o.scale.set(width*(1+wobble),1.45-.49*tilt,width*(1-wobble))
+      o.updateMatrix()
+      fleet.setMatrixAt(n,o.matrix)
+      fleet.setColorAt(n++,pigment.setHex(0xfff4ea).multiplyScalar(.74+.37*seed(5*i)))
+    },1,focus,reach)
+    fleet.boundingSphere=null
     fleet.count=n
     fleet.instanceMatrix.needsUpdate=true
     if(fleet.instanceColor)fleet.instanceColor.needsUpdate=true
-    blood.update(clock)
-    const reveal=ease(68-pose.span,0,40)
-    corticalFlow(channel,clock,signal,(v,d,a,k)=>{
-      p.copy(v).applyMatrix4(projection)
-      dust.add(p,.25*d,a*reveal,k)
-    })
+    if(close.visible)blood.update(clock)
+    const reveal=1-ease(span,28,68)
+    dust.begin(renderer.domElement.height,renderer.getPixelRatio(),4.1,24)
+    if(input){
+      const signal=signals(input)
+      stem.transit.each('plasma',clock,(v,_,r,i,measured,index,__,opacity)=>{
+        if(sectioned(v))return
+        const violet=converted(i,index)
+        const strength=violet?signal.product:signal.strength
+        const thin=Math.floor(i/2)%4===0
+        const density=thin?1:measured?reveal:0
+        const local=measured?soluteFade(soluteDepth(index,clock)):.65+.35*seed(i)
+        const weight=density*local*opacity
+        const diameter=measured?.23*.784:Math.min(3.42,.49*r)
+        dust.add(v,diameter,strength*weight,Number(violet))
+      },reveal>0?1:4,focus,reach)
+      if(reveal>0)barrierFlow(channel,clock,signal,(v,d,a,k)=>{
+        p.copy(v).applyMatrix4(projection)
+        dust.add(p,.23*d,a*reveal,k)
+      })
+    }
     dust.end()
   }
   function dispose(){
@@ -156,7 +154,7 @@ export function bed(head:Head,neuron?:Specimen){
     series.dispose()
     fleet.dispose()
     cell.dispose()
-    particlesInBed.dispose()
+    dust.dispose()
   }
-  return {head,root,refresh,dispose}
+  return {head,root,refresh,dispose,fleet}
 }

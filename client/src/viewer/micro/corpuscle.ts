@@ -1,10 +1,11 @@
 import { dynamicNormals } from '../normals.ts'
 import { BufferAttribute,BufferGeometry,DynamicDrawUsage,Vector3 } from 'three'
-import { fraction,seed } from '../flow/particles.ts'
+import { seed } from '../flow/particles.ts'
+import { corticalCells as count,cellDepth } from '../flow/transit.ts'
 import type { Sample } from '../flow/plexus.ts'
 import type { Slide } from './slide.ts'
 
-const count=6,rings=30,sides=32
+const rings=30,sides=32
 
 export function corpuscles(s:Slide,sample:Sample) {
   const {x,y,stations,site}=sample
@@ -49,7 +50,7 @@ export function corpuscles(s:Slide,sample:Sample) {
   function update(clock:number) {
     let vertex=0
     for(let i=0;i<count;i++) {
-      const h=54.6*(fraction(i/count+clock*.206)-.5)
+      const h=cellDepth(i,clock)
       const span=Math.min(3.54,6.7/at(h))
       const turn=seed(i)*Math.PI*2+clock*.76
       const cos=Math.cos(turn),sin=Math.sin(turn)

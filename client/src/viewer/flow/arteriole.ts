@@ -1,5 +1,5 @@
 import { span, cellCenter, count, lanes, bend, lumenCamera } from './lumen.ts'
-import { erythrocyte } from './erythrocyte.ts'
+import { erythrocyte,cellPaint } from './erythrocyte.ts'
 import {
   Color, Vector2, Vector3, PerspectiveCamera, Scene, Group, Mesh,
   InstancedMesh, Object3D, ShaderMaterial, DoubleSide,
@@ -18,7 +18,6 @@ import { edgeIndex, type Transport } from '../../simulation/transport.ts'
 import { perivascular } from './glial.ts'
 import { objective } from '../micro/lens.ts'
 import type { Specimen } from '../micro/specimen.ts'
-import { membrane } from '../micro/membrane.ts'
 import { noise } from '../texture.ts'
 import { particles, seed, scatter } from './particles.ts'
 import wall from './wall.glsl?raw'
@@ -77,15 +76,7 @@ function vessel(closure:{value:number},interior:{value:number},glass:{value:numb
 function redCells() {
   const geometry = erythrocyte(24)
   const front={value:0}, range={value:100}
-  const material=membrane(new Color(0x531922),front,range,0xc51a33,.117,1,.86,{
-    local:true,
-    color:`
-      float face=abs(dot(n,normalize(vec3(.3,.26,.75))));
-      color*=vec3(1.03,.77,.74)*(.74+.33*face);
-      color+=vec3(.158,.009,.012)*rim+vec3(.267,.112,.068)*gleam;
-      color+=vec3(.028,.002,.006)*fleck(24.*P);
-    `,
-  })
+  const material=cellPaint(new Color(0x531922),front,range)
   const dummy = new Object3D()
   const cells = new InstancedMesh(geometry,material,count*lanes.length)
   cells.frustumCulled = false
@@ -93,7 +84,7 @@ function redCells() {
   for(let i=0;i<count*lanes.length;i++) {
     cells.setColorAt(i,pigment.set(0xfff5f8).multiplyScalar(.76+.32*scatter(i)))
   }
-  const move = (seconds:number, distance:number, inside:number,scale:number) => {
+  const move = (seconds:number, distance:number, inside:number) => {
     front.value=Math.max(0,distance*(1-inside)-24)
     range.value=78+44*inside
     for (let j=0; j<lanes.length; j++) {
@@ -101,7 +92,7 @@ function redCells() {
         const i=j*count+k
         cellCenter(dummy.position,j,k,seconds)
         const wobble=Math.sin(1.08*seconds+i*17.5)
-        const r=(.955+.067*seed(i*7))*scale
+        const r=.955+.067*seed(i*7)
         dummy.scale.set(r*(1+.047*wobble),r*.99,r*(1-.047*wobble))
         dummy.rotation.set(i*.765+seconds*.43,i*1.47+seconds*.16+.14*wobble,j*4.07+seconds*.31)
         dummy.updateMatrix()
@@ -161,9 +152,10 @@ export function arteriole(renderer: WebGLRenderer, active: () => boolean, redraw
   function identify(p: Point | null) {
     if (!p) return nav.hint(null)
     ray.setFromCamera(new Vector2(2*p.x/canvas.clientWidth,-2*p.y/canvas.clientHeight),camera)
-    const hit = ray.intersectObjects([cells,shell],true)[0]
+    const red=passage?.root.visible?passage.fleet:cells
+    const hit = ray.intersectObjects(shell.visible?[red,shell]:[red],true)[0]
     if (!hit) return nav.hint(null)
-    const label = hit.object === cells ? 'Red blood cell' : mode === 1 ? layers[0]
+    const label = hit.object === red ? 'Red blood cell' : mode === 1 ? layers[0]
       : layers[(hit.object as Mesh<BufferGeometry,ShaderMaterial>).material.uniforms.layer.value-1]
     nav.hint(p,label)
   }
@@ -190,8 +182,9 @@ export function arteriole(renderer: WebGLRenderer, active: () => boolean, redraw
   function draw(depth: number,time: number,width: number,height: number,frame?:Frame,tracer?:Transport,head?:ReturnType<typeof cerebral>,neuron?:Specimen) {
     const pose=frame?.pose
     const course=frame&&tracer&&head?descent(head,frame,depth,width/height):undefined
-    if(course)mount(head!,neuron)
-    if(passage)passage.root.visible=!!course
+    if(head?.sampled)mount(head,neuron)
+    const connected=!!(passage&&passage.head===head)
+    if(passage)passage.root.visible=connected
     mode = clamp(Math.round(depth)-2,0,2)
     const base=lumenCamera(depth,width/height,eye,target)
     const {wall,closure:aperture,zoom}=base
@@ -230,13 +223,14 @@ export function arteriole(renderer: WebGLRenderer, active: () => boolean, redraw
     glass.value=course?.opening??0
     closure.value=course?1:aperture
     shell.visible=!course||!course.reverse&&course.opening<1
-    if(course)passage!.refresh(renderer,camera,course,time,tracer!)
+    const focus=course?.span??rayLength*2*Math.tan(camera.fov*Math.PI/360)
+    if(connected)passage!.refresh(renderer,camera,
+      course??{center:target,span:focus/camera.zoom,detail:0,opening:0},time,tracer)
     interior.value = inside
-    const resolve=course?.reverse?1-ease(course.span,640,1750):1
-    cells.visible=resolve>.02
-    if(cells.visible)move(time,rayLength,inside,Math.sqrt(resolve))
-    plasma.begin(canvas.height,renderer.getPixelRatio(),7,27,resolve)
-    if (tracer&&resolve>.01) {
+    cells.visible=!connected
+    if(cells.visible)move(time,rayLength,inside)
+    plasma.begin(canvas.height,renderer.getPixelRatio(),7,27)
+    if (tracer&&!connected) {
       const parent=1-Math.exp(-16*tracer.levels[bed])
       const metabolite=tracer.field?1-Math.exp(-16*tracer.field.products[bed]):0
       for(let i=0;i<480;i++) {
@@ -251,7 +245,6 @@ export function arteriole(renderer: WebGLRenderer, active: () => boolean, redraw
     plasma.end()
     background.setHex(0x141724).lerp(insideColor,inside)
     renderer.setClearColor(background,depth<1.79&&!course?closure.value:1)
-    const focus=course?.span??rayLength*2*Math.tan(camera.fov*Math.PI/360)
     const around=course?course.opening*(1-ease(course.center.x,170,470))*(1-ease(course.span,600,1200)):origin
     glia.update(rayLength,focus,around*ease(depth,1.72,1.96))
     try {

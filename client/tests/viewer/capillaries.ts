@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { Matrix4,OrthographicCamera,Quaternion,Triangle,Vector3,type BufferGeometry } from 'three'
 import { surface } from '../../scripts/alignment/surface.ts'
 import { descent,withdrawal } from '../../src/viewer/flow/descent.ts'
+import { cellDepth,converted,corticalSolutes } from '../../src/viewer/flow/transit.ts'
+import { corticalFlow } from '../../src/viewer/flow/exchange.ts'
 import { bridgeCamera } from '../../src/viewer/micro/barrier.ts'
 import { closeup } from '../../src/viewer/flow/windows.ts'
 import { frameCamera,tourDepth } from '../../src/viewer/atlas/journey.ts'
@@ -47,6 +49,72 @@ export function checkExchange(g:BufferGeometry,world:Matrix4,markers:ReturnType<
       line.sample(.214,p)
       line.sample(t,p)
       assert.ok(p.equals(q))
+    }
+  }
+}
+
+export function checkTransit(head:ReturnType<typeof cerebral>,shell:Pick<ReturnType<typeof surface>,'inside'>){
+  const {stem,sampled,route:{projection,world}}=head
+  const {transit}=stem
+  const transform=world.clone().premultiply(new Matrix4().makeScale(1e6,1e6,1e6))
+  assert.ok(sampled&&projection)
+  assert.equal(transit.legs.length,22)
+  const exposure={strength:1,product:1,tissue:0,net:0}
+  const p=new Vector3()
+  for(const feed of transit.feeds){
+    const weights=new Map<typeof transit.legs[number],number>()
+    for(let i=-8192;i<8192;i++) {
+      const leg=feed.track(i)
+      assert.equal(leg.entry>=0,feed.core)
+      weights.set(leg,(weights.get(leg)??0)+1)
+    }
+    for(const leg of transit.legs.filter(s=>(s.entry>=0)===feed.core)){
+      const fraction=(weights.get(leg)??0)*feed.total/16384
+      assert.ok(Math.abs(fraction-leg.line.fraction)<.001)
+    }
+  }
+  for(const t of [0,12.318,.52]){
+    const close:Vector3[]=[]
+    corticalFlow(sampled,t,exposure,q=>close.push(q.clone().applyMatrix4(projection)))
+    for(const kind of ['cell','plasma'] as const){
+      const seen=new Map<number,Vector3>()
+      const slots=new Set<number>()
+      transit.each(kind,t,(point,axis,r,id,near,index)=>{
+        assert.ok(r>0&&Math.abs(axis.length()-1)<1e-5)
+        assert.ok(!seen.has(id))
+        seen.set(id,point.clone())
+        assert.ok(shell.inside(p.copy(point).applyMatrix4(transform)),kind+' outside the connected lumen at '+point.toArray())
+        if(!near)return
+        assert.ok(!slots.has(index))
+        slots.add(index)
+        if(kind==='plasma'){
+          assert.equal(converted(id,index),index%3===0)
+          assert.ok(close[index].distanceTo(point)<1e-7)
+        }else{
+          const h=2*cellDepth(index,t)+40
+          const i=Math.min(79,Math.floor(h))
+          p.lerpVectors(sampled.stations[i].center,sampled.stations[i+1].center,h-i).applyMatrix4(projection)
+          assert.ok(p.distanceTo(point)<1e-7)
+        }
+      })
+      if(kind==='plasma')assert.equal(slots.size,corticalSolutes)
+      else assert.ok(slots.size>=4&&slots.size<=5)
+      assert.ok(kind==='cell'?seen.size<1984:seen.size<4*(1830-68))
+      let matches=0
+      transit.each(kind,t+.0001,(point,_,__,id)=>{
+        const before=seen.get(id)
+        if(before){
+          assert.ok(point.distanceTo(before)<1.6,'Discontinuous motion near '+point.toArray())
+          matches++
+        }
+      })
+      assert.ok(matches>=seen.size-2)
+      let returned=0
+      transit.each(kind,t,(v,_,__,id)=>{
+        assert.ok(v.equals(seen.get(id)!))
+        returned++
+      },16)
+      assert.ok(returned>seen.size/18)
     }
   }
 }
