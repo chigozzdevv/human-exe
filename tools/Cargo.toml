@@ -1,0 +1,16 @@
+[package]
+name = "human-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+flate2 = "1.1"
+serde_json.workspace = true
+sha2.workspace = true
+zip = { version = "2.4", default-features = false, features = ["deflate"] }
+human-engine = { path = "../engine" }
+roxmltree = "0.21"
+nalgebra = { version = "0.34", default-features = false, features = ["std"] }
