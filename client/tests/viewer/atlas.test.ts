@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
+import { corpuscle } from '../../scripts/renal/corpuscle.ts'
+import details from '../../../studio/assets/interiors/manifest.json' with { type: 'json' }
+import interiors from '../../assets/interiors.json' with { type: 'json' }
 import { packCortex } from '../../scripts/pial/pack.ts'
 import { aligned } from '../../scripts/alignment/pack.ts'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
@@ -16,9 +19,30 @@ import source from '../../../studio/assets/atlas/manifest.json' with { type: 'js
 const html = readFileSync('index.html', 'utf8')
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
 
+test('embedded interior assets match the source inventory and the hosted, integrity-checked files',()=>{
+  assert.deepEqual(Object.keys(interiors).sort(),Object.keys(details).sort())
+  assert.equal(html.match(/id="interior-/g)?.length,Object.keys(details).length)
+  for(const [id,record]of Object.entries(interiors)){
+    const ext=id==='tract'?'vtk':id==='kidney'?'vol':'glb'
+    const source=readFileSync('../studio/assets/interiors/'+id+'.'+ext)
+    assert.equal(sha(source),details[id as keyof typeof details])
+    const entry='id="interior-'+id+'">'
+    const start=html.indexOf(entry)
+    assert.ok(start>0)
+    const packed=Buffer.from(html.slice(start+entry.length,html.indexOf('</script>',start)),'base64')
+    assert.equal(sha(packed),record.sha256)
+    assert.equal(gunzipSync(packed).length,record.bytes)
+    const hosted=readFileSync('dist/models/'+id+'.'+record.sha256+'.bin')
+    assert.ok(packed.equals(hosted))
+  }
+})
+
 test('the six embedded atlas packs decode to the credited sources and published objects', async () => {
   assert.equal(Object.keys(source).length, 6)
   assert.equal(html.match(/id="atlas-/g)?.length, 6)
+  const glomerulus=readFileSync('../studio/assets/interiors/glomerulus.glb')
+  assert.equal(sha(glomerulus),details.glomerulus)
+  const renal=await corpuscle(glomerulus)
   const triangles = new Map<string, number>()
   for (const [id, hash] of Object.entries(source)) {
     const start = 'id="atlas-' + id + '">'
@@ -28,7 +52,7 @@ test('the six embedded atlas packs decode to the credited sources and published 
     const raw = gunzipSync(bytes)
     const input = readFileSync('../studio/assets/atlas/' + id + '.glb')
     assert.equal(sha(input), hash)
-    const registered = id==='brain' ? await packCortex(input) : /^(overview|anatomy)-/.test(id) ? aligned(input,id,hash) : input
+    const registered = id==='brain' ? await packCortex(input) : /^(overview|anatomy)-/.test(id) ? aligned(input,id,hash,{renal}) : input
     assert.equal(sha(raw), sha(registered))
     assert.ok(readFileSync('dist/models/' + id + '.' + sha(bytes) + '.bin').equals(bytes))
     const model = await prepare(Uint8Array.from(raw).buffer, id)

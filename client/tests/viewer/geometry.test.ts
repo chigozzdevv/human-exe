@@ -19,7 +19,10 @@ const bytes = (id: string) => html.split('id="mesh-' + id + '">')[1].split('</sc
 const models = new Map<string, MeshGroup<MeshBasicMaterial>>()
 
 test('offline entry has embedded fonts, executable and notices with no external runtime resources', () => {
-  assert.doesNotMatch(html, /<(script|link|img)\b[^>]*(src|href)=/i)
+  const resources=html.match(/<(?:script|link|img|source|iframe|video|audio)\b[^>]*\s(?:src|href|srcset)\s*=[^>]*>/gi)??[]
+  assert.equal(resources.length,1)
+  assert.match(resources[0],/^<link rel="icon" type="image\/svg\+xml" href="data:image\/svg\+xml,[^"]+">$/)
+  assert.equal(/url\(\s*['"]?(?:https?:)?\/\//i.test(html),false)
   assert.equal(html.match(/data:font\/woff2/g)?.length, 2)
   assert.match(html, /three.js authors/)
   assert.match(html, /SIL OPEN FONT LICENSE/i)
