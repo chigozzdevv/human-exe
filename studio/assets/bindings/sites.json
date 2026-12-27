@@ -1,0 +1,476 @@
+{
+  "9ZXC": {
+    "ligand": "LSN",
+    "copy": "F",
+    "chains": "A",
+    "count": 30,
+    "target": "AT₁ receptor",
+    "topology": "P30556",
+    "name": "Losartan",
+    "sha256": "4fe1db1593d802ad205fbd23c8d18c50b19d15a860b83ae58bdbee4aa42d941e",
+    "url": "https://www.rcsb.org/structure/9ZXC"
+  },
+  "8HEZ": {
+    "ligand": "LE6",
+    "copy": "D",
+    "chains": "A",
+    "count": 28,
+    "target": "SGLT2",
+    "topology": "P31639",
+    "name": "Dapagliflozin",
+    "sha256": "857987a92ff3bebe95d865fd980e4daf7b9a8475e324980dca0736bd96086c8a",
+    "url": "https://www.rcsb.org/structure/8HEZ"
+  },
+  "7BTS": {
+    "ligand": "ALE",
+    "copy": "C",
+    "chains": "A",
+    "count": 13,
+    "target": "β₁ receptor",
+    "name": "Epinephrine",
+    "sha256": "bc096828c34eb09fb0182a7351ab5283139d81dbae365bd9c05677a10326665a",
+    "url": "https://www.rcsb.org/structure/7BTS"
+  },
+  "8EF6": {
+    "ligand": "MOI",
+    "copy": "H",
+    "chains": "A",
+    "count": 21,
+    "target": "μ-opioid receptor",
+    "name": "Morphine",
+    "sha256": "d2e3021936e1545053153a883174e0d2628979e209ce1eb276edc6f029939d4e",
+    "url": "https://www.rcsb.org/structure/8EF6"
+  },
+  "8EF5": {
+    "ligand": "7V7",
+    "copy": "H",
+    "chains": "A",
+    "count": 25,
+    "target": "μ-opioid receptor",
+    "name": "Fentanyl",
+    "sha256": "881deaa1122d38e33b1378fa7cb246d88824d11da9207eed0d48b404b710161c",
+    "url": "https://www.rcsb.org/structure/8EF5"
+  },
+  "9PXU": {
+    "ligand": "A1APV",
+    "copy": "F",
+    "chains": "A",
+    "count": 24,
+    "target": "μ-opioid receptor",
+    "name": "Naloxone",
+    "sha256": "a6efb7b0e1ca873c822413e2d3f395d8699c302a8fe0a31f5f256cbd776ffd3e",
+    "url": "https://www.rcsb.org/structure/9PXU"
+  },
+  "9FG9": {
+    "ligand": "V8D",
+    "copy": "T",
+    "chains": "ABCDE",
+    "count": 18,
+    "target": "GABAᴀ receptor",
+    "name": "Etomidate",
+    "sha256": "18c7e27b76445dadc3b51bb69d7d144a3c84c9e2a2b137768c1df5a83c22529b",
+    "url": "https://www.rcsb.org/structure/9FG9"
+  },
+  "6X3T": {
+    "ligand": "PFL",
+    "copy": "Q",
+    "chains": "ABCDE",
+    "count": 13,
+    "target": "GABAᴀ receptor",
+    "name": "Propofol",
+    "sha256": "f015c728957b15642d8f741106df3ac477fac83cfe7874358d44fe17073fdfeb",
+    "url": "https://www.rcsb.org/structure/6X3T"
+  },
+  "7DHI": {
+    "ligand": "68H",
+    "copy": "F",
+    "chains": "E",
+    "count": 17,
+    "target": "β₂ receptor",
+    "name": "Salbutamol",
+    "sha256": "44a802a9b9f2a50475f4e4d1f2c1bb758547bf083b9daa6fe33ced9969f9d3fc",
+    "url": "https://www.rcsb.org/structure/7DHI"
+  },
+  "9LH9": {
+    "ligand": "NCT",
+    "copy": "K",
+    "chains": "ABCDE",
+    "count": 12,
+    "target": "α7 nicotinic receptor",
+    "name": "Nicotine",
+    "sha256": "daec1dc4dbb033117abd8c343218795f7119cfa22fae62f5be09a0e1358b2996",
+    "url": "https://www.rcsb.org/structure/9LH9"
+  },
+  "5MZP": {
+    "ligand": "CFF",
+    "copy": "C",
+    "chains": "A",
+    "count": 14,
+    "target": "A₂A receptor",
+    "name": "Caffeine",
+    "sha256": "c99672977ce12dedcd74aa3b8c41e6b372f34fc4f9aa2d0678b361c54174723e",
+    "url": "https://www.rcsb.org/structure/5MZP"
+  },
+  "2YDO": {
+    "ligand": "ADN",
+    "copy": "B",
+    "chains": "A",
+    "count": 19,
+    "target": "A₂A receptor",
+    "name": "Adenosine",
+    "sha256": "fffa4619802fb4647ee8604b51d9d105deadaf229c238bf4a4c56ed6d701de41",
+    "url": "https://www.rcsb.org/structure/2YDO"
+  },
+  "4PH9": {
+    "ligand": "IBP",
+    "copy": "F",
+    "chains": "A",
+    "count": 15,
+    "target": "murine cyclooxygenase-2",
+    "name": "Ibuprofen",
+    "sha256": "07ed04f5f0fb7248131c2158deb53afdbc091d7ed9db9ba696b858b35be48d34",
+    "url": "https://www.rcsb.org/structure/4PH9"
+  },
+  "5F1A": {
+    "ligand": "SAL",
+    "copy": "E",
+    "chains": "A",
+    "count": 10,
+    "target": "human cyclooxygenase-2",
+    "name": "Salicylate",
+    "sha256": "093160269c4fe90474b85aa7f362dce9650ed8790dd31df82f90302ce2a93454",
+    "url": "https://www.rcsb.org/structure/5F1A"
+  },
+  "1PXX": {
+    "ligand": "DIF",
+    "copy": "M",
+    "chains": "A",
+    "count": 19,
+    "target": "murine cyclooxygenase-2",
+    "name": "Diclofenac",
+    "sha256": "200e170f17dde9cbc415dd55d008e6f33b78db82b522cee77a6558b54bc575ff",
+    "url": "https://www.rcsb.org/structure/1PXX"
+  },
+  "8JTS": {
+    "ligand": "MF8",
+    "copy": "B",
+    "chains": "A",
+    "count": 9,
+    "target": "human OCT1 transporter",
+    "name": "Metformin",
+    "sha256": "1fa1292e92ef39a75b7240db197975e14fff0d5e8536e43a19dcbcd248be2382",
+    "url": "https://www.rcsb.org/structure/8JTS"
+  },
+  "7VSI": {
+    "ligand": "7R3",
+    "copy": "E",
+    "chains": "A",
+    "count": 31,
+    "target": "human sodium-glucose cotransporter SGLT2",
+    "topology": "P31639",
+    "name": "Empagliflozin",
+    "sha256": "fc998b82edd7a13a74fec5a83e1def65ff26e10aee4e588bb724100126c034f0",
+    "url": "https://www.rcsb.org/structure/7VSI"
+  },
+  "5YKF": {
+    "ligand": "GBM",
+    "copy": "K",
+    "chains": "B",
+    "count": 33,
+    "target": "hamster SUR1 subunit of a pancreatic potassium channel",
+    "name": "Glibenclamide",
+    "sha256": "88c7925fab89a0f047f37806cfc424176320c72792e7ea195bee46cdf8b3c83a",
+    "url": "https://www.rcsb.org/structure/5YKF"
+  },
+  "9QAV": {
+    "ligand": "EAL",
+    "copy": "O",
+    "chains": "A",
+    "count": 25,
+    "target": "N-domain of human angiotensin-converting enzyme",
+    "name": "Enalaprilat",
+    "sha256": "0e7f9f8ccddec30ab9be814b8d31ddefe1673aa9c6438556bb9e6cfdf00a69b4",
+    "url": "https://www.rcsb.org/structure/9QAV"
+  },
+  "1O86": {
+    "ligand": "LPR",
+    "copy": "D",
+    "chains": "A",
+    "count": 29,
+    "target": "human angiotensin-converting enzyme",
+    "name": "Lisinopril",
+    "sha256": "eec86ff371762581a8ca50bed238b9d2400503f38855f2bfd436562cd6010525",
+    "url": "https://www.rcsb.org/structure/1O86"
+  },
+  "4RET": {
+    "ligand": "DGX",
+    "copy": "N",
+    "chains": "AB",
+    "count": 55,
+    "target": "porcine sodium-potassium pump",
+    "name": "Digoxin",
+    "sha256": "d75b0a9f6c63065c0ba9eb0b840391fa28965ec5041bde75e3718b51d54135c6",
+    "url": "https://www.rcsb.org/structure/4RET"
+  },
+  "9BWT": {
+    "ligand": "HCZ",
+    "copy": "D",
+    "chains": "A",
+    "count": 17,
+    "target": "human sodium-chloride cotransporter S344E",
+    "name": "Hydrochlorothiazide",
+    "sha256": "22b2fd7c310e3f98c5e0b8b4977df2bd16042243e399e17d6c96a92ed66ded39",
+    "url": "https://www.rcsb.org/structure/9BWT"
+  },
+  "8PKN": {
+    "ligand": "117",
+    "copy": "B",
+    "chains": "A",
+    "count": 41,
+    "target": "human HMG-CoA reductase",
+    "name": "Atorvastatin",
+    "sha256": "d57484051f8ff84e81765c633f2ee8504b13b1d6abb19848bfa9baf9944c6c3c",
+    "url": "https://www.rcsb.org/structure/8PKN"
+  },
+  "1HW9": {
+    "ligand": "SIM",
+    "copy": "F",
+    "chains": "AB",
+    "count": 31,
+    "target": "human HMG-CoA reductase",
+    "name": "Simvastatin acid",
+    "sha256": "d86a5c13b84151e53063a16856a3cce15e518eec1d128e879e15c7376e4f16c4",
+    "url": "https://www.rcsb.org/structure/1HW9"
+  },
+  "6WV3": {
+    "ligand": "SWF",
+    "copy": "E",
+    "chains": "A",
+    "count": 23,
+    "target": "human vitamin K epoxide reductase",
+    "name": "S-warfarin",
+    "sha256": "8cd2e1c2650e42451c93d8d9a9ffa398786757e0982302176927fe5497f39245",
+    "url": "https://www.rcsb.org/structure/6WV3"
+  },
+  "7UL3": {
+    "ligand": "FO9",
+    "copy": "E",
+    "chains": "A",
+    "count": 20,
+    "target": "human histamine H₂ receptor",
+    "name": "Famotidine",
+    "sha256": "9eb673876fbf20eed2610ed2836cbf2a1744452886eb6297fecb15599e79beec",
+    "url": "https://www.rcsb.org/structure/7UL3"
+  },
+  "5YLU": {
+    "ligand": "HKT",
+    "copy": "C",
+    "chains": "A",
+    "count": 24,
+    "target": "porcine gastric proton pump",
+    "name": "Vonoprazan",
+    "sha256": "f1ad93a8c0f84798404e17df548815b639c2667419ac528044f203f89f458486",
+    "url": "https://www.rcsb.org/structure/5YLU"
+  },
+  "6W1M": {
+    "ligand": "S87",
+    "copy": "U",
+    "chains": "AE",
+    "count": 22,
+    "target": "murine 5-HT₃A receptor",
+    "name": "Ondansetron",
+    "sha256": "cdc899ec4540b57946d695f22bef635d2cd5b26ce589ae02d41179af119d8267",
+    "url": "https://www.rcsb.org/structure/6W1M"
+  },
+  "5I71": {
+    "ligand": "68P",
+    "copy": "D",
+    "chains": "A",
+    "count": 24,
+    "target": "stabilized human serotonin transporter",
+    "name": "Escitalopram",
+    "sha256": "3b8701be9ec4aa861846a86f3e30afdde31e701ad280730d7479a25194bf7b42",
+    "url": "https://www.rcsb.org/structure/5I71"
+  },
+  "8FD7": {
+    "ligand": "GBN",
+    "copy": "F",
+    "chains": "A",
+    "count": 12,
+    "target": "α₂δ subunit of human CaV1.2",
+    "name": "Gabapentin",
+    "sha256": "48631cfa5065d8677da0bd393a3e3f8472504435ea6d38fd2eb6f6593649ad79",
+    "url": "https://www.rcsb.org/structure/8FD7"
+  },
+  "8JEW": {
+    "ligand": "ASC",
+    "copy": "B",
+    "chains": "A",
+    "count": 12,
+    "target": "human SVCT1 transporter",
+    "name": "Ascorbate",
+    "sha256": "f0c597393619cb475a06e51041951f8112eae5034caa53439987d9a694d0f33b",
+    "url": "https://www.rcsb.org/structure/8JEW"
+  },
+  "1J78": {
+    "ligand": "VDY",
+    "copy": "F",
+    "chains": "B",
+    "count": 29,
+    "target": "human vitamin D binding protein",
+    "name": "25-hydroxyvitamin D₃",
+    "sha256": "f0a5e4312b13a6895db0d8244ed8e11a96039a4640faa660c5658c44796eb0d2",
+    "url": "https://www.rcsb.org/structure/1J78"
+  },
+  "9KRH": {
+    "ligand": "CRN",
+    "copy": "B",
+    "chains": "A",
+    "count": 9,
+    "target": "human creatine transporter",
+    "name": "Creatine",
+    "sha256": "3fb7769a5ca268092891bfe87943c21abf68a3834cc173d7387cba5f4cb4bf8c",
+    "url": "https://www.rcsb.org/structure/9KRH"
+  },
+  "1A52": {
+    "ligand": "EST",
+    "copy": "C",
+    "chains": "A",
+    "count": 20,
+    "target": "human estrogen receptor alpha",
+    "name": "Estradiol",
+    "sha256": "0b49ec9bf9119762aedf5409f426e9f878be2f6c1b6c564ea033854bddde6098",
+    "url": "https://www.rcsb.org/structure/1A52"
+  },
+  "4ZW9": {
+    "ligand": "GLC",
+    "copy": "E",
+    "chains": "A",
+    "count": 12,
+    "target": "human GLUT3 transporter",
+    "name": "Glucose",
+    "sha256": "6cab65b142c52f3ee1263a7550b33f8f265c230901b4885c9dc492511037b398",
+    "url": "https://www.rcsb.org/structure/4ZW9"
+  },
+  "7KI0": {
+    "ligand": "peptide",
+    "copy": "E",
+    "chains": "F",
+    "count": 236,
+    "target": "human GLP-1 receptor",
+    "name": "Semaglutide (resolved segment)",
+    "sha256": "6f1e1d579d51da5eed31cf7f219522c0468306fc52fcf0653b71849e3186ccc9",
+    "url": "https://www.rcsb.org/structure/7KI0"
+  },
+  "7FIM": {
+    "ligand": "peptide",
+    "copy": "F",
+    "chains": "D",
+    "count": 229,
+    "target": "human GLP-1 receptor",
+    "name": "Tirzepatide (resolved segment)",
+    "sha256": "31041ac022e46732b82422084876e6d8bbd24cd17eb3b5da31d916e515ee19eb",
+    "url": "https://www.rcsb.org/structure/7FIM",
+    "dictionary": "7KI0"
+  },
+  "6SOF": {
+    "ligand": "peptide",
+    "copy": "GH",
+    "chains": "AC",
+    "count": 405,
+    "target": "human insulin receptor ectodomain",
+    "name": "Insulin",
+    "sha256": "fd44370e3300b2c5f82c1467887005ad8f086a51ad2a12fc95b85c7097707ec0",
+    "url": "https://www.rcsb.org/structure/6SOF"
+  },
+  "1B2Y": {
+    "ligand": "glycan",
+    "copy": "B",
+    "chains": "A",
+    "count": 54,
+    "target": "human pancreatic α-amylase",
+    "name": "Acarbose-derived oligosaccharide",
+    "sha256": "9a910d09842db3148cc569708ce3e8e58d45d63b8fabc312cff444e2592480d2",
+    "url": "https://www.rcsb.org/structure/1B2Y"
+  },
+  "7JPX": {
+    "ligand": "6UB",
+    "copy": "P",
+    "chains": "A",
+    "count": 28,
+    "target": "rabbit CaV1.1 channel",
+    "name": "Amlodipine",
+    "sha256": "6d2eadd6248548c68d0d21667ade1aab06a71cb964dc0d4371e225f11758ee20",
+    "url": "https://www.rcsb.org/structure/7JPX"
+  },
+  "3VHU": {
+    "ligand": "SNL",
+    "copy": "B",
+    "chains": "A",
+    "count": 29,
+    "target": "engineered human mineralocorticoid receptor C808S/S810L",
+    "name": "Spironolactone",
+    "sha256": "bf60ef833b0a16c92deee23a73e553ee59a1b88922a97afe8b1ed94279eb6f94",
+    "url": "https://www.rcsb.org/structure/3VHU"
+  },
+  "3NT1": {
+    "ligand": "NPS",
+    "copy": "H",
+    "chains": "A",
+    "count": 17,
+    "target": "murine cyclooxygenase-2",
+    "name": "Naproxen",
+    "sha256": "d3aca32ea35cd7eddf2c966b0c6f4c96d841eb7cbd89818febaa172365ab0c54",
+    "url": "https://www.rcsb.org/structure/3NT1"
+  },
+  "3FGU": {
+    "ligand": "BGC",
+    "copy": "B",
+    "chains": "A",
+    "count": 12,
+    "target": "human glucokinase",
+    "name": "Glucose",
+    "sha256": "d7db2fd8074158512019b8b4371b56565faacafe31d8d237379598383380935d",
+    "url": "https://www.rcsb.org/structure/3FGU"
+  },
+  "5DJ4": {
+    "ligand": "LEU",
+    "copy": "F",
+    "chains": "A",
+    "count": 9,
+    "target": "human Sestrin2",
+    "name": "Leucine",
+    "sha256": "2b91519bf4b316202459afcdb9f348b6ab20e0525f2509891660b170a3b8f1dd",
+    "url": "https://www.rcsb.org/structure/5DJ4"
+  },
+  "2HI4": {
+    "ligand": "HEM",
+    "copy": "B",
+    "chains": "A",
+    "count": 43,
+    "target": "human CYP1A2",
+    "name": "Heme",
+    "sha256": "7a45a3e2e36d74b4a2e90d798105ba005efdff52cb259eb127aec62ad04bdc8f",
+    "url": "https://www.rcsb.org/structure/2HI4"
+  },
+  "2AM9": {
+    "ligand": "TES",
+    "copy": "C",
+    "chains": "A",
+    "count": 21,
+    "target": "human androgen receptor",
+    "name": "Testosterone",
+    "sha256": "dd5f9eece09330a3f763a51317a2f3feda5fcd2ba038b74286b1cd29d077f76f",
+    "url": "https://www.rcsb.org/structure/2AM9"
+  },
+  "1A28": {
+    "ligand": "STR",
+    "copy": "C",
+    "chains": "A",
+    "count": 23,
+    "target": "human progesterone receptor",
+    "name": "Progesterone",
+    "sha256": "a4a19f2806b86b0199c708d7c232fb81d68628cef61a6136364b8685f5b6706a",
+    "url": "https://www.rcsb.org/structure/1A28"
+  }
+}

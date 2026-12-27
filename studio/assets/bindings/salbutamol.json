@@ -1,0 +1,30 @@
+{
+  "pdb": "7DHI",
+  "doi": "https://doi.org/10.2210/pdb7DHI/pdb",
+  "source": "https://files.rcsb.org/download/7DHI.pdb",
+  "sha256": "c805e8c0638c812af1d4ed23c3983e2ac1cfc27d198490c17bec63a94ec858e4",
+  "credit": "PDB 7DHI, Yang et al. Salbutamol and beta-2 receptor chain R from engineered complex. Other chains omitted.",
+  "licence": "CC0 archival coordinates",
+  "angstroms_per_display_unit": 10,
+  "source_center_A": [
+    90.255,
+    90.52835294117645,
+    128.43282352941176
+  ],
+  "chain": "R",
+  "ligand": "68H",
+  "residue": 401,
+  "alternative": null,
+  "ligand_atom_records": 17,
+  "visual_bond_pairs": 17,
+  "ca_nodes": 290,
+  "ca_fragments": 2,
+  "nearby_atom_points": 62,
+  "changes": "Isolated chain and ligand. Smoothed C-alpha cartoon with breaks preserved, nearby atoms simplified, ligand connectivity from CONECT with order omitted. Recentered, scaled and recolored. No docking or dynamic calculation.",
+  "glb": {
+    "bytes": 1367664,
+    "sha256": "07314de7a8cf9fb55fd5cbc7e904673b0349dd83742cec1e582a3960659e626b",
+    "layers": 6,
+    "triangles": 56496
+  }
+}

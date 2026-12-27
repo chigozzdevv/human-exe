@@ -1,0 +1,44 @@
+{
+  "id": "751294744",
+  "source": "https://h01-release.storage.googleapis.com/data/20210601/proofread_104/mesh/194.shard",
+  "sha256": "45c4bead754fe90d9d0ab8ac098bad7df92efeda8b5e40c4727f6c23c1bfa2f2",
+  "credit": "H01, Shapson-Coe et al. Science (2024) doi:10.1126/science.adk4858. Lichtman Lab, Harvard and Connectomics at Google. https://h01-release.storage.googleapis.com/data.html CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Segment 751294744. Mesh decoded, selected, recentered, scaled and recolored. Detailed view cropped.",
+  "anchor_nm": [
+    2447328.0,
+    502944.0,
+    34122.0
+  ],
+  "nm_per_display_unit": 100000,
+  "skeleton_nodes": 43927,
+  "skeleton_edges": 43905,
+  "span_skeleton_um": [
+    378.3039855957031,
+    391.552001953125,
+    174.4709930419922
+  ],
+  "frames": {
+    "H01-cell": {
+      "level": 2,
+      "crop_radius_nm": null,
+      "bytes": 7605656,
+      "sha256": "7e0c513d1c79dd60d6994ea07863bfba9d00e3e9c05e1380081700e3281c3a32",
+      "layers": 1,
+      "triangles": 315756
+    },
+    "H01-detail": {
+      "level": 1,
+      "crop_radius_nm": 18000,
+      "bytes": 4300740,
+      "sha256": "e6dbb2a8c9c687e2534b2e742bc119e7dcc0ad3a69b33d7b5eeb7da4ea37bc63",
+      "layers": 1,
+      "triangles": 178736
+    }
+  },
+  "span_mesh_um": [
+    378.49677540245654,
+    391.8079785152972,
+    174.5695699702449
+  ],
+  "max_extent_diff_um": 0.25597851529717447,
+  "distance_to_nearest_surface_vertex_median_nm": 224.05187724250095
+}
