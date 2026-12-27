@@ -1,0 +1,5 @@
+{
+  "absorptionPerHour": [2, 1.4, 0.9],
+  "halfLifeHours": 1.9,
+  "horizonMinutes": 480
+}

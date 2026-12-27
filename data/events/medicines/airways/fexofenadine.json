@@ -1,0 +1,40 @@
+{
+  "order": 37,
+  "category": "Medicines",
+  "id": "fexofenadine",
+  "name": "Fexofenadine",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Airways and allergy",
+  "status": "model",
+  "refs": {
+    "Playback reference": "https://doi.org/10.1007/s40262-024-01470-4",
+    "fexofenadine model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Gaspar_2025_fexofenadine.R",
+    "Paper": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5351340/"
+  },
+  "focus": "Follow uptake, distribution and clearance over the six-hour sampling window.",
+  "limit": "The apple juice comparison is outside this protocol.",
+  "evidence": "Gaspar et al. 2025, Table 3 with Piscitelli absorption parameters. Single 25 mg probe in the Geneva cocktail. Reference age 71 years, creatinine clearance 77.2 and no P-glycoprotein inhibitor. Dried blood spot model with sequential absorption and apparent amounts. The apple juice comparison is outside this protocol. Fixed educational example only.",
+  "related": [],
+  "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/airways/fexofenadine.json",
+    "primary": "Whole blood concentration",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "heart",
+        "plasma"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "pending": "1-0",
+        "input": "2-0"
+      }
+    }
+  }
+}

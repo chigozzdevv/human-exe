@@ -1,0 +1,76 @@
+{
+  "id": "naproxen",
+  "tracks": [
+    {
+      "title": "Osteoarthritis · study arms",
+      "clock": "hours",
+      "kind": "Fixed model run",
+      "origin": "Treatment period start",
+      "time": [
+        0,
+        168,
+        336,
+        504,
+        672,
+        840,
+        1008,
+        1176,
+        1344,
+        1512,
+        1680,
+        1848,
+        2016
+      ],
+      "groups": [
+        {
+          "name": "WOMAC pain",
+          "unit": "points (0–10)",
+          "series": [
+            {
+              "name": "Placebo",
+              "values": [
+                5.2,
+                4.51391,
+                4.33778,
+                4.2571,
+                4.21082,
+                4.1808,
+                4.15976,
+                4.14418,
+                4.1322,
+                4.12268,
+                4.11495,
+                4.10854,
+                4.10314
+              ]
+            },
+            {
+              "name": "Naproxen",
+              "values": [
+                5.2,
+                3.59424,
+                3.43879,
+                3.38005,
+                3.34919,
+                3.33017,
+                3.31727,
+                3.30795,
+                3.30089,
+                3.29537,
+                3.29093,
+                3.28728,
+                3.28423
+              ]
+            }
+          ],
+          "digits": 2
+        }
+      ],
+      "credit": "Boucher 2018, Table 2 · fixed effects from nlmixr2lib, independent calculation",
+      "note": "Non-flare trial design. Modeled weekly arm means over 12 weeks. No dose variable or acute pain prediction. Population model example. No individual prediction or measurement.",
+      "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Boucher_2018_naproxen_mbma.R",
+      "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "order": 32,
+  "category": "Medicines",
+  "id": "lansoprazole",
+  "name": "Lansoprazole",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Stomach acid",
+  "status": "study",
+  "refs": {
+    "Paper": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/"
+  },
+  "focus": "Compare first-six-hour stomach pH across the three study treatments.",
+  "limit": "The published hourly summaries cannot reconstruct continuous readings.",
+  "evidence": "Ohkuma et al. (2018), Fig. 2 · CC BY 3.0. Ten healthy men, three crossover visits. Famotidine 20 mg, lansoprazole 30 mg or vonoprazan 20 mg. Each time marks the end of a one-hour interval. No instantaneous pH or baseline. Estimated means from figure markers. Error bars omitted.",
+  "related": [],
+  "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/acid/lansoprazole.json",
+    "primary": "Previous hour · mean gastric pH",
+    "pathway": {
+      "route": "study",
+      "areas": [
+        "stomach",
+        "gland"
+      ],
+      "signals": {
+        "ph": "0-0"
+      },
+      "process": "acid"
+    }
+  }
+}

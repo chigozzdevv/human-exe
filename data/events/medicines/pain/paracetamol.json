@@ -1,0 +1,66 @@
+{
+  "order": 1,
+  "category": "Medicines",
+  "id": "paracetamol",
+  "name": "Paracetamol tablet",
+  "route": "Oral tablet",
+  "aliases": [
+    "apap",
+    "paracetamol",
+    "acetaminophen"
+  ],
+  "subcategory": "Pain and inflammation",
+  "status": "model",
+  "refs": {
+    "PK-Sim": "https://github.com/Open-Systems-Pharmacology/Paracetamol-Model",
+    "Food comparison": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9232434/",
+    "Snapshot": "https://github.com/Open-Systems-Pharmacology/Paracetamol-Model/blob/25c711511186ca64432a52320afa06f4a152f05e/Paracetamol-Model.json"
+  },
+  "focus": "Drug in plasma and selected metabolites.",
+  "limit": "Tablet exposure cannot predict pain relief or injury.",
+  "evidence": "Morse et al. (2022), Table 2 · independent fixed-effects computation. Fasted film-coated tablet component, 1000 mg reference. Standardized clearance and volume parameters from the 70 kg model. Oral studies used a combination with ibuprofen. Only paracetamol is computed. No metabolites, interactions or pain outcomes. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "gap": "Plasma only. No PK-Sim metabolites, pain relief or injury prediction.",
+  "terms": "Morse article CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ Independent model calculation. PK-Sim observations excluded.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/pain/paracetamol.json",
+    "primary": "Plasma concentration",
+    "preparations": {
+      "fasted paracetamol": 0,
+      "paracetamol fasted": 0,
+      "fed paracetamol": 1,
+      "paracetamol fed": 1
+    },
+    "pathway": [
+      {
+        "route": "tablet",
+        "areas": [
+          "absorption",
+          "portal",
+          "liver",
+          "heart",
+          "plasma"
+        ],
+        "signals": {
+          "plasma": "0-0"
+        },
+        "release": "paracetamol/0"
+      },
+      {
+        "route": "tablet",
+        "areas": [
+          "absorption",
+          "portal",
+          "liver",
+          "heart",
+          "plasma"
+        ],
+        "signals": {
+          "plasma": "0-0"
+        },
+        "release": "paracetamol/1"
+      }
+    ]
+  }
+}

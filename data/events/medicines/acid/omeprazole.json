@@ -1,0 +1,28 @@
+{
+  "order": 30,
+  "category": "Medicines",
+  "id": "omeprazole",
+  "name": "Omeprazole",
+  "route": "Oral, enteric-coated",
+  "aliases": [],
+  "subcategory": "Stomach acid",
+  "status": "recording",
+  "refs": {
+    "Archive": "https://zenodo.org/records/23622747",
+    "Project": "https://github.com/matthiaskoenig/omeprazole-model",
+    "Model XML": "https://github.com/matthiaskoenig/omeprazole-model/blob/0.9.0/models/omeprazole_body_flat.xml"
+  },
+  "focus": "Active stomach proton pumps and gastric pH on the same clock.",
+  "limit": "Acidity cannot tell us how much discomfort a person feels.",
+  "evidence": "Ran 481 time points over eight simulated hours, with a no-input control and tighter numerical tolerances. The fixed example has no personal calibration.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/acid/omeprazole.json",
+    "primary": "Active proton pumps",
+    "transport": {
+      "route": "oral",
+      "effect": "gastric"
+    }
+  }
+}

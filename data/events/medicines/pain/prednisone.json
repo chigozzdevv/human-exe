@@ -1,0 +1,27 @@
+{
+  "order": 6,
+  "category": "Medicines",
+  "id": "prednisone",
+  "name": "Prednisone",
+  "route": "Injection scenario",
+  "aliases": [],
+  "subcategory": "Pain and inflammation",
+  "status": "archive",
+  "refs": {
+    "Scenario": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Prednisone.json",
+    "Engine": "https://pulse.kitware.com/_drugs_methodology.html"
+  },
+  "focus": "Plasma prednisone in the archived simulation.",
+  "limit": "Research injection scenario only. No inflammation signal or oral treatment outcome.",
+  "evidence": "Verified the archive digest and 26,501 time points across 8.8 minutes. Archived output only.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/pain/prednisone.json",
+    "primary": "Plasma prednisone",
+    "transport": {
+      "route": "injection",
+      "effect": "exposure"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "order": 36,
+  "category": "Medicines",
+  "id": "montelukast",
+  "name": "Montelukast",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Airways and allergy",
+  "status": "model",
+  "refs": {
+    "Playback reference": "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2002/21-409_Singulair_BioPharmr.pdf#page=55",
+    "PK-Sim file": "https://github.com/Open-Systems-Pharmacology/Montelukast-Model/blob/master/Montelukast.json"
+  },
+  "focus": "Trace the fitted lag, absorption and decline in plasma.",
+  "limit": "The fit is non-unique and does not measure airway response. The chewable study is separate.",
+  "evidence": "FDA Singulair review, Table 5 adult summary, independent one-compartment fit. Adult 10 mg film-coated tablet. A lagged first-order model matches the reported AUC, peak level, peak time and terminal half-life at the summary level. The fit is non-unique and does not measure airway response. The chewable study is separate. Fixed educational example only.",
+  "related": [],
+  "terms": "Computed from four aggregate parameters in the public FDA review. No figures, subject records or sponsor code included.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/airways/montelukast.json",
+    "primary": "Plasma concentration",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "heart",
+        "plasma",
+        "lungs"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "pending": "1-0"
+      }
+    }
+  }
+}

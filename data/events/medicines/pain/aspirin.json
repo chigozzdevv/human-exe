@@ -1,0 +1,67 @@
+{
+  "order": 3,
+  "category": "Medicines",
+  "id": "aspirin",
+  "name": "Enteric-coated aspirin",
+  "route": "Enteric-coated tablet or capsule",
+  "aliases": [
+    "aspirin",
+    "acetylsalicylic acid",
+    "enteric-coated acetylsalicylic acid",
+    "enteric-coated tablet",
+    "enteric-coated capsule"
+  ],
+  "subcategory": "Pain and inflammation",
+  "status": "model",
+  "refs": {
+    "Paper": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12433208/",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Koh_2025_aspirin.R",
+    "PDB 5F1A · Salicylate": "https://www.rcsb.org/structure/5F1A"
+  },
+  "focus": "Aspirin and salicylic acid in plasma.",
+  "limit": "Five-day study protocol. No generic single-tablet or platelet prediction.",
+  "evidence": "Koh 2025, Table 1 · fixed effects from nlmixr2lib, independent calculation. Five daily 100 mg study inputs. 68.35 kg reference, 180.16 g/mol. Parallel delayed and first-order absorption. No platelet response. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed. Koh article CC BY-NC 4.0. No clinical observations reproduced.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/pain/aspirin.json",
+    "primary": "Plasma aspirin",
+    "preparations": {
+      "enteric coated tablet": 0,
+      "enteric coated capsule": 1
+    },
+    "binding": "5F1A",
+    "pathway": [
+      {
+        "route": "enteric",
+        "areas": [
+          "absorption",
+          "portal",
+          "liver",
+          "plasma",
+          "binding"
+        ],
+        "signals": {
+          "plasma": "0-0",
+          "product": "1-0"
+        }
+      },
+      {
+        "route": "capsule",
+        "coated": true,
+        "areas": [
+          "absorption",
+          "portal",
+          "liver",
+          "plasma",
+          "binding"
+        ],
+        "signals": {
+          "plasma": "0-0",
+          "product": "1-0"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "order": 34,
+  "category": "Medicines",
+  "id": "ondansetron",
+  "name": "Ondansetron",
+  "route": "Intravenous",
+  "aliases": [],
+  "subcategory": "Nausea",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1046/j.1365-2125.1998.00756.x",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/deAlwis_1998_ondansetron.R",
+    "PDB 6W1M · Ondansetron": "https://www.rcsb.org/structure/6W1M"
+  },
+  "focus": "Drug concentration in plasma during the study window.",
+  "limit": "Use the adult subset. No nausea score.",
+  "evidence": "de Alwis 1998 · fixed effects from nlmixr2lib, independent calculation. 8 mg IV over 15 minutes. Healthy adult male example, 35 y, 70 kg. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/nausea/ondansetron.json",
+    "primary": "Plasma concentration",
+    "binding": "6W1M",
+    "pathway": {
+      "route": "infusion",
+      "areas": [
+        "heart",
+        "lungs",
+        "artery",
+        "plasma",
+        "binding"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      },
+      "release": "ondansetron/0"
+    }
+  }
+}

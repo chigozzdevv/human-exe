@@ -1,0 +1,39 @@
+{
+  "order": 5,
+  "category": "Medicines",
+  "id": "naproxen",
+  "name": "Naproxen",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Pain and inflammation",
+  "status": "model",
+  "refs": {
+    "Paper": "https://doi.org/10.1002/psp4.12299",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Boucher_2018_naproxen_mbma.R",
+    "PDB 3NT1 · Naproxen": "https://www.rcsb.org/structure/3NT1"
+  },
+  "focus": "Study-average osteoarthritis pain scores over weeks.",
+  "limit": "Summary-level evidence only. No acute or individual pain trajectory.",
+  "evidence": "Boucher 2018, Table 2 · fixed effects from nlmixr2lib, independent calculation. Non-flare trial design. Modeled weekly arm means over 12 weeks. No dose variable or acute pain prediction. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/pain/naproxen.json",
+    "primary": "WOMAC pain",
+    "binding": "3NT1",
+    "pathway": {
+      "route": "study",
+      "areas": [
+        "plasma",
+        "binding",
+        "joint"
+      ],
+      "signals": {
+        "score": "0-1"
+      },
+      "primary": "0-1",
+      "process": "pain"
+    }
+  }
+}

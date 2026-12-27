@@ -1,0 +1,45 @@
+{
+  "order": 2,
+  "category": "Medicines",
+  "id": "ibuprofen",
+  "name": "Ibuprofen tablet",
+  "route": "Oral tablet",
+  "aliases": [
+    "ibuprofen"
+  ],
+  "subcategory": "Pain and inflammation",
+  "status": "illustration",
+  "refs": {
+    "Food comparison": "https://pubmed.ncbi.nlm.nih.gov/25784216/",
+    "Paper": "https://doi.org/10.1007/s13318-022-00766-9",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Morse_2022_ibuprofen.R",
+    "PDB 4PH9 · Ibuprofen": "https://www.rcsb.org/structure/4PH9"
+  },
+  "focus": "Compare two absorption rates and inspect ibuprofen bound to mouse COX-2.",
+  "limit": "No pain relief or individual dose prediction.",
+  "evidence": "Normalized first-order input and loss. The crystallographic pose is a separate structural reference.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "primary": "Example input",
+    "model": "ibuprofen",
+    "binding": "4PH9",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "heart",
+        "plasma",
+        "binding"
+      ],
+      "signals": {
+        "pending": "0-0",
+        "plasma": "0-1",
+        "removed": "0-2"
+      },
+      "primary": "0-1"
+    }
+  }
+}

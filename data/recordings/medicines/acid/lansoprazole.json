@@ -1,0 +1,68 @@
+{
+  "id": "lansoprazole",
+  "tracks": [
+    {
+      "title": "Lansoprazole · hourly gastric pH",
+      "kind": "Figure estimate",
+      "clock": "minutes",
+      "time": [
+        60,
+        120,
+        180,
+        240,
+        300,
+        360
+      ],
+      "origin": "Oral administration",
+      "credit": "Ohkuma et al. (2018), Fig. 2 · CC BY 3.0",
+      "note": "Ten healthy men, three crossover visits. Famotidine 20 mg, lansoprazole 30 mg or vonoprazan 20 mg. Each time marks the end of a one-hour interval. No instantaneous pH or baseline. Estimated means from figure markers. Error bars omitted.",
+      "groups": [
+        {
+          "name": "Previous hour · mean gastric pH",
+          "unit": "pH",
+          "series": [
+            {
+              "name": "Lansoprazole",
+              "values": [
+                2.1,
+                2.9,
+                3.1,
+                3.1,
+                3.3,
+                2.9
+              ]
+            },
+            {
+              "name": "Famotidine",
+              "values": [
+                2.4,
+                4.8,
+                5.1,
+                5.1,
+                4.4,
+                4.4
+              ]
+            },
+            {
+              "name": "Vonoprazan",
+              "values": [
+                2.2,
+                3.7,
+                4.3,
+                4.6,
+                5.6,
+                4.8
+              ]
+            }
+          ],
+          "statistic": "Approximate mean",
+          "rounding": 0.1,
+          "digits": 1
+        }
+      ],
+      "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/",
+      "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
+      "missing": "No missing samples on selected grid. No extrapolation."
+    }
+  ]
+}

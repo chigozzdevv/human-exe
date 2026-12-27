@@ -1,0 +1,39 @@
+{
+  "order": 38,
+  "category": "Medicines",
+  "id": "levocetirizine",
+  "name": "Levocetirizine",
+  "route": "Oral tablet",
+  "aliases": [],
+  "subcategory": "Airways and allergy",
+  "status": "model",
+  "refs": {
+    "Skin study": "https://doi.org/10.1016/j.jaci.2005.04.010",
+    "Paper": "https://doi.org/10.3390/pharmaceutics16010146",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Jeong_2024_levocetirizine.R"
+  },
+  "focus": "Visualize drug exposure and the size of a histamine skin reaction.",
+  "limit": "Adult concentration data and pediatric skin-response data came from different cohorts. Keep them separate.",
+  "evidence": "Jeong 2024 · fixed effects from nlmixr2lib, independent calculation. Single fasted 5 mg tablet. Adult male reference, 66.97 kg, 1.76 m², albumin 47 g/L. Pediatric skin data excluded. Population model example. No individual prediction or measurement.",
+  "related": [],
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/airways/levocetirizine.json",
+    "primary": "Plasma concentration",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "heart",
+        "plasma",
+        "kidney"
+      ],
+      "signals": {
+        "plasma": "0-0"
+      },
+      "release": "levocetirizine/0"
+    }
+  }
+}

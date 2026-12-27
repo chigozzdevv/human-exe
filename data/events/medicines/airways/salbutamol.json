@@ -1,0 +1,34 @@
+{
+  "order": 35,
+  "category": "Medicines",
+  "id": "salbutamol",
+  "name": "Salbutamol inhaler",
+  "route": "Inhaled aerosol",
+  "aliases": [
+    "salbutamol",
+    "albuterol",
+    "albuterol inhaler"
+  ],
+  "subcategory": "Airways and allergy",
+  "status": "recording",
+  "refs": {
+    "Pulse": "https://pulse.kitware.com/_drugs_methodology.html",
+    "Archive": "https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Albuterol.json",
+    "PDB 7DHI": "https://www.rcsb.org/structure/7DHI"
+  },
+  "focus": "Follow the inhaled aerosol from the mouth into both lungs, then inspect its receptor and the changing breathing resistance.",
+  "limit": "Aerosol measurements describe six regions. Local particle paths are illustrative. The resistance trace does not measure individual airway diameters.",
+  "evidence": "A 330-second Pulse inhaler run with 16,501 samples, plus a separate receptor structure.",
+  "related": [],
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/airways/salbutamol.json",
+    "primary": "Inspiratory resistance",
+    "transport": {
+      "route": "inhaled",
+      "effect": "aerosol",
+      "analyte": "Salbutamol"
+    },
+    "binding": "7DHI"
+  }
+}

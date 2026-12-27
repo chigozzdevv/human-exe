@@ -1,0 +1,44 @@
+{
+  "order": 4,
+  "category": "Medicines",
+  "id": "diclofenac",
+  "name": "Diclofenac",
+  "route": "Oral",
+  "aliases": [],
+  "subcategory": "Pain and inflammation",
+  "status": "model",
+  "refs": {
+    "Playback reference": "https://doi.org/10.1208/s12248-012-9324-y",
+    "diclofenac model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Henin_2012_diclofenac.R",
+    "Paper": "https://doi.org/10.1038/s41540-018-0062-3",
+    "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Thiel_2018_diclofenac_painrelief.R",
+    "PDB 1PXX · Diclofenac": "https://www.rcsb.org/structure/1PXX"
+  },
+  "focus": "Follow release after gastric emptying and absorption through successive intestinal segments.",
+  "limit": "Actual residence varies. The model does not measure pain relief.",
+  "evidence": "Hénin et al. 2012, Tables II and III. Fasted enteric-coated 50 mg tablet in the 70 kg reference. Intestinal transitions at 2, 3.17 and 4.39 hours combine a representative gastric residence with population small bowel transit times. Actual residence varies. The model does not measure pain relief. Fixed educational example only.",
+  "related": [],
+  "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
+  "playback": {
+    "kind": "recorded",
+    "recording": "medicines/pain/diclofenac.json",
+    "primary": "Plasma concentration",
+    "binding": "1PXX",
+    "pathway": {
+      "route": "tablet",
+      "areas": [
+        "absorption",
+        "portal",
+        "liver",
+        "heart",
+        "plasma",
+        "binding"
+      ],
+      "signals": {
+        "plasma": "0-0",
+        "pending": "1-0",
+        "removed": "3-0"
+      }
+    }
+  }
+}
