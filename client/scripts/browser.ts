@@ -1,0 +1,265 @@
+import type { Elements, InputId } from '../src/ui/elements.ts'
+declare const eventIds: readonly string[]
+declare global {
+  interface Window {
+    referenceMale:boolean
+    webkit: { messageHandlers: { probe: { postMessage(message: string): void }, frame?:{postMessage(key:string):Promise<string>} } }
+  }
+}
+const report = (line: string) => window.webkit.messageHandlers.probe.postMessage(String(line))
+const logError=console.error
+console.error=(...errors)=>{
+  logError(...errors)
+  if(errors.some(v=>String(v).includes('THREE.WebGLProgram'))) report('failure '+errors.join(' '))
+}
+const assert = (ok: unknown, context: string | null) => { if (!ok) throw Error(context ?? "Browser check failed") }
+const el = <K extends keyof Elements>(id: K): Elements[K] => {
+  const node = document.querySelector<Elements[K]>('#' + id)
+  if (!node) throw Error('Missing element ' + id)
+  return node
+}
+const next = () => new Promise<number>(resolve => requestAnimationFrame(resolve))
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+function set(id: InputId, value: number | string, action = 'input') {
+  el(id).value = String(value)
+  el(id).dispatchEvent(new Event(action, { bubbles: true }))
+}
+function summarize(values: number[]) {
+  values.sort((a, b) => a - b)
+  const sample = (p: number) => +values[Math.floor((values.length - 1) * p)].toFixed(2)
+  return { n: values.length, median: sample(0.5), p95: sample(0.95), max: sample(1) }
+}
+function checkPicker() {
+  const header = document.querySelector('header')!
+  const picker = header.querySelector('.body-picker')
+  const edge = header.getBoundingClientRect().right - parseFloat(getComputedStyle(header).paddingRight)
+  assert(picker && Math.abs(picker.getBoundingClientRect().right - edge) < 1, 'Right-aligned body picker')
+  assert(picker?.querySelectorAll('button').length === 2 && picker.querySelectorAll('[aria-pressed=true]').length === 1, 'Body toggle')
+  assert(!header.querySelector('#reference, .row'), 'Unexpected playback header controls')
+}
+async function editPrompt() {
+  const edit = document.getElementById('edit')
+  if (!edit) return
+  edit.click()
+  await next()
+}
+async function menuAction(name:string) {
+  document.querySelector<HTMLButtonElement>('.brand')!.click()
+  await next()
+  const item=Array.from(document.querySelectorAll<HTMLButtonElement>('#app-menu button')).find(n=>n.textContent===name)
+  if(!item||!item.getClientRects().length)throw Error('Missing menu entry '+name)
+  item.click()
+  await next()
+}
+async function checkPlaybackChat() {
+  const dock = el('describe')
+  const position = el('seek').value
+  assert(dock.contains(el('transport')) && !dock.querySelector('textarea'), 'One playback control')
+  dock.querySelector<HTMLButtonElement>('#open-chat')!.click()
+  await next()
+  assert(document.activeElement === el('prompt') && !dock.querySelector('#transport'), 'Chat replaces playback')
+  assert(dock.contains(el('play')), 'Playback is available inside chat')
+  dock.querySelector<HTMLButtonElement>('#close-chat')!.click()
+  await next()
+  assert(el('seek').value === position && dock.contains(el('transport')), 'Chat preserves playback position')
+}
+async function ready(checkStart=false) {
+  const start=performance.now()
+  while(document.querySelector('#choose .load')){
+    const error=document.querySelector('#choose .load button')
+    assert(!error,error?.textContent??'Anatomy failed')
+    assert(performance.now()-start<25000,'Anatomy did not become ready')
+    if(checkStart)assert(Number(el('seek').value)===0,'Playback moved before the anatomy was ready')
+    await next()
+  }
+  await next()
+  return Math.round(performance.now()-start)
+}
+async function play(request: string, chart: boolean) {
+  await editPrompt()
+  set('prompt', request)
+  await next()
+  assert(!el('run').disabled, el('review').textContent)
+  el('run').click()
+  await next()
+  const expected = request === 'Coffee' ? 'coffee' : request === 'Deep breathing in 10 seconds' ? 'breath' : request.split(' ')[0].toLowerCase()
+  assert(window.humanSync?.load()?.plan.event === expected, 'wrong event for ' + request)
+  assert(Number(el('seek').max) === (expected === 'coffee' ? 30 : 10), 'wrong duration for ' + request)
+  if (!chart) {
+    checkPicker()
+    assert(el('edit').closest('#app-menu'), 'Edit prompt belongs in the playback menu')
+  }
+  const setupMs=chart?0:await ready(true)
+  const start = performance.now()
+  const sections=new Map<string,number[]>()
+  let previous = start
+  const intervals = [],cadence:number[]=[]
+  let stamp=0
+  while (el('play').textContent === 'Pause') {
+    const current=await next()
+    if(stamp)cadence.push(current-stamp)
+    stamp=current
+    const now = performance.now()
+    const name=el('title').textContent??'body'
+    if(!sections.has(name))sections.set(name,[])
+    sections.get(name)!.push(now-previous)
+    intervals.push(now - previous)
+    previous = now
+  }
+  const duration = previous - start
+  assert(el('play').textContent === 'Restart', 'playback stopped')
+  assert(el('chart').hidden !== chart, request + ' unexpected presentation ' + el('scale').textContent)
+  if (!chart) await checkPlaybackChat()
+  if (!chart && expected==='losartan') {
+    for (const t of [7.14,7.42,7.84,8.64,7.84]) {
+      set('seek',t)
+      await ready()
+      assert(!el('scene').hidden && el('chart').hidden && Math.abs(Number(el('seek').value)-t)<.01,'Artery replay at '+t)
+    }
+  }
+  const seeks = []
+  for (let i = 0; i < 60; i++) {
+    const before = performance.now()
+    const t = (i * 37 % 61) * Number(el('seek').max) / 60
+    set('seek', t)
+    await next()
+    assert(el('film').textContent?.startsWith(t.toFixed(1)), 'seek ' + t + ' ' + el('film').textContent)
+    seeks.push(performance.now() - before)
+  }
+  const time = el('time').textContent, value = el('value').textContent
+  if(!chart) {
+    await menuAction('Measurements')
+    assert(el('signal').getClientRects().length,'Signal selector is visible')
+  }
+  el('inspect').click()
+  set('seek', 0)
+  await next()
+  el('restore').click()
+  await next()
+  assert(el('time').textContent === time && el('value').textContent === value, 'bookmark')
+  if(request==='Coffee')report(JSON.stringify({views:[...sections.entries()].map(([name,v])=>[name,summarize(v)])}))
+  report(JSON.stringify({ request, setupMs, duration, fps: +(intervals.length * 1000 / duration).toFixed(2),
+    frameMs: summarize(intervals), cadenceMs: cadence.length?summarize(cadence):null, seekMs: summarize(seeks), scale: el('scale').textContent }))
+}
+async function frames() {
+  async function capture(key:string) {
+    await ready()
+    await wait(480)
+    await next()
+    report(await window.webkit.messageHandlers.frame!.postMessage(key))
+  }
+  assert(!el('scene').hidden,'Frame test requires WebGL 2')
+  if(window.referenceMale) document.querySelectorAll<HTMLButtonElement>('.body-picker button')[1].click()
+  await capture('body')
+  for (const organ of ['Heart','Stomach','Small intestine']) {
+    set('prompt',organ)
+    await next()
+    assert(!el('run').disabled,'Unsupported anatomy '+organ)
+    el('run').click()
+    await wait(810)
+    await capture(organ.toLowerCase().replace(' ','-'))
+  }
+  set('prompt','Show me what happens inside my body after drinking coffee. Compress eight hours into 30 seconds and slow down at the brain.')
+  await next()
+  assert(!el('run').disabled,'Tour request')
+  el('run').click()
+  await next()
+  await ready(true)
+  await wait(600)
+  if (el('play').textContent==='Pause') el('play').click()
+  for(const t of [.2,.7,1.2,2,3,4,5.5,6.7,8,9.5,11,13,15,17,19,21,23,25,26.5,27,27.4,27.7,28,28.3,28.6,29,29.3,30]){
+    set('seek',t)
+    await capture('stage-'+String(t*10).padStart(3,'0'))
+  }
+  report('complete')
+}
+async function verify() {
+  report(navigator.userAgent+' · '+document.visibilityState)
+  report('Mounted '+Boolean(document.getElementById('prompt'))+' · '+window.innerWidth+'×'+window.innerHeight)
+  for (let i = 0; i < 120 && !document.getElementById('prompt'); i++) await wait(25)
+  for(let i=0;i<240 && !el('scene').hidden && !el('scene').dataset.scale; i++) {
+    if(i===15 || i===90) report('Waiting for anatomy '+document.visibilityState+' '+el('notice').textContent)
+    await wait(25)
+  }
+  report('Stage '+JSON.stringify({buttons:document.querySelectorAll('.zoom button').length,scale:el('scene').dataset.scale,notice:el('notice').textContent}))
+  assert(!document.querySelector('#browse, #structures, .tools, .systems'), 'Anatomy menus should be absent')
+  assert(document.querySelectorAll('.zoom button').length === (el('scene').hidden ? 0 : 2), 'Zoom controls')
+  assert(!document.querySelector('#finder, #matches, .prompt-field button[type="button"]'), 'Event menu should be absent')
+  checkPicker()
+  assert(!document.querySelector('#app-menu')?.textContent?.includes('Inspect body'), 'Duplicate body control')
+  assert(el('sources').textContent === 'Credits', 'Credits menu item')
+  el('sources').click()
+  assert(el('evidence').open && el('evidence').querySelector('h2')?.textContent === 'Credits', 'Credits dialog')
+  el('evidence').close()
+  el('prompt').focus()
+  await ready()
+  await wait(600)
+  const gpu = !el('scene').hidden
+  report('WebGL ' + gpu + ' · ' + el('scene').width + '×' + el('scene').height)
+  if(window.webkit.messageHandlers.frame) return frames()
+  if(gpu) {
+    const picker=document.querySelectorAll<HTMLButtonElement>('.body-picker button')
+    for(const n of [1,0,1,0]) {
+      picker[n].click()
+      await next()
+    }
+    await ready()
+    assert(picker[0].getAttribute('aria-pressed')==='true','Body changed after a delayed load')
+  }
+  const bottom = el('run').getBoundingClientRect().bottom
+  const line = el('prompt').clientHeight
+  set('prompt', 'Follow coffee for eight hours in thirty seconds.\nSlow down at the brain.')
+  await next()
+  assert(el('prompt').clientHeight > line && !el('run').disabled, 'Multiline prompt')
+  assert(el('review').hidden && !el('review').textContent && !el('review').parentElement?.offsetHeight, 'No prompt summary')
+  assert(Math.abs(el('run').getBoundingClientRect().bottom - bottom) < 1, 'Stationary send button')
+  await play('Coffee', !gpu)
+  await play('Exercise in 10 seconds', !gpu)
+  await play('Deep breathing in 10 seconds', !gpu)
+  await play('Losartan in 10 seconds', !gpu)
+  if(gpu){
+    document.querySelector<HTMLButtonElement>('.dismiss-details')!.click()
+    await menuAction('Chart')
+  }
+  assert(!el('chart').hidden,'Chart from playback')
+  el('values').click()
+  assert(el('table').rows.length === 482, 'losartan rows')
+  el('table-dialog').close()
+  await wait(300)
+  assert(window.humanSync?.load()?.plan.event === 'losartan', 'save')
+  assert(eventIds.length === 117, 'catalog size')
+  let runs = 0, signals = 0
+  for (const id of eventIds) {
+    await editPrompt()
+    set('prompt', id)
+    await next()
+    assert(!el('run').disabled,id+' · '+el('review').textContent)
+    assert(el('review').hidden && !el('review').textContent, 'No automatic summary for ' + id)
+    const count = Math.max(1, el('selection').options.length)
+    if (count > 1) assert(el('selection').getClientRects().length, 'Available runs for ' + id)
+    for (let i = 0; i < count; i++) {
+      await editPrompt()
+      if (count > 1) { set('selection', i, 'change'); await next() }
+      el('run').click()
+      await next()
+      set('seek', 15)
+      await next()
+      assert(el('readings').hidden === false, id + ' did not start')
+      assert(window.humanSync?.load()?.plan.event === id, 'saved event ' + id)
+      const time = el('time').textContent
+      for (const item of el('signal').options) {
+        set('signal', item.value, 'change')
+        await next()
+        assert(el('value').textContent && el('time').textContent === time, 'signal ' + id)
+        signals++
+      }
+      runs++
+    }
+  }
+  assert(runs===142,'All 142 runs')
+  report(JSON.stringify({ catalog: eventIds.length, runs, signals }))
+  report('complete')
+}
+addEventListener('error', e => report('failure ' + e.message))
+addEventListener('unhandledrejection', e => report('failure ' + e.reason))
+addEventListener('load', () => verify().catch(e => report('failure ' + e.message + ' ' + e.stack)))

@@ -1,0 +1,82 @@
+import Metal
+import AppKit
+import WebKit
+
+let options = ProcessInfo.processInfo.arguments
+let captures = options.contains("--frames")
+let phone = options.contains("--phone")
+let male = options.contains("--male")
+let folder = FileManager.default.temporaryDirectory.appendingPathComponent("human-\(UUID().uuidString)")
+if captures {
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    print("Playback frames", folder.path)
+}
+
+final class Frame: NSObject, WKScriptMessageHandlerWithReply {
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage,
+        replyHandler: @escaping (Any?, String?) -> Void) {
+        guard let page = message.webView, let name = message.body as? String,
+            name.range(of: "^[a-z0-9-]+$", options: .regularExpression) != nil else {
+            return replyHandler(nil, "Invalid frame")
+        }
+        page.takeSnapshot(with: nil) { image, error in
+            guard let data = image?.tiffRepresentation, let bitmap = NSBitmapImageRep(data: data),
+                let png = bitmap.representation(using: .png, properties: [:]) else {
+                return replyHandler(nil,error?.localizedDescription ?? "Empty WebKit frame")
+            }
+            do {
+                try png.write(to: folder.appendingPathComponent(name + ".png"))
+                replyHandler(name, nil)
+            } catch {
+                replyHandler(nil, error.localizedDescription)
+            }
+        }
+    }
+}
+
+final class Probe: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        let output = message.body as? String ?? "invalid result"
+        print(output)
+        fflush(stdout)
+        if output.hasPrefix("failure") { exit(1) }
+        if output == "complete" { exit(0) }
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        print(error)
+        exit(1)
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { exit(1) }
+}
+
+print("Metal device", MTLCreateSystemDefaultDevice()?.name ?? "unavailable")
+let app = NSApplication.shared
+app.setActivationPolicy(.accessory)
+let probe = Probe()
+let config = WKWebViewConfiguration()
+config.websiteDataStore = .nonPersistent()
+if #available(macOS 14.0, *) { config.preferences.inactiveSchedulingPolicy = .none }
+config.userContentController.add(probe, name: "probe")
+if captures {
+    config.userContentController.addScriptMessageHandler(Frame(), contentWorld: .page, name: "frame")
+}
+let script = try String(contentsOfFile: "assets/browser.js", encoding: .utf8)
+let flags = "window.referenceMale=\(male);"
+config.userContentController.addUserScript(WKUserScript(source: flags + script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+let frame = NSRect(x: 0, y: 0, width: phone ? 390 : 1140, height: phone ? 800 : 760)
+let window = NSWindow(contentRect: frame, styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+let page = WKWebView(frame: frame, configuration: config)
+page.navigationDelegate = probe
+window.contentView = page
+window.title = "Human.exe playback check"
+window.center()
+window.makeKeyAndOrderFront(nil)
+let url = URL(fileURLWithPath: "index.html")
+page.loadFileURL(url, allowingReadAccessTo: url)
+DispatchQueue.main.asyncAfter(deadline: .now() + 140) {
+    print("failure: browser test timed out")
+    exit(1)
+}
+app.run()

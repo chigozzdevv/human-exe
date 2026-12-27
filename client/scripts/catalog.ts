@@ -1,0 +1,120 @@
+import { readFileSync,writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { definitions,transports } from './data.ts'
+import { library,resolve,type Definition,type Entry,type EventFile } from '#events'
+import type { Track } from '#simulation'
+
+const paths=new Map(Object.entries(definitions as Record<string,EventFile>).map(([file,e])=>[e.id,file]))
+const categories=new Map<string,Entry[]>()
+for(const entry of library.values()){
+  const list=categories.get(entry.category)??[]
+  list.push(entry)
+  categories.set(entry.category,list)
+}
+
+function fileFor(entry:Entry) {
+  const file=paths.get(entry.id)!
+  const {order,playback}=definitions[file] as EventFile
+  const group=file.split('/')[0]
+  return {file,order:String(order).padStart(3,'0'),playback,group}
+}
+
+function mechanism(rule:Definition) {
+  if(rule.kind==='directed')return 'Caffeine and metabolites'
+  if(rule.kind==='evidence')throw Error('Missing physiological run')
+  if(rule.rhythm)return 'Serum hormones'
+  if(rule.transport)return 'Drug delivery and response'
+  if(rule.pathway)return 'Exposure and tissue context'
+  if(rule.model==='meal')return 'Digestion and nutrient transfer'
+  if(rule.scene?.type==='digestion')return 'Fluid and nutrient balance'
+  if(rule.scene?.type==='thorax')return 'Cardiorespiratory response'
+  throw Error('No registered anatomy')
+}
+
+function inputs(e:Entry,rule:Definition) {
+  if(rule.kind==='evidence')throw Error('Missing run for '+e.id)
+  const record=rule.recording
+  const sources:string[]=[]
+  const link=(path:string)=>sources.push('['+path.slice(5)+']('+path+')')
+  if(record)link('data/recordings/'+record)
+  if(record&&Object.hasOwn(transports,record))link('data/transport/'+record)
+  if(rule.kind==='directed')link('data/parameters/caffeine.json')
+  else if(rule.model==='meal')link('data/parameters/foods.json')
+  else if(rule.model==='ibuprofen')link('data/parameters/ibuprofen.json')
+  else if(rule.rhythm)link('data/parameters/hormones.json')
+  if(!sources.length)throw Error('Missing inputs for '+e.id)
+  return sources.join(' · ')
+}
+
+function heading(value:string) {
+  return value.replaceAll('|','\\|').replace(/\s+/g,' ').trim()
+}
+function sample(t:Track) {
+  const labels=t.groups.map(g=>g.name+(g.unit?' ('+g.unit+')':'')).join(', ')
+  return '- **'+heading(t.title)+'** · '+t.kind+' · '+t.time[0]+'–'+t.time.at(-1)+' '+t.clock+' · '+t.time.length+' samples · '+heading(labels)
+}
+
+function reference(e:Entry) {
+  const {file,playback,order}=fileFor(e)
+  const links=Object.entries(e.refs).map(([k,v])=>'['+k+']('+v+')')
+  if(playback.kind==='directed')links.push('[Transport assumptions](data/parameters/caffeine.json)')
+  if(playback.kind==='recorded'&&playback.binding) {
+    const structures=new Set([playback.binding,...Object.values(playback.poses??{})])
+    for(const code of structures){
+      const url='https://www.rcsb.org/structure/'+code
+      if(!Object.values(e.refs).includes(url))links.push('[PDB '+code+']('+url+')')
+    }
+  }
+  const summary=[mechanism(playback),e.route, '[Definition](data/events/'+file+')'].filter(Boolean).join(' · ')
+  const runs=e.tracks.map((track,i)=>{
+    const run=resolve(e.id,i)
+    if(!run.depiction&&!run.journey)throw Error('Missing anatomy for '+e.id)
+    if(run.journey)return '- **'+run.name+'** · '+Object.keys(run.signals).length+' model outputs · [Reference time course](data/parameters/caffeine-tour.json)'
+    return sample(track)
+  })
+  const lines=['<a id="event-'+e.id+'"></a>','##### '+order+' · '+e.name,summary,runs.join('\n')]
+  const aliases=e.aliases.filter(a=>a.toLowerCase()!==e.name.toLowerCase())
+  if(aliases.length)lines.push('**Also accepts** · '+aliases.join(', '))
+  if(e.gap)lines.push(e.gap)
+  lines.push(e.limit,links.join(' · '))
+  return lines.join('\n\n')
+}
+
+function contents() {
+  const index:string[]=[],descriptions:string[]=[]
+  for(const [category,list] of categories){
+    const {group}=fileFor(list[0])
+    const node=(prefix:string)=>'<a id="'+prefix+'-'+group+'"></a>'
+    descriptions.push(node('events'),'### '+category)
+    index.push(node('files'),'### '+category)
+    const table=['| Event | Runs | Definition in `data/events/` | Inputs in `data/` |','|---|---:|---|---|']
+    let section=''
+    for(const e of list) {
+      const {file,playback}=fileFor(e)
+      if(e.subcategory&&section!==e.subcategory){
+        section=e.subcategory
+        descriptions.push('#### '+section)
+      }
+      descriptions.push(reference(e))
+      table.push('| ['+heading(e.name)+'](human.md#event-'+e.id+') | '+e.tracks.length+' | ['+file+'](data/events/'+file+') | '+inputs(e,playback)+' |')
+    }
+    index.push(table.join('\n'))
+  }
+  return {index:index.join('\n\n'),descriptions:descriptions.join('\n\n')}
+}
+
+function publish(name:string,begin:string,end:string,content:string) {
+  const file=fileURLToPath(new URL('../../'+name,import.meta.url))
+  const prior=readFileSync(file,'utf8')
+  const start=prior.indexOf(begin),stop=prior.indexOf(end,start)
+  if(start<0||stop<=start)throw Error('Missing section in '+name)
+  const text=prior.slice(0,start)+content+'\n\n'+prior.slice(stop)
+  if(text===prior)return
+  if(!process.argv.includes('--write'))throw Error('Update '+name+' with npm run catalog -- --write')
+  writeFileSync(file,text)
+}
+
+const {index,descriptions}=contents()
+publish('human.md','<a id="events-medicines">','<a id="credits">',descriptions)
+publish('folder.md','<a id="files-medicines">','## Locating shared files',index)
+console.log('Verified',library.size,'event references in',categories.size,'categories')
