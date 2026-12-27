@@ -1,0 +1,79 @@
+{
+  "measurement": "Resting body coordinates in millimetres. Each selected pulmonary sample has more than 6 mm of clearance from the fitted lobe walls at both resolutions.",
+  "level": "The airway index identifies one registered HRA route. Acinar ducts, adjacent sacs and capillary texture represent local anatomy, without reconstructing every respiratory unit.",
+  "reference": "Haefeli-Bleuer and Weibel, Morphometry of the human pulmonary acinus, Anatomical Record, 1988",
+  "doi": "https://doi.org/10.1002/ar.1092200410",
+  "female": {
+    "right": {
+      "point": [-78,1197,-31],
+      "route": 11,
+      "supply": [
+        [-58,1216,-37],
+        [-72,1211,-44],
+        [-84,1194,-35],
+        [-80,1182,-26],
+        [-64,1188,-25]
+      ]
+    },
+    "left": {
+      "point": [89,1225,-9],
+      "route": 40,
+      "supply": [
+        [64,1242,-18],
+        [80,1241,-24],
+        [94,1228,-12],
+        [89,1217,-4],
+        [75,1221,-1]
+      ]
+    },
+    "bronchial": [
+      [93,1203,10,17,0,9.4,1.9],
+      [54,1245,-29,13,1.5,1.4,1.2],
+      [-27,1213,30,22,-8.8,2.1,6.4],
+      [-34,1196,29,13,-1.1,-2.3,0],
+      [-56,1217,-10,12,-1,1,1.4],
+      [-46,1258,-37,17,2.2,-1.8,-2.6],
+      [26,1235,-16,18,2,3,-1]
+    ],
+    "offset": 7.75
+  },
+  "male": {
+    "right": {
+      "point": [-82,1344,-3],
+      "route": 74,
+      "supply": [
+        [-55,1350,-13],
+        [-68,1361,-13],
+        [-85,1347,-6],
+        [-85,1336,8],
+        [-67,1340,15]
+      ]
+    },
+    "left": {
+      "point": [95,1332,-6],
+      "route": 43,
+      "supply": [
+        [62,1350,-9],
+        [82,1357,-5],
+        [94,1337,0],
+        [91,1318,11],
+        [72,1326,17]
+      ]
+    },
+    "bronchial": [
+      [56,1330,34,19,4.5,4.3,3.5],
+      [51,1344,20,15,2,2,-2],
+      [-48,1253,-30,16,2.8,5.9,-3.7],
+      [-57,1346,-49,18,1.8,-2.4,-0.8],
+      [-46,1241,-50,12,0,0.3,-1],
+      [29,1338,-16,17,0,6.2,-5.3],
+      [45,1331,-15,13,1,4.4,-4.8],
+      [50,1345,23,14,4.7,4.2,0.4],
+      [73,1305,17,22,6.7,2.8,0.2],
+      [-40,1251,-28,22,0,7.2,-3.8],
+      [18,1340,-16,11,0,2.1,-1.7]
+    ],
+    "offset": 4.1
+  },
+  "frame": "Bronchial registration anchors contain a position, Gaussian radius and displacement in millimetres. Supply landmarks trace each pulmonary bed between arterial inflow and venous return. The offset expands the lobar surface within the costal envelope."
+}

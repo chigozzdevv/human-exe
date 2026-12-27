@@ -1,0 +1,124 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+import { Vector3 } from 'three'
+import { directed } from '#events'
+import { session } from '#player'
+import { reply } from '#assistant'
+import { coffeeTransport } from '../../src/simulation/caffeine/transport.ts'
+import { vitals } from '../../src/simulation/vitals.ts'
+import { prepare } from '../../src/viewer/atlas/assets.ts'
+import { cardiacScene } from '../../src/viewer/heart/index.ts'
+import { decodeHeart } from '../../src/viewer/heart/surface.ts'
+import { circulationView,passageLight } from '../../src/viewer/flow/course.ts'
+import { passageLimit,passageMarkers } from '../../src/viewer/flow/markers.ts'
+import { circuitLight,circuitPath,circuitPose } from '../../src/viewer/medicine/circuit.ts'
+import type { Handoff } from '../../src/player/transit.ts'
+import { chestPoint } from '../../src/viewer/heart/motion.ts'
+
+for(const body of ['female','male'] as const)test(body+' carries the view and tracer through the same pulmonary circuit',async()=>{
+  const event=directed('coffee')
+  const player=session(event,{event:'coffee',route:'oral',body,horizon:480,seconds:30,halfLife:5,focus:'brain'})
+  const blood=player.cut.intervals.find(s=>s.id==='blood')!
+  const time=(t:number)=>blood.start+(blood.end-blood.start)*t
+  const tissue=await decodeHeart(Uint8Array.from(readFileSync('../studio/assets/interiors/chambers.glb')).buffer)
+  for(const detail of ['overview','anatomy']){
+    const id=detail+'-'+body
+    const atlas=await prepare(Uint8Array.from(gunzipSync(readFileSync('assets/'+id+'.bin.gz'))).buffer,id)
+    const net=atlas.vessels!,heart=cardiacScene(tissue,net),course=circulationView(net)
+    const {lung,steps,passages}=course
+    const junction={span:.13,center:heart.fit.origin,yaw:.42,pitch:.065,shift:0}
+    const p=new Vector3(),q=new Vector3()
+    try{
+      assert.equal(!!lung,detail==='anatomy')
+      const motion={vital:vitals(4.72),heart}
+      heart.align(motion.vital)
+      for(const name of ['renal','forearm','thigh','duct'] as const){
+        const {point,marks,route}=circuitPath(net,name)
+        for(let i=1;i<marks.length;i++){
+          point(marks[i],p)
+          route[i-1].sample(1,q)
+          assert.ok(p.distanceTo(q)<1e-5,body+' / '+name+' / '+i)
+        }
+        for(const aspect of [.474,1.57]){
+          let previous:Vector3|undefined
+          for(let i=0;i<=200;i++){
+            const t=i/200
+            const link:Handoff=name==='renal'?{t:.699,renal:t,weight:1}:
+              {t:.223,renal:0,weight:1,entry:{region:name,progress:t}}
+            const pose=circuitPose(net,junction,aspect,link,motion)
+            assert.ok(pose.span>.11&&pose.span<.59)
+            if(previous)assert.ok(pose.center.distanceTo(previous)<.104*pose.span,name+' at '+t)
+            const light=circuitLight(net,link)
+            assert.ok(light.every(x=>Number.isFinite(x)&&x>0))
+            previous=pose.center
+          }
+        }
+      }
+      for(const {loop,at} of passages)for(const e of at)assert.ok(loop.edges.some(v=>v.index===e))
+      const blank={levels:new Float32Array(net.branches.length)}
+      let last:Vector3|undefined
+      for(let n=0;n<=300;n++){
+        const t=n/300
+        player.seek(time(t))
+        const vital=vitals(coffeeTransport(player.current()).motion)
+        const motion={vital,heart}
+        heart.align(vital)
+        const {center,span}=course.camera(junction,t,1,motion)
+        course.point(t,p,motion)
+        assert.ok(center.distanceTo(p)<.18*span)
+        if(last)assert.ok(center.distanceTo(last)<.05*span)
+        last=center
+        if(n%20===0)passageMarkers(net,blank,vital,passageLight(net,t),()=>assert.fail('Tracer without exposure'))
+      }
+      if(!lung)continue
+      const {bed,region}=lung
+      const step=steps.find(s=>s.branch.index===bed.branch)!
+      const branch=step.branch.index
+      function inspect(){
+        const t=step.start+.5*(step.end-step.start)
+        player.seek(time(t))
+        const state=coffeeTransport(player.current()),vital=vitals(state.motion)
+        heart.align(vital)
+        course.point(t,p,{vital,heart})
+        bed.sample(region,.5,q)
+        chestPoint(q,heart.fit.origin,vital.lung.breath,q)
+        assert.ok(p.distanceTo(q)<1e-8)
+        const positions:number[]=[]
+        let count=0
+        passageMarkers(net,state,vital,passageLight(net,t),(spot,r,alpha,product,index,fraction)=>{
+          assert.ok(r>0&&alpha>0)
+          count++
+          if(index!==branch)return
+          bed.sample(region,fraction,q)
+          assert.ok(spot.distanceTo(q)<1e-9)
+          positions.push(spot.x,spot.y,spot.z,product)
+        })
+        assert.ok(positions.length>0&&count<passageLimit)
+        return positions
+      }
+      const first=inspect()
+      player.seek(0)
+      heart.align(vitals(0))
+      assert.deepEqual(inspect(),first)
+    }finally{heart.dispose();atlas.dispose()}
+  }
+  tissue.dispose()
+})
+
+test('directed circulatory replays use the named segment of the current edit',()=>{
+  for(const focus of ['blood','brain',null]){
+    const player=session(directed('coffee'),{event:'coffee',route:'oral',body:'female',horizon:480,seconds:45,halfLife:5,focus})
+    let before=0
+    for(const [name,detail]of [['right heart',/right ventricle/],['lungs',/oxygen/],['left heart',/left ventricle/],['carotid artery',/left carotid/]] as const){
+      assert.match(reply(player,'Replay the '+name+' at half speed',0),/0.5×/)
+      const {film,clip}=player.current()
+      assert.ok(clip&&clip.end>film&&film>=before-1e-10)
+      before=clip.end
+      player.clock.tick((clip.end-film)*1000)
+      assert.match(reply(player,'What is happening here?',0),detail)
+      player.restore()
+    }
+  }
+})

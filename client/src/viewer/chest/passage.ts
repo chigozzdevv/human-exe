@@ -1,0 +1,102 @@
+import { Float32BufferAttribute,Vector3,type BufferGeometry } from 'three'
+import type { Vitals } from '../../simulation/vitals.ts'
+import { passed } from '../../simulation/perfusion.ts'
+import { geometry } from '../flow/collar.ts'
+import { fraction,scatter,seed } from '../flow/particles.ts'
+import type { Chest } from './fit.ts'
+import type { AcinarConnection } from './connection.ts'
+import { plexus } from './plexus.ts'
+
+type Unit=Chest['sides'][number]
+
+export function microscopicWall(unit:AcinarConnection,source:BufferGeometry){
+  const inverse=unit.tap.frame.clone().invert()
+  const points:Vector3[]=[],index:number[]=[],levels:number[]=[]
+  const {capillaries:first,initial,last,rows,phase}=unit
+  const template=plexus()
+  for(const p of template.points)points.push(p)
+  for(let i=initial;i<last;i++)points.push(new Vector3().fromBufferAttribute(source.attributes.position,i).applyMatrix4(inverse))
+  for(const [i,row]of rows.entries())for(const j of row)levels[j-first]=phase[i]
+  const mouths=new Map<number,number>()
+  for(const [i,b]of unit.ends.entries())for(const k of b.rim){
+    mouths.set(k,points.push(new Vector3().fromBufferAttribute(source.attributes.position,k).applyMatrix4(inverse))-1)
+    levels.push(unit.tap.ports[i].time)
+  }
+  for(let i=unit.first;i<unit.limit;i++){
+    const j=source.index!.getX(i)
+    index.push(j>=first?j-first:mouths.get(j)!)
+  }
+  const wall=geometry({points,index})
+  wall.setAttribute('station',new Float32BufferAttribute(levels,1))
+  return wall
+}
+
+function stalk(unit:AcinarConnection,side:number){
+  const inverse=unit.tap.frame.clone().invert()
+  const points:Vector3[]=[],time:number[]=[],width:number[]=[]
+  const end=unit.ends[side]
+  let total=0
+  const bed=plexus().bed
+  for(let j=end.points.length-1;j>=0;j--){
+    const p=end.points[j].clone().applyMatrix4(inverse)
+    const r=end.radius[j]*1e6
+    if(points.length){
+      const a=width.at(-1)!
+      const area=(r*r+r*a+a*a)/(3*4.64**2)
+      total+=p.distanceTo(points.at(-1)!)*area/bed.volume
+    }
+    points.push(p)
+    width.push(r)
+    time.push(total)
+    if(p.length()>1200)break
+  }
+  function sample(t:number,position:Vector3,axis:Vector3,radial:number,angle:number){
+    let i=0
+    while(i<time.length-2&&time[i+1]<t)i++
+    const a=points[i],b=points[i+1],r=width[i],dr=width[i+1]-r
+    const w=(t-time[i])/(time[i+1]-time[i])
+    const u=dr>.0001?(Math.cbrt(r**3+w*((r+dr)**3-r**3))-r)/dr:w
+    const distance=Math.max(0,r+dr*u-5.8)*radial
+    position.lerpVectors(a,b,u)
+    position.y+=Math.cos(angle)*distance
+    position.z+=Math.sin(angle)*distance
+    axis.subVectors(b,a).normalize()
+    if(!side)axis.negate()
+  }
+  return {sample,total}
+}
+
+export function redCells(unit:Unit,count=384){
+  const {bed}=plexus()
+  const left=stalk(unit.region,0),right=stalk(unit.region,1)
+  const cells=Array.from({length:count},(_,i)=>{
+    const path=bed.route(i)
+    const total=path.duration+left.total+right.total
+    const n=Math.max(1,Math.round(total*1.56))
+    return Array.from({length:n},(_,j)=>({path,total,shift:(j+seed(i))/n,angle:i*2.39,radial:Math.sqrt(scatter(i))*.84}))
+  }).flat()
+  const a=bed.joints[bed.inlet],b=bed.joints[bed.outlet]
+  function advance(i:number,clock:number,p:Vector3,axis:Vector3){
+    const {path,shift,total,angle,radial}=cells[i]
+    const t=fraction(shift+clock/total)*total-left.total
+    if(t<0){
+      left.sample(-t,p,axis,radial,angle)
+      return 0
+    }
+    if(t>path.duration){
+      right.sample(t-path.duration,p,axis,radial,angle)
+      return 1
+    }
+    return path.advect(t/path.duration,p,axis)
+  }
+  function width(p:Vector3){
+    const d=Math.min(p.distanceToSquared(a),p.distanceToSquared(b))
+    if(d<900)return .658
+    if(Math.abs(p.x)>186)return .968
+    return .658+.183*Math.min(1,(d-900)/1280)
+  }
+  function phase(state:Vitals){
+    return passed(unit.bed,state)*60/unit.bed.flow
+  }
+  return {advance,count:cells.length,width,phase}
+}
