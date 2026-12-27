@@ -74,18 +74,37 @@ Human.exe/
 │   │   │   ├── knee.ts
 │   │   │   ├── pack.ts
 │   │   │   ├── path.ts
-│   │   │   ├── queue.ts
 │   │   │   ├── register.ts
 │   │   │   ├── solid.ts
 │   │   │   ├── space.ts
 │   │   │   ├── surface.ts
 │   │   │   └── thorax.ts
-│   │   ├── cortex/
+│   │   ├── arbor/
 │   │   │   ├── archive.ts
 │   │   │   ├── build.ts
+│   │   │   ├── contact.ts
+│   │   │   ├── field.ts
+│   │   │   ├── parts.ts
+│   │   │   ├── reference.ts
+│   │   │   ├── space.ts
+│   │   │   ├── territory.ts
+│   │   │   └── topology.ts
+│   │   ├── cortex/
+│   │   │   ├── archive.ts
+│   │   │   ├── axis.ts
+│   │   │   ├── branches.ts
+│   │   │   ├── build.ts
+│   │   │   ├── capillaries.ts
 │   │   │   ├── contacts.ts
+│   │   │   ├── fit.ts
+│   │   │   ├── mask.ts
 │   │   │   ├── passage.ts
-│   │   │   └── volume.ts
+│   │   │   ├── supply.ts
+│   │   │   ├── volume.ts
+│   │   │   └── wall.ts
+│   │   ├── liver/
+│   │   │   ├── build.ts
+│   │   │   └── vast.ts
 │   │   ├── neural/
 │   │   │   ├── arms.ts
 │   │   │   ├── build.ts
@@ -113,43 +132,68 @@ Human.exe/
 │   │   │   ├── supply.ts
 │   │   │   ├── targets.ts
 │   │   │   └── viscera.ts
+│   │   ├── pial/
+│   │   │   ├── branch.ts
+│   │   │   ├── build.ts
+│   │   │   ├── clearance.ts
+│   │   │   ├── fit.ts
+│   │   │   ├── pack.ts
+│   │   │   └── wall.ts
 │   │   ├── pleura/
 │   │   │   ├── archive.ts
+│   │   │   ├── bronchi.ts
+│   │   │   ├── clearance.ts
 │   │   │   ├── extract.ts
 │   │   │   ├── fit.ts
+│   │   │   ├── integrity.ts
+│   │   │   ├── larynx.ts
+│   │   │   ├── lumen.ts
 │   │   │   ├── perfusion.ts
+│   │   │   ├── reconstruct.ts
 │   │   │   ├── registry.ts
+│   │   │   ├── reserve.ts
+│   │   │   ├── spacing.ts
 │   │   │   ├── supply.ts
 │   │   │   ├── territory.ts
 │   │   │   ├── tree.ts
 │   │   │   └── wall.ts
 │   │   ├── renal/
+│   │   │   ├── corpuscle.ts
 │   │   │   ├── field.ts
 │   │   │   ├── loops.ts
+│   │   │   ├── lumen.ts
+│   │   │   ├── scan.ts
 │   │   │   └── seal.ts
 │   │   ├── vascular/
 │   │   │   ├── bind.ts
 │   │   │   ├── build.ts
 │   │   │   ├── clearance.ts
 │   │   │   ├── fit.ts
-│   │   │   ├── pial.ts
+│   │   │   ├── junction.ts
 │   │   │   ├── seeds.ts
 │   │   │   ├── source.ts
 │   │   │   ├── space.ts
+│   │   │   ├── volumes.ts
 │   │   │   └── wall.ts
 │   │   ├── walls/
 │   │   │   ├── archive.ts
 │   │   │   ├── axial.ts
+│   │   │   ├── branches.ts
 │   │   │   ├── build.ts
 │   │   │   ├── clearance.ts
+│   │   │   ├── decimate.ts
 │   │   │   ├── embed.ts
+│   │   │   ├── gastric.ts
+│   │   │   ├── lumen.ts
 │   │   │   ├── pack.ts
+│   │   │   ├── portal.ts
 │   │   │   ├── refine.ts
 │   │   │   ├── regions.ts
 │   │   │   ├── restore.ts
 │   │   │   ├── shell.ts
 │   │   │   ├── source.ts
-│   │   │   └── space.ts
+│   │   │   ├── space.ts
+│   │   │   └── viscera.ts
 │   │   ├── airways.ts
 │   │   ├── atlas.ts
 │   │   ├── bench.ts
@@ -159,19 +203,20 @@ Human.exe/
 │   │   ├── catalog.ts
 │   │   ├── channel.ts
 │   │   ├── compare.ts
+│   │   ├── cotransporter.ts
 │   │   ├── data.ts
 │   │   ├── engine.ts
 │   │   ├── glb.ts
 │   │   ├── glomerulus.ts
 │   │   ├── gltf.ts
 │   │   ├── lipoprotein.ts
-│   │   ├── liver.ts
 │   │   ├── lungs.ts
 │   │   ├── lymph.ts
 │   │   ├── muscle.ts
 │   │   ├── myocardium.ts
 │   │   ├── pack.ts
 │   │   ├── prepare.ts
+│   │   ├── pump.ts
 │   │   ├── receptor.ts
 │   │   ├── reference.ts
 │   │   ├── release.ts
@@ -273,6 +318,11 @@ Human.exe/
 │   │   │   ├── store.ts
 │   │   │   └── style.css
 │   │   ├── viewer/
+│   │   │   ├── arbor/
+│   │   │   │   ├── bind.ts
+│   │   │   │   ├── course.ts
+│   │   │   │   ├── distance.ts
+│   │   │   │   └── graft.ts
 │   │   │   ├── atlas/
 │   │   │   │   ├── assets.ts
 │   │   │   │   ├── camera.ts
@@ -285,6 +335,7 @@ Human.exe/
 │   │   │   │   ├── registration.ts
 │   │   │   │   ├── render.ts
 │   │   │   │   ├── request.ts
+│   │   │   │   ├── resolution.ts
 │   │   │   │   ├── state.ts
 │   │   │   │   ├── surface.glsl
 │   │   │   │   └── tissue.ts
@@ -292,43 +343,76 @@ Human.exe/
 │   │   │   │   ├── acini.ts
 │   │   │   │   ├── aerosol.ts
 │   │   │   │   ├── alveolus.ts
+│   │   │   │   ├── bifurcation.ts
 │   │   │   │   ├── branches.ts
+│   │   │   │   ├── bronchus.ts
 │   │   │   │   ├── capillaries.ts
+│   │   │   │   ├── connection.ts
 │   │   │   │   ├── fit.ts
 │   │   │   │   ├── index.ts
+│   │   │   │   ├── motion.ts
 │   │   │   │   ├── parenchyma.ts
-│   │   │   │   └── tissue.ts
+│   │   │   │   ├── passage.ts
+│   │   │   │   ├── plexus.ts
+│   │   │   │   ├── tissue.ts
+│   │   │   │   └── ventilation.ts
 │   │   │   ├── endocrine/
 │   │   │   │   ├── fit.ts
 │   │   │   │   ├── granules.ts
 │   │   │   │   └── index.ts
 │   │   │   ├── flow/
 │   │   │   │   ├── arteriole.ts
+│   │   │   │   ├── bed.ts
+│   │   │   │   ├── capillaries.ts
+│   │   │   │   ├── cells.ts
 │   │   │   │   ├── cerebral.ts
+│   │   │   │   ├── collar.ts
 │   │   │   │   ├── cortex.ts
 │   │   │   │   ├── course.ts
+│   │   │   │   ├── descent.ts
 │   │   │   │   ├── envelope.ts
 │   │   │   │   ├── erythrocyte.ts
 │   │   │   │   ├── exchange.ts
+│   │   │   │   ├── fork.ts
+│   │   │   │   ├── glial.ts
 │   │   │   │   ├── iliac.ts
 │   │   │   │   ├── lobes.ts
 │   │   │   │   ├── lumen.ts
 │   │   │   │   ├── markers.ts
 │   │   │   │   ├── palette.ts
 │   │   │   │   ├── particles.ts
+│   │   │   │   ├── perforator.ts
 │   │   │   │   ├── pial.ts
 │   │   │   │   ├── pick.ts
 │   │   │   │   ├── plexus.ts
 │   │   │   │   ├── pressure.ts
 │   │   │   │   ├── receptor.ts
 │   │   │   │   ├── routes.ts
+│   │   │   │   ├── seam.ts
+│   │   │   │   ├── socket.ts
+│   │   │   │   ├── streamline.ts
 │   │   │   │   ├── streams.ts
 │   │   │   │   ├── taper.ts
 │   │   │   │   ├── tracer.ts
+│   │   │   │   ├── tree.ts
 │   │   │   │   ├── ventricles.ts
 │   │   │   │   ├── wall.glsl
 │   │   │   │   ├── walls.ts
 │   │   │   │   └── windows.ts
+│   │   │   ├── gland/
+│   │   │   │   ├── apical.ts
+│   │   │   │   ├── current.ts
+│   │   │   │   ├── fundus.ts
+│   │   │   │   ├── index.ts
+│   │   │   │   ├── join.ts
+│   │   │   │   ├── passage.ts
+│   │   │   │   ├── protein.ts
+│   │   │   │   ├── pump.ts
+│   │   │   │   ├── site.ts
+│   │   │   │   ├── stroma.ts
+│   │   │   │   ├── transit.ts
+│   │   │   │   ├── vessels.ts
+│   │   │   │   └── visit.ts
 │   │   │   ├── gut/
 │   │   │   │   ├── bends.ts
 │   │   │   │   ├── bowel.ts
@@ -337,8 +421,11 @@ Human.exe/
 │   │   │   │   ├── fit.ts
 │   │   │   │   ├── fold.ts
 │   │   │   │   ├── format.ts
+│   │   │   │   ├── granules.ts
 │   │   │   │   ├── index.ts
+│   │   │   │   ├── lining.ts
 │   │   │   │   ├── material.ts
+│   │   │   │   ├── mesentery.ts
 │   │   │   │   ├── mucosa.ts
 │   │   │   │   ├── plexus.ts
 │   │   │   │   ├── pour.ts
@@ -351,25 +438,44 @@ Human.exe/
 │   │   │   │   ├── trace.ts
 │   │   │   │   └── villus.ts
 │   │   │   ├── heart/
+│   │   │   │   ├── chordae.ts
 │   │   │   │   ├── conduit.ts
 │   │   │   │   ├── finish.ts
 │   │   │   │   ├── fit.ts
 │   │   │   │   ├── index.ts
+│   │   │   │   ├── leaflets.ts
 │   │   │   │   ├── motion.ts
+│   │   │   │   ├── ports.ts
+│   │   │   │   ├── sleeve.ts
 │   │   │   │   ├── surface.ts
 │   │   │   │   └── trace.ts
+│   │   │   ├── liver/
+│   │   │   │   ├── enzyme.ts
+│   │   │   │   ├── lens.ts
+│   │   │   │   ├── lobule.ts
+│   │   │   │   ├── perfusion.ts
+│   │   │   │   ├── plates.ts
+│   │   │   │   ├── reticulum.ts
+│   │   │   │   ├── sinusoid.ts
+│   │   │   │   └── tributaries.ts
 │   │   │   ├── lymph/
 │   │   │   │   ├── entry.ts
 │   │   │   │   ├── fit.ts
 │   │   │   │   └── index.ts
 │   │   │   ├── medicine/
 │   │   │   │   ├── camera.ts
+│   │   │   │   ├── circuit.ts
 │   │   │   │   └── transport.ts
 │   │   │   ├── micro/
 │   │   │   │   ├── adipose.ts
+│   │   │   │   ├── apical.ts
 │   │   │   │   ├── artery.ts
 │   │   │   │   ├── barrier.ts
+│   │   │   │   ├── bilayer.ts
+│   │   │   │   ├── brush.ts
+│   │   │   │   ├── cell.ts
 │   │   │   │   ├── channel.ts
+│   │   │   │   ├── contour.ts
 │   │   │   │   ├── corpuscle.ts
 │   │   │   │   ├── epithelium.ts
 │   │   │   │   ├── glia.ts
@@ -380,24 +486,34 @@ Human.exe/
 │   │   │   │   ├── lining.ts
 │   │   │   │   ├── lipid.ts
 │   │   │   │   ├── lipoprotein.ts
-│   │   │   │   ├── lobule.ts
 │   │   │   │   ├── membrane.ts
 │   │   │   │   ├── plasma.ts
 │   │   │   │   ├── reaction.ts
-│   │   │   │   ├── reticulum.ts
-│   │   │   │   ├── sinusoid.ts
+│   │   │   │   ├── registration.ts
+│   │   │   │   ├── sheet.ts
 │   │   │   │   ├── site.ts
 │   │   │   │   ├── slide.ts
 │   │   │   │   ├── specimen.ts
 │   │   │   │   ├── steroid.ts
-│   │   │   │   └── tissue.ts
+│   │   │   │   ├── tissue.ts
+│   │   │   │   ├── transmembrane.ts
+│   │   │   │   └── window.ts
 │   │   │   ├── muscle/
+│   │   │   │   ├── arteriole.ts
+│   │   │   │   ├── bed.ts
 │   │   │   │   ├── bundle.ts
+│   │   │   │   ├── connection.ts
+│   │   │   │   ├── contraction.ts
 │   │   │   │   ├── detail.ts
 │   │   │   │   ├── fibre.ts
 │   │   │   │   ├── fit.ts
 │   │   │   │   ├── index.ts
-│   │   │   │   └── joints.ts
+│   │   │   │   ├── joints.ts
+│   │   │   │   ├── layers.ts
+│   │   │   │   ├── lumen.ts
+│   │   │   │   ├── resistance.ts
+│   │   │   │   ├── sheath.ts
+│   │   │   │   └── transit.ts
 │   │   │   ├── neural/
 │   │   │   │   ├── attachment.ts
 │   │   │   │   ├── index.ts
@@ -408,16 +524,28 @@ Human.exe/
 │   │   │   │   ├── fit.ts
 │   │   │   │   └── vessels.ts
 │   │   │   ├── renal/
+│   │   │   │   ├── capsule.ts
+│   │   │   │   ├── carrier.ts
+│   │   │   │   ├── connection.ts
+│   │   │   │   ├── cotransporter.ts
 │   │   │   │   ├── drainage.ts
+│   │   │   │   ├── epithelium.ts
 │   │   │   │   ├── fit.ts
+│   │   │   │   ├── lens.ts
+│   │   │   │   ├── links.ts
 │   │   │   │   ├── outlet.ts
 │   │   │   │   ├── passage.ts
 │   │   │   │   ├── paths.ts
+│   │   │   │   ├── return.ts
 │   │   │   │   ├── rim.ts
+│   │   │   │   ├── site.ts
 │   │   │   │   ├── sites.ts
+│   │   │   │   ├── tissue.ts
 │   │   │   │   ├── tubule.ts
 │   │   │   │   ├── tuft.ts
-│   │   │   │   └── ureter.ts
+│   │   │   │   ├── ureter.ts
+│   │   │   │   ├── urine.ts
+│   │   │   │   └── visit.ts
 │   │   │   ├── shaders/
 │   │   │   │   ├── anatomy.frag.glsl
 │   │   │   │   └── anatomy.vert.glsl
@@ -430,19 +558,23 @@ Human.exe/
 │   │   │   │   ├── plexus.ts
 │   │   │   │   └── section.ts
 │   │   │   ├── anatomy.ts
+│   │   │   ├── batches.ts
 │   │   │   ├── camera.ts
 │   │   │   ├── geometry.ts
 │   │   │   ├── gestures.ts
 │   │   │   ├── index.ts
 │   │   │   ├── material.ts
 │   │   │   ├── microscope.ts
+│   │   │   ├── normals.ts
+│   │   │   ├── queue.ts
 │   │   │   ├── texture.ts
 │   │   │   ├── tour.ts
 │   │   │   └── visibility.ts
 │   │   ├── assets.d.ts
 │   │   ├── config.ts
 │   │   ├── index.html
-│   │   └── main.tsx
+│   │   ├── main.tsx
+│   │   └── mark.svg
 │   ├── tests/
 │   │   ├── assistant/
 │   │   │   ├── interpret.test.ts
@@ -465,26 +597,39 @@ Human.exe/
 │   │   │   ├── release.test.ts
 │   │   │   └── sync.test.ts
 │   │   └── viewer/
+│   │       ├── acinus.test.ts
+│   │       ├── airway.test.ts
+│   │       ├── arbor.test.ts
 │   │       ├── assets.test.ts
 │   │       ├── atlas.test.ts
+│   │       ├── capillaries.ts
+│   │       ├── carrier.test.ts
 │   │       ├── cerebral.test.ts
 │   │       ├── chest.test.ts
 │   │       ├── circulation.test.ts
 │   │       ├── delivery.test.ts
 │   │       ├── food.test.ts
 │   │       ├── geometry.test.ts
+│   │       ├── gland.test.ts
 │   │       ├── gut.test.ts
 │   │       ├── heart.test.ts
 │   │       ├── journey.test.ts
 │   │       ├── limbs.test.ts
+│   │       ├── liver.test.ts
 │   │       ├── micro.test.ts
+│   │       ├── muscle.test.ts
 │   │       ├── navigation.test.ts
 │   │       ├── nerves.test.ts
 │   │       ├── nutrition.test.ts
+│   │       ├── passage.test.ts
 │   │       ├── pelvis.test.ts
+│   │       ├── pial.ts
 │   │       ├── pleura.test.ts
 │   │       ├── registration.test.ts
 │   │       ├── renal.test.ts
+│   │       ├── rendering.test.ts
+│   │       ├── resistance.test.ts
+│   │       ├── rims.ts
 │   │       ├── sites.test.ts
 │   │       ├── skin.test.ts
 │   │       ├── stride.test.ts
@@ -659,33 +804,43 @@ Human.exe/
 │   │   │   ├── male.json
 │   │   │   ├── overview-female.json
 │   │   │   └── overview-male.json
+│   │   ├── acini.json
 │   │   ├── caffeine-tour.json
 │   │   ├── caffeine.json
+│   │   ├── capillaries.json
 │   │   ├── channel.json
 │   │   ├── circulation.json
 │   │   ├── delivery.json
 │   │   ├── distribution.json
 │   │   ├── endocrine.json
 │   │   ├── foods.json
+│   │   ├── gastric.json
+│   │   ├── gland.json
 │   │   ├── heldt.json
 │   │   ├── hormones.json
 │   │   ├── ibuprofen.json
 │   │   ├── iliac.json
 │   │   ├── intake.json
 │   │   ├── lipoprotein.json
+│   │   ├── lobule.json
 │   │   ├── lung.json
 │   │   ├── lymph.json
 │   │   ├── muscle.json
+│   │   ├── nephron.json
 │   │   ├── nerves.json
+│   │   ├── nkcc2.json
 │   │   ├── pelvis.json
 │   │   ├── pial.json
 │   │   ├── plexus.json
 │   │   ├── protocols.json
+│   │   ├── pump.json
 │   │   ├── receptor.json
 │   │   ├── sites.json
 │   │   ├── tract.json
 │   │   ├── urinary.json
-│   │   └── viscera.json
+│   │   ├── valves.json
+│   │   ├── viscera.json
+│   │   └── volumes.json
 │   ├── recordings/
 │   │   ├── activities/
 │   │   │   ├── breathing.json
@@ -928,6 +1083,14 @@ Human.exe/
 │   │   │   │   ├── reference-male.bin.gz
 │   │   │   │   ├── wall-female.json.gz
 │   │   │   │   └── wall-male.json.gz
+│   │   │   ├── airways/
+│   │   │   │   ├── female.bin.gz
+│   │   │   │   └── male.bin.gz
+│   │   │   ├── arbor/
+│   │   │   │   ├── anatomy-female.json.gz
+│   │   │   │   ├── anatomy-male.json.gz
+│   │   │   │   ├── overview-female.json.gz
+│   │   │   │   └── overview-male.json.gz
 │   │   │   ├── pelvis/
 │   │   │   │   ├── anatomy-female.json.gz
 │   │   │   │   ├── anatomy-male.json.gz
@@ -992,6 +1155,7 @@ Human.exe/
 │   │   │   ├── chest-male.glb
 │   │   │   ├── glomerulus.glb
 │   │   │   ├── hepatocyte.glb
+│   │   │   ├── kidney.vol
 │   │   │   ├── lymph-female.glb
 │   │   │   ├── lymph-male.glb
 │   │   │   ├── manifest.json
@@ -1045,6 +1209,12 @@ Human.exe/
 │   │   │   │   ├── mesh.rs
 │   │   │   │   ├── relax.rs
 │   │   │   │   └── stomach.rs
+│   │   │   ├── airway/
+│   │   │   │   ├── field.rs
+│   │   │   │   ├── growth.rs
+│   │   │   │   ├── main.rs
+│   │   │   │   ├── surface.rs
+│   │   │   │   └── tests.rs
 │   │   │   ├── exposure/
 │   │   │   │   ├── main.rs
 │   │   │   │   ├── model.rs
@@ -1286,4 +1456,4 @@ A run is a selectable protocol or preparation. The definition and input columns 
 - The client registers event IDs and validates playback choices in [catalog.ts](client/src/player/catalog.ts). The [event resolver](client/src/player/events.ts) selects a run. The [server build](server/build.rs) reads the same IDs for assistant actions.
 - [Body landmarks](client/src/viewer/atlas/assets.ts) and the [vessel graph](client/src/viewer/flow/routes.ts) apply to every event on the selected reference. [The Rust engine](engine/src/lib.rs) computes state independently of the camera.
 - The [asset preparation script](client/scripts/prepare.ts) creates `client/assets/` manifests, WebAssembly and compressed geometry plus versioned files in `client/public/models/`. The [production build](client/scripts/build.ts) creates `client/dist/` and the standalone `client/index.html`. Cargo uses `target/`. These paths are reproducible outputs.
-- [Regenerate the event indexes](client/scripts/catalog.ts) from `client/` with `npm run catalog -- --write`. Run `npm run catalog` to check them without writing.
+- [Regenerate the project tree and event indexes](client/scripts/catalog.ts) from `client/` with `npm run catalog -- --write`. Run `npm run catalog` to check them without writing.

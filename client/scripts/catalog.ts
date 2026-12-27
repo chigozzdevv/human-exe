@@ -1,4 +1,4 @@
-import { readFileSync,writeFileSync } from 'node:fs'
+import { readdirSync,readFileSync,writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { definitions,transports } from './data.ts'
 import { library,resolve,type Definition,type Entry,type EventFile } from '#events'
@@ -103,6 +103,31 @@ function contents() {
   return {index:index.join('\n\n'),descriptions:descriptions.join('\n\n')}
 }
 
+function projectTree() {
+  const root=new URL('../../',import.meta.url)
+  const folders=new Set(['client','data','engine','server','studio','tools'])
+  const skip=new Set(['client/index.html','client/public','client/assets','client/dist'])
+  const entries=['```text','Human.exe/']
+  function collect(path:string,prefix:string){
+    const rows=readdirSync(new URL(path,root),{withFileTypes:true}).filter(file=>{
+      const name=file.name
+      if(skip.has(path+name)||file.isSymbolicLink())return false
+      if(!path&&['.env.example','.gitignore'].includes(name))return true
+      if(name.startsWith('.')||/[\r\n`]/.test(name))return false
+      if(file.isDirectory())return path?!['node_modules','coverage','target'].includes(name):folders.has(name)
+      return file.isFile()&&/\.(bin|blend|css|csv|glb|glsl|gz|html|json|lock|md|rs|svg|swift|toml|ts|tsx|txt|vol|vtk)$/.test(name)
+    })
+    rows.sort((a,b)=>Number(b.isDirectory())-Number(a.isDirectory())||(a.name<b.name?-1:1))
+    for(const [i,file]of rows.entries()){
+      const end=i===rows.length-1
+      entries.push(prefix+(end?'└── ':'├── ')+file.name+(file.isDirectory()?'/':''))
+      if(file.isDirectory())collect(path+file.name+'/',prefix+(end?'    ':'│   '))
+    }
+  }
+  collect('','')
+  return entries.join('\n')+'\n```'
+}
+
 function publish(name:string,begin:string,end:string,content:string) {
   const file=fileURLToPath(new URL('../../'+name,import.meta.url))
   const prior=readFileSync(file,'utf8')
@@ -116,5 +141,6 @@ function publish(name:string,begin:string,end:string,content:string) {
 
 const {index,descriptions}=contents()
 publish('human.md','<a id="events-medicines">','<a id="credits">',descriptions)
+publish('folder.md','```text\nHuman.exe/','</details>',projectTree())
 publish('folder.md','<a id="files-medicines">','## Locating shared files',index)
 console.log('Verified',library.size,'event references in',categories.size,'categories')
