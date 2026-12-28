@@ -20,6 +20,32 @@
     "kind": "recorded",
     "recording": "medicines/antidotes/naloxone.json",
     "primary": "Breathing rate",
+    "molecular": {
+      "at": "binding",
+      "scene": "opioidAntagonism",
+      "readings": [
+        "vascular.brain"
+      ],
+      "duration": 0.146,
+      "window": [
+        0.131,
+        0.361
+      ],
+      "then": [
+        {
+          "at": "sinusoid",
+          "after": "binding",
+          "via": [
+            "liver"
+          ],
+          "scene": "naloxoneConjugation",
+          "readings": [
+            "vascular.liver"
+          ],
+          "duration": 0.204
+        }
+      ]
+    },
     "scene": {
       "type": "thorax",
       "organs": [

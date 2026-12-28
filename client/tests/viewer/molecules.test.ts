@@ -214,9 +214,6 @@ test('reaction views retain the handedness of shared centres and keep changed bo
         if(models[i-1].atoms[a][0]!=='C'||first.length!==4||last.length!==4)continue
         const shared=first.filter(n=>last.includes(pick.get(n)!))
         if(shared.length<3)continue
-        const symbol=(k:number)=>models[i-1].atoms[k][0]
-        const terminal=shared.filter(k=>neighbors[i-1][k].every(j=>j===a||symbol(j)==='H'))
-        if(terminal.length!==new Set(terminal.map(symbol)).size)continue
         assert.ok(volume(prev,a,shared)*volume(next,b,shared.map(n=>pick.get(n)!))>0,key)
       }
     }

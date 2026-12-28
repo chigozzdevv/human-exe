@@ -21,7 +21,8 @@ test('every molecular sequence uses a real host, a pinned structure and its own 
   let runs=0
   for(const [id,entry] of library){
     const def=find(id)
-    if(def.kind!=='recorded'||!def.molecular)continue
+    if(def.kind==='directed')continue
+    assert.ok(def.kind==='recorded'&&def.molecular,id)
     for(const selection of entry.tracks.keys())for(const body of references){
       const {p,plan,d,previous,clips}=open(id,body,selection)
       const key=id+'/'+selection+'/'+body
@@ -109,7 +110,8 @@ test('every molecular sequence uses a real host, a pinned structure and its own 
       runs++
     }
   }
-  assert.ok(runs>=6)
+  const all=[...library.values()].filter(e=>find(e.id).kind==='recorded')
+  assert.equal(runs,references.length*all.reduce((sum,e)=>sum+e.tracks.length,0))
   t.diagnostic(runs+' reference and preparation combinations')
 })
 
@@ -658,5 +660,28 @@ test('the vascular and cardiac receptor views have separate visits and a clear r
     assert.equal(d.sample(p.current()).medicine?.site,'pressure')
     reply(p,'show me PDB 5KJX',0)
     assert.equal(d.sample(p.current()).medicine?.site,'binding')
+  }
+})
+
+test('both morphine conjugates begin with the same parent and use the liver blood signal',()=>{
+  for(const body of references){
+    const {p,d}=open('morphine',body)
+    p.seek(p.cut.seconds*.68)
+    const saved=p.snapshot()
+    for(const tag of ['M3G','M6G']){
+      reply(p,'show me '+tag+' formation',0)
+      const o=d.sample(p.current())
+      assert.equal(o.medicine?.site,'sinusoid')
+      assert.deepEqual(o.molecular?.script.compounds,['morphine',tag.toLowerCase()])
+      assert.deepEqual(o.molecular?.levels,[o.medicine?.strength.liver])
+      assert.equal(o.molecular?.pair,0)
+      p.restore()
+      assert.deepEqual(p.snapshot(),saved)
+      reply(p,'Replay '+tag+' at half speed',0)
+      const active=p.current().clip!
+      assert.equal(p.current().rate,.5)
+      assert.equal(active.chapter,tag==='M3G'?'product':'product2')
+      p.restore()
+    }
   }
 })

@@ -20,6 +20,32 @@
     "kind": "recorded",
     "recording": "medicines/anesthetics/etomidate.json",
     "primary": "Plasma etomidate",
+    "molecular": {
+      "at": "binding",
+      "scene": "gabaSignal",
+      "readings": [
+        "vascular.brain"
+      ],
+      "duration": 0.146,
+      "window": [
+        0.131,
+        0.361
+      ],
+      "then": [
+        {
+          "at": "sinusoid",
+          "after": "binding",
+          "via": [
+            "liver"
+          ],
+          "scene": "etomidateHydrolysis",
+          "readings": [
+            "vascular.liver"
+          ],
+          "duration": 0.204
+        }
+      ]
+    },
     "transport": {
       "route": "injection",
       "effect": "sedation"

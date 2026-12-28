@@ -1603,5 +1603,197 @@
     "explanation": "Histamine reaches the blood-facing side of a parietal cell and binds its H₂ receptor. This signal can raise cyclic AMP and promote acid secretion on the opposite side of the cell. Famotidine blocks this receptor.",
     "evidence": "PDB 8POK shows the human receptor with histamine. This reference describes the normal signal. It gives no patient-specific histamine or receptor occupancy.",
     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7327232/"
+  },
+  "escitalopramDemethylation": {
+    "title": "Escitalopram demethylation",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "4GQS",
+    "section": "Hepatocyte",
+    "compounds": ["escitalopram", "desmethyl-escitalopram"],
+    "aliases": ["CYP2C19", "demethylation", "escitalopram metabolism", "N demethylation"],
+    "explanation": "Liver enzymes including CYP2C19 remove a methyl group from the nitrogen of escitalopram, producing desmethylescitalopram.",
+    "evidence": "PDB 4GQS supplies a human CYP2C19 structure with heme. The crystallized inhibitor is omitted. The comparison shows two free molecules. The plasma curve does not quantify metabolite formation.",
+    "source": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/219130s000lbl.pdf#page=21"
+  },
+  "serotoninCapture": {
+    "title": "Serotonin capture by SERT",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "7LIA",
+    "section": "Presynaptic membrane",
+    "comparison": "7LIA",
+    "aliases": ["outward facing transporter", "serotonin transport", "serotonin capture", "serotonin uptake", "serotonin reuptake"],
+    "explanation": "The serotonin transporter normally helps clear serotonin from the space between neurons. This outward-facing structure shows serotonin at the central site with nearby sodium and chloride ions.",
+    "evidence": "PDB 7LIA shows human SERT with serotonin. Only the central serotonin is highlighted. The recording tracks plasma escitalopram, leaving synaptic levels unknown.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/34851672/"
+  },
+  "serotoninEnclosed": {
+    "title": "Serotonin enclosed by SERT",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "7MGW",
+    "section": "Presynaptic membrane",
+    "comparison": "7LIA",
+    "aliases": ["occluded transporter", "serotonin enclosed", "gate closing", "occluded SERT"],
+    "explanation": "As the outer gate closes, serotonin becomes enclosed inside the transporter. Escitalopram can occupy the central site and inhibit this transport cycle.",
+    "evidence": "PDB 7MGW shows the occluded human transporter. The two aligned structures are independent snapshots. The playback cannot measure a gating rate or treatment response.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/34851672/"
+  },
+  "latLeucine": {
+    "title": "Leucine bound to LAT1",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "8X0W",
+    "section": "Brain capillary endothelium",
+    "aliases": ["leucine", "LAT1 substrate", "large neutral amino acids", "leucine site"],
+    "explanation": "The LAT1 transporter exchanges large neutral amino acids across cell membranes. Leucine in the binding pocket illustrates one of its normal substrates.",
+    "evidence": "PDB 8X0W shows human LAT1 with its partner 4F2hc and leucine. This structure comes from a separate experiment. The recording has no measurement of leucine uptake.",
+    "source": "https://www.rcsb.org/structure/8X0W"
+  },
+  "gabapentinTransport": {
+    "title": "Gabapentin and the LAT1 carrier",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "8KDJ",
+    "section": "Brain capillary endothelium",
+    "compounds": ["gabapentin", "leucine"],
+    "aliases": [
+      "gabapentin transport",
+      "LAT1",
+      "SLC7A5",
+      "amino acid transporter",
+      "brain uptake",
+      "Phe252"
+    ],
+    "explanation": "LAT1 can transport gabapentin. The highlighted phenylalanine helps shape the substrate gate. The free structures let you compare gabapentin with leucine.",
+    "evidence": "PDB 8KDJ shows the inward-open human complex without a substrate. This example includes the resolved membrane region. Gabapentin has no assigned position in the carrier. Its central concentration cannot determine the flux into the brain.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/23567998/"
+  },
+  "opioidSignal": {
+    "title": "β-Endorphin in the μ receptor",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "8F7Q",
+    "section": "Neuronal membrane",
+    "aliases": ["endorphin", "beta endorphin", "endogenous opioid", "natural opioid", "opioid signaling"],
+    "explanation": "β-Endorphin is a peptide made by the body. Its tip binds to the μ-opioid receptor. An opioid agonist can engage this receptor and reduce signaling in neural networks involved in breathing.",
+    "evidence": "PDB 8F7Q shows a human receptor with β-endorphin. The highlighted tip comprises its first five residues. This is a comparison with a natural signal. The cortical sample does not locate the brainstem breathing network.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8424565/"
+  },
+  "opioidAntagonism": {
+    "title": "Natural opioid binding site",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "8F7Q",
+    "section": "Neuronal membrane",
+    "aliases": [
+      "endorphin",
+      "beta endorphin",
+      "opioid antagonism",
+      "natural opioid",
+      "endogenous opioid",
+      "competitive antagonist"
+    ],
+    "explanation": "The tip of β-endorphin shows how a natural peptide engages the μ-opioid receptor. Naloxone is an antagonist. It competes for the site and can block the effects of opioid agonists.",
+    "evidence": "PDB 8F7Q shows the first five residues of β-endorphin at a human receptor. The peptide is a reference. The run provides no local displacement rate or receptor occupancy.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=5b13a13f-6ec8-41eb-b216-e43ffd68f01e&type=display"
+  },
+  "naloxoneConjugation": {
+    "title": "Naloxone glucuronidation",
+    "mode": "conversion",
+    "environment": "reticulum",
+    "structure": "AF-P16662-F1-model_v6",
+    "section": "Liver cell",
+    "compounds": ["naloxone", "naloxone-glucuronide"],
+    "aliases": ["UGT2B7", "naloxone metabolism", "glucuronidation", "naloxone clearance"],
+    "explanation": "Glucuronidation in the liver attaches a glucuronic acid group to the phenolic oxygen of naloxone. Naloxone 3-glucuronide is a major product.",
+    "evidence": "The highlighted histidine is a landmark in an AlphaFold prediction of human UGT2B7. The free compounds have no measured binding pose. The vascular trace describes the parent drug.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=5b13a13f-6ec8-41eb-b216-e43ffd68f01e&type=display"
+  },
+  "morphineThree": {
+    "title": "Morphine at position 3",
+    "mode": "conversion",
+    "environment": "reticulum",
+    "structure": "AF-P16662-F1-model_v6",
+    "section": "Liver cell",
+    "compounds": ["morphine", "m3g"],
+    "aliases": ["UGT2B7", "morphine metabolism", "glucuronidation", "morphine clearance", "position 3"],
+    "comparisons": [
+      ["3 glucuronidation", "M3G formation", "morphine to M3G"]
+    ],
+    "explanation": "Human UGT2B7 can attach a glucuronic acid group to the phenolic oxygen at position 3 of morphine. This product is called M3G.",
+    "evidence": "The highlighted histidine is a landmark in an AlphaFold prediction of human UGT2B7. The free compounds have no measured binding pose. The vascular trace describes the parent drug.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/9010622/"
+  },
+  "morphineSix": {
+    "title": "Morphine at position 6",
+    "mode": "conversion",
+    "environment": "reticulum",
+    "structure": "AF-P16662-F1-model_v6",
+    "section": "Liver cell",
+    "compounds": ["morphine", "m6g"],
+    "aliases": ["M6G pathway", "position 6", "second morphine pathway"],
+    "comparisons": [
+      ["6 glucuronidation", "M6G formation", "morphine to M6G"]
+    ],
+    "explanation": "A parallel reaction attaches the same group to the oxygen at position 6 of morphine. Both branches start from morphine. This branch produces M6G.",
+    "evidence": "The UGT2B7 structure is a human AlphaFold prediction. Positions 3 and 6 refer to the free morphine structure. The recording cannot establish the split between products.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/9010622/"
+  },
+  "fentanylCleavage": {
+    "title": "Norfentanyl formation",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "1TQN",
+    "section": "Hepatocyte",
+    "compounds": ["fentanyl", "norfentanyl"],
+    "aliases": ["CYP3A4", "fentanyl metabolism", "fentanyl clearance", "N dealkylation", "dealkylation"],
+    "explanation": "Oxidative N-dealkylation removes a phenethyl group from the ring nitrogen of fentanyl. CYP3A4 can catalyze this reaction in liver cells.",
+    "evidence": "PDB 1TQN shows human CYP3A4 and its heme group. The free structures illustrate the change. Only the parent concentration is available in liver blood.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/9311623/"
+  },
+  "gabaSignal": {
+    "title": "GABA at an inhibitory channel",
+    "mode": "channel",
+    "environment": "membrane",
+    "structure": "6X3Z",
+    "section": "Postsynaptic membrane",
+    "compounds": ["gaba", "chloride"],
+    "aliases": [
+      "GABA site",
+      "GABA binding",
+      "natural GABA",
+      "inhibitory channel",
+      "chloride entry",
+      "GABA signaling"
+    ],
+    "explanation": "GABA binds between subunits of the GABA-A receptor outside the cell. Channel opening allows chloride ions to move along their electrochemical gradient. Anesthetic modulators can enhance this signal from a different site in the membrane.",
+    "evidence": "PDB 6X3Z shows a human receptor with GABA at one highlighted site. Free GABA and a hydrated chloride ion appear separately. The playback cannot infer local chloride flow or an individual state of consciousness.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC280653/"
+  },
+  "propofolConjugation": {
+    "title": "Propofol glucuronidation",
+    "mode": "conversion",
+    "environment": "reticulum",
+    "structure": "AF-O60656-F1-model_v6",
+    "section": "Liver cell",
+    "compounds": ["propofol", "propofol-glucuronide"],
+    "aliases": ["UGT1A9", "propofol metabolism", "glucuronidation", "propofol clearance"],
+    "explanation": "The enzyme UGT1A9 can transfer a glucuronic acid group to the oxygen of propofol in the liver. The comparison follows formation of propofol glucuronide.",
+    "evidence": "The histidine is a landmark in a prediction of human UGT1A9 from AlphaFold. The molecules appear separately. The liver blood curve cannot determine glucuronide production.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/19356023/"
+  },
+  "etomidateHydrolysis": {
+    "title": "Etomidate ester hydrolysis",
+    "mode": "conversion",
+    "environment": "reticulum",
+    "structure": "5A7F",
+    "section": "Liver cell",
+    "compounds": ["etomidate", "etomidate-acid"],
+    "aliases": ["etomidate metabolism", "ester hydrolysis", "etomidate clearance", "esterase"],
+    "explanation": "Liver esterases can hydrolyze the ethyl ester of etomidate. Water participates in the split, which yields etomidate acid and ethanol. The comparison follows the acid product.",
+    "evidence": "PDB 5A7F supplies human carboxylesterase 1 as a representative esterase. The structure establishes neither the responsible isoform nor a pose for etomidate. The study lacks concentrations for the acid.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/2363548/"
   }
 }

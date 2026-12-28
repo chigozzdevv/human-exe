@@ -1,25 +1,9 @@
-import { Vector3 } from 'three'
 import type { Structure } from '../../src/simulation/molecular/library.ts'
-import { matchAtoms } from './mapping.ts'
-
-function graph(model:Structure) {
-  const neighbors=model.atoms.map(()=>new Set<number>())
-  for(const [a,b]of model.bonds){
-    if(model.atoms[a][0]==='H'||model.atoms[b][0]==='H')continue
-    neighbors[a].add(b)
-    neighbors[b].add(a)
-  }
-  const positions=model.atoms.map(([,x,y,z])=>new Vector3(+x,+y,+z))
-  function volume(i:number,row:number[]){
-    const [x,y,z]=row.map(j=>positions[j].clone().sub(positions[i]))
-    return x.cross(y).dot(z)
-  }
-  return {model,neighbors,volume}
-}
+import { matchAtoms,network } from './mapping.ts'
 
 export function cleavage(parent:Structure,first:Structure,second:Structure){
-  const source=graph(parent)
-  const products=[graph(first),graph(second)]
+  const source=network(parent)
+  const products=[network(first),network(second)]
   const results:number[][][]=[]
   for(const [bridge,[symbol]]of parent.atoms.entries()){
     if((symbol!=='O'&&symbol!=='N')||source.neighbors[bridge].size!==2)continue

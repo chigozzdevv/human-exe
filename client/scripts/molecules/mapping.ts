@@ -1,6 +1,8 @@
+import { Vector3 } from 'three'
 import type { Structure } from '../../src/simulation/molecular/library.ts'
 
-function network({atoms,bonds}:Structure){
+export function network(model:Structure){
+  const {atoms,bonds}=model
   const heavy=atoms.flatMap(([element],i)=>element==='H'?[]:[i])
   const edges=atoms.map(()=>new Map<number,number>())
   for(const [i,j,n] of bonds){
@@ -8,7 +10,14 @@ function network({atoms,bonds}:Structure){
     edges[i].set(j,n)
     edges[j].set(i,n)
   }
-  return {atoms,heavy,edges}
+  const positions=atoms.map(([,x,y,z])=>new Vector3(+x,+y,+z))
+  const neighbors=edges.map(row=>new Set(row.keys()))
+  const saturated=edges.map((row,i)=>atoms[i][0]==='C'&&row.size>=3&&[...row.values()].every(n=>n===1))
+  function volume(i:number,row:number[]){
+    const [x,y,z]=row.map(j=>positions[j].clone().sub(positions[i]))
+    return x.cross(y).dot(z)
+  }
+  return {model,atoms,heavy,edges,neighbors,volume,saturated}
 }
 
 type Pair=[number,number]
@@ -19,7 +28,16 @@ export function matchAtoms(first:Structure,second:Structure){
   const [small,large]=swap?[end,start]:[start,end]
   const options=small.atoms.map(([el])=>large.heavy.filter(i=>large.atoms[i][0]===el))
   const placed=new Map<number,number>(),used=new Set<number>()
-  let score=Infinity,steps=0
+  let score=Infinity,steps=0,inversions=Infinity
+  function flipped(){
+    let count=0
+    for(const [i,j]of placed){
+      if(!small.saturated[i]||!large.saturated[j])continue
+      const shared=[...small.neighbors[i]].filter(k=>placed.has(k)&&large.neighbors[j].has(placed.get(k)!))
+      if(shared.length>=3&&small.volume(i,shared)*large.volume(j,shared.map(k=>placed.get(k)!))<0)count++
+    }
+    return count
+  }
   let best:Pair[]=[]
   function connected() {
     const seen=new Set([placed.keys().next().value!])
@@ -30,11 +48,15 @@ export function matchAtoms(first:Structure,second:Structure){
     return seen.size===placed.size
   }
   function visit(cost:number,open:number,skip=-1){
-    if(cost>=score||open>1)return
+    if(cost>score||cost===score&&!inversions||open>1)return
     if(++steps>300000)throw Error('Ambiguous atom correspondence')
     if(placed.size===small.heavy.length-Number(skip>=0)){
       if(!connected())return
+      // Prefer the orientation that preserves handedness when equivalent branches can swap.
+      const flips=flipped()
+      if(cost===score&&flips>=inversions)return
       score=cost
+      inversions=flips
       best=Array.from(placed)
       return
     }

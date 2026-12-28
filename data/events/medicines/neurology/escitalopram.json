@@ -22,6 +22,37 @@
     "recording": "medicines/neurology/escitalopram.json",
     "primary": "Plasma concentration",
     "binding": "5I71",
+    "molecular": {
+      "at": "sinusoid",
+      "scene": "escitalopramDemethylation",
+      "readings": [
+        "pool.plasma"
+      ],
+      "duration": 0.183,
+      "after": "liver",
+      "then": [
+        {
+          "at": "binding",
+          "scene": "serotoninCapture",
+          "next": [
+            {
+              "scene": "serotoninEnclosed",
+              "readings": [
+                "pool.plasma"
+              ]
+            }
+          ],
+          "readings": [
+            "pool.plasma"
+          ],
+          "duration": 0.236,
+          "window": [
+            0.122,
+            0.386
+          ]
+        }
+      ]
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

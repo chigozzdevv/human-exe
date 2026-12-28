@@ -733,5 +733,88 @@
     "cid": 5202,
     "aliases": ["5 HT","5-HT","5 hydroxytryptamine"],
     "sha256": "55ea43746f43c2bf9d2c62e5c4b9200fbd76e017c42a1b7281134e871da92f87"
+  },
+  "escitalopram": {
+    "cid": 146570,
+    "name": "Escitalopram",
+    "conformer": "00023C8A00000007",
+    "sha256": "fb95d40ad596bb54112db937872a3058d6a48e1b0659475e6f44d5732169a4bc"
+  },
+  "desmethyl-escitalopram": {
+    "cid": 11255350,
+    "name": "Desmethylescitalopram",
+    "aliases": ["S desmethylcitalopram","N desmethyl escitalopram"],
+    "conformer": "00ABBE3600000005",
+    "sha256": "2a9aaf2f1ff9ebcf5bc36112336bc97e597c91d7e12e074534e6c4618a992090"
+  },
+  "gabapentin": {
+    "cid": 3446,
+    "name": "Gabapentin",
+    "sha256": "335111dfc8e860fa5948d1c9a25ce340c3a1c58b2be3bc811328b12b8f4a7094"
+  },
+  "fentanyl": {
+    "cid": 3345,
+    "name": "Fentanyl",
+    "sha256": "beef80b78a2b04bd044217411ed9103e6f4948c89ac0839c42dbb4bfad442682"
+  },
+  "norfentanyl": {
+    "cid": 259381,
+    "name": "Norfentanyl",
+    "sha256": "a489b7a58ebbfa305a5312ef950427f218782130c66c8aacae623c2bc9e63a36"
+  },
+  "naloxone": {
+    "cid": 5284596,
+    "name": "Naloxone",
+    "sha256": "4f5cbd3217596ec523f6ca509d2cf2c1f827f6cb19a1bd105258dbee477ccde5"
+  },
+  "naloxone-glucuronide": {
+    "cid": 71311610,
+    "name": "Naloxone 3-glucuronide",
+    "aliases": ["naloxone glucuronide","N3G"],
+    "sha256": "1a4b9715bec70042abf45907b7da6ffb6ac90cca8820e3aa822521cf6d88510b"
+  },
+  "morphine": {
+    "cid": 5288826,
+    "name": "Morphine",
+    "sha256": "4293d5bb6b0d7cb8326eb0edf3a2fa965c377490943abdd940b611627d871d50"
+  },
+  "m3g": {
+    "cid": 5484731,
+    "name": "Morphine 3-glucuronide",
+    "aliases": ["M3G","morphine 3 O glucuronide"],
+    "sha256": "a82e7d9031ec50aac600effbe0087db49b087336a618ce385f18e69fff11cb16"
+  },
+  "m6g": {
+    "cid": 5360621,
+    "name": "Morphine 6-glucuronide",
+    "aliases": ["M6G","morphine 6 O glucuronide"],
+    "sha256": "5ae369649ac912f89620d3ec6413d5e513051f94cd083648caea99a38914cbf2"
+  },
+  "gaba": {
+    "cid": 119,
+    "name": "GABA",
+    "aliases": ["gamma aminobutyric acid","4 aminobutyric acid"],
+    "sha256": "384552ebcf0afc33604bffff27cf4ed63ebbc5dccb2f977653d8931bd2c6272f"
+  },
+  "propofol": {
+    "cid": 4943,
+    "name": "Propofol",
+    "sha256": "f7d32ec36e13d842f14518e62baf8aaae1ef20d466b85495b3693e33c16bbfb7"
+  },
+  "propofol-glucuronide": {
+    "cid": 71751823,
+    "name": "Propofol glucuronide",
+    "aliases": ["propofol O glucuronide"],
+    "sha256": "f01e8a7a8363e75a7a1390e8554cb75bda5d36c668bb1e03251de6c7e5d8d26e"
+  },
+  "etomidate": {
+    "cid": 667484,
+    "name": "Etomidate",
+    "sha256": "5908490fb6269d2a1f897bda935783f56da4928b510f31f32a5c1ecb3cc25161"
+  },
+  "etomidate-acid": {
+    "cid": 759856,
+    "name": "Etomidate acid",
+    "sha256": "8a90fdd45962619f95d61e421982f699b9c4a5b2b9e7649b75eaab9b819b9149"
   }
 }

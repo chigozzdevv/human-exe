@@ -3552,5 +3552,361 @@
       ]
     },
     "sha256": "afe70d05c146bbb87828b7cf4f24cfe9eb041035d89fc73f73ea0580c3f5a39d"
+  },
+  "7LIA": {
+    "name": "Outward-facing human serotonin transporter",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "E.SRO"
+    ],
+    "context": [
+      "F.CL",
+      "G.NA",
+      "H.NA"
+    ],
+    "radius": 5.7,
+    "membrane": {
+      "source": "P31645",
+      "chain": "A",
+      "spans": [
+        [
+          10,
+          34
+        ],
+        [
+          38,
+          57
+        ],
+        [
+          83,
+          108
+        ],
+        [
+          175,
+          193
+        ],
+        [
+          200,
+          219
+        ],
+        [
+          247,
+          269
+        ],
+        [
+          283,
+          302
+        ],
+        [
+          344,
+          365
+        ],
+        [
+          386,
+          405
+        ],
+        [
+          417,
+          438
+        ],
+        [
+          461,
+          480
+        ],
+        [
+          497,
+          517
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "37f8c6661b73507ccb264953f5ac735c0cda0c6a7570a81f46318f202092eb96"
+  },
+  "7MGW": {
+    "name": "Human serotonin transporter with serotonin enclosed",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "P.SRO"
+    ],
+    "context": [
+      "E.CL"
+    ],
+    "radius": 5.7,
+    "membrane": {
+      "source": "P31645",
+      "chain": "A",
+      "spans": [
+        [
+          10,
+          34
+        ],
+        [
+          38,
+          57
+        ],
+        [
+          83,
+          108
+        ],
+        [
+          175,
+          193
+        ],
+        [
+          200,
+          219
+        ],
+        [
+          247,
+          269
+        ],
+        [
+          283,
+          302
+        ],
+        [
+          344,
+          365
+        ],
+        [
+          386,
+          405
+        ],
+        [
+          417,
+          438
+        ],
+        [
+          461,
+          480
+        ],
+        [
+          497,
+          517
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "b9cf38a3495f8a340ad6cf587579e6ffa46f5c6555fd0245c4c61d9b0d6cf9e0"
+  },
+  "4GQS": {
+    "name": "Human cytochrome P450 2C19",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "E.HEM"
+    ],
+    "center": "E.HEM501.FE",
+    "radius": 5.4,
+    "sha256": "a2d6335ee9b56f2f9f11ad080fb670ea7d8e3b9f1c089fda3d13a109a62a8a99"
+  },
+  "8KDJ": {
+    "name": "Human LAT1 open toward the cell",
+    "chains": [
+      "B",
+      "A"
+    ],
+    "components": [],
+    "center": "B.PHE252.CZ",
+    "radius": 7.2,
+    "membrane": {
+      "source": "Q01650",
+      "chain": "B",
+      "spans": [
+        [
+          50,
+          70
+        ],
+        [
+          84,
+          104
+        ],
+        [
+          127,
+          147
+        ],
+        [
+          170,
+          190
+        ],
+        [
+          193,
+          214
+        ],
+        [
+          243,
+          263
+        ],
+        [
+          277,
+          297
+        ],
+        [
+          325,
+          345
+        ],
+        [
+          370,
+          390
+        ],
+        [
+          396,
+          416
+        ],
+        [
+          431,
+          451
+        ],
+        [
+          458,
+          478
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "5f5813b3e36eaedc43724ce72c900940e18b0bbcc9487d2b7c3d3bfdba3812c9"
+  },
+  "8F7Q": {
+    "name": "Human μ-opioid receptor with the tip of β-endorphin",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "B.TYR1",
+      "B.GLY2",
+      "B.GLY3",
+      "B.PHE4",
+      "B.MET5"
+    ],
+    "radius": 5.55,
+    "membrane": {
+      "source": "P35372",
+      "chain": "A",
+      "spans": [
+        [
+          76,
+          100
+        ],
+        [
+          114,
+          138
+        ],
+        [
+          150,
+          172
+        ],
+        [
+          193,
+          214
+        ],
+        [
+          238,
+          262
+        ],
+        [
+          287,
+          313
+        ],
+        [
+          322,
+          345
+        ]
+      ]
+    },
+    "sha256": "dfc4f956acf50f6f8bca70c2eb7f671ac8f04ae287fb474949fc6f19c67483f4"
+  },
+  "6X3Z": {
+    "name": "Human GABA-A receptor with GABA",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "components": [
+      "O.ABU"
+    ],
+    "radius": 5.5,
+    "membrane": {
+      "source": "P14867",
+      "chain": "B",
+      "spans": [
+        [
+          227,
+          247
+        ],
+        [
+          253,
+          274
+        ],
+        [
+          285,
+          306
+        ],
+        [
+          324,
+          343
+        ]
+      ]
+    },
+    "sha256": "64edcd454cc8980a3ba8e8263e57af9ba278d872d3c501381d22a6e643d62d03"
+  },
+  "AF-P16662-F1-model_v6": {
+    "name": "Human UDP-glucuronosyltransferase 2B7",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.HIS35.NE2",
+    "radius": 7.6,
+    "exclude": [
+      [
+        1,
+        23
+      ],
+      [
+        493,
+        529
+      ]
+    ],
+    "prediction": {
+      "source": "P16662",
+      "checksum": "94B8B31CE929C836",
+      "offset": 950120448,
+      "size": 107957
+    },
+    "sha256": "e7db932a675b90cc665cba672ad6111f0ea666027b51fbd09e778104717b89ed"
+  },
+  "AF-O60656-F1-model_v6": {
+    "name": "Human UDP-glucuronosyltransferase 1A9",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.HIS37.NE2",
+    "radius": 7.6,
+    "exclude": [
+      [
+        1,
+        25
+      ],
+      [
+        488,
+        530
+      ]
+    ],
+    "prediction": {
+      "source": "O60656",
+      "checksum": "C417B9E86B403078",
+      "offset": 456104448,
+      "size": 106669
+    },
+    "sha256": "421d6895b89717a0847c955837b824406ce43de1c60403f74a75004557c30ce2"
   }
 }

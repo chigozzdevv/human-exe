@@ -20,6 +20,40 @@
     "kind": "recorded",
     "recording": "medicines/opioids/morphine.json",
     "primary": "Model sedation level",
+    "molecular": {
+      "at": "binding",
+      "scene": "opioidSignal",
+      "readings": [
+        "vascular.brain"
+      ],
+      "duration": 0.146,
+      "window": [
+        0.131,
+        0.361
+      ],
+      "then": [
+        {
+          "at": "sinusoid",
+          "after": "binding",
+          "via": [
+            "liver"
+          ],
+          "scene": "morphineThree",
+          "readings": [
+            "vascular.liver"
+          ],
+          "duration": 0.29,
+          "next": [
+            {
+              "scene": "morphineSix",
+              "readings": [
+                "vascular.liver"
+              ]
+            }
+          ]
+        }
+      ]
+    },
     "scene": {
       "type": "thorax",
       "organs": [

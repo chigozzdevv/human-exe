@@ -22,6 +22,26 @@
     "recording": "medicines/neurology/gabapentin.json",
     "primary": "Central concentration",
     "binding": "8FD7",
+    "molecular": {
+      "at": "brain",
+      "scene": "latLeucine",
+      "readings": [
+        "pool.plasma"
+      ],
+      "duration": 0.295,
+      "window": [
+        0.572,
+        0.904
+      ],
+      "next": [
+        {
+          "scene": "gabapentinTransport",
+          "readings": [
+            "pool.plasma"
+          ]
+        }
+      ]
+    },
     "pathway": {
       "route": "capsule",
       "areas": [

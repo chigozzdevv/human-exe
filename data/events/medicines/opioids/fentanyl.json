@@ -20,6 +20,32 @@
     "kind": "recorded",
     "recording": "medicines/opioids/fentanyl.json",
     "primary": "Change in breathing rate",
+    "molecular": {
+      "at": "binding",
+      "scene": "opioidSignal",
+      "readings": [
+        "vascular.brain"
+      ],
+      "duration": 0.146,
+      "window": [
+        0.131,
+        0.361
+      ],
+      "then": [
+        {
+          "at": "sinusoid",
+          "after": "binding",
+          "via": [
+            "liver"
+          ],
+          "scene": "fentanylCleavage",
+          "readings": [
+            "vascular.liver"
+          ],
+          "duration": 0.204
+        }
+      ]
+    },
     "transport": {
       "route": "injection",
       "effect": "ventilation"

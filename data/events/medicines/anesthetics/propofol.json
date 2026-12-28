@@ -20,6 +20,32 @@
     "kind": "recorded",
     "recording": "medicines/anesthetics/propofol.json",
     "primary": "Model sedation level",
+    "molecular": {
+      "at": "binding",
+      "scene": "gabaSignal",
+      "readings": [
+        "vascular.brain"
+      ],
+      "duration": 0.146,
+      "window": [
+        0.131,
+        0.361
+      ],
+      "then": [
+        {
+          "at": "sinusoid",
+          "after": "binding",
+          "via": [
+            "liver"
+          ],
+          "scene": "propofolConjugation",
+          "readings": [
+            "vascular.liver"
+          ],
+          "duration": 0.204
+        }
+      ]
+    },
     "transport": {
       "route": "injection",
       "effect": "ventilation"
