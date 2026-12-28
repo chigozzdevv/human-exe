@@ -19,7 +19,7 @@ import { pigment, structures, type Scale } from './catalog.ts'
 import { pelvicBounds } from '../pelvis/fit.ts'
 import { nerveBounds } from '../neural/paths.ts'
 import { attach } from '../muscle/joints.ts'
-import { registerFrame, separateCranial } from './registration.ts'
+import { registerFrame, separateCartilage, separateCranial } from './registration.ts'
 import { tissue } from './tissue.ts'
 
 export type Part = Mesh<BufferGeometry, ShaderMaterial>
@@ -67,7 +67,10 @@ export async function prepare(buffer: ArrayBuffer, id: string, scaffold?:ReturnT
   const parts = new Map<string, Part>()
   const bounds = new Map<string, Box3>()
   scene.updateMatrixWorld(true)
-  if(scale==='body')separateCranial(scene)
+  if(scale==='body'){
+    separateCranial(scene)
+    separateCartilage(scene)
+  }
   const trees=new Map<number,BufferGeometry>()
   const meshes:Mesh[]=[]
   scene.traverse(object=>{if(object instanceof Mesh)meshes.push(object)})

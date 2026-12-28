@@ -6,7 +6,7 @@ import { belongs, catalog } from './catalog.ts'
 import type { Anatomy } from './assets.ts'
 import type { View } from './state.ts'
 
-const enclosing = new Set(['skull', 'ribs_l', 'ribs_r', 'sternum', 'mandible', 'teeth'])
+const enclosing = new Set(['skull', 'ribs_l', 'ribs_r', 'costal_cartilage', 'sternum', 'mandible', 'teeth'])
 export function cranialExposure(view:View,depth:number,camera:OrthographicCamera,bounds?:Box3) {
   if(!bounds||view.focus||view.surface!=='glass'||view.system!=='all'||depth>=.8)return 0
   const span=camera.top-camera.bottom

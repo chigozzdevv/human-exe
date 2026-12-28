@@ -1,4 +1,4 @@
-import { Float32BufferAttribute, Vector3, BufferGeometry, type Matrix4, type Object3D, type Mesh } from 'three'
+import { Float32BufferAttribute, Vector3, BufferGeometry, Mesh, type Matrix4, type Object3D } from 'three'
 import fits from '../../../../data/parameters/tract.json' with {type:'json'}
 import type { Body } from '#player'
 import { meshData,trim } from '../flow/collar.ts'
@@ -83,26 +83,46 @@ export function separateCranial(scene:Object3D){
   const landmark=head.geometry
   if(!landmark.boundingBox)landmark.computeBoundingBox()
   const start=landmark.boundingBox!.clone().applyMatrix4(head.matrixWorld).min.y
-  const target=[chest,head].map(mesh=>({mesh,position:[] as number[],index:[] as number[]}))
+  partition([head,chest],[chest,head],(mesh,point)=>mesh===head||point.y>=start?1:0)
+}
+
+export function separateCartilage(scene:Object3D){
+  const throat=scene.getObjectByName('larynx') as Mesh
+  const trachea=scene.getObjectByName('trachea') as Mesh
+  if(!throat||!trachea)throw Error('Missing airway reference')
+  if(scene.getObjectByName('costal_cartilage'))return
+  const airway=trachea.geometry
+  if(!airway.boundingBox)airway.computeBoundingBox()
+  const mid=airway.boundingBox!.clone().applyMatrix4(trachea.matrixWorld).getCenter(new Vector3())
+  // The atlas stores detached costal and laryngeal cartilages together, on opposite sides of the tracheal midpoint.
+  const ribs=new Mesh(new BufferGeometry(),throat.material)
+  ribs.name='costal_cartilage'
+  partition([throat],[throat,ribs],(_,point)=>point.y<mid.y?1:0)
+  scene.add(ribs)
+}
+
+function partition(sources:Mesh[],targets:Mesh[],classify:(mesh:Mesh,point:Vector3)=>number){
+  const target=targets.map(mesh=>({mesh,position:[] as number[],index:[] as number[]}))
   const q=new Vector3()
-  for(const mesh of [head,chest]){
+  for(const mesh of sources){
     const points=mesh.geometry.attributes.position,faces=mesh.geometry.index!.array
-    const offset=new Uint32Array(points.count),brain=new Uint8Array(points.count)
+    const offset=new Uint32Array(points.count),groups=new Uint8Array(points.count)
     for(let i=0;i<points.count;i++){
       q.fromBufferAttribute(points,i).applyMatrix4(mesh.matrixWorld)
-      const group=mesh===head||q.y>=start?1:0
+      const group=classify(mesh,q)
       const bucket=target[group]
-      brain[i]=group
+      groups[i]=group
       offset[i]=bucket.position.length/3
       bucket.position.push(q.x,q.y,q.z)
     }
     for(let i=0;i<faces.length;i+=3){
       const a=faces[i],b=faces[i+1],c=faces[i+2]
-      if(brain[a]!==brain[b]||brain[b]!==brain[c])throw Error('Cannot split an arterial segment')
-      target[brain[a]].index.push(offset[a],offset[b],offset[c])
+      if(groups[a]!==groups[b]||groups[b]!==groups[c])throw Error('Cannot split a joined surface in '+mesh.name)
+      target[groups[a]].index.push(offset[a],offset[b],offset[c])
     }
   }
   for(const {mesh,position,index}of target){
+    if(!index.length)throw Error('Empty surface in '+mesh.name)
     mesh.geometry.dispose()
     mesh.geometry=new BufferGeometry().setIndex(index)
     mesh.geometry.setAttribute('position',new Float32BufferAttribute(position,3))

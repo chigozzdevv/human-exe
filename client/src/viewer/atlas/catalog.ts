@@ -24,11 +24,12 @@ const excluded = {
   male: new Set(['breast_l', 'breast_r', 'uterus', 'fallopian_tubes', 'ovary_l', 'ovary_r', 'vagina']),
   female: new Set(['reproductive', 'prostate']),
 }
+const costal={key:'costal_cartilage',label:'Costal cartilage',system:'skeleton',category:'Thorax',color:'#d5c2b0'}
 export function structures(body: Body, scale: Scale) {
-  if (scale === 'body') return [...parts.filter(p => !excluded[body].has(p.key)),...pelvicAdditions(body).map(k=>catalog.get(k)!)]
+  if (scale === 'body') return [...parts.filter(p => !excluded[body].has(p.key)),costal,...pelvicAdditions(body).map(k=>catalog.get(k)!)]
   return scale === 'brain' ? regions.slice(0, 12) : regions.slice(12)
 }
-export const catalog = new Map([...regions, ...parts].map(p => [p.key, p]))
+export const catalog = new Map([...regions, ...parts,costal].map(p => [p.key, p]))
 for(const [key,label,color] of [['urethra','Urethra','#ce9586'],['cervix','Cervix','#db9187'],['seminal','Seminal vesicles and ducts','#d4a682']]){
   catalog.set(key,{key,label,color,system:'organs',category:key==='urethra'?'Urinary':'Reproductive'})
 }
@@ -60,6 +61,7 @@ export function pigment(key: string, scale: Scale) {
   if (scale !== 'body') return brainNames.indexOf(key) + 1
   const group = catalog.get(key)?.system
   if (key === 'skin') return 15
+  if (key==='costal_cartilage')return 27
   if (group === 'skeleton') return 16
   if (group === 'muscles') return 17
   if (group === 'nerves') return 18

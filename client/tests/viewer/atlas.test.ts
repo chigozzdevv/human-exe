@@ -58,7 +58,7 @@ test('the six embedded atlas packs decode to the credited sources and published 
     const model = await prepare(Uint8Array.from(raw).buffer, id)
     const keys = structures(id.endsWith('female') ? 'female' : 'male', model.scale)
     assert.deepEqual(new Set(model.parts.keys()), new Set(keys.map(k => k.key)))
-    const n = id === 'brain' ? 12 : id === 'cortical' ? 2 : id.endsWith('female') ? 135 : 136
+    const n = id === 'brain' ? 12 : id === 'cortical' ? 2 : id.endsWith('female') ? 136 : 137
     assert.equal(model.parts.size, n)
     let total = 0
     for (const [key, m] of model.parts) {
@@ -69,6 +69,15 @@ test('the six embedded atlas packs decode to the credited sources and published 
     triangles.set(id, total)
     if (model.scale === 'body') {
       assert.ok(model.box.max.y > 1.5 && model.box.max.y < 1.9)
+      const larynx=model.bounds.get('larynx')!
+      const cartilage=model.bounds.get('costal_cartilage')!
+      assert.ok(cartilage.max.y<larynx.min.y)
+      assert.ok(larynx.intersectsBox(model.bounds.get('trachea')!))
+      assert.ok(cartilage.intersectsBox(model.bounds.get('sternum')!))
+      for(const side of ['l','r'])assert.ok(cartilage.intersectsBox(model.bounds.get('ribs_'+side)!))
+      selectSystem('skeleton')
+      assert.equal(layer('costal_cartilage',model,view()),'inner')
+      assert.equal(layer('larynx',model,view()),null)
       selectSystem('vessels')
       assert.equal(layer('heart', model, view()), 'inner')
       assert.equal(layer('aorta', model, view()), 'inner')
