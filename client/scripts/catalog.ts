@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url'
 import { definitions,transports } from './data.ts'
 import { library,resolve,type Definition,type Entry,type EventFile } from '#events'
 import type { Track } from '#simulation'
+import { bindingSite,directedSites } from '../src/simulation/sites.ts'
+import { compound,protein,scene } from '../src/simulation/molecular/library.ts'
 
 const paths=new Map(Object.entries(definitions as Record<string,EventFile>).map(([file,e])=>[e.id,file]))
 const categories=new Map<string,Entry[]>()
@@ -54,17 +56,50 @@ function sample(t:Track) {
   return '- **'+heading(t.title)+'** · '+t.kind+' · '+t.time[0]+'–'+t.time.at(-1)+' '+t.clock+' · '+t.time.length+' samples · '+heading(labels)
 }
 
-function reference(e:Entry) {
-  const {file,playback,order}=fileFor(e)
-  const links=Object.entries(e.refs).map(([k,v])=>'['+k+']('+v+')')
-  if(playback.kind==='directed')links.push('[Transport assumptions](data/parameters/caffeine.json)')
-  if(playback.kind==='recorded'&&playback.binding) {
-    const structures=new Set([playback.binding,...Object.values(playback.poses??{})])
-    for(const code of structures){
-      const url='https://www.rcsb.org/structure/'+code
-      if(!Object.values(e.refs).includes(url))links.push('[PDB '+code+']('+url+')')
+function molecular(e:Entry,playback:Definition,links:Map<string,string>){
+  const structures=new Map<string,string>(),solutes=new Map<string,string>()
+  function site(id?:string){
+    if(!id)return
+    const data=bindingSite(id)
+    if(!data)throw Error('Missing structural reference for '+e.id+' / '+id)
+    structures.set(data.url,data.name+' · '+data.target+' ('+id+')')
+  }
+  for(const selection of e.tracks.keys()){
+    const run=resolve(e.id,selection)
+    if(!run.specimens?.length)throw Error('Missing isolated molecular view for '+e.id)
+    for(const key of Object.values(run.solutes??{}))solutes.set(key,compound(key).name)
+    if(playback.kind==='directed'){
+      for(const id of Object.values(directedSites))site(id)
+    }else if(playback.kind==='recorded'){
+      const program=Array.isArray(playback.molecular)?playback.molecular[selection]:playback.molecular
+      if(!program)throw Error('Missing molecular sequence for '+e.id)
+      for(const anchor of [program,...program.then??[]])for(const step of [anchor,...anchor.next??[]]){
+        const s=scene(step.scene),p=protein(s.structure)
+        const url=p.link??'https://www.rcsb.org/structure/'+p.id
+        structures.set(url,s.title+' ('+(p.link?'prediction':p.id)+')')
+      }
+      site(playback.binding)
+      for(const id of Object.values(playback.poses??{}))site(id)
+      const path=Array.isArray(playback.pathway)?playback.pathway[selection]:playback.pathway
+      site(path?.binding)
     }
   }
+  const names=Array.from(structures,([url,title])=>{
+    links.delete(url)
+    return '['+title+']('+url+')'
+  })
+  if(names.length<2)throw Error('A molecular journey needs more than one structural context for '+e.id)
+  const samples=solutes.size?'**Concentration samples** · '+[...solutes.values()].join(', '):
+    'Inspect individual structures here. A count per unit volume requires a linked absolute concentration.'
+  return '**Molecular views** · '+names.join(' · ')+'\n\n'+samples
+}
+
+function reference(e:Entry) {
+  const {file,playback,order}=fileFor(e)
+  const links=new Map<string,string>()
+  for(const [title,href]of Object.entries(e.refs))if(href&&!links.has(href))links.set(href,title)
+  if(playback.kind==='directed')links.set('data/parameters/caffeine.json','Transport assumptions')
+  const views=molecular(e,playback,links)
   const summary=[mechanism(playback),e.route, '[Definition](data/events/'+file+')'].filter(Boolean).join(' · ')
   const runs=e.tracks.map((track,i)=>{
     const run=resolve(e.id,i)
@@ -76,7 +111,7 @@ function reference(e:Entry) {
   const aliases=e.aliases.filter(a=>a.toLowerCase()!==e.name.toLowerCase())
   if(aliases.length)lines.push('**Also accepts** · '+aliases.join(', '))
   if(e.gap)lines.push(e.gap)
-  lines.push(e.limit,links.join(' · '))
+  lines.push(views,e.limit,Array.from(links,([href,label])=>'['+label+']('+href+')').join(' · '))
   return lines.join('\n\n')
 }
 

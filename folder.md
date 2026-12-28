@@ -100,6 +100,7 @@ Human.exe/
 │   │   │   ├── contacts.ts
 │   │   │   ├── fit.ts
 │   │   │   ├── mask.ts
+│   │   │   ├── micrographs.ts
 │   │   │   ├── passage.ts
 │   │   │   ├── scan.ts
 │   │   │   ├── supply.ts
@@ -110,8 +111,15 @@ Human.exe/
 │   │   │   └── vast.ts
 │   │   ├── molecules/
 │   │   │   ├── build.ts
+│   │   │   ├── cleavage.ts
 │   │   │   ├── compound.ts
-│   │   │   └── structure.ts
+│   │   │   ├── hydroxyl.ts
+│   │   │   ├── mapping.ts
+│   │   │   ├── origin.ts
+│   │   │   ├── residue.ts
+│   │   │   ├── ring.ts
+│   │   │   ├── structure.ts
+│   │   │   └── water.ts
 │   │   ├── neural/
 │   │   │   ├── arms.ts
 │   │   │   ├── build.ts
@@ -240,14 +248,17 @@ Human.exe/
 │   │   └── volume.ts
 │   ├── src/
 │   │   ├── assistant/
+│   │   │   ├── balance.ts
 │   │   │   ├── boundless.ts
 │   │   │   ├── index.ts
 │   │   │   ├── interpret.ts
 │   │   │   ├── location.ts
+│   │   │   ├── molecular.ts
 │   │   │   ├── normalize.ts
 │   │   │   ├── recording.ts
 │   │   │   ├── reply.ts
 │   │   │   ├── routes.ts
+│   │   │   ├── solution.ts
 │   │   │   └── tour.ts
 │   │   ├── player/
 │   │   │   ├── catalog.ts
@@ -267,12 +278,14 @@ Human.exe/
 │   │   │   │   ├── model.ts
 │   │   │   │   └── transport.ts
 │   │   │   ├── exposure/
+│   │   │   │   ├── amounts.ts
 │   │   │   │   ├── balance.ts
 │   │   │   │   ├── detail.ts
 │   │   │   │   ├── distribution.ts
 │   │   │   │   ├── index.ts
 │   │   │   │   ├── intake.ts
 │   │   │   │   ├── path.ts
+│   │   │   │   ├── products.ts
 │   │   │   │   └── signals.ts
 │   │   │   ├── food/
 │   │   │   │   ├── composition.ts
@@ -283,9 +296,15 @@ Human.exe/
 │   │   │   │   ├── sequence.ts
 │   │   │   │   └── traces.ts
 │   │   │   ├── molecular/
+│   │   │   │   ├── changes.ts
+│   │   │   │   ├── contacts.ts
+│   │   │   │   ├── cortex.ts
 │   │   │   │   ├── library.ts
 │   │   │   │   ├── partition.ts
 │   │   │   │   ├── program.ts
+│   │   │   │   ├── reference.ts
+│   │   │   │   ├── solution.ts
+│   │   │   │   ├── terms.ts
 │   │   │   │   └── timing.ts
 │   │   │   ├── activity.ts
 │   │   │   ├── branches.ts
@@ -519,6 +538,7 @@ Human.exe/
 │   │   │   │   ├── lipid.ts
 │   │   │   │   ├── lipoprotein.ts
 │   │   │   │   ├── membrane.ts
+│   │   │   │   ├── micrograph.ts
 │   │   │   │   ├── plasma.ts
 │   │   │   │   ├── reaction.ts
 │   │   │   │   ├── registration.ts
@@ -532,12 +552,19 @@ Human.exe/
 │   │   │   │   ├── transmembrane.ts
 │   │   │   │   └── window.ts
 │   │   │   ├── molecular/
+│   │   │   │   ├── aim.ts
+│   │   │   │   ├── align.ts
 │   │   │   │   ├── atoms.ts
+│   │   │   │   ├── boundary.ts
 │   │   │   │   ├── comparison.ts
 │   │   │   │   ├── field.ts
 │   │   │   │   ├── fold.ts
+│   │   │   │   ├── hydration.ts
 │   │   │   │   ├── index.ts
-│   │   │   │   └── ribbon.ts
+│   │   │   │   ├── organelle.ts
+│   │   │   │   ├── ribbon.ts
+│   │   │   │   ├── solution.ts
+│   │   │   │   └── water.ts
 │   │   │   ├── muscle/
 │   │   │   │   ├── arteriole.ts
 │   │   │   │   ├── bed.ts
@@ -628,7 +655,8 @@ Human.exe/
 │   │   │   ├── medicine.test.ts
 │   │   │   ├── molecular.test.ts
 │   │   │   ├── regional.test.ts
-│   │   │   └── rhythm.test.ts
+│   │   │   ├── rhythm.test.ts
+│   │   │   └── solution.test.ts
 │   │   ├── simulation/
 │   │   │   └── caffeine/
 │   │   │       ├── fixtures/
@@ -661,6 +689,7 @@ Human.exe/
 │   │       ├── limbs.test.ts
 │   │       ├── liver.test.ts
 │   │       ├── micro.test.ts
+│   │       ├── molecules.test.ts
 │   │       ├── muscle.test.ts
 │   │       ├── navigation.test.ts
 │   │       ├── nerves.test.ts
@@ -845,6 +874,7 @@ Human.exe/
 │   │   ├── molecular/
 │   │   │   ├── branches.json
 │   │   │   ├── compounds.json
+│   │   │   ├── matches.json
 │   │   │   ├── proteins.json
 │   │   │   └── scenes.json
 │   │   ├── vessels/
@@ -855,6 +885,7 @@ Human.exe/
 │   │   │   ├── overview-female.json
 │   │   │   └── overview-male.json
 │   │   ├── acini.json
+│   │   ├── amounts.json
 │   │   ├── caffeine-tour.json
 │   │   ├── caffeine.json
 │   │   ├── capillaries.json
@@ -891,6 +922,7 @@ Human.exe/
 │   │   ├── receptor.json
 │   │   ├── sites.json
 │   │   ├── tract.json
+│   │   ├── turnover.json
 │   │   ├── urinary.json
 │   │   ├── valves.json
 │   │   ├── viscera.json
@@ -1109,6 +1141,7 @@ Human.exe/
 │   │   │   ├── kinetics.rs
 │   │   │   ├── linear.rs
 │   │   │   ├── mod.rs
+│   │   │   ├── products.rs
 │   │   │   └── response.rs
 │   │   ├── breath.rs
 │   │   ├── circulation.rs
@@ -1523,6 +1556,11 @@ A run is a selectable protocol or preparation. The definition and input columns 
 | [Daytime testosterone](human.md#event-testosterone) | 1 | [responses/testosterone.json](data/events/responses/testosterone.json) | [recordings/responses/testosterone.json](data/recordings/responses/testosterone.json) · [parameters/hormones.json](data/parameters/hormones.json) |
 
 ## Locating shared files
+
+- [Molecular scenes](data/parameters/molecular/scenes.json) identify references, compounds, cellular environments and evidence. Each [event](data/events/) chooses its own locations and signal keys.
+- [Source manifests](studio/assets/bindings/) feed the [structure importer](client/scripts/molecules/). The prepared [molecular library](data/parameters/molecular/) ships with the app.
+- [Molecular playback](client/src/simulation/molecular/) applies the selected event clock. The [viewer](client/src/viewer/molecular/) renders the structural comparison, membrane, reaction, solvent or individual structure.
+- [Question handling](client/src/assistant/molecular.ts) identifies structures and contacts. [Sample requests](client/src/assistant/solution.ts) use the active preparation's concentrations.
 
 - The client registers event IDs and validates playback choices in [catalog.ts](client/src/player/catalog.ts). The [event resolver](client/src/player/events.ts) selects a run. The [server build](server/build.rs) reads the same IDs for assistant actions.
 - [Body landmarks](client/src/viewer/atlas/assets.ts) and the [vessel graph](client/src/viewer/flow/routes.ts) apply to every event on the selected reference. [The Rust engine](engine/src/lib.rs) computes state independently of the camera.

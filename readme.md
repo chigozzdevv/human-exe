@@ -31,9 +31,19 @@ Follow the liquid through the oesophagus, watch the stomach empty and follow the
 - For a second example, try “Exercise in 10 seconds”, “Deep breathing”, “Losartan” or “Rice”. Select a preparation when the prompt offers a choice. Shift+Enter inserts a line break.
 - Use the timeline or the arrow keys on its slider. A change of camera, playback rate or anatomical reference preserves the underlying protocol. The data table keeps missing values separate from zero.
 
+### Inspect a reaction
+
+Start **Alcohol** and ask “Show me alcohol dehydrogenase”. Follow it with “Show me ALDH2”, “Show me a sample of liver acetaldehyde” or “Replay the molecular sample at half speed”. Use “Go back” to return to the bookmarked time and camera.
+
+Start **Paracetamol** and select a preparation. Try “Show me CYP2E1”, “Show me one molecule of NAPQI” and “Show me glutathione conjugation”. The [liver and kidney views](human.md#event-paracetamol) distinguish parallel metabolic pathways from the single measured or calculated signal that accompanies a scene.
+
+In any run, ask “Show me what happens at the molecular level”. You can rotate the structure, ask “What molecule is this?” and use “Show me the closest atoms” to inspect a deposited contact or a named landmark. Use “Where does the structure come from?” to check the reference.
+
 ## Scope
 
-The [catalog](folder.md#index) has 117 events and 146 selectable runs. The original 115 events include 68 medicines. Two additional hormone examples have independent source clocks. Each run has an anatomical presentation. The depth of the local model varies by process and available evidence.
+The [catalog](folder.md#index) contains 117 events and 146 runs on the female and male reference bodies. Every run includes anatomical playback, molecular inspection, replay and a return to the original moment. A selected reference changes the anatomy. The source protocol supplies the physiological measurements.
+
+For 83 events, one or more runs have absolute concentration data linked to a chemical structure. Ask “Show me a molecular sample” to see the estimated count in a stated volume. “Show me one molecule” opens a representative structure independently of concentration. [Methods and limits](human.md#coverage) explain when a measurement supports these views.
 
 The coffee example uses a fixed 100 mg caffeine input. A second drink uses the same engine. The other runs combine recorded simulations, published measurements, local models and illustrative anatomy. In 134 runs a [blood signal](human.md#vessels) drives transport. Where only one blood curve is available, the model estimates its distribution through the circulation. Marker density and brightness reflect the local signal. Visible particles represent relative exposure and have no fixed molecule count. A receptor view can compare deposited structures without measuring how many receptors are occupied.
 
@@ -49,6 +59,7 @@ Run the following commands in `client/`. The MongoDB integration suite requires 
 | `npm run build` | Compile the engine to WebAssembly, verify and pack the models, build `dist/`, and assemble the standalone `index.html`. |
 | `npm run serve` | Run Axum on `http://127.0.0.1:8787` with the site from `dist/`. |
 | `npm run typecheck` | Check strict TypeScript, React components, build scripts and tests. |
+| `npm run molecules -- /path/to/structures` | Regenerate the [molecular library](data/parameters/molecular/) from the pinned source cache. Add `--fetch` after the directory to fetch missing source files. The built library is included in the project. |
 | `npm test` | Rebuild, type-check and test interpretation, playback, numeric models, geometry and asset fallback. |
 | `npm run test:sync` | Test a real Axum service against an isolated local MongoDB process. Set `MONGOD_BIN` if `mongod` is outside PATH. |
 | `npm run verify` | Run Rust tests and check data, source links, anatomical geometry and Three.js animation traces. |
@@ -61,7 +72,9 @@ On macOS, `swift scripts/browser.swift` opens an isolated WebKit window and exer
 
 ### Adding an event
 
-Keep each event in [data/events](data/events). Reference existing [parameters](data/parameters), [recordings](data/recordings) and [transport data](data/transport) by their matching protocol. Put a new mechanism in a shared model when the existing inputs cannot express it. Add tests for its source times, units, permitted routes, unsupported questions and anatomical targets. Rebuild the [event reference](human.md#events) with `npm run catalog -- --write`. Review [the release checks](human.md#journey-tests) before distributing the event.
+Keep each event in [data/events](data/events). Reference existing [parameters](data/parameters), [recordings](data/recordings) and [transport data](data/transport) by their matching protocol. Choose anatomical sites in the order the event reaches them. Attach the relevant [molecular scenes](data/parameters/molecular/scenes.json) and the keys for the readings each one can use. Supply a chemical identity only for a known analyte. Keep reusable calculations and rendering independent of the event name.
+
+The [molecular tests](client/tests/player/molecular.test.ts) check time, sources, binding and restoration. The [sample tests](client/tests/player/solution.test.ts) check units, missing values, tissue identity and collisions. Exercise every preparation on both bodies. Update the [event reference](human.md#events) with `npm run catalog -- --write` and review [the release checks](human.md#journey-tests).
 
 ## Hosted configuration
 
