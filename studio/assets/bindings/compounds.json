@@ -352,9 +352,27 @@
     "sha256": "74b3c114a8440729cd52c03f19ccdda3fa89a1c429f0d0f52c1984b3378b99b9"
   },
   "apap-cys": {
-    "aliases": ["cysteine conjugate","acetaminophen cysteine"],
-    "cid": 83997,
+    "cid": 171264,
     "name": "Paracetamol–cysteine",
-    "sha256": "7de9b37a50d63112a9761e31480700fbb0f567a604e2852068cef301f6e050a4"
+    "aliases": ["cysteine conjugate","acetaminophen cysteine","APAP Cys","3-cysteinyl paracetamol"],
+    "sha256": "5baa1beccbda4f5b0132e184b9cac4b0b6743b4ec5116db5c04609b5a7ce3bf4"
+  },
+  "napqi": {
+    "cid": 39763,
+    "name": "NAPQI",
+    "aliases": ["N-acetyl-p-benzoquinone imine","acetimidoquinone"],
+    "sha256": "244cc94d87b383dc471ba129c592808d15a4e87b70572647bb773a0dd26e1a70"
+  },
+  "apap-gsh": {
+    "cid": 83998,
+    "name": "Paracetamol–glutathione",
+    "aliases": ["APAP GSH","glutathione conjugate","3-(glutathion-S-yl)acetaminophen"],
+    "sha256": "80da867fc5afd43084076e2a440c945e43aecf4cc1534424a97da53ff8d26bd8"
+  },
+  "mercapturate": {
+    "cid": 83967,
+    "name": "Paracetamol mercapturate",
+    "aliases": ["acetaminophen mercapturate","mercapturate","APAP NAC"],
+    "sha256": "4ac2c7488a8f8a710926efaa3f7c8e940956115177db4ab6f76c55833eb3b202"
   }
 }

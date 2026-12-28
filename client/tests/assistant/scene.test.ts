@@ -47,14 +47,17 @@ for(const body of ['female','male'] as const)test(body+' inspect and replay comm
     const scene=context(p)
     assert.equal(p.current().body,body)
     assert.equal(scene.time,p.current().source)
-    assert.ok(scene.view&&scene.places.length<=48&&scene.chapters.length<=48&&scene.signals.length<=64,id)
+    assert.ok(scene.view&&scene.places.length<=64&&scene.chapters.length<=64&&scene.signals.length<=64,id)
     if(scene.labels){
       assert.deepEqual(Object.keys(scene.labels),scene.places)
       assert.ok(Object.values(scene.labels).every(label=>label&&[...label].length<=128),id)
     }
     if(id==='paracetamol'){
       assert.equal(scene.labels?.organelle,'Endoplasmic reticulum')
-      assert.equal(scene.labels?.protein3,'MRP4 transporter')
+      assert.equal(scene.labels?.protein3,'Cytochrome P450 2E1')
+      assert.equal(scene.labels?.protein4,'Glutathione conjugation')
+      assert.equal(scene.labels?.protein5,'Mercapturic acid pathway')
+      assert.equal(scene.labels?.protein6,'MRP4 transporter')
       assert.ok(scene.chapters.includes('molecule2'))
     }
     const old=p.snapshot()

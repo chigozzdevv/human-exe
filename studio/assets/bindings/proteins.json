@@ -2137,5 +2137,46 @@
     },
     "radius": 6.6,
     "sha256": "5dd43dcb84146a527f8dc4a3bfe0e8bc4aa369a18901a410e77bcd1586978412"
+  },
+  "3E4E": {
+    "name": "Human cytochrome P450 2E1",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "C.HEM"
+    ],
+    "center": "C.HEM500.FE",
+    "radius": 7.2,
+    "sha256": "d88958a7c30784e2ce97f06e3d71ac57531995342f78e6fb31c7392daee99dad"
+  },
+  "6ATO": {
+    "name": "Human glutathione S-transferase A1",
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [
+      "C.GSH"
+    ],
+    "context": [
+      "H.GSH"
+    ],
+    "center": "C.GSH301.SG2",
+    "radius": 6.9,
+    "sha256": "6f04f0d349ef5ce10c73d099f229f0377f44529e8eb614f7a579bbd3cdc77dd7"
+  },
+  "6XPC": {
+    "name": "Human gamma-glutamyltransferase 1",
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [
+      "L.GSH"
+    ],
+    "center": "B.THR381.OG1",
+    "radius": 7.5,
+    "sha256": "986b472fb0db02df487516218df0b6a0832da931c27ca9193ff24d793cb3f074"
   }
 }

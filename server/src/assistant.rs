@@ -33,8 +33,8 @@ struct Scene {
 impl Scene {
     fn valid(&self) -> bool {
         self.signals.len() <= 64
-            && self.chapters.len() <= 48
-            && self.places.len() <= 48
+            && self.chapters.len() <= 64
+            && self.places.len() <= 64
             && self.labels.len() <= self.places.len()
             && self.labels.iter().all(|(key, name)| {
                 self.places.contains(key)
@@ -303,10 +303,10 @@ mod tests {
             "labels":{"protein":"Transporter","product":"Conjugate"}
         }))
         .unwrap();
-        scene.chapters = (0..48).map(|i| format!("step{i}")).collect();
+        scene.chapters = (0..64).map(|i| format!("step{i}")).collect();
         assert!(scene.valid());
         let actions = commands(&scene);
-        assert!(actions.iter().any(|s| s == "replay step47"));
+        assert!(actions.iter().any(|s| s == "replay step63"));
         assert!(!actions.iter().any(|s| s == "inspect Transporter"));
         scene.chapters.push("extra".into());
         assert!(!scene.valid());

@@ -34,6 +34,7 @@ export interface Scene {
   environment:'cytosol'|'membrane'|'plasma'|'nucleus'|'erythrocyte'|'extracellular'|'mitochondrion'|'reticulum'|'microsome'
   structure:string
   comparison?:string
+  comparisons?:string[][]
   omitLigand?:boolean
   compounds?:string[]
   aliases?:string[]

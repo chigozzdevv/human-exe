@@ -21,16 +21,25 @@ export function matchAtoms(first:Structure,second:Structure){
   const placed=new Map<number,number>(),used=new Set<number>()
   let score=Infinity,steps=0
   let best:Pair[]=[]
-  function visit(cost:number,open:number){
+  function connected() {
+    const seen=new Set([placed.keys().next().value!])
+    for(const i of seen){
+      const j=placed.get(i)!
+      for(const [a,b] of placed)if(small.edges[i].has(a)&&large.edges[j].has(b))seen.add(a)
+    }
+    return seen.size===placed.size
+  }
+  function visit(cost:number,open:number,skip=-1){
     if(cost>=score||open>1)return
     if(++steps>300000)throw Error('Ambiguous atom correspondence')
-    if(placed.size===small.heavy.length){
+    if(placed.size===small.heavy.length-Number(skip>=0)){
+      if(!connected())return
       score=cost
       best=Array.from(placed)
       return
     }
     let next=-1,priority=-Infinity
-    for(const i of small.heavy)if(!placed.has(i)){
+    for(const i of small.heavy)if(i!==skip&&!placed.has(i)){
       const neighbors=small.edges[i]
       let fixed=0
       for(const k of neighbors.keys())if(placed.has(k))fixed++
@@ -42,7 +51,7 @@ export function matchAtoms(first:Structure,second:Structure){
       if(used.has(candidate))continue
       let changed=0,lost=0
       const attached=large.edges[candidate]
-      if(around.size>attached.size+1-open)continue
+      if(around.size-Number(around.has(skip))>attached.size+1-open)continue
       for(const [i,j]of placed){
         const a=around.get(i),b=attached.get(j)
         if(a!==b){
@@ -54,19 +63,16 @@ export function matchAtoms(first:Structure,second:Structure){
       if(lost+open>1)continue
       placed.set(next,candidate)
       used.add(candidate)
-      visit(cost+lost*100+changed,open+lost)
+      visit(cost+lost*100+changed,open+lost,skip)
       placed.delete(next)
       used.delete(candidate)
     }
   }
   visit(0,0)
-  if(!best.length)throw Error('No matching scaffold')
-  const pairs=best.map(([i,j]):Pair=>swap?[j,i]:[i,j]).sort(([i],[j])=>i-j)
-  const seen=new Set([pairs[0][0]])
-  for(const i of seen){
-    const j=pairs.find(p=>p[0]===i)![1]
-    for(const [a,b] of pairs)if(start.edges[i].has(a)&&end.edges[j].has(b))seen.add(a)
+  // Hydrolysis can add one terminal atom to the smaller product.
+  if(!best.length&&small.heavy.length>3){
+    for(const i of small.heavy)if(small.edges[i].size===1)visit(0,0,i)
   }
-  if(seen.size!==pairs.length)throw Error('Disconnected molecular comparison')
-  return pairs
+  if(!best.length)throw Error('No matching scaffold')
+  return best.map(([i,j]):Pair=>swap?[j,i]:[i,j]).sort(([i],[j])=>i-j)
 }

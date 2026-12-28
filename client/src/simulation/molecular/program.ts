@@ -61,11 +61,15 @@ function ramp(x:number,start:number,end:number){
 }
 type Reading=(frame:Frame,state:Observation)=>{text:string,level:number|null}
 function reading(run:RecordedRun,key:string):Reading {
-  if(key.startsWith('circulating.')){
-    const route=key.slice(12)
+  if(key.startsWith('circulating.')||key.startsWith('branch.')){
+    const route=key.slice(key.indexOf('.')+1)
     return (_,state)=>{
       const sample=state.exposure?.products?.rows.find(r=>r.route===route)
       if(!sample)throw RangeError('Missing product pool '+route)
+      if(key.startsWith('branch.')){
+        const text=route+' · '+Number((100*sample.fraction).toFixed(3))+'% of the available input allocated to this route so far'
+        return {level:sample.fraction,text}
+      }
       const text=sample.name+' · '+Number((100*sample.central).toFixed(3))+'% of the available input in the central pool, modeled in parent equivalents'
       return {level:sample.level,text}
     }
@@ -183,8 +187,9 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
           const delta=difference(script.compounds![i-1],script.compounds![i])
           changes.push(tag)
           comparisons.set(tag,{index:i-1,description:delta.description})
-          indexTerms(tag,['bond change','bond changes','before and after','reaction center','reaction centre','compare molecules',
-            left+' to '+m.name,'compare '+left+' and '+m.name,...(script.aliases??[]).map(s=>s+' comparison')])
+          const tags=script.comparisons?.[i-1]??[]
+          indexTerms(tag,[...tags,...tags.map(s=>s+' comparison'),'bond change','bond changes','before and after','reaction center','reaction centre','compare molecules',
+            left+' to '+m.name,'compare '+left+' and '+m.name,...(script.aliases??[]).filter(s=>!script.comparisons?.some(list=>list.includes(s))).map(s=>s+' comparison')])
         }
       }
     }

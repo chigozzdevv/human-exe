@@ -55,13 +55,48 @@ test('each conversion aligns the shared atoms with a rigid rotation, without dis
       }
       const residual=Math.sqrt(pairs.reduce((sum,[j,k])=>sum+before[j].distanceToSquared(after[k]),0)/pairs.length)
       assert.ok(residual<2,key)
-      if(a==='paracetamol'){
+      if(a==='paracetamol'&&b==='napqi'){
+        assert.ok(residual<1.2)
+        assert.equal(pairs.length,11)
+        assert.match(change.description,/C–O becomes C=O.*C–N becomes C=N/)
+      }
+      if(a==='paracetamol'&&(b==='glucuronide'||b==='sulfate')){
         assert.ok(residual<.01)
         assert.deepEqual(pairs[0],[0,1])
         assert.equal(target.bonds.filter(([x,y])=>x===1||y===1).length,2)
       }
     }
   }
+})
+
+test('the thiol pathway retains the phenolic oxygen and gains a new hydroxyl on peptide cleavage',()=>{
+  const steps=['napqi','apap-gsh','apap-cys','mercapturate']
+  let oxygen=0,sulfur=-1
+  for(const [index,id] of steps.entries()){
+    const {atoms,bonds}=compound(id)
+    const previous=steps[index-1]
+    if(previous){
+      const pairs=new Map(correspondence(previous,id).map(([i,j])=>[i,j]))
+      oxygen=pairs.get(oxygen)!
+      sulfur=previous==='napqi'?atoms.findIndex(([e])=>e==='S'):pairs.get(sulfur)!
+      assert.equal(atoms[sulfur][0],'S')
+      const bonded=(i:number)=>bonds.filter(([a,b])=>a===i||b===i).map(([a,b])=>a===i?b:a)
+      assert.deepEqual(bonded(oxygen).map(k=>atoms[k][0]).sort(),['C','H'])
+      assert.ok(bonded(oxygen).some(i=>bonded(i).some(k=>bonded(k).includes(sulfur))))
+      if(id==='apap-cys'){
+        assert.equal(atoms.filter(([e])=>e==='O').length,4)
+        const retained=new Set(pairs.values())
+        const added=atoms.flatMap(([e],i)=>e!=='H'&&!retained.has(i)?[i]:[])
+        assert.equal(added.length,1)
+        assert.equal(atoms[added[0]][0],'O')
+        assert.notEqual(added[0],oxygen)
+        assert.match(difference(previous,id).description,/C–N lost.*C–O added/)
+        assert.deepEqual(matchAtoms(compound(id),compound(previous)).map(([j,i])=>[i,j]).sort(([a],[b])=>a-b),correspondence(previous,id))
+      }
+    }
+  }
+  assert.match(difference('napqi','apap-gsh').description,/C–S added/)
+  assert.match(difference('apap-cys','mercapturate').description,/C–N added/)
 })
 
 test('a rigid fit can undo arbitrary movement without reflecting a stereocentre',()=>{
