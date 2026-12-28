@@ -136,10 +136,16 @@ export function sinusoid(vessels:VascularModel) {
     }else if(pose.contact)s.parallel(renderer,out,frame,pose,Math.max(.035,pose.span*9))
     else s.render(renderer,out,frame,center,pose.span,yaw,pitch)
   }
+  function illuminate(phase:number,light?:Float32Array){
+    const {link}=vesselsAtSite.passages[phase>.5?2:0]
+    const weight=ease(phase,.024,.083)*(1-ease(phase,.143,.173))+ease(phase,.744,.773)*(1-ease(phase,.801,.842))
+    if(light)for(let j=0;j<light.length;j++)light[j]+=((j===link.route?1.91:.19)-light[j])*weight
+    return {light,patch:link.patch,weight}
+  }
   function dispose(){
     site?.dispose()
     flow.dispose()
     s.dispose()
   }
-  return {draw,guided,attach,prepare,dispose,unit,vessels,scene:s.scene,camera:s.camera}
+  return {draw,guided,illuminate,attach,prepare,dispose,unit,vessels,scene:s.scene,camera:s.camera}
 }

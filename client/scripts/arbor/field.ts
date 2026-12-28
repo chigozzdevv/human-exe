@@ -4,6 +4,7 @@ import type { Arbor,Link,Station } from '../../src/viewer/arbor/graft.ts'
 import type { Parent } from './topology.ts'
 import type { Segment } from './parts.ts'
 import type { fitSpace } from './space.ts'
+import { perfusion } from './perfusion.ts'
 import { distances,interpolate } from '../../src/viewer/arbor/distance.ts'
 
 type Edge=VascularModel['branches'][number]
@@ -122,6 +123,7 @@ export function field(network:VascularModel,parts:Segment[],tree:Parent[],tier:'
     normalize(block,samples.get(block.part.key)!)
   }
   const links=[...profiles.values()].map(q=>q.link)
+  perfusion(network.body,parts,links)
   const fields=Object.fromEntries([...samples].map(([key,values])=>[key,Buffer.from(values.buffer).toString('base64')]))
   return {order,links,fields} satisfies Arbor
 }

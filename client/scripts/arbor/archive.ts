@@ -14,7 +14,7 @@ export function signature(id:string) {
     digest.update(readFileSync(base+'vessels/'+level+'-'+body+'.json.gz'))
   }
   digest.update(readFileSync(base+'perfusion/'+body+'.json.gz'))
-  for(const name of ['circulation','iliac','viscera'])digest.update(readFileSync('../data/parameters/'+name+'.json'))
+  for(const name of ['circulation','iliac','viscera','lobule'])digest.update(readFileSync('../data/parameters/'+name+'.json'))
   return digest.update(id).digest('hex')
 }
 

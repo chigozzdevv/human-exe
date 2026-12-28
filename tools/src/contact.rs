@@ -267,21 +267,68 @@ fn pierces(segment: [V; 2], [a, b, c]: [V; 3]) -> bool {
 }
 
 impl Wall {
-    pub fn intersects(&self, face: [V; 3]) -> bool {
-        let [a, b, c] = face;
-        let mut hit = false;
-        self.within(a.inf(&b).inf(&c), a.sup(&b).sup(&c), &mut |wall| {
-            if hit || wall.iter().any(|p| face.contains(p)) {
-                return;
+    fn crossings(&self, p: V, step: V, inverse: V) -> usize {
+        let a = (self.min - p).component_mul(&inverse);
+        let b = (self.max - p).component_mul(&inverse);
+        if a.inf(&b).max().max(0.) > a.sup(&b).min().min(1.) {
+            return 0;
+        }
+        match &self.content {
+            Content::Branch(left, right) => {
+                left.crossings(p, step, inverse) + right.crossings(p, step, inverse)
             }
-            for i in 0..3 {
-                let j = (i + 1) % 3;
-                if pierces([face[i], face[j]], wall) || pierces([wall[i], wall[j]], face) {
-                    hit = true;
-                    break;
-                }
+            Content::Leaf(faces) => faces
+                .iter()
+                .filter(|&&face| pierces([p, p + step], face))
+                .count(),
+        }
+    }
+
+    pub fn contains(&self, point: V) -> bool {
+        if self.bound(point) > 0. {
+            return false;
+        }
+        let scale = (self.max - self.min).norm() + 1.;
+        let inside = |ray: V| {
+            let step = ray * scale;
+            self.crossings(point, step, step.map(f64::recip)) % 2 == 1
+        };
+        let a = inside(V::new(0.173, 0.052, 1.));
+        let b = inside(V::new(-0.312, 0.187, -1.));
+        if a == b {
+            a
+        } else {
+            inside(V::new(1., 0.143, -0.129))
+        }
+    }
+
+    pub fn intersecting(&self, face: [V; 3], mut handle: impl FnMut([V; 3]) -> bool) -> bool {
+        let [a, b, c] = face;
+        let mut stop = false;
+        self.within(a.inf(&b).inf(&c), a.sup(&b).sup(&c), &mut |wall| {
+            if !stop && overlap(face, wall) {
+                stop = handle(wall);
             }
         });
-        hit
+        stop
     }
+    pub fn intersects(&self, face: [V; 3]) -> bool {
+        self.intersecting(face, |_| true)
+    }
+}
+
+pub fn overlap(face: [V; 3], wall: [V; 3]) -> bool {
+    if wall.iter().any(|p| face.contains(p)) {
+        return false;
+    }
+    (0..3).any(|i| {
+        let j = (i + 1) % 3;
+        pierces([face[i], face[j]], wall) || pierces([wall[i], wall[j]], face)
+    })
+}
+
+pub fn divider(first: [V; 3], second: [V; 3]) -> Option<Contact> {
+    let [a, b, c] = first;
+    let n = (b - a).cross(&(c - a)).try_normalize(1e-10)?;
+    separation(first, second, n, f64::INFINITY)
 }

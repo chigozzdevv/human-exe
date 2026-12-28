@@ -82,6 +82,8 @@ for(const body of ['female','male'] as const) {
     originalBranches.replace(name,pieces)
     for(const {indices,id,count,other}of pieces){
       const label=model.names.get(id)??''
+      // The reference includes a duplicate liver segment in the abdominal vein mesh.
+      if(/^hepatovenous segment\b/i.test(label))continue
       if(used.has(id)){replaced.add(id);continue}
       if(/testicular/.test(label)){gonads++;continue}
       if(female&&/penis/.test(label)){dorsal++;continue}

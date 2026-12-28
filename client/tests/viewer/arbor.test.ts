@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { test } from 'node:test'
-import { Triangle,Vector3,type Mesh } from 'three'
+import { Box3,Triangle,Vector3,type Mesh } from 'three'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { type WallRegion } from '../../src/viewer/flow/walls.ts'
 import { type VascularModel } from '../../src/viewer/flow/routes.ts'
@@ -10,6 +10,8 @@ import { perfuse } from '../../src/viewer/flow/streams.ts'
 import { regionalFlow } from '../../src/simulation/perfusion.ts'
 import { vitals } from '../../src/simulation/vitals.ts'
 import { topology,compatible,decimate } from '../../scripts/walls/decimate.ts'
+import { trunks } from '../../scripts/arbor/parts.ts'
+import { circulation } from '../../scripts/walls/sampling.ts'
 import { components } from '../../scripts/walls/regions.ts'
 import { surface,triangles,vertices } from '../../scripts/alignment/surface.ts'
 
@@ -58,7 +60,35 @@ function geometry(net:VascularModel,parts:Map<string,Mesh>){
     return wall
   }
   assert.equal(surfaces.size,byId.length)
-  assert.ok(byId.length>1000)
+  assert.equal(byId.length,net.body==='female'?1098:1090)
+  const regions=byId.map(({record,link})=>{
+    const faces=surfaces.get(record)!
+    const bounds=new Box3()
+    for(const f of faces)bounds.expandByPoint(f.a).expandByPoint(f.b).expandByPoint(f.c)
+    return {label:String(link.patch),side:circulation(record),bounds,faces,shape:()=>hull(link.patch)}
+  })
+  for(const [patch,faces]of tubes){
+    const bounds=new Box3()
+    for(const f of faces)bounds.expandByPoint(f.a).expandByPoint(f.b).expandByPoint(f.c)
+    const wall=surface(faces)
+    regions.push({label:'connection '+patch,side:regions[patch].side,bounds,faces,shape:()=>wall})
+  }
+  for(const {b,box,faces,wall,side}of trunks(net)){
+    hulls.set(-1-b.index,wall)
+    regions.push({label:b.name,side,bounds:box,faces,shape:()=>wall})
+  }
+  for(const [i,a]of regions.entries())for(let j=i+1;j<regions.length;j++){
+    const b=regions[j]
+    if(a.side===b.side||!a.bounds.intersectsBox(b.bounds))continue
+    const [small,large]=a.faces.length<b.faces.length?[a,b]:[b,a]
+    assert.ok(!small.faces.some(large.shape().intersects),net.id+' crossing between '+a.label+' and '+b.label)
+    for(const [outer,inner]of [[a,b],[b,a]]){
+      if(!outer.bounds.containsBox(inner.bounds))continue
+      const {inside}=outer.shape()
+      assert.ok(!inner.faces.every(f=>inside(f.a)&&inside(f.b)&&inside(f.c)),
+        net.id+' vessel '+inner.label+' enclosed by '+outer.label)
+    }
+  }
   for(const {record,link}of byId){
     const {patch,parent,atParent,atPatch}=link
     const key=net.id+' '+patch+' '+record.id+' to '+parent

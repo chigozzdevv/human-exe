@@ -154,5 +154,5 @@ export function surface(faces: Triangle[]) {
     point.copy(hit)
     return true
   }
-  return { intersects, inside, nearest, distance, junction }
+  return { faces, intersects, inside, nearest, distance, junction }
 }

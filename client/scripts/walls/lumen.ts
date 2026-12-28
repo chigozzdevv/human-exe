@@ -40,17 +40,20 @@ function rasterize(p:Vector3[],faces:number[],write:(x:number,y:number,lo:number
 }
 
 export function passage(body:Body,site:Station,pad=1,side:'inner'|'outer'='inner'){
-  const tract=fitTract(body,unpack(Uint8Array.from(fittedTract()).buffer),site)
+  const tract=registered(body,site)
   const inside=lumen(tract,pad,side)
   for(const mesh of tract.surfaces)mesh.geometry.dispose()
   return inside
 }
 
-export function lumen(tract:Tract,pad=1,side:'inner'|'outer'='inner'){
+function registered(body:Body,site:Station){
+  return fitTract(body,unpack(Uint8Array.from(fittedTract()).buffer),site)
+}
+
+function motion(tract:Tract,side:'inner'|'outer',scale:number){
   const {sweep,groups,axis,positions,shape}=tract
   if(!sweep||!shape)throw Error('Missing digestive motion')
   const pool=storage(tract)
-  const bounds=new Box3()
   const layers=[1,2,3].map(i=>{
     const indices=groups[i+(side==='outer'?4:0)]
     const ids=Array.from(new Set(indices)),key=new Map(ids.map((n,j)=>[n,j]))
@@ -63,7 +66,7 @@ export function lumen(tract:Tract,pad=1,side:'inner'|'outer'='inner'){
       for(let j=0;j<rim.length;j++)faces.push(at,rim[(j+1)%rim.length],rim[j])
       return {rim,center}
     })
-    return {points,ids,ends,faces,i}
+    return {points,ids,ends,faces,i,count:indices.length}
   })
   const delta=new Vector3()
   function sample(k:number){
@@ -74,7 +77,7 @@ export function lumen(tract:Tract,pad=1,side:'inner'|'outer'='inner'){
         const n=ids[j],p=points[j].fromBufferAttribute(positions,n)
         if(i===1)p.addScaledVector(delta.fromBufferAttribute(pool.offset,n),t)
         else sweep!.transform(p,axis.getW(n),t,p)
-        p.multiplyScalar(1000/step)
+        p.multiplyScalar(scale)
       }
       for(const {rim,center} of ends){
         center.setScalar(0)
@@ -83,7 +86,30 @@ export function lumen(tract:Tract,pad=1,side:'inner'|'outer'='inner'){
       }
     }
   }
-  for(let k=0;k<shape.steps;k++){
+  return {layers,sample,steps:shape.steps}
+}
+
+export function contours(body:Body,site:Station,visit:(triangles:Float32Array)=>void){
+  const tract=registered(body,site)
+  try{
+    const {sample,layers,steps}=motion(tract,'inner',1000)
+    const size=layers.reduce((n,o)=>n+o.count*3,0)
+    const triangles=new Float32Array(size)
+    for(let k=0;k<steps;k++){
+      sample(k)
+      let at=0
+      for(const {points,faces,count}of layers){
+        for(let i=0;i<count;i++,at+=3)points[faces[i]].toArray(triangles,at)
+      }
+      visit(triangles)
+    }
+  }finally{for(const mesh of tract.surfaces)mesh.geometry.dispose()}
+}
+
+export function lumen(tract:Tract,pad=1,side:'inner'|'outer'='inner'){
+  const {layers,sample,steps}=motion(tract,side,1000/step)
+  const bounds=new Box3()
+  for(let k=0;k<steps;k++){
     sample(k)
     for(const {points}of layers)for(const p of points)bounds.expandByPoint(p)
   }
@@ -97,7 +123,7 @@ export function lumen(tract:Tract,pad=1,side:'inner'|'outer'='inner'){
       cells.fill(1,start+low,start+high)
     }
   }
-  for(let k=0;k<shape.steps;k++){
+  for(let k=0;k<steps;k++){
     sample(k)
     for(const {points,faces}of layers)rasterize(points,faces,fill)
   }

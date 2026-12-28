@@ -1,4 +1,5 @@
-import {CatmullRomCurve3,Triangle,Vector3,type BufferGeometry} from 'three'
+import {CatmullRomCurve3,Triangle,Vector3,type BufferGeometry,type Matrix4} from 'three'
+import type {Link} from '../arbor/graft.ts'
 import {edgeIndex} from '../../simulation/transport.ts'
 import reference from '../../../../data/parameters/lobule.json' with {type:'json'}
 import {cuff,geometry,meshData,rings,trim,type Surface} from '../flow/collar.ts'
@@ -25,6 +26,33 @@ function attachment(g:BufferGeometry){
   }
   if(!(depth>770&&depth<4300))throw RangeError('Hepatic registration outside tissue')
   return wall
+}
+
+function branch(link:Link,local:Matrix4,gate:Vector3,throat:number){
+  if(!link.lumen?.length)throw Error('Missing hepatic lumen '+link.patch)
+  const positions=[gate],width=[throat],at=[0]
+  for(const row of link.lumen){
+    const p=new Vector3().fromArray(row).multiplyScalar(.001).applyMatrix4(local)
+    const i=positions.length
+    const length=positions[i-1].distanceTo(p)
+    if(!(row[3]>.041&&length>.001&&length<1200))throw RangeError('Invalid hepatic path '+link.patch)
+    positions.push(p)
+    at.push(at[i-1]+length)
+    width.push(Math.min(row[3]*780,width[i-1]+length*.45))
+  }
+  for(let i=width.length-2;i>0;i--)width[i]=Math.min(width[i],width[i+1]+(at[i+1]-at[i])*.45)
+  function sample(d:number,p:Vector3){
+    let i=0,end=at.length-1
+    while(end-i>1){
+      const mid=(i+end)>>1
+      if(at[mid]>d)end=mid
+      else i=mid
+    }
+    const x=Math.max(0,Math.min(1,(d-at[i])/(at[end]-at[i])))
+    p.lerpVectors(positions[i],positions[end],x)
+    return width[i]+x*(width[end]-width[i])
+  }
+  return {sample,length:at.at(-1)!}
 }
 
 function feeder(lobule:Lobule,i:number,end:Vector3){
@@ -107,7 +135,8 @@ export function conduit(lobule:Lobule,vessels:VascularModel){
     for(const index of part.index)body.index.push(index+offset)
     cuff(body,closest(body,route.start,gates).reverse(),stem.map(k=>k+offset))
     tube.dispose()
-    return {record,link,wall,end,rim,...route}
+    const lumen=branch(link,lobule.local,end,channels[i].radius)
+    return {record,link,wall,end,rim,lumen,...route}
   })
   const surface=geometry(body)
   return {passages,surface}

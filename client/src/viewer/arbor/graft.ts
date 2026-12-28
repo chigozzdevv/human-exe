@@ -12,6 +12,7 @@ export type Link={
   atParent:number[]
   atPatch:number[]
   sleeve?:Station[]
+  lumen?:number[][]
   enclosed?:boolean
 }
 export type Arbor={order:string[],links:Link[],fields:Record<string,string>}

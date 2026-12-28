@@ -617,7 +617,8 @@ export function createAtlas(renderer: WebGLRenderer) {
       const layer=skull?{organ:'skull',weight:skull}:opening
       const link=n===0?vascular:undefined
       const light=link?circuitLight(a.vessels!,link):transit!=null?passageLight(a.vessels!,transit):opening?organLight(a.vessels!,opening):undefined
-      const follow=escort?slides.corpus(a).illuminate(exit,escort*ease(link?.gastric??1,.471,.724),light):undefined
+      const follow=escort?slides.corpus(a).illuminate(exit,escort*ease(link?.gastric??1,.471,.724),light)
+        : hepatic&&auto?slides.hepatic(a).illuminate(action?.site==='sinusoid'?action.phase:auto.progress,light):undefined
       const route=follow?.light??light
       const aperture=transit==null?0:ease(transit,-.34,-.251)*(1-ease(transit,.086,.184))
       const through=guiding?auto.progress:link?.t??0

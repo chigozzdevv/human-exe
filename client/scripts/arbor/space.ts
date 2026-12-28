@@ -1,11 +1,12 @@
-import { Triangle,Vector3 } from 'three'
+import { Box3,Triangle,Vector3 } from 'three'
 import { catalog } from '../../src/viewer/atlas/catalog.ts'
 import type { Anatomy } from '../../src/viewer/atlas/assets.ts'
 import { sleeve,type Station } from '../../src/viewer/arbor/graft.ts'
 import { surface,triangles,outerShell } from '../alignment/surface.ts'
 import { clearance,route,type Clearance } from '../alignment/path.ts'
 import { passage } from '../walls/lumen.ts'
-import type { Segment } from './parts.ts'
+import { circulation } from '../walls/sampling.ts'
+import { trunks,type Segment } from './parts.ts'
 import type { Joint } from './contact.ts'
 
 const nearest=new Vector3(),normal=new Vector3()
@@ -41,23 +42,31 @@ export function fitSpace(atlas:Anatomy,segments:Segment[],reference?:Obstacle){
   const blocked=reference?[skin,reference,skeleton]:[skin,skeleton]
   const fixedTissue=surface(['esophagus','stomach','small_intestine','colon','trachea','bladder']
     .flatMap(k=>atlas.parts.has(k)?triangles(atlas.parts.get(k)!):[]))
-  const mask=[false,true].map(vein=>surface(segments.filter(p=>p.vein===vein).flatMap(p=>p.faces)))
+  const paths=segments.map(p=>({box:p.box,wall:p.wall,side:circulation(p.record)}))
+  for(const {box,wall,side}of trunks(net))paths.push({box,wall,side})
 
   const reach=segments.map(t=>t.box.getSize(new Vector3()).length()*.17)
 
-  function intersects(stations:Station[],barriers:Obstacle[]) {
+  function accept(stations:Station[],barriers:Obstacle[],side:number) {
     const {vertices:v,indices:ix}=sleeve(stations,high?10:7)
-    if(!exterior.inside(v[0])||v.some(inside))return true
+    if(!exterior.inside(v[0])||v.some(inside))return false
+    const box=new Box3().setFromPoints(v)
+    const faces:Triangle[]=[]
     for(let i=0;i<ix.length;i+=3){
       const f=new Triangle(v[ix[i]],v[ix[i+1]],v[ix[i+2]])
-      if(barriers.some(h=>h.intersects(f)))return true
+      if(barriers.some(h=>h.intersects(f)))return false
+      faces.push(f)
     }
-    return false
+    paths.push({box,wall:surface(faces),side})
+    return true
   }
 
   return (joint:Joint,radius:number)=>{
     const a=xyz(joint.end),b=xyz(joint.start)
-    const opposite=mask[Number(!segments[joint.from].vein)]
+    const side=circulation(segments[joint.from].record)
+    const zone=new Box3().setFromPoints([a,b]).expandByScalar(39)
+    const other=paths.filter(v=>v.side!==side&&zone.intersectsBox(v.box)).map(v=>v.wall)
+    const hard=blocked.concat(other)
     const limits=(walls:Obstacle[]):Clearance=>(p,d)=>{
       d=inside.clearance(p,d)
       for(const obstacle of walls)d=obstacle.nearest(p,nearest,normal,d)
@@ -65,25 +74,24 @@ export function fitSpace(atlas:Anatomy,segments:Segment[],reference?:Obstacle){
     }
     const points=[a,b]
     const shape=(path:Vector3[],r:number)=>loft(path,r,reach[joint.to]??Infinity,reach[joint.from])
-    const soft=[fixedTissue,opposite]
-    const clear=soft.filter(h=>[a,b].every(p=>h.nearest(p,nearest,normal,.085)>=.085))
+    const avoid=[a,b].every(p=>fixedTissue.nearest(p,nearest,normal,.085)>=.085)
     const ref=Array.from({length:Math.ceil(joint.gap/12)+1},(_,i)=>a.clone().lerp(b,i/Math.ceil(joint.gap/12)))
-    for(const obstacles of [blocked.concat(clear),blocked]){
+    for(const obstacles of avoid?[hard.concat(fixedTissue),hard]:[hard]){
       const room=limits(obstacles)
       const space=Math.min(radius,room(a,radius*1.4)*.78,room(b,radius*1.4)*.78)
-      if(space<.018)continue
+      if(space<.004)continue
       const gap=clearance(a,b,room,space,.12)
       for(const r of [space,space*.62,space*.33]){
-        if(r<.018)continue
+        if(r<.004)continue
         if(gap>=r*.83||joint.gap<1.1){
           const tube=shape(points,r)
-          if(!intersects(tube,obstacles))return tube
+          if(accept(tube,obstacles,side))return tube
         }
         if(joint.gap<=.32)continue
         const detour=route(ref,room,r,joint.gap>12?29000:6500,Math.max(Math.min(.77,joint.gap*.05),.16,Math.min(1.1,space*1.7)))
         if(!detour||detour.length>joint.gap*2.05+3)continue
         const tube=shape(detour.path,r)
-        if(!intersects(tube,obstacles))return tube
+        if(accept(tube,obstacles,side))return tube
       }
     }
     throw Error('Unable to fit branch '+joint.from+' to '+joint.to+' at '+joint.start+' through '+joint.end)

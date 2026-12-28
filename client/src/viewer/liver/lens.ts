@@ -28,7 +28,9 @@ export function field(body:Framing,lens:Framing,phase:number,aspect:number,unit:
   const gate=ease(phase,.056,.158)*(1-ease(phase,.762,.821))
   const descent=ease(phase,.139,.265)*(1-ease(phase,.707,.78))
   const vessel=new Vector3()
-  parent.sample(returning?1-descent:descent,vessel)
+  const distance=returning?ease(phase,.766,.829):1-ease(phase,.056,.156)
+  if(distance>0)parent.lumen.sample(Math.min(7200,parent.lumen.length*.69)*distance,vessel)
+  else parent.sample(returning?1-descent:descent,vessel)
   function position(point:Vector3){
     point.applyMatrix4(unit.world)
     return motion?motion.point(point):point

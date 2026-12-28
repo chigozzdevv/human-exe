@@ -14,10 +14,14 @@ type Passage=Channels['passages'][number]
 function interval(stem:Passage,line:Lobule['returnVein']){
   const radius=line.stations.at(stem.entering?0:-1)!.radius
   const speed=line.volumeMl/(Math.PI*1e6*radius**2*line.transit)
-  const {elapsed,position}=approachTime(stem.length,speed,111)
-  return {elapsed,sample(t:number,p:Vector3){
-    const d=position(t)
-    return stem.sample(stem.entering?1-d:d,p)
+  const {elapsed}=approachTime(stem.length,speed,111)
+  const length=stem.length+stem.lumen.length
+  const approach=approachTime(length,speed,111)
+  return {elapsed,beyond:approach.elapsed-elapsed,sample(t:number,p:Vector3){
+    const d=approach.position(t)*length
+    if(d>stem.length)return stem.lumen.sample(d-stem.length,p)
+    const u=d/stem.length
+    return stem.sample(stem.entering?1-u:u,p)
   }}
 }
 
@@ -32,14 +36,16 @@ export function crossing(unit:Lobule,vessels:Channels,input:number,lane:number) 
     if(t>=last)return end.sample(t-last,p)
     return bed.travel(t-first,p)
   }
-  const offsetAt=streamline(travel,duration,820)
-  return {input,first,last,duration,travel,offsetAt,entry:first+bed.entry,exit:first+bed.exit,share:bed.share}
+  const cycle=start.beyond+duration+end.beyond
+  const carry=streamline((elapsed,p)=>travel(elapsed-start.beyond,p),cycle,Math.ceil(cycle*210))
+  const offsetAt=(t:number,p:Vector3,angle:number,radial:number,r:number)=>carry(t+start.beyond,p,angle,radial,r)
+  return {input,first,last,duration,cycle,lead:start.beyond,trail:end.beyond,travel,offsetAt,entry:first+bed.entry,exit:first+bed.exit,share:bed.share}
 }
 
 export function perfusion(s:Slide,unit:Lobule,vessels:Channels) {
   const routes=unit.supply.flatMap((_,a)=>unit.rows.map((_,b)=>crossing(unit,vessels,a,b)))
   const packets=routes.flatMap((path,i)=>{
-    const n=Math.ceil(34*path.duration*path.share)
+    const n=Math.ceil(34*path.cycle*path.share)
     return Array.from({length:n},(_,j)=>({path,offset:(j+.34*scatter(j+i*22)+seed(i))/n}))
   })
   const blood=s.group(packets.length,s.membrane(0xbb1529,.13,1,.8),erythrocyte(18))
@@ -52,10 +58,11 @@ export function perfusion(s:Slide,unit:Lobule,vessels:Channels) {
     const extended=span>170
     blood.reset()
     far.reset()
-    solute.begin(renderer.domElement.height,renderer.getPixelRatio(),3,21,1-.25*detail)
+    const wide=ease(span,260,4400)
+    solute.begin(renderer.domElement.height,renderer.getPixelRatio(),3+wide*7.7,21,1-.25*detail)
     for(const [i,{path,offset}]of packets.entries()){
-      const {input,first,last,duration,offsetAt,entry,exit}=path
-      const t=fraction(clock/duration+offset)*duration
+      const {input,first,last,duration,offsetAt,entry,exit,lead,trail,cycle}=path
+      const t=fraction(clock/cycle+offset)*cycle-lead
       if(!extended&&(t<first-.2||t>last+.2))continue
       const theta=seed(i)*Math.PI*2+.63*clock
       offsetAt(t,p,theta,Math.sqrt(scatter(i)),3.87)
@@ -64,13 +71,14 @@ export function perfusion(s:Slide,unit:Lobule,vessels:Channels) {
       mesh.add(p.x,p.y,p.z,mesh===far?3.8:.94,mesh===far?1.55:.89,mesh===far?3.8:.96,theta,2.37*i,.76*clock+i)
       for(let j=0;j<3;j++){
         const u=t+.037*(j+1)
-        if(u>=duration)continue
+        if(u>=duration+trail)continue
         const size=offsetAt(u,p,theta+2.4*j,.58+.38*scatter(i+173*j),.91)
         bend?.(p)
         const k=(j+i)%2
         const start=incoming[input][k],next=mixed[k]
         const value=start+(next-start)*ease(u,entry,exit)+(outgoing[k]-next)*ease(u,exit,last)
-        solute.add(p,Math.max(1.74,size*.4),1-Math.exp(-8.6*value),k)
+        const near=ease(u,-lead,-lead+.17)*(1-ease(u,duration+trail-.17,duration+trail))
+        solute.add(p,Math.max(1.74,size*.4),near*(1-Math.exp(-(8.6+wide*11)*value)),k)
       }
     }
     for(const [i,line]of unit.rows.entries())for(let j=0;j<46;j++){

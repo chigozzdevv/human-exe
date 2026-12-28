@@ -26,16 +26,31 @@ function match(a:Patch,b:Patch){
   return {cost:1.13}
 }
 
+function hepaticSide(name:string) {
+  if(/^(anterior|posterior) .*hepatic artery|right hepatic artery/.test(name))return 'right'
+  if(/^(medial|lateral) .*hepatic artery|left hepatic artery/.test(name))return 'left'
+}
+
+function drainsInto(child:string,parent:string){
+  const outlet=child.match(/(?:^|tributary of )((?:left|middle|right) hepatic vein)$/)?.[1]
+  if(!outlet)return true
+  if(child!==outlet)return parent.endsWith(outlet)
+  if(parent===outlet)return true
+  // The left and middle veins can merge before their common outlet into the vena cava.
+  return outlet!=='right hepatic vein'&&/^(?:left|middle) hepatic vein$/.test(parent)
+}
+
 function compatibility(a:Patch,b:Patch) {
   const child=a.label.toLowerCase(),parent=b.label.toLowerCase()
   if(child==='celiac artery'&&!/aorta/.test(parent))return Infinity
   if(child==='left gastric artery'&&!/celiac artery/.test(parent))return Infinity
-  if(child==='hepatic portal vein'&&parent!=='hepatic portal vein')return Infinity
+  if(/^(left gastric vein|right gastric vein|hepatic portal vein)$/.test(child)&&parent!=='hepatic portal vein')return Infinity
   if(/hepatic artery/.test(child)&&!/hepatic artery|celiac/.test(parent))return Infinity
   if(/portal vein/.test(child)&&!/portal vein/.test(parent))return Infinity
   if(!/portal vein/.test(child)&&/portal vein/.test(parent)&&parent!=='hepatic portal vein')return Infinity
   if(/(left|right) portal vein/.test(child)&&/(left|right) portal vein/.test(parent)&&child.includes('left')!==parent.includes('left'))return Infinity
-  if(/(left|right) hepatic vein/.test(child)&&/(left|right) hepatic vein/.test(parent)&&child.includes('left')!==parent.includes('left'))return Infinity
+  if(!drainsInto(child,parent))return Infinity
+  if(hepaticSide(child)&&hepaticSide(parent)&&hepaticSide(child)!==hepaticSide(parent))return Infinity
   if(/hepatic vein/.test(child)&&!/hepatic vein|vena cava/.test(parent))return Infinity
   const side=(s:string)=>s.match(/\b(left|right) (?:coronary|conus) artery/)?.[1]
   if(side(child)&&side(parent)&&side(child)!==side(parent))return 30
@@ -80,6 +95,7 @@ export function forest(full:Reconstruction,light:Reconstruction) {
     const d=Math.max(a.gap,b.gap)
     let cost=0,ref:string|undefined
     if(parent<0){
+      if(/tributary of (left|right|middle) hepatic vein$/i.test(source.label))return
       const anchor=source.branches.includes(route)||light.items[child].branches.includes(route)
       const enclosed=anchor&&source.record.reconstructed
       cost=enclosed?0:(anchor?.13:.87)+d

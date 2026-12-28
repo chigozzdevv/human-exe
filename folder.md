@@ -86,6 +86,7 @@ Human.exe/
 │   │   │   ├── contact.ts
 │   │   │   ├── field.ts
 │   │   │   ├── parts.ts
+│   │   │   ├── perfusion.ts
 │   │   │   ├── reference.ts
 │   │   │   ├── space.ts
 │   │   │   ├── territory.ts
@@ -180,9 +181,12 @@ Human.exe/
 │   │   ├── walls/
 │   │   │   ├── archive.ts
 │   │   │   ├── axial.ts
+│   │   │   ├── boundary.ts
+│   │   │   ├── brachial.ts
 │   │   │   ├── branches.ts
 │   │   │   ├── build.ts
 │   │   │   ├── clearance.ts
+│   │   │   ├── contact.ts
 │   │   │   ├── decimate.ts
 │   │   │   ├── embed.ts
 │   │   │   ├── gastric.ts
@@ -192,6 +196,7 @@ Human.exe/
 │   │   │   ├── refine.ts
 │   │   │   ├── regions.ts
 │   │   │   ├── restore.ts
+│   │   │   ├── sampling.ts
 │   │   │   ├── shell.ts
 │   │   │   ├── source.ts
 │   │   │   ├── space.ts
@@ -1238,6 +1243,19 @@ Human.exe/
 │   │   │   │   ├── grid.rs
 │   │   │   │   ├── main.rs
 │   │   │   │   └── perfusion.rs
+│   │   │   ├── vessels/
+│   │   │   │   ├── barrier.rs
+│   │   │   │   ├── finish.rs
+│   │   │   │   ├── interior.rs
+│   │   │   │   ├── main.rs
+│   │   │   │   ├── mesh.rs
+│   │   │   │   ├── protect.rs
+│   │   │   │   ├── repair.rs
+│   │   │   │   ├── separate.rs
+│   │   │   │   ├── shape.rs
+│   │   │   │   ├── steer.rs
+│   │   │   │   ├── tests.rs
+│   │   │   │   └── volume.rs
 │   │   │   ├── events.rs
 │   │   │   ├── hormones.rs
 │   │   │   ├── physiology.rs

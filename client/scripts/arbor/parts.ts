@@ -78,6 +78,7 @@ export function trunks(model:VascularModel) {
     const fs=bins[b.index]
     const set=new Set<Vector3>()
     for(const face of fs)set.add(face.a).add(face.b).add(face.c)
-    return [{...shape([...set],fs),b,vein}]
+    const side=vein?(b.to==='portal'||b.from==='portal'?2:1):0
+    return [{...shape([...set],fs),b,vein,side}]
   })
 }

@@ -63,7 +63,7 @@ function frame({points,faces}:Patch) {
 }
 
 function divide(input:Patch,size:number,tolerance:number) {
-  const {points,faces}=input
+  const {points}=input
   const {normals,edges}=frame(input)
   const split=new Map<number,number>()
   for(const [id,{a,b,n}] of edges){
@@ -75,7 +75,12 @@ function divide(input:Patch,size:number,tolerance:number) {
     if(span<size&&bend.length()<tolerance)continue
     split.set(id,points.push(u.clone().lerp(v,.5).add(bend))-1)
   }
+  return tessellate(input,split)
+}
+
+function tessellate(input:Patch,split:Map<number,number>){
   if(!split.size)return false
+  const {points,faces}=input
   const next:number[]=[]
   const edge=(a:number,b:number)=>split.get(hash(a,b))
   function triangle(a:number,b:number,c:number) {
@@ -163,4 +168,33 @@ export function reduce(mesh:Patch,coarse:boolean) {
     if(valid(candidate))return candidate
   }
   return mesh
+}
+
+// Split both incident faces together so the fit preserves every open rim.
+export function refineContacts(input:Patch,near:(face:Triangle)=>boolean,limit:number){
+  const {points}=input
+  for(let pass=0;pass<6;pass++){
+    const {faces}=input
+    const counts=new Map<number,number>(),chosen=new Map<number,[number,number]>()
+    function record(a:number,b:number,relevant:boolean){
+      const edge=hash(a,b)
+      counts.set(edge,(counts.get(edge)??0)+(a<b?1:65536))
+      if(relevant&&points[a].distanceToSquared(points[b])>=limit**2&&!chosen.has(edge))chosen.set(edge,[a,b])
+    }
+    const t=new Triangle()
+    for(let i=0;i<faces.length;i+=3){
+      const a=faces[i],b=faces[i+1],c=faces[i+2]
+      t.set(points[a],points[b],points[c])
+      const long=Math.max(t.a.distanceToSquared(t.b),t.b.distanceToSquared(t.c),t.c.distanceToSquared(t.a))>limit**2
+      const relevant=long&&near(t)
+      record(a,b,relevant)
+      record(b,c,relevant)
+      record(c,a,relevant)
+    }
+    const split=new Map<number,number>()
+    for(const [id,[a,b]]of chosen){
+      if(counts.get(id)===65537)split.set(id,points.push(points[a].clone().lerp(points[b],.5))-1)
+    }
+    if(!tessellate(input,split))break
+  }
 }
