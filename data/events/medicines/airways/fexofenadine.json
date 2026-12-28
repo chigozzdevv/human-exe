@@ -23,9 +23,18 @@
     "primary": "Whole blood concentration",
     "molecular": {
       "at": "plasma",
-      "scene": "histamine",
+      "scene": "vascularHistamine",
       "readings": [
         "0-0"
+      ],
+      "duration": 0.267,
+      "next": [
+        {
+          "scene": "histamine",
+          "readings": [
+            "0-0"
+          ]
+        }
       ]
     },
     "pathway": {

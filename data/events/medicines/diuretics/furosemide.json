@@ -29,6 +29,16 @@
       "window": [
         0.26,
         0.72
+      ],
+      "duration": 0.275,
+      "next": [
+        {
+          "scene": "furosemideBound",
+          "readings": [
+            "1-0",
+            "0-0"
+          ]
+        }
       ]
     },
     "transport": {

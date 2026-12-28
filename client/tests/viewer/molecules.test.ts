@@ -288,3 +288,24 @@ test('acarbose sugars and the modified peptide retain every inter-residue link',
     assert.equal(ligand.filter(([i,j])=>names[i].split('.')[1]!==names[j].split('.')[1]).length,links)
   }
 })
+
+test('opposite groups stay trans throughout cyclohexyl oxidation',()=>{
+  for(const id of ['glimepiride','hydroxyglimepiride','carboxyglimepiride']){
+    const m=compound(id)
+    assert.ok('trans'in m&&m.trans)
+    const ring=m.trans,points=coordinates(m),normal=new Vector3()
+    assert.equal(new Set(ring).size,6)
+    for(const [i,k]of ring.entries())normal.add(points[k].clone().cross(points[ring[(i+1)%6]]))
+    normal.normalize()
+    const side=[ring[0],ring[3]].map(k=>{
+      const external=m.bonds.flatMap(([a,b])=>a===k?[b]:b===k?[a]:[]).filter(j=>!ring.includes(j))
+      const heavy=external.find(j=>m.atoms[j][0]!=='H')!
+      const light=external.find(j=>m.atoms[j][0]==='H')!
+      const toward=(i:number)=>points[i].clone().sub(points[k]).normalize().dot(normal)
+      assert.ok(Math.abs(toward(heavy))<.65&&Math.abs(toward(light))>.85,id)
+      return toward(heavy)
+    })
+    assert.ok(side[0]*side[1]<0,id)
+    for(const [a,b]of m.bonds)assert.ok(points[a].distanceTo(points[b])<1.9,id)
+  }
+})

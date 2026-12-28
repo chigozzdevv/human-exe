@@ -21,20 +21,43 @@
     "recording": "medicines/diabetes/glimepiride.json",
     "primary": "Parent drug in plasma",
     "molecular": {
-      "at": "islet",
-      "scene": "sulfonylurea",
+      "at": "sinusoid",
+      "scene": "glimeOxidation",
       "readings": [
         "0-0",
         "1-0",
         "2-0"
       ],
-      "after": "heart",
-      "via": [
-        "pancreas"
-      ],
-      "window": [
-        0.392,
-        0.669
+      "duration": 0.242,
+      "then": [
+        {
+          "at": "islet",
+          "scene": "sulfonylurea",
+          "readings": [
+            "0-0",
+            "1-0",
+            "2-0"
+          ],
+          "after": "heart",
+          "via": [
+            "pancreas"
+          ],
+          "window": [
+            0.392,
+            0.669
+          ],
+          "duration": 0.18,
+          "next": [
+            {
+              "scene": "betaChannel",
+              "readings": [
+                "0-0",
+                "1-0",
+                "2-0"
+              ]
+            }
+          ]
+        }
       ]
     },
     "transport": {

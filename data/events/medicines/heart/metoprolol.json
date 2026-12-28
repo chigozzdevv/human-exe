@@ -21,10 +21,30 @@
     "recording": "medicines/heart/metoprolol.json",
     "primary": "Plasma concentration",
     "molecular": {
-      "at": "heart",
-      "scene": "cardiac",
+      "at": "sinusoid",
+      "scene": "metoprololClearance",
       "readings": [
         "0-0"
+      ],
+      "after": "liver",
+      "duration": 0.198,
+      "then": [
+        {
+          "at": "heart",
+          "scene": "betaAgonist",
+          "readings": [
+            "0-0"
+          ],
+          "duration": 0.206,
+          "next": [
+            {
+              "scene": "cardiac",
+              "readings": [
+                "0-0"
+              ]
+            }
+          ]
+        }
       ]
     },
     "pathway": {

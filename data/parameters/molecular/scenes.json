@@ -142,7 +142,7 @@
     "section": "Pancreatic beta cell",
     "compounds": ["glimepiride"],
     "explanation": "Glimepiride can close ATP-sensitive potassium channels through their sulfonylurea receptor. Reduced potassium efflux helps trigger insulin release.",
-    "evidence": "PDB 5YKF provides one mouse and hamster channel subunit pair. Glibenclamide is omitted. Glimepiride is shown separately. The measurements track parent and metabolites in plasma, without a glucose or insulin response.",
+    "evidence": "PDB 5YKF supplies a mouse and hamster subunit pair with glibenclamide omitted. The free glimepiride model uses the trans ring specified for the medicine. The plasma series supplies no glucose or insulin response.",
     "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=744a5cca-7863-491a-b43a-1b649791702c"
   },
   "incretin": {
@@ -166,8 +166,9 @@
     "section": "Cardiomyocyte membrane",
     "compounds": ["metoprolol"],
     "explanation": "Metoprolol competes with catecholamines at cardiac β1 receptors and can reduce the adrenergic drive to the heart.",
-    "evidence": "PDB 7BU6 shows the human receptor in an agonist complex. Noradrenaline is omitted. The free drug is a separate conformer. Plasma exposure alone provides no beat-by-beat response.",
-    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b5f4fed2-369c-4808-a682-8a5b8cfdbb4f"
+    "evidence": "PDB 7BU6 shows a human β₁ receptor. This view omits its measured norepinephrine to show the site beside a free R-metoprolol conformer. The recording provides total exposure and no beat-by-beat response.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b5f4fed2-369c-4808-a682-8a5b8cfdbb4f",
+    "omitLigand": true
   },
   "salt": {
     "title": "Sodium–potassium–chloride cotransporter",
@@ -184,13 +185,13 @@
   "platelet": {
     "title": "Platelet P2Y12 receptor",
     "aliases": ["P2Y12", "platelet receptor"],
-    "mode": "conversion",
+    "mode": "reference",
     "environment": "membrane",
     "structure": "4NTJ",
     "section": "Platelet membrane",
-    "compounds": ["clopidogrel", "h4"],
-    "explanation": "Liver metabolism produces an active thiol metabolite of clopidogrel. H4 can inhibit platelet P2Y12 receptors and reduce signaling by ADP. The chemical comparison shows the circulating precursor and product.",
-    "evidence": "PDB 4NTJ supplies the human receptor. Its different antagonist is omitted. The two plasma traces do not quantify receptor engagement or platelet aggregation.",
+    "compounds": ["h4"],
+    "explanation": "The active thiol metabolite H4 can inhibit the platelet P2Y₁₂ receptor and weaken the response to ADP. The highlighted cysteine lies near the extracellular binding pocket.",
+    "evidence": "PDB 4NTJ supplies the human receptor with its different antagonist omitted. H4 is a free structure. The source gives plasma concentrations, without measured receptor modification or platelet aggregation.",
     "source": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=edae8df1-caf9-ff72-1304-5ae8b355f8e7&type=display"
   },
   "acid": {
@@ -1795,5 +1796,148 @@
     "explanation": "Liver esterases can hydrolyze the ethyl ester of etomidate. Water participates in the split, which yields etomidate acid and ethanol. The comparison follows the acid product.",
     "evidence": "PDB 5A7F supplies human carboxylesterase 1 as a representative esterase. The structure establishes neither the responsible isoform nor a pose for etomidate. The study lacks concentrations for the acid.",
     "source": "https://pubmed.ncbi.nlm.nih.gov/2363548/"
+  },
+  "glimeOxidation": {
+    "title": "Glimepiride oxidation",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "5W0C",
+    "section": "Hepatocyte",
+    "compounds": ["glimepiride", "hydroxyglimepiride", "carboxyglimepiride"],
+    "aliases": ["glimepiride metabolism", "oxidation pathway", "CYP2C9"],
+    "comparisons": [
+      ["glimepiride to M1", "M1 formation", "first oxidation"],
+      ["M1 to M2", "M2 formation", "second oxidation"]
+    ],
+    "explanation": "CYP2C9 helps convert the cyclohexyl methyl group to a hydroxymethyl group in M1. Further oxidation by cytosolic enzymes produces the carboxyl group in M2.",
+    "evidence": "PDB 5W0C supplies a human CYP2C9 variant for the first step only. The three free models use PubChem connectivity with the trans ring geometry modeled. The traces measure each compound in plasma.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=8b309577-5461-43eb-bb0b-0a5293ee9392&type=display"
+  },
+  "betaAgonist": {
+    "title": "Norepinephrine at a cardiac receptor",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "7BU6",
+    "section": "Cardiomyocyte membrane",
+    "aliases": ["norepinephrine site", "noradrenaline site", "cardiac agonist", "norepinephrine", "noradrenaline"],
+    "explanation": "Norepinephrine can activate β₁ receptors in the heart. This signal can raise cyclic AMP and increase the force and rate of contraction.",
+    "evidence": "PDB 7BU6 shows norepinephrine in a human β₁ receptor construct. The structure illustrates the endogenous agonist. It does not establish occupancy or contraction strength in the run.",
+    "source": "https://www.rcsb.org/structure/7BU6"
+  },
+  "metoprololClearance": {
+    "title": "Metoprolol demethylation",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "3QM4",
+    "section": "Hepatocyte",
+    "compounds": ["metoprolol", "desmethylmetoprolol"],
+    "aliases": ["CYP2D6", "metoprolol metabolism", "O demethylation"],
+    "explanation": "CYP2D6 participates in O-demethylation of metoprolol. Removing a terminal methyl group leaves an alcohol on the side chain.",
+    "evidence": "PDB 3QM4 shows a human CYP2D6 construct with heme, excluding its inhibitor. These free structures follow one R example. The plasma curve combines both enantiomers and gives no metabolite concentrations.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6066528/"
+  },
+  "furosemideBound": {
+    "title": "Furosemide on a related transporter",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "9C0E",
+    "section": "Cotransporter comparison",
+    "aliases": ["NKCC1", "bound furosemide", "furosemide binding", "related transporter", "loop diuretic binding"],
+    "explanation": "Furosemide can inhibit two related transporters, NKCC1 and NKCC2. Here the drug occupies the outward-facing pocket of NKCC1 beside ions. The thick ascending limb uses NKCC2.",
+    "evidence": "PDB 9C0E shows engineered human NKCC1 with K289N and A492E substitutions. This experimental pose belongs to NKCC1. The adjacent NKCC2 prediction gives no measured pose for the kidney transporter.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11876703/"
+  },
+  "thiolActivation": {
+    "title": "Clopidogrel bioactivation",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "4GQS",
+    "section": "Hepatocyte",
+    "compounds": ["clopidogrel", "oxoclopidogrel", "h4"],
+    "aliases": ["clopidogrel metabolism", "clopidogrel activation", "CYP2C19"],
+    "comparisons": [
+      ["2 oxo formation", "first oxidation"],
+      ["H4 formation", "thiol activation", "ring opening"]
+    ],
+    "explanation": "The oxidative activation route passes through 2-oxoclopidogrel. Further oxidation and reduction can open the ring and expose a thiol group in H4. Several enzymes participate, including CYP2C19.",
+    "evidence": "PDB 4GQS shows human CYP2C19 with heme. The comparisons represent net changes using one intermediate stereoisomer. Only the parent and H4 have plasma curves.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/26220948/"
+  },
+  "plateletAgonist": {
+    "title": "ADP signaling on platelets",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "4PXZ",
+    "section": "Platelet membrane",
+    "compounds": ["adp"],
+    "aliases": ["ADP site", "platelet agonist", "2MeSADP", "platelet activation"],
+    "explanation": "Platelets release ADP, which can engage P2Y₁₂ and help sustain aggregation. The highlighted analogue occupies the receptor pocket. ADP appears separately.",
+    "evidence": "PDB 4PXZ shows a human receptor construct with 2-methylthio-ADP. The structure is a reference for agonist binding. The plasma recording has no platelet activity trace.",
+    "source": "https://www.rcsb.org/structure/4PXZ"
+  },
+  "acidExchange": {
+    "title": "Gastric potassium exchange",
+    "mode": "channel",
+    "environment": "membrane",
+    "structure": "6JXH",
+    "section": "Parietal cell canaliculus",
+    "compounds": ["potassium"],
+    "aliases": ["potassium site", "gastric potassium", "potassium exchange", "proton transport"],
+    "explanation": "An active gastric proton pump trades protons for potassium. The pump takes up potassium from the canaliculus as part of its transport cycle. The hydrated ion illustrates potassium before it enters the site.",
+    "evidence": "PDB 6JXH shows a potassium ion in a porcine pump stabilized by Tyr799Trp. The source cannot specify individual ion trajectories.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6706254/"
+  },
+  "omeprazoleOxidation": {
+    "title": "Omeprazole hydroxylation",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "4GQS",
+    "section": "Hepatocyte",
+    "compounds": ["omeprazole", "hydroxyomeprazole"],
+    "aliases": ["CYP2C19", "omeprazole metabolism", "5 hydroxylation", "omeprazole clearance"],
+    "explanation": "CYP2C19 can add a hydroxyl group to a methyl group of R-omeprazole in the liver. This pathway contributes to clearance. Acid activation of the drug takes place separately in the stomach.",
+    "evidence": "PDB 4GQS supplies human CYP2C19 with heme. The free molecules represent the R forms. The study gives no separate measurements of their concentrations.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/10901708/"
+  },
+  "lansoprazoleOxidation": {
+    "title": "Lansoprazole hydroxylation",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "4GQS",
+    "section": "Hepatocyte",
+    "compounds": ["lansoprazole", "hydroxylansoprazole"],
+    "aliases": ["CYP2C19", "lansoprazole metabolism", "5 hydroxylation", "lansoprazole clearance"],
+    "explanation": "One route of hepatic clearance forms 5-hydroxylansoprazole. CYP2C19 contributes to this route. The reaction adds a hydroxyl group to the benzimidazole ring.",
+    "evidence": "PDB 4GQS supplies human CYP2C19 with heme. The S forms appear separately. The plasma study has no enantiomer or metabolite curves.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/15448955/"
+  },
+  "leukotrieneSite": {
+    "title": "Leukotriene in an airway receptor",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "45DG",
+    "section": "Airway smooth muscle",
+    "aliases": ["LTE4", "leukotriene E4", "lipid signal", "endogenous leukotriene", "leukotriene binding"],
+    "explanation": "Cysteinyl leukotrienes are lipid signals. The CysLT₁ receptor responds strongly to leukotriene D₄ and can also recognize leukotriene E₄, shown here. Receptor activation can contribute to airway contraction.",
+    "evidence": "PDB 45DG shows leukotriene E₄ bound to the human receptor. This reference does not establish a concentration, contraction or airway diameter in the playback.",
+    "source": "https://www.rcsb.org/structure/45DG"
+  },
+  "vascularHistamine": {
+    "title": "Histamine in the H₁ receptor",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "7DFL",
+    "section": "Peripheral vascular endothelium",
+    "aliases": [
+      "histamine site",
+      "histamine binding",
+      "histamine signal",
+      "bound histamine",
+      "H1 activation",
+      "vascular permeability"
+    ],
+    "explanation": "Histamine can activate H₁ receptors on the vessel lining. Signaling through Gq can raise intracellular calcium and increase permeability. H₁ antihistamines can damp this response.",
+    "evidence": "PDB 7DFL shows the human receptor bound to histamine. The drug concentration cannot determine tissue histamine, leakage or symptom relief.",
+    "source": "https://www.rcsb.org/structure/7DFL"
   }
 }

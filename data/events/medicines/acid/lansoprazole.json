@@ -27,24 +27,57 @@
     "molecular": [
       {
         "at": "gland",
-        "scene": "acidification",
+        "scene": "acidExchange",
         "readings": [
-          "0-0"
+          "selected"
+        ],
+        "window": [
+          0.415,
+          0.757
+        ],
+        "duration": 0.234,
+        "next": [
+          {
+            "scene": "acidification",
+            "readings": [
+              "selected"
+            ]
+          }
         ]
       },
       {
-        "at": "gland",
-        "scene": "acidification",
+        "at": "sinusoid",
+        "scene": "lansoprazoleOxidation",
         "readings": [
           "0-0"
         ],
-        "after": "plasma",
-        "via": [
-          "artery"
-        ],
-        "window": [
-          0.48,
-          0.65
+        "after": "liver",
+        "duration": 0.17,
+        "then": [
+          {
+            "at": "gland",
+            "scene": "acidExchange",
+            "readings": [
+              "0-0"
+            ],
+            "window": [
+              0.462,
+              0.688
+            ],
+            "duration": 0.239,
+            "next": [
+              {
+                "scene": "acidification",
+                "readings": [
+                  "0-0"
+                ]
+              }
+            ],
+            "after": "plasma",
+            "via": [
+              "artery"
+            ]
+          }
         ]
       }
     ],

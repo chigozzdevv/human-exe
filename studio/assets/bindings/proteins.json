@@ -118,12 +118,14 @@
     "sha256": "6f1e1d579d51da5eed31cf7f219522c0468306fc52fcf0653b71849e3186ccc9"
   },
   "7BU6": {
-    "name": "Human β1 adrenoceptor",
+    "name": "Human β₁ receptor",
     "chains": [
       "A"
     ],
-    "components": [],
-    "center": "A.ASP1138.OD1",
+    "components": [
+      "D.E5E"
+    ],
+    "radius": 5.7,
     "exclude": [
       [
         1,
@@ -164,7 +166,7 @@
         ]
       ]
     },
-    "radius": 8.1,
+    "landmark": "A.ASP1138.OD1",
     "sha256": "d41cc37a6a91b697f47f7fecee491e1f97637b0c27f5f5456e80a3c1bf87a19a"
   },
   "4NTJ": {
@@ -3908,5 +3910,229 @@
       "size": 106669
     },
     "sha256": "421d6895b89717a0847c955837b824406ce43de1c60403f74a75004557c30ce2"
+  },
+  "9C0E": {
+    "name": "Engineered human NKCC1 with furosemide",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "D.FUN"
+    ],
+    "context": [
+      "E.K",
+      "F.CL",
+      "G.NA"
+    ],
+    "radius": 5.6,
+    "membrane": {
+      "source": "P55011",
+      "chain": "A",
+      "spans": [
+        [
+          287,
+          316
+        ],
+        [
+          317,
+          336
+        ],
+        [
+          368,
+          395
+        ],
+        [
+          406,
+          429
+        ],
+        [
+          433,
+          454
+        ],
+        [
+          487,
+          504
+        ],
+        [
+          520,
+          541
+        ],
+        [
+          599,
+          623
+        ],
+        [
+          652,
+          672
+        ],
+        [
+          673,
+          691
+        ],
+        [
+          715,
+          732
+        ],
+        [
+          733,
+          745
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "ef1186eb17bbaa0b295f4db7d52a5e2c1b062335f1d26d69c65a6f8b2a5e1443"
+  },
+  "4PXZ": {
+    "name": "Human P2Y₁₂ receptor with an ADP analogue",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "B.6AD"
+    ],
+    "radius": 5.6,
+    "exclude": [
+      [
+        233,
+        338
+      ]
+    ],
+    "membrane": {
+      "source": "Q9H244",
+      "chain": "A",
+      "spans": [
+        [
+          37,
+          59
+        ],
+        [
+          71,
+          91
+        ],
+        [
+          107,
+          127
+        ],
+        [
+          152,
+          171
+        ],
+        [
+          195,
+          216
+        ],
+        [
+          349,
+          374
+        ],
+        [
+          394,
+          413
+        ]
+      ]
+    },
+    "sha256": "8dd46d9dfed46db556f02b7ce9f8ace76ca7dcbd3f9d30084afa3e64704834ca"
+  },
+  "7DFL": {
+    "name": "Human H₁ histamine receptor with histamine",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "F.HSM"
+    ],
+    "radius": 5.75,
+    "membrane": {
+      "source": "P35367",
+      "chain": "A",
+      "spans": [
+        [
+          30,
+          50
+        ],
+        [
+          65,
+          89
+        ],
+        [
+          98,
+          123
+        ],
+        [
+          145,
+          164
+        ],
+        [
+          189,
+          211
+        ],
+        [
+          417,
+          440
+        ],
+        [
+          447,
+          469
+        ]
+      ]
+    },
+    "sha256": "b77e9b51e13fcb102418116a978d548a71f627a5a2fa284503fdf1628a27fe48"
+  },
+  "45DG": {
+    "name": "Human CysLT₁ receptor with leukotriene E₄",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "H.A1D7P"
+    ],
+    "radius": 5.6,
+    "membrane": {
+      "source": "Q9Y271",
+      "chain": "A",
+      "spans": [
+        [
+          29,
+          49
+        ],
+        [
+          58,
+          78
+        ],
+        [
+          107,
+          127
+        ],
+        [
+          142,
+          162
+        ],
+        [
+          194,
+          214
+        ],
+        [
+          231,
+          251
+        ],
+        [
+          277,
+          297
+        ]
+      ]
+    },
+    "sha256": "6be732a984198ae19afe79550c1bd83e333c9a825a993cad3dbc901e4ae0b9fb"
+  },
+  "3QM4": {
+    "name": "Human cytochrome P450 2D6",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "C.HEM"
+    ],
+    "center": "C.HEM502.FE",
+    "radius": 5.4,
+    "sha256": "8eb44fcb87791848e7e0722e79d795f9ca42667ee3781cedb4b71a48487f9caa"
   }
 }

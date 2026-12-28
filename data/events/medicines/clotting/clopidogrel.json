@@ -21,11 +21,32 @@
     "recording": "medicines/clotting/clopidogrel.json",
     "primary": "Clopidogrel",
     "molecular": {
-      "at": "plasma",
-      "scene": "platelet",
+      "at": "sinusoid",
+      "scene": "thiolActivation",
       "readings": [
         "0-0",
         "1-0"
+      ],
+      "duration": 0.259,
+      "then": [
+        {
+          "at": "plasma",
+          "scene": "plateletAgonist",
+          "readings": [
+            "0-0",
+            "1-0"
+          ],
+          "duration": 0.217,
+          "next": [
+            {
+              "scene": "platelet",
+              "readings": [
+                "0-0",
+                "1-0"
+              ]
+            }
+          ]
+        }
       ]
     },
     "pathway": {

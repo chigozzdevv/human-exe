@@ -27,7 +27,9 @@ export function atomFrame(model:Protein|BindingSite,positions:Vector3[],landmark
     const z=1-.91*i/127
     const radius=Math.sqrt(1-z*z)
     eye.set(radius*Math.cos(i*2.4),radius*Math.sin(i*2.4),z)
-    let loss=1.92*(1-z)+(axis?23*axis.dot(eye)**2:0)
+    const along=axis?.dot(eye)??0
+    if(Math.abs(along)>.24)continue
+    let loss=1.92*(1-z)+23*along**2
     for(const p of atoms){
       for(const neighbor of local){
         offset.copy(neighbor.p).sub(p)
@@ -45,6 +47,7 @@ export function atomFrame(model:Protein|BindingSite,positions:Vector3[],landmark
     }
     if(loss<cost){cost=loss;look.copy(eye)}
   }
+  if(!Number.isFinite(cost))throw Error('No clear view of '+model.id)
   const yaw=Math.atan2(look.x,look.z)
   const pitch=Math.asin(look.y)
   return {ids,bonded,center,span,yaw,pitch,look,pair}

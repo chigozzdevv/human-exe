@@ -81,7 +81,8 @@ export function molecularAnswer(text:string,frame:Frame,state?:Observation){
       return measured&&script.compounds?.length?measured+' '+script.evidence:measured
     }
     const molecule=free&&compound(free)
-    const detail=molecule?molecule.name+' · '+('cid'in molecule?'PubChem CID '+molecule.cid:
+    const detail=molecule?molecule.name+' · '+('cid'in molecule?'PubChem CID '+molecule.cid+
+      (molecule.trans?' with the trans cyclohexane geometry modeled':molecule.template?' with a modeled hydroxyl group':''):
       'pdb'in molecule?'PDB '+molecule.pdb+(molecule.range?' residues '+molecule.range.join('–')+' with a modeled terminal oxygen':''):'PDB chemical component '+molecule.ccd)+'. ':''
     return detail+model.name+' · '+source+' '+script.evidence
   }

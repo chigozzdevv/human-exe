@@ -6,6 +6,7 @@ import proteins from '../../../studio/assets/bindings/proteins.json' with {type:
 import scenes from '../../../data/parameters/molecular/scenes.json' with {type:'json'}
 import type { Compound } from '../../src/simulation/molecular/library.ts'
 import { cleavage } from './cleavage.ts'
+import { transRing } from './ring.ts'
 import { matchAtoms } from './mapping.ts'
 import { conformer,digest as structuresDigest } from './compound.ts'
 import { hydroxyl,type Hydroxyl } from './hydroxyl.ts'
@@ -28,7 +29,7 @@ async function source(name:string,url:string) {
 }
 
 const molecules:Record<string,Compound>={},structures:Record<string,unknown>={}
-type Reference=(Component|Chain|Hydroxyl|{cid:number,name:string,sha256:string,conformer?:string})&{aliases?:string[],hydration?:{distance:number,count?:number,source:string}}
+type Reference=(Component|Chain|Hydroxyl|{cid:number,name:string,sha256:string,conformer?:string,trans?:number[]})&{aliases?:string[],hydration?:{distance:number,count?:number,source:string}}
 const archive=(id:string)=>source(id+'.cif','https://files.rcsb.org/download/'+id+'.cif')
 
 async function prediction(id:string,ref:NonNullable<Selection['prediction']>){
@@ -51,13 +52,17 @@ async function reference(ref:Reference) {
   if('pdb'in ref)return polymer(ref,await archive(ref.pdb))
   if('template'in ref)return hydroxyl(ref,await source(ref.template+'.cif','https://files.rcsb.org/ligands/download/'+ref.template+'.cif'))
   if('ccd'in ref)return dictionary(ref.ccd,await source(ref.ccd+'.cif','https://files.rcsb.org/ligands/download/'+ref.ccd+'.cif'))
+  const prepare=(text:string)=>{
+    const base=conformer(ref.cid,text,ref.conformer)
+    return ref.trans?transRing(base,ref.trans):base
+  }
   if(ref.conformer){
     if(!/^[A-F0-9]{16}$/.test(ref.conformer))throw Error('Invalid PubChem conformer for '+ref.name)
     const raw=await source(ref.conformer+'.sdf','https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/'+ref.conformer+'/SDF')
-    return conformer(ref.cid,raw,ref.conformer)
+    return prepare(raw)
   }
   const raw=await source(ref.cid+'.sdf','https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/'+ref.cid+'/SDF?record_type=3d')
-  return conformer(ref.cid,raw)
+  return prepare(raw)
 }
 
 for(const [id,ref] of Object.entries<Reference>(compounds)){

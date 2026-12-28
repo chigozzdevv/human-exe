@@ -21,15 +21,35 @@
     "recording": "medicines/acid/omeprazole.json",
     "primary": "Active proton pumps",
     "molecular": {
-      "at": "gland",
-      "scene": "acid",
+      "at": "sinusoid",
+      "scene": "omeprazoleOxidation",
       "readings": [
-        "0-0",
-        "1-0"
+        "vascular.liver"
       ],
-      "window": [
-        0.536,
-        0.76
+      "duration": 0.162,
+      "then": [
+        {
+          "at": "gland",
+          "scene": "acidExchange",
+          "readings": [
+            "0-0",
+            "1-0"
+          ],
+          "window": [
+            0.536,
+            0.76
+          ],
+          "duration": 0.2,
+          "next": [
+            {
+              "scene": "acid",
+              "readings": [
+                "0-0",
+                "1-0"
+              ]
+            }
+          ]
+        }
       ]
     },
     "transport": {

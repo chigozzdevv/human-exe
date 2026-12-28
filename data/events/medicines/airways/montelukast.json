@@ -22,9 +22,18 @@
     "primary": "Plasma concentration",
     "molecular": {
       "at": "lungs",
-      "scene": "leukotriene",
+      "scene": "leukotrieneSite",
       "readings": [
         "0-0"
+      ],
+      "duration": 0.278,
+      "next": [
+        {
+          "scene": "leukotriene",
+          "readings": [
+            "0-0"
+          ]
+        }
       ]
     },
     "pathway": {

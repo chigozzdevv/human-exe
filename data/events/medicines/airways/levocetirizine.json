@@ -23,9 +23,18 @@
     "primary": "Plasma concentration",
     "molecular": {
       "at": "plasma",
-      "scene": "antihistamine",
+      "scene": "vascularHistamine",
       "readings": [
         "0-0"
+      ],
+      "duration": 0.267,
+      "next": [
+        {
+          "scene": "antihistamine",
+          "readings": [
+            "0-0"
+          ]
+        }
       ]
     },
     "pathway": {

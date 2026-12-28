@@ -100,7 +100,15 @@
   "glimepiride": {
     "cid": 3476,
     "name": "Glimepiride",
-    "sha256": "f1f869a6f460d49d55a24e3f6d872581baa7aa110dc6b17c437ed3669ca113d7"
+    "trans": [
+      10,
+      12,
+      14,
+      11,
+      15,
+      13
+    ],
+    "sha256": "e60e9b05cca2344e633278be6dcfdb36b2144ef6970e1ba291dbe943fea4579a"
   },
   "metoprolol": {
     "cid": 4171,
@@ -128,7 +136,8 @@
   "omeprazole": {
     "cid": 4594,
     "name": "Omeprazole",
-    "sha256": "8ecd736e7434a0fef13360c92b4cc9ef5d319765e9c65a05908728db1b813c21"
+    "conformer": "000011F200000035",
+    "sha256": "9dfbaaa45ea679472a910e7e4465413e620b8dad38ff387898f0bb5c4c282319"
   },
   "lansoprazole": {
     "cid": 3883,
@@ -816,5 +825,59 @@
     "cid": 759856,
     "name": "Etomidate acid",
     "sha256": "8a90fdd45962619f95d61e421982f699b9c4a5b2b9e7649b75eaab9b819b9149"
+  },
+  "hydroxyglimepiride": {
+    "cid": 130939,
+    "name": "Hydroxyglimepiride",
+    "aliases": ["M1","hydroxy glimepiride"],
+    "trans": [
+      11,
+      13,
+      15,
+      12,
+      16,
+      14
+    ],
+    "sha256": "7740e371b5681e5566ebefcc9ad2da751f9d12bd3ceeb774731c242bb890dd87"
+  },
+  "carboxyglimepiride": {
+    "cid": 10075365,
+    "name": "Carboxyglimepiride",
+    "trans": [
+      12,
+      14,
+      16,
+      13,
+      17,
+      15
+    ],
+    "aliases": ["M2","carboxy glimepiride"],
+    "sha256": "3f559e2536183a93fefd8d3c91034da63080f0559a83b730488c9a053aff8044"
+  },
+  "desmethylmetoprolol": {
+    "cid": 162181,
+    "name": "O-Demethylmetoprolol",
+    "aliases": ["desmethylmetoprolol","O desmethyl metoprolol"],
+    "sha256": "c11d73b1fcb10f2785a2dedcc74ed85f714f5c7d7c201abb07e54bc31c51b094"
+  },
+  "hydroxyomeprazole": {
+    "cid": 119560,
+    "name": "5-Hydroxyomeprazole",
+    "aliases": ["hydroxyomeprazole"],
+    "conformer": "0001D3080000002A",
+    "sha256": "cdd2ef8c3a108d908abcb9b819464a34e37b62b653f248370f8d27b910d292e4"
+  },
+  "hydroxylansoprazole": {
+    "cid": 9800271,
+    "name": "5-Hydroxylansoprazole",
+    "aliases": ["hydroxylansoprazole"],
+    "sha256": "2ec24983cc137e4143dfa7098af2c7783117372b9abe3f4430e6f120399d5559"
+  },
+  "oxoclopidogrel": {
+    "cid": 56848893,
+    "name": "2-Oxoclopidogrel",
+    "aliases": ["2-oxo-clopidogrel","oxoclopidogrel"],
+    "conformer": "036371FD0000000A",
+    "sha256": "f18f9c6dea868edf99fc0b9d5384872ae60c09137f9814d00b01380ba0e66e79"
   }
 }
