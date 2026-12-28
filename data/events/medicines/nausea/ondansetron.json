@@ -22,6 +22,40 @@
     "recording": "medicines/nausea/ondansetron.json",
     "primary": "Plasma concentration",
     "binding": "6W1M",
+    "molecular": {
+      "at": "binding",
+      "scene": "human5HT",
+      "readings": [
+        "pool.plasma"
+      ],
+      "window": [
+        0.1,
+        0.399
+      ],
+      "duration": 0.222,
+      "next": [
+        {
+          "scene": "serotoninSite",
+          "readings": [
+            "pool.plasma"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "at": "sinusoid",
+          "after": "binding",
+          "via": [
+            "liver"
+          ],
+          "scene": "ondansetronOxidation",
+          "readings": [
+            "pool.plasma"
+          ],
+          "duration": 0.19
+        }
+      ]
+    },
     "pathway": {
       "route": "infusion",
       "areas": [

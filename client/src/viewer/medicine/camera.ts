@@ -31,8 +31,9 @@ export function weights(m:Shot,binding?:BindingSite) {
     const a=Number(keys.includes(m.from)),b=Number(keys.includes(m.site))
     return m.locked?b:a+(b-a)*ease(m.phase,0,.28)
   }
-  return {gut:weight(visceral),lymph:weight(['lacteal','lymph','duct']),urinary:weight(binding?.membrane?.source==='P31639'?[...urinary,'binding']:urinary),thorax:weight(m.effect==='aerosol'?[...thoracic,'binding']:thoracic),
-    heart:weight(['heart','vein']),liver:weight(['portal','liver','sinusoid']),hepatic:weight(['liver','sinusoid']),hormone:weight(['adrenal','medulla','islet','pancreas']),muscle:weight(['muscle','junction','channel','joint','adipose'])}
+  const cardiac=m.effect==='pulse'
+  return {gut:weight(visceral),lymph:weight(['lacteal','lymph','duct']),urinary:weight(binding?.membrane?.source==='P31639'?[...urinary,'binding']:urinary),thorax:weight(m.effect==='aerosol'||cardiac?[...thoracic,'binding']:thoracic),
+    heart:weight(cardiac?['heart','vein','binding']:['heart','vein']),liver:weight(['portal','liver','sinusoid']),hepatic:weight(['liver','sinusoid']),hormone:weight(['adrenal','medulla','islet','pancreas']),muscle:weight(['muscle','junction','channel','joint','adipose'])}
 }
 
 const magnified:Site[]=['steroid','lipoprotein','adipose','infusion','plasma','barrier','leukocyte','lacteal','medulla','islet','binding','channel','absorption','glomerulus','tubule','gland','pressure','junction','sinusoid']

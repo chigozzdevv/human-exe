@@ -25,6 +25,61 @@
       "Plasma concentration"
     ],
     "binding": "5YLU",
+    "molecular": [
+      {
+        "at": "gland",
+        "scene": "gastricHistamine",
+        "readings": [
+          "selected"
+        ],
+        "window": [
+          0.319,
+          0.65
+        ],
+        "duration": 0.14,
+        "then": [
+          {
+            "at": "binding",
+            "scene": "gastricPotassium",
+            "readings": [
+              "selected"
+            ],
+            "window": [
+              0.148,
+              0.353
+            ],
+            "duration": 0.162
+          }
+        ]
+      },
+      {
+        "at": "gland",
+        "scene": "gastricHistamine",
+        "readings": [
+          "pool.plasma"
+        ],
+        "before": "binding",
+        "window": [
+          0.319,
+          0.65
+        ],
+        "duration": 0.14,
+        "then": [
+          {
+            "at": "binding",
+            "scene": "gastricPotassium",
+            "readings": [
+              "pool.plasma"
+            ],
+            "window": [
+              0.148,
+              0.353
+            ],
+            "duration": 0.162
+          }
+        ]
+      }
+    ],
     "pathway": [
       {
         "route": "study",

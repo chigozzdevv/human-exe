@@ -139,11 +139,13 @@ for(const body of ['female','male'] as const)test(body+' keeps the same forearm 
         }
         assert.deepEqual([...visits],['artery','binding','pressure','body'])
         assert.ok(readings>15&&crossings>10)
-        const pose=sample(23.51,aspect).pose
+        const [a,b]=event.depiction!.sections.binding
+        const receptorTime=player.cut.seconds*(a+.954*(b-a))
+        const pose=sample(receptorTime,aspect).pose
         assert.ok(pose.span<4e-9)
-        sample(26,aspect)
-        sample(19,aspect)
-        assert.deepEqual(sample(23.51,aspect).pose,pose)
+        sample(player.cut.seconds*event.depiction!.sections.pressure[1],aspect)
+        sample(player.cut.seconds*event.depiction!.sections.artery[0],aspect)
+        assert.deepEqual(sample(receptorTime,aspect).pose,pose)
       }
     }finally{atlas.dispose()}
   }

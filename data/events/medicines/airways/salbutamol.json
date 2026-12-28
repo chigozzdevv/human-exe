@@ -24,6 +24,19 @@
     "kind": "recorded",
     "recording": "medicines/airways/salbutamol.json",
     "primary": "Inspiratory resistance",
+    "molecular": {
+      "at": "binding",
+      "scene": "airwayCyclic",
+      "readings": [
+        "0-0",
+        "1-0"
+      ],
+      "window": [
+        0.69,
+        0.899
+      ],
+      "duration": 0.27
+    },
     "transport": {
       "route": "inhaled",
       "effect": "aerosol",

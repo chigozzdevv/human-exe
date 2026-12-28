@@ -1487,5 +1487,121 @@
     "explanation": "HMG-CoA reductase uses reducing power from NADPH to convert HMG-CoA into mevalonate and release coenzyme A. Statins inhibit this step of cholesterol synthesis.",
     "evidence": "PDB 1DQ9 shows the catalytic part of human HMG-CoA reductase with substrate. The free structures compare the portion retained in mevalonate. Cellular cholesterol synthesis and plaque volume are unmeasured.",
     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC545772/"
+  },
+  "gastricPotassium": {
+    "title": "Potassium in the gastric pump",
+    "mode": "channel",
+    "environment": "membrane",
+    "structure": "6JXH",
+    "section": "Gastric canaliculus",
+    "compounds": ["potassium"],
+    "aliases": [
+      "gastric potassium",
+      "potassium exchange",
+      "potassium site",
+      "potassium and acid",
+      "acid secretion",
+      "potassium pump"
+    ],
+    "explanation": "The acid pump releases protons toward the stomach lumen in exchange for potassium. This view shows a potassium ion enclosed by the pump. Vonoprazan competes with potassium for access to the pump.",
+    "evidence": "PDB 6JXH shows a porcine pump with the Tyr799Trp substitution that stabilizes this state. The nearby free potassium and its water shell illustrate hydration. The recording does not track single pump cycles.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6706254/"
+  },
+  "human5HT": {
+    "title": "Resting serotonin channel",
+    "mode": "reference",
+    "environment": "membrane",
+    "structure": "8AXD",
+    "section": "Sensory nerve membrane",
+    "compounds": ["serotonin"],
+    "aliases": ["human 5-HT3", "resting channel", "resting receptor", "serotonin receptor", "human serotonin channel"],
+    "explanation": "5-HT₃ receptors are ion channels on nerve cells. The highlighted tryptophan marks the region where serotonin can bind and trigger channel opening. Signals from gut sensory fibers can help initiate vomiting.",
+    "evidence": "PDB 8AXD shows the resting human receptor. Serotonin appears separately in its PubChem reference form. The plasma concentration cannot specify nerve activity.",
+    "source": "https://www.rcsb.org/structure/8AXD"
+  },
+  "serotoninSite": {
+    "title": "Serotonin in the 5-HT₃ channel",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "6DG7",
+    "section": "Sensory nerve membrane",
+    "aliases": ["bound serotonin", "serotonin binding", "serotonin site", "5HT3 activation"],
+    "explanation": "Serotonin binds at the interface of two subunits outside the membrane. Ondansetron can occupy the same region and prevent activation by serotonin.",
+    "evidence": "PDB 6DG7 shows serotonin bound to the mouse receptor. The separate ondansetron structure also comes from mouse. The two structures illustrate alternative states.",
+    "source": "https://www.rcsb.org/structure/6DG7"
+  },
+  "ondansetronOxidation": {
+    "title": "Ondansetron hydroxylation",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "1TQN",
+    "section": "Hepatocyte",
+    "compounds": ["ondansetron", "hydroxyondansetron"],
+    "aliases": ["8 hydroxylation", "CYP3A4", "ondansetron metabolism", "hydroxyondansetron", "8 hydroxyondansetron"],
+    "explanation": "Liver enzymes can add a hydroxyl group at position 8 of ondansetron. CYP3A enzymes and CYP2D6 contribute to this pathway. The comparison follows the S form.",
+    "evidence": "PDB 1TQN shows human CYP3A4 with heme. The two free structures illustrate the change. The plasma series gives neither the metabolite concentration nor the contribution from each enantiomer.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/8013282/"
+  },
+  "airwayCyclic": {
+    "title": "Cyclic AMP in the airway",
+    "mode": "conversion",
+    "environment": "cytosol",
+    "structure": "5KJX",
+    "section": "Airway smooth muscle",
+    "compounds": ["atp", "camp"],
+    "aliases": [
+      "PKA",
+      "protein kinase A",
+      "airway relaxation",
+      "bronchodilation",
+      "bronchodilator mechanism",
+      "second messenger",
+      "adenylyl cyclase"
+    ],
+    "explanation": "Salbutamol activates β₂ receptors. The Gs protein can stimulate adenylyl cyclase, which converts ATP into cyclic AMP and releases pyrophosphate. Cyclic AMP activates protein kinase A and helps airway smooth muscle relax.",
+    "evidence": "PDB 5KJX shows cyclic AMP in a human protein kinase A regulatory domain. The two free molecules illustrate the upstream reaction. Airway resistance and deposition cannot specify intracellular cyclic AMP.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4132805/"
+  },
+  "cardiacCyclic": {
+    "title": "Cyclic AMP in the heart",
+    "mode": "conversion",
+    "environment": "cytosol",
+    "structure": "5KJX",
+    "section": "Cardiac muscle",
+    "compounds": ["atp", "camp"],
+    "aliases": ["PKA", "protein kinase A", "cardiac signaling", "second messenger", "adenylyl cyclase"],
+    "explanation": "Epinephrine can activate cardiac β₁ receptors. Signaling through Gs and adenylyl cyclase converts ATP to cyclic AMP and releases pyrophosphate. Cyclic AMP helps regulate heart rate and contraction through effects including activation of protein kinase A.",
+    "evidence": "PDB 5KJX shows cyclic AMP in a human protein kinase A regulatory domain. The free molecules illustrate its formation. The recording does not measure cellular cyclic AMP.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3522494/"
+  },
+  "adrenergicTone": {
+    "title": "Epinephrine in an α₁A receptor",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "8THL",
+    "section": "Vascular smooth muscle",
+    "aliases": [
+      "vasoconstriction",
+      "arterioles",
+      "vascular tone",
+      "alpha 1A",
+      "alpha 1 receptor",
+      "alpha 1 adrenergic receptor",
+      "pressure mechanism"
+    ],
+    "explanation": "Activation of α₁ receptors can raise calcium in vascular smooth muscle and cause contraction. The overall pressure response also depends on other receptor subtypes, the heart and reflexes.",
+    "evidence": "PDB 8THL shows epinephrine bound to a human α₁A receptor construct. The mean arterial pressure trace cannot isolate the contribution of this subtype.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/32473788/"
+  },
+  "gastricHistamine": {
+    "title": "Histamine at the H₂ receptor",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "8POK",
+    "section": "Gastric parietal cell",
+    "aliases": ["H2 signal", "histamine receptor", "H2 receptor activation", "histamine site", "histamine"],
+    "explanation": "Histamine reaches the blood-facing side of a parietal cell and binds its H₂ receptor. This signal can raise cyclic AMP and promote acid secretion on the opposite side of the cell. Famotidine blocks this receptor.",
+    "evidence": "PDB 8POK shows the human receptor with histamine. This reference describes the normal signal. It gives no patient-specific histamine or receptor occupancy.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7327232/"
   }
 }

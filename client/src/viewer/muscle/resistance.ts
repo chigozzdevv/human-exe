@@ -18,25 +18,26 @@ export const mediaRadius=resistanceRadius+2.8
 export function resistanceVisit(net:VascularModel,base:Framing,aspect:number,m:Medicine,vital:Vitals,motion:RespiratoryPose){
   if(m.effect!=='pressure'&&!m.targets?.includes('pressure'))return
   const {site,phase:t,locked}=m
+  if(site==='binding'&&m.effect!=='pressure')return
   const entering=site==='artery'&&!locked
   const leaving=(site==='body'||site==='heart')&&m.from==='pressure'&&!locked
   if(!entering&&!leaving&&site!=='binding'&&site!=='pressure')return
   const supply=circuitPath(net,'brachial').muscle!
   const {segment}=supply.afferent
-  const zoom=entering?ease(t,.755,1):leaving?1-ease(t,.01,.772):1
+  const zoom=entering?ease(t,.644,1):leaving?1-ease(t,.01,.772):1
   if(!zoom)return
-  const follow=entering?ease(t,.755,.984):1
-  const arrive=entering?ease(t,.762,.86):zoom
+  const follow=entering?ease(t,.644,.976):1
+  const arrive=entering?ease(t,.659,.832):zoom
   const tracker=supply.inlet.getPointAt(segment.at*(1-(1-follow)**2))
   const baseSpan=.00161/Math.min(1,aspect**.68)
   const approachSpan=base.span**(1-zoom)*baseSpan**zoom
   const locate=approach(base,motion.point(tracker),approachSpan,arrive)
   const binding=site==='binding'
   const pressure=site==='pressure'
-  const initial=m.from==='artery'&&!locked?ease(t,0,.205):1
-  const turn=binding?(locked?1:ease(t,0,.212)):pressure?(locked?1:initial*(1-ease(t,.765,1))):0
-  const timing=binding?(locked?1:ease(t,.29,.703)):pressure&&!locked&&m.from==='binding'?1-ease(t,.071,.372):0
-  const focus=binding?(locked?1:ease(t,.677,.861)):pressure&&!locked&&m.from==='binding'?1-ease(t,0,.103):0
+  const initial=m.from==='artery'&&!locked?ease(t,0,.269):1
+  const turn=binding?(locked?1:ease(t,0,.262)):pressure?(locked?1:initial*(1-ease(t,.765,1))):0
+  const timing=binding?(locked?1:ease(t,.266,.764)):pressure&&!locked&&m.from==='binding'?1-ease(t,.066,.451):0
+  const focus=binding?(locked?1:ease(t,.747,.911)):pressure&&!locked&&m.from==='binding'?1-ease(t,0,.103):0
   const changes=pulse(m.at.systolic,m.at.diastolic,vital.heart.pressure[6])
   const delta=changes.width**2-resistanceRadius**2
   const surface=new Vector3(0,-Math.sqrt(mediaRadius**2+delta),0)
@@ -59,8 +60,8 @@ export function resistanceVisit(net:VascularModel,base:Framing,aspect:number,m:M
   const pose=orientation({...view,roll:frame.roll},world,-.179+.227*focus,.078+.126*focus,timing)
   const ligand=membraneFrame(receptor).ligand
   const {parent}=concentrationAt(m,supply.supply.branch.index,supply.supply.t)
-  const strength=binding&&!locked?ease(t,.19,.279)*attenuation(parent)*(1-ease(t,.69,.779)):0
-  const distance=16*(1-ease(t,.288,.696))*sizeFactor(pose.span*1e6)
+  const strength=binding&&!locked?ease(t,.19,.279)*attenuation(parent)*(1-ease(t,.746,.816)):0
+  const distance=16*(1-ease(t,.264,.762))*sizeFactor(pose.span*1e6)
   const local=world.clone().invert()
   const particle=ligand.clone().addScaledVector(new Vector3(-.56,1,.035),distance*1e4)
   const marker=particle.clone().applyMatrix4(world).applyMatrix4(segment.local)

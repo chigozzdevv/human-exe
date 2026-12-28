@@ -3330,5 +3330,227 @@
       "cytosolicStart": true
     },
     "sha256": "f911a0c1615fa43626a95ee14fa9cb9ae76de80eca3e209c2ac8e3a10baa1e80"
+  },
+  "6JXH": {
+    "name": "Gastric potassium site in a porcine proton pump",
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [
+      "N.K"
+    ],
+    "radius": 6,
+    "membrane": {
+      "source": "P19156",
+      "chain": "A",
+      "spans": [
+        [
+          51,
+          71
+        ],
+        [
+          95,
+          115
+        ],
+        [
+          252,
+          271
+        ],
+        [
+          284,
+          301
+        ],
+        [
+          736,
+          755
+        ],
+        [
+          766,
+          786
+        ],
+        [
+          807,
+          829
+        ],
+        [
+          882,
+          901
+        ],
+        [
+          916,
+          934
+        ],
+        [
+          950,
+          970
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "9b1f8ff852587a26404bdec785239cde714d4b21a296ce05c180e3cf03b69f65"
+  },
+  "8POK": {
+    "name": "Human H₂ receptor with histamine",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "F.HSM"
+    ],
+    "radius": 5.6,
+    "membrane": {
+      "source": "P25021",
+      "chain": "A",
+      "spans": [
+        [
+          27,
+          50
+        ],
+        [
+          60,
+          81
+        ],
+        [
+          98,
+          120
+        ],
+        [
+          140,
+          162
+        ],
+        [
+          181,
+          208
+        ],
+        [
+          239,
+          265
+        ],
+        [
+          275,
+          297
+        ]
+      ]
+    },
+    "sha256": "4d7d3fdbf4091a1acb9a3ba09365687815748f0f422c19ef410b7fcb435a4c54"
+  },
+  "8THL": {
+    "name": "Human α₁A receptor with epinephrine",
+    "chains": [
+      "E"
+    ],
+    "components": [
+      "F.ALE"
+    ],
+    "radius": 5.7,
+    "membrane": {
+      "source": "P35348",
+      "chain": "E",
+      "spans": [
+        [
+          201,
+          224
+        ],
+        [
+          238,
+          261
+        ],
+        [
+          273,
+          295
+        ],
+        [
+          317,
+          340
+        ],
+        [
+          355,
+          378
+        ],
+        [
+          419,
+          442
+        ],
+        [
+          451,
+          474
+        ]
+      ]
+    },
+    "sha256": "47b54066920385f385d8db1ae8bc5c4bdd8e7d3e6055cd7c1bc1e50819c6f2a0"
+  },
+  "6DG7": {
+    "name": "Mouse 5-HT₃A receptor with serotonin",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "components": [
+      "U.SRO"
+    ],
+    "radius": 5.2,
+    "membrane": {
+      "source": "E9QLC0",
+      "chain": "A",
+      "spans": [
+        [
+          213,
+          239
+        ],
+        [
+          245,
+          263
+        ],
+        [
+          274,
+          292
+        ],
+        [
+          433,
+          452
+        ]
+      ]
+    },
+    "sha256": "2ce5c909597716fd2d59d45c66b0e43b2b6a0df5a48d4b4894fc22a72355618c"
+  },
+  "8AXD": {
+    "name": "Human 5-HT₃A receptor at rest",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "components": [],
+    "center": "A.TRP178.NE1",
+    "radius": 8,
+    "membrane": {
+      "source": "P46098",
+      "chain": "A",
+      "spans": [
+        [
+          319,
+          345
+        ],
+        [
+          351,
+          369
+        ],
+        [
+          380,
+          398
+        ],
+        [
+          533,
+          552
+        ]
+      ]
+    },
+    "sha256": "afe70d05c146bbb87828b7cf4f24cfe9eb041035d89fc73f73ea0580c3f5a39d"
   }
 }

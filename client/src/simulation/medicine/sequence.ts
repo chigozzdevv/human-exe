@@ -90,9 +90,16 @@ export function sequence(spec:Binding,p:Profile,site=false,extension?:Selection,
       step('lungs',.953)
       step('body',1)
     } else if(effect==='pulse') {
-      if(site)step('binding',.562)
-      step('pressure',.733)
-      step('heart',.9)
+      if(site&&targets.includes('pressure')){
+        step('pressure',.592)
+        step('heart',.695)
+        step('binding',.868)
+        step('heart',.923)
+      }else{
+        if(site)step('binding',.562)
+        step('pressure',.733)
+        step('heart',.9)
+      }
       step('body',1)
     } else if(effect==='sedation'||effect==='ventilation'){
       step('brain',cortical?.501:site?.554:.68)

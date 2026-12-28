@@ -713,5 +713,25 @@
       "source": "https://pubmed.ncbi.nlm.nih.gov/35895329/"
     },
     "sha256": "584c4129894893ab6fc84dea2a8b4052a417184b33f82ec22a63c8eac0c3e36d"
+  },
+  "ondansetron": {
+    "name": "S-ondansetron",
+    "cid": 698135,
+    "aliases": ["ondansetron"],
+    "conformer": "000AA71700000004",
+    "sha256": "b48ac254c7d9b67dcf78bc9060e8ceb778ac9d3c8f839645c1c9fdbe5ae967ac"
+  },
+  "hydroxyondansetron": {
+    "name": "8-Hydroxyondansetron",
+    "cid": 19734439,
+    "aliases": ["hydroxyondansetron"],
+    "conformer": "012D1FA70000000F",
+    "sha256": "58a2d62f112e11ae4d1dcfe59f0243df138f0903da4b8b6ef70fbfb653b25582"
+  },
+  "serotonin": {
+    "name": "Serotonin",
+    "cid": 5202,
+    "aliases": ["5 HT","5-HT","5 hydroxytryptamine"],
+    "sha256": "55ea43746f43c2bf9d2c62e5c4b9200fbd76e017c42a1b7281134e871da92f87"
   }
 }

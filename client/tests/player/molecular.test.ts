@@ -25,6 +25,9 @@ test('every molecular sequence uses a real host, a pinned structure and its own 
     for(const selection of entry.tracks.keys())for(const body of references){
       const {p,plan,d,previous,clips}=open(id,body,selection)
       const key=id+'/'+selection+'/'+body
+      assert.equal(d.timing?.[0][0],0,key)
+      assert.equal(d.timing?.at(-1)?.[0],1,key)
+      for(const [a,b] of Object.values({...d.sections,...clips}))assert.ok(a>=0&&a<b&&b<=1,key)
       const action:Selection=Array.isArray(def.molecular)?def.molecular[selection]:def.molecular
       const hosts=[action,...action.then??[]]
       const stages=hosts.flatMap((host,index)=>{
@@ -617,5 +620,43 @@ test('ACE inhibition keeps the two products of peptide hydrolysis distinct from 
     }
     p.restore()
     assert.deepEqual(p.snapshot(),saved)
+  }
+})
+
+test('the histamine receptor depends on the tissue and both stomach recordings keep their own signal',()=>{
+  for(const body of references){
+    for(const id of ['famotidine','vonoprazan'])for(const selection of [0,1]){
+      const {p,d}=open(id,body,selection)
+      for(const [key,site,structure]of [['protein','gland','8POK'],['protein2','binding','6JXH']]){
+        reply(p,'show me '+key,0)
+        const o=d.sample(p.current())
+        assert.equal(o.visit?.site,site)
+        assert.equal(o.molecular?.script.structure,structure)
+        assert.ok(o.molecular?.levels.every(n=>n==null||Number.isFinite(n)))
+      }
+    }
+    const {p,d}=open('fexofenadine',body)
+    reply(p,'show me H1',0)
+    assert.equal(d.sample(p.current()).molecular?.script.structure,'8X63')
+  }
+})
+
+test('the vascular and cardiac receptor views have separate visits and a clear route back to the heart',()=>{
+  for(const body of references){
+    const {p,d,plan,clips}=open('epinephrine',body)
+    const [start,end]=d.sections.binding
+    const pressure=d.sections.pressure
+    assert.ok(pressure[1]<start&&clips.protein[1]<pressure[1]&&clips.protein2[0]>start)
+    p.seek((pressure[1]+start)*.5*plan.seconds)
+    assert.equal(d.sample(p.current()).medicine?.site,'heart')
+    p.seek((start+(end-start)*.21)*plan.seconds)
+    const signal=d.sample(p.current())
+    assert.equal(signal.medicine?.binding?.id,'7BTS')
+    assert.equal(signal.medicine?.site,'binding')
+    assert.equal(signal.molecular?.weight,0)
+    reply(p,'show me PDB 8THL',0)
+    assert.equal(d.sample(p.current()).medicine?.site,'pressure')
+    reply(p,'show me PDB 5KJX',0)
+    assert.equal(d.sample(p.current()).medicine?.site,'binding')
   }
 })

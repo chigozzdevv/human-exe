@@ -32,7 +32,7 @@ export function slowMotion(timing:Timing,anchors:Span[],extra:Window[]=[]) {
     total+=extra
   }
   if(!(total<1))throw Error('No time for the anatomical route')
-  const retime=(t:number)=>windows.reduce((p,{start,end,extra})=>
+  const retime=(t:number)=>t===1?1:windows.reduce((p,{start,end,extra})=>
     p+extra*Math.min(1,Math.max(0,(t-start)/(end-start))),t*(1-total))
   const borders=windows.flatMap(({start,end})=>[start,end])
   const keys=Array.from(new Set([...timing.map(k=>k[0]),...borders])).sort((a,b)=>a-b)
