@@ -8,7 +8,7 @@ const base='../studio/assets/alignment/'
 export const folder=base+'arbor'
 
 export function signature(id:string) {
-  const digest=createHash('sha256').update(hash).update('shared-rims.2')
+  const digest=createHash('sha256').update(hash).update('shared-rims.3')
   const body=id.endsWith('female')?'female':'male'
   for(const level of ['anatomy','overview']){
     digest.update(readFileSync(base+'vessels/'+level+'-'+body+'.json.gz'))

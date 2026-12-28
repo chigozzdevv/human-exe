@@ -1,11 +1,14 @@
-export function queue<T extends {total:number}>() {
+export function queue<T extends {total:number}>(tie?:(a:T,b:T)=>number) {
   const heap:T[]=[]
+  function before(a:T,b:T) {
+    return a.total<b.total||a.total===b.total&&!!tie&&tie(a,b)<0
+  }
   function push(next:T) {
     let i=heap.length
     heap.push(next)
     while(i){
       const j=(i-1)>>1
-      if(heap[j].total<=next.total)break
+      if(!before(next,heap[j]))break
       heap[i]=heap[j]
       i=j
     }
@@ -17,8 +20,8 @@ export function queue<T extends {total:number}>() {
       let i=0
       while(i*2+1<heap.length){
         const l=i*2+1
-        const j=l+1<heap.length&&heap[l+1].total<heap[l].total?l+1:l
-        if(tail.total<=heap[j].total)break
+        const j=l+1<heap.length&&before(heap[l+1],heap[l])?l+1:l
+        if(!before(heap[j],tail))break
         heap[i]=heap[j]
         i=j
       }

@@ -1,7 +1,7 @@
 import { queue } from '../../src/viewer/queue.ts'
 import type { Joint } from './contact.ts'
 import type { Lineage } from './reference.ts'
-import { territory,type Territory } from './territory.ts'
+import { posterior,territory,type Territory } from './territory.ts'
 
 type Patch=Territory&{
   i:number,tree:Lineage[],branches:number[],radius:number,record:{id:string,reconstructed:boolean}
@@ -49,12 +49,22 @@ function drainsInto(child:string,parent:string){
 function compatibility(a:Patch,b:Patch) {
   const child=a.label.toLowerCase(),parent=b.label.toLowerCase()
   if(/^(left|right) (anterior choroidal|posterior communicating) artery$/.test(child)&&!/internal carotid artery/.test(parent))return Infinity
+  if(child==='basilar artery'&&!/vertebral artery$/.test(parent))return Infinity
   if(/^precommunicating part of .*posterior cerebral artery$/.test(child)&&parent!=='basilar artery')return Infinity
   if(/^postcommunicating part of .*posterior cerebral artery$/.test(child)&&
     parent!==child.replace('postcommunicating','precommunicating'))return Infinity
+  if(posterior.test(child)&&parent!=='basilar artery'&&!posterior.test(parent))return Infinity
+  if(/^(left|right) thalamo(geniculate|perforating) artery$/.test(child)&&
+    !parent.endsWith(child.replace(/thalamo(geniculate|perforating)/,'posterior cerebral')))return Infinity
+  if(/^(left|right) superior cerebellar artery$/.test(child)&&parent!=='basilar artery')return Infinity
+  if(child==='hemiazygos vein'&&parent!=='azygos vein')return Infinity
+  if(child==='azygos vein'&&parent!=='superior vena cava')return Infinity
   if(/^(left|right) lateral circumflex femoral artery$/.test(child)&&/perforating arteries/.test(parent))return Infinity
   if(/^(left|right) inferior epigastric artery$/.test(child)&&!parent.endsWith('external iliac artery'))return Infinity
   if(/(subcostal|middle suprarenal) artery$/.test(child)&&!/aorta/.test(parent))return Infinity
+  if(/inferior phrenic artery$/.test(child)&&parent!==child&&!/aorta/.test(parent))return Infinity
+  if(child==='inferior phrenic vein'&&parent!==child&&parent!=='left renal vein')return Infinity
+  if(/^(left|right) ascending lumbar vein$/.test(child)&&parent!==child.replace('ascending lumbar','common iliac'))return Infinity
   if(/\brenal artery$/.test(child)&&/suprarenal/.test(parent))return Infinity
   if(child==='celiac artery'&&!/aorta/.test(parent))return Infinity
   if(child==='left gastric artery'&&!/celiac artery/.test(parent))return Infinity
@@ -88,7 +98,7 @@ export function forest(full:Reconstruction,light:Reconstruction) {
   const count=items.length
   if(count!==light.items.length)throw Error('Vascular patch count changed with detail')
   const area=items.map(territory)
-  const choices=queue<Choice>()
+  const choices=queue<Choice>((a,b)=>a.child-b.child||a.route-b.route||a.parent-b.parent)
   const selected=new Map<number,Choice>()
   const neighbors=items.map((x,i)=>{
     const other=light.items[i]
@@ -113,6 +123,7 @@ export function forest(full:Reconstruction,light:Reconstruction) {
     const d=Math.max(a.gap,b.gap)
     let cost=0,ref:string|undefined
     if(parent<0){
+      if(posterior.test(source.label)||source.label==='Basilar artery'||source.label==='Hemiazygos vein')return
       if(/tributary of (left|right|middle) hepatic vein$|^right gastro-?epiploic artery$/i.test(source.label))return
       const anchor=source.branches.includes(route)||light.items[child].branches.includes(route)
       const enclosed=anchor&&source.record.reconstructed

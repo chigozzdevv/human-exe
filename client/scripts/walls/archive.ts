@@ -44,6 +44,7 @@ export function signature(body:Body) {
 const regional=new Map([
   ['FJ2190','Left thigh vein'],['FJ2091','Left pelvic arterial branches'],['FJ2195','Right pelvic arterial branches'],
   ['FJ2186','Left dorsal foot vein'],['FJ2199','Right dorsal foot vein'],
+  ['FJ3493','Right ascending lumbar vein'],['FJ3589','Left ascending lumbar vein'],
 ])
 
 export function vesselArchive(id:string) {

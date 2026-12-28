@@ -11,6 +11,8 @@ function group(paths:string) {
 
 export type Territory={label:string,key:string,vein:boolean,hepatic:boolean}
 
+export const posterior=/superior cerebellar|anterior inferior cerebellar|pontine artery|posterior cerebral|thalamoperforating|thalamogeniculate/i
+
 const right={
   head:group('rCarotid>rBrain basilar>rBrain rSub>basilar brachio>rCarotid'),
   arm:group('rSub>rHand brachio>rSub arch>brachio'),
@@ -52,9 +54,11 @@ export function territory({key,vein,label,hepatic}:Territory) {
   if(key==='arteries_head'){
     if(/(anterior choroidal|posterior communicating) artery$/.test(name))
       return group(side==='left'?'archL>lCarotid':side==='right'?'brachio>rCarotid':'archL>lCarotid brachio>rCarotid')
-    if(/communicating part of .*posterior cerebral artery$/.test(name))
-      return group('rSub>basilar lSub>basilar '+(side==='left'?'basilar>lBrain':'basilar>rBrain'))
-    if(/basilar|pontine/.test(name)&&!side)return group('rSub>basilar basilar>rBrain lSub>basilar basilar>lBrain')
+    if(name==='basilar artery'||posterior.test(name))return group('rSub>basilar lSub>basilar')
+    if(/(anterior|middle) cerebral artery|(anterior|posterior) parietal artery/.test(name)&&side)
+      return group(side==='left'?'lCarotid>lBrain archL>lCarotid':'rCarotid>rBrain brachio>rCarotid')
+    if(/(lateral|medial) occipital artery$/.test(name)&&side)
+      return group(side==='left'?'basilar>lBrain':'basilar>rBrain')
     if(/vertebral/.test(name))return side==='right'?group('rSub>basilar'):group('lSub>basilar')
     return take('head')
   }
@@ -65,6 +69,9 @@ export function territory({key,vein,label,hepatic}:Territory) {
   if(key==='vena_cava_superior')return group('svc>ra')
   if(key==='vena_cava_inferior')return group('iliacReturn>rGonadReturn renalReturn>ivc ivc>ra rGonadReturn>renalReturn')
   if(key==='aorta')return /arch of aorta.*descending/.test(name)?group('lv>root root>arch arch>archL archL>distal distal>abdomen abdomen>renal renal>rGonadSupply rGonadSupply>lGonadSupply lGonadSupply>iliac'):group('distal>abdomen archL>distal')
+  if(/inferior phrenic artery$/.test(name))return group('distal>abdomen abdomen>renal')
+  if(name==='inferior phrenic vein')return group('lGonadReturn>renalReturn')
+  if(name==='azygos vein'||name==='hemiazygos vein')return group('svc>ra')
   if(/superior epigastric/.test(name))return take(vein?'shoulder':'arm')
   if(/epigastric/.test(name))return take(vein?'pelvis':'iliac')
   if(/mesenteric|ileal|ileocolic|colic|appendicular|cecal|sigmoid|superior rectal/.test(name))return vein?group('gut>portal splenic>portal portal>liver'):group('abdomen>bowel')
@@ -92,6 +99,7 @@ export function territory({key,vein,label,hepatic}:Territory) {
     return group('distal>abdomen abdomen>liver abdomen>spleen abdomen>bowel abdomen>renal renal>rGonadSupply rGonadSupply>lGonadSupply lGonadSupply>iliac renal>rKidney renal>lKidney')
   }
   if(key==='veins_abdomen'){
+    if(/^(left|right) ascending lumbar vein$/.test(name))return group(side==='left'?'lCava>iliacReturn':'rCava>iliacReturn')
     if(/right gastroepiploic/.test(name))return group('gut>portal')
     if(/left gastroepiploic/.test(name))return group('splenic>portal')
     if(/superior phrenic/.test(name))return group('svc>ra rConfluence>svc lConfluence>svc')
