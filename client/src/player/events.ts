@@ -7,6 +7,7 @@ import { digest } from '../simulation/food/index.ts'
 import { nutrition } from '../simulation/nutrition.ts'
 import { thoracic } from '../simulation/activity.ts'
 import { anatomy } from '../viewer/anatomy.ts'
+import { extend,magnify } from '../simulation/molecular/program.ts'
 import { register } from './catalog.ts'
 import { timeline } from './clock.ts'
 import { createTour } from './tour.ts'
@@ -105,19 +106,23 @@ function recorded(entry:Entry,selection:number,definition:import('./experience.t
   const track = entry.tracks[selection]
   const run = recording(track)
   const name = typeof primary === 'string' ? primary : primary[selection]
-  const path=Array.isArray(definition.pathway)?definition.pathway[selection]:definition.pathway
+  const molecular=Array.isArray(definition.molecular)?definition.molecular[selection]:definition.molecular
+  const route=Array.isArray(definition.pathway)?definition.pathway[selection]:definition.pathway
+  const path=route&&molecular?extend(route,molecular):route
   const initialSignal = path?.primary??(track.groups.findIndex(group => group.name === name) + '-0')
   if(!Object.hasOwn(run.channels,initialSignal)) throw RangeError('Unknown primary signal for '+id)
   const { views, chapters, shots, replayThrough } = edit(entry, run, boundary(run, chapter))
-  const depiction=definition.rhythm?rhythm(run,definition.rhythm,definition.binding,definition.poses)
+  const base=definition.rhythm?rhythm(run,definition.rhythm,definition.binding,definition.poses)
     :path?exposure(run,path,id,selection,entry.name,definition.binding)
     :definition.transport ? pharmacology(run,definition.recording!,id,entry.name,definition.transport,definition.binding)
     : definition.model==='meal'?digest(definition.portions![selection])
     : scene?.type==='digestion'?nutrition(run,definition.recording!,id,selection)
     : scene?.type==='thorax'?thoracic(run,definition.recording!,id,selection,definition.binding):undefined
+  const depiction=base&&molecular?magnify(base,run,molecular,shots):base
   if(depiction) for(const [key,label] of Object.entries(depiction.places)) views[key]=[label,entry.limit]
   const signals = Object.fromEntries(run.fields.map(f => [f.key, [f.label, f.unit] as const]))
   return {
+    previous:molecular?()=>recorded(entry,selection,{...definition,molecular:undefined}):undefined,
     ...anatomy(run, scene), depiction, id, selection, regions: definition.regions, track, entry, route: entry.route, references: ['female', 'male'],
     name: entry.name, signals, initialSignal, model: () => run,
     views, chapters, replayThrough,

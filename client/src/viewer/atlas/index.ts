@@ -3,6 +3,7 @@ import type { Body, Frame } from '#player'
 import type { Transport } from '../../simulation/transport.ts'
 import type { Observation } from '../../simulation/activity.ts'
 import { liverSection } from '../liver/reticulum.ts'
+import { molecularView } from '../molecular/index.ts'
 import { microscope } from '../micro/index.ts'
 import { cranial, detail as magnification, medicinePose, neuralPose, weights } from '../medicine/camera.ts'
 import { resistanceVisit } from '../muscle/resistance.ts'
@@ -64,6 +65,7 @@ export function createAtlas(renderer: WebGLRenderer) {
   const field=tracerField(renderer)
   const blood = streams(render.inner)
   const slides=microscope(renderer)
+  const molecules=molecularView()
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const cache = new Map<string,Anatomy>()
   const required=new Set<string>()
@@ -162,6 +164,7 @@ export function createAtlas(renderer: WebGLRenderer) {
           ['display',()=>gut&&a.digestive?digest(a):undefined],
           ['display',()=>gut&&alimentary?{scene:alimentary.surface}:undefined],
           ...slides.stages(a,reading,urine?.renal,get(5)),
+          ...molecules.stages(reading.molecular),
           ['linear',()=>({scene:render.panel})],
           ['display',crossing.prepare],
         ])
@@ -444,7 +447,7 @@ export function createAtlas(renderer: WebGLRenderer) {
     const lensAction=action&&!action.locked&&magnification(action)
     const fold=lensAction&&(lensAction.site==='absorption'||lensAction.site==='lacteal')?lensAction:undefined
     const liverFlow=action?.site==='sinusoid'&&!action.locked&&dye?
-      med??{...dye,formation:observation?.exposure?.formation??0}:undefined
+      med??{...dye,formation:observation?.exposure?.formation??0,microscope:!!observation?.molecular}:undefined
     const gland=observation?.hormone
     const air=aerosolSample(observation)
     const nutrients=observation?.gut?.serving
@@ -746,29 +749,37 @@ export function createAtlas(renderer: WebGLRenderer) {
       const exchangePhase=auto && airWindow(observation)
       const hormone=closeup(action)
       const kidney=renalGuide?.filter??(auto&&!auto.inspecting&&tracer?.field?renalWindow(auto)?.weight:undefined)
-      if(kidney&&bodyFrame&&auto&&tuft&&renalField&&urine){
-        const {a,pose}=bodyFrame
-        const camera=crossing.place(a,pose,0,w/h,false,pose.center,auto.pose)
-        crossing.mix(base,out=>urine!.detail(renderer,out,camera,clock,tuft!,renalField,true),kidney,true)
-      } else if(hormone?.weight&&gland&&hormonal&&bodyFrame&&auto) {
-        const {a,pose}=bodyFrame
-        const camera=crossing.place(a,pose,0,w/h,false,pose.center,auto.pose)
-        const inner=(out:WebGLRenderTarget|null)=>hormonal!.detail(renderer,camera,out,gland,clock)
-        if(hormone.under&&lens)crossing.mix(()=>inner(null),lens.render,lens.weight,true)
-        else crossing.mix(base,inner,hormone.weight,true)
-      } else if(skin&&cuticle&&dermal?.detail&&bodyFrame&&auto) {
-        const {a,pose}=bodyFrame
-        const camera=crossing.place(a,pose,0,w/h,false,pose.center,auto.pose)
-        crossing.mix(base,out=>cuticle!.detail(renderer,camera,out,skin,clock,dye),dermal.detail,true)
-      } else if(lens) {
-        const under=lens.under
-        crossing.mix(under?()=>under(null):base,lens.render,lens.weight,true)
-      } else if(exchangePhase && exchangePhase.weight>0 && auto && respiration && sac && bodyFrame) {
-        const {a,pose}=bodyFrame
-        const camera=crossing.place(a,pose,0,w/h,false,pose.center,auto.pose)
-        const frame=pulmonaryFrame(respiration.chest.sides[1],cardiacOrigin(a.vessels!),physiology)
-        crossing.mix(base,out=>sac!.draw(renderer,out,physiology,camera,frame,air),exchangePhase.weight,true)
-      } else base()
+      function tissuePass(){
+        if(kidney&&bodyFrame&&auto&&tuft&&renalField&&urine){
+          const {a,pose}=bodyFrame
+          const camera=crossing.place(a,pose,0,w/h,false,pose.center,auto.pose)
+          crossing.mix(base,out=>urine!.detail(renderer,out,camera,clock,tuft!,renalField,true),kidney,true)
+        } else if(hormone?.weight&&gland&&hormonal&&bodyFrame&&auto) {
+          const {a,pose}=bodyFrame
+          const camera=crossing.place(a,pose,0,w/h,false,pose.center,auto.pose)
+          const inner=(out:WebGLRenderTarget|null)=>hormonal!.detail(renderer,camera,out,gland,clock)
+          if(hormone.under&&lens)crossing.mix(()=>inner(null),lens.render,lens.weight,true)
+          else crossing.mix(base,inner,hormone.weight,true)
+        } else if(skin&&cuticle&&dermal?.detail&&bodyFrame&&auto) {
+          const {a,pose}=bodyFrame
+          const camera=crossing.place(a,pose,0,w/h,false,pose.center,auto.pose)
+          crossing.mix(base,out=>cuticle!.detail(renderer,camera,out,skin,clock,dye),dermal.detail,true)
+        } else if(lens) {
+          const under=lens.under
+          crossing.mix(under?()=>under(null):base,lens.render,lens.weight,true)
+        } else if(exchangePhase && exchangePhase.weight>0 && auto && respiration && sac && bodyFrame) {
+          const {a,pose}=bodyFrame
+          const camera=crossing.place(a,pose,0,w/h,false,pose.center,auto.pose)
+          const frame=pulmonaryFrame(respiration.chest.sides[1],cardiacOrigin(a.vessels!),physiology)
+          crossing.mix(base,out=>sac!.draw(renderer,out,physiology,camera,frame,air),exchangePhase.weight,true)
+        } else base()
+      }
+      const molecular=observation?.molecular
+      if(auto&&molecular?.weight){
+        const specimen=molecules.prepare(molecular)
+        crossing.mix(tissuePass,out=>specimen.draw(renderer,out,auto,molecular),molecular.weight,true)
+      }else tissuePass()
+      canvas.dataset.molecule=molecular&&molecular.weight>.5?molecular.id:''
       canvas.dataset.depth = depth.toFixed(4)
       canvas.dataset.scale = displayed
       if(auto&&state.buffering&&!buffering()&&!state.error)setView({buffering:false})
@@ -843,6 +854,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       alimentary?.dispose()
       alimentary=undefined
       slides.release()
+      molecules.release()
       body = next
       for (const [id,a] of cache) if (id.includes('-')) { a.dispose(); cache.delete(id) }
       initialized.clear()
@@ -908,6 +920,7 @@ export function createAtlas(renderer: WebGLRenderer) {
     pocket?.dispose()
     field.dispose()
     slides.dispose()
+    molecules.release()
     blood.dispose()
     crossing.dispose()
     render.dispose()

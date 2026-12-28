@@ -1,0 +1,32 @@
+{
+  "ethanol": {
+    "cid": 702,
+    "name": "Ethanol",
+    "sha256": "e25d47ae70473159f7f17a0fd952097c6a3b186cf30c7e1e486bdc9a0ec86d47"
+  },
+  "acetaldehyde": {
+    "cid": 177,
+    "name": "Acetaldehyde",
+    "sha256": "d69b837d6658493cfc9cd1b4476ff993d08e7b5416a1170a23dd104a9baa9750"
+  },
+  "acetate": {
+    "cid": 175,
+    "name": "Acetate",
+    "sha256": "0893e1a6704782b04af7ef08baf54c2c2ada508afe2e1697fda93999f201171f"
+  },
+  "paracetamol": {
+    "cid": 1983,
+    "name": "Paracetamol",
+    "sha256": "14ffeb137300ea238d4225e4190e46af08b477b3ebb8b4be7cfee50b0785c471"
+  },
+  "glucuronide": {
+    "cid": 83944,
+    "name": "Paracetamol glucuronide",
+    "sha256": "1227789408a010d40d411d09728085a05efbdeb7a943a339659fa440f451e768"
+  },
+  "sulfate": {
+    "cid": 83939,
+    "name": "Paracetamol sulfate",
+    "sha256": "2ed5a090e8d1734c7161d9403abc633ed11b83d02ffdc48c85d2f9bb1b685870"
+  }
+}

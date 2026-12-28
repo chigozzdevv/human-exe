@@ -728,11 +728,11 @@ Exposure and tissue context · Oral tablet · [Definition](data/events/medicines
 
 **Also accepts** · apap, paracetamol, acetaminophen
 
-Plasma only. No PK-Sim metabolites, pain relief or injury prediction.
+The model tracks parent disposition. It does not compute metabolite concentrations, interactions, pain relief or injury.
 
 Tablet exposure cannot predict pain relief or injury.
 
-[PK-Sim](https://github.com/Open-Systems-Pharmacology/Paracetamol-Model) · [Food comparison](https://pmc.ncbi.nlm.nih.gov/articles/PMC9232434/) · [Snapshot](https://github.com/Open-Systems-Pharmacology/Paracetamol-Model/blob/25c711511186ca64432a52320afa06f4a152f05e/Paracetamol-Model.json)
+[PK-Sim](https://github.com/Open-Systems-Pharmacology/Paracetamol-Model) · [Food comparison](https://pmc.ncbi.nlm.nih.gov/articles/PMC9232434/) · [Snapshot](https://github.com/Open-Systems-Pharmacology/Paracetamol-Model/blob/25c711511186ca64432a52320afa06f4a152f05e/Paracetamol-Model.json) · [UGT2B15 cofactor domain](https://pmc.ncbi.nlm.nih.gov/articles/PMC5562097/) · [PDB 6IPB](https://www.rcsb.org/structure/6IPB) · [Clearance reference](https://pmc.ncbi.nlm.nih.gov/articles/PMC5562097/) · [PubChem · Paracetamol](https://pubchem.ncbi.nlm.nih.gov/compound/1983) · [PubChem · Paracetamol glucuronide](https://pubchem.ncbi.nlm.nih.gov/compound/83944) · [Sulfotransferase 1A1](https://pmc.ncbi.nlm.nih.gov/articles/PMC4819960/) · [PDB 1LS6](https://www.rcsb.org/structure/1LS6) · [PubChem · Paracetamol sulfate](https://pubchem.ncbi.nlm.nih.gov/compound/83939)
 
 <a id="event-ibuprofen"></a>
 
@@ -2078,7 +2078,7 @@ Exposure and tissue context · oral · [Definition](data/events/drinks/ethanol.j
 
 This is a modified model with no whole-body metabolic optimizer. The reference remains male on either atlas. No individual blood alcohol, impairment or driving estimate.
 
-[Playback reference](https://doi.org/10.1371/journal.pcbi.1009110) · [ethanol pbpk model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zhu_2021_ethanol_pbpk.R) · [MATLAB driver](https://github.com/LMSE/HH-PBPK-Ethanol/blob/b14305aedf548f341dec41100c418010b0e16cce/main.m) · [Equations](https://github.com/LMSE/HH-PBPK-Ethanol/blob/b14305aedf548f341dec41100c418010b0e16cce/ODE.m)
+[Playback reference](https://doi.org/10.1371/journal.pcbi.1009110) · [ethanol pbpk model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zhu_2021_ethanol_pbpk.R) · [MATLAB driver](https://github.com/LMSE/HH-PBPK-Ethanol/blob/b14305aedf548f341dec41100c418010b0e16cce/main.m) · [Equations](https://github.com/LMSE/HH-PBPK-Ethanol/blob/b14305aedf548f341dec41100c418010b0e16cce/ODE.m) · [Alcohol dehydrogenase](https://pmc.ncbi.nlm.nih.gov/articles/PMC6527027/) · [PDB 1HSZ](https://www.rcsb.org/structure/1HSZ) · [PubChem · Ethanol](https://pubchem.ncbi.nlm.nih.gov/compound/702) · [PubChem · Acetaldehyde](https://pubchem.ncbi.nlm.nih.gov/compound/177) · [Aldehyde dehydrogenase 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC6541449/) · [PDB 1O00](https://www.rcsb.org/structure/1O00) · [PubChem · Acetate](https://pubchem.ncbi.nlm.nih.gov/compound/175)
 
 <a id="events-vitamins"></a>
 

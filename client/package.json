@@ -22,6 +22,7 @@
     "thorax": "node --experimental-strip-types scripts/alignment/thorax.ts",
     "plexus": "node --experimental-strip-types scripts/pelvis/perfuse.ts",
     "sites": "node --experimental-strip-types scripts/sites.ts",
+    "molecules": "node --experimental-strip-types scripts/molecules/build.ts",
     "pump": "node --experimental-strip-types scripts/pump.ts",
     "cotransporter": "node --experimental-strip-types scripts/cotransporter.ts",
     "viscera": "node --experimental-strip-types scripts/pelvis/viscera.ts",

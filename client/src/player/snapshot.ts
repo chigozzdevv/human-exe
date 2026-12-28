@@ -31,11 +31,26 @@ export function persistence(event: Experience, plan: Plan, run: Run, cut: Film, 
       clip: clip && Object.freeze({ chapter: clip.chapter, end: clip.end }),
       comparison: comparison == null || event.track ? null : event.model(comparison, horizon) }
   }
+  function upgrade(saved:Snapshot,prior:Experience) {
+    const before=prior.direct(plan)
+    const old=persistence(prior,plan,run,before).load(saved)
+    function convert(position:Bookmark) {
+      const {clip,body}=position
+      let film=cut.seek(before.frame(position.film).minutes)
+      if(!clip)return {...position,film}
+      const range=replayRange(event,cut,clip.chapter,body)
+      if(!range)throw RangeError('Recording no longer includes this chapter')
+      film=Math.max(range.start,Math.min(range.end,film))
+      return {...position,film,clip:Object.freeze({chapter:clip.chapter,end:range.end})}
+    }
+    return {position:convert(old.position),mark:old.mark&&convert(old.mark)}
+  }
   return {
     save(state: Bookmark, mark: Bookmark | null): Snapshot {
       return { version: 1, source, plan: inputs, position: encode(state), mark: mark && encode(mark) }
     },
-    load(saved: Snapshot) {
+    load(saved: Snapshot):{position:Bookmark,mark:Bookmark|null} {
+      if(saved.source!==source&&event.previous)return upgrade(saved,event.previous())
       const linear=source!==original && saved.source===original && !!event.depiction?.timing
       if (saved.version !== 1 || (!linear && saved.source !== source) ||
           (Object.keys(inputs) as (keyof Plan)[]).some(k => saved.plan[k] !== inputs[k]))

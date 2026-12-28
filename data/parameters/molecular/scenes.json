@@ -1,0 +1,55 @@
+{
+  "oxidation": {
+    "title": "Alcohol dehydrogenase",
+    "mode": "conversion",
+    "environment": "cytosol",
+    "structure": "1HSZ",
+    "compounds": [
+      "ethanol",
+      "acetaldehyde"
+    ],
+    "orient": [[2, 0, 1], [1, 0, 2]],
+    "section": "Hepatocyte",
+    "explanation": "In the liver cell, alcohol dehydrogenase uses NAD⁺ as ethanol becomes acetaldehyde. The model tracks hepatic conversion and acetaldehyde separately.",
+    "evidence": "PDB 1HSZ shows a human enzyme with NAD and catalytic zinc. The free molecules are separate 3D conformers. The change in bonds compares the two chemical structures.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6527027/"
+  },
+  "aldehyde": {
+    "title": "Aldehyde dehydrogenase 2",
+    "mode": "conversion",
+    "environment": "mitochondrion",
+    "structure": "1O00",
+    "compounds": ["acetaldehyde", "acetate"],
+    "orient": [[1, 0, 2], [2, 1, 3]],
+    "section": "Liver cell mitochondrion",
+    "explanation": "In the mitochondrial matrix, ALDH2 oxidizes acetaldehyde to acetate. NAD⁺ accepts electrons in this reaction.",
+    "evidence": "PDB 1O00 shows a human ALDH2 subunit with one of its cofactor conformations. The free molecules illustrate the chemical change. The model tracks acetaldehyde removal without calculating acetate concentration.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6541449/"
+  },
+  "glucuronidation": {
+    "title": "UGT2B15 cofactor domain",
+    "mode": "conversion",
+    "environment": "reticulum",
+    "structure": "6IPB",
+    "section": "Liver cell endoplasmic reticulum",
+    "compounds": ["paracetamol", "glucuronide"],
+    "orient": [[10, 0, 1], [22, 1, 7]],
+    "partition": "conjugation",
+    "explanation": "In the liver, several UGT enzymes transfer a glucuronyl group to the phenolic oxygen of paracetamol. The resulting glucuronide is more water soluble.",
+    "evidence": "PDB 6IPB resolves the cofactor-binding domain of human UGT2B15. The close-up shows the region around Thr374. The comparison shows separate free molecules. The domain alone cannot establish a bound drug pose.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5562097/"
+  },
+  "sulfation": {
+    "title": "Sulfotransferase 1A1",
+    "mode": "conversion",
+    "environment": "cytosol",
+    "structure": "1LS6",
+    "section": "Liver cell cytosol",
+    "compounds": ["paracetamol", "sulfate"],
+    "orient": [[10, 0, 1], [14, 1, 3]],
+    "partition": "conjugation",
+    "explanation": "Sulfation is another route for the original paracetamol molecule. A sulfotransferase transfers a sulfuryl group from PAPS to the phenolic oxygen, producing paracetamol sulfate.",
+    "evidence": "PDB 1LS6 shows human SULT1A1 and PAP. The crystallized substrate was different and has been omitted. The free paracetamol and sulfate conformers illustrate an alternative to glucuronidation.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4819960/"
+  }
+}

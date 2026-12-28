@@ -1,6 +1,7 @@
 import inputs from '../../../../data/parameters/delivery.json' with {type:'json'}
 import type { Frame } from '#player'
 import type { Field,RecordedRun } from '../types.ts'
+import { budget } from './balance.ts'
 import { samplePair } from '../measure.ts'
 import { secondsPerUnit,type Pathway,type Role } from './path.ts'
 
@@ -44,6 +45,7 @@ export function trace(run:RecordedRun,s:Pathway,id:string,index:number) {
   const released=tag?inputs[tag as keyof typeof inputs]:undefined
   if(released&&(released.length!==time.length||released[0]!==0||
     released.some((n,i)=>!(n>=0&&n<=1)||i&&n<released[i-1])))throw Error('Invalid central input for '+id)
+  const balance=budget(tag,run,released)
   const fields=Object.entries(s.signals).map(([role,key])=>channel(run,role as Role,key))
   const find=(role:Role)=>fields.find(f=>f.role===role)
   const primary=find('plasma')??find('arterial')??find('glucose')??fields[0]
@@ -73,7 +75,8 @@ export function trace(run:RecordedRun,s:Pathway,id:string,index:number) {
     const formation=conversion?.[row]??null
     const absorption=rate?.[row]??null
     const elapsed=(source-start)*unit
-    return {at,strength,labels,release,absorption,formation,elapsed,model,source,clock}
+    const disposition=release==null?undefined:balance?.(row,j,u,release)
+    return {at,strength,labels,release,absorption,formation,elapsed,model,source,clock,disposition}
   }
   return {peak,sample,released}
 }

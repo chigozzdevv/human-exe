@@ -1,0 +1,118 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { interpret,reply } from '#assistant'
+import { find,library,resolve } from '#events'
+import { session,type Body } from '#player'
+import { compound,protein,scene } from '../../src/simulation/molecular/library.ts'
+import type { Selection } from '../../src/simulation/molecular/program.ts'
+import { partition } from '../../src/simulation/molecular/partition.ts'
+
+const references:Body[]=['female','male']
+function open(id:string,body:Body,selection=0) {
+  const event=resolve(id,selection)
+  const {plan}=interpret(id,body,selection)
+  assert.ok(plan&&event.depiction?.clips&&event.previous,id)
+  const p=session(event,plan)
+  const d=event.depiction
+  return {p,d,plan,previous:event.previous(),clips:event.depiction.clips}
+}
+
+test('every molecular sequence uses a real host, a pinned structure and its own source clock',t=>{
+  let runs=0
+  for(const [id,entry] of library){
+    const def=find(id)
+    if(def.kind!=='recorded'||!def.molecular)continue
+    for(const selection of entry.tracks.keys())for(const body of references){
+      const {p,plan,d,previous,clips}=open(id,body,selection)
+      const key=id+'/'+selection+'/'+body
+      const action:Selection=Array.isArray(def.molecular)?def.molecular[selection]:def.molecular
+      const parent=d.sections[action.at]
+      assert.ok(parent&&clips.molecule[0]>parent[0]&&clips.molecule[1]<parent[1],key)
+      for(const [i,item] of [action,...action.next??[]].entries()){
+        const script=scene(item.scene)
+        const model=protein(script.structure)
+        assert.equal(model.sha256.length,64,key)
+        assert.ok(model.trace.flat().length>20&&model.atoms.length>0,key)
+        assert.ok(Object.values(entry.refs).includes(script.source),key)
+        for(const [j,name]of (script.compounds??[]).entries()){
+          const c=compound(name)
+          assert.ok(c.atoms.length&&c.sha256.length===64,key)
+          for(const n of script.orient?.[j]??[])assert.ok(c.atoms[n],key+' / '+name)
+        }
+        const place=i?'protein'+(i+1):'protein'
+        const [a,b]=clips[place]
+        p.seek((a+b)*plan.seconds/2)
+        const f=p.current(),o=d.sample(f)
+        assert.equal(o.molecular?.id,item.scene,key)
+        assert.equal(o.molecular?.weight,1,key)
+        assert.equal(o.cue,script.title,key)
+        assert.ok(o.molecular.levels.every(x=>x==null||Number.isFinite(x)&&x>=0&&x<=1),key)
+        assert.ok(o.detail.includes(script.evidence),key)
+        const saved=p.snapshot()
+        p.inspect(place)
+        assert.equal(d.sample(p.current()).molecular?.id,item.scene,key)
+        assert.equal(p.current().source,f.source,key)
+        p.restore()
+        assert.deepEqual(p.snapshot(),saved,key)
+      }
+      assert.match(reply(p,'Replay the molecular level at half speed',0),/^Replaying/,key)
+      assert.equal(p.current().clip?.chapter,'molecule',key)
+      assert.equal(p.current().rate,.5,key)
+      const saved=p.snapshot()
+      assert.deepEqual(session(p.event,plan,saved).snapshot(),saved,key)
+      const prior=session(previous,plan)
+      prior.seek(plan.seconds*.357)
+      const before=prior.current()
+      prior.inspect('run')
+      const resumed=session(p.event,plan,prior.snapshot())
+      resumed.restore()
+      assert.ok(Math.abs(resumed.current().source-before.source)<1e-8,key)
+      const stale=prior.snapshot()
+      stale.source+='-other'
+      assert.throws(()=>session(p.event,plan,stale),/changed/,key)
+      runs++
+    }
+  }
+  assert.ok(runs>=6)
+  t.diagnostic(runs+' reference and preparation combinations')
+})
+
+test('alcohol keeps the aldehyde and acetate steps distinct across replay and inspection',()=>{
+  for(const body of references){
+    const {p,d}=open('ethanol',body)
+    p.seek(12)
+    for(const [name,stage]of [['Ethanol','oxidation'],['Acetaldehyde','oxidation'],['Acetate','aldehyde']]){
+      const time=p.current().source
+      reply(p,'Inspect '+name,0)
+      const state=d.sample(p.current())
+      assert.equal(state.cue,name)
+      assert.equal(state.molecular?.id,stage)
+      assert.equal(p.current().source,time)
+      p.restore()
+    }
+    const adh=protein('1HSZ')
+    assert.equal(adh.contacts.filter(([i])=>adh.atoms[i][0]==='ZN').length,3)
+    assert.equal(compound('acetaldehyde').bonds.filter(b=>b[2]===2).length,1)
+  }
+})
+
+test('both paracetamol arms conserve the modeled input and only partition cleared parent',()=>{
+  for(const body of references)for(const arm of [0,1]){
+    const {p,d}=open('paracetamol',body,arm)
+    let last=0
+    for(const time of p.current().run.time!){
+      p.seek(p.cut.seek(time))
+      const o=d.sample(p.current())
+      const b=o.exposure?.disposition
+      assert.ok(b&&o.molecular)
+      assert.ok(Math.abs(b.pending+b.central+b.peripheral+b.cleared-1)<3e-8)
+      assert.ok(b.cleared>=last)
+      const shares=partition(o.molecular.script,b)!
+      assert.ok(Math.abs(shares.reduce((sum,x)=>sum+x.fraction,0)-b.cleared)<1e-8)
+      last=b.cleared
+    }
+    assert.ok(last>.8&&last<1)
+    assert.match(reply(p,'How much was cleared?',0),/Earlier doses are excluded/)
+    assert.match(reply(p,'Metabolites',0),/separate cohort/)
+  }
+})

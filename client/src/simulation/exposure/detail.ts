@@ -99,6 +99,7 @@ export function describe(label:string,spec:Pathway,visit:Visit & {effect:string}
       'Playback covers the recorded outcomes. No intake timing is inferred.':'The body shows a reference route. Only the named measurements are quantitative.'
     return [label,description+' '+stamp+' · '+text+'.']
   }
+  if(site==='sinusoid'&&d.disposition)description='Blood passes between liver cells. Total clearance includes all routes out of the modeled compartments. The source curve measures plasma exposure.'
   if(site==='skin'){
     description=spec.route==='patch'?'Material from a patch crosses the skin to reach small vessels. The transfer pattern is illustrative.':
       'The sample shows the first depot among fat cells beneath the skin. The local spread and capillary uptake are illustrative.'

@@ -108,6 +108,10 @@ Human.exe/
 │   │   ├── liver/
 │   │   │   ├── build.ts
 │   │   │   └── vast.ts
+│   │   ├── molecules/
+│   │   │   ├── build.ts
+│   │   │   ├── compound.ts
+│   │   │   └── structure.ts
 │   │   ├── neural/
 │   │   │   ├── arms.ts
 │   │   │   ├── build.ts
@@ -263,6 +267,7 @@ Human.exe/
 │   │   │   │   ├── model.ts
 │   │   │   │   └── transport.ts
 │   │   │   ├── exposure/
+│   │   │   │   ├── balance.ts
 │   │   │   │   ├── detail.ts
 │   │   │   │   ├── distribution.ts
 │   │   │   │   ├── index.ts
@@ -277,6 +282,11 @@ Human.exe/
 │   │   │   │   ├── index.ts
 │   │   │   │   ├── sequence.ts
 │   │   │   │   └── traces.ts
+│   │   │   ├── molecular/
+│   │   │   │   ├── library.ts
+│   │   │   │   ├── partition.ts
+│   │   │   │   ├── program.ts
+│   │   │   │   └── timing.ts
 │   │   │   ├── activity.ts
 │   │   │   ├── branches.ts
 │   │   │   ├── circulation.ts
@@ -521,6 +531,13 @@ Human.exe/
 │   │   │   │   ├── tissue.ts
 │   │   │   │   ├── transmembrane.ts
 │   │   │   │   └── window.ts
+│   │   │   ├── molecular/
+│   │   │   │   ├── atoms.ts
+│   │   │   │   ├── comparison.ts
+│   │   │   │   ├── field.ts
+│   │   │   │   ├── fold.ts
+│   │   │   │   ├── index.ts
+│   │   │   │   └── ribbon.ts
 │   │   │   ├── muscle/
 │   │   │   │   ├── arteriole.ts
 │   │   │   │   ├── bed.ts
@@ -609,6 +626,7 @@ Human.exe/
 │   │   │   ├── exposure.test.ts
 │   │   │   ├── library.test.ts
 │   │   │   ├── medicine.test.ts
+│   │   │   ├── molecular.test.ts
 │   │   │   ├── regional.test.ts
 │   │   │   └── rhythm.test.ts
 │   │   ├── simulation/
@@ -824,6 +842,11 @@ Human.exe/
 │   │       ├── c.json
 │   │       └── d3.json
 │   ├── parameters/
+│   │   ├── molecular/
+│   │   │   ├── branches.json
+│   │   │   ├── compounds.json
+│   │   │   ├── proteins.json
+│   │   │   └── scenes.json
 │   │   ├── vessels/
 │   │   │   ├── anatomy-female.json
 │   │   │   ├── anatomy-male.json
@@ -839,6 +862,7 @@ Human.exe/
 │   │   ├── circulation.json
 │   │   ├── cortex.json
 │   │   ├── delivery.json
+│   │   ├── disposition.json
 │   │   ├── distribution.json
 │   │   ├── endocrine.json
 │   │   ├── foods.json
@@ -1163,8 +1187,10 @@ Human.exe/
 │   │   ├── bindings/
 │   │   │   ├── caffeine.glb
 │   │   │   ├── caffeine.json
+│   │   │   ├── compounds.json
 │   │   │   ├── ibuprofen.glb
 │   │   │   ├── ibuprofen.json
+│   │   │   ├── proteins.json
 │   │   │   ├── salbutamol.glb
 │   │   │   ├── salbutamol.json
 │   │   │   └── sites.json

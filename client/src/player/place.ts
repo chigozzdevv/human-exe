@@ -7,10 +7,11 @@ export function sceneAt(event:Experience,frame:Frame) {
   if(event.journey?.place)return event.journey.place(frame)
   if(!scene)return frame.view
   const o=scene.sample(frame)
+  if(o.molecular&&o.molecular.weight>.5)return 'molecule'
   if(o.medicine)return o.medicine.site
   if(o.visit)return o.visit.site
   let name=frame.view,length=Infinity
-  for(const [key,[start,end]]of Object.entries(scene.sections)){
+  for(const [key,[start,end]]of Object.entries(scene.nativeSections??scene.sections)){
     if(o.progress>=start&&o.progress<=end&&end-start<length){
       name=key
       length=end-start

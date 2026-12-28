@@ -18,9 +18,9 @@
   },
   "focus": "Drug in plasma and selected metabolites.",
   "limit": "Tablet exposure cannot predict pain relief or injury.",
-  "evidence": "Morse et al. (2022), Table 2 · independent fixed-effects computation. Fasted film-coated tablet component, 1000 mg reference. Standardized clearance and volume parameters from the 70 kg model. Oral studies used a combination with ibuprofen. Only paracetamol is computed. No metabolites, interactions or pain outcomes. Population model example. No individual prediction or measurement.",
+  "evidence": "Morse et al. (2022), Table 2 · independent fixed-effects computation. Fasted film-coated tablet component, 1000 mg reference. Standardized clearance and volume parameters from the 70 kg model. Oral studies used a combination with ibuprofen. The plasma curve describes paracetamol. The molecular comparison separately illustrates two products. A clearance illustration uses normalized partial-clearance medians from a different cohort. Population model example. No individual prediction or measurement.",
   "related": [],
-  "gap": "Plasma only. No PK-Sim metabolites, pain relief or injury prediction.",
+  "gap": "The model tracks parent disposition. It does not compute metabolite concentrations, interactions, pain relief or injury.",
   "terms": "Morse article CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ Independent model calculation. PK-Sim observations excluded.",
   "playback": {
     "kind": "recorded",
@@ -31,6 +31,16 @@
       "paracetamol fasted": 0,
       "fed paracetamol": 1,
       "paracetamol fed": 1
+    },
+    "molecular": {
+      "at": "sinusoid",
+      "after": "liver",
+      "scene": "glucuronidation",
+      "readings": ["0-0"],
+      "duration": 0.301,
+      "next": [
+        { "scene": "sulfation", "readings": ["0-0"] }
+      ]
     },
     "pathway": [
       {

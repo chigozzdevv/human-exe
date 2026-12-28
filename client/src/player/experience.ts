@@ -39,6 +39,7 @@ export type Anatomy = {
 }
 interface Presentation extends Anatomy {
   depiction?: Depiction
+  previous?: () => Experience
   revision?: (source:string) => Experience | undefined
   journey?: {
     warm?: readonly number[]
@@ -149,6 +150,7 @@ export interface Playback {
   recording?: string
   model?: 'ibuprofen'|'meal'
   portions?: import('../simulation/food/composition.ts').Portion[]
+  molecular?: import('../simulation/molecular/program.ts').Selection | import('../simulation/molecular/program.ts').Selection[]
   primary: string | string[]
   scene?: Scene
   binding?: string

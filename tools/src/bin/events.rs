@@ -109,7 +109,7 @@ fn generate() -> Result<Value> {
     }
     Ok(entries)
 }
-fn delivery(entries: &Value) -> Result<Value> {
+fn inputs(entries: &Value, distribution: bool) -> Result<Value> {
     let mut output = json!({});
     for (id, tracks) in entries.as_object().context("models")? {
         for (index, track) in array(tracks)?.iter().enumerate() {
@@ -122,6 +122,23 @@ fn delivery(entries: &Value) -> Result<Value> {
             };
             ensure!(track["clock"] == "hours" && values.len() == time.len() && values[0] == 0.);
             ensure!(values.windows(2).all(|ab| ab[0] <= ab[1] + 1e-8));
+            if distribution {
+                let Some(amounts) = human_engine::models::disposition(id, index, &time) else {
+                    continue;
+                };
+                ensure!(amounts.len() == time.len());
+                ensure!(amounts.windows(2).all(|ab| ab[0][1] <= ab[1][1] + 1e-8));
+                for (row, input) in amounts.iter().zip(&values) {
+                    ensure!(row[0] + row[1] <= *input + 1e-8);
+                }
+                output[format!("{id}/{index}")] = json!(
+                    amounts
+                        .into_iter()
+                        .map(|pair| pair.map(|x| (x * 1e8).round() / 1e8))
+                        .collect::<Vec<_>>()
+                );
+                continue;
+            }
             output[format!("{id}/{index}")] = json!(
                 values
                     .iter()
@@ -135,7 +152,13 @@ fn delivery(entries: &Value) -> Result<Value> {
 }
 fn verify(entries: &Value) -> Result<()> {
     compare(
-        &delivery(entries)?,
+        &inputs(entries, true)?,
+        &read(root().join("data/parameters/disposition.json"))?,
+        1e-9,
+        1e-9,
+    )?;
+    compare(
+        &inputs(entries, false)?,
         &read(root().join("data/parameters/delivery.json"))?,
         1e-9,
         1e-9,
@@ -168,10 +191,14 @@ fn main() -> Result<()> {
     let entries = generate()?;
     let mut args = env::args_os().skip(1);
     let output = args.next();
-    if output.as_deref() == Some(std::ffi::OsStr::new("--delivery")) {
+    let distribution = output.as_deref() == Some(std::ffi::OsStr::new("--disposition"));
+    if distribution || output.as_deref() == Some(std::ffi::OsStr::new("--delivery")) {
         let dest = args.next().context("Provide an unused output filename")?;
         ensure!(args.next().is_none(), "Unexpected delivery options");
-        serde_json::to_writer(fs::File::create_new(dest)?, &delivery(&entries)?)?;
+        serde_json::to_writer(
+            fs::File::create_new(dest)?,
+            &inputs(&entries, distribution)?,
+        )?;
     } else if output.as_deref() == Some(std::ffi::OsStr::new("--export")) {
         let dest = args.next().context("Provide an unused output filename")?;
         ensure!(args.next().is_none(), "Unexpected export options");

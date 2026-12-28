@@ -1,0 +1,50 @@
+{
+  "1HSZ": {
+    "name": "Human alcohol dehydrogenase 1B",
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [
+      "D.ZN",
+      "E.NAD"
+    ],
+    "center": "D.ZN1376.ZN",
+    "sha256": "26dd4b68cdb8a7662b7ff8e42599c0d0b7f5a8c846541cf1bcba2118970daeb2"
+  },
+  "1O00": {
+    "name": "Mitochondrial aldehyde dehydrogenase 2",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "K.NAD",
+      "I.MG"
+    ],
+    "center": "A.CYS302.SG",
+    "radius": 6.5,
+    "sha256": "0e32642cfc69a1789a6e9b4172e0097183bac5cecfe587196758c3b7ef2ee115"
+  },
+  "6IPB": {
+    "name": "Human UGT2B15 cofactor-binding domain",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.THR374.OG1",
+    "radius": 7.8,
+    "sha256": "423176de082be2ddabd86d81d16e4d56554efa2923ca896b894fbf52927bc411"
+  },
+  "1LS6": {
+    "name": "Human cytosolic sulfotransferase 1A1",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "B.A3P"
+    ],
+    "center": "A.HIS108.NE2",
+    "radius": 7,
+    "sha256": "bdff4b3c5df2f055a4474995930a02ad5c35669b3b622056e456d5d498c365be"
+  }
+}

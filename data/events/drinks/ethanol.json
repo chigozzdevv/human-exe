@@ -25,6 +25,15 @@
     "kind": "recorded",
     "recording": "drinks/ethanol.json",
     "primary": "Arterial ethanol",
+    "molecular": {
+      "at": "sinusoid",
+      "scene": "oxidation",
+      "readings": ["2-0", "4-0", "12-0"],
+      "duration": 0.301,
+      "next": [
+        { "scene": "aldehyde", "readings": ["4-0", "13-0"] }
+      ]
+    },
     "pathway": {
       "route": "liquid",
       "areas": [

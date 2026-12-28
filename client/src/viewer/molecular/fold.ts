@@ -1,0 +1,74 @@
+import { Quaternion,SphereGeometry,Vector3 } from 'three'
+import { ribbon } from './ribbon.ts'
+import type { Protein } from '../../simulation/molecular/library.ts'
+import { point, type Slide } from '../micro/slide.ts'
+import { atoms,coordinates } from './atoms.ts'
+
+const forward=point(0,0,1),vertical=point(0,1)
+export function proteinSpace(model:Protein) {
+  const chain=model.trace.map(row=>row.map(p=>new Vector3(...p)))
+  const backbone=chain.flat()
+  const centroid=backbone.reduce((v,p)=>v.add(p),point()).divideScalar(backbone.length)
+  const normal=model.axis?new Vector3(...model.axis).normalize():undefined
+  const rotate=normal?new Quaternion().setFromUnitVectors(normal,vertical):
+    centroid.lengthSq()>.1?new Quaternion().setFromUnitVectors(centroid.clone().normalize(),point(0,0,-1)):new Quaternion()
+  if(normal){
+    const center=centroid.clone().applyQuaternion(rotate)
+    rotate.premultiply(new Quaternion().setFromAxisAngle(vertical,Math.atan2(-center.x,-center.z)))
+  }
+  const pivot=centroid.applyQuaternion(rotate)
+  const positions=coordinates(model).map(p=>p.applyQuaternion(rotate))
+  for(const p of backbone)p.applyQuaternion(rotate)
+  const reach=Math.max(5,...positions.slice(0,model.count).map(p=>p.length()+1.5))
+  const radius=backbone.reduce((d,p)=>Math.max(d,p.distanceTo(pivot)),0)
+  return {positions,pivot,chain,backbone,radius,reach}
+}
+
+export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>) {
+  const {positions,chain,reach}=space
+  const eye={value:forward.clone()},aperture={value:0}
+  const common='uniform vec3 eye; uniform float aperture; varying vec3 anchor;'
+  const vertex=`
+    #ifdef USE_INSTANCING
+      anchor=instanceMatrix[3].xyz;
+    #else
+      anchor=p.xyz;
+    #endif
+  `
+  const clip=`
+    float projected=dot(anchor,eye);
+    float d=length(anchor-eye*projected);
+    float gate=aperture*(${Math.min(10,reach*.85).toFixed(3)}+max(0.,projected)*.48);
+    if(projected>.26+1.3*smoothstep(2.,6.,d)&&d<gate)discard;
+  `
+  const uniforms={eye,aperture}
+  const hues=[0x4184aa,0x34a392,0x8e90cd,0x6685b2,0x58a09f]
+  const material=hues.map(tint=>{
+    const silk=s.membrane(tint,.062,1,.24,{
+      common,vertex,fragment:clip,
+      color:`
+        color*=.54+.76*light;
+        color+=vec3(.084,.14,.18)*rim;
+      `,
+    })
+    Object.assign(silk.uniforms,uniforms)
+    return silk
+  })
+  for(const [i,path] of chain.entries())s.put(ribbon(path),material[i%material.length])
+  const wall=atoms(s,model,positions,0x467b8b,model.count,positions.length,{common,vertex,fragment:clip})
+  Object.assign(wall.material.uniforms,uniforms)
+  if(model.count)atoms(s,model,positions,0xe7a452,0,model.count)
+  const contacts=s.group(5*model.contacts.length,s.membrane(0xeac786,.056,1,.65,{
+    color:'color+=vec3(.32,.28,.185);',
+  }),new SphereGeometry(1,9,6))
+  for(const [a,b] of model.contacts)for(let i=0;i<5;i++){
+    const p=point().lerpVectors(positions[a],positions[b],.25+i*.125)
+    contacts.add(p.x,p.y,p.z,.071)
+  }
+  return (direction:Vector3,cut:number)=>{
+    eye.value.copy(direction)
+    aperture.value=cut
+    contacts.mesh.visible=cut>.47
+    wall.root.visible=cut>.008
+  }
+}

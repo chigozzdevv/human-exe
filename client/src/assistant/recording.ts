@@ -1,4 +1,6 @@
 import { normalize } from './normalize.ts'
+import { account } from '../simulation/exposure/balance.ts'
+import { allocation } from '../simulation/molecular/partition.ts'
 import { location } from './location.ts'
 import { requestedPlace } from '../simulation/activity.ts'
 import type { Player } from '#player'
@@ -14,6 +16,18 @@ export function answerRecording(player: Player, text: string, now: number) {
   const experience=player.event.depiction
   if(experience) {
     const state=experience.sample(frame)
+    if(state.molecular?.weight&&state.molecular.weight>.5&&
+      /^(?:which|what) (?:molecule|reaction|protein|enzyme|compound|structure) (?:is this|am i seeing|is shown|is that)$/.test(text))
+      return state.cue+'. '+state.detail
+    const balance=state.exposure?.disposition
+    if(balance){
+      if(/^(?:how much (?:has been|is|was) (?:cleared|removed|eliminated)|where did it go|mass balance|how much is left|how much remains)$/.test(text))
+        return account(balance)
+      if(state.molecular&&/^(?:show (?:me )?(?:the )?)?(?:metabolites|metabolism breakdown|clearance pathways|what did it turn into|how much was metabolized)$/.test(text)){
+        const split=allocation(state.molecular.script,balance)
+        if(split)return split
+      }
+    }
     const place=location(player.event,text,frame,state)
     if(place)return place
     if(state.axis){
@@ -45,7 +59,7 @@ export function answerRecording(player: Player, text: string, now: number) {
     if(text.startsWith('replay ')) {
       const at={place:text.slice(7).replace(/ (?:at )?half speed$/,'').replace(/ (?:part|section)$/,''),rate:text.endsWith('half speed')?.5:1}
       const wanted=requestedPlace(guide,at.place)
-      if(wanted && Object.hasOwn(guide.sections,wanted)) {
+      if(wanted && (Object.hasOwn(guide.sections,wanted)||Object.hasOwn(experience.clips??{},wanted))) {
         player.replay(wanted,at.rate,now)
         return 'Replaying '+guide.places[wanted].toLowerCase()+' at '+at.rate+'×.'
       }

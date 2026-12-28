@@ -1,3 +1,4 @@
+import { credits } from '../simulation/molecular/library.ts'
 import { meals } from '../simulation/food/kernel.ts'
 import { pairedTracks } from '../simulation/recording.ts'
 import { checkTrack, ibuprofen, type Track } from '#simulation'
@@ -16,6 +17,8 @@ function dataFor(id: string, file: string | undefined, recordings: Recordings): 
 
 function validate(id: string, options: Playback, tracks: Track[]) {
   const { primary, scene, chapter, preparations, signals } = options
+  if(Array.isArray(options.molecular)&&options.molecular.length!==tracks.length)
+    throw Error('Unmatched molecular sequences for '+id)
   if (options.defaultRun !== undefined && (!Number.isInteger(options.defaultRun) || !tracks[options.defaultRun]))
     throw Error('Invalid default preparation for ' + id)
   if (Array.isArray(primary) && primary.length !== tracks.length)
@@ -72,7 +75,8 @@ function bind(file: EventFile, recordings: Recordings): Entry {
     ? ibuprofen() : playback.kind==='recorded'&&playback.model==='meal'?meals(playback.portions):dataFor(id, playback.recording, recordings)
   for (const track of tracks) checkTrack(track)
   if (playback.kind === 'recorded') validate(id, playback, tracks)
-  return { ...entry, tracks }
+  const sources=playback.kind==='recorded'&&playback.molecular?credits(playback.molecular):{}
+  return { ...entry,refs:{...entry.refs,...sources},tracks }
 }
 
 export function register(files: Record<string, unknown>, recordings: Recordings) {

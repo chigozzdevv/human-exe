@@ -68,7 +68,7 @@ export function liverUnit(model:VascularModel) {
 }
 
 export type Lobule=ReturnType<typeof liverUnit>
-export type LiverField=Concentrations&{formation:number}
+export type LiverField=Concentrations&{formation:number,microscope?:boolean}
 export function liverSample(source:Transport|Medicine|LiverField) {
   const blood='field'in source&&source.field?source.field:source
   const pair=(i:number,t:number)=>{

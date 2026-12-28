@@ -108,7 +108,7 @@ export function sinusoid(vessels:VascularModel) {
     const effect='at' in m||'formation'in m?sample.formation:1-Math.exp(-sample.formation*8)
     const active='enzyme' in m&&!!m.enzyme&&(frame.inspecting||effect>0)
     if(active)prepare(m.enzyme)
-    const pose=objective(phase,active,!!section,effect>0,focus,enzyme,site)
+    const pose=objective(phase,active||'microscope' in m&&!!m.microscope,!!section,effect>0,focus,enzyme,active?site:undefined)
     return {pose,sample,effect}
   }
   function guided(base:Framing,frame:Frame,m:Flow,aspect:number,phase=frame.progress,motion?:Mount['motion']){

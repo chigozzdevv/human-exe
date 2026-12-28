@@ -273,7 +273,7 @@ export function microscope(renderer:WebGLRenderer) {
           return select(weight,out=>fat!.draw(renderer,out,frame,d,phase,clock))
         }
         if(site==='sinusoid'&&reading.colorant){
-          const field={...reading.colorant,formation:d.formation??0}
+          const field={...reading.colorant,formation:d.formation??0,microscope:!!reading.molecular}
           return select(weight,out=>hepatic(a).draw(renderer,out,frame,field,phase,clock,mount))
         }
         if(site==='gland'&&d.at.ph!=null){

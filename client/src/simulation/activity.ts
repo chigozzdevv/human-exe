@@ -14,6 +14,7 @@ import { response } from './respiration.ts'
 import type { Vitals } from './vitals.ts'
 
 export interface Observation {
+  molecular?:import('./molecular/program.ts').Molecular
   mode:'breathing'|'effort'|'pulse'|'ventilation'|'medicine'|'nutrition'|'exposure'|'rhythm'
   axis?:import('./rhythm.ts').Axis
   exposure?:import('./exposure/index.ts').Exposure
@@ -40,6 +41,7 @@ export interface Places {
 }
 
 export interface Depiction extends Places {
+  nativeSections?:Places['sections']
   clips?:Record<string,[number,number]>
   guide?:(body:Frame['body'])=>Places
   timing?:Timing
@@ -181,6 +183,10 @@ export function requestedPlace(depiction:Places|undefined,text:string) {
   if(!depiction) return
   const target=text.trim().toLowerCase().replace(/[!?.]+$/,'').replace(/(?<=[a-z])[-‐‑‒–—](?=[a-z])/g,' ')
     .replace(/^(?:(?:show|follow|see|focus on|go to|zoom into|inspect|take me to)(?: me)? )?(?:the )?/,'')
+  if(depiction.places.molecule){
+    if(['molecular','molecules','molecular level','molecular detail','molecular view','chemistry','mechanism','reaction','chemical reaction','molecular mechanism','molecular interaction'].includes(target))return 'molecule'
+    if(['enzyme','protein structure','molecular target'].includes(target)&&depiction.places.protein)return 'protein'
+  }
   const aliases:Record<string,string>={
     'pituitary gland':'pituitary',ovaries:'ovary',testes:'testis',testicle:'testis','prostate gland':'prostate',womb:'uterus',
     'leydig cell':'steroid','leydig cells':'steroid','theca cells':'steroid','steroidogenic cells':'steroid','hormone release':'steroid',

@@ -156,16 +156,26 @@ impl Exposure {
         self.rates = rates;
         self
     }
-    fn sample(self, time: &[f64]) -> Samples {
+    fn compartments(&self, collect: bool) -> Model {
         let c = self.rates.len();
-        let mut model = Model::new(c + 1 + usize::from(self.peripheral.is_some()));
-        for (i, k) in self.rates.into_iter().enumerate() {
+        let sink = c + 1 + usize::from(self.peripheral.is_some());
+        let mut model = Model::new(sink + usize::from(collect));
+        for (i, &k) in self.rates.iter().enumerate() {
             model.transfer(i, i + 1, k);
         }
-        model.remove(c, self.cl / self.vc);
+        if collect {
+            model.transfer(c, sink, self.cl / self.vc);
+        } else {
+            model.remove(c, self.cl / self.vc);
+        }
         if let Some((vol, q)) = self.peripheral {
             model.exchange(c, c + 1, self.vc, vol, q);
         }
+        model
+    }
+    fn sample(self, time: &[f64]) -> Samples {
+        let c = self.rates.len();
+        let model = self.compartments(false);
         let h = *time.last().unwrap();
         let inputs: Vec<_> = (0..self.repeats)
             .map(|i| infusion(h * i as f64 + self.lag, 0, self.amount, self.duration))
@@ -259,6 +269,27 @@ pub fn exposure(id: &str, selection: usize, time: &[f64]) -> Option<Samples> {
     Some(protocol(id, selection)?.sample(time))
 }
 
+// Trace a unit of the current input separately from any earlier doses in the source curve.
+pub fn disposition(id: &str, selection: usize, time: &[f64]) -> Option<Vec<[f64; 2]>> {
+    let case = protocol(id, selection)?;
+    let system = case.compartments(true);
+    let input = infusion(case.lag, 0, 1., case.duration);
+    let rows = system.run(time, &[input], None);
+    let central = case.rates.len();
+    Some(
+        rows.into_iter()
+            .map(|row| {
+                assert!(row.iter().all(|y| *y >= -1e-8));
+                assert!(row.iter().sum::<f64>() <= 1. + 1e-8);
+                [
+                    row[central].clamp(0., 1.),
+                    row.last().unwrap().clamp(0., 1.),
+                ]
+            })
+            .collect(),
+    )
+}
+
 // The fraction entering the central compartment excludes any doses from preceding intervals.
 pub fn delivery(id: &str, selection: usize, time: &[f64]) -> Option<Vec<f64>> {
     let (rates, lag, duration) = match (id, selection) {
@@ -289,6 +320,34 @@ pub fn delivery(id: &str, selection: usize, time: &[f64]) -> Option<Vec<f64>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn accounts_for_parent_material() {
+        let times: Vec<_> = (0..=720).map(|i| i as f64 / 60.).collect();
+        for (id, index) in [
+            ("paracetamol", 0),
+            ("paracetamol", 1),
+            ("metformin", 0),
+            ("ondansetron", 0),
+            ("semaglutide", 0),
+        ] {
+            let parent = exposure(id, index, &times).unwrap();
+            let spec = protocol(id, index).unwrap();
+            let flow = disposition(id, index, &times).unwrap();
+            let delivered = delivery(id, index, &times).unwrap();
+            assert!(flow.windows(2).all(|v| v[0][1] <= v[1][1] + 1e-9));
+            for (i, &[central, cleared]) in flow.iter().enumerate() {
+                let peripheral = delivered[i] - central - cleared;
+                assert!(peripheral >= -1e-8);
+                if spec.peripheral.is_none() {
+                    assert!(peripheral.abs() < 1e-8);
+                }
+                if spec.interval.is_none() {
+                    let amount = parent[i][0] * spec.vc / spec.scale;
+                    assert!((amount - central * spec.amount).abs() < 1e-7);
+                }
+            }
+        }
+    }
     #[test]
     fn isolates_the_current_input() {
         let grid = [0., 0.25, 0.5, 1., 2., 4., 24.];
