@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { interpret, reply } from '#assistant'
 import { library, resolve } from '#events'
 import { session, type Body } from '#player'
-import { transitAt,type Handoff } from '../../src/player/transit.ts'
+import { plasmaStation,transitAt,type Handoff } from '../../src/player/transit.ts'
 import type { Observation } from '../../src/simulation/activity.ts'
 import { recording } from '#simulation'
 import { encode } from '../../src/sync/storage.ts'
@@ -177,6 +177,7 @@ test('preparations, signal selection and recorded chapter boundaries', () => {
 
 test('each recording enters and leaves the vascular camera on the same branch',()=>{
   const routed=new Set(),arms=new Set<string>(),runs=new Set<string>()
+  const onward=new Set<string>(),returns=new Set<string>(),destinations=new Set<string>()
   for(const [id,e] of library)for(const index of e.tracks.keys()){
     const {plan}=interpret(id,'female',index)
     assert.ok(plan)
@@ -195,6 +196,22 @@ test('each recording enters and leaves the vascular camera on the same branch',(
       const message=id+' '+index+' / '+last+' → '+v.site
       assert.ok(Math.abs((enter?.weight??0)-(previous?.weight??0))<1e-8,message)
       if(enter?.weight)assert.ok(Math.abs(previous!.t-enter.t)<1e-8,message)
+      if(enter)assert.ok(Number.isFinite(enter.t)&&Number.isFinite(enter.weight),message)
+      if(v.from==='plasma'&&enter?.entry){
+        onward.add(id)
+        returns.add(id+'/'+index)
+        destinations.add(v.site)
+        assert.equal(enter.entry.region,'forearm')
+        assert.equal(enter.entry.start,plasmaStation)
+        const early=transitAt({...v,phase:.14},route)
+        assert.ok(early&&early.entry&&early.entry.progress>0&&early.entry.progress<1,message)
+        const end=transitAt({...v,phase:.792},route)!
+        if(v.site==='brain')assert.ok(end.t>.94,message)
+        if(v.site==='lungs')assert.ok(end.t>.426&&end.t<.494,message)
+        if(v.site==='kidney')assert.ok(end.renal>.6,message)
+        if(v.site==='heart')assert.equal(end.supply?.organ,'coronary')
+        if(v.site==='muscle'||v.site==='liver'||v.site==='pancreas')assert.equal(end.supply?.organ,v.site)
+      }
       if(enter?.arm!=null){
         arms.add(id)
         runs.add(id+'/'+index)
@@ -212,5 +229,27 @@ test('each recording enters and leaves the vascular camera on the same branch',(
   }
   assert.equal(arms.size,55)
   assert.equal(runs.size,62)
+  assert.equal(onward.size,28)
+  assert.equal(returns.size,33)
+  assert.deepEqual([...destinations].sort(),['brain','heart','kidney','liver','lungs','muscle','pancreas'])
   for(const id of ['ondansetron','ciprofloxacin','pralidoxime','losartan','furosemide'])assert.ok(routed.has(id))
+})
+
+test('binding views use recorded structures across preparations',()=>{
+  const structures=new Set<string>(),events=new Set<string>()
+  let runs=0
+  for(const [id,e] of library)for(const index of e.tracks.keys()){
+    const p=open(id,index)
+    const scene=p.event.depiction
+    if(!scene?.sections.binding)continue
+    const observation=scene.sample(p.current())
+    const site=observation.binding??observation.medicine?.binding
+    assert.ok(site&&site.atoms.length&&site.trace.length,id)
+    structures.add(site.id)
+    events.add(id)
+    runs++
+  }
+  assert.equal(structures.size,43)
+  assert.equal(events.size,53)
+  assert.equal(runs,64)
 })

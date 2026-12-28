@@ -40,7 +40,32 @@ export interface Handoff {
   gastric?:number
   brachial?:number
   arm?:number
-  entry?:{region:Inlet,progress:number}
+  entry?:{region:Inlet,progress:number,start?:number}
+  supply?:{organ:Supply,progress:number}
+}
+
+type Supply='pancreas'|'muscle'|'liver'|'coronary'
+
+function downstream(v:Visit):Handoff|undefined{
+  const {from,site,phase:p}=v
+  const vein=from==='plasma'
+  const direct=from==='heart'||from==='artery'
+  if(!vein&&!(direct&&(site==='brain'||site==='muscle')))return
+  const organ=site==='heart'?'coronary':site
+  if(organ!=='brain'&&organ!=='lungs'&&organ!=='coronary'&&organ!=='muscle'&&organ!=='kidney'&&organ!=='liver'&&organ!=='pancreas')return
+  const start=vein?.223:from==='artery'?.699:outflow
+  const arrival=vein?(organ==='lungs'?.312:.226):0
+  const arch=vein?.557:from==='artery'?0:.134
+  const end=organ==='lungs'?.461:organ==='coronary'?outflow:.699
+  const t=start===end?end:start+(end-start)*fraction(p,arrival,organ==='lungs'?.637:arch)
+  const enter=vein?ramp(fraction(p,0,.042)):1
+  const weight=enter*(1-ramp(fraction(p,organ==='brain'?.746:.781,.956)))
+  if(vein&&t<.377)return {t,weight,renal:0,entry:{region:'forearm',progress:Math.min(1,p/arrival),start:plasmaStation}}
+  if(organ==='lungs')return {t,weight,renal:0}
+  const progress=fraction(p,arch,organ==='brain'?.804:.887)
+  if(organ==='brain')return {t:t+.295*progress,weight,renal:0}
+  if(organ==='kidney'||!progress)return {t,weight,renal:progress}
+  return {t,weight,renal:0,supply:{organ,progress}}
 }
 
 const plasmaOrigins:Partial<Record<Visit['site'],number>>={
@@ -60,6 +85,8 @@ export function transitAt(v:Visit,route?:string):Handoff|undefined{
   }
   const into=(a:number,b:number,weight=1)=>({t:a+(b-a)*p,weight,renal:0})
   const exit=1-smooth(.78,1)
+  const outbound=route?downstream(v):undefined
+  if(outbound)return outbound
   const sample=plasmaInlet(v)
   if(sample&&p<sample+.155){
     const t=plasmaOrigins[from]!
@@ -79,7 +106,8 @@ export function transitAt(v:Visit,route?:string):Handoff|undefined{
   if(site==='heart'){
     const gastric=next==='stomach'&&v.effect==='gastric'
     const end=next==='lungs'?pulmonary:(next==='kidney'||gastric)?.699:outflow
-    const leave=next==='lungs'||next==='kidney'||next==='artery'||next==='plasma'||gastric?1:exit
+    const onward=route&&(next==='brain'||next==='muscle')
+    const leave=next==='lungs'||next==='kidney'||next==='artery'||next==='plasma'||onward||gastric?1:exit
     const include=from==='vein'?1:smooth(.006,.219)
     if(from==='vein'||from==='liver'||from==='sinusoid'||from==='portal'){
       const start=from==='vein'?.214:from==='portal'?.059:.143
@@ -101,7 +129,7 @@ export function transitAt(v:Visit,route?:string):Handoff|undefined{
     if(site==='binding'||site==='pressure')return {t:.699,weight:1,renal:0,brachial:1}
     if(site==='body'&&from==='pressure')return {t:.699,weight:1-smooth(.073,.863),renal:0,brachial:1}
   }
-  if(site==='artery'&&(from==='lungs'||from==='heart'))return into(from==='heart'?outflow:returning,.699,next==='kidney'||next==='plasma'?1:exit)
+  if(site==='artery'&&(from==='lungs'||from==='heart'))return into(from==='heart'?outflow:returning,.699,next==='kidney'||next==='plasma'||route&&next==='brain'?1:exit)
   if(site==='stomach'&&from==='heart'&&next==='gland'&&v.effect==='gastric')
     return {t:.699,weight:1-smooth(.825,1),renal:0,gastric:p}
   if(site==='kidney'&&(from==='artery'||from==='heart'))return {t:.699,weight:1-smooth(.59,.989),renal:smooth(0,.87)}

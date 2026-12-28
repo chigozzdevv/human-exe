@@ -14,8 +14,9 @@ import { decodeHeart } from '../../src/viewer/heart/surface.ts'
 import { circulationView,passageLight,renalLight } from '../../src/viewer/flow/course.ts'
 import { passageLimit,passageMarkers } from '../../src/viewer/flow/markers.ts'
 import { circuitLight,circuitPath,circuitPose } from '../../src/viewer/medicine/circuit.ts'
-import { frameCamera } from '../../src/viewer/atlas/journey.ts'
-import { clearanceAt,plasmaStation,type Handoff } from '../../src/player/transit.ts'
+import { locate } from '../../src/viewer/endocrine/fit.ts'
+import { approach,ease,frameCamera,type Framing } from '../../src/viewer/atlas/journey.ts'
+import { clearanceAt,plasmaStation,transitAt,type Handoff } from '../../src/player/transit.ts'
 import { chestPoint } from '../../src/viewer/heart/motion.ts'
 
 for(const body of ['female','male'] as const)test(body+' carries the view and tracer through the same pulmonary circuit',async()=>{
@@ -72,6 +73,73 @@ for(const body of ['female','male'] as const)test(body+' carries the view and tr
       arm.point(1,p)
       arm.route.at(-1)!.sample(plasmaStation,q)
       assert.ok(p.distanceTo(q)<1e-7,id+' vein meets microscopic field')
+      const forearm=circuitPath(net,'forearm')
+      forearm.point(0,q,plasmaStation)
+      assert.ok(p.distanceTo(q)<1e-7,id+' venous return begins at the sampling site')
+      const gland=locate(atlas,'pancreas')
+      const pancreas=circuitPath(net,'pancreas')
+      pancreas.point(pancreas.divide,p)
+      assert.ok(p.distanceTo(gland.arterial.p)<1e-6,id+' splenic supply meets pancreatic inlet')
+      const muscle=circuitPath(net,'muscle')
+      for(const branch of [pancreas,muscle]){
+        const tissue=branch.muscle??gland
+        for(const u of [0,.5,1]){
+          branch.point(branch.divide+u*(1-branch.divide),p)
+          tissue.inlet.getPointAt(u,q)
+          assert.ok(p.distanceTo(q)<1e-7,id+' connected tissue inlet')
+        }
+        branch.route.at(-1)!.sample(branch.muscle?.supply.t??gland.arterial.t,q)
+        branch.point(branch.divide,p)
+        assert.ok(p.distanceTo(q)<1e-6,id+' branch meets tissue')
+      }
+      for(const name of ['pancreas','liver','coronary','muscle'] as const){
+        const path=circuitPath(net,name)
+        for(let i=1;i<path.route.length;i++){
+          path.point(path.marks[i],p)
+          path.route[i-1].sample(1,q)
+          assert.ok(p.distanceTo(q)<1e-5,id+' / '+name+' / '+i)
+        }
+      }
+      for(const site of ['kidney','brain','muscle','pancreas','heart','liver','lungs'] as const){
+        for(const aspect of [.418,1.5]){
+          let previous:Framing|undefined
+          const start={...junction,span:.124/Math.min(1,aspect**.84),yaw:.27}
+          forearm.point(0,p,plasmaStation)
+          start.center=chestPoint(p,heart.fit.origin,motion.vital.lung.breath,q).clone()
+          const end=atlas.bounds.get(site==='kidney'?'kidney_l':site==='lungs'?'lung_r':site)?.getCenter(new Vector3())??junction.center
+          for(let i=0;i<=224;i++){
+            const phase=i/224
+            const path=transitAt({from:'plasma',site,next:'body',effect:'distribution',locked:false,phase},'tablet')!
+            const nominal=approach(start,end,.219/Math.min(1,aspect**.84),ease(phase,0,.35),site==='kidney'?2.73:.14,.07)
+            const pose=circuitPose(net,nominal,aspect,path,motion)
+            if(previous){
+              assert.ok(previous.center.distanceTo(pose.center)<.122*pose.span,id+' '+site+' speed at '+i)
+              assert.ok(Math.abs(previous.yaw-pose.yaw)<.066,id+' '+site+' turn at '+i)
+            }
+            previous=pose
+            if(path.weight<.9)continue
+            const entry=path.entry
+            const other=path.supply
+            const name=entry&&entry.progress<1?entry.region:other?.organ??(path.renal?'renal':undefined)
+            let branch
+            if(name){
+              const route=circuitPath(net,name)
+              const progress=entry?.progress??other?.progress??path.renal
+              branch=route.route.find((_,k)=>progress<=route.marks[k+1])??route.muscle?.bed??route.route.at(-1)
+              route.point(progress,p,entry?.start)
+              chestPoint(p,heart.fit.origin,motion.vital.lung.breath,p)
+            }else{
+              course.point(path.t,p,motion)
+              branch=steps.find(s=>path.t<s.end)?.branch
+            }
+            frameCamera(camera,pose,aspect,4)
+            p.project(camera)
+            const label=id+' '+site+' at '+i+' / '+aspect
+            assert.ok(Math.max(Math.abs(p.x),Math.abs(p.y))<.84,label+' in frame')
+            assert.ok(branch&&circuitLight(net,path)[branch.index]>.79,label+' follows blood')
+          }
+        }
+      }
       for(const aspect of [.419,1.5]){
         for(let i=0;i<=250;i++){
           const t=i/250

@@ -1,5 +1,5 @@
 import type { Frame } from '#player'
-import { outflow,passageAt,transitAt } from '../../player/transit.ts'
+import { outflow,passageAt,transitAt,type Handoff } from '../../player/transit.ts'
 import { names,type Site,type Visit } from '../itinerary.ts'
 import { describeSite,type BindingSite } from '../sites.ts'
 import type { Readout } from './signals.ts'
@@ -44,6 +44,26 @@ const narrative:Partial<Record<Site,string>>={
   bladder:'The study reports the urinary ratio to creatinine. It does not give the volume in the bladder.',
   joint:'The knee illustrates a joint. The pain score is an average over a trial arm, with no local inflammation measurement.',
 }
+const supply:Record<NonNullable<Handoff['supply']>['organ'],[string,string]>={
+  pancreas:['Splenic artery → pancreas','A branch of the splenic artery supplies the illustrated part of the pancreas.'],
+  coronary:['Coronary artery','A coronary artery branches from the aorta to supply the heart muscle.'],
+  liver:['Hepatic artery','The arterial supply joins the separate portal supply in the liver.'],
+  muscle:['Arterial supply · Thigh','The camera follows a branch of the left leg supply to a muscle bed.'],
+}
+
+function bloodRoute(visit:Visit&{effect:string},path:Handoff):[string,string]|undefined {
+  if(visit.site==='plasma'&&path.arm!=null){
+    if(path.arm===1&&visit.phase>=.48&&visit.phase<=.879)return
+    if(path.t>=outflow)return ['Blood · Left arm','The camera follows the left arm supply through a tissue bed to a vein.']
+  }else if(visit.from!=='plasma'&&visit.site!=='brain'&&!(visit.from==='heart'&&visit.site==='muscle'))return
+  if(path.entry&&path.entry.progress<1)return ['Venous return','Blood from the arm returns to the right atrium through the superior vena cava.']
+  if(path.supply)return supply[path.supply.organ]
+  if(path.renal)return ['Left renal artery','A branch of the abdominal aorta carries blood to the left kidney.']
+  if(path.t>=outflow&&visit.site!=='brain')return ['Aorta','Blood leaves the left ventricle through the aorta.']
+  const step=passageAt(path.t)
+  return [step.label,step.action]
+}
+
 const number=(v:number)=>Number(v.toPrecision(4)).toString()
 
 export function describe(label:string,spec:Pathway,visit:Visit & {effect:string},frame:Frame,d:Readout,binding?:BindingSite):[string,string]{
@@ -58,15 +78,9 @@ export function describe(label:string,spec:Pathway,visit:Visit & {effect:string}
   const stamp=number(frame.sampled)+' '+({hours:'h',days:'d',seconds:'s',minutes:'min',percent:'% of this recording'})[d.clock]
   const release=d.release!=null&&['skin','gut','absorption','infusion'].includes(site)?
     ' The model has delivered '+number(d.release*100)+'% of the available first input to the central compartment.':''
-  if(site==='plasma'){
-    const path=transitAt(visit,spec.route)
-    if(path?.arm!=null&&path.weight>.55&&(path.arm<1||visit.phase<.48||visit.phase>.879)){
-      const step=path.t<outflow?passageAt(path.t):undefined
-      const cue=step?.label??'Blood · Left arm'
-      const route=step?.action??'From the aortic arch, the camera follows the left arm supply through a tissue bed to a vein.'
-      return [cue,route+' The arm is a reference location. The record gives no local travel time. '+stamp+' · '+text+'.']
-    }
-  }
+  const path=transitAt(visit,spec.route)
+  const route=path&&path.weight>.55?bloodRoute(visit,path):undefined
+  if(route)return [route[0],route[1]+' This is a reference route. The recording gives no local travel time. '+stamp+' · '+text+'.']
   let description=narrative[site]??'This anatomy shows a reference location. The readings cover only the named samples.'
   const cue=names[site]
   if(site==='body') {

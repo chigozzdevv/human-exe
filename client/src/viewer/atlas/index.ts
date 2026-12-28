@@ -627,7 +627,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       const route=renalLight(a.vessels!,perfusion,follow?.light??light)
       const aperture=transit==null?0:ease(transit,-.34,-.251)*(1-ease(transit,.086,.184))
       const through=guiding?auto.progress:link?.t??0
-      const tracking=guiding?1:link?link.weight*(1-ease(link.gastric??link.brachial??link.arm??link.renal,0,.41))*ease(link.entry?.progress??1,.47,.94):0
+      const tracking=guiding?1:link?link.weight*(1-ease(link.gastric??link.brachial??link.arm??link.supply?.progress??link.renal,0,.41))*ease(link.entry?.progress??1,.47,.94):0
       const lungPass=tracking*ease(through,.321,.411)*(1-ease(through,.5,.601))
       const cardiac=n===0 && (surface.focus==='heart'||!surface.focus&&(surface.system==='all'||surface.system==='vessels'))
       const across=surface.focus==='heart' || auto?.view==='heart'
@@ -645,6 +645,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       }
       const detailWall=viewHeart>.001 && (across||pose.span<.61) ? pump?.wall:undefined
       const returning=link?.returning?link.weight:0
+      const regional=link&&(link.supply||link.entry?.start!=null||link.renal>0&&!link.returning)?link.weight:0
       const chest=tracking?tracking*ease(through,0,.225)*(1-ease(through,.703,.88)):
         auto && pump && (observation||auto.view==='heart'||auto.view==='blood')?viewHeart*.68:0
       const neuralChest=!!surface.focus&&['nerve_vagus','nerve_phrenic','nerve_cardiac','nerve_pulmonary'].includes(surface.focus)
@@ -666,12 +667,12 @@ export function createAtlas(renderer: WebGLRenderer) {
       if(atlas&&(cortex?.body!==mesh||cortex.brain!==atlas))cortex=cortexLayer(mesh,atlas)
       const overlays=atlas?cortex?.parts:fed?alimentary?.moving:undefined
       render.paint(mesh,surface,camera,clock,frame.cut,frame.unsettled || between || !!auto?.playing,Math.max(isolate,immersion),out,!!tracer||!!med,
-        Math.max(chest,returning,escort,exposure,filtration,ventilation,aperture,tissue?.liver??0,surface.focus?.startsWith('nerve_')?.5:0),detailWall,filtration>.42,pulmonary,physiology,stance,overlays,Math.max(escort,returning,tracking?chest:0),layer)
+        Math.max(chest,returning,regional,escort,exposure,filtration,ventilation,aperture,tissue?.liver??0,surface.focus?.startsWith('nerve_')?.5:0),detailWall,filtration>.42,pulmonary,physiology,stance,overlays,Math.max(escort,returning,regional,tracking?chest:0),layer)
       const pelvis=localView(surface.focus)&&surface.surface==='glass'
       if (n===0 && (!surface.focus||pelvis) && surface.surface!=='slice') {
-        const foreground=Math.max(tissue?.gut??0,tissue?.urinary??0)*(1-tracking)*(1-escort)
+        const foreground=Math.max(tissue?.gut??0,tissue?.urinary??0)*(1-Math.max(tracking,regional))*(1-escort)
         const strength = pelvis?1:tracer ? Math.min(1,.22+tracer.systemic*.07) : observation ? .88-.74*foreground : surface.system==='vessels' ? .94 : surface.system==='all' && surface.surface==='glass' ? .19 : 0
-        blood.draw(renderer,camera,a.vessels!,clock,strength*(1-isolate)*(1-immersion),surface.route,levels,out,products,physiology,stance,pump&&surface.surface==='glass'?viewHeart:0,pelvis?'pelvic':undefined,route,Math.max(filtration,interior,returning,hepatic,foreground,escort),follow,observation?.effort?.load)
+        blood.draw(renderer,camera,a.vessels!,clock,strength*(1-isolate)*(1-immersion),surface.route,levels,out,products,physiology,stance,pump&&surface.surface==='glass'?viewHeart:0,pelvis?'pelvic':undefined,route,Math.max(filtration,interior,returning,regional,hepatic,foreground,escort),follow,observation?.effort?.load)
       }
       if(pulmonary) respiration?.draw(renderer,camera,out,physiology,(1-isolate)*(neuralChest?.55:1)*(1-lungPass*.36)*(link?.returning?returning*(1-ease(link.renal,0,.693)):1),neuralChest?null:surface.focus,med?med.site==='lungs'&&med.route==='inhaled'&&med.effect!=='aerosol':!air&&!!observation||lung,auto,action?.site,air,sac?.field,observation?.physiology)
       if(n===0 && observation && effort && effort.weight>.001)locomotor?.draw(renderer,camera,out,observation,effort,stance)
