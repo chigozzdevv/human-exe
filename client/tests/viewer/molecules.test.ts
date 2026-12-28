@@ -2,11 +2,32 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Quaternion,Vector3 } from 'three'
 import { matchAtoms } from '../../scripts/molecules/mapping.ts'
-import { compound,correspondence } from '../../src/simulation/molecular/library.ts'
+import { proteinSpace } from '../../src/viewer/molecular/fold.ts'
+import { compound,correspondence,protein,residue,scene } from '../../src/simulation/molecular/library.ts'
 import { register } from '../../src/viewer/molecular/align.ts'
 import { coordinates } from '../../src/viewer/molecular/atoms.ts'
 import { shell } from '../../src/viewer/molecular/hydration.ts'
 import scripts from '../../../data/parameters/molecular/scenes.json' with {type:'json'}
+
+test('each unoccupied site highlights a bonded residue while deposited ligands retain their own centre',()=>{
+  for(const key of Object.keys(scripts)){
+    const script=scene(key),model=protein(script.structure)
+    const marker=residue(model,script.omitLigand)
+    const {positions,landmarks,site,ligand}=proteinSpace(model,undefined,script.omitLigand)
+    if(model.count&&!script.omitLigand){
+      assert.ok(!landmarks&&!marker,key)
+      continue
+    }
+    assert.ok(marker&&landmarks&&model.landmark,key)
+    const focal=positions.flatMap((p,i)=>landmarks[i]?[i]:[])
+    assert.ok(focal.length>=4&&focal.includes(model.names.indexOf(model.landmark)),key)
+    for(const i of focal){
+      assert.ok(model.names[i].startsWith(marker.prefix),key)
+      assert.ok(site.distanceTo(positions[i])<ligand,key)
+      assert.ok(model.bonds.some(([a,b])=>a===i||b===i),key)
+    }
+  }
+})
 
 test('each conversion aligns the shared atoms with a rigid rotation, without distorting the free structures',()=>{
   for(const [key,script] of Object.entries(scripts)){

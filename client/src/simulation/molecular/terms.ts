@@ -7,5 +7,6 @@ export function molecularRequest(text:string){
   return names.has(text.replace(/^what(?: happens| is happening|'s happening) at (?:the )?/,''))
 }
 export function identifyStructure(text:string){
-  return /^(?:which|what) (?:molecule|reaction|protein|enzyme|compound|structure|receptor|ion|chemical) (?:is this|am i seeing|am i looking at|is shown|is that)$/.test(text)
+  return /^(?:which|what) (?:molecule|reaction|protein|enzyme|compound|structure|receptor|ion|chemical|residue|amino acid) (?:is this|am i seeing|am i looking at|is shown|is that|is highlighted)$/.test(text)
+    || /^(?:what(?:'s| is)|why is (?:this|that)) highlighted(?: here)?$/.test(text)
 }

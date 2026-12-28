@@ -1,11 +1,11 @@
 import { InstancedBufferAttribute,Quaternion,SphereGeometry,Vector3 } from 'three'
 import { ribbon } from './ribbon.ts'
-import type { Protein } from '../../simulation/molecular/library.ts'
+import { residue,type Protein } from '../../simulation/molecular/library.ts'
 import { point, type Slide } from '../micro/slide.ts'
 import { atoms,coordinates } from './atoms.ts'
 
 const forward=point(0,0,1),vertical=point(0,1)
-export function proteinSpace(model:Protein,reference?:Protein) {
+export function proteinSpace(model:Protein,reference?:Protein,omitLigand=false) {
   const chain=model.trace.map(row=>row.map(p=>new Vector3(...p)))
   const backbone=chain.flat()
   const centroid=backbone.reduce((v,p)=>v.add(p),point()).divideScalar(backbone.length)
@@ -33,18 +33,20 @@ export function proteinSpace(model:Protein,reference?:Protein) {
   }
   const pivot=centroid.applyQuaternion(rotate)
   for(const p of backbone)p.applyQuaternion(rotate)
-  const primary=positions.slice(0,model.count)
+  const marker=residue(model,omitLigand)
+  const landmarks=marker&&model.names.map(name=>name.startsWith(marker.prefix))
+  const primary=landmarks?positions.filter((_,i)=>landmarks[i]):positions.slice(0,model.count)
   const site=primary.length?primary.reduce((v,p)=>v.add(p),point()).divideScalar(primary.length):point()
   const reach=Math.max(5,...primary.map(p=>p.length()+1.5))
   const ligand=Math.max(3.86,...primary.map(p=>p.distanceTo(site)+.97))
   const radius=backbone.reduce((d,p)=>Math.max(d,p.distanceTo(pivot)),0)
-  return {positions,pivot,chain,backbone,radius,reach,site,ligand}
+  return {positions,pivot,chain,backbone,radius,reach,site,ligand,landmarks}
 }
 
 export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>,omitLigand=false) {
-  const {positions,chain,reach}=space
+  const {positions,chain,reach,landmarks}=space
   const eye={value:forward.clone()},aperture={value:0}
-  const common='uniform vec3 eye; uniform float aperture; varying vec3 anchor;'
+  const common='uniform vec3 site; uniform vec3 eye; uniform float aperture; varying vec3 anchor;'
   const vertex=`
     #ifdef USE_INSTANCING
       anchor=instanceMatrix[3].xyz;
@@ -53,17 +55,20 @@ export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>
     #endif
   `
   const clip=`
-    float projected=dot(anchor,eye);
-    float d=length(anchor-eye*projected);
+    vec3 local=anchor-site;
+    float projected=dot(local,eye);
+    float d=length(local-eye*projected);
     float gate=aperture*(${Math.min(27,reach*1.12).toFixed(3)}+max(0.,projected)*.48);
     float cut=.435+1.53*smoothstep(2.,6.,d)-.28*aperture;
     if(projected>cut&&d<gate)discard;
   `
-  const uniforms={eye,aperture}
+  const uniforms={eye,aperture,site:{value:space.site}}
   const hues=[0x4184aa,0x34a392,0x8e90cd,0x6685b2,0x58a09f]
   const material=hues.map(tint=>{
     const silk=s.membrane(tint,.062,1,.24,{
-      common,vertex,fragment:clip,
+      common,vertex,fragment:clip+`
+        if(length(local)<aperture*${Math.min(23,space.ligand+2.85).toFixed(3)})discard;
+      `,
       color:`
         color*=.54+.76*light;
         color+=vec3(.084,.14,.18)*rim;
@@ -74,7 +79,14 @@ export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>
   })
   for(const [i,path] of chain.entries())s.put(ribbon(path),material[i%material.length])
   const bound=model.count+(model.context??0)
-  const wall=atoms(s,model,positions,0x467b8b,bound,positions.length,{common,vertex,fragment:clip})
+  const surface=landmarks?{
+    common:common+'varying float focus;',
+    attributes:'attribute float focal;',
+    vertex:vertex+'focus=focal;',
+    fragment:'if(focus<.5){'+clip+'}',
+    color:'color*=mix(1.-aperture*.44,1.+aperture*.29,focus);',
+  }:{common,vertex,fragment:clip}
+  const wall=atoms(s,model,positions,0x467b8b,bound,positions.length,surface,landmarks)
   Object.assign(wall.material.uniforms,uniforms)
   if(model.count&&!omitLigand)atoms(s,model,positions,0xe7a452,0,model.count)
   if(model.context&&!omitLigand){

@@ -4,7 +4,7 @@ import { names,type Site } from '../itinerary.ts'
 import type { Depiction,Observation } from '../activity.ts'
 import type { RecordedRun } from '../types.ts'
 import { revision } from '../revision.ts'
-import { compound,protein,scene,type Scene } from './library.ts'
+import { compound,protein,residue,scene,type Scene } from './library.ts'
 import { allocation } from './partition.ts'
 import { slowMotion } from './timing.ts'
 
@@ -100,7 +100,9 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
       const molecules=script.compounds?.map(compound)??[]
       const sample=readings.map(key=>reading(run,key))
       if(!sample.length)throw Error('No molecular readings for '+id)
-      return {id,script,sample,molecules,digest:[structure.sha256,...molecules.map(m=>m.sha256)]}
+      const marker=residue(structure,script.omitLigand)
+      const location=marker?'The highlighted residue is '+marker.label+', a structural landmark.':undefined
+      return {id,script,sample,molecules,location,digest:[structure.sha256,...molecules.map(m=>m.sha256)]}
     })
     const window=anchor.window??(at==='sinusoid'?[.332,.704]:[.366,.872])
     if(!(window[0]>0&&window[0]<window[1]&&window[1]<1))throw RangeError('Molecular focus outside '+at)
@@ -158,7 +160,8 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     const cue=pick?labels[pick]:focused?script.title:o.cue
     const balance=o.exposure?.disposition
     const shares=focused&&balance?allocation(script,balance):undefined
-    const description=focused?[script.explanation,script.evidence,values.map(v=>v.text).join(' · ')+'.',shares].filter(Boolean).join(' '):o.detail
+    const landmark=movement.camera>.18&&movement.camera<(script.compounds?.length?.483:.75)?stage.location:undefined
+    const description=focused?[script.explanation,script.evidence,landmark,values.map(v=>v.text).join(' · ')+'.',shares].filter(Boolean).join(' '):o.detail
     previous=frame
     return result={...o,hormone,medicine,cue,detail:description,molecular,inspection:lock?frame.view:o.inspection}
   }

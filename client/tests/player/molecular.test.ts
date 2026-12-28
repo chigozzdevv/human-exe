@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { interpret,reply } from '#assistant'
 import { find,library,resolve } from '#events'
 import { session,type Body } from '#player'
-import { compound,protein,scene } from '../../src/simulation/molecular/library.ts'
+import { compound,protein,residue,scene } from '../../src/simulation/molecular/library.ts'
 import { transition,type Selection } from '../../src/simulation/molecular/program.ts'
 import { partition } from '../../src/simulation/molecular/partition.ts'
 
@@ -59,6 +59,8 @@ test('every molecular sequence uses a real host, a pinned structure and its own 
         p.inspect(place)
         assert.equal(d.sample(p.current()).molecular?.id,item.scene,key)
         assert.equal(p.current().source,f.source,key)
+        const marker=residue(model,script.omitLigand)
+        if(marker)assert.ok(reply(p,'Which residue is highlighted?',0).includes(marker.label),key)
         p.restore()
         assert.deepEqual(p.snapshot(),saved,key)
       }

@@ -10,6 +10,7 @@ export interface Selection {
   context?:string[]
   assembly?:number
   center?:string
+  landmark?:string
   axis?:[string,string]
   exclude?:[number,number][]
   membrane?:{source:string,chain:string,spans:number[][],cytosolicStart?:boolean}
@@ -142,6 +143,8 @@ export function structure(id:string,ref:Selection,text:string,templates=text) {
   if(!trace.length||!near.size||new Set(selected.map(a=>a.key)).size!==selected.length)throw Error('Check '+id+' pocket')
   const pairs=table(templates,'chem_comp_bond',['comp_id','atom_id_1','atom_id_2','value_order'])
   const lookup=new Map(selected.map((a,i)=>[a.key,i]))
+  const landmark=ref.landmark??(component.length?undefined:ref.center)
+  if(landmark&&!region.some(a=>a.key===landmark&&near.has(a.residue)))throw Error('Missing structural landmark for '+id)
   const bonds:number[][]=[]
   const contacts:number[][]=[]
   const bond=(a:number,b:number,n:number)=>{
@@ -179,7 +182,7 @@ export function structure(id:string,ref:Selection,text:string,templates=text) {
   }
   const link=ref.prediction?'https://alphafold.ebi.ac.uk/entry/'+ref.prediction.source:undefined
   if(usable&&(!selected.some(a=>a.key===ref.center)||!bonds.length))throw Error('Check prediction confidence for '+id)
-  return {id,sha256,name:ref.name,link,axis,membrane,context:context.length||undefined,
+  return {id,sha256,name:ref.name,link,axis,membrane,landmark,context:context.length||undefined,
     coordination:coordination.length?coordination:undefined,trace:trace.filter(row=>row.length>2),count:component.length,
     atoms:selected.map(a=>[a.el,...local(a.p)]),names:selected.map(a=>a.key),bonds,contacts}
 }

@@ -1,4 +1,3 @@
-import { predictions } from './prediction.ts'
 import type { Selection } from './program.ts'
 import branches from '../../../../data/parameters/molecular/branches.json' with {type:'json'}
 import compounds from '../../../../data/parameters/molecular/compounds.json' with {type:'json'}
@@ -19,6 +18,7 @@ export interface Protein extends Structure {
   link?:string
   count:number
   context?:number
+  landmark?:string
   coordination?:number[][]
   trace:number[][][]
   names:string[]
@@ -47,8 +47,15 @@ function lookup<T>(collection:Record<string,T>,key:string):T {
 }
 export function correspondence(a:string,b:string){return lookup<number[][]>(matches,a+'/'+b)}
 export function compound(key:string){return lookup<Compound>(compounds,key)}
-export function protein(id:string){return Object.hasOwn(predictions,id)?predictions[id]:lookup<Protein>(proteins,id)}
+export function protein(id:string){return lookup<Protein>(proteins,id)}
 export function scene(name:string){return lookup<Scene>(scenes as Record<string,Scene>,name)}
+
+export function residue(model:Protein,omitLigand=false){
+  if(!model.landmark||model.count&&!omitLigand)return
+  const [chain,code]=model.landmark.split('.')
+  const label=code.slice(0,1)+code.slice(1).toLowerCase()
+  return {prefix:chain+'.'+code+'.',label:label+' on chain '+chain}
+}
 
 export function credits(items:Selection|Selection[]){
   const links:Record<string,string>={}

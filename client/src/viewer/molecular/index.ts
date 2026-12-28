@@ -12,11 +12,10 @@ import { fluid } from './field.ts'
 import { fold,proteinSpace } from './fold.ts'
 
 function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment'|'orient'|'omitLigand'|'mode'|'comparison'>) {
-  const space=proteinSpace(structure,script.comparison?protein(script.comparison):undefined)
+  const space=proteinSpace(structure,script.comparison?protein(script.comparison):undefined,script.omitLigand)
   const s=slide(0x091825,true,.87)
   const {radius,pivot,backbone,site,ligand}=space
-  const bound=structure.count>0&&!script.omitLigand
-  const close=bound?ligand*2.52:15
+  const close=space.landmarks?Math.max(9.1,ligand*2.35):ligand*2.52
   const broad=radius*2.56
   const front=backbone.reduce((z,p)=>Math.max(z,p.z),0)+16
   const surroundings=fluid(s,script.environment,space,structure.membrane?.offset)
@@ -30,7 +29,7 @@ function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment
     const approach=ease(t,.03,.169)*(1-ease(t,.899,1))
     const focus=ease(t,.292,.375)*(1-ease(t,.49,.655))
     const distance=close+(1-focus)*Math.min(12,close*.56)
-    center.copy(pivot).lerp(bound?site:point(),detail)
+    center.copy(pivot).lerp(site,detail)
     const aspect=renderer.domElement.clientWidth/renderer.domElement.clientHeight
     const wide=broad*(1.46**(1-approach))
     const presenting=script.compounds?.length?ease(t,.383,.554)*(1-ease(t,.81,.93)):0

@@ -503,6 +503,7 @@
   },
   "7YMH": {
     "name": "Human α1A adrenoceptor with noradrenaline",
+    "landmark": "A.ASP106.OD1",
     "chains": [
       "A"
     ],
@@ -1938,5 +1939,82 @@
     },
     "radius": 8.1,
     "sha256": "9df8db7f71796a6b66254012d0f64711725bce57f6d21f1b62c2563cd6afea23"
+  },
+  "AF-Q13621-F1-model_v6": {
+    "name": "Human sodium–potassium–chloride cotransporter NKCC2",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.ASN190.CA",
+    "radius": 8.1,
+    "exclude": [
+      [
+        1,
+        174
+      ],
+      [
+        449,
+        457
+      ],
+      [
+        647,
+        1099
+      ]
+    ],
+    "prediction": {
+      "source": "Q13621",
+      "checksum": "C1C868B7F8B563AC",
+      "offset": 1797475328,
+      "size": 213040
+    },
+    "membrane": {
+      "source": "Q13621",
+      "chain": "A",
+      "spans": [
+        [
+          178,
+          198
+        ],
+        [
+          202,
+          222
+        ],
+        [
+          260,
+          280
+        ],
+        [
+          303,
+          323
+        ],
+        [
+          328,
+          348
+        ],
+        [
+          380,
+          400
+        ],
+        [
+          418,
+          438
+        ],
+        [
+          551,
+          571
+        ],
+        [
+          572,
+          592
+        ],
+        [
+          610,
+          630
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "57942813956ed99e85c4d34b42cd339d6f0bf7dddb30aa1962f9f537367fe17b"
   }
 }
