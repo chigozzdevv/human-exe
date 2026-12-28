@@ -23,6 +23,15 @@
     "recording": "responses/stress.json",
     "primary": "Heart rate",
     "binding": "7BTS",
+    "molecular": {
+      "at": "medulla",
+      "scene": "catecholamine",
+      "readings": [
+        "3-0",
+        "0-0"
+      ],
+      "duration": 0.218
+    },
     "scene": {
       "type": "thorax",
       "organs": [

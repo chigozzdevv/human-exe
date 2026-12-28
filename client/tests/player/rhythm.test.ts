@@ -116,3 +116,26 @@ test('anatomy changes available structures and never rewrites a study', () => {
     assert.match(ask('How much is in the blood?'),/Study serum/)
   }
 })
+
+test('the molecular carrier and its free hormone retain the chosen age or study day on either reference',()=>{
+  for(const body of ['female','male'] as const){
+    const {player,sample,ask}=example('progesterone',body)
+    player.seek(player.cut.seek(22))
+    ask('Show me PDB 4BB2')
+    assert.equal(sample().molecular?.script.structure,'4BB2')
+    assert.match(sample().detail,/cleaved form/)
+    assert.equal(sample().axis?.value,player.current().values['2-0'])
+    assert.equal(player.current().source,22)
+    ask('Back')
+    ask('Estradiol')
+    assert.equal(player.current().signal,'0-0')
+    ask('Show me PDB 1LHU')
+    assert.equal(sample().molecular?.script.structure,'1LHU')
+    assert.match(sample().detail,/Estradiol .*pmol\/L/)
+    const day=example('Testosterone age 70',body)
+    day.ask('Go to noon')
+    day.ask('Show me PDB 1D2S')
+    assert.match(day.sample().detail,/Age 70 93 %/)
+    assert.equal(day.player.current().source,12)
+  }
+})

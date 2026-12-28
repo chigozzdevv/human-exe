@@ -9,7 +9,7 @@ const subjects:Partial<Record<Site,Role[]>>={
   heart:['heart','arterial','plasma'],lungs:['lungs','plasma'],artery:['arterial','lipid','plasma'],
   lipoprotein:['lipid'],plasma:['plasma','arterial','lipid','glucose','amino','inr','clamp','second','product','secondary','tertiary','insulin','other'],
   liver:['liver','productLiver','hepatic','product','lipid','plasma'],portal:['portal','glucose','amino','plasma'],
-  sinusoid:['productLiver','liver','product','secondary','tertiary','hepatic'],brain:['brain','csf','plasma'],
+  sinusoid:['productLiver','liver','product','secondary','tertiary','hepatic','plasma'],brain:['brain','csf','plasma'],
   barrier:['brain','arterial','plasma'],skin:['skin','plasma'],pancreas:['glucose','insulin','plasma'],islet:['glucose','insulin'],
   csf:['csf','plasma'],stomach:['stomach','ph'],gland:['ph'],gut:['gut','jejunum','ileum','pending'],
   absorption:['wall','input','pending','gut'],kidney:['kidney','renal','urine','inhibition','plasma'],bladder:['urine'],
@@ -100,6 +100,8 @@ export function describe(label:string,spec:Pathway,visit:Visit & {effect:string}
       'Playback covers the recorded outcomes. No intake timing is inferred.':'The body shows a reference route. Only the named measurements are quantitative.'
     return [label,description+' '+stamp+' · '+text+'.']
   }
+  if(site==='sinusoid'&&!d.labels.product&&!d.labels.productLiver&&!d.labels.secondary)
+    description='Portal and arterial blood mix between liver cells. This view has no measured local product concentration or formation rate.'
   if(site==='sinusoid'&&d.disposition)description='Blood passes between liver cells. Total clearance includes all routes out of the modeled compartments. The source curve measures plasma exposure.'
   if(site==='skin'){
     description=spec.route==='patch'?'Material from a patch crosses the skin to reach small vessels. The transfer pattern is illustrative.':

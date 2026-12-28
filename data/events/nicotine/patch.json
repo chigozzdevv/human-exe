@@ -29,6 +29,34 @@
       "Peripheral venous plasma": "vessels"
     },
     "binding": "9LH9",
+    "molecular": {
+      "at": "binding",
+      "scene": "nicotinic",
+      "readings": [
+        "0-0",
+        "1-0"
+      ],
+      "window": [
+        0.13,
+        0.348
+      ],
+      "duration": 0.149,
+      "then": [
+        {
+          "at": "sinusoid",
+          "after": "binding",
+          "via": [
+            "liver"
+          ],
+          "scene": "cotinine",
+          "readings": [
+            "0-0",
+            "1-0"
+          ],
+          "duration": 0.214
+        }
+      ]
+    },
     "pathway": {
       "route": "patch",
       "areas": [

@@ -96,7 +96,7 @@ test('every molecular sequence uses a real host, a pinned structure and its own 
       const prior=session(previous,plan)
       prior.seek(plan.seconds*.357)
       const before=prior.current()
-      prior.inspect('run')
+      prior.inspect(previous.depiction?.guide?'binding':'run')
       const resumed=session(p.event,plan,prior.snapshot())
       resumed.restore()
       assert.ok(Math.abs(resumed.current().source-before.source)<1e-8,key)
@@ -554,5 +554,35 @@ test('the active glucose study arm drives the molecular reading without dropping
     reply(model,'Show me PDB 4ZW9',0)
     assert.equal(model.current().view,'binding')
     assert.deepEqual(d.sample(p.current()).exposure?.labels.glucose?.key,'0-3')
+  }
+})
+
+test('nicotine reaches both receptor subtypes and a liver comparison without inventing cotinine measurements',()=>{
+  const products=[...library].filter(([,entry])=>entry.category==='Nicotine products')
+  assert.equal(products.length,3)
+  for(const [id,entry]of products){
+    for(const selection of entry.tracks.keys())for(const body of references){
+      const {p,d,clips}=open(id,body,selection)
+      const initial=p.snapshot()
+      reply(p,'Show me PDB 5KXI',0)
+      assert.equal(d.sample(p.current()).molecular?.script.structure,'5KXI')
+      p.restore()
+      assert.deepEqual(p.snapshot(),initial)
+      reply(p,'Show me PDB 9LH9',0)
+      assert.equal(d.sample(p.current()).binding?.id,'9LH9')
+      p.restore()
+      p.inspect('sinusoid')
+      const liver=d.sample(p.current())
+      assert.match(liver.detail,/no measured local product/)
+      assert.equal(liver.exposure?.formation,null)
+      p.restore()
+      assert.ok(clips.change[0]>clips.protein[1])
+      reply(p,'Show me cotinine',0)
+      const reaction=d.sample(p.current())
+      assert.equal(reaction.molecular?.free,'cotinine')
+      assert.equal(reaction.molecular?.script.structure,'4EJJ')
+      assert.match(reaction.detail,/multiple reactions/)
+      assert.equal(reaction.exposure?.labels.product,undefined)
+    }
   }
 })

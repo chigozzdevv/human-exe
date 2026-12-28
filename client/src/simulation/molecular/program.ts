@@ -270,7 +270,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     return result={...o,hormone,cue,detail:description,molecular,inspection:lock?frame.view:o.inspection}
   }
   const guide=base.guide?(body:Body)=>({...locations(base.guide!(body),labels),terms}):undefined
-  const depiction={...locations(base,labels),guide,terms,clips,timing:points,source,sample:detail,nativeSections:base.sections}
+  const depiction={...base,...locations(base,labels),guide,terms,clips,timing:points,source,sample:detail,nativeSections:base.sections}
   if(passage&&target)return cortex(depiction,target,passage.from,passage.start,passage.end,passage.end,retime)
   const neural=windows.find(w=>w.cortical)
   if(!neural?.cortical)return depiction

@@ -177,14 +177,16 @@ export function structure(id:string,ref:Selection,text:string,templates=text) {
     }
   }
   const coordination:number[][]=[]
-  if(component.some(v=>['MG','ZN','FE','NA','K','CA'].includes(v.el))){
-    const fields=[1,2].flatMap(n=>['label_asym_id','label_comp_id','auth_seq_id','label_atom_id','symmetry'].map(k=>'ptnr'+n+'_'+k))
-    const connections=table(text,'struct_conn',['conn_type_id',...fields])
-    for(const [kind,a,r,i,x,u,b,s,j,y,v] of connections){
-      if(kind!=='metalc'||u!=='1_555'||v!=='1_555')continue
-      const first=lookup.get(a+'.'+r+i+'.'+x)
-      const second=lookup.get(b+'.'+s+j+'.'+y)
-      if(first==null||second==null||first>=component.length&&second>=component.length)continue
+  const fields=[1,2].flatMap(n=>['label_asym_id','label_comp_id','auth_seq_id','label_atom_id','symmetry'].map(k=>'ptnr'+n+'_'+k))
+  const metals=component.some(v=>['MG','ZN','FE','NA','K','CA'].includes(v.el))
+  for(const [kind,a,r,i,x,u,b,s,j,y,v] of table(text,'struct_conn',['conn_type_id',...fields])){
+    if(u!=='1_555'||v!=='1_555')continue
+    const first=lookup.get(a+'.'+r+i+'.'+x)
+    const second=lookup.get(b+'.'+s+j+'.'+y)
+    if(first==null||second==null)continue
+    if(kind==='disulf'||kind==='covale'){
+      if(!bonds.some(([m,n])=>m===first&&n===second||m===second&&n===first))bond(first,second,1)
+    }else if(kind==='metalc'&&metals&&(first<component.length||second<component.length)){
       const d=selected[first].p.distanceTo(selected[second].p)
       if(d<2.55)coordination.push([first,second,rounded(d)])
     }

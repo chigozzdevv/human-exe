@@ -257,3 +257,12 @@ test('hydrolysis preserves every parent heavy atom and supplies one new oxygen f
   assert.deepEqual([...reactions].sort(),['lactase','maltase','sucrase'])
   assert.throws(()=>cleavage(compound('lactose'),compound('alpha-glucose'),compound('glucose')))
 })
+
+test('the paired cysteines beside the nicotine pocket retain the deposited disulfide bridge',()=>{
+  const receptor=protein('5KXI')
+  const i=receptor.names.indexOf('A.CYS199.SG'),j=receptor.names.indexOf('A.CYS200.SG')
+  assert.ok(i>=0&&j>=0)
+  assert.ok(receptor.bonds.some(([a,b,n])=>n===1&&((i===a&&j===b)||(i===b&&j===a))))
+  const p=coordinates(receptor)
+  assert.ok(Math.abs(p[i].distanceTo(p[j])-2.046)<.01)
+})

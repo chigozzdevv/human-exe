@@ -2400,5 +2400,125 @@
       "cytosolicStart": true
     },
     "sha256": "2214507af5007bdd7c6aa80e6437a400ab4d2761bf2f55a646509ff5659b4afd"
+  },
+  "3HCD": {
+    "name": "Human phenylethanolamine N-methyltransferase with norepinephrine",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "D.LNR"
+    ],
+    "context": [
+      "C.SAH"
+    ],
+    "radius": 5.9,
+    "sha256": "9aa1d5830963b963e24d356e6e9b668a9f2b6ebb511c12435b9caf62d8648dae"
+  },
+  "4EJJ": {
+    "name": "Human CYP2A6 with nicotine",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "F.NCT"
+    ],
+    "context": [
+      "E.HEM"
+    ],
+    "radius": 5.4,
+    "sha256": "ae2fd6ab07ebc89b4cf5233d7eec38fabda0697acf55924c38932d3133002dfd"
+  },
+  "5KXI": {
+    "name": "Human α4β2 nicotinic receptor with nicotine",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "components": [
+      "G.NCT"
+    ],
+    "membrane": {
+      "source": "P43681",
+      "chain": "A",
+      "spans": [
+        [
+          224,
+          243
+        ],
+        [
+          249,
+          265
+        ],
+        [
+          280,
+          304
+        ],
+        [
+          360,
+          378
+        ]
+      ]
+    },
+    "radius": 5.3,
+    "sha256": "104863b9a01fadf941be0225e062d90a828a71c49698b1feb6c03bea0df17a83"
+  },
+  "1LHU": {
+    "name": "Human sex hormone-binding globulin with estradiol",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "C.EST"
+    ],
+    "radius": 5.2,
+    "sha256": "7dcb8084c1282025b864e6b5c821bdc2e54537f03e4333fdfc272ff8e934c708"
+  },
+  "1D2S": {
+    "name": "Human sex hormone-binding globulin androgen pocket",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.SER42.OG",
+    "radius": 8.4,
+    "sha256": "aa992ae860af1727e266d72b72fb245a1c6c9b145d68ab5e281bcdeafa32f7c4"
+  },
+  "4BB2": {
+    "name": "Human cleaved corticosteroid-binding globulin with progesterone",
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [
+      "I.STR"
+    ],
+    "radius": 5.2,
+    "sha256": "cf50e017d01ccb4b7f5e6f406e113df2fdba59baac5f79ed618631318f0491f3"
+  },
+  "AF-P01229-F1-model_v6": {
+    "name": "Human luteinizing hormone beta subunit",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.ASN50.ND2",
+    "exclude": [
+      [
+        1,
+        20
+      ]
+    ],
+    "radius": 8,
+    "prediction": {
+      "source": "P01229",
+      "checksum": "E411766253113F7C",
+      "offset": 697794560,
+      "size": 31191
+    },
+    "sha256": "6f8c3daca99763d1af632b2df0260d5ae7082d2fbcb7d55621e9248f1f7b7ed3"
   }
 }

@@ -509,5 +509,44 @@
     "name": "Calcifediol",
     "aliases": ["calcidiol","25 hydroxyvitamin D3","25(OH)D3"],
     "sha256": "9dc063bbd37405021fa8380f0d8c2d0193aef50ddd729b1f3c267f994f09ed11"
+  },
+  "nicotine": {
+    "name": "Nicotine",
+    "cid": 89594,
+    "aliases": ["S-nicotine","free nicotine"],
+    "sha256": "3409c7489918548f481642eecd1182aa14263e1d4ebd3d14f9a6b0da8609a997"
+  },
+  "cotinine": {
+    "cid": 854019,
+    "name": "Cotinine",
+    "sha256": "dbdffbc5cb9c8cfd1b4ed0e4b59c27a14cb3d0a87671e123facd7cac41bcc9d5"
+  },
+  "norepinephrine": {
+    "name": "Norepinephrine",
+    "cid": 439260,
+    "aliases": ["Noradrenaline"],
+    "sha256": "3af00feb7831888e5c376e914b75f968bb488d238e99111c2ae72ebb426c56ca"
+  },
+  "epinephrine": {
+    "name": "Epinephrine",
+    "cid": 5816,
+    "aliases": ["Adrenaline"],
+    "sha256": "083c65a17599bf2e9a0b3d893d668fc5ef81cac024db957221c875c686257191"
+  },
+  "testosterone": {
+    "cid": 6013,
+    "name": "Testosterone",
+    "sha256": "b1908684fe98c2380539da47fe831771384ebd2a8cc2f711a830549bb12539da"
+  },
+  "estradiol": {
+    "name": "Estradiol",
+    "cid": 5757,
+    "aliases": ["Oestradiol","E2"],
+    "sha256": "3f355376f16fae88a1d3b8ea1b22c5bd9b72d3c2313ea43ec349001bc1e7df29"
+  },
+  "progesterone": {
+    "cid": 5994,
+    "name": "Progesterone",
+    "sha256": "18b01462331e7a9d1525b4b653c56323950b4f26832a51943d646d7aeb9c6bb9"
   }
 }

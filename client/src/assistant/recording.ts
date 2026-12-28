@@ -17,6 +17,13 @@ export function answerRecording(player: Player, text: string, now: number) {
   const frame=player.current()
   const { run, source, values, sampled, signal, row } = frame
   if (!run.track || !player.event.track) throw TypeError('Expected a recording')
+  const identify = (f: Field, value: number | null) => f.label + ' · ' + (value == null ? 'Unavailable' : value + ' ' + f.unit)
+  const fieldName = text.replace(/^(?:show|track|inspect)(?: me)? (?:the )?/, '')
+  const matches = run.fields.filter(f => [f.name, f.label].some(v => v && normalize(v) === fieldName))
+  const selectSignal=()=>{
+    player.signal(matches[0].key)
+    return identify(matches[0], values[matches[0].key]) + ' at ' + sampled + ' ' + run.unit
+  }
   const experience=player.event.depiction
   if(experience) {
     const state=experience.sample(frame)
@@ -49,6 +56,7 @@ export function answerRecording(player: Player, text: string, now: number) {
     const place=location(player.event,text,frame,state)
     if(place)return place
     if(state.axis){
+      if(matches.length===1&&(fieldName===text||text.startsWith('track ')))return selectSignal()
       if(state.axis.kind==='daytime'){
         const hour=text.match(/^(?:go|jump|seek) to (noon|(?:[01]?\d|2[0-3])(?::[0-5]\d)?(?: ?[ap]m)?)$/)
         if(hour){
@@ -110,7 +118,6 @@ export function answerRecording(player: Player, text: string, now: number) {
       return state.detail
   }
   const field = run.channels[signal]
-  const identify = (f: Field, value: number | null) => f.label + ' · ' + (value == null ? 'Unavailable' : value + ' ' + f.unit)
   const match = text.replace(/^(go|jump|seek) to (day|hour) (\d+(?:\.\d+)?)$/, '$1 to $3 $2').match(action)
   if (match) {
     const [, verb, amount, unit] = match
@@ -143,11 +150,6 @@ export function answerRecording(player: Player, text: string, now: number) {
     return fields.map(f => identify(f, f.values[row])).join(' / ') + ' at ' + sampled + ' ' + run.unit
   }
   if (/^(source|what is the source|what does this show)$/.test(text)) return run.track.note + ' ' + player.event.entry.limit
-  const target = text.replace(/^(?:show|track|inspect)(?: me)? (?:the )?/, '')
-  const matches = run.fields.filter(f => [f.name, f.label].some(v => v && normalize(v) === target))
-  if (matches.length === 1) {
-    player.signal(matches[0].key)
-    return identify(matches[0], values[matches[0].key]) + ' at ' + sampled + ' ' + run.unit
-  }
+  if(matches.length===1)return selectSignal()
   return recordingHelp
 }

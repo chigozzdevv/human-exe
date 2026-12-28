@@ -35,6 +35,36 @@
     "recording": "responses/menstrual-cycle.json",
     "primary": "Estradiol",
     "binding": "1A52",
+    "molecular": {
+      "at": "pituitary",
+      "scene": "lutropin",
+      "readings": [
+        "1-0"
+      ],
+      "duration": 0.114,
+      "then": [
+        {
+          "at": "plasma",
+          "scene": "estrogenCarrier",
+          "readings": [
+            "0-0"
+          ],
+          "window": [
+            0.18,
+            0.894
+          ],
+          "duration": 0.198,
+          "next": [
+            {
+              "scene": "progestinCarrier",
+              "readings": [
+                "2-0"
+              ]
+            }
+          ]
+        }
+      ]
+    },
     "rhythm": "cycle",
     "signals": {
       "progesterone": "progesterone",

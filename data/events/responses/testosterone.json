@@ -31,6 +31,18 @@
     "recording": "responses/testosterone.json",
     "binding": "2AM9",
     "primary": "Total testosterone",
+    "molecular": {
+      "at": "plasma",
+      "scene": "androgenCarrier",
+      "readings": [
+        "selected"
+      ],
+      "window": [
+        0.18,
+        0.894
+      ],
+      "duration": 0.171
+    },
     "rhythm": "daytime",
     "signals": {
       "testosterone age 30": "age 30",

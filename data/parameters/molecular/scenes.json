@@ -1077,5 +1077,87 @@
     "explanation": "Creatine kinase can transfer a phosphate group from ATP to creatine. When ATP demand rises, the reversible reaction can run in the opposite direction.",
     "evidence": "PDB 1I0E supplies human muscle creatine kinase. The free molecules illustrate the reaction. The recording measures plasma creatine, with no estimate of muscle loading or performance.",
     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3129826/"
+  },
+  "nicotinic": {
+    "title": "α4β2 nicotine site",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "5KXI",
+    "section": "Neuronal receptor",
+    "aliases": ["α4β2", "alpha4beta2", "alpha 4 beta 2", "nicotinic receptor", "nicotine binding"],
+    "explanation": "Nicotine can activate several kinds of nicotinic acetylcholine receptors. Here it sits between an α4 and a β2 subunit. Receptors can become desensitized during continued exposure.",
+    "evidence": "PDB 5KXI shows a human receptor construct and two nicotine sites. One site is enlarged here. Each recorded curve is normalized to its own peak, so the curves cannot establish receptor occupancy.",
+    "source": "https://www.rcsb.org/structure/5KXI"
+  },
+  "cotinine": {
+    "title": "Nicotine oxidation",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "4EJJ",
+    "section": "Liver cell",
+    "compounds": ["nicotine", "cotinine"],
+    "aliases": ["nicotine metabolism", "nicotine clearance", "CYP2A6", "cotinine formation"],
+    "explanation": "In the liver, CYP2A6 can oxidize nicotine to an intermediate. Further oxidation, including by aldehyde oxidase, produces cotinine. Elimination can occur while nicotine is still reaching the brain.",
+    "evidence": "PDB 4EJJ shows nicotine near the heme in human CYP2A6. The comparison spans multiple reactions. Brain and plasma measurements describe nicotine only. They cannot determine a cotinine concentration.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8167289/"
+  },
+  "catecholamine": {
+    "title": "Adrenaline synthesis",
+    "mode": "conversion",
+    "environment": "cytosol",
+    "structure": "3HCD",
+    "section": "Chromaffin cell",
+    "compounds": ["norepinephrine", "epinephrine"],
+    "aliases": ["PNMT", "methyl transfer", "adrenaline production", "epinephrine synthesis", "methylation"],
+    "explanation": "In the adrenal medulla, PNMT transfers a methyl group from S-adenosylmethionine to norepinephrine. Chromaffin cells can store the resulting epinephrine in granules and release it in response to a nervous signal.",
+    "evidence": "PDB 3HCD shows human PNMT with norepinephrine and the spent methyl donor. The model reports circulating epinephrine. The recording gives no rate for synthesis or local secretion.",
+    "source": "https://www.rcsb.org/structure/3HCD"
+  },
+  "lutropin": {
+    "title": "Luteinizing hormone",
+    "mode": "reference",
+    "environment": "extracellular",
+    "structure": "AF-P01229-F1-model_v6",
+    "section": "Anterior pituitary",
+    "aliases": ["LH", "LH beta", "luteinising hormone", "lutropin", "LH surge"],
+    "explanation": "Pituitary cells release luteinizing hormone into blood. The hormone has an alpha and a beta subunit. A surge in circulating LH helps trigger ovulation.",
+    "evidence": "The human beta subunit is predicted. Asn50 marks a glycosylation site. The alpha subunit and attached sugars are omitted. The serum profile aligns study participants at the LH peak.",
+    "source": "https://www.uniprot.org/uniprotkb/P01229/entry"
+  },
+  "estrogenCarrier": {
+    "title": "Estradiol in blood",
+    "mode": "carrier",
+    "environment": "plasma",
+    "structure": "1LHU",
+    "section": "Serum steroid transport",
+    "compounds": ["estradiol"],
+    "aliases": ["SHBG", "estradiol transport", "estradiol carrier", "estrogen carrier"],
+    "explanation": "Sex hormone-binding globulin carries some circulating estradiol. Other estradiol binds to albumin or circulates freely. This carrier is distinct from the receptor in target cells.",
+    "evidence": "PDB 1LHU shows estradiol in a binding domain of human SHBG. The serum medians describe total estradiol. They cannot determine the occupied fraction of this carrier.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/27113851/"
+  },
+  "progestinCarrier": {
+    "title": "Progesterone in blood",
+    "mode": "carrier",
+    "environment": "plasma",
+    "structure": "4BB2",
+    "section": "Serum steroid transport",
+    "compounds": ["progesterone"],
+    "aliases": ["CBG", "progesterone transport", "progesterone carrier"],
+    "explanation": "Most progesterone in blood is protein bound. Albumin carries much of it. Corticosteroid-binding globulin can carry another fraction.",
+    "evidence": "PDB 4BB2 shows progesterone in a cleaved form of human CBG. The study measured serum progesterone. It did not determine carrier occupancy or cleavage.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/27113851/"
+  },
+  "androgenCarrier": {
+    "title": "Testosterone in blood",
+    "mode": "carrier",
+    "environment": "plasma",
+    "structure": "1D2S",
+    "section": "Serum steroid transport",
+    "compounds": ["testosterone"],
+    "aliases": ["SHBG", "testosterone transport", "testosterone carrier", "androgen carrier"],
+    "explanation": "Testosterone can travel bound to sex hormone-binding globulin or albumin. A smaller fraction is free. Ser42 lies in the steroid pocket of SHBG.",
+    "evidence": "PDB 1D2S contains a domain of human SHBG. The original dihydrotestosterone has been removed. Testosterone is a separate molecule. The time series reports total testosterone relative to the morning value at the selected reference age.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/12065592/"
   }
 }
