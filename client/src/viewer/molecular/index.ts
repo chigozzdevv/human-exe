@@ -25,7 +25,7 @@ function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment
   const display=fold(s,structure,space,script.omitLigand)
   const compare=specimens(s,script,front)
   const center=point(),direction=point()
-  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,step:Pick<Molecular,'phase'|'pair'>){
+  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,step:Pick<Molecular,'phase'>){
     const {phase:t}=step
     const detail=ease(t,landscape?.216:.163,.354)*(1-ease(t,script.compounds?.length ? .851:.749,.943))
     const approach=ease(t,.03,.169)*(1-ease(t,.899,1))
@@ -37,9 +37,10 @@ function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment
     const entering=landscape?1-ease(t,.089,.237):0
     const wide=landscape?broad*(landscape*cover/broad)**entering:broad*(1.46**(1-approach))
     const presenting=script.compounds?.length?ease(t,.383,.554)*(1-ease(t,.81,.93)):0
-    const yaw=step.pair!=null?0:(.52-.38*entering)*Math.sin(6.28*t-2.17)*(1-.86*presenting)
-    const pitch=step.pair!=null?0:structure.axis&&!structure.membrane ? .36+.17*Math.cos(t*8):.193*Math.cos(t*8)
-    const span=compare(t,center,wide*(distance/wide)**detail,frame.film,aspect,step.pair)/Math.min(1,aspect**.36)
+    const steady=1-(script.mode==='conversion'?1:.86)*presenting
+    const yaw=(.52-.38*entering)*Math.sin(6.28*t-2.17)*steady
+    const pitch=(structure.axis&&!structure.membrane ? .36+.17*Math.cos(t*8):.193*Math.cos(t*8))*steady
+    const span=compare(t,center,wide*(distance/wide)**detail,frame.film,aspect)/Math.min(1,aspect**.36)
     direction.setFromSphericalCoords(1,Math.PI/2-pitch-frame.pose.pitch,yaw+frame.pose.yaw)
     boundary?.(span)
     display(direction,detail)

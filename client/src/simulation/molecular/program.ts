@@ -9,7 +9,7 @@ import { allocation } from './partition.ts'
 import { cortex } from './cortex.ts'
 import { slowMotion,entry,departure } from './timing.ts'
 import { term } from './terms.ts'
-import { difference } from './changes.ts'
+import { difference,firstMolecule,presentation,sequenceSpan } from './changes.ts'
 
 interface Action {
   scene:string
@@ -176,13 +176,13 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
       if(!structure.link)indexTerms(key,['PDB '+structure.id])
       if(marker)indexTerms(key,[marker.label,marker.label.split(' ')[0]])
       for(const [i,m] of molecules.entries()){
-        const period=.354/molecules.length
+        const period=sequenceSpan/molecules.length
         const name=i?(script.mode==='conversion'?'product':'partner'):'substrate'
-        const compound=stop(name,m.name,index+.491+i*period,index+.491+(i+1)*period)
+        const compound=stop(name,m.name,index+firstMolecule+i*period,index+firstMolecule+(i+1)*period)
         indexTerms(compound,[m.name,script.compounds![i],...m.aliases??[],'free '+m.name,m.name+' molecule'])
         if(i>0&&script.mode==='conversion'){
           const left=molecules[i-1].name
-          const center=index+.491+i*period
+          const center=index+firstMolecule+i*period
           const tag=stop('change',left+' → '+m.name,center-period*.77,center+period*.77,center)
           const delta=difference(script.compounds![i-1],script.compounds![i])
           changes.push(tag)
@@ -214,17 +214,18 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     const {script,weight}=movement
     const stage=w.stages[Math.min(w.stages.length-1,Math.floor(cursor))]
     const values=stage.sample.map(read=>read(frame,o))
-    const comparison=lock?comparisons.get(frame.view):undefined
-    const free=!comparison&&script.compounds&&movement.camera>=.491&&movement.camera<.845?
-      script.compounds[Math.floor((movement.camera-.491)*script.compounds.length/.354)]:undefined
-    const current=stage.changes.length?Math.min(stage.changes.length-1,Math.max(0,
-      Math.round((movement.camera-.491)/.354*stage.molecules.length)-1)):0
-    const molecular={...movement,chapter,sequence,free,pair:comparison?.index,change:stage.changes[current],
+    const pose=stage.changes.length?presentation(movement.camera,stage.molecules.length):undefined
+    const change=pose?stage.changes[pose.index]:undefined
+    const comparison=lock?comparisons.get(frame.view):pose?.both&&change?comparisons.get(change):undefined
+    const progress=(movement.camera-firstMolecule)/sequenceSpan
+    const free=!comparison&&script.compounds&&progress>=0&&progress<1?
+      script.compounds[Math.floor(progress*script.compounds.length)]:undefined
+    const molecular={...movement,chapter,sequence,free,pair:comparison?.index,change,
       levels:values.map(v=>v.level),locked:!!lock}
     const islet=at==='islet'&&!o.hormone
     const hormone=islet?{organ:'pancreas' as const,activity:0,concentration:0}:o.hormone
     const focused=weight>.5
-    const pick=focused&&(lock?frame.view!==chapter&&frame.view:Object.keys(labels).find(key=>{
+    const pick=focused&&(comparison?change:lock?frame.view!==chapter&&frame.view:Object.keys(labels).find(key=>{
       if(key.startsWith('molecule')||key.startsWith('stage')||comparisons.has(key))return false
       if(key.startsWith('organelle')&&movement.camera>=.16)return false
       const [a,b]=stops.get(key)!.interval

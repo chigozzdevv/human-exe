@@ -1,5 +1,21 @@
 import { compound,correspondence,type Compound } from './library.ts'
 
+export const firstMolecule=.491,sequenceSpan=.354
+
+export function presentation(phase:number,count:number) {
+  if(!Number.isInteger(count)||count<2)throw RangeError('A comparison needs at least two structures')
+  const cursor=Math.max(0,Math.min(count-1,(phase-firstMolecule)/sequenceSpan*count-.5))
+  const index=Math.min(count-2,Math.floor(cursor))
+  const t=cursor-index
+  const blend=(x:number)=>{
+    const v=Math.max(0,Math.min(1,(x-.018)/.32))
+    return v*v*(3-2*v)
+  }
+  const enter=blend(t),leave=blend(1-t)
+  const emphasis=Math.min(enter,leave)
+  return {index,enter,leave,emphasis,shift:(1+enter-leave)/2,both:emphasis===1}
+}
+
 function neighborhood(model:Compound){
   const edges=model.atoms.map(()=>new Map<number,number>())
   for(const [i,j,n] of model.bonds){

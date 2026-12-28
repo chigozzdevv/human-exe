@@ -190,6 +190,9 @@ test('the bond comparison follows the active step and leaves the two free struct
         const saved=p.snapshot()
         const original=d.sample(p.current()).molecular
         assert.equal(original?.change,key)
+        assert.ok(original?.pair!=null&&original.free==null)
+        assert.match(d.sample(p.current()).cue,/→/)
+        assert.match(reply(p,'How far apart are they?',0),/no physical meaning/)
         const message=reply(p,'Show me before and after',0)
         assert.match(message,/→.*bond changes/)
         assert.equal(p.current().view,key)

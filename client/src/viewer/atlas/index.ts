@@ -784,7 +784,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       if(auto&&molecular?.weight){
         const specimen=molecules.prepare(molecular)
         const {overlap,camera}=molecular
-        const paint=(out:WebGLRenderTarget|null)=>specimen.draw(renderer,out,auto,{phase:camera,pair:molecular.pair})
+        const paint=(out:WebGLRenderTarget|null)=>specimen.draw(renderer,out,auto,{phase:camera})
         if(overlap){
           const other=molecules.prepare(overlap)
           crossing.mix(()=>paint(null),out=>other.draw(renderer,out,auto,overlap),overlap.weight,true)

@@ -4,7 +4,7 @@ import { Quaternion,Vector3 } from 'three'
 import { matchAtoms } from '../../scripts/molecules/mapping.ts'
 import { proteinSpace } from '../../src/viewer/molecular/fold.ts'
 import { compound,correspondence,protein,residue,scene } from '../../src/simulation/molecular/library.ts'
-import { difference } from '../../src/simulation/molecular/changes.ts'
+import { difference,firstMolecule,presentation,sequenceSpan } from '../../src/simulation/molecular/changes.ts'
 import { register } from '../../src/viewer/molecular/align.ts'
 import { coordinates } from '../../src/viewer/molecular/atoms.ts'
 import { shell } from '../../src/viewer/molecular/hydration.ts'
@@ -97,6 +97,28 @@ test('the thiol pathway retains the phenolic oxygen and gains a new hydroxyl on 
   }
   assert.match(difference('napqi','apap-gsh').description,/C–S added/)
   assert.match(difference('apap-cys','mercapturate').description,/C–N added/)
+})
+
+test('every transition holds a separated pair and rejoins the same conformer without a jump',()=>{
+  for(const count of [2,3]){
+    let last=0
+    for(let i=0;i<=2000;i++){
+      const phase=firstMolecule+sequenceSpan*i/2000
+      const p=presentation(phase,count)
+      assert.ok(p.index>=0&&p.index<count-1)
+      assert.ok(p.enter===1||p.leave===1)
+      assert.ok(p.index+p.shift>=last&&p.index+p.shift-last<.005)
+      last=p.index+p.shift
+    }
+    for(let i=1;i<count;i++){
+      const phase=firstMolecule+sequenceSpan*i/count
+      const p=presentation(phase,count)
+      assert.equal(p.index,i-1)
+      assert.equal(p.shift,.5)
+      assert.ok(p.both)
+    }
+    assert.equal(last,count-1)
+  }
 })
 
 test('a rigid fit can undo arbitrary movement without reflecting a stereocentre',()=>{
