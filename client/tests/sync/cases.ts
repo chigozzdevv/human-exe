@@ -7,7 +7,7 @@ import { resolve as resolvePath } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { randomUUID, randomBytes } from 'node:crypto'
 import { bindSync, createSync } from '../../src/sync/index.ts'
-import { interpret } from '#assistant'
+import { interpret, reply } from '#assistant'
 import { directed, library, resolve } from '#events'
 import { session, type Player, type Plan } from '#player'
 
@@ -183,15 +183,19 @@ test('a disconnected service retries automatically and keeps committed data acro
   const a = client(t)
   a.save(checkpoint(10))
   await a.connect(url, code)
+  const first = await server.db.lookup(code)
+  assert.equal(first.revision, 1)
   await server.stop()
   a.save(checkpoint(12))
   assert.equal((await a.flush()).error, 'network')
   assert.equal(a.status().pending, true)
   await server.start()
-  assert.equal((await server.db.lookup(code)).revision, 1)
   for (let i = 0; i < 60 && a.status().pending; i++) await sleep(100)
   assert.equal(a.status().pending, false)
   assert.equal(a.status().error, null)
+  const restored = await server.db.lookup(code)
+  assert.equal(restored.account, first.account)
+  assert.equal(restored.revision, first.revision + 1)
   const b = client(t)
   await b.connect(url, code)
   assert.deepEqual(b.load(), checkpoint(12))
@@ -330,4 +334,30 @@ test('a second player restores an ongoing chapter paused, then returns to the or
   restored.restore()
   assert.deepEqual(restored.snapshot(), original)
   assert.equal(restored.clock.playing, false)
+})
+
+test('the free cofactor keeps its enzyme and bookmark across synchronized players', async t => {
+  const { url, code } = await service(t)
+  const a = client(t)
+  const b = client(t)
+  const player = session(resolve('ethanol'), interpret('ethanol', 'male').plan!)
+  player.seek(8.75)
+  player.orbit(0.32, -0.18, 1.3)
+  const before = player.snapshot()
+  reply(player, 'Show me ALDH2', 0)
+  reply(player, 'Isolate the bound ligand', 0)
+  reply(player, 'Show me the free molecule', 0)
+  assert.equal(player.current().solute?.name, 'nad')
+  a.save(player.snapshot())
+  await a.connect(url, code)
+  await b.connect(url, code)
+  const saved = b.load()
+  assert.ok(saved)
+  const other = session(resolve(saved.plan.event, saved.plan.selection), saved.plan, saved)
+  assert.deepEqual(other.snapshot(), player.snapshot())
+  assert.match(reply(other, 'Isolate the bound ligand', 0), /PDB 1O00/)
+  other.reference('female')
+  assert.equal(other.current().solute?.model.deposit?.source, '1O00')
+  reply(other, 'Go back', 0)
+  assert.deepEqual(other.snapshot(), before)
 })
