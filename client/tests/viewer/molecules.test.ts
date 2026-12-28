@@ -277,3 +277,15 @@ test('equivalent aromatic drawings leave only the added oxygen highlighted in hy
   assert.match(rearrangement.description,/O–O lost, C–O becomes C=O/)
   assert.match(difference('paracetamol','napqi').description,/C=C becomes C–C/)
 })
+
+test('acarbose sugars and the modified peptide retain every inter-residue link',()=>{
+  for(const [id,size,links]of [['2QMJ',44,2],['7RBT',82,9]] as const){
+    const {bonds,names,count}=protein(id)
+    const ligand=bonds.filter(([i,j])=>i<count&&j<count)
+    const reached=new Set([0])
+    for(const n of reached)for(const [i,j]of ligand)if(i===n||j===n)reached.add(i===n?j:i)
+    assert.equal(count,size)
+    assert.equal(reached.size,count)
+    assert.equal(ligand.filter(([i,j])=>names[i].split('.')[1]!==names[j].split('.')[1]).length,links)
+  }
+})

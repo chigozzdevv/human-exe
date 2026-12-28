@@ -24,6 +24,15 @@
     "recording": "medicines/diabetes/semaglutide.json",
     "primary": "Plasma concentration",
     "binding": "7KI0",
+    "molecular": {
+      "at": "islet",
+      "scene": "cyclic",
+      "readings": [
+        "pool.plasma"
+      ],
+      "after": "binding",
+      "duration": 0.235
+    },
     "pathway": {
       "route": "injection",
       "areas": [

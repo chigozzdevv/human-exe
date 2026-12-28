@@ -2614,5 +2614,448 @@
       ]
     },
     "sha256": "f162ccf3b670c8c830710d1ab2cde98bc4911fd82a1fa911042e6647e1755134"
+  },
+  "7WSM": {
+    "name": "Human GLUT4 glucose transporter",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.GLN177.NE2",
+    "radius": 8,
+    "membrane": {
+      "source": "P14672",
+      "chain": "A",
+      "spans": [
+        [
+          36,
+          56
+        ],
+        [
+          93,
+          113
+        ],
+        [
+          123,
+          143
+        ],
+        [
+          154,
+          174
+        ],
+        [
+          183,
+          203
+        ],
+        [
+          213,
+          233
+        ],
+        [
+          299,
+          319
+        ],
+        [
+          335,
+          355
+        ],
+        [
+          365,
+          385
+        ],
+        [
+          396,
+          416
+        ],
+        [
+          429,
+          449
+        ],
+        [
+          457,
+          477
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "4bb0b504858654ab27bca4e53b0ba27c1c13e270f3cd8024c25638c70dc61fb9"
+  },
+  "2NZT": {
+    "name": "Human hexokinase II with glucose and glucose 6-phosphate",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "E.GLC"
+    ],
+    "context": [
+      "F.BG6"
+    ],
+    "radius": 5.4,
+    "sha256": "bcc3796a68f85e8df0a3af82e20b3c40fc422d7dfb36551152baace23c007956"
+  },
+  "8SC4": {
+    "name": "Human OCT1 with metformin, inward-open",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "B.MF8"
+    ],
+    "radius": 5.5,
+    "membrane": {
+      "source": "O15245",
+      "chain": "A",
+      "spans": [
+        [
+          22,
+          42
+        ],
+        [
+          150,
+          170
+        ],
+        [
+          177,
+          197
+        ],
+        [
+          207,
+          229
+        ],
+        [
+          236,
+          256
+        ],
+        [
+          263,
+          283
+        ],
+        [
+          348,
+          368
+        ],
+        [
+          377,
+          397
+        ],
+        [
+          403,
+          423
+        ],
+        [
+          432,
+          452
+        ],
+        [
+          465,
+          485
+        ],
+        [
+          493,
+          513
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "aa2bec2bb307ab1fb2157d2dd7c7c033a9a1361be19b54b9bce083cbd66e7f9d"
+  },
+  "9R1F": {
+    "name": "Human MATE1 with metformin",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "I.MF8"
+    ],
+    "radius": 6,
+    "membrane": {
+      "source": "Q96FL8",
+      "chain": "A",
+      "spans": [
+        [
+          38,
+          58
+        ],
+        [
+          73,
+          93
+        ],
+        [
+          124,
+          144
+        ],
+        [
+          153,
+          173
+        ],
+        [
+          177,
+          197
+        ],
+        [
+          217,
+          237
+        ],
+        [
+          257,
+          276
+        ],
+        [
+          296,
+          316
+        ],
+        [
+          337,
+          357
+        ],
+        [
+          371,
+          391
+        ],
+        [
+          409,
+          429
+        ],
+        [
+          438,
+          458
+        ],
+        [
+          547,
+          567
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "f39ca71782f115d3a9a5fc6c6b654f6f7a8673583278df34a3d3f326a57de1dd"
+  },
+  "2QMJ": {
+    "name": "Human maltase-glucoamylase with acarbose",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "C.GLC",
+      "C.AC1"
+    ],
+    "radius": 4.9,
+    "sha256": "def57b010d2a41128036464c402d2a7852965cde9d225c337b74bf90a1ccf4db"
+  },
+  "9KKQ": {
+    "name": "Human SGLT2 and MAP17, occluded",
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [
+      "F.A1EFW"
+    ],
+    "context": [
+      "E.NA"
+    ],
+    "radius": 5.5,
+    "membrane": {
+      "source": "P31639",
+      "chain": "A",
+      "spans": [
+        [
+          23,
+          44
+        ],
+        [
+          64,
+          85
+        ],
+        [
+          94,
+          114
+        ],
+        [
+          137,
+          166
+        ],
+        [
+          174,
+          195
+        ],
+        [
+          196,
+          217
+        ],
+        [
+          276,
+          295
+        ],
+        [
+          310,
+          331
+        ],
+        [
+          376,
+          406
+        ],
+        [
+          425,
+          446
+        ],
+        [
+          452,
+          477
+        ],
+        [
+          483,
+          505
+        ],
+        [
+          524,
+          547
+        ],
+        [
+          652,
+          670
+        ]
+      ]
+    },
+    "sha256": "2ac57c33b1c792373f0e7cba5babaf6a201c27fbdaf64309b34d9f34131c4f92"
+  },
+  "9KMN": {
+    "name": "Human SGLT2 and MAP17, inward-facing",
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [
+      "E.A1EFW"
+    ],
+    "radius": 5.5,
+    "membrane": {
+      "source": "P31639",
+      "chain": "A",
+      "spans": [
+        [
+          23,
+          44
+        ],
+        [
+          64,
+          85
+        ],
+        [
+          94,
+          114
+        ],
+        [
+          137,
+          166
+        ],
+        [
+          174,
+          195
+        ],
+        [
+          196,
+          217
+        ],
+        [
+          276,
+          295
+        ],
+        [
+          310,
+          331
+        ],
+        [
+          376,
+          406
+        ],
+        [
+          425,
+          446
+        ],
+        [
+          452,
+          477
+        ],
+        [
+          483,
+          505
+        ],
+        [
+          524,
+          547
+        ],
+        [
+          652,
+          670
+        ]
+      ]
+    },
+    "sha256": "e0ccac9e3e0c1132ae0da3bf289742358bdcaea7729d7392df59708382f61aef"
+  },
+  "7RBT": {
+    "name": "Human GIP receptor with the start of tirzepatide",
+    "chains": [
+      "G"
+    ],
+    "components": [
+      "F.TYR1",
+      "F.AIB2",
+      "F.GLU3",
+      "F.GLY4",
+      "F.THR5",
+      "F.PHE6",
+      "F.THR7",
+      "F.SER8",
+      "F.ASP9",
+      "F.TYR10"
+    ],
+    "radius": 4.6,
+    "membrane": {
+      "source": "P48546",
+      "chain": "G",
+      "spans": [
+        [
+          136,
+          158
+        ],
+        [
+          167,
+          186
+        ],
+        [
+          215,
+          239
+        ],
+        [
+          252,
+          275
+        ],
+        [
+          291,
+          316
+        ],
+        [
+          339,
+          359
+        ],
+        [
+          375,
+          395
+        ]
+      ]
+    },
+    "sha256": "b9b95914a6c9c3dfcc8027bda01c63792f9f5151da0777aa0fddd8df4cb499bd"
+  },
+  "5KJX": {
+    "name": "Human protein kinase A regulatory domain with cAMP",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "B.CMP"
+    ],
+    "radius": 5.2,
+    "sha256": "b6d9e85efae25e642ec82788523ed937ade4ae45c7b2cf3a6ccc9d8b9c15d251"
   }
 }

@@ -609,5 +609,23 @@
     "aliases": ["PGE2"],
     "conformer": "0050926800000014",
     "sha256": "d43a6fcc5877b7c8b37207ef2021d647d139b08d949e3f441ffa3316ae971ea0"
+  },
+  "camp": {
+    "name": "Cyclic AMP",
+    "cid": 6076,
+    "aliases": ["cAMP","cyclic adenosine monophosphate"],
+    "conformer": "000017BC00000007",
+    "sha256": "92b34db6d78168c8eaff41c0111b69d2a82ffb10df11fd16a636d106af3b4be7"
+  },
+  "metformin": {
+    "cid": 4091,
+    "name": "Metformin",
+    "sha256": "f12259621306d09302d96666e3af7e884d379a74c3fc339d09b2f9f267cfeeed"
+  },
+  "glibenclamide": {
+    "name": "Glibenclamide",
+    "cid": 3488,
+    "aliases": ["glyburide"],
+    "sha256": "4f1337715c4bdc3df95c99a62d197104cc302f0c1d5e5aef0be473132a85e22f"
   }
 }

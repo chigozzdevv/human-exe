@@ -1260,5 +1260,129 @@
     "explanation": "In an inflammatory response, cyclooxygenase supplies prostaglandin H₂. A membrane enzyme can rearrange it into prostaglandin E₂, which contributes to pain sensitization. Inhibiting cyclooxygenase can reduce the supply of H₂.",
     "evidence": "PDB 4AL0 shows human mPGES-1 with glutathione. The free prostaglandins illustrate the downstream reaction. The recording has no local prostaglandin measurements.",
     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1174970/"
+  },
+  "octInside": {
+    "title": "OCT1 open towards the cell",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "8SC4",
+    "section": "Liver cell membrane",
+    "aliases": ["OCT1 inward", "inward open", "liver uptake", "inward open OCT1"],
+    "explanation": "The liver transporter OCT1 can alternate which side of the membrane has access to its central pocket. Here the metformin pocket faces the inside of the cell.",
+    "evidence": "PDB 8SC4 and the outward-open PDB 8JTS are separate human OCT1 structures. They sample different shapes. Their spacing in the film cannot determine the transport speed.",
+    "source": "https://www.rcsb.org/structure/8SC4"
+  },
+  "mate": {
+    "title": "Metformin secretion",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "9R1F",
+    "section": "Proximal tubule",
+    "compounds": ["metformin"],
+    "aliases": ["MATE1", "renal secretion", "kidney transport", "SLC47A1"],
+    "explanation": "Metformin enters proximal tubule cells from blood in part through OCT2. MATE transporters help move it out across the opposite membrane into tubular fluid. The kidneys can eliminate metformin unchanged.",
+    "evidence": "PDB 9R1F shows metformin inside human MATE1. The free structure is a neutral chemical reference. Metformin is predominantly charged in the body. The study supplies no urinary excretion curve.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/pmid/19483665/"
+  },
+  "glut4": {
+    "title": "GLUT4 in muscle",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "7WSM",
+    "section": "Muscle fibre membrane",
+    "compounds": ["glucose"],
+    "aliases": ["GLUT4", "SLC2A4", "muscle glucose transporter", "muscle uptake"],
+    "explanation": "Insulin signaling can move GLUT4-containing vesicles to the muscle cell surface. GLUT4 allows glucose to move down its concentration gradient across that membrane.",
+    "evidence": "PDB 7WSM is an inward-open human GLUT4 structure. Cytochalasin B is omitted. Gln177 marks a candidate glucose contact inferred from a related transporter. Free glucose is shown separately.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8977147/"
+  },
+  "hexokinase": {
+    "title": "Muscle hexokinase",
+    "mode": "conversion",
+    "environment": "cytosol",
+    "structure": "2NZT",
+    "section": "Skeletal muscle",
+    "compounds": ["glucose", "g6p"],
+    "aliases": ["HK2", "hexokinase", "hexokinase II", "muscle phosphorylation", "glucose phosphorylation"],
+    "explanation": "In muscle, hexokinase II uses ATP to phosphorylate glucose. Glucose 6-phosphate can enter glycolysis or contribute to glycogen storage.",
+    "evidence": "PDB 2NZT contains human hexokinase II with glucose and glucose 6-phosphate. The free molecules illustrate phosphate addition. The clamp reports whole-body glucose infusion, with no rate for this enzyme.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8977147/"
+  },
+  "brushInhibition": {
+    "title": "Acarbose in the brush border",
+    "mode": "binding",
+    "environment": "extracellular",
+    "structure": "2QMJ",
+    "section": "Intestinal surface",
+    "aliases": ["acarbose", "brush border enzyme", "alpha glucosidase", "maltase inhibition", "acarbose inhibition"],
+    "explanation": "Acarbose fits into the carbohydrate-binding site of maltase-glucoamylase at the intestinal surface. Inhibiting this and other digestive enzymes can delay glucose release from starch.",
+    "evidence": "PDB 2QMJ shows acarbose on the human N-terminal domain. The two recorded glucose responses cannot establish the enzyme occupancy or the fraction of starch digested.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/18036614/"
+  },
+  "glucoseOccluded": {
+    "title": "Transport pocket closed",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "9KKQ",
+    "section": "Proximal tubule brush border",
+    "comparison": "9KKQ",
+    "aliases": ["occluded state", "SGLT2 closed", "renal glucose recovery", "SGLT2 occluded"],
+    "explanation": "SGLT2 normally couples sodium entry to the return of filtered glucose from tubular fluid. In this closed state, the sugar analogue is enclosed and a sodium ion is visible.",
+    "evidence": "PDB 9KKQ shows human SGLT2 with MAP17 and a fluorinated glucose analogue. The transporter state is a reference for glucose recovery before considering the effect of an inhibitor.",
+    "source": "https://www.nature.com/articles/s41467-025-62421-6"
+  },
+  "glucoseInward": {
+    "title": "Transport pocket facing inward",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "9KMN",
+    "section": "Proximal tubule brush border",
+    "comparison": "9KKQ",
+    "aliases": ["inward facing", "SGLT2 inward", "inward-facing state", "renal glucose transport"],
+    "explanation": "An inward-facing pocket gives the sugar an exit towards the tubule cell. Inhibiting SGLT2 can reduce glucose recovery, leaving more glucose in tubular fluid.",
+    "evidence": "PDB 9KMN shows human SGLT2 and MAP17 with the same fluorinated sugar analogue. The two protein shapes are aligned at shared residues. The transition illustrates a change of state, with no measured molecular transit time.",
+    "source": "https://www.nature.com/articles/s41467-025-62421-6"
+  },
+  "channelControl": {
+    "title": "Beta cell potassium gate",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "6C3O",
+    "section": "Pancreatic beta cell",
+    "compounds": ["glibenclamide"],
+    "aliases": ["Kir6.2", "pore", "potassium flow", "beta cell potassium channel"],
+    "explanation": "Glibenclamide binds to the SUR1 part of the ATP-sensitive potassium channel and favors closure. Reduced potassium flow helps depolarize the beta cell. Calcium entry can then stimulate insulin release.",
+    "evidence": "PDB 6C3O shows a human Kir6.2 pore with ATP. The regulatory subunits are omitted. Free glibenclamide is shown separately. The glucose series gives no rate of potassium flow or insulin release.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/15041461/"
+  },
+  "gip": {
+    "title": "GIP receptor activation",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "7RBT",
+    "section": "Pancreatic beta cell",
+    "aliases": ["GIP receptor", "GIPR", "GIP", "dual agonism", "first ten residues"],
+    "explanation": "Tirzepatide can activate the GIP receptor and the GLP-1 receptor. This view follows the amino terminus of the peptide into the GIP receptor.",
+    "evidence": "PDB 7RBT supplies a human GIP receptor and the first ten residues of tirzepatide. The remaining peptide, lipid side chain and accessory subunits are omitted. Plasma exposure does not specify receptor occupancy.",
+    "source": "https://www.rcsb.org/structure/7RBT"
+  },
+  "cyclic": {
+    "title": "Cyclic AMP signaling",
+    "mode": "conversion",
+    "environment": "cytosol",
+    "structure": "5KJX",
+    "section": "Pancreatic beta cell",
+    "compounds": ["atp", "camp"],
+    "aliases": [
+      "PKA",
+      "protein kinase A",
+      "insulin signaling",
+      "second messenger",
+      "adenylyl cyclase",
+      "cyclic AMP signaling"
+    ],
+    "explanation": "An activated incretin receptor can signal through Gs to adenylyl cyclase. This enzyme makes cyclic AMP from ATP and releases pyrophosphate. Cyclic AMP binds protein kinase A and can amplify glucose-dependent insulin secretion.",
+    "evidence": "PDB 5KJX shows cyclic AMP in a human protein kinase A regulatory domain. The free molecules compare the upstream reaction. The recording gives no beta cell cyclic AMP concentration.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3556522/"
   }
 }

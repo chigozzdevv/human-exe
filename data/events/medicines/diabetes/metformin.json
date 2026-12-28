@@ -25,6 +25,33 @@
     "recording": "medicines/diabetes/metformin.json",
     "primary": "Plasma concentration",
     "binding": "8JTS",
+    "molecular": {
+      "at": "binding",
+      "scene": "octInside",
+      "readings": [
+        "pool.plasma"
+      ],
+      "duration": 0.121,
+      "window": [
+        0.534,
+        0.829
+      ],
+      "then": [
+        {
+          "at": "tubule",
+          "after": "plasma",
+          "via": [
+            "kidney",
+            "glomerulus"
+          ],
+          "scene": "mate",
+          "duration": 0.178,
+          "readings": [
+            "pool.plasma"
+          ]
+        }
+      ]
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

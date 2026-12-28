@@ -22,6 +22,26 @@
     "recording": "medicines/diabetes/empagliflozin.json",
     "primary": "Plasma concentration",
     "binding": "7VSI",
+    "molecular": {
+      "at": "tubule",
+      "scene": "glucoseOccluded",
+      "readings": [
+        "pool.plasma"
+      ],
+      "after": "kidney",
+      "via": [
+        "glomerulus"
+      ],
+      "duration": 0.247,
+      "next": [
+        {
+          "scene": "glucoseInward",
+          "readings": [
+            "pool.plasma"
+          ]
+        }
+      ]
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

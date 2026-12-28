@@ -24,6 +24,29 @@
     "recording": "medicines/diabetes/glibenclamide.json",
     "primary": "Blood glucose",
     "binding": "5YKF",
+    "molecular": {
+      "at": "islet",
+      "scene": "glucoseKinase",
+      "readings": [
+        "pool.glucose"
+      ],
+      "after": "pancreas",
+      "duration": 0.163,
+      "then": [
+        {
+          "at": "binding",
+          "scene": "channelControl",
+          "readings": [
+            "pool.glucose"
+          ],
+          "duration": 0.144,
+          "window": [
+            0.55,
+            0.797
+          ]
+        }
+      ]
+    },
     "pathway": {
       "route": "study",
       "areas": [

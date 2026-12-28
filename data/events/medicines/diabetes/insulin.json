@@ -26,6 +26,28 @@
     "recording": "medicines/diabetes/insulin.json",
     "primary": "Insulin",
     "binding": "6SOF",
+    "molecular": {
+      "at": "binding",
+      "scene": "glut4",
+      "readings": [
+        "pool.plasma",
+        "pool.clamp"
+      ],
+      "duration": 0.348,
+      "window": [
+        0.523,
+        0.849
+      ],
+      "next": [
+        {
+          "scene": "hexokinase",
+          "readings": [
+            "pool.plasma",
+            "pool.clamp"
+          ]
+        }
+      ]
+    },
     "pathway": {
       "route": "injection",
       "release": "regular-human-insulin/0",

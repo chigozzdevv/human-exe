@@ -21,6 +21,26 @@
     "kind": "recorded",
     "recording": "medicines/diabetes/dapagliflozin.json",
     "primary": "Drug in venous plasma",
+    "molecular": {
+      "at": "tubule",
+      "scene": "glucoseOccluded",
+      "readings": [
+        "0-0",
+        "1-0",
+        "1-1"
+      ],
+      "duration": 0.247,
+      "next": [
+        {
+          "scene": "glucoseInward",
+          "readings": [
+            "0-0",
+            "1-0",
+            "1-1"
+          ]
+        }
+      ]
+    },
     "transport": {
       "route": "oral",
       "effect": "glucose"

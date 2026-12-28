@@ -56,6 +56,28 @@
     "recording": "medicines/diabetes/acarbose.json",
     "primary": "Blood glucose change",
     "binding": "1B2Y",
+    "molecular": {
+      "at": "absorption",
+      "scene": "brushInhibition",
+      "readings": [
+        "0-0",
+        "0-1"
+      ],
+      "duration": 0.288,
+      "window": [
+        0.273,
+        0.644
+      ],
+      "next": [
+        {
+          "scene": "maltase",
+          "readings": [
+            "0-0",
+            "0-1"
+          ]
+        }
+      ]
+    },
     "pathway": {
       "route": "meal",
       "areas": [

@@ -23,6 +23,29 @@
     "recording": "medicines/diabetes/tirzepatide.json",
     "primary": "Fat mass",
     "binding": "7FIM",
+    "molecular": {
+      "at": "binding",
+      "scene": "gip",
+      "readings": [
+        "pool.plasma"
+      ],
+      "window": [
+        0.137,
+        0.339
+      ],
+      "duration": 0.123,
+      "then": [
+        {
+          "at": "islet",
+          "after": "binding",
+          "scene": "cyclic",
+          "duration": 0.207,
+          "readings": [
+            "pool.plasma"
+          ]
+        }
+      ]
+    },
     "pathway": {
       "route": "injection",
       "release": "tirzepatide/0",

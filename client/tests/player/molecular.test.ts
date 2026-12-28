@@ -586,3 +586,21 @@ test('nicotine reaches both receptor subtypes and a liver comparison without inv
     }
   }
 })
+
+test('two inhibitors share transport states without borrowing a urine signal from another run',()=>{
+  for(const body of references)for(const id of ['dapagliflozin','empagliflozin']){
+    const {p,d}=open(id,body)
+    const recorded=id==='dapagliflozin'
+    p.seek(p.cut.seconds*.43)
+    const snapshot=p.snapshot()
+    for(const [stage,code]of [['occluded','9KKQ'],['inward','9KMN']]){
+      reply(p,'Show me SGLT2 '+stage,0)
+      const o=d.sample(p.current())
+      assert.equal(o.molecular?.script.structure,code)
+      assert.equal(o.molecular.levels.length,recorded?3:1)
+      assert.equal(o.detail.includes('Glucose passed into urine'),recorded)
+      p.restore()
+      assert.deepEqual(p.snapshot(),snapshot)
+    }
+  }
+})
