@@ -35,6 +35,7 @@ export function palette(sections:number[][][],count:number,beds:Exchange[],verti
   const values=new Float32Array(length*2)
   const signal=new BufferAttribute(values.subarray(0,length),4)
   const tracer=new BufferAttribute(values.subarray(length),4)
+  const relative=new Float32Array(tracer.count)
   const texture=new DataTexture(values,256,2*rows,RGBAFormat,FloatType)
   const blends=new Map<Inflow[],number>()
   function mix(inflows:Inflow[]){
@@ -44,7 +45,7 @@ export function palette(sections:number[][][],count:number,beds:Exchange[],verti
     blends.set(inflows,next)
     return next++
   }
-  return {address,exchange,signal,tracer,texture,offsets,pulses,blends,mix}
+  return {address,exchange,signal,tracer,relative,texture,offsets,pulses,blends,mix}
 }
 
 export const samplePalette=`

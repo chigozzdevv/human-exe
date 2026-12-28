@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { test } from 'node:test'
-import { Box3,Triangle,Vector3,type Mesh } from 'three'
+import { Box3,Ray,Triangle,Vector3,type Mesh } from 'three'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { type WallRegion } from '../../src/viewer/flow/walls.ts'
 import { type VascularModel } from '../../src/viewer/flow/routes.ts'
 import { perfuse } from '../../src/viewer/flow/streams.ts'
+import { attenuation } from '../../src/viewer/flow/particles.ts'
+import { probe,reading } from '../../src/viewer/flow/pick.ts'
 import { regionalFlow } from '../../src/simulation/perfusion.ts'
 import { edgeIndex } from '../../src/simulation/transport.ts'
 import { vitals } from '../../src/simulation/vitals.ts'
@@ -94,6 +96,32 @@ function geometry(net:VascularModel,parts:Map<string,Mesh>){
   for(const {record,link}of byId){
     const {patch,parent,atParent,atPatch}=link
     const key=net.id+' '+patch+' '+record.id+' to '+parent
+    const route=net.branches[link.route]
+    if(/inferior phrenic artery$/i.test(record.label??'')){
+      assert.equal(route.from,'abdomen',key)
+      assert.equal(route.to,'renal',key)
+      if(parent>=0)assert.equal(byId[parent].record.label,record.label,key)
+      else assert.ok(record.id==='FJ3514'||record.id==='FJ3619',key)
+    }
+    if(record.label==='Inferior phrenic vein'){
+      assert.equal(route.from,'lGonadReturn',key)
+      assert.equal(route.to,'renalReturn',key)
+      assert.equal(byId[parent].record.label,record.id==='FJ3447'?'Left renal vein':record.label,key)
+    }
+    if(record.id==='FJ3621')assert.equal(byId[parent].record.id,'FJ3619',key)
+    if(record.id==='FJ3623')assert.equal(byId[parent].record.id,'FJ3621',key)
+    if(record.id==='FJ3450')assert.equal(byId[parent].record.id,'FJ3447',key)
+    if(record.id==='FJ3493'||record.id==='FJ3589'){
+      const left=record.id==='FJ3589',box=regions[patch].bounds
+      assert.equal(record.label,(left?'Left':'Right')+' ascending lumbar vein')
+      assert.ok(left?box.min.x>0:box.max.x<0,key)
+      assert.equal(route.from,left?'lCava':'rCava',key)
+      assert.equal(route.to,'iliacReturn',key)
+    }
+    if(record.label==='Hemiazygos vein'){
+      assert.equal(byId[parent].record.label,'Azygos vein',key)
+      assert.equal(route.from,'svc',key)
+    }
     const a=hull(patch),b=hull(parent)
     const start=new Vector3().fromArray(atParent),end=new Vector3().fromArray(atPatch)
     assert.ok(a.nearest(end,closest,normal)<.0001,key+' on daughter')
@@ -161,6 +189,63 @@ function timing(net:VascularModel,parts:Map<string,Mesh>){
         assert.ok(Math.abs(max-peak)<1e-7)
       }
     }
+  }
+}
+
+function vertebral(net:VascularModel,parts:Map<string,Mesh>){
+  const {byId,surfaces}=net.arbor!
+  const feeds=net.branches.filter(b=>b.to==='basilar')
+  const total=feeds.reduce((s,b)=>s+b.flow,0)
+  assert.equal(feeds.length,2)
+  const a=feeds[0],b=feeds[1]
+  const levels=new Float32Array(net.branches.length),products=levels.slice(),gradient=levels.slice()
+  levels[a.index]=.375
+  gradient[a.index]=.25
+  products[b.index]=.8
+  perfuse(net,3,null,{levels,products,gradient})
+  const parent=.625*a.flow/total,product=.8*b.flow/total
+  const slots=new Set<number>()
+  let checked=0
+  for(const {record,link}of byId){
+    const name=record.label??''
+    if(/(middle cerebral|posterior parietal) artery/i.test(name)){
+      assert.match(net.branches[link.route].name,/carotid|cerebral arteries/i)
+    }
+    if(!/basilar artery|posterior cerebral artery|superior cerebellar|pontine artery|thalamoperforating|thalamogeniculate/i.test(name))continue
+    const geometry=surfaces.get(record)!,indices=geometry.index!
+    const inlet=geometry.attributes.tracerInlet
+    const address=inlet.getX(record.first)
+    assert.ok(address>=0,name)
+    slots.add(address)
+    assert.ok(Math.abs(net.relative[address]-parent)<1e-6)
+    let target:Ray|undefined
+    for(let i=0;i<indices.count;i+=3){
+      const j=indices.getX(i)
+      if(j<record.first||j>=record.first+record.count)continue
+      const point=(k:number)=>new Vector3().fromBufferAttribute(geometry.attributes.position,indices.getX(i+k))
+      const face=new Triangle(point(0),point(1),point(2))
+      const normal=face.getNormal(new Vector3())
+      if(!normal.lengthSq())continue
+      target=new Ray(face.getMidpoint(new Vector3()).addScaledVector(normal,1e-8),normal.negate())
+      break
+    }
+    assert.ok(target)
+    const hit=probe(target,net,parts,0,undefined,0)
+    assert.equal(hit?.inlet,address,name)
+    assert.equal(hit.label,name)
+    assert.ok(hit.level!=null&&Math.abs(hit.level-parent)<1e-6)
+    const label=reading(net,link.route,vitals(3),{levels},hit)
+    assert.ok(label.startsWith('Basilar artery')&&label.endsWith(parent.toFixed(2)+' relative'),label)
+    checked++
+    assert.ok(Math.abs(net.tracer.getZ(address)-attenuation(parent+product))<1e-6,name)
+    assert.ok(Math.abs(net.tracer.getW(address)-product/(parent+product))<1e-6,name)
+  }
+  assert.equal(checked,30)
+  assert.equal(slots.size,1)
+  perfuse(net,0,null)
+  for(const slot of slots){
+    assert.equal(net.tracer.getZ(slot),0)
+    assert.equal(net.relative[slot],0)
   }
 }
 
@@ -232,6 +317,7 @@ for(const body of ['female','male']){
         const topology=network.arbor.byId.map(({record,link})=>[record.id,record.vein,link.parent,link.route,link.share])
         if(expected)assert.deepEqual(topology,expected)
         expected=topology
+        vertebral(network,a.parts)
         balance(network)
         timing(network,a.parts)
         const boundary=geometry(network,a.parts)
@@ -241,6 +327,19 @@ for(const body of ['female','male']){
     }
   })
 }
+
+test('equal contacts select the same parent in either search order',()=>{
+  const main=-1-edgeIndex('lSub','lHand')
+  const items=Array.from({length:5},(_,i)=>({
+    i,key:'arteries_arm_l',label:'',vein:false,hepatic:false,branches:[],radius:1,
+    tree:[],record:{reconstructed:false,id:String(i)}
+  }))
+  const joints=[[0,main],[1,main],[2,1],[2,0],[3,1],[3,0],[4,3],[4,2]].map(([from,to])=>({
+    from,to,gap:0,start:[0,0,0],end:[0,0,0]
+  }))
+  const a={items,joints},b={items,joints:joints.slice().reverse()}
+  assert.deepEqual(forest(a,b),forest(b,a))
+})
 
 test('a nearby descendant cannot supply its own trunk, even through an unnamed branch',()=>{
   const main=-1-edgeIndex('lSub','lHand')

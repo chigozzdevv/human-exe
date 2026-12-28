@@ -1,4 +1,4 @@
-import { Box3, Matrix4, Vector3, Vector4, type BufferGeometry, type Mesh, type Ray } from 'three'
+import { Box3, Matrix4, Triangle, Vector3, Vector4, type BufferGeometry, type Mesh, type Ray } from 'three'
 import { regionalFlow } from '../../simulation/perfusion.ts'
 import type { Bed } from '../arbor/bed.ts'
 import type { Vitals } from '../../simulation/vitals.ts'
@@ -29,12 +29,19 @@ function partition(mesh:Mesh){
   return data
 }
 
-type Contact={distance:number,face:number,wall?:WallRegion,key:string}
-type Choice={route?:number,label?:string,key?:string}
+type Measurement={level?:number,inlet?:number}
+type Contact=Measurement&{distance:number,face:number,wall?:WallRegion,key:string}
+type Choice=Measurement&{route?:number,label?:string,key?:string}
+
+function value(relative:Float32Array,slot:number){
+  const i=Math.floor(slot),t=slot-i
+  return t?relative[i]*(1-t)+relative[i+1]*t:relative[i]
+}
 
 export function probe(ray:Ray,network:VascularModel,parts:Map<string,Mesh>,breath:number,stance:Posture,slack:number,scale=1,contract?:(p:Vector3)=>Vector3):Choice|undefined {
   const origin=cardiacOrigin(network)
   const a=new Vector3(),b=new Vector3(),c=new Vector3(),point=new Vector3()
+  const barycentric=new Vector3()
   const box=new Box3()
   function project(p:Vector3,key='vessels'){
     chestPoint(p,origin,breath,p)
@@ -91,6 +98,17 @@ export function probe(ray:Ray,network:VascularModel,parts:Map<string,Mesh>,breat
         const terminal=bed?.terminal(index.getX(i))
         const region=terminal?network.arbor!.byId[terminal.patch].record:wall?wallAt(mesh,index.getX(i)):undefined
         nearest={distance,face:i/3,wall:region,key}
+        const field=!bed&&region?network.arbor?.surfaces.get(region):g
+        if(!field?.attributes.currentAddress||!Triangle.getBarycoord(point,a,b,c,barycentric))continue
+        const {currentAddress,tracerInlet}=field.attributes
+        const slot=(v:number)=>{
+          const inlet=tracerInlet?.getX(v)
+          return inlet>=0?inlet:currentAddress.getX(v)
+        }
+        const u=slot(index.getX(i)),v=slot(index.getX(i+1)),w=slot(index.getX(i+2))
+        const {relative}=network
+        nearest.level=barycentric.x*value(relative,u)+barycentric.y*value(relative,v)+barycentric.z*value(relative,w)
+        if(u===v&&v===w)nearest.inlet=u
       }
     }
     return nearest
@@ -101,8 +119,8 @@ export function probe(ray:Ray,network:VascularModel,parts:Map<string,Mesh>,breat
   for(const bed of network.arbor?.beds??[])shell=cast(bed.lining,shell,bed)
   const lumen=cast(network.fluid)
   const route=lumen&&network.labels[lumen.face]
-  if(lumen&&(!shell||lumen.distance<shell.distance+.00003))return {route}
-  let best=Infinity,selected:number|undefined
+  if(lumen&&(!shell||lumen.distance<shell.distance+.00003))return {route,level:lumen.level}
+  let best=Infinity,selected:Choice|undefined
   for(const {index,stations}of network.branches){
     if(route!=null&&route!==index)continue
     for(let i=1;i<stations.length;i++){
@@ -113,22 +131,25 @@ export function probe(ray:Ray,network:VascularModel,parts:Map<string,Mesh>,breat
       const reach=shell?Math.max(3*radius,.002)+Math.min(slack,.002):radius+slack
       if(gap>reach*reach||gap>=best)continue
       if(shell&&Math.abs(ray.origin.distanceTo(point)-shell.distance)>.004+7*radius)continue
-      selected=index
+      const t=a.distanceTo(point)/Math.max(1e-12,a.distanceTo(b))
+      const at=network.offsets[index]+i-1+Math.min(1,t)
+      selected={route:index,level:value(network.relative,at)}
       best=gap
     }
   }
-  if(selected!=null)return {route:selected}
+  if(selected)return selected
   if(shell){
     const attached=shell.wall&&network.arbor?.assigned.get(shell.wall)
-    return {label:shell.wall?.label,key:shell.key,route:attached?.route}
+    return {label:shell.wall?.label,key:shell.key,route:attached?.route,level:shell.level,inlet:shell.inlet}
   }
 }
 
-export function reading(model:VascularModel,index:number,sample:Vitals,source?:import('../../simulation/regional.ts').Concentrations){
+export function reading(model:VascularModel,index:number,sample:Vitals,source?:import('../../simulation/regional.ts').Concentrations,at?:Measurement){
   const edge=model.branches[index]
-  const ml=60*regionalFlow(edge,sample)
+  const junction=at?.inlet==null?undefined:model.arbor?.confluences.get(at.inlet)
+  const ml=60*(junction?junction.routes.reduce((sum,i)=>sum+regionalFlow(model.branches[i],sample),0):regionalFlow(edge,sample))
   const value=ml.toLocaleString('en-US',{maximumFractionDigits:ml<10?2:0})
-  const level=source?.unavailable?undefined:source?.levels[index]
+  const level=!source||source.unavailable?undefined:at?.level??source.levels[index]
   const label=source?.estimated?'Estimated tracer':'Tracer'
-  return edge.name+' · '+value+' mL/min (model)'+(level!=null?' · '+label+' '+level.toFixed(2)+' relative':'')
+  return (junction?.name??edge.name)+' · '+value+' mL/min (model)'+(level!=null?' · '+label+' '+level.toFixed(2)+' relative':'')
 }

@@ -40,6 +40,7 @@ export function perfuse(model: VascularModel, tick: number, selected: number | n
     const parent=station(source?.levels[index]??0,source?.gradient?.[index]??0,t)
     const product=station(source?.products?.[index]??0,source?.productGradient?.[index]??0,t)
     const total=parent+product
+    model.relative[slot]=parent
     tracer.setXYZW(slot,attenuation(product),t*volumes[index].transit,attenuation(total),total?product/total:0)
     return attenuation(parent)
   }
@@ -108,6 +109,7 @@ export function perfuse(model: VascularModel, tick: number, selected: number | n
       product+=value.product*feed.share
     }
     const total=parent+product
+    model.relative[slot]=parent
     tracer.setXYZW(slot,attenuation(product),0,attenuation(total),total?product/total:0)
   }
   model.texture.needsUpdate=true
@@ -334,7 +336,7 @@ export function streams(scene?: WebGLRenderTarget) {
     const slack=Math.min(.0035,4*(camera.top-camera.bottom)/canvas.clientHeight)
     const match=probe(ray.ray,network,atlas.parts,scene?sample.lung.breath:0,stance,slack,scene?expansion(sample):1,muscles.move)
     if(match?.route!=null){
-      const summary=reading(network,match.route,sample,source)
+      const summary=reading(network,match.route,sample,source,match)
       match.label=match.label?match.label+' · Region '+summary:summary
     }
     return match

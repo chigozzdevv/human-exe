@@ -6,6 +6,13 @@ import type { Bed } from './bed.ts'
 
 type Circuit=ReturnType<typeof walls>
 type Partition={record:WallRegion,link:Link}
+type Branch={stationAt:(t:number)=>number,to:string,flow:number,index:number}
+
+function inletFor(g:BufferGeometry){
+  if(!g.hasAttribute('tracerInlet'))
+    g.setAttribute('tracerInlet',new Float32BufferAttribute(new Float32Array(g.attributes.position.count*2).fill(-1),2))
+  return g.attributes.tracerInlet
+}
 
 // A depth-first interval selects every parent leading to a chosen vessel in one shader test.
 function subtrees(links:Link[]){
@@ -24,7 +31,7 @@ function subtrees(links:Link[]){
   return {first,last}
 }
 
-export function bind(packed:Arbor,parts:Map<string,Mesh>,circuit:Circuit,high:boolean,branches:{stationAt:(t:number)=>number}[]) {
+export function bind(packed:Arbor,parts:Map<string,Mesh>,circuit:Circuit,high:boolean,branches:Branch[]) {
   const {order,links,fields}=packed
   const groups=order.map(key=>{
     const wall=parts.get(key)!
@@ -145,14 +152,31 @@ export function bind(packed:Arbor,parts:Map<string,Mesh>,circuit:Circuit,high:bo
     stream(tube,graft,Float32Array.from(channels),Float32Array.from(phases),Uint16Array.from(sleeves))
   }
 
+  // Both vertebral arteries feed the common basilar trunk despite the single parent used for surface timing.
+  const basilar=new Set<number>()
+  const confluences=new Map<number,{name:string,routes:number[]}>()
+  for(const {patch,parent}of links){
+    if(byId[patch].record.label==='Basilar artery'||basilar.has(parent))basilar.add(patch)
+  }
+  if(basilar.size){
+    const feeds=branches.filter(b=>b.to==='basilar')
+    const total=feeds.reduce((sum,b)=>sum+b.flow,0)
+    if(feeds.length!==2||!(total>0))throw Error('Missing vertebral inflow')
+    const slot=circuit.mix(feeds.map(b=>({route:b.index,position:1,share:b.flow/total})))
+    confluences.set(slot,{name:'Basilar artery',routes:feeds.map(b=>b.index)})
+    for(const [record,g]of surfaces){
+      if(!basilar.has(assigned.get(record)!.patch))continue
+      const inlet=inletFor(g)
+      for(let i=record.first;i<record.first+record.count;i++)inlet.setXY(i,slot,-1)
+    }
+  }
+
   // Returning branches carry the inlet mixture up to their first confluence.
   function register(bed:Bed,wall:Mesh){
     const channel=branches.length+beds.length
     if(channel>=255)throw RangeError('Too many lumen channels')
     function map(g:BufferGeometry,first:number,count:number,id:number,node?:number){
-      if(!g.hasAttribute('tracerInlet'))
-        g.setAttribute('tracerInlet',new Float32BufferAttribute(new Float32Array(g.attributes.position.count*2).fill(-1),2))
-      const inlet=g.attributes.tracerInlet
+      const inlet=inletFor(g)
       for(let i=first;i<first+count;i++){
         const blend=node==null?bed.junction(i):bed.blend[node]
         const address=blend.feeds.length===1?blend.primary.address:circuit.mix(blend.feeds)
@@ -213,5 +237,5 @@ export function bind(packed:Arbor,parts:Map<string,Mesh>,circuit:Circuit,high:bo
     }
     assigned.clear()
   }
-  return {byId,grafts,flows,surfaces,beds,assigned,patch,register,dispose,order:ranges.first}
+  return {byId,grafts,flows,surfaces,beds,assigned,confluences,patch,register,dispose,order:ranges.first}
 }

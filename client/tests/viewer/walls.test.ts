@@ -6,10 +6,12 @@ import { Box3,Ray,Triangle,Vector3 } from 'three'
 import { surface,vertices } from '../../scripts/alignment/surface.ts'
 import { prepare,type Anatomy } from '../../src/viewer/atlas/assets.ts'
 import { probe,reading } from '../../src/viewer/flow/pick.ts'
+import { perfuse } from '../../src/viewer/flow/streams.ts'
 import { wallAt,type WallRegion } from '../../src/viewer/flow/walls.ts'
 import { cardiacOrigin,chestPoint } from '../../src/viewer/heart/motion.ts'
 import { posture,posePoint } from '../../src/viewer/muscle/joints.ts'
 import { regionalFlow } from '../../src/simulation/perfusion.ts'
+import { station } from '../../src/simulation/regional.ts'
 import { vitals } from '../../src/simulation/vitals.ts'
 
 function inspect(a:Anatomy){
@@ -94,6 +96,18 @@ for(const body of ['female','male'] as const){
         const leg={hip:-.281,knee:.617,activation:.72}
         const sample=vitals(.46),origin=cardiacOrigin(net)
         const pose=posture(body,{l:leg,r:leg,effort:1,phase:0})
+        const source={levels:new Float32Array(net.branches.length).fill(.5),gradient:new Float32Array(net.branches.length).fill(.4)}
+        perfuse(net,sample.seconds,null,source,sample)
+        for(const b of net.branches.filter(b=>b.to==='lCarotid'||b.to==='rCarotid'||b.from==='gut'&&b.to==='portal')){
+          for(const t of [.12,.41,.6,.86]){
+            const p=new Vector3()
+            b.sample(t,p)
+            const ray=new Ray(p,new Vector3(0,0,1))
+            const hit=probe(ray,net,a.parts,0,undefined,0)
+            assert.equal(hit?.route,b.index)
+            assert.ok(hit?.level!=null&&Math.abs(hit.level-station(.5,.4,t))<.015,b.name+' at '+t)
+          }
+        }
         for(const b of net.branches.filter(b=>b.to==='lCarotid'||b.to==='rCarotid'||b.from==='rFoot'&&b.to==='rAnkle')){
           const p=new Vector3()
           b.sample(.41,p)
@@ -102,6 +116,9 @@ for(const body of ['female','male'] as const){
           const ray=new Ray(q.add(new Vector3(0,0,1)),new Vector3(0,0,-1))
           const hit=probe(ray,net,a.parts,.85,pose,.0001)
           assert.equal(hit?.route,b.index,b.name)
+          assert.ok(hit?.level!=null&&hit.level>.09&&hit.level<.91,b.name+' local value '+hit?.level)
+          assert.ok(reading(net,b.index,sample,source,hit).endsWith(hit.level.toFixed(2)+' relative'))
+          assert.ok(!reading(net,b.index,sample,{...source,unavailable:true},hit).includes('relative'))
           const flow=60*regionalFlow(b,sample)
           assert.ok(reading(net,b.index,sample).includes(Math.round(flow).toLocaleString('en-US')+' mL/min'))
         }
