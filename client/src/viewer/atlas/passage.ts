@@ -2,7 +2,7 @@ import {
   Mesh, OrthographicCamera, PlaneGeometry, ShaderMaterial,
   Vector3, WebGLRenderTarget, type WebGLRenderer,
 } from 'three'
-import { intestinalPhase } from '../../player/transit.ts'
+import { clearanceAt,intestinalPhase } from '../../player/transit.ts'
 import { focusFold,registerVillus,bendView } from '../gut/site.ts'
 import { leadingSip } from '../../simulation/oral.ts'
 import type { Frame, Pose } from '#player'
@@ -107,7 +107,7 @@ export function guided(a: Anatomy, base: Framing, frame: Frame, aspect=1.5, rena
       if(renal){
         const unit=renal.sides[1]
         const {pelvis,canal,organ}=unit
-        const kidney=approach(hepatic,organ,.124*portrait,view==='end'?1:ease(p,.798,.86),2.95,.07)
+        const kidney=approach(hepatic,organ,.124*portrait,view==='end'?1:ease(clearanceAt(p).kidney,.798,.836),2.95,.07)
         const nephron=filter?renalPose(kidney,unit,frame,aspect):kidney
         if(view==='liver') return nephron
         const outlet=approach(nephron,pelvis.getPointAt(ease(p,.548,.638)),.113*portrait,ease(p,.541,.608),2.92,.08)

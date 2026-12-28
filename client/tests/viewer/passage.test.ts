@@ -2,11 +2,11 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { Vector3 } from 'three'
+import { Vector3,OrthographicCamera } from 'three'
 import { directed } from '#events'
 import { session } from '#player'
 import { reply } from '#assistant'
-import { coffeeTransport } from '../../src/simulation/caffeine/transport.ts'
+import { coffeeTransport,coffeePlace,coffeeDetail,coffeeCue } from '../../src/simulation/caffeine/transport.ts'
 import { vitals } from '../../src/simulation/vitals.ts'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { cardiacScene } from '../../src/viewer/heart/index.ts'
@@ -14,7 +14,8 @@ import { decodeHeart } from '../../src/viewer/heart/surface.ts'
 import { circulationView,passageLight } from '../../src/viewer/flow/course.ts'
 import { passageLimit,passageMarkers } from '../../src/viewer/flow/markers.ts'
 import { circuitLight,circuitPath,circuitPose } from '../../src/viewer/medicine/circuit.ts'
-import type { Handoff } from '../../src/player/transit.ts'
+import { frameCamera } from '../../src/viewer/atlas/journey.ts'
+import { clearanceAt,type Handoff } from '../../src/player/transit.ts'
 import { chestPoint } from '../../src/viewer/heart/motion.ts'
 
 for(const body of ['female','male'] as const)test(body+' carries the view and tracer through the same pulmonary circuit',async()=>{
@@ -34,6 +35,33 @@ for(const body of ['female','male'] as const)test(body+' carries the view and tr
       assert.equal(!!lung,detail==='anatomy')
       const motion={vital:vitals(4.72),heart}
       heart.align(motion.vital)
+      const camera=new OrthographicCamera()
+      const artery=circuitPath(net,'renal')
+      const left=net.kidneys.find(k=>k.side==='l')!
+      artery.point(1,p)
+      left.bed.sample(0,q)
+      assert.ok(p.distanceTo(q)<1e-5,id+' renal artery meets kidney')
+      left.bed.sample(left.supply.t,p)
+      left.unit.inlet.getPointAt(0,q)
+      assert.ok(p.distanceTo(q)<1e-5,id+' renal bed meets afferent arteriole')
+      for(const aspect of [.48,1.5]){
+        for(let i=613;i<=892;i++){
+          const {path}=clearanceAt(i/1000)
+          if(!path||path.weight<.96)continue
+          const pose=circuitPose(net,junction,aspect,path,motion)
+          if(path.renal){
+            artery.point(path.renal,p)
+            chestPoint(p,heart.fit.origin,motion.vital.lung.breath,p)
+          }else course.point(path.t,p,motion)
+          frameCamera(camera,pose,aspect,4)
+          p.project(camera)
+          assert.ok(Math.abs(p.x)<.9&&Math.abs(p.y)<.74,id+' return at '+i+' / '+aspect)
+          const light=circuitLight(net,path)
+          const branch=path.renal>.17?artery.route.find((_,k)=>path.renal<=artery.marks[k+1]):
+            steps.find(s=>path.t<s.end)?.branch
+          assert.ok(branch&&light[branch.index]>light[steps.at(-1)!.branch.index],id+' emphasis at '+i)
+        }
+      }
       for(const name of ['renal','forearm','thigh','duct'] as const){
         const {point,marks,route}=circuitPath(net,name)
         for(let i=1;i<marks.length;i++){
@@ -120,5 +148,27 @@ test('directed circulatory replays use the named segment of the current edit',()
       assert.match(reply(player,'What is happening here?',0),detail)
       player.restore()
     }
+  }
+})
+
+test('both caffeine drinks can replay the liver to kidney circuit and resume the original view',()=>{
+  for(const event of ['coffee','energy-drink-caffeine']){
+    const player=session(directed(event),{event,route:'oral',body:'female',horizon:480,seconds:30,halfLife:5,focus:'brain'})
+    player.seek(11.3)
+    const before=player.snapshot()
+    assert.match(reply(player,'Replay how it gets from the liver to the kidneys at half speed',100),/0.5×/)
+    const {film,clip}=player.current()
+    assert.ok(clip&&clip.end>film)
+    const order:string[]=[]
+    for(let i=0;i<200;i++){
+      player.clock.tick(100+(clip.end-film)*10*i)
+      const f=player.current(),site=coffeePlace(f)
+      if(order.at(-1)!==site)order.push(site)
+      assert.doesNotMatch(coffeeDetail(f),/carotid/)
+      if(['blood','heart','lungs'].includes(site))assert.match(coffeeCue(f),/Liver to kidneys/)
+    }
+    assert.deepEqual(order,['conversion','blood','heart','lungs','heart','blood','kidney','glomerulus'])
+    player.restore()
+    assert.deepEqual(player.snapshot(),before)
   }
 })

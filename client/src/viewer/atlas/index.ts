@@ -7,7 +7,7 @@ import { microscope } from '../micro/index.ts'
 import { cranial, detail as magnification, medicinePose, neuralPose, weights } from '../medicine/camera.ts'
 import { resistanceVisit } from '../muscle/resistance.ts'
 import { circuitLight,circuitPose } from '../medicine/circuit.ts'
-import { intestinalPhase,transitAt } from '../../player/transit.ts'
+import { clearanceAt, intestinalPhase,transitAt } from '../../player/transit.ts'
 import { passageLight,organLight } from '../flow/course.ts'
 import { vascularFlow } from '../medicine/transport.ts'
 import { endocrine,endocrinePose,closeup } from '../endocrine/index.ts'
@@ -438,7 +438,8 @@ export function createAtlas(renderer: WebGLRenderer) {
       }
     }
     const action=med??observation?.visit
-    const vascular=action&&!observation?.axis?transitAt(action,observation?.exposure?.spec.route):undefined
+    const transfer=auto?.view==='liver'&&!auto.inspecting&&tracer?.field?clearanceAt(auto.progress):undefined
+    const vascular=action&&!observation?.axis?transitAt(action,observation?.exposure?.spec.route):transfer?.path
     const dye=tracer?{levels:tracer.levels,products:tracer.field?.products}:med??observation?.colorant
     const tissue=action && weights(action,med?.binding??observation?.binding)
     const lensAction=action&&!action.locked&&magnification(action)
@@ -529,7 +530,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       }
       const delivery=tracer
       const hepatic=n===0&&delivery&&auto?.view==='liver'&&!auto.inspecting?
-        (base:typeof frame.framing)=>slides.hepatic(a).guided(base,auto,delivery,w/h):undefined
+        (base:typeof frame.framing)=>slides.hepatic(a).guided(base,auto,delivery,w/h,transfer?.hepatic):undefined
       let pose = auto && action && n===0 ? medicinePose(a,frame.framing,w/h,action,urine?.renal,locomotor?.select(false).site,respiration?.chest,observation,sac?.focal,hormonal?.region.site,lymph?.node,skin?cuticle?.site.venous.p:undefined)
         : auto && observation && n===0 ? chestPose(a,frame.framing,w/h,observation,respiration?.chest,sac?.focal)
         : auto ? guided(a,frame.framing,auto,w/h,urine?.renal,{vital:physiology,heart:pump},!!tuft,hepatic) : frame.framing
@@ -610,15 +611,15 @@ export function createAtlas(renderer: WebGLRenderer) {
       const immersion=Math.max(corpuscle,interior*(1-ease(camera.top-camera.bottom,.003,.027)))
       const transit=guiding?auto.progress:action?.site==='lacteal'?undefined:
         intestinal>.66?intestinal-1:n===0&&action?.site==='portal'&&!action.locked?-.21+.31*action.phase:undefined
-      const hepatic=directed&&auto.view==='liver'&&tracer?.field?
-        ease(auto.progress,.018,.093)*(1-ease(auto.progress,.778,.836)):n===0&&action&&tissue?tissue.hepatic:0
+      const hepatic=directed&&transfer?
+        ease(transfer.hepatic,.018,.093)*(1-ease(transfer.hepatic,.778,.836)):n===0&&action&&tissue?tissue.hepatic:0
       const opening=hepatic?{organ:'liver',weight:hepatic}:undefined
       const skull=n===0&&!opening?cranialExposure(surface,depth,camera,a.bounds.get('brain')):0
       const layer=skull?{organ:'skull',weight:skull}:opening
       const link=n===0?vascular:undefined
       const light=link?circuitLight(a.vessels!,link):transit!=null?passageLight(a.vessels!,transit):opening?organLight(a.vessels!,opening):undefined
       const follow=escort?slides.corpus(a).illuminate(exit,escort*ease(link?.gastric??1,.471,.724),light)
-        : hepatic&&auto?slides.hepatic(a).illuminate(action?.site==='sinusoid'?action.phase:auto.progress,light):undefined
+        : hepatic&&auto?slides.hepatic(a).illuminate(action?.site==='sinusoid'?action.phase:transfer?.hepatic??auto.progress,light):undefined
       const route=follow?.light??light
       const aperture=transit==null?0:ease(transit,-.34,-.251)*(1-ease(transit,.086,.184))
       const through=guiding?auto.progress:link?.t??0
@@ -639,12 +640,13 @@ export function createAtlas(renderer: WebGLRenderer) {
         }
       }
       const detailWall=viewHeart>.001 && (across||pose.span<.61) ? pump?.wall:undefined
+      const returning=link?.returning?link.weight:0
       const chest=tracking?tracking*ease(through,0,.225)*(1-ease(through,.703,.88)):
         auto && pump && (observation||auto.view==='heart'||auto.view==='blood')?viewHeart*.68:0
       const neuralChest=!!surface.focus&&['nerve_vagus','nerve_phrenic','nerve_cardiac','nerve_pulmonary'].includes(surface.focus)
       const lung=pulmonaryPart(surface.focus)
       const pulmonary=n===0 && !!respiration && surface.surface==='glass' && (lung || neuralChest || !surface.focus &&
-        (surface.system==='organs'||surface.system==='all') && (!!observation&&!action||!!tissue?.thorax||auto?.view==='blood'||!auto&&pose.span<.9))
+        (surface.system==='organs'||surface.system==='all') && (!!observation&&!action||!!tissue?.thorax||auto?.view==='blood'||link?.returning||!auto&&pose.span<.9))
       const ventilation=pulmonary && observation ? (1-ease(pose.span,.46,.87))*.85*(tissue?.thorax??1)*(1-.62*tracking):0
       const filtration=n===0 && urine && surface.surface==='glass' ?
         (urinaryPart(surface.focus)?1:auto&&tissue?tissue.urinary:renalView(auto))*(1-isolate):0
@@ -660,14 +662,14 @@ export function createAtlas(renderer: WebGLRenderer) {
       if(atlas&&(cortex?.body!==mesh||cortex.brain!==atlas))cortex=cortexLayer(mesh,atlas)
       const overlays=atlas?cortex?.parts:fed?alimentary?.moving:undefined
       render.paint(mesh,surface,camera,clock,frame.cut,frame.unsettled || between || !!auto?.playing,Math.max(isolate,immersion),out,!!tracer||!!med,
-        Math.max(chest,escort,exposure,filtration,ventilation,aperture,tissue?.liver??0,surface.focus?.startsWith('nerve_')?.5:0),detailWall,filtration>.42,pulmonary,physiology,stance,overlays,Math.max(escort,tracking?chest:0),layer)
+        Math.max(chest,returning,escort,exposure,filtration,ventilation,aperture,tissue?.liver??0,surface.focus?.startsWith('nerve_')?.5:0),detailWall,filtration>.42,pulmonary,physiology,stance,overlays,Math.max(escort,returning,tracking?chest:0),layer)
       const pelvis=localView(surface.focus)&&surface.surface==='glass'
       if (n===0 && (!surface.focus||pelvis) && surface.surface!=='slice') {
         const foreground=Math.max(tissue?.gut??0,tissue?.urinary??0)*(1-tracking)*(1-escort)
         const strength = pelvis?1:tracer ? Math.min(1,.22+tracer.systemic*.07) : observation ? .88-.74*foreground : surface.system==='vessels' ? .94 : surface.system==='all' && surface.surface==='glass' ? .19 : 0
-        blood.draw(renderer,camera,a.vessels!,clock,strength*(1-isolate)*(1-immersion),surface.route,levels,out,products,physiology,stance,pump&&surface.surface==='glass'?viewHeart:0,pelvis?'pelvic':undefined,route,Math.max(filtration,interior,hepatic,foreground,escort),follow,observation?.effort?.load)
+        blood.draw(renderer,camera,a.vessels!,clock,strength*(1-isolate)*(1-immersion),surface.route,levels,out,products,physiology,stance,pump&&surface.surface==='glass'?viewHeart:0,pelvis?'pelvic':undefined,route,Math.max(filtration,interior,returning,hepatic,foreground,escort),follow,observation?.effort?.load)
       }
-      if(pulmonary) respiration?.draw(renderer,camera,out,physiology,(1-isolate)*(neuralChest?.55:1)*(1-lungPass*.36),neuralChest?null:surface.focus,med?med.site==='lungs'&&med.route==='inhaled'&&med.effect!=='aerosol':!air&&!!observation||lung,auto,action?.site,air,sac?.field,observation?.physiology)
+      if(pulmonary) respiration?.draw(renderer,camera,out,physiology,(1-isolate)*(neuralChest?.55:1)*(1-lungPass*.36)*(link?.returning?returning*(1-ease(link.renal,0,.693)):1),neuralChest?null:surface.focus,med?med.site==='lungs'&&med.route==='inhaled'&&med.effect!=='aerosol':!air&&!!observation||lung,auto,action?.site,air,sac?.field,observation?.physiology)
       if(n===0 && observation && effort && effort.weight>.001)locomotor?.draw(renderer,camera,out,observation,effort,stance)
       if(n===0&&gland&&hormonal&&tissue?.hormone)hormonal.draw(renderer,camera,out,tissue.hormone,gland,clock)
       if(n===0&&lymph&&fat!=null&&tissue?.lymph)lymph.draw(renderer,camera,out,tissue.lymph,clock,fat)

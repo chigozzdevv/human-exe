@@ -119,6 +119,7 @@ The combined control fades after three seconds of inactivity during playback. Po
 | “What changed in the last 30 minutes?” | Compare the available values at two source times within the selected interval. |
 | “Replay where it entered the blood at half speed.” | Play the relevant chapter at 0.5× with a return point. |
 | “Replay the lungs” | Follow a pulmonary route from the right heart toward the left heart. The right heart, left heart and carotid passage can also be replayed separately. |
+| “Replay how it gets from the liver to the kidneys at half speed” | Follow hepatic venous return through the heart and lungs, then follow the aorta, left renal artery and a representative kidney filter. “Replay recirculation” selects the same passage. |
 | “Replay the brain capillary at half speed” | Follow the branching vessels toward the tissue window. “Replay the arteriole” and “Replay venous return from the brain” cover the approach and the return. |
 | “What if caffeine cleared faster?” | Compare the caffeine model at a three-hour half-life against the selected run. The slower comparison uses eight hours. |
 | “How many receptors are occupied?” | Explain the limit of the structural view. The experiment supplies no individual occupancy measurement. |
@@ -160,8 +161,8 @@ These are the boundaries produced by the [current edit](data/parameters/caffeine
 | 16.23–18.36 | 27.25 min, held | Inspect cortical tissue and the cellular context. |
 | 18.36–21.04 | 27.25 min, held | Inspect a receptor and its binding pocket. |
 | 21.04–24.63 | 27.25–120 min | Pull back from the sample and re-establish the whole body. |
-| 24.63–27.76 | 120–420 min | Revisit metabolism, products and renal handling. |
-| 27.76–30 | 420–480 min | Return to the whole body and account for what remains. |
+| 24.63–27.76 | 120–420 min | Follow metabolism and venous return through the heart and lungs, then enter the renal supply. |
+| 27.76–30 | 420–480 min | Follow filtration, tubular return and drainage, then pull back to the whole body. |
 
 The camera order is editorial. Caffeine can enter circulation before the camera visits a vessel. Processing in the liver continues long before the liver close-up. Holding the brain frame makes the structural explanation legible without assigning the animation a measured binding time.
 

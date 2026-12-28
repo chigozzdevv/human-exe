@@ -1,12 +1,13 @@
 import type { Experience } from '#events'
-import { inflow, outflow, pulmonary, returning } from './transit.ts'
+import { hepaticShare, inflow, outflow, pulmonary, returning } from './transit.ts'
 import type { Film, Body } from './types.ts'
 
 const details = new Map<string,[string,number,string,number]>([
-  ['transformation',['liver',.263,'liver',.75]],
-  ['sinusoid',['liver',.13,'liver',.78]],
+  ['transformation',['liver',.263*hepaticShare,'liver',.75]],
+  ['sinusoid',['liver',.13*hepaticShare,'liver',.78]],
   ['swallow',['body',0,'body',1]],
-  ['kidney',['liver',.73,'end',.82]],
+  ['recirculation',['liver',.739*hepaticShare,'liver',.957]],
+  ['kidney',['liver',.73*hepaticShare,'end',.82]],
   ['filtration',['liver',.875,'end',.464]],
   ['reabsorption',['end',.054,'end',.51]],
   ['drainage',['end',.431,'end',.856]],

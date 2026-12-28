@@ -28,7 +28,7 @@ export function renalView(frame?:Frame) {
   if(!frame) return 0
   if(['kidney','glomerulus','tubule','bladder','ureter'].includes(frame.view)) return 1
   if(frame.inspecting || frame.run.track || !frame.run.field) return 0
-  if(frame.view==='liver') return ease(frame.progress,.67,.83)
+  if(frame.view==='liver') return ease(frame.progress,.815,.883)
   if(frame.view==='end') return 1-ease(frame.progress,.72,.96)
   return 0
 }

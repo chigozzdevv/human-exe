@@ -83,8 +83,27 @@ export function circuitPath(network:VascularModel,name:Path) {
   return cache[name]??=segment(network,name)
 }
 
+function recirculation(net:VascularModel,base:Framing,path:Handoff,portrait:number,motion:Motion) {
+  const view=circulationView(net)
+  const core=cardiacOrigin(net)
+  const center=new Vector3()
+  const toward=path.renal
+  const sweep=ease(path.t,.156,.454)
+  const zoom=ease(toward,.048,.972)
+  const turn=ease(path.t+.47*toward,.34,1.164)
+  view.point(path.t,center,motion)
+  if(toward){
+    circuitPath(net,'renal').point(toward,center)
+    chestPoint(center,core,motion.vital.lung.breath,center)
+  }
+  center.lerp(core,(.54+.18*sweep)*(1-ease(toward,0,.46)))
+  const span=(.349-.106*sweep+.072*ease(path.t,.5,.689))*(.089/.315)**zoom
+  return approach(base,center,span*portrait,path.weight,.204+2.68*turn,.108)
+}
+
 export function circuitPose(net:VascularModel,base:Framing,aspect:number,path:Handoff,motion:Motion,inlet?:number) {
   const portrait=1/Math.min(1,aspect**.81)
+  if(path.returning)return recirculation(net,base,path,portrait,motion)
   const start={...base,yaw:.42,pitch:.065,shift:0}
   const chest=circulationView(net).camera(start,path.t,portrait,motion)
   let target=chest
@@ -99,8 +118,12 @@ export function circuitPose(net:VascularModel,base:Framing,aspect:number,path:Ha
   return approach(base,target.center,target.span,path.weight,target.yaw,target.pitch)
 }
 
-export function circuitLight(net:VascularModel,{t,weight,renal,gastric,entry,brachial}:Handoff){
+export function circuitLight(net:VascularModel,{t,weight,renal,gastric,entry,brachial,returning}:Handoff){
   const light=passageLight(net,t)
+  if(returning){
+    for(const {branch,start,end}of circulationView(net).steps)
+      if(start>=.718||end<=.066)light[branch.index]=.18
+  }
   if(renal||gastric!=null||brachial!=null||entry&&entry.progress<1){
     const {route,marks,muscle}=circuitPath(net,entry?.region??(gastric!=null?'gastric':brachial!=null?'brachial':'renal'))
     const x=gastric!=null?ease(gastric,0,.645):entry?.progress??brachial??renal
@@ -109,6 +132,10 @@ export function circuitLight(net:VascularModel,{t,weight,renal,gastric,entry,bra
     for(const [k,e] of route.entries()){
       const intensity=ease(x,marks[k]-.147,marks[k])*(1-ease(x,marks[k+1],marks[k+1]+.151))
       light[e.index]+=amount*(.288+1.435*intensity)
+    }
+    if(renal){
+      const bed=net.kidneys.find(k=>k.side==='l')?.bed
+      if(bed)light[bed.index]+=1.9*ease(renal,.78,1)
     }
     if(muscle)light[muscle.bed.index]+=1.84*ease(x,.864,1)
   }

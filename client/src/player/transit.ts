@@ -36,6 +36,7 @@ export interface Handoff {
   t:number
   weight:number
   renal:number
+  returning?:boolean
   gastric?:number
   brachial?:number
   entry?:{region:Inlet,progress:number}
@@ -80,4 +81,27 @@ export function transitAt(v:Visit,route?:string):Handoff|undefined{
   if(site==='stomach'&&from==='heart'&&next==='gland'&&v.effect==='gastric')
     return {t:.699,weight:1-smooth(.825,1),renal:0,gastric:p}
   if(site==='kidney'&&(from==='artery'||from==='heart'))return {t:.699,weight:1-smooth(.59,.989),renal:smooth(0,.87)}
+}
+
+const fraction=(p:number,a:number,b:number)=>Math.max(0,Math.min(1,(p-a)/(b-a)))
+const ramp=(u:number)=>u*u*(3-2*u)
+export const hepaticShare=.78
+
+// The camera follows the venous outlet, pulmonary circuit and renal supply on the same source clock.
+export function clearanceAt(p:number) {
+  const hepatic=Math.min(1,p/hepaticShare)
+  const kidney=.79+.21*fraction(p,.831,1)
+  const chest=fraction(p,.626,.777)
+  const supply=fraction(p,.777,.867)
+  const weight=ramp(fraction(p,.613,.669))*(1-ramp(fraction(p,.856,.892)))
+  const t=.143+(.699-.143)*chest
+  const path:Handoff|undefined=weight>0?{t,weight,renal:supply,returning:true}:undefined
+  const passage=path&&hepatic>=.802&&path.renal<.88?renalPassage(path):undefined
+  return {hepatic,kidney,path,passage}
+}
+
+function renalPassage({t,renal}:Handoff) {
+  if(t<inflow)return {place:'blood',action:'The hepatic veins drain into the inferior vena cava.'} as const
+  if(t<outflow)return passageAt(t)
+  return {place:'blood',action:renal?'The descending aorta supplies the left renal artery.':'The left ventricle sends blood into the aorta.'} as const
 }

@@ -1,4 +1,4 @@
-import { passageAt,intestinalPhase } from '../../player/transit.ts'
+import { clearanceAt,passageAt,intestinalPhase } from '../../player/transit.ts'
 import type { Frame } from '#player'
 import { circuit, exposure } from '../circulation.ts'
 import { type Balance,profile } from '../oral.ts'
@@ -32,7 +32,12 @@ export function coffeePlace(frame:Frame) {
   if(view==='brain')return p<.32?'brain':p<.713?'plasma':p<.881?'capillary':'barrier'
   if(view==='wide'&&p>=.201&&p<.626)return 'cerebral-return'
   if(view==='back'&&p>.4||view==='wide'&&p<.201||view==='cell'&&p<.44)return 'barrier'
-  if(view==='liver')return p<.195?'liver':p<.335?'sinusoid':p<.45?'hepatocyte':p<.543?'cyp':p<.815?'conversion':p<.89?'kidney':'glomerulus'
+  if(view==='liver'){
+    const {hepatic:u,kidney,passage}=clearanceAt(p)
+    if(passage)return passage.place
+    if(u<.802)return u<.195?'liver':u<.335?'sinusoid':u<.45?'hepatocyte':u<.543?'cyp':'conversion'
+    return kidney<.89?'kidney':'glomerulus'
+  }
   if(view==='end')return p<.164?'glomerulus':p<.46?'tubule':p<.597?'kidney':p<.748?'ureter':p<.84?'bladder':'body'
   return view
 }
@@ -60,19 +65,20 @@ export function coffeeCue(frame:Frame) {
     if(view==='heart') return 'Heart · Four chambers'
     if(view==='lungs') return 'Lungs · Gas exchange'
     if(view==='stomach') return !inspecting && p>.61 ? 'Stomach · Emptying' : 'Stomach · '+values.gastricMl!.toFixed(0)+' mL'
-    if(view==='glomerulus'||!inspecting&&(view==='end'&&p<.164||view==='liver'&&p>.89)) return 'Glomerulus · Filtration'
+    if(view==='glomerulus'||!inspecting&&(view==='end'&&p<.164||view==='liver'&&clearanceAt(p).kidney>=.89)) return 'Glomerulus · Filtration'
     const liver=view==='liver'&&!inspecting?coffeePlace(frame):view
     if(liver==='sinusoid')return 'Liver · Sinusoid'
     if(liver==='hepatocyte')return 'Liver cell · Reticulum'
     if(liver==='cyp')return 'CYP1A2 · Heme'
     if(view==='conversion')return 'Liver · Paraxanthine'
-    if(liver==='conversion'&&p>.746)return 'Liver · Venous return'
+    if(liver==='conversion'&&clearanceAt(p).hepatic>.746)return 'Liver · Venous return'
+    if(view==='liver'&&!inspecting&&clearanceAt(p).passage)return 'Blood · Liver to kidneys'
     if(view==='tubule'||view==='end'&&!inspecting&&p>=.164&&p<.46)return 'Tubule · Return to blood'
     if(view==='ureter') return 'Ureters · Drainage'
     if(view==='bladder') return 'Bladder · Storage'
     if(view==='end' && !inspecting && p>=.46 && p<.84)
       return p<.597?'Kidney · Collecting urine':p<.748?'Ureter · Drainage':'Bladder · Storage'
-    if(view==='kidney'||view==='liver'&&!inspecting&&p>.815||view==='end'&&p<.46)
+    if(view==='kidney'||view==='liver'&&!inspecting&&coffeePlace(frame)==='kidney'||view==='end'&&p<.46)
       return 'Kidneys · Filtration and return'
     if(view==='body' && !inspecting) return values.esophagus!>0 ? 'Oesophagus · Swallowing' :
       values.stomach!>0 ? 'Stomach · Mixing' : 'First sip'
@@ -89,9 +95,11 @@ export function coffeeCue(frame:Frame) {
     case 'receptor':
       if (!inspecting && (p<.075 || p>.93)) return 'Neuron · Cell membrane'
       return receptorPose(frame)==='adenosine'?'A₂A · Adenosine':'A₂A · Caffeine'
-    case 'liver':
-      if (inspecting || p<.34 || p>.9) return 'Liver · Caffeine breakdown'
-      return p<.611 ? 'Liver · Removing a methyl group' : 'Liver · Paraxanthine forms'
+    case 'liver': {
+      const phase=balance?clearanceAt(p).hepatic:p
+      if(inspecting||phase<.34||phase>.9)return 'Liver · Caffeine breakdown'
+      return phase<.611?'Liver · Removing a methyl group':'Liver · Paraxanthine forms'
+    }
     case 'end': return (minutes/60).toFixed(1).replace(/\.0$/,'')+' h · '+(values.gut!+values.systemic!).toFixed(1)+' mg left'
     case 'back': return 'Brain tissue'
     default: return 'Caffeine in circulation'
@@ -104,13 +112,17 @@ export function coffeeDetail(frame:Frame) {
   if(values.brain!=null) {
     const b=values as Balance
     const fmt=(v:number)=>v.toFixed(2)
-    if(view==='glomerulus'||!inspecting&&(view==='end'&&p<.164||view==='liver'&&p>.89))
+    if(view==='liver'&&!inspecting){
+      const {passage}=clearanceAt(p)
+      if(passage)return passage.action+' Gold follows caffeine and violet follows its breakdown products. The model has '+fmt(b.blood)+' mg of caffeine in circulation.'
+    }
+    if(view==='glomerulus'||!inspecting&&(view==='end'&&p<.164||view==='liver'&&clearanceAt(p).kidney>=.89))
       return 'From both kidneys, '+b.filtered.toFixed(3)+' mg/min of caffeine enters filtrate. Violet marks products. Blood cells stay inside the capillaries. The capsule and filtrate motion are illustrative.'
     if(view==='tubule'||view==='end'&&!inspecting&&p>=.164&&p<.46)
       return 'Gold follows unchanged caffeine. Across both kidneys, '+b.returned.toFixed(3)+' mg/min returns to blood and '+b.drainage.toFixed(4)+' mg/min travels on to the collecting system. The crossing represents the whole tubule. Violet combines the products.'
     if(view==='ureter'||view==='bladder'||view==='end'&&!inspecting&&p>=.46&&p<.84)
       return 'The ureters carry '+(b.ureterParent+b.ureterProduct).toFixed(3)+' mg equivalent. The bladder holds '+fmt(b.bladder)+' mg equivalent. The run has voided '+fmt(b.outside)+' mg equivalent.'
-    if(view==='kidney'||view==='liver'&&!inspecting&&p>.815||view==='end'&&p<.46)
+    if(view==='kidney'||view==='liver'&&!inspecting&&coffeePlace(frame)==='kidney'||view==='end'&&p<.46)
       return 'The kidney filters '+b.filtered.toFixed(3)+' mg/min of caffeine and returns '+b.returned.toFixed(3)+' mg/min. The bladder holds '+fmt(b.bladder)+' mg in caffeine equivalents, including products.'
     if(view==='heart') return 'Valves open when pressure upstream exceeds pressure downstream. Follow blood from the right heart through the lungs and back to the left heart.'
     if(view==='lungs') return 'Oxygen enters pulmonary blood as carbon dioxide leaves. This resting gas exchange continues while the blood carries dissolved caffeine.'

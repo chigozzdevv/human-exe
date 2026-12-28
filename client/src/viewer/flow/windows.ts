@@ -1,4 +1,4 @@
-import { intestinalPhase } from '../../player/transit.ts'
+import { clearanceAt,intestinalPhase } from '../../player/transit.ts'
 import type { Frame } from '#player'
 import { ease } from '../atlas/journey.ts'
 
@@ -23,5 +23,8 @@ export function closeup({view,progress:p,inspecting}:Pick<Frame,'view'|'progress
   if (view==='cell') return {tissue:'barrier',weight:1-ease(p,.32,.56),phase:.46+.54*ease(p,0,.56)}
   if (view==='back') return {tissue:'barrier',weight:ease(p,.31,.54),phase:1-.54*ease(p,.31,1)}
   if (view==='wide') return {tissue:'barrier',weight:1-ease(p,.106,.185),phase:.46*(1-ease(p,0,.162))}
-  if (view==='liver') return {tissue:'liver',weight:sinusoidWindow(p),phase:p}
+  if (view==='liver') {
+    const {hepatic:phase}=clearanceAt(p)
+    return {tissue:'liver',weight:sinusoidWindow(phase),phase}
+  }
 }
