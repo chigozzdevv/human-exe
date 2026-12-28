@@ -14,6 +14,9 @@ interface Engine {
   respiratory(phase: number, signal: number): number
   archived_volume(edge: number, revision: number): number
   blood_volume(edge: number, body?: number): number
+  regional_response(body:number,entry:number):number
+  regional_length():number
+  regional_step():number
   tracer(edge: number, minutes: number, half: number, absorption: number, body?: number): number
   peak(ka: number, ke: number): number
   systemic(ka: number, ke: number, hours: number): number
