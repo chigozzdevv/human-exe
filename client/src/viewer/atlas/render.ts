@@ -154,8 +154,8 @@ export function compositor(renderer: WebGLRenderer) {
           renderer.render(model.root,camera)
         }else if(selected)renderer.render(selected,camera)
       }
-      const aperture=tracing&&model.scale==='body'&&!state.focus&&!slice&&state.surface==='glass'
-        ?exposure*Math.max(0,Math.min(1,(.39-span)/.22)):0
+      const aperture=model.scale==='body'&&!state.focus&&!slice&&state.surface==='glass'
+        ?exposure*Math.max(0,Math.min(1,(.74-span)/.46)):0
       u.aperture.value=aperture
       if(aperture>0)lens.field.setSize(width,height)
       renderer.setRenderTarget(aperture>0?lens.field:out)

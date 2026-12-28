@@ -28,9 +28,9 @@ vec3 ground(vec2 uv){
  return base;
 }
 float occlusion(sampler2D buffer,vec2 uv,float d,float rBase){
- float count=mix(6.,24.,quality);
+ float count=mix(9.,24.,quality);
  float s=0.,w=0.;
- float spin=hash(gl_FragCoord.xy)*.68;
+ float spin=hash(floor(gl_FragCoord.xy))*.49;
  mat2 rot=mat2(-.737369,.67549,-.67549,-.737369);
  vec2 dir=vec2(cos(spin),sin(spin));
  for(int i=0;i<24;i++){
@@ -128,17 +128,27 @@ vec3 tissueLight(vec4 info,float d,float occ,vec2 uv){
  float spec=pow(sat(dot(n,vec3(-.32,.498,.806))),40.);
  float glint=pow(sat(dot(n,vec3(.78,.22,.584))),28.);
  float dep=smoothstep(-48.*unit,70.*unit,(.5-d)*range);
- vec3 lit=base*(.34+.68*diffuse+.18*fill)+vec3(.23,.15,.10)*spec + vec3(.28,.17,.10)*glint+vec3(.066,.042,.034)*rim;
+ vec3 lit=base*(.27+.81*diffuse+.15*fill)+vec3(.195,.161,.138)*spec+vec3(.17,.11,.075)*glint;
+ float wrap=sat(.46-.58*key);
+ float sideLight=pow(sat(dot(n,normalize(vec3(.77,.31,-.11)))),2.6);
+ float bounce=pow(sat(dot(n,normalize(vec3(-.56,-.7,.21)))),3.);
+ lit+=sideLight*vec3(.278,.176,.121)+bounce*vec3(.044,.069,.092);
  lit*=mix(vec3(.86,.77,.76),vec3(1.06,1.04,1.),dep);
  lit*=mix(vec3(.31,.18,.19),vec3(1.),occ);
- lit+=vec3(.17,.145,.148)*rim;
+ lit+=vec3(.147,.167,.19)*rim;
  lit+=vec3(.10,.025,.007)*(1.-n.z)*max(0.,-key);
  if(id>=21. || (id>0.&&id<13.)){
    float forward=pow(sat(dot(n,vec3(.68,-.09,.72))),3.1);
    float moist=pow(sat(dot(n,vec3(-.433,.31,.846))),117.);
    float warm=pow(1.-n.z,1.87)*sat(-key+.35);
    lit+=occ*(vec3(.28,.072,.046)*warm+.086*base*forward+vec3(.31,.288,.245)*moist);
-   lit+=base*.051*(1.-diffuse);
+   float tissueDepth=(1.-occ)*(.42+.58*wrap);
+   vec3 glow=base*vec3(.22,.076,.039)*wrap;
+   lit+=glow*(.45+.55*rim)+vec3(.132,.031,.014)*tissueDepth;
+   float wetness=sat(.69+micro*1.51);
+   vec3 r=reflect(vec3(0.,0.,-1.),n);
+   float window=streak(r,normalize(vec3(-.32,.89,.68)),.091,.53);
+   lit+=vec3(.246,.225,.201)*window*wetness*occ;
  }
  if(id==19.||id==20.){
    float gloss=pow(sat(dot(n,vec3(-.264,.431,.863))),84.);
@@ -195,7 +205,7 @@ void main(){
     contour=smoothstep(.24,.6,contour-od);
     float hasInside=step(.5,m);
     float k=smoothstep(0.,.24,opacity);
-    float weight=mix(1.,.32,hasInside);
+    float weight=mix(1.,mix(.31,.19,smoothstep(.41,1.74,span)),hasInside);
     vec3 sheen=(vec3(.16,.26,.347)*(.29+.27*depth+.46*direct)+vec3(.56,.72,.85)*rim*.46+reflected)*ao;
     vec3 glassColor=bg*(.51+.29*ao)+sheen*1.1 + vec3(.045,.055,.062)*depth;
     vec3 revealed=mix(color,glassColor,weight*k);
@@ -210,12 +220,20 @@ void main(){
    }
  }
  if(expose>0.){
-   float visible=smoothstep(.07,.72,length((uv-.5)*vec2(sceneSize.x/sceneSize.y,1.)));
-   float shade=mix(.66,.14,visible);
-   float depth=smoothstep(.007,.066,abs((.5-md)*range));
-   float soften=m==21.?.17:mix(.63,.85,depth);
-   vec3 ambient=mix(bg,bg*vec3(.68,.73,.78),chest);
-   color=mix(color,ambient,expose*mix(shade,soften,chest));
+   float radius=length((uv-.5)*vec2(sceneSize.x/sceneSize.y,1.));
+   float portal=1.-smoothstep(.09,.66,radius);
+   float close=1.-smoothstep(.16,.74,span);
+   float separation=abs((.5-md)*range);
+   float depth=smoothstep(.009+.026*span,.054+.073*span,separation);
+   float shade=.16+.42*portal+.24*depth;
+   float soften=m==21.?.09:mix(.54,.83,depth);
+   vec3 ambient=bg*mix(vec3(.61,.65,.71),vec3(.24,.226,.271),close);
+   vec3 reflected=vec3(.05,.019,.016)*portal;
+   float haze=sat(mix(shade,soften,chest));
+   float luminance=dot(color,vec3(.23,.68,.09));
+   color=mix(color,vec3(luminance),.24*haze*expose);
+   color=mix(color,ambient+reflected,expose*haze);
+   color*=1.-expose*close*.32*smoothstep(.27,.87,radius);
  }
  if(reveal>0.){
    vec4 organ=texture2D(organMap,uv);
@@ -243,7 +261,8 @@ void main(){
      color=mix(color,glaze,cranium*beneath*(density+.25*edge));
    }
  }
- float front=smoothstep(.012+.068*span,.034+.241*span,(.5-md)*range);
- float diffusion=aperture*front*(m==19.||m==20.?1.:.41)*(1.-reveal);
+ float separation=abs((.5-md)*range);
+ float defocus=smoothstep(.008+.051*span,.046+.174*span,separation);
+ float diffusion=aperture*defocus*(m==21.?1.-chest:1.)*(1.-reveal)*(1.-cranium);
  gl_FragColor=vec4(color+noise*(.013+min(1.,o+m)*.008),aperture>0.?diffusion:1.);
 }

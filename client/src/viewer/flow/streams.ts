@@ -273,6 +273,11 @@ export function streams(scene?: WebGLRenderTarget) {
         float foreground=smoothstep(min(.021,.059*span),min(.083,.28*span),(.5-sceneDepth)*range);
         transmission*=1.-.93*foreground*reveal*(1.-smoothstep(.97,1.48,data.w));
         if(keep<0.)transmission*=1.-chambers;
+        float followed=smoothstep(.97,1.47,data.w);
+        float defocus=smoothstep(.038*span+.001,.24*span+.023,separation);
+        float veil=reveal*(1.-followed)*(.19+.64*defocus);
+        transmission*=1.-veil;
+        tint=mix(tint,vec3(.154,.079,.107),.46*veil);
         float a=transmission*opacity*min(1.34,data.w)*(.51+.12*wave+.19*tracer+.12*local+.14*rim+.09*tracked+.11*lens);
         if(a<.012)discard;
         gl_FragColor=vec4(tint,min(.95,a));

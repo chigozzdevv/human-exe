@@ -1,6 +1,6 @@
 import { Mesh,PlaneGeometry,ShaderMaterial,Vector2,WebGLRenderTarget,type OrthographicCamera,type WebGLRenderer } from 'three'
 
-// The tissue pass stores the foreground blur weight in alpha and leaves the vessel depth buffer intact.
+// The tissue pass stores the distance blur in alpha and preserves vessel depth.
 export function foregroundLens(){
   const field=new WebGLRenderTarget(1,1,{depthBuffer:false})
   const row=field.clone()
@@ -32,7 +32,8 @@ export function foregroundLens(){
   screen.frustumCulled=false
   function resolve(renderer:WebGLRenderer,camera:OrthographicCamera,out:WebGLRenderTarget|null){
     const {width,height}=field
-    const sigma=Math.min(2.75,Math.max(1.16,height/486))
+    const sigma=1.96
+    const spacing=Math.max(1,Math.min(3.15,height/570))
     let sum=0
     for(let i=0;i<weights.length;i++){
       weights[i]=Math.exp(-.5*(i/sigma)**2)
@@ -41,12 +42,12 @@ export function foregroundLens(){
     for(let i=0;i<weights.length;i++)weights[i]/=sum
     row.setSize(width,height)
     uniforms.image.value=field.texture
-    uniforms.delta.value.set(1/width,0)
+    uniforms.delta.value.set(spacing/width,0)
     uniforms.finalPass.value=false
     renderer.setRenderTarget(row)
     renderer.render(screen,camera)
     uniforms.image.value=row.texture
-    uniforms.delta.value.set(0,1/height)
+    uniforms.delta.value.set(0,spacing/height)
     uniforms.finalPass.value=true
     renderer.setRenderTarget(out)
     renderer.render(screen,camera)
