@@ -31,7 +31,9 @@ export interface Specimen { id:string,script:Scene }
 interface Perspective {phase:number,local:boolean}
 export interface Molecular extends Specimen {
   chapter:string
+  stage:string
   protein:string
+  nearby?:{chapter:string,protein:string}
   sequence:Specimen[]
   phase:number
   camera:number
@@ -155,6 +157,13 @@ export function transition(stages:Specimen[],cursor:number,locked=false,host?:st
   return {id,script,weight,phase,camera,local:beside(i),overlap}
 }
 
+const tissues=[
+  ['kidney','tubule','glomerulus','carrier'],['brain','barrier','neuron','micrograph','contact'],
+  ['gut','absorption','lacteal'],['stomach','gland'],['pancreas','islet'],['liver','sinusoid'],
+  ['muscle','fibre','motor'],['lungs','airway','alveolus'],['adrenal','medulla'],['skin','sweat'],
+  ['artery','pressure'],['infusion','plasma','leukocyte','lipoprotein'],
+]
+
 export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots:Shot[],target?:CorticalTarget,embedded=false):Depiction {
   const anchors=[selection,...selection.then??[]]
   const stops=new Map<string,{group:number,position:number,interval:[number,number]}>()
@@ -180,7 +189,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
       if(!sample.length)throw Error('No molecular readings for '+id)
       const marker=residue(structure,script.omitLigand)
       const location=marker?'The highlighted residue is '+marker.label+', a structural landmark.':undefined
-      return {id,script,sample,molecules,structure,marker,location,protein:'',changes:[] as string[],digest:[structure.sha256,...molecules.map(m=>m.sha256)]}
+      return {id,script,sample,molecules,structure,marker,location,stage:'',protein:'',changes:[] as string[],digest:[structure.sha256,...molecules.map(m=>m.sha256)]}
     })
     const cortical=stages[0].script.cortical
     if(cortical&&at!=='barrier')throw Error('Missing cortical entry at '+at)
@@ -206,6 +215,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
       const key=stop('protein',script.title,index+.16,index+.484)
       stages[index].protein=key
       const stage=stages.length===1?chapter:stop('stage',script.title+' · Sequence',index+.045,index+.955,index+.372)
+      stages[index].stage=stage
       indexTerms(stage,[script.title,...script.aliases??[]])
       indexTerms(key,[structure.id,structure.name,structure.name.replace(/^Human /,'')])
       if(!structure.link)indexTerms(key,['PDB '+structure.id])
@@ -250,6 +260,16 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     }
     return {at,start,end,extra,host,chapter,stages,cortical}
   })
+  function nearest(o:Observation){
+    const site=o.inspection??o.medicine?.site??o.visit?.site
+    const group=site&&tissues.find(row=>row.includes(site))
+    const same=windows.filter(slot=>site?site===slot.at:o.progress>=slot.host[0]&&o.progress<slot.host[1])
+    const nearby=same.length?same:group?windows.filter(slot=>group.includes(slot.at)):[]
+    if(!nearby.length)return
+    const distance=(slot:typeof windows[number])=>Math.max(0,slot.start-o.progress,o.progress-slot.end)
+    const best=nearby.reduce((a,b)=>distance(a)<=distance(b)?a:b)
+    return {chapter:best.chapter,protein:best.stages[0].protein}
+  }
   const stages=windows.flatMap(w=>w.stages)
   const sequence=stages.map(({id,script})=>({id,script}))
   const timing=base.timing??linear(run,shots)
@@ -280,7 +300,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     const progress=(movement.camera-firstMolecule)/sequenceSpan
     const free=!comparison&&script.compounds&&progress>=0&&progress<1?
       script.compounds[split?Math.max(0,slot-1):Math.floor(progress*script.compounds.length)]:undefined
-    const molecular={...movement,host:at,transit:Math.min(1,Math.max(0,p)),hostZoom:frame.inspecting?1:hostZoom(o.progress,w),chapter,protein:stage.protein,sequence,free,pair:comparison?.index,change,
+    const molecular={...movement,host:at,transit:Math.min(1,Math.max(0,p)),hostZoom:frame.inspecting?1:hostZoom(o.progress,w),chapter,stage:stage.stage,protein:stage.protein,nearby:weight>.5?undefined:nearest(o),sequence,free,pair:comparison?.index,change,
       readings:values.flatMap(v=>v.key?[v.key]:[]),levels:values.map(v=>v.level),locked:!!lock,nativePhase:frame.inspecting?undefined:focus?.phase?.(o.progress)}
     const islet=at==='islet'&&!o.hormone
     const hormone=islet?{organ:'pancreas' as const,activity:0,concentration:0}:o.hormone

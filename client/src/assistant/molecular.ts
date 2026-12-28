@@ -19,6 +19,13 @@ export function activeReference(f:Frame){
   if(place==='receptor'||place==='adenosine')return receptorPose(f)==='adenosine'?'adenosine':'receptor'
 }
 
+export function directedFocus(player:Player){
+  const frame=player.current()
+  const site=player.event.journey?.place?.(frame)
+  if(site&&['liver','sinusoid','hepatocyte','conversion'].includes(site)&&player.event.views.cyp)return 'cyp'
+  return activeReference(frame)??'receptor'
+}
+
 export function inspectAtoms(player:Player,text:string){
   if(!atomic.test(text))return
   const f=player.current(),event=player.event
@@ -27,7 +34,7 @@ export function inspectAtoms(player:Player,text:string){
   const stage=state?.molecular
   const binding=(state?.visit??state?.medicine)?.site==='binding'
   if(stage&&(!binding||stage.weight>.5)){
-    const target=stage.weight>.5?stage.protein:'protein'
+    const target=stage.weight>.5?stage.protein:stage.nearby?.protein??'protein'
     player.inspect(target,true)
     const selected=event.depiction!.sample(player.current()).molecular!
     const model=protein(selected.script.structure)
@@ -35,7 +42,7 @@ export function inspectAtoms(player:Player,text:string){
     if(mark)return mark.label+' is highlighted as a structural landmark. No bound ligand is displayed here. '+selected.script.evidence
     return separation(model)+' '+selected.script.evidence
   }
-  const view=activeReference(f)??'receptor'
+  const view=directedFocus(player)
   const pose=event.journey?bindingSite(directedSites[view]):state?.binding??state?.medicine?.binding
   if(!pose)return
   player.inspect(event.journey?view:'binding',true)

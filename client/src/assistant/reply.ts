@@ -1,7 +1,7 @@
 import { directedSites } from '../simulation/sites.ts'
 import { orientation } from './orientation.ts'
 import { sampleAnswer } from './solution.ts'
-import { inspectAtoms,molecularAnswer } from './molecular.ts'
+import { directedFocus,inspectAtoms,molecularAnswer } from './molecular.ts'
 import { identifyStructure,molecularRequest } from '../simulation/molecular/terms.ts'
 import type { Player } from '#player'
 import { replayChapters,replayRange } from '../player/replay.ts'
@@ -66,7 +66,7 @@ for(const [view,id] of Object.entries(directedSites)){
 export function directedView(player:Player,request:string) {
   if(!player.event.journey)return
   const name=normalize(request).replace(/^(?:show|inspect|follow|take me to|go to|zoom into|focus on)(?: me)? /,'').replace(/^(?:the|a|an) /,'')
-  const view=molecularRequest(name)?'receptor':views.get(name)??name
+  const view=molecularRequest(name)?directedFocus(player):views.get(name)??name
   if(view&&!['wide','end','back'].includes(view)&&Object.hasOwn(player.event.views,view))return view
 }
 
@@ -129,7 +129,7 @@ export function reply(player: Player, raw: string, now: number): string {
   }
   const replay = text.match(/^(?:replay|show(?: me)?) (?:the )?([a-z0-9₂ ]+?)(?: part)?(?: (?:at )?(half speed))?$/)
   if (replay) {
-    const chapter = molecularRequest(replay[1])?'binding':processes.get(replay[1]) ??
+    const chapter = molecularRequest(replay[1])?(directedFocus(player)==='cyp'?'transformation':'binding'):processes.get(replay[1]) ??
       (replayChapters(event,player.cut).includes(replay[1])?replay[1]:views.get(replay[1]))
     if (!chapter || !replayRange(event,player.cut,chapter)) return 'That chapter is outside this edit.'
     const rate = replay[2] ? 0.5 : 1

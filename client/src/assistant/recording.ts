@@ -1,5 +1,5 @@
 import { namesSite } from '../simulation/sites.ts'
-import { identifyStructure } from '../simulation/molecular/terms.ts'
+import { identifyStructure,molecularRequest } from '../simulation/molecular/terms.ts'
 import { normalize } from './normalize.ts'
 import { account } from '../simulation/exposure/balance.ts'
 import { productBreakdown,productSummary } from '../simulation/exposure/products.ts'
@@ -83,7 +83,18 @@ export function answerRecording(player: Player, text: string, now: number) {
     }
     const guide=experience.guide?.(frame.body)??experience
     let selected:string|undefined
-    function resolve(target:string){
+    function resolve(target:string,replay=false){
+      const key=replay?target:target.startsWith('inspect ')?target.slice(8):undefined
+      if(key&&Object.hasOwn(guide.places,key))return key
+      const request=target.replace(/^(?:(?:show|follow|see|focus on|go to|zoom into|zoom in on|highlight|inspect|take me to)(?: me)? )?(?:the )?/,'')
+      const protein=['enzyme','protein','protein structure','molecular target','active site','structural landmark'].includes(request)
+      const current=state.molecular
+      if(current&&(molecularRequest(request)||protein)){
+        if(current.weight>.5)return protein?current.protein:replay?current.chapter:current.stage
+        const site=state.medicine??state.visit
+        if(guide.places.binding&&site?.site==='binding'&&(state.binding||state.medicine?.binding))return 'binding'
+        if(current.nearby)return protein?current.nearby.protein:current.nearby.chapter
+      }
       if(guide.places.binding){
         const site=state.medicine?.binding??state.binding
         if(site&&namesSite(site,target))return 'binding'
@@ -100,7 +111,7 @@ export function answerRecording(player: Player, text: string, now: number) {
     }
     if(text.startsWith('replay ')) {
       const at={place:text.slice(7).replace(/ (?:at )?half speed$/,'').replace(/ (?:part|section)$/,''),rate:text.endsWith('half speed')?.5:1}
-      const wanted=resolve(at.place)
+      const wanted=resolve(at.place,true)
       if(wanted && (Object.hasOwn(guide.sections,wanted)||Object.hasOwn(experience.clips??{},wanted))) {
         player.replay(wanted,at.rate,now)
         if(selected)player.signal(selected)

@@ -53,6 +53,37 @@ test('the same colour can denote a tracer in blood or an atom at higher magnific
   assert.match(reply(drink,'What do the colours mean?',0),/acetaldehyde/i)
 })
 
+test('a request for molecular detail follows the current organ and preserves the exact bookmark',()=>{
+  for(const body of ['female','male'] as const){
+    const p=open('paracetamol',body)
+    const d=p.event.depiction!
+    const [a,b]=d.clips!.protein6
+    p.seek(.5*(a+b)*p.cut.seconds)
+    const before=p.snapshot()
+    for(const question of ['Show me what happens at the molecular level','Show me the enzyme','Show me the closest atoms']){
+      reply(p,question,0)
+      const step=d.sample(p.current()).molecular!
+      assert.equal(step.host,'tubule')
+      assert.equal(step.id,'conjugate-efflux')
+      reply(p,'Go back',0)
+      assert.deepEqual(p.snapshot(),before)
+    }
+    reply(p,'Replay the molecular level at half speed',0)
+    assert.equal(p.current().clip?.chapter,'molecule2')
+    reply(p,'Go back',0)
+    p.seek(0)
+    p.inspect('kidney')
+    reply(p,'Show me the molecular level',0)
+    assert.equal(d.sample(p.current()).molecular?.host,'tubule')
+    const drink=open('coffee',body)
+    drink.inspect('hepatocyte')
+    reply(drink,'Show me the molecular level',0)
+    assert.equal(drink.current().view,'cyp')
+    reply(drink,'Replay the molecular level',0)
+    assert.equal(drink.current().clip?.chapter,'transformation')
+  }
+})
+
 test('a standalone sample keeps its own identity and returns to the same location',()=>{
   const p=open('paracetamol')
   p.seek(8)

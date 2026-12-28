@@ -97,8 +97,9 @@ test('every molecular sequence uses a real host, a pinned structure and its own 
         p.restore()
         assert.deepEqual(p.snapshot(),saved,key)
       }
+      const current=d.sample(p.current()).molecular!
       assert.match(reply(p,'Replay the molecular level at half speed',0),/^Replaying/,key)
-      assert.equal(p.current().clip?.chapter,'molecule',key)
+      assert.equal(p.current().clip?.chapter,current.chapter,key)
       assert.equal(p.current().rate,.5,key)
       const saved=p.snapshot()
       assert.deepEqual(session(p.event,plan,saved).snapshot(),saved,key)
@@ -131,15 +132,18 @@ test('every preparation on either body can inspect, identify, restore and replay
       const player=session(event,plan)
       player.seek(player.cut.seconds*.31)
       const saved=player.snapshot()
+      const live=d?.sample(player.current()),m=live?.molecular
+      const atPocket=(live?.medicine??live?.visit)?.site==='binding'&&(live?.medicine?.binding??live?.binding)
       const answer=reply(player,'Show me what happens at the molecular level',0)
       const f=player.current(),state=d?.sample(f)
-      const target=event.journey?'receptor':state?.molecular?'molecule':'binding'
+      const target=event.journey?'receptor':m&&m.weight>.5?m.stage:atPocket?'binding':m?.nearby?.chapter??'molecule'
+      if(m&&m.weight>.5)assert.equal(state?.molecular?.id,m.id,key)
       assert.ok(f.inspecting&&answer.length>0,key)
       assert.equal(f.view,target,key)
       assert.equal(f.source,session(event,plan,saved).current().source,key)
       const detail=reply(player,'What molecule am I looking at?',0)
       const site=state?.medicine?.binding??state?.binding
-      if(state?.molecular){
+      if(state?.molecular&&target!=='binding'){
         assert.equal(state.molecular.weight,1,key)
         assert.match(reply(player,'Where does the structure come from?',0),/PDB |AlphaFold prediction /,key)
         assert.ok(detail.includes(state.molecular.script.evidence),key)
@@ -153,7 +157,8 @@ test('every preparation on either body can inspect, identify, restore and replay
       assert.deepEqual(fresh.snapshot(),saved,key)
       assert.match(reply(fresh,'Replay the molecular level at half speed',0),/^Replaying /,key)
       assert.equal(fresh.current().rate,.5,key)
-      assert.equal(fresh.current().clip?.chapter,target==='receptor'?'binding':target,key)
+      const replay=target==='receptor'||target==='binding'?'binding':state!.molecular!.chapter
+      assert.equal(fresh.current().clip?.chapter,replay,key)
       runs++
     }
   }
