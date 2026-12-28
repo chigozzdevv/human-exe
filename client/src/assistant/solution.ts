@@ -1,4 +1,5 @@
 import type { Frame,Player } from '#player'
+import { asksWhere } from './orientation.ts'
 import { activeReference } from './molecular.ts'
 import { directedSites } from '../simulation/sites.ts'
 import { coffeePlace } from '../simulation/caffeine/transport.ts'
@@ -13,7 +14,7 @@ const count=/^(?:how many (?:molecules|ions|particles)(?: (?:of|in|are in) (.+?)
 const show=/^(show|inspect|open|replay|follow)(?: me)? (?:the |a |an )?(?:(.*?) )??(?:molecular |molecule |concentration |solute |blood |plasma )?sample(?: (?:of|in|from) (.+?))?(?: (?:at )?half speed)?$/
 const deposited=/^(?:isolate|extract|inspect|show|magnify|zoom into)(?: me)? (?:only |just )?(?:the |this |these )?(?:(?:bound|deposited|resolved|experimental) (?:molecule|drug|atoms?|ligand|components?|pose|structure)|ligand|cofactor)(?: alone| only)?$/
 const independent=/^(?:show|compare|inspect|open|switch to)(?: me)? (?:the |a )?(?:free|unbound|complete) (?:drug|molecule|structure|form)$/
-const details=/^(?:what (?:is this|molecule is this|am i (?:seeing|looking at)|does this mean|is happening(?: here)?|is going on)|what's (?:this|going on|happening(?: here)?)|explain (?:this|the sample)|where am i|identify|show readings|is (?:this|it) (?:real|accurate|measured))$/
+const details=/^(?:what (?:is this|molecule is this|am i (?:seeing|looking at)|does this mean|is happening(?: here)?|is going on)|what's (?:this|going on|happening(?: here)?)|explain (?:this|the sample)|identify|show readings|is (?:this|it) (?:real|accurate|measured))$/
 
 function parse(text:string){
   const query=text.replace(/ (?:are )?(?:(?:from |in |at )?here|(?:at|in|from) this (?:site|organ|region|reaction))(?= (?:at )?half speed$|$)/,'')
@@ -74,7 +75,7 @@ export function sampleAnswer(player:Player,text:string,now:number){
   if(!action&&!question&&!close&&!bound&&!separate){
     const v=frame.solute??frame.volume
     if(!v)return
-    if(details.test(text))return frame.volume?sampleText(frame.volume):singleText(v)
+    if(details.test(text)||asksWhere(text))return frame.volume?sampleText(frame.volume):singleText(v)
     if(/\b(colou?rs?|red|blue|yellow|white|gold)\b/.test(text)){
       const elements=new Set(v.model.atoms.map(a=>String(a[0])))
       if(v.model.hydration){elements.add('O');elements.add('H')}
