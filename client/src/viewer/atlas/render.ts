@@ -103,6 +103,7 @@ export function compositor(renderer: WebGLRenderer) {
     if(model.vessels) heart.copy(cardiacOrigin(model.vessels))
     const inside: Part[] = [],bones:Part[]=[]
     const cranium=opening?.organ==='skull'&&!slice
+    let selected:Part|undefined
     const crop=model.scale==='body'&&!slice&&span<1.23
     if(crop)region.frame(camera)
     try {
@@ -117,11 +118,13 @@ export function compositor(renderer: WebGLRenderer) {
         const bone=cranium&&(key==='skull'||key==='mandible'||key==='teeth')
         const which = bone?'bone':layer(key, model, state)
         mesh.visible=false
-        if(!which)continue
+        const reveal=opening&&!cranium&&opening.organ===key&&!slice
+        if(!which&&!reveal)continue
         const cull=crop&&!(stance&&mesh.geometry.hasAttribute('joints'))
         const rigid=key!=='heart'&&!overlays?.has(key)
         const margin=rigid?chestMargin(pulse.breath):.068
         if(cull&&!region.includes(mesh,margin))continue
+        if(reveal)selected=mesh
         mesh.visible = which === 'shell' && state.opacity > 0
         if (which === 'inner') inside.push(mesh)
         if (which === 'bone') bones.push(mesh)
@@ -142,9 +145,8 @@ export function compositor(renderer: WebGLRenderer) {
       renderer.setRenderTarget(inner)
       if (slice) section(inside, camera, plane)
       else renderer.render(model.root, camera)
-      const selected=!cranium&&opening?model.parts.get(opening.organ):undefined
       u.cranium.value=bones.length&&opening?opening.weight:0
-      u.reveal.value=selected?.visible&&!slice&&opening?opening.weight:0
+      u.reveal.value=selected&&opening?opening.weight:0
       if(bones.length||u.reveal.value>0){
         organ.setSize(width,height)
         renderer.setRenderTarget(organ)
@@ -152,7 +154,11 @@ export function compositor(renderer: WebGLRenderer) {
           for(const mesh of inside)mesh.visible=false
           for(const mesh of bones)mesh.visible=true
           renderer.render(model.root,camera)
-        }else if(selected)renderer.render(selected,camera)
+        }else if(selected){
+          const before=selected.visible
+          selected.visible=true
+          try{renderer.render(selected,camera)}finally{selected.visible=before}
+        }
       }
       const aperture=model.scale==='body'&&!state.focus&&!slice&&state.surface==='glass'
         ?exposure*Math.max(0,Math.min(1,(.74-span)/.46)):0

@@ -1,7 +1,9 @@
 import { Vector3 } from 'three'
 import type { Snapshot } from '../molecular/inspection.ts'
 import type { Anatomy } from './assets.ts'
-import { ease,type Framing } from './journey.ts'
+import { approach,ease,type Framing } from './journey.ts'
+import type { RespiratoryPose } from '../heart/motion.ts'
+import { posePoint,type Posture } from '../muscle/joints.ts'
 import { plasmaPort } from '../medicine/circuit.ts'
 
 const regions:Record<string,string>={
@@ -64,6 +66,18 @@ export type Crossing={
   from:string,to:string,shot:Snapshot,start:number,end:number,duration:number
 }
 
+export function crossingFocus(route:Crossing,t:number){
+  const departing=1-ease(t,.094,.414)
+  const arriving=ease(t,.463,.897)
+  const weight=Math.max(departing,arriving)
+  const organ=departing?route.from:route.to
+  const gut=['esophagus','stomach','small_intestine'].includes(organ)
+  const heart=organ==='heart'
+  const surface=organ==='skin'||organ==='brain'||gut||heart
+  const reveal=surface||!weight?undefined:{organ,weight:.91*weight}
+  return {reveal,gut:gut?weight:0,heart:heart?weight:0}
+}
+
 export function crossingFrame(route:Crossing,ms:number){
   const {from,to,start,end,duration}=route
   const same=from===to
@@ -83,13 +97,13 @@ export function relocate(source:Snapshot,target:Snapshot):Crossing|undefined {
   if(from===to&&start===end)return
   const duration=from===to?948:1160+(start>1||end>1?835:0)
   const {frame,tracer,observation:o}=source
-  const observation=o&&{mode:o.mode,progress:o.progress,inspection:'body',vital:o.vital,
+  const observation=o&&{mode:o.mode,progress:o.progress,inspection:'body',vital:o.vital,gut:o.gut,
     colorant:o.medicine??o.colorant,cue:o.cue,detail:o.detail}
   const body={...frame,view:'body',inspecting:true,pose:{pitch:0,yaw:0,zoom:1}}
   return {from,to,start,end,duration,shot:{frame:body,tracer,observation}}
 }
 
-function region(a:Anatomy,id:string,aspect:number,base:Framing){
+function region(a:Anatomy,id:string,aspect:number,base:Framing,stance?:Posture,breathing?:RespiratoryPose){
   const stretch=1/Math.min(1,aspect**.77)
   if(a.vessels){
     if(id==='plasma'||id==='infusion')return {center:plasmaPort(id).location(a.vessels),span:.141*stretch}
@@ -99,18 +113,34 @@ function region(a:Anatomy,id:string,aspect:number,base:Framing){
   if(!bounds||id==='skin')return base
   const {x,y,z}=bounds.getSize(new Vector3())
   const size=Math.max(.104,Math.min(.405,1.4*Math.max(x,y,z)))
-  return {center:bounds.getCenter(new Vector3()),span:size*stretch}
+  const rest=bounds.getCenter(new Vector3())
+  const center=id==='quadriceps_l'||id==='patella_l'?posePoint(rest,stance,id):breathing?.point(rest)??rest
+  return {center,span:size*stretch}
 }
 
-export function crossingPose(a:Anatomy,base:Framing,aspect:number,path:Crossing,t:number):Framing {
-  const start=region(a,path.from,aspect,base)
-  const end=region(a,path.to,aspect,base)
+function bearing(part:string){
+  return part==='kidney_l'?2.73:part==='ureter_l'||part==='bladder'?3.06:0
+}
+
+export function landing(start:Framing,target:Framing,progress:number,zoom:number){
+  if(target.span<start.span*.45||target.center.distanceTo(start.center)>.67*start.span)return target
+  const phase=ease(progress,.04,.94)
+  if(phase>=1)return target
+  const pose=approach(start,target.center,target.span,phase,target.yaw,target.pitch)
+  pose.span*=zoom
+  pose.shift+=target.shift*phase
+  return pose
+}
+
+export function crossingPose(a:Anatomy,base:Framing,aspect:number,path:Crossing,t:number,stance?:Posture,breathing?:RespiratoryPose):Framing {
+  const start=region(a,path.from,aspect,base,stance,breathing)
+  const end=region(a,path.to,aspect,base,stance,breathing)
   const distance=start.center.distanceTo(end.center)
   const widen=Math.min(1,distance*1.75)/Math.min(1,aspect**.55)
   const outer=Math.max(start.span,end.span,widen)
   const phase=ease(t,.181,.874)
   const span=outer*(start.span/outer)**(1-ease(t,.023,.486))*(end.span/outer)**ease(t,.551,.99)
   const center=start.center.clone().lerp(end.center,phase)
-  const yaw=.15*Math.sin(2*Math.PI*phase)
+  const yaw=bearing(path.from)+(bearing(path.to)-bearing(path.from))*ease(t,.06,.981)+.15*Math.sin(2*Math.PI*phase)
   return {center,span,yaw,pitch:-.062*Math.sin(Math.PI*phase),shift:0}
 }

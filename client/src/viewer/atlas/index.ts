@@ -4,7 +4,7 @@ import type { Transport } from '../../simulation/transport.ts'
 import type { Observation } from '../../simulation/activity.ts'
 import { liverSection } from '../liver/reticulum.ts'
 import type { CellFrame } from '../molecular/compartment.ts'
-import { crossingPose,type Crossing } from './relocate.ts'
+import { crossingFocus,crossingPose,landing,type Crossing } from './relocate.ts'
 import { inspection,type Snapshot } from '../molecular/inspection.ts'
 import { specimenFocus } from '../molecular/solution.ts'
 import { molecularView } from '../molecular/index.ts'
@@ -440,12 +440,13 @@ export function createAtlas(renderer: WebGLRenderer) {
     const {base,host,arrived,target,entering,position,weight}=path
     const {stage,shot}=target
     const {frame}=shot
-    const paint=(s:Snapshot,advance?:number)=>renderFrame(time,s.frame,s.tracer,s.observation,true,advance)
+    const paint=(s:Snapshot,advance?:number,arrive?:Crossing)=>renderFrame(time,s.frame,s.tracer,s.observation,true,advance,undefined,arrive)
     const macro=path.crossing
     const follow=()=>{
       if(!macro)return paint(base)
       const {shot:s}=macro.route
-      crossing.move(()=>paint(base),()=>renderFrame(time,s.frame,s.tracer,s.observation,true,undefined,macro),macro.weight)
+      const frame=host&&!macro.route.end&&arrived?{...s.frame,pose:{...s.frame.pose,zoom:1+1.34*arrived}}:s.frame
+      crossing.move(()=>paint(base),()=>renderFrame(time,frame,s.tracer,s.observation,true,undefined,macro),macro.weight)
     }
     const drawBase=()=>host?crossing.move(follow,()=>paint(host),arrived):follow()
     function drawDetail(out:WebGLRenderTarget|null){
@@ -470,7 +471,7 @@ export function createAtlas(renderer: WebGLRenderer) {
         const step=path.pair==='isolate'?specimenFocus(base.frame,frame,position):undefined
         crossing.mix(()=>lens.show(renderer,base.frame,null,step),out=>lens.show(renderer,frame,out,step),weight,true)
       }else if(stage||target.sample)crossing.mix(drawBase,drawDetail,weight,true,true)
-      else crossing.move(drawBase,()=>paint(shot,position),weight)
+      else crossing.move(drawBase,()=>paint(shot,position,host?undefined:macro?.route),weight)
       canvas.dataset.magnifying=entering?'in':'out'
       if(path.pair&&!entering)canvas.dataset.molecule=base.frame.volume!.name
       else if(entering)canvas.dataset.molecule=target.name
@@ -482,7 +483,7 @@ export function createAtlas(renderer: WebGLRenderer) {
     }
   }
 
-  function renderFrame(time:number,film?:Frame,tracer?:Transport,observation?:Observation,transitioning=false,advance?:number,macro?:{route:Crossing,t:number,depth:number}) {
+  function renderFrame(time:number,film?:Frame,tracer?:Transport,observation?:Observation,transitioning=false,advance?:number,macro?:{route:Crossing,t:number,depth:number},arrive?:Crossing) {
     const w = canvas.clientWidth, h = canvas.clientHeight
     if (!active || !w || !h || document.hidden || !get(0)) return
     const dt = last ? Math.min(.12,(time-last)/1000) : 1/60
@@ -607,7 +608,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       if (n===1) void request('cortical')
       if(n===0 && (auto && !auto.run.track && auto.run.field || urinaryPart(current.focus))) void request('renal-'+body)
       if(n===0 && !respiration) void request('chest-'+body)
-      if(macro&&n===0)return {a,current,frame,pose:crossingPose(a,frame.framing,w/h,macro.route,macro.t)}
+      if(macro&&n===0)return {a,current,frame,pose:crossingPose(a,frame.framing,w/h,macro.route,macro.t,stance,breathingMotion)}
       if(macro&&n===5&&auto)return {a,current,frame,pose:guided(a,frame.framing,{...auto,view:'surface'},w/h)}
       const magnify=auto && airWindow(observation)
       if(magnify && magnify.phase>-.45 && respiration){
@@ -646,6 +647,10 @@ export function createAtlas(renderer: WebGLRenderer) {
       return {a,current,frame,pose:resistance?.pose??gastric?.pose??nephron?.pose??pose,nephron,gastric,resistance}
     }
     const bodyFrame = depth<1 ? sample(0) : null
+    if(bodyFrame&&arrive&&!arrive.end&&advance!=null&&auto&&!anchored){
+      const start=crossingPose(bodyFrame.a,bodyFrame.frame.framing,w/h,arrive,1,stance,breathingMotion)
+      bodyFrame.pose=landing(start,bodyFrame.pose,advance,auto.pose.zoom)
+    }
     const emerging=auto?.view==='wide'&&!auto.inspecting&&tracer&&!reduced.matches?auto.progress:null
     const brainFrame = depth>0 && (depth<2 || direct || emerging!=null&&emerging>.49) ? sample(1) : null
     if(brainFrame && get(0) && (head?.network!==get(0)!.vessels || head?.sampled!==get(5)?.capillary)) {
@@ -685,6 +690,8 @@ export function createAtlas(renderer: WebGLRenderer) {
       }
       const preview=auto?.playing && display.preview && pose.span>.21
       const mesh=preview && n===0 ? cache.get('overview-'+body) ?? a : a
+      const attention=macro&&n===0?crossingFocus(macro.route,macro.t):undefined
+      const landmark=attention?.reveal&&mesh.parts.has(attention.reveal.organ)?attention.reveal:undefined
       const digestive=n===0 && a.digestive
       const conduit=n===0&&auto&&!auto.inspecting&&action&&!action.locked&&
         (vascular?.gastric!=null||action.site==='gland'&&(med?.effect==='gastric'||action.from==='artery')||
@@ -694,7 +701,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       const drainage=fold?.site==='absorption'&&action?.next==='portal'?ease(fold.phase,.646,.772):
         action?.site==='portal'&&action.from==='absorption'&&!action.locked?1:0
       const exposure=digestive?(auto&&action?tissue!.gut*(1-.92*drainage):reveal(digestive,camera,surface,breathingMotion,tracer,auto))*(1-isolate)*
-        (vascular?.gastric!=null?ease(vascular.gastric,.5,.87):1)*(1-.72*escort):0
+        (vascular?.gastric!=null?ease(vascular.gastric,.5,.87):1)*(1-.72*escort)*(attention?.gut??1):0
       const levels=dye?.levels,products=dye?.products
       const directed=n===0&&auto&&!auto.inspecting&&!observation&&auto.pose.zoom<=1.05
       const guiding=directed&&auto.view==='blood'
@@ -710,7 +717,7 @@ export function createAtlas(renderer: WebGLRenderer) {
         ease(transfer.hepatic,.018,.093)*(1-ease(transfer.hepatic,.778,.836)):n===0&&action&&tissue?tissue.hepatic:0
       const opening=hepatic?{organ:'liver',weight:hepatic}:undefined
       const skull=n===0&&!opening?cranialExposure(surface,depth,camera,a.bounds.get('brain')):0
-      const layer=skull?{organ:'skull',weight:skull}:opening
+      const layer=skull?{organ:'skull',weight:skull}:opening??landmark
       const link=n===0?vascular:undefined
       const light=link?circuitLight(a.vessels!,link):transit!=null?passageLight(a.vessels!,transit):opening?organLight(a.vessels!,opening):undefined
       const follow=escort?slides.corpus(a).illuminate(exit,escort*ease(link?.gastric??1,.471,.724),light)
@@ -731,6 +738,7 @@ export function createAtlas(renderer: WebGLRenderer) {
         const selected=!auto || observation || auto.view==='blood'||auto.inspecting || auto.view==='wide'
         viewHeart=tissue && auto?tissue.heart:across ? 1 : selected?coverage*(1-ease(pose.span,.25,observation?.66:.65))*(1-isolate):0
         if(link)viewHeart+=(coverage*(1-lungPass*.39)-viewHeart)*tracking
+        if(attention)viewHeart*=attention.heart
         if(viewHeart>.001||dye) {
           if(chambers) pump??=cardiacScene(chambers,a.vessels!)
           else void request('chambers')
@@ -743,7 +751,7 @@ export function createAtlas(renderer: WebGLRenderer) {
         auto && pump && (observation||auto.view==='heart'||auto.view==='blood')?viewHeart*.68:0
       const neuralChest=!!surface.focus&&['nerve_vagus','nerve_phrenic','nerve_cardiac','nerve_pulmonary'].includes(surface.focus)
       const lung=pulmonaryPart(surface.focus)
-      const pulmonary=n===0 && !!respiration && surface.surface==='glass' && (lung || neuralChest || !surface.focus &&
+      const pulmonary=n===0 && !macro && !!respiration && surface.surface==='glass' && (lung || neuralChest || !surface.focus &&
         (surface.system==='organs'||surface.system==='all') && (!!observation&&!action||!!tissue?.thorax||auto?.view==='blood'||link?.returning||!auto&&pose.span<.9))
       const ventilation=pulmonary && observation ? (1-ease(pose.span,.46,.87))*.85*(tissue?.thorax??1)*(1-.62*tracking):0
       const filtration=n===0 && urine && surface.surface==='glass' ?
@@ -766,12 +774,12 @@ export function createAtlas(renderer: WebGLRenderer) {
       if(atlas&&(cortex?.body!==mesh||cortex.brain!==atlas))cortex=cortexLayer(mesh,atlas)
       const overlays=atlas?cortex?.parts:fed?alimentary?.moving:undefined
       render.paint(mesh,surface,camera,clock,frame.cut,frame.unsettled || between || !!auto?.playing,Math.max(isolate,immersion),out,!!dye&&!auto?.inspecting,
-        Math.max(chest,returning,regional,escort,exposure,filtration,ventilation,aperture,tissue?.liver??0,surface.focus?.startsWith('nerve_')?.5:0),detailWall,filtration>.42,pulmonary,physiology,stance,overlays,Math.max(escort,returning,regional,tracking?chest:0),layer)
+        Math.max(chest,returning,regional,escort,exposure,filtration,ventilation,aperture,landmark?.weight??0,tissue?.liver??0,surface.focus?.startsWith('nerve_')?.5:0),detailWall,filtration>.42,pulmonary,physiology,stance,overlays,Math.max(escort,returning,regional,tracking?chest:0),layer)
       const pelvis=localView(surface.focus)&&surface.surface==='glass'
       if (n===0 && (!surface.focus||pelvis) && surface.surface!=='slice') {
         const foreground=Math.max((tissue?.gut??0)*(1-drainage),tissue?.urinary??0)*(1-Math.max(tracking,regional))*(1-escort)
         const strength = pelvis?1:tracer||observation ? .95-.54*Math.max(foreground,exposure*(1-tracking)) : surface.system==='vessels' ? .94 : surface.system==='all' && surface.surface==='glass' ? .19 : 0
-        blood.draw(renderer,camera,a.vessels!,clock,strength*(1-isolate)*(1-immersion),surface.route,dye,out,physiology,stance,pump&&surface.surface==='glass'?viewHeart:0,pelvis?'pelvic':undefined,route,Math.max(aperture,filtration,interior,returning,regional,hepatic,foreground,escort,tracking),follow,observation?.effort?.load)
+        blood.draw(renderer,camera,a.vessels!,clock,strength*(1-.52*(landmark?.weight??0))*(1-isolate)*(1-immersion),surface.route,dye,out,physiology,stance,pump&&surface.surface==='glass'?viewHeart:0,pelvis?'pelvic':undefined,route,Math.max(aperture,filtration,interior,returning,regional,hepatic,foreground,escort,tracking),follow,observation?.effort?.load)
       }
       if(pulmonary) respiration?.draw(renderer,camera,out,physiology,(1-isolate)*(neuralChest?.55:1)*(1-lungPass*.36)*(link?.returning?returning*(1-ease(link.renal,0,.693)):1),neuralChest?null:surface.focus,med?med.site==='lungs'&&med.route==='inhaled'&&med.effect!=='aerosol':!air&&!!observation||lung,auto,action?.site,air,sac?.field,observation?.physiology)
       if(n===0 && observation && effort && effort.weight>.001)locomotor?.draw(renderer,camera,out,observation,effort,stance)

@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { Vector3 } from 'three'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
-import { crossingPose } from '../../src/viewer/atlas/relocate.ts'
+import { ease } from '../../src/viewer/atlas/journey.ts'
+import { crossingFocus,crossingPose,landing } from '../../src/viewer/atlas/relocate.ts'
 import { interpret,reply } from '#assistant'
 import { library,resolve } from '#events'
 import { session,type Player } from '#player'
@@ -95,7 +96,15 @@ test('a completed inspection returns from full magnification without changing sa
     assert.ok(frame.crossing)
     assert.equal(frame.crossing.route.from,'small_intestine')
     assert.equal(frame.crossing.route.to,'liver')
+    const focus=crossingFocus(frame.crossing.route,frame.crossing.t)
+    if(!i)assert.equal(focus.gut,1)
+    assert.equal(focus.heart,0)
+    if(focus.reveal){
+      assert.equal(focus.gut,0)
+      assert.equal(focus.reveal.organ,'liver')
+    }
     if(frame.arrived===1&&!frame.weight){
+      assert.ok(focus.reveal?.weight&&focus.reveal.weight>.9)
       assert.equal(frame.crossing.t,1)
       reachedTissue=true
     }
@@ -112,6 +121,24 @@ test('a completed inspection returns from full magnification without changing sa
   assert.equal(travel.sample(4000,false)!.weight,1)
   for(let i=1;i<60;i++)travel.sample(4000+i*65,false)
   assert.ok(!travel.sample(7990,false))
+})
+
+test('the arriving camera keeps paired organs at the same scale and leaves microscopic lenses independent',()=>{
+  const wide={center:new Vector3(.055,.46,.02),span:.162,yaw:2.73,pitch:0,shift:0}
+  const locked={center:wide.center.clone().addScalar(.002),span:.144,yaw:2.92,pitch:.08,shift:0}
+  let span=wide.span
+  for(let i=0;i<=50;i++){
+    const t=i/50
+    const zoom=.375**(1-ease(t,.08,.935))
+    const frame=landing(wide,locked,t,zoom)
+    const next=frame.span/zoom
+    assert.ok(next<=span+1e-10&&next>=locked.span-.0001)
+    span=next
+  }
+  assert.equal(span,locked.span)
+  assert.equal(landing(wide,locked,1,1),locked)
+  const wall={...locked,span:.004}
+  assert.equal(landing(wide,wall,.3,.4),wall)
 })
 
 for(const body of ['female','male'] as const)test(body+' atlas resolves every guided route at both screen shapes',async()=>{
@@ -142,6 +169,9 @@ for(const body of ['female','male'] as const)test(body+' atlas resolves every gu
         for(const aspect of [.47,1.6]){
           for(let i=0;i<=20;i++){
             const shot=crossingPose(atlas,base,aspect,route,i/20)
+            const {gut,heart,reveal}=crossingFocus(route,i/20)
+            assert.ok(gut+heart+(reveal?.weight??0)<=1,key)
+            if(reveal)assert.equal(reveal.organ,i<10?route.from:route.to)
             assert.ok(shot.span>.05&&Number.isFinite(shot.span+shot.center.length()+shot.yaw+shot.pitch),key)
             if(!i||i===20){
               const region=i===0?route.from:route.to
