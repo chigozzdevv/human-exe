@@ -4,6 +4,7 @@ import type { Axis } from '../../simulation/rhythm.ts'
 import type { Site, Visit } from '../../simulation/itinerary.ts'
 import type { Anatomy } from '../atlas/assets.ts'
 import { approach, ease, type Framing } from '../atlas/journey.ts'
+import { plasmaPort } from '../medicine/circuit.ts'
 import { resolveBed } from './exchange.ts'
 
 const anchors=new Map<Body,ReturnType<typeof reference>>()
@@ -54,7 +55,7 @@ export function frameAxis(a:Anatomy,base:Framing,m:Visit,axis:Axis,aspect:number
       case 'vein':return axis.matched?at(vein('lGonadVein',ease(t,.28,.93)),.11,-.39):
         at(vein('ivc',.22+.48*ease(t,.32,.97)),.24,-.27)
       case 'heart':return at(organ('heart'),.16,-.32)
-      case 'plasma':return axis.matched?at(vein('lGonadReturn',.54),.056,-.46):at(vein('ivc',.66),.083,-.27)
+      case 'plasma':return at(plasmaPort(site,axis).location(a.vessels!),axis.matched?.056:.083,axis.matched?-.46:-.27)
       case 'uterus':return at(organ(site),.078,.63-.66*t,.14)
       case 'prostate':return at(organ(site),.071,-.52+.58*t,.09)
       case 'binding':return axis.matched?at(organ(axis.kind==='cycle'?'uterus':'prostate'),.029,-.16):at(vein('ivc',.67),.035,-.21)

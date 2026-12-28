@@ -804,13 +804,15 @@ export function createAtlas(renderer: WebGLRenderer) {
     try {
       const gastric=bodyFrame?.gastric
       const resistance=bodyFrame?.resistance
-      const plasma=observation?.exposure&&(action?.site==='plasma'||action?.from==='plasma')
+      const plasma=(observation?.exposure||observation?.axis)&&
+        (action?.site==='plasma'||action?.site==='infusion'||action?.site==='leukocyte'||action?.from==='plasma')
       const registered=plasma||resistance||gastric||renalGuide?.wall||fold||liverFlow||tracer&&(auto?.view==='gut'||auto?.view==='liver')
       const mount=bodyFrame&&registered&&auto&&(!auto.inspecting||resistance||renalGuide?.carrier)?{
         camera:crossing.place(bodyFrame.a,bodyFrame.pose,0,w/h,false,bodyFrame.pose.center,auto.pose),motion:breathingMotion,
         resistance,carrier:renalGuide?.carrier,wall:gastric?.wall??renalGuide?.wall,gastric:gastric?.weight,pump:gastric?.pump,
       }:undefined
-      const lens=auto&&renalGuide?.filter==null?slides.focus(auto,get(0)!,clock,tuft,tracer,observation,get(5),mount):undefined
+      const slide=reduced.matches&&observation&&molecular?{...observation,molecular:{...molecular,hostZoom:1}}:observation
+      const lens=auto&&renalGuide?.filter==null?slides.focus(auto,get(0)!,clock,tuft,tracer,slide,get(5),mount):undefined
       const exchangePhase=auto && airWindow(observation)
       const hormone=closeup(action)
       const kidney=renalGuide?.filter??(auto&&!auto.inspecting&&tracer?.field?renalWindow(auto)?.weight:undefined)

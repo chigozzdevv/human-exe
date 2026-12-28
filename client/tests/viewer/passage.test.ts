@@ -13,7 +13,7 @@ import { cardiacScene } from '../../src/viewer/heart/index.ts'
 import { decodeHeart } from '../../src/viewer/heart/surface.ts'
 import { circulationView,passageLight,renalLight } from '../../src/viewer/flow/course.ts'
 import { passageLimit,passageMarkers } from '../../src/viewer/flow/markers.ts'
-import { circuitLight,circuitPath,circuitPose } from '../../src/viewer/medicine/circuit.ts'
+import { cerebralBed,circuitLight,circuitPath,circuitPose,plasmaPort } from '../../src/viewer/medicine/circuit.ts'
 import { locate } from '../../src/viewer/endocrine/fit.ts'
 import { approach,ease,frameCamera,type Framing } from '../../src/viewer/atlas/journey.ts'
 import { clearanceAt,plasmaStation,transitAt,type Handoff } from '../../src/player/transit.ts'
@@ -34,6 +34,25 @@ for(const body of ['female','male'] as const)test(body+' carries the view and tr
     const p=new Vector3(),q=new Vector3()
     try{
       assert.equal(!!lung,detail==='anatomy')
+      const values=Float32Array.from(net.branches,b=>b.index+1)
+      const slope=new Float32Array(values.length).fill(.5)
+      const field={levels:values,products:values,gradient:slope,productGradient:slope.map(x=>-x)}
+      for(const [port,from,to,t] of [
+        [plasmaPort('plasma'),'lPalm','lConfluence',plasmaStation],
+        [plasmaPort('leukocyte'),'lPalm','lConfluence',plasmaStation],
+        [plasmaPort('infusion'),'lPalm','lConfluence',.22],
+        [plasmaPort('plasma',{matched:true}),'lGonadReturn','renalReturn',.54],
+        [plasmaPort('plasma',{matched:false}),'ivc','ra',.66],
+        [cerebralBed,'lBrain','lDrain',.5],
+      ] as const){
+        const branch=net.branches.find(b=>b.from===from&&b.to===to)!
+        branch.sample(t,p)
+        assert.ok(port.location(net).distanceTo(p)<1e-9,id+' '+from)
+        const delta=Math.max(-.5,Math.min(.5,2*t-1))
+        const {parent,product}=port.read(field)
+        assert.equal(parent,branch.index+1+delta)
+        assert.equal(product,branch.index+1-delta)
+      }
       const motion={vital:vitals(4.72),heart}
       heart.align(motion.vital)
       const camera=new OrthographicCamera()

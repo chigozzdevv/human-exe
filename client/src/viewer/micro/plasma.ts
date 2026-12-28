@@ -2,9 +2,6 @@ import { SphereGeometry, type WebGLRenderer, type WebGLRenderTarget } from 'thre
 import { ParametricGeometry } from 'three/examples/jsm/geometries/ParametricGeometry.js'
 import type { Frame } from '#player'
 import type { Exposure } from '../../simulation/exposure/index.ts'
-import { local,type Concentrations } from '../../simulation/regional.ts'
-import { edgeIndex } from '../../simulation/transport.ts'
-import { plasmaStation } from '../../player/transit.ts'
 import type { Vitals } from '../../simulation/vitals.ts'
 import { capacity,plasmaGap,suspension } from './suspension.ts'
 import { erythrocyte } from '../flow/erythrocyte.ts'
@@ -16,8 +13,6 @@ import { protein,type Scene } from '../../simulation/molecular/library.ts'
 import { proteinSpace } from '../molecular/fold.ts'
 import { magnification } from '../molecular/scale.ts'
 import { leukocyte } from './leukocyte.ts'
-
-const branch=edgeIndex('lPalm','lConfluence')
 
 const radii=new WeakMap<Scene,number>()
 
@@ -73,14 +68,13 @@ export function plasma(){
   s.scene.add(cargo.points)
   const p=point(),center=point()
   let immune:ReturnType<typeof leukocyte>|undefined
-  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,d:Pick<Exposure,'strength'|'release'>,vital:Vitals,stage:string,phase:number,field?:Concentrations,roll=0,lens?:Molecular) {
-    const sample=stage==='plasma'?sampling(lens):undefined
+  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,d:Pick<Exposure,'strength'|'release'>,vital:Vitals,stage:string,phase:number,site?:{parent:number,product:number},roll=0,lens?:Molecular) {
+    const sample=stage==='plasma'&&lens&&lens.hostZoom>1?sampling(lens):undefined
     const weight=sample?.weight??0
     opening.value=weight
     const v=d.strength
     const white=stage==='leukocyte'
     const infusion=stage==='infusion'
-    const site=field&&local(field,branch,plasmaStation)
     const parent=site?.parent??0,product=site?.product??0
     const strength=attenuation(parent+product)
     const clock=vital.seconds

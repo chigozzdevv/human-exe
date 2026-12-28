@@ -1,6 +1,7 @@
 import { Vector3 } from 'three'
 import { focusFold,registerVillus } from '../gut/site.ts'
-import { plasmaStation,plasmaInlet } from '../../player/transit.ts'
+import { plasmaPort,cerebralBed } from './circuit.ts'
+import { plasmaInlet } from '../../player/transit.ts'
 import { circulationView } from '../flow/course.ts'
 import { foldWindow,sinusoidWindow } from '../flow/windows.ts'
 import { releasePath } from '../gut/granules.ts'
@@ -111,11 +112,11 @@ export function medicinePose(a:Anatomy,base:Framing,aspect:number,m:Shot,renal?:
       case 'joint':return at(pick('lIliac','lFoot',.554),.224,-.38)
       case 'adipose':return at(muscle??pick('lIliac','lFoot',.27),.123,-.14)
       case 'skin':return at(skin??pick('lPalm','lConfluence',.218),.394,.39)
-      case 'infusion':return at(pick('lPalm','lConfluence',.22),.109,.57)
+      case 'infusion':return at(plasmaPort(id).location(net),.109,.57)
       case 'lipoprotein':
       case 'plasma':
-      case 'leukocyte':return at(pick('lPalm','lConfluence',plasmaStation),.124,.27)
-      case 'barrier':return at(pick('lBrain','lDrain',.6),.119,-.36)
+      case 'leukocyte':return at(plasmaPort(id).location(net),.124,.27)
+      case 'barrier':return at(cerebralBed.location(net),.119,-.36)
       case 'csf':return at(organ('brain'),.163,-.75,.17)
       case 'mouth':return at(chest?.oral?.getPointAt(.26+.55*end)??point(0)??organ('tongue'),.131,1.19-.31*end,.065)
       case 'trachea':return at(point(fork*(.09+.86*end))??organ('trachea'),.136,.59-.48*end)

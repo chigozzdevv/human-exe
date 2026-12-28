@@ -1,4 +1,6 @@
 import { Vector3,type OrthographicCamera } from 'three'
+import { edgeIndex } from '../../simulation/transport.ts'
+import { local,type Concentrations } from '../../simulation/regional.ts'
 import { supply } from '../endocrine/fit.ts'
 import { plasmaStation,type Handoff } from '../../player/transit.ts'
 import { approach,ease,type Framing } from '../atlas/journey.ts'
@@ -190,11 +192,35 @@ export function circuitLight(net:VascularModel,{t,weight,renal,gastric,entry,bra
   return light
 }
 
-export function plasmaAxis(net:VascularModel,camera:OrthographicCamera,motion:RespiratoryPose){
-  const vessel=circuitPath(net,'arm').route.at(-1)!
+function samplingPoint(from:string,to:string,fraction:number){
+  const index=edgeIndex(from,to)
+  return {
+    from,to,fraction,index,
+    read:(field:Concentrations)=>local(field,index,fraction),
+    location(net:VascularModel){
+      const p=new Vector3()
+      net.branches[index].sample(fraction,p)
+      return p
+    },
+  }
+}
+
+const forearm=samplingPoint('lPalm','lConfluence',plasmaStation)
+const infusion=samplingPoint('lPalm','lConfluence',.22)
+const gonadal=samplingPoint('lGonadReturn','renalReturn',.54)
+const caval=samplingPoint('ivc','ra',.66)
+export const cerebralBed=samplingPoint('lBrain','lDrain',.5)
+
+export function plasmaPort(stage:'plasma'|'infusion'|'leukocyte'|'lipoprotein',axis?:{matched:boolean}){
+  if(axis)return axis.matched?gonadal:caval
+  return stage==='infusion'?infusion:forearm
+}
+
+export function plasmaAxis(net:VascularModel,camera:OrthographicCamera,motion:RespiratoryPose,port=forearm){
+  const vessel=net.branches[port.index]
   const a=new Vector3(),b=new Vector3()
-  vessel.sample(plasmaStation-.0004,a)
-  vessel.sample(plasmaStation+.0004,b)
+  vessel.sample(port.fraction-.0004,a)
+  vessel.sample(port.fraction+.0004,b)
   const along=motion.point(b).sub(motion.point(a)).transformDirection(camera.matrixWorldInverse)
   return -Math.atan2(along.y,along.x)
 }
@@ -203,8 +229,8 @@ export function plasmaPose(net:VascularModel,pose:Framing,p:number,aspect:number
   const enter=ease(p,inlet-.095,inlet+.037)
   const weight=enter*(1-ease(p,.884,1))
   if(!weight)return pose
-  const vessel=circuitPath(net,'arm').route.at(-1)!
-  const radius=vessel.sample(plasmaStation,new Vector3())
+  const vessel=net.branches[forearm.index]
+  const radius=vessel.sample(forearm.fraction,new Vector3())
   const span=radius*2.55/Math.min(1,aspect**.64)
   return {...pose,span:pose.span*(span/pose.span)**weight}
 }
