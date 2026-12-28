@@ -1,14 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { resolve,library,find } from '#events'
-import { session } from '#player'
+import { resolve,library } from '#events'
+import { session,type Body } from '#player'
 import { interpret,reply } from '#assistant'
 import { directedView } from '../../src/assistant/reply.ts'
 import { context } from '../../src/assistant/boundless.ts'
 
-function open(name:string,i=0){
+function open(name:string,i=0,body:Body='female'){
   const event=resolve(name,i)
-  const {plan}=interpret(name,'female',i)
+  const {plan}=interpret(name,body,i)
   assert.ok(plan)
   const player=session(event,plan)
   player.seek(13.41)
@@ -41,11 +41,11 @@ test('the offline assistant locates material only in tracked compartments, with 
   assert.match(reply(p,'where is furosemide',0),/starts .* at 30 s/)
 })
 
-test('every allowed remote inspect and replay command maps to a local action and an exact return',()=>{
+for(const body of ['female','male'] as const)test(body+' inspect and replay commands restore every run after reopening',()=>{
   for(const {id,tracks} of library.values())for(let i=0;i<tracks.length;i++){
-    if(i&&find(id).kind==='directed')continue
-    const p=open(id,i)
+    const p=open(id,i,body)
     const scene=context(p)
+    assert.equal(p.current().body,body)
     assert.equal(scene.time,p.current().source)
     assert.ok(scene.view&&scene.places.length<=48&&scene.chapters.length<=32&&scene.signals.length<=64,id)
     const old=p.snapshot()
@@ -61,6 +61,12 @@ test('every allowed remote inspect and replay command maps to a local action and
       const replyText=reply(p,'replay '+key+' at half speed',0)
       assert.ok(p.current().clip,id+' / '+key+' / '+replyText)
       assert.equal(p.current().clip?.chapter,key,id+' / '+key)
+      assert.equal(p.current().rate,.5,id+' / '+key)
+      const saved=structuredClone(p.snapshot())
+      const resumed=session(p.event,saved.plan,saved)
+      assert.equal(resumed.current().clip?.chapter,key)
+      assert.match(reply(resumed,'Go back',0),/Returned/)
+      assert.deepEqual(resumed.snapshot(),old)
       reply(p,'return',0)
       assert.deepEqual(p.snapshot(),old)
     }

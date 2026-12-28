@@ -192,12 +192,15 @@ async function frames() {
   async function capture(key:string) {
     await ready()
     await wait(480)
-    await next()
+    await ready()
     checkGraphics(key)
     report(await window.webkit.messageHandlers.frame!.postMessage(key))
   }
   assert(!el('scene').hidden,'Frame test requires WebGL 2')
-  if(window.referenceMale) document.querySelectorAll<HTMLButtonElement>('.body-picker button')[1].click()
+  if(window.referenceMale){
+    document.querySelectorAll<HTMLButtonElement>('.body-picker button')[1].click()
+    await next()
+  }
   await capture('body')
   for (const organ of ['Heart','Stomach','Small intestine']) {
     set('prompt',organ)
