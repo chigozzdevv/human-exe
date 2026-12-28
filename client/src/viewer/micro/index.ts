@@ -1,6 +1,7 @@
 
 import type { WebGLRenderer,WebGLRenderTarget } from 'three'
 import type { Frame } from '#player'
+import { hepaticSite } from '../../player/transit.ts'
 import type { Transport } from '../../simulation/transport.ts'
 import type { Prepare } from '../atlas/prime.ts'
 import type { BindingSite } from '../../simulation/sites.ts'
@@ -360,7 +361,7 @@ export function microscope(renderer:WebGLRenderer) {
       const p=incoming ? .409+(lens.phase-.409)*ease(advance,.16,.95):lens.phase
       const blood:Render=out=>hepatic(a).draw(renderer,out,frame,sample,p,clock,mount)
       const active=frame.inspecting||(sample.balance?.formation??sample.rate)>0
-      const structure=active&&sample.place==='cyp'?sample.enzyme:undefined
+      const structure=active&&hepaticSite(p)==='cyp'?sample.enzyme:undefined
       if(!active||sample.reaction!=='N3-demethylation'||p<=.516||p>=.709)return select(lens.weight,blood,undefined,structure)
       const molecule:Render=out=>product().draw(renderer,out,frame,p)
       return select(ease(p,.516,.565)*(1-ease(p,.652,.709)),molecule,blood,structure)

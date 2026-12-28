@@ -109,6 +109,7 @@ export function createAtlas(renderer: WebGLRenderer) {
   let primed:Anatomy|undefined
   let staged:{atlas:Anatomy,run:Frame['run']}|undefined
   let film: Frame | undefined
+  let activePlace:string|undefined
   let returning = false
   const portraits = new Map<ScaleIndex,View>()
   const initialized = new Map<ScaleIndex,string>()
@@ -934,13 +935,14 @@ export function createAtlas(renderer: WebGLRenderer) {
   const preference = () => { setView({moving:!reduced.matches}); schedule() }
   reduced.addEventListener('change',preference)
   document.addEventListener('visibilitychange',visibility)
-  function show(next: Body,exposure?: Transport,playback?: Frame,reading?:Observation) {
+  function show(next: Body,exposure?: Transport,playback?: Frame,reading?:Observation,place?:string) {
     const changed = body!==next
     const resume = active && !changed && !film && !playback
     const previous = film
     if (!playback || changed || playback.playing || previous && playback.film!==previous.film) returning=false
     else if (!previous && active) returning = true
-    travel.select(previous&&{frame:previous,tracer,observation},playback&&{frame:playback,tracer:exposure,observation:reading})
+    travel.select(previous&&{frame:previous,tracer,observation,place:activePlace},playback&&{frame:playback,tracer:exposure,observation:reading,place})
+    activePlace=place
     film = playback
     tracer = exposure
     observation=reading
@@ -1008,6 +1010,7 @@ export function createAtlas(renderer: WebGLRenderer) {
     if(view().buffering)setView({buffering:false})
     returning=false
     film=undefined
+    activePlace=undefined
     tracer=undefined
     observation=undefined
     cancelAnimationFrame(raf)

@@ -2,7 +2,6 @@ import type { Balance, Field } from './oral.ts'
 import { circuit } from './circulation.ts'
 
 export interface Transport {
-  place?:string
   reaction?:string
   enzyme?:string
   liquid?:{dark:string,light:string}

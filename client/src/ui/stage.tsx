@@ -60,8 +60,7 @@ function mountScene() {
   ui.scene.addEventListener('webglcontextrestored',restored)
   function touring() {
     const {player,frame,mode} = state()
-    return mode === 'readings' && !!(player.event.journey || player.event.depiction) && !frame.chart &&
-      frame.view !== 'surface'
+    return mode === 'readings' && !!(player.event.journey || player.event.depiction) && !frame.chart
   }
   const detach = controls(ui.scene, () => state().player, redraw, () => state().mode === 'readings', p => touring() ? undefined : stage?.subjectAt(p))
   function draw() {
@@ -85,7 +84,7 @@ function mountScene() {
       ui.view.textContent = 'Chart'
       ui.scale.textContent = ''
       ui.notice.textContent = ''
-      atlas.show(frame.body,player.event.journey?.sample(frame),frame,player.event.depiction?.sample(frame))
+      atlas.show(frame.body,player.event.journey?.sample(frame),frame,player.event.depiction?.sample(frame),player.event.journey?.place?.(frame))
       return
     }
     if (atlas?.hide()) stage?.resize()

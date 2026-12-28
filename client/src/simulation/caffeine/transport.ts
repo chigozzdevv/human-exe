@@ -1,4 +1,4 @@
-import { clearanceAt,passageAt,intestinalPhase,onSection } from '../../player/transit.ts'
+import { clearanceAt,hepaticSite,passageAt,intestinalPhase,onSection } from '../../player/transit.ts'
 import type { Frame } from '#player'
 import { circuit, exposure } from '../circulation.ts'
 import { type Balance,profile } from '../oral.ts'
@@ -34,7 +34,7 @@ export function coffeeTransport(frame:Frame,liquid=parameters.liquid): Transport
   const field=run.field?.(minutes)
   const levels = field?.levels ?? Float32Array.from(circuit,e => exposure(e.index,minutes,halfLife,frame.body,parameters.absorptionPerHour))
   return {
-    place:coffeePlace(frame),minutes, seconds:minutes*60,motion:cadence(profile.motion,minutes*60), halfLife, dose:run.parameters.dose, ...distribution(levels),
+    minutes, seconds:minutes*60,motion:cadence(profile.motion,minutes*60), halfLife, dose:run.parameters.dose, ...distribution(levels),
     reaction:profile.solutes.caffeine.reaction,enzyme:profile.solutes.caffeine.enzyme,liquid,field, balance: field ? values as Balance : undefined,
     gut:values.gut!, systemic:values.systemic!, removed:values.removed!, rate:values.rate!,
   }
@@ -56,7 +56,7 @@ export function coffeePlace(frame:Frame) {
   if(view==='liver'){
     const {hepatic:u,kidney,passage}=clearanceAt(p)
     if(passage)return passage.place
-    if(u<.802)return u<.195?'liver':u<.335?'sinusoid':u<.45?'hepatocyte':u<.543?'cyp':'conversion'
+    if(u<.802)return hepaticSite(u)
     return kidney<.89?'kidney':'glomerulus'
   }
   if(view==='end')return p<.164?'glomerulus':p<.46?'tubule':p<.597?'kidney':p<.748?'ureter':p<.84?'bladder':'body'

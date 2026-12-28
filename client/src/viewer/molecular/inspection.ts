@@ -5,7 +5,7 @@ import { directedSites } from '../../simulation/sites.ts'
 import { crossingFrame,relocate,type Crossing } from '../atlas/relocate.ts'
 import { ease } from '../atlas/journey.ts'
 
-export type Snapshot={frame:Frame,tracer?:Transport,observation?:Observation}
+export type Snapshot={frame:Frame,place?:string,tracer?:Transport,observation?:Observation}
 
 function focus(shot:Snapshot){
   const {frame,observation}=shot

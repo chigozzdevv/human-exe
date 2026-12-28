@@ -181,6 +181,10 @@ const fraction=(p:number,a:number,b:number)=>Math.max(0,Math.min(1,(p-a)/(b-a)))
 const ramp=(u:number)=>u*u*(3-2*u)
 export const hepaticShare=.7
 
+export function hepaticSite(phase:number) {
+  return phase<.195?'liver':phase<.335?'sinusoid':phase<.45?'hepatocyte':phase<.543?'cyp':'conversion'
+}
+
 // The camera follows the venous outlet, pulmonary circuit and renal supply on the same source clock.
 export function clearanceAt(p:number) {
   const hepatic=Math.min(1,p/hepaticShare)

@@ -21,7 +21,7 @@ function start(){
 
 function capture(player:Player):Snapshot{
   const frame=player.current()
-  return {frame,observation:player.event.depiction?.sample(frame),tracer:player.event.journey?.sample(frame)}
+  return {frame,observation:player.event.depiction?.sample(frame),tracer:player.event.journey?.sample(frame),place:player.event.journey?.place?.(frame)}
 }
 
 for(const request of ['Show me what happens at the molecular level','Show me a molecular sample','Show me a single molecule']){

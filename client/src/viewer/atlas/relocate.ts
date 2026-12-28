@@ -23,12 +23,12 @@ const regions:Record<string,string>={
   leukocyte:'plasma',lipoprotein:'plasma',body:'skin',
 }
 
-function location({frame,observation:o,tracer}:Snapshot){
+function location({frame,observation:o,tracer,place}:Snapshot){
   if(frame.volume||frame.solute)return
   const v=o?.medicine??o?.visit
   const stage=o?.molecular
   let site=stage&&stage.weight>.5?stage.host:v?.site??o?.inspection
-  if(!site&&tracer)site=frame.inspecting?frame.view:tracer.place??frame.view
+  if(!site&&tracer)site=frame.inspecting?frame.view:place??frame.view
   if(!site&&o?.surface&&o.surface.phase>=0&&o.surface.phase<=1)site='skin'
   if(!site&&o?.mode==='effort')site=o.progress>.59&&o.progress<.887?'muscle':o.progress<.5?'lungs':'body'
   if(!site&&o)site=o.mode==='pulse'?'heart':'lungs'
@@ -58,7 +58,7 @@ function location({frame,observation:o,tracer}:Snapshot){
 
 function cranialDepth(location:string,shot:Snapshot){
   if(location!=='brain')return 0
-  const site=shot.frame.inspecting?shot.frame.view:shot.tracer?.place
+  const site=shot.frame.inspecting?shot.frame.view:shot.place
   return shot.tracer&&site&&regions[site]==='brain'&&site!=='cerebral-return'?4.91:1
 }
 
