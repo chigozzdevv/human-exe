@@ -146,25 +146,33 @@ export function bind(packed:Arbor,parts:Map<string,Mesh>,circuit:Circuit,high:bo
   }
 
   // Returning branches carry the inlet mixture up to their first confluence.
-  function register(bed:Bed){
+  function register(bed:Bed,wall:Mesh){
     const channel=branches.length+beds.length
     if(channel>=255)throw RangeError('Too many lumen channels')
-    function map(g:BufferGeometry,first:number,count:number,id:number){
+    function map(g:BufferGeometry,first:number,count:number,id:number,node?:number){
       if(!g.hasAttribute('tracerInlet'))
         g.setAttribute('tracerInlet',new Float32BufferAttribute(new Float32Array(g.attributes.position.count*2).fill(-1),2))
       const inlet=g.attributes.tracerInlet
-      for(let i=first;i<first+count;i++)inlet.setXY(i,bed.supply.address,id)
+      for(let i=first;i<first+count;i++){
+        const blend=node==null?bed.junction(i):bed.blend[node]
+        const address=blend.feeds.length===1?blend.primary.address:circuit.mix(blend.feeds)
+        inlet.setXY(i,address,id)
+      }
     }
     const g=bed.mesh.geometry
     map(g,0,g.attributes.position.count,channel)
-    for(const {site} of bed.returns){
+    for(const {site,node} of bed.returns){
       if(links.some(link=>link.parent===site.patch))throw Error('A terminal vein already drains another region')
       for(const [r,geometry]of surfaces){
-        if(assigned.get(r)?.patch===site.patch)map(geometry,r.first,r.count,-1)
+        if(assigned.get(r)?.patch===site.patch)map(geometry,r.first,r.count,-1,node)
       }
     }
     beds.push(bed)
     circuit.fluid.add(bed.mesh)
+    bed.lining.name=wall.name
+    bed.lining.matrixAutoUpdate=false
+    bed.lining.matrix.copy(wall.matrixWorld).invert()
+    wall.add(bed.lining)
   }
 
   function patch(id:string,route:number,local:Matrix4,at?:number) {

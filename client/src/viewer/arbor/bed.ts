@@ -3,16 +3,84 @@ import { geometry,type Surface } from '../flow/collar.ts'
 import { branch,sleeve,socket,type Join } from '../flow/fork.ts'
 import { fraction,seed } from '../flow/particles.ts'
 import { perfusion } from '../flow/pressure.ts'
+import type { Inflow } from '../flow/palette.ts'
 
-export type Terminal={center:Vector3,axis:Vector3,phase:number,address:number,route:number,order:number,position:number,patch:number}
-export type Station={p:Vector3,r:number,move:(fill:number,out:Vector3)=>void}
+export type Terminal={center:Vector3,axis:Vector3,radius:number,phase:number,address:number,route:number,order:number,position:number,patch:number}
+export type Station={p:Vector3,r:number,move?:(fill:number,out:Vector3)=>void}
 export type Segment={a:number,b:number,radius:number,length:number,flow:number}
 
 export const bedPackets=96
+export const packetLimit=bedPackets*8
+
+type Port={node:number,site:Terminal}
+type Mixture={primary:Terminal,feeds:Inflow[]}
+
+// A slow collateral needs few parcels per second but can still hold a substantial blood volume.
+function distribute(edges:Segment[],outgoing:number[][],inlets:number[],outlets:number[],volume:number){
+  const paths:{entry:number,path:number[],times:number[],total:number,share:number,count:number}[]=[]
+  function follow(entry:number,node:number,path:number[],times:number[],flow:number){
+    const total=times.at(-1)!
+    if(outlets.includes(node)){
+      if(paths.length>=bedPackets)throw Error('Insufficient samples for all terminal branches')
+      paths.push({entry,path,times,total,share:flow*total,count:1})
+      return
+    }
+    const links=outgoing[node]
+    const sum=links.reduce((s,i)=>s+edges[i].flow,0)
+    if(!sum)throw Error('Vessel ends before venous return')
+    for(const i of links){
+      const e=edges[i]
+      const dt=e.length*e.radius**2/(volume*e.flow)
+      follow(entry,e.b,[...path,i],[...times,total+dt],flow*e.flow/sum)
+    }
+  }
+  for(const [i,node]of inlets.entries()){
+    const flow=outgoing[node].reduce((s,k)=>s+edges[k].flow,0)
+    follow(i,node,[],[0],flow)
+  }
+  for(let j=paths.length;j<bedPackets;j++){
+    const next=paths.reduce((a,b)=>a.share/a.count>b.share/b.count?a:b)
+    next.count++
+  }
+  return paths.flatMap(({count,share,...route})=>Array.from({length:count},(_,i)=>({
+    ...route,offset:(i+seed(route.path[0]+route.path.at(-1)!))/count,weight:share*bedPackets/count,
+  })))
+}
+
+function combine(edges:Segment[],order:number[],feeds:Port[]){
+  const mixture:Mixture[]=[]
+  const incoming=order.map(()=>[] as Segment[])
+  for(const edge of edges)if(edge.flow>0)incoming[edge.b].push(edge)
+  for(const {node,site}of feeds){
+    mixture[node]={primary:site,feeds:[{route:site.route,position:site.position,share:1}]}
+  }
+  for(const node of order){
+    if(mixture[node])continue
+    const inputs=incoming[node]
+    if(!inputs.length)throw Error('Unperfused junction')
+    const first=mixture[inputs[0].a]
+    if(inputs.every(e=>mixture[e.a]===first)){
+      mixture[node]=first
+      continue
+    }
+    const total=inputs.reduce((sum,e)=>sum+e.flow,0)
+    const parts:Inflow[]=[]
+    for(const {a,flow} of inputs)for(const {route,position,share}of mixture[a].feeds){
+      const weight=share*flow/total
+      const prior=parts.find(p=>p.route===route&&p.position===position)
+      if(prior)prior.share+=weight
+      else parts.push({route,position,share:weight})
+    }
+    const largest=parts.reduce((x,y)=>x.share>=y.share?x:y)
+    const primary=feeds.find(f=>f.site.route===largest.route&&f.site.position===largest.position)!.site
+    mixture[node]={primary,feeds:parts}
+  }
+  return mixture
+}
 
 export function bed(supply:Terminal){
   const nodes:Station[]=[],edges:Segment[]=[]
-  function add(p:Vector3,r:number,move:Station['move']){
+  function add(p:Vector3,r:number,move?:Station['move']){
     return nodes.push({p,r,move})-1
   }
   function connect(a:number,b:number){
@@ -20,10 +88,12 @@ export function bed(supply:Terminal){
     const length=start.p.distanceTo(end.p)
     edges.push({a,b,length,flow:0,radius:Math.min(start.r,end.r)})
   }
-  function build(inlet:number,returns:{node:number,site:Terminal}[],material:Material|Material[]){
+  function build(inlet:number,returns:Port[],material:Material|Material[],additional:Port[]=[]){
     const pressure=Float64Array.from(nodes,(_,i)=>1-i/nodes.length)
+    const feeds=[{node:inlet,site:supply},...additional]
+    const inlets=feeds.map(f=>f.node)
     const outlets=returns.map(r=>r.node)
-    const choose=perfusion(edges,pressure,inlet,outlets)
+    perfusion(edges,pressure,inlets,outlets)
     const ports=nodes.map(()=>[] as Join[])
     const links=edges.map(({a,b,radius})=>{
       const x=socket(nodes[a].p,nodes[b].p,radius)
@@ -71,7 +141,7 @@ export function bed(supply:Terminal){
     const rotation=nodes.map(()=>new Quaternion())
     const change=new Quaternion(),spin=new Vector3(),arm=new Vector3(),target=new Vector3()
     const lead=new Map<number,number>()
-    for(const tip of [inlet,...outlets]){
+    for(const tip of [...inlets,...outlets]){
       const chain=[tip]
       let parent=neighbors[tip][0]
       while(neighbors[parent].length===2){
@@ -115,8 +185,12 @@ export function bed(supply:Terminal){
     let volume=0
     for(const e of edges)volume+=e.radius**2*e.length
     const order=Array.from(nodes.keys()).sort((a,b)=>pressure[b]-pressure[a])
+    const blend=combine(edges,order,feeds)
+    const outgoing=nodes.map(()=>[] as number[])
+    for(const [k,e]of edges.entries())if(e.flow>0)outgoing[e.a].push(k)
     for(const i of order){
-      for(const e of edges)if(e.a===i&&e.flow>0){
+      for(const k of outgoing[i]){
+        const e=edges[k]
         const step=e.radius**2*e.length/volume/e.flow
         cumulative[e.b]=Math.max(cumulative[e.b],cumulative[i]+step)
       }
@@ -125,15 +199,15 @@ export function bed(supply:Terminal){
     for(const {node,site} of returns)owner[node]=site
     for(const i of order.reverse()){
       if(owner[i])continue
-      const next=edges.filter(e=>e.a===i).sort((a,b)=>b.flow-a.flow)[0]
+      const next=outgoing[i].map(k=>edges[k]).sort((a,b)=>b.flow-a.flow)[0]
       if(!next||!owner[next.b])throw Error('Vessel has no drainage')
-      owner[i]=pressure[i]>.5?supply:owner[next.b]
+      owner[i]=pressure[i]>.5?blend[i].primary:owner[next.b]
     }
     for(const [j,i]of weights.entries()){
       const source=owner[i]
       address.setXY(j,source.address,source.route)
       regions.setXY(j,source.order,source.order)
-      phase.setX(j,supply.phase+cumulative[i])
+      phase.setX(j,blend[i].primary.phase+cumulative[i])
     }
     g.setAttribute('currentAddress',address)
     g.setAttribute('supply',new Uint8BufferAttribute(weights.map(i=>Number(pressure[i]>.5)),1))
@@ -154,12 +228,13 @@ export function bed(supply:Terminal){
       }
     }
     openings()
+    const dynamic=nodes.some(n=>n.move)
     let previous=0,version=-1
     function update(fill:number,revision:number){
-      if(fill===previous&&(!fill||revision===version))return
+      if(!dynamic||fill===previous&&(!fill||revision===version))return
       previous=fill
       version=revision
-      for(const [i,node] of nodes.entries())node.move(fill,current[i])
+      for(const [i,node] of nodes.entries())node.move?.(fill,current[i])
       for(const [i,q]of rotation.entries())if(!lead.has(i))turn(i,q)
       for(const [i,previous]of lead){
         const q=rotation[i].copy(rotation[previous])
@@ -175,22 +250,10 @@ export function bed(supply:Terminal){
       g.computeVertexNormals()
       openings()
     }
-    const arrivals=new Uint32Array(nodes.length)
-    const paths=Array.from({length:bedPackets},()=>{
-      const path:number[]=[],times=[0]
-      for(let i=inlet;!outlets.includes(i);){
-        const b=choose(i,seed(i+arrivals[i]++))
-        const k=edges.findIndex(e=>e.a===i&&e.b===b)
-        const edge=edges[k]
-        path.push(k)
-        times.push(times.at(-1)!+edge.length*edge.radius**2/(volume*edge.flow))
-        i=b
-      }
-      return {path,times,total:times.at(-1)!}
-    })
+    const paths=distribute(edges,outgoing,inlets,outlets,volume)
     function sample(id:number,turns:number,q:Vector3){
-      const {path,times,total}=paths[id]
-      const time=fraction(seed(id)+turns/total)*total
+      const {path,times,total,offset}=paths[id]
+      const time=fraction(offset+turns/total)*total
       let i=0
       while(i<path.length-1&&times[i+1]<time)i++
       const {a,b,radius}=edges[path[i]]
@@ -208,7 +271,8 @@ export function bed(supply:Terminal){
       return {radius:radius*.001,source}
     }
     const terminal=(vertex:number)=>owner[weights[vertex]]
-    return {mesh,lining,nodes,edges,pressure,current,paths,supply,returns,inlet,terminal,update,sample}
+    const junction=(vertex:number)=>blend[weights[vertex]]
+    return {mesh,lining,nodes,edges,pressure,current,paths,supply,feeds,returns,inlet,terminal,update,sample,junction,blend}
   }
   return {add,connect,build}
 }

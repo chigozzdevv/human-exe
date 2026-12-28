@@ -10,7 +10,7 @@ import { Raycaster, ShaderMaterial, Vector2, Vector3, type OrthographicCamera,
   type WebGLRenderer, type WebGLRenderTarget } from 'three'
 import { circulation } from '../../simulation/circulation.ts'
 import { distribution,type Concentrations } from './markers.ts'
-import { station } from '../../simulation/regional.ts'
+import { local,station } from '../../simulation/regional.ts'
 import { attenuation } from './particles.ts'
 import { lumenField } from './column.ts'
 import { sampleLumen } from './volume.ts'
@@ -99,6 +99,16 @@ export function perfuse(model: VascularModel, tick: number, selected: number | n
       const red=oxygenation(b,Math.max(0,Math.min(1,(t-startAt)/(1-2*startAt))),sample)
       signal.setXYZW(start+k,wave,gold,red,emphasis)
     }
+  }
+  for(const [feeds,slot] of model.blends){
+    let parent=0,product=0
+    if(source)for(const feed of feeds){
+      const value=local(source,feed.route,feed.position)
+      parent+=value.parent*feed.share
+      product+=value.product*feed.share
+    }
+    const total=parent+product
+    tracer.setXYZW(slot,attenuation(product),0,attenuation(total),total?product/total:0)
   }
   model.texture.needsUpdate=true
 }

@@ -9,7 +9,7 @@ import { soluteIndex,corticalTransit } from './transit.ts'
 import { exchangeBed,sectionAt,streamlines } from './capillaries.ts'
 import type { cerebralRoute } from './cerebral.ts'
 import { ease } from '../atlas/journey.ts'
-import { bedPackets } from '../arbor/bed.ts'
+import { bedPackets,packetLimit } from '../arbor/bed.ts'
 
 export type { Concentrations }
 const packetVolume=13
@@ -129,13 +129,16 @@ export function perfusedBeds(network:VascularModel,source:Concentrations,vital:V
   const beds=network.arbor?.beds
   if(!beds?.length||!zoom)return
   const p=new Vector3()
+  const stride=Math.ceil(beds.length*bedPackets/packetLimit)
   for(const [j,bed]of beds.entries()){
-    const {route,position}=bed.supply
-    const dye=mixture(source,route,position)
-    if(!dye.strength)continue
-    const turns=passed(network.branches[route],vital)/allocation[network.body][route].ml
-    for(let i=j;i<bedPackets;i+=beds.length){
-      const weight=density(dye.strength,i)*zoom
+    const inputs=bed.feeds.map(({site:{route,position}})=>({
+      dye:mixture(source,route,position),
+      turns:passed(network.branches[route],vital)/allocation[network.body][route].ml,
+    }))
+    for(let i=j%stride;i<bedPackets;i+=stride){
+      const {dye,turns}=inputs[bed.paths[i].entry]
+      if(!dye.strength)continue
+      const weight=Math.min(1,density(dye.strength,i)*bed.paths[i].weight)*zoom
       if(weight<.002)continue
       const {radius,source:owner}=bed.sample(i,turns,p)
       emit(p,radius,weight,Number(scatter(i+907)<dye.fraction),owner.route,owner.position,i,network.branches.length+j)

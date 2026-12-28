@@ -1,6 +1,7 @@
 import { BufferAttribute, DataTexture, FloatType, RGBAFormat } from 'three'
 
 export type Exchange={index:number,parent:number,phase:number[]}
+export type Inflow={route:number,position:number,share:number}
 export const steps=512
 
 export function palette(sections:number[][][],count:number,beds:Exchange[],vertices:number) {
@@ -29,13 +30,21 @@ export function palette(sections:number[][][],count:number,beds:Exchange[],verti
     }
   }
   if(next>65536)throw Error('Vascular signal table exceeds 16-bit addressing')
-  const rows=Math.ceil(next/256)
+  const rows=Math.ceil(next/256)+1
   const length=256*rows*4
   const values=new Float32Array(length*2)
   const signal=new BufferAttribute(values.subarray(0,length),4)
   const tracer=new BufferAttribute(values.subarray(length),4)
   const texture=new DataTexture(values,256,2*rows,RGBAFormat,FloatType)
-  return {address,exchange,signal,tracer,texture,offsets,pulses}
+  const blends=new Map<Inflow[],number>()
+  function mix(inflows:Inflow[]){
+    const slot=blends.get(inflows)
+    if(slot!=null)return slot
+    if(next>=tracer.count)throw Error('No sample available for a vascular junction')
+    blends.set(inflows,next)
+    return next++
+  }
+  return {address,exchange,signal,tracer,texture,offsets,pulses,blends,mix}
 }
 
 export const samplePalette=`

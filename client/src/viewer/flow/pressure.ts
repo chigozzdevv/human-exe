@@ -1,6 +1,6 @@
 export type Segment={a:number,b:number,length:number,flow:number,radius?:number}
 
-export function perfusion(segments:Segment[],pressure:Float64Array,inlet:number,outlet:number|number[]) {
+export function perfusion(segments:Segment[],pressure:Float64Array,inlet:number|number[],outlet:number|number[]) {
   const count=pressure.length
   const neighbors=Array.from({length:count},()=>[] as number[])
   const outgoing=Array.from({length:count},()=>[] as Segment[])
@@ -12,22 +12,25 @@ export function perfusion(segments:Segment[],pressure:Float64Array,inlet:number,
     neighbors[b].push(i)
     return weight
   })
+  const feeds=Array.isArray(inlet)?inlet:[inlet]
   const drains=Array.isArray(outlet)?outlet:[outlet]
-  if(!drains.length||!neighbors[inlet]||drains.some(i=>i===inlet||!neighbors[i])||neighbors.some(v=>!v.length))
+  const fixed=new Set([...feeds,...drains])
+  if(!feeds.length||!drains.length||fixed.size!==feeds.length+drains.length||
+    [...fixed].some(i=>!neighbors[i])||neighbors.some(v=>!v.length))
     throw Error('Missing capillary junction')
-  const connected=new Set([inlet])
+  const connected=new Set([feeds[0]])
   for(const i of connected)for(const k of neighbors[i]){
     const {a,b}=segments[k]
     connected.add(a===i?b:a)
   }
   if(connected.size!==count)throw Error('Disconnected capillary')
-  pressure[inlet]=1
+  for(const i of feeds)pressure[i]=1
   for(const i of drains)pressure[i]=0
   let residual=1
   for(let step=0;step<6000&&residual>1e-14;step++) {
     residual=0
     for(let i=0;i<count;i++){
-      if(i===inlet||drains.includes(i))continue
+      if(fixed.has(i))continue
       let weight=0,total=0
       for(const k of neighbors[i]){
         const {a,b}=segments[k]
@@ -40,10 +43,11 @@ export function perfusion(segments:Segment[],pressure:Float64Array,inlet:number,
     }
   }
   if(!(residual<1e-9))throw Error('Capillary pressure did not converge')
-  const flux=neighbors[inlet].reduce((sum,i)=>{
+  let flux=0
+  for(const node of feeds)for(const i of neighbors[node]){
     const {a,b}=segments[i]
-    return sum+(1-pressure[a===inlet?b:a])*conductance[i]
-  },0)
+    flux+=(1-pressure[a===node?b:a])*conductance[i]
+  }
   if(!(flux>0&&Number.isFinite(flux)))throw Error('No capillary flow')
   for(const [i,link] of segments.entries()){
     if(pressure[link.a]<pressure[link.b])[link.a,link.b]=[link.b,link.a]

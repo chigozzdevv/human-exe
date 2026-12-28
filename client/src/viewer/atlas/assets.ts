@@ -10,6 +10,8 @@ import { batches } from '../batches.ts'
 import { connect } from '../flow/routes.ts'
 import { fitTract, type Tract } from '../gut/fit.ts'
 import { gastricBed } from '../gut/arcade.ts'
+import { abdominalWall } from '../arbor/attachment.ts'
+import { epigastricBeds } from '../arbor/epigastric.ts'
 import { unpack } from '../gut/format.ts'
 import { bowelVolume, storage } from '../gut/storage.ts'
 import { decode } from '../geometry.ts'
@@ -156,9 +158,11 @@ export async function prepare(buffer: ArrayBuffer, id: string, scaffold?:ReturnT
     const tract=fitTract(body,scaffold,outlet)
     digestive={...tract,storage:storage(tract),capacity:bowelVolume(tract)}
   }
-  if(digestive&&vessels?.arbor){
-    const bed=gastricBed(digestive,vessels,parts.get('abdominal_muscles')!,parts.get('arteries_abdomen')!)
-    vessels.arbor.register(bed)
+  if(vessels?.arbor){
+    const wall=parts.get('arteries_abdomen')!
+    const layer=abdominalWall(parts.get('abdominal_muscles')!)
+    if(digestive)vessels.arbor.register(gastricBed(digestive,vessels,layer,wall),wall)
+    for(const bed of epigastricBeds(vessels,layer,wall))vessels.arbor.register(bed,wall)
   }
   if(digestive) for(const {name,geometry} of digestive.surfaces) {
     const part=parts.get(name)!

@@ -1,6 +1,6 @@
 import type { OrthographicCamera, Vector3, WebGLRenderer, WebGLRenderTarget } from 'three'
 import { parcelField } from './volume.ts'
-import { bedPackets } from '../arbor/bed.ts'
+import { packetLimit } from '../arbor/bed.ts'
 import { airPoint, expansion } from '../chest/motion.ts'
 import { cardiacOrigin, chestPoint } from '../heart/motion.ts'
 import { posePoint, type Posture } from '../muscle/joints.ts'
@@ -10,7 +10,7 @@ import {
   detailPackets,detailPasses,distribution,markers,passageLimit,passageMarkers,perfusedBeds,proximity,tributaries,type Concentrations,
 } from './markers.ts'
 
-const capacity=detailPasses*Math.max(distribution.female.length,distribution.male.length)+detailPackets+passageLimit+bedPackets
+const capacity=detailPasses*Math.max(distribution.female.length,distribution.male.length)+detailPackets+passageLimit+packetLimit
 
 export function lumenField(){
   const field=parcelField(capacity)
