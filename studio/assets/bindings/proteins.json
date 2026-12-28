@@ -1247,7 +1247,8 @@
       "cytosolicStart": true
     },
     "radius": 5.3,
-    "sha256": "7d1f57207d17da925a2f59d149eab92a33ca180ef5fdb767ee3729f8a2d14631"
+    "sha256": "7d1f57207d17da925a2f59d149eab92a33ca180ef5fdb767ee3729f8a2d14631",
+    "landmark": "B.SER66.N"
   },
   "9KXX": {
     "name": "Human B0AT1",
@@ -1846,7 +1847,7 @@
       "D"
     ],
     "components": [],
-    "center": "A.TYR745.OH",
+    "center": "A.PHE979.CZ",
     "membrane": {
       "source": "Q7Z2W7",
       "chain": "A",
@@ -4523,5 +4524,283 @@
       ]
     },
     "sha256": "7bbee15dff41f25e3f753d85fe9b3b4979d03870e6664f229887dad2ae241aab"
+  },
+  "2HI4": {
+    "name": "Human cytochrome P450 1A2",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "B.HEM"
+    ],
+    "center": "B.HEM900.FE",
+    "radius": 5.4,
+    "sha256": "7a45a3e2e36d74b4a2e90d798105ba005efdff52cb259eb127aec62ad04bdc8f"
+  },
+  "4FYQ": {
+    "name": "Human aminopeptidase N",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "J.ZN"
+    ],
+    "radius": 6.1,
+    "sha256": "f8db712b347e1a7c25ae45160fce2790037a9a0dd2b561a5b93b32d7b6703922"
+  },
+  "4NEF": {
+    "name": "Human aquaporin-2",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "components": [],
+    "center": "A.ASN68.ND2",
+    "membrane": {
+      "source": "P41181",
+      "chain": "A",
+      "spans": [
+        [
+          12,
+          32
+        ],
+        [
+          41,
+          59
+        ],
+        [
+          86,
+          107
+        ],
+        [
+          128,
+          148
+        ],
+        [
+          157,
+          176
+        ],
+        [
+          202,
+          222
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "radius": 8.2,
+    "sha256": "f818448d8ac5494f05bde2295691dfdde2b539cfdd460b1755e014b485e5e85e"
+  },
+  "3D9S": {
+    "name": "Human aquaporin-5 with a water oxygen",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "components": [
+      "F.HOH268"
+    ],
+    "radius": 6.6,
+    "membrane": {
+      "source": "P55064",
+      "chain": "A",
+      "spans": [
+        [
+          14,
+          34
+        ],
+        [
+          41,
+          61
+        ],
+        [
+          89,
+          109
+        ],
+        [
+          128,
+          148
+        ],
+        [
+          160,
+          180
+        ],
+        [
+          205,
+          225
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "c5424e36b4ace00e62ed64394e67b8b5b495fc3b2ba2cd0ab3bec04e35521abc"
+  },
+  "6WTH": {
+    "name": "Human epithelial sodium channel · extracellular domains",
+    "chains": [
+      "A",
+      "B",
+      "C"
+    ],
+    "components": [
+      "K.NA"
+    ],
+    "radius": 6.6,
+    "sha256": "229fd049307f0654864e65f3c5aa5fa23d2982f5e3e860861a61635ebb1726a9"
+  },
+  "9ZF0": {
+    "name": "Human TRPM8 at 4 °C in membrane vesicles",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "components": [],
+    "center": "A.PHE979.CZ",
+    "radius": 8.1,
+    "membrane": {
+      "source": "Q7Z2W7",
+      "chain": "A",
+      "spans": [
+        [
+          741,
+          765
+        ],
+        [
+          773,
+          796
+        ],
+        [
+          804,
+          824
+        ],
+        [
+          830,
+          855
+        ],
+        [
+          861,
+          897
+        ],
+        [
+          962,
+          990
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "79c4a5e0fd284dfe045b33b3c4c5403abae56457e2d0b2bb4ba873ab9476bfe7"
+  },
+  "8E4L": {
+    "name": "Mouse TRPM8 in the open state",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "components": [],
+    "center": "A.VAL976.CG1",
+    "radius": 8.1,
+    "membrane": {
+      "source": "Q8R4D5",
+      "chain": "A",
+      "spans": [
+        [
+          735,
+          759
+        ],
+        [
+          767,
+          790
+        ],
+        [
+          798,
+          818
+        ],
+        [
+          824,
+          849
+        ],
+        [
+          855,
+          891
+        ],
+        [
+          955,
+          985
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "3479c87f18e37c9a96a5e555d7c76f1e671ba543a35389a23a074830cb867ae3"
+  },
+  "7A65": {
+    "name": "Human P-glycoprotein",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.PHE343.CZ",
+    "radius": 8.2,
+    "membrane": {
+      "source": "P08183",
+      "chain": "A",
+      "spans": [
+        [
+          45,
+          67
+        ],
+        [
+          117,
+          137
+        ],
+        [
+          187,
+          208
+        ],
+        [
+          216,
+          236
+        ],
+        [
+          293,
+          316
+        ],
+        [
+          331,
+          352
+        ],
+        [
+          712,
+          732
+        ],
+        [
+          757,
+          777
+        ],
+        [
+          833,
+          853
+        ],
+        [
+          855,
+          874
+        ],
+        [
+          935,
+          957
+        ],
+        [
+          974,
+          995
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "50bf769d580b1a00a59fcdd5817c2efc5bb56b269f450bb62257e6446f798123"
   }
 }

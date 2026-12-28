@@ -115,7 +115,12 @@ export function fragments(keys:string[]){
   const links=maps.map(map=>Array.from(map).filter(([i])=>i>=0))
   const atom=maps[0].get(-1)!
   const marked=[new Set([carbon,bridge]),new Set([maps[0].get(carbon)!,atom]),new Set([maps[1].get(bridge)!])]
-  return {links,marked,element:compound(parent).atoms[bridge][0]}
+  const model=compound(parent),element=model.atoms[bridge][0]
+  const carbonyl=(m:Compound,i:number)=>m.bonds.some(([a,b,n])=>n===2&&(a===i||b===i)&&m.atoms[a===i?b:a][0]==='O')
+  const peptide=(m:Compound)=>m.bonds.some(([i,j,n])=>n===1&&(m.atoms[i][0]==='N'&&carbonyl(m,j)||m.atoms[j][0]==='N'&&carbonyl(m,i)))
+  const products=element==='N'?([a,b].some(key=>peptide(compound(key)))?'peptides':'amino acids'):
+    carbonyl(model,carbon)?'ester products':'sugars'
+  return {links,marked,element,products}
 }
 
 export function splitPhase(phase:number){

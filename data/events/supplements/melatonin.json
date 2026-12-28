@@ -28,14 +28,34 @@
       "sustained release": "sustained release"
     },
     "molecular": {
-      "at": "barrier",
-      "scene": "clock",
+      "at": "sinusoid",
+      "scene": "melatoninOxidation",
       "readings": [
         "selected"
       ],
-      "after": "plasma",
-      "via": [
-        "brain"
+      "after": "liver",
+      "duration": 0.246,
+      "next": [
+        {
+          "scene": "melatoninSulfate",
+          "readings": [
+            "selected"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "scene": "clock",
+          "readings": [
+            "selected"
+          ],
+          "at": "barrier",
+          "after": "plasma",
+          "via": [
+            "brain"
+          ],
+          "duration": 0.176
+        }
       ]
     },
     "pathway": {

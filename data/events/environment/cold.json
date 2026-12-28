@@ -28,9 +28,24 @@
       "readings": [
         "0-0"
       ],
+      "duration": 0.347,
       "window": [
         0.458,
         0.672
+      ],
+      "next": [
+        {
+          "scene": "cooledPore",
+          "readings": [
+            "0-0"
+          ]
+        },
+        {
+          "scene": "conductingPore",
+          "readings": [
+            "0-0"
+          ]
+        }
       ]
     },
     "scene": {

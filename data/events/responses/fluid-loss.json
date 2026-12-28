@@ -24,13 +24,29 @@
     "primary": "Blood volume",
     "molecular": {
       "at": "sweat",
-      "scene": "sweat",
+      "scene": "sweatWater",
       "readings": [
         "2-0"
       ],
+      "duration": 0.34,
       "window": [
         0.345,
         0.662
+      ],
+      "next": [
+        {
+          "scene": "sweat",
+          "readings": [
+            "2-0"
+          ]
+        },
+        {
+          "scene": "ductSodium",
+          "readings": [
+            "1-0",
+            "2-0"
+          ]
+        }
       ]
     },
     "scene": {

@@ -194,12 +194,12 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
         const label=parent.name+' → '+first.name+' + '+second.name
         const midpoint=index+firstMolecule+1.5*period
         const tag=stop('change',label,midpoint-period,midpoint+period,midpoint)
-        const {element}=fragments(script.compounds!)
+        const {element,products}=fragments(script.compounds!)
         const description='The highlighted C–'+element+' bond splits during hydrolysis. Water supplies the extra oxygen. The two products illustrate the resulting fragments.'
         changes.push(tag)
         comparisons.set(tag,{index:0,description})
         indexTerms(tag,['bond change','bond changes','before and after','reaction center','reaction centre','compare molecules',
-          element==='O'?'both sugars':'both peptides','products','both products','cleavage','hydrolysis',parent.name+' products',parent.name+' cleavage'])
+          'both '+products,'products','both products','cleavage','hydrolysis',parent.name+' products',parent.name+' cleavage'])
       }
       for(const [i,m] of molecules.entries()){
         const slot=split&&i?i+1:i
@@ -207,8 +207,10 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
         const compound=stop(name,m.name,index+firstMolecule+slot*period,index+firstMolecule+(slot+1)*period)
         indexTerms(compound,[m.name,script.compounds![i],...m.aliases??[],'free '+m.name,m.name+' molecule'])
         if(split&&i){
-          const sugar=m.name.replace(/^[αβ]-D-/,'')
-          if(!script.compounds!.includes(sugar.toLowerCase()))indexTerms(compound,[sugar])
+          const product=m.name.replace(/^(?:[αβ]-)?[LD]-/,'')
+          const ordinal=i===1?'first ':'second '
+          indexTerms(compound,[ordinal+product,ordinal+m.name,ordinal+'product'])
+          if(!script.compounds!.includes(product.toLowerCase()))indexTerms(compound,[product])
         }
         if(i>0&&script.mode==='conversion'){
           const left=molecules[i-1].name

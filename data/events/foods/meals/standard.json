@@ -19,15 +19,39 @@
     "recording": "foods/meals/standard.json",
     "primary": "Carbohydrate in stomach",
     "molecular": {
-      "at": "islet",
-      "scene": "sensor",
+      "at": "absorption",
+      "scene": "sglt",
       "readings": [
-        "2-0",
-        "3-0"
+        "2-0"
       ],
+      "duration": 0.161,
       "window": [
-        0.401,
-        0.635
+        0.367,
+        0.642
+      ],
+      "then": [
+        {
+          "scene": "sensor",
+          "readings": [
+            "2-0",
+            "3-0"
+          ],
+          "at": "islet",
+          "duration": 0.281,
+          "window": [
+            0.401,
+            0.635
+          ],
+          "next": [
+            {
+              "scene": "betaChannel",
+              "readings": [
+                "2-0",
+                "3-0"
+              ]
+            }
+          ]
+        }
       ]
     },
     "scene": {

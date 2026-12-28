@@ -21,17 +21,23 @@
     "primary": "Plasma pralidoxime",
     "molecular": {
       "at": "junction",
-      "scene": "signalRemoval",
+      "scene": "motorOccupied",
       "readings": [
         "0-0"
       ],
       "after": "muscle",
       "window": [
-        0.383,
+        0.38,
         0.743
       ],
-      "duration": 0.293,
+      "duration": 0.334,
       "next": [
+        {
+          "scene": "signalRemoval",
+          "readings": [
+            "0-0"
+          ]
+        },
         {
           "scene": "cholinesterase",
           "readings": [

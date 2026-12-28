@@ -499,26 +499,26 @@
   },
   "demethylation": {
     "title": "Artemether demethylation",
-    "aliases": ["CYP3A4", "demethylation"],
+    "aliases": ["CYP2B6", "demethylation"],
     "mode": "conversion",
     "environment": "microsome",
-    "structure": "1TQN",
+    "structure": "5WBG",
     "section": "Hepatocyte endoplasmic reticulum",
     "compounds": ["artemether", "dihydroartemisinin"],
-    "explanation": "Hepatic CYP3A enzymes contribute to conversion of artemether into dihydroartemisinin. The companion drug has a parallel metabolic route.",
-    "evidence": "PDB 1TQN supplies a human CYP3A4 heme site. Separate conformers show the first parent and product. Both plasma profiles are population estimates.",
-    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7866ec19-dfac-47d4-a53f-511a12643cbf"
+    "explanation": "CYP2B6 and CYP3A4 can remove a methyl group from artemether to form dihydroartemisinin. A second branch processes the companion drug.",
+    "evidence": "Human CYP2B6 from PDB 5WBG is a variant with the experimental ligand omitted. The separate conformers illustrate the reaction. The relative enzyme contributions are unknown in the population model.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/21746968/"
   },
   "dealkylation": {
     "title": "Lumefantrine dealkylation",
-    "aliases": ["dealkylation"],
+    "aliases": ["CYP3A4", "dealkylation"],
     "mode": "conversion",
     "environment": "microsome",
     "structure": "1TQN",
     "section": "Hepatocyte endoplasmic reticulum",
     "compounds": ["lumefantrine", "desbutyl"],
     "explanation": "In a separate branch, CYP3A4 can remove a butyl group from lumefantrine. The model tracks desbutyl-lumefantrine independently of dihydroartemisinin.",
-    "evidence": "PDB 1TQN supplies the same human CYP3A4 reference. The two comparisons illustrate concurrent pathways. Their presentation order is independent of reaction timing.",
+    "evidence": "PDB 1TQN supplies human CYP3A4. The two comparisons illustrate concurrent pathways. Their presentation order is independent of reaction timing.",
     "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7866ec19-dfac-47d4-a53f-511a12643cbf"
   },
   "fluid": {
@@ -666,13 +666,14 @@
   "sensor": {
     "title": "Glucose at glucokinase",
     "aliases": ["glucokinase", "glucose sensing"],
-    "mode": "binding",
+    "mode": "conversion",
     "environment": "cytosol",
     "structure": "3FGU",
     "section": "Pancreatic beta cell",
     "explanation": "Glucokinase transfers a phosphate from ATP to glucose. This step helps beta cells sense glucose availability and participates in the pathway leading to insulin secretion.",
-    "evidence": "PDB 3FGU supplies human glucokinase with bound glucose. The ATP analogue is omitted. This recording tracks blood glucose and insulin synthesis without measuring individual enzyme turnovers.",
-    "source": "https://pubmed.ncbi.nlm.nih.gov/3510141/"
+    "evidence": "PDB 3FGU supplies human glucokinase with bound glucose and the ATP analogue omitted. The free glucose and glucose 6-phosphate illustrate the change. Blood glucose and insulin synthesis cannot resolve individual enzyme turnovers.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/3510141/",
+    "compounds": ["glucose", "g6p"]
   },
   "water": {
     "title": "Aquaporin-1",
@@ -804,10 +805,10 @@
     "environment": "membrane",
     "structure": "8BDC",
     "section": "Cutaneous sensory ending",
-    "compounds": ["sodium"],
-    "explanation": "Cooling can open TRPM8 on sensory nerve endings. Positive ions can enter and help trigger a signal to the nervous system.",
-    "evidence": "PDB 8BDC shows the human channel at rest. Sodium is shown separately. Skin temperature cannot determine how many channels are open.",
-    "source": "https://pubmed.ncbi.nlm.nih.gov/15961432/"
+    "explanation": "TRPM8 on sensory nerve endings responds to cooling. Four subunits surround a central pore. The highlighted phenylalanine is part of the narrow inner gate in this closed state.",
+    "evidence": "PDB 8BDC shows the human channel. The skin temperature series supplies context without predicting the state of any one channel.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10587237/",
+    "comparison": "8BDC"
   },
   "motor": {
     "title": "Muscle acetylcholine receptor",
@@ -987,7 +988,7 @@
     "compounds": ["leucine", "sodium"],
     "aliases": ["B0AT1", "B⁰AT1", "leucine absorption", "SLC6A19"],
     "explanation": "Digestion releases amino acids from food proteins. B⁰AT1 uses the sodium gradient to carry neutral amino acids such as leucine into an intestinal cell.",
-    "evidence": "PDB 9KXX supplies an engineered inward-open human transporter. Leucine and sodium are shown separately. Plasma leucine cannot identify how much passed through this carrier.",
+    "evidence": "PDB 9KXX supplies an engineered inward-open human transporter. Leucine and sodium are shown separately. The blood measurements cannot identify how much passed through this carrier.",
     "source": "https://www.cambridge.org/core/journals/proceedings-of-the-nutrition-society/article/nutrient-sensing-and-signalling-by-the-gut/EC7715600405C5816D5F996C6217FAC7"
   },
   "lactase": {
@@ -2242,5 +2243,161 @@
     "explanation": "Several liver enzymes, including CYP2B6, can remove the methyl group attached to the nitrogen of ketamine. Compare the amine before and after formation of norketamine.",
     "evidence": "Human CYP2B6 from PDB 5WBG is a variant with its experimental ligand omitted. The S forms illustrate this reaction. The vascular ketamine data give no separate enantiomer or norketamine concentrations.",
     "source": "https://pubmed.ncbi.nlm.nih.gov/20609441/"
+  },
+  "leucinePair": {
+    "title": "Breaking a peptide bond",
+    "mode": "cleavage",
+    "environment": "extracellular",
+    "structure": "4FYQ",
+    "section": "Intestinal brush border",
+    "compounds": ["leu-leu", "leucine", "leucine"],
+    "aliases": ["peptide digestion", "protein digestion", "aminopeptidase", "two leucines"],
+    "explanation": "A small peptide can release two amino acids on hydrolysis. Here water splits the bond between two leucine residues. A free amino acid can then enter an intestinal cell.",
+    "evidence": "PDB 4FYQ shows the zinc site of human aminopeptidase N. The dipeptide illustrates digestion. The beef study supplies a total for essential amino acids without identifying this fragment or its cleavage rate.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4956471/"
+  },
+  "branchedPair": {
+    "title": "Separating two branched-chain amino acids",
+    "mode": "cleavage",
+    "environment": "extracellular",
+    "structure": "4FYQ",
+    "section": "Intestinal brush border",
+    "compounds": ["ile-val", "isoleucine", "valine"],
+    "aliases": ["peptide digestion", "protein digestion", "aminopeptidase", "branched amino acids"],
+    "explanation": "Hydrolysis of this example dipeptide separates isoleucine from valine. These amino acids have different branched side chains. Compare them before uptake at the intestinal surface.",
+    "evidence": "The zinc site comes from human aminopeptidase N in PDB 4FYQ. The study measured the two amino acids in serum. Neither the example peptide nor a specific cleavage was measured in the salmon meal.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4956471/"
+  },
+  "branchedMuscle": {
+    "title": "Exchange at the muscle cell surface",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "8X0W",
+    "section": "Skeletal muscle",
+    "compounds": ["isoleucine", "valine"],
+    "aliases": ["LAT1", "muscle exchange", "muscle amino acids"],
+    "omitLigand": true,
+    "explanation": "LAT1 exchanges large neutral amino acids across the cell membrane. Isoleucine and valine in the circulating pool can participate in this exchange.",
+    "evidence": "Human LAT1–4F2hc from PDB 8X0W supplies the carrier with leucine omitted. The two free amino acids are examples. The serum series cannot determine muscle uptake or incorporation into protein.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3290995/"
+  },
+  "waterSignal": {
+    "title": "Control of water reabsorption",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "7R0C",
+    "section": "Collecting duct principal cell",
+    "aliases": ["vasopressin", "V2 receptor", "water balance", "water regulation"],
+    "explanation": "Vasopressin at the V₂ receptor can promote delivery of aquaporin-2 to the collecting duct surface. After drinking, vasopressin release can fall and the kidney can conserve less water.",
+    "evidence": "The human receptor and its peptide are from the arrestin complex in PDB 7R0C. This regulatory example is independent of the recorded blood volume. Neither vasopressin concentration nor receptor occupancy was measured.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/2529782/"
+  },
+  "collectingWater": {
+    "title": "Water through aquaporin-2",
+    "mode": "channel",
+    "environment": "membrane",
+    "structure": "4NEF",
+    "section": "Collecting duct principal cell",
+    "compounds": ["water"],
+    "aliases": ["AQP2", "collecting duct", "aquaporin 2"],
+    "explanation": "A rise in aquaporin-2 at the membrane facing the urine increases water permeability. The osmotic gradient determines the direction of net movement.",
+    "evidence": "PDB 4NEF supplies the human channel. Water is shown separately. The model measures bulk filtration and urine production without assigning a flux to this pore.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4035913/"
+  },
+  "melatoninOxidation": {
+    "title": "Melatonin hydroxylation",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "2HI4",
+    "section": "Hepatocyte endoplasmic reticulum",
+    "compounds": ["melatonin", "hydroxymelatonin"],
+    "aliases": ["CYP1A2", "melatonin metabolism", "hydroxylation", "melatonin clearance"],
+    "explanation": "CYP1A2 can add a hydroxyl group at position 6 of the melatonin ring. Follow the new oxygen on the aromatic part of the molecule.",
+    "evidence": "PDB 2HI4 supplies human CYP1A2 and heme with the experimental inhibitor omitted. The free compounds illustrate a metabolic route. Both release profiles measure the parent in plasma.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/15616152"
+  },
+  "melatoninSulfate": {
+    "title": "Sulfation of hydroxymelatonin",
+    "mode": "conversion",
+    "environment": "cytosol",
+    "structure": "1LS6",
+    "section": "Hepatocyte cytosol",
+    "compounds": ["hydroxymelatonin", "sulfatoxymelatonin"],
+    "aliases": ["6-sulfatoxymelatonin formation", "SULT1A1", "sulfation"],
+    "explanation": "A sulfotransferase such as SULT1A1 can transfer a sulfuryl group to the new hydroxyl oxygen. The resulting conjugate is one of the products excreted in urine.",
+    "evidence": "PDB 1LS6 supplies human SULT1A1 with PAP. The crystallized substrate is omitted. The independent compounds show connectivity, with the sulfate drawn in acid form. Product levels are unavailable.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/26577053/"
+  },
+  "cooledPore": {
+    "title": "Cold sensor in a membrane vesicle",
+    "mode": "reference",
+    "environment": "membrane",
+    "structure": "9ZF0",
+    "section": "Sensory nerve ending",
+    "aliases": ["cold gate", "cooled TRPM8", "Phe979 at 4 degrees"],
+    "comparison": "8BDC",
+    "explanation": "The same four subunits form a central pore. Compare the position of phenylalanine 979 near the narrow gate in this sample prepared at 4 °C with the closed channel.",
+    "evidence": "PDB 9ZF0 shows human TRPM8 without added calcium or a bound cooling ligand. The preparations differ. Their structures give no individual opening time or predicted skin temperature.",
+    "source": "https://www.nature.com/articles/s41586-026-10276-2"
+  },
+  "conductingPore": {
+    "title": "An open cold-sensor pore",
+    "mode": "channel",
+    "environment": "membrane",
+    "structure": "8E4L",
+    "section": "Sensory nerve ending",
+    "compounds": ["sodium"],
+    "aliases": ["open TRPM8", "open pore", "sodium entry", "cold signal"],
+    "explanation": "An open TRPM8 channel can conduct positive ions. At the inner gate, compare the space around the valine side chains with the closed human structure. Inward current can help depolarize the nerve ending.",
+    "evidence": "This comparison uses mouse TRPM8 in PDB 8E4L with activating compounds omitted. It was opened experimentally under different conditions. Sodium is an independent example, without a recorded ion current.",
+    "source": "https://www.rcsb.org/structure/8E4L"
+  },
+  "sweatWater": {
+    "title": "Water in the secretory coil",
+    "mode": "channel",
+    "environment": "membrane",
+    "structure": "3D9S",
+    "section": "Eccrine sweat gland",
+    "compounds": ["water"],
+    "aliases": ["AQP5", "sweat water", "secretory coil", "sweat gland"],
+    "explanation": "Secretory cells produce the primary fluid in a sweat gland. Aquaporin-5 is present at their surface. A water oxygen lies near the conserved asparagine in this channel structure.",
+    "evidence": "PDB 3D9S shows the human channel and a resolved water oxygen. The separate molecule includes hydrogens. The sweat rate does not determine the fraction carried by aquaporin-5.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/21950762/"
+  },
+  "ductSodium": {
+    "title": "Sodium recovery in the duct",
+    "mode": "channel",
+    "environment": "extracellular",
+    "structure": "6WTH",
+    "section": "Eccrine sweat duct",
+    "compounds": ["sodium"],
+    "aliases": ["ENaC", "sodium recovery", "sweat salt", "duct sodium"],
+    "explanation": "Epithelial sodium channels help reclaim sodium from duct fluid. Chloride recovery through CFTR accompanies sodium reabsorption, reducing salt loss in sweat.",
+    "evidence": "PDB 6WTH supplies the human extracellular domains of ENaC. The selected sodium is at a proposed regulatory site outside the pore. The free hydrated ion illustrates sodium in solution. No per-channel flux is known.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6773238/"
+  },
+  "plasmaBinding": {
+    "title": "Circulating parent drugs",
+    "mode": "carrier",
+    "environment": "plasma",
+    "structure": "1AO6",
+    "section": "Blood plasma",
+    "compounds": ["artemether", "lumefantrine"],
+    "aliases": ["serum binding", "parent drugs", "plasma carriers"],
+    "explanation": "Artemether and lumefantrine can each bind extensively to serum proteins. Compare the two parent molecules after they have entered circulation.",
+    "evidence": "PDB 1AO6 shows albumin as an example of a circulating protein. Neither free molecule is assigned to a specific carrier or binding pocket. The plasma profiles do not distinguish the free fractions.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7866ec19-dfac-47d4-a53f-511a12643cbf"
+  },
+  "intestinalEfflux": {
+    "title": "Transport back toward the gut",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "7A65",
+    "section": "Intestinal brush border",
+    "compounds": ["azithromycin"],
+    "aliases": ["intestinal efflux", "P-glycoprotein", "P-gp", "ABCB1"],
+    "explanation": "An intestinal cell can return some compounds to the gut through the ATP-driven transporter P-glycoprotein. Animal studies suggest a role for this pathway in azithromycin disposition.",
+    "evidence": "PDB 7A65 supplies human ABCB1 without a drug. Experiments on intestinal excretion used rats. The plasma curve gives no human efflux fraction and the free molecule has no assigned pose.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC353093/"
   }
 }

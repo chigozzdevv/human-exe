@@ -26,30 +26,44 @@
       "Muscle interstitial fluid": "muscles"
     },
     "molecular": {
-      "at": "leukocyte",
-      "scene": "pumpEnergy",
+      "at": "absorption",
+      "scene": "intestinalEfflux",
       "readings": [
-        "3-0",
         "0-0"
       ],
+      "duration": 0.156,
       "window": [
-        0.421,
-        0.804
+        0.367,
+        0.642
       ],
-      "duration": 0.398,
-      "next": [
+      "then": [
         {
-          "scene": "lysosome",
+          "at": "leukocyte",
+          "scene": "pumpEnergy",
           "readings": [
             "3-0",
             "0-0"
-          ]
-        },
-        {
-          "scene": "ionTrapping",
-          "readings": [
-            "3-0",
-            "0-0"
+          ],
+          "window": [
+            0.421,
+            0.804
+          ],
+          "duration": 0.327,
+          "next": [
+            {
+              "scene": "lysosome",
+              "readings": [
+                "3-0",
+                "0-0"
+              ]
+            },
+            {
+              "scene": "ionTrapping",
+              "readings": [
+                "3-0",
+                "0-0"
+              ]
+            }
           ]
         }
       ]

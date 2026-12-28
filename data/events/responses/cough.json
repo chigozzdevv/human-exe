@@ -22,14 +22,31 @@
     "primary": "Lung volume",
     "molecular": {
       "at": "diaphragm",
-      "scene": "motor",
+      "scene": "motorRest",
       "readings": [
         "0-0",
         "1-0"
       ],
+      "duration": 0.324,
       "window": [
         0.246,
         0.649
+      ],
+      "next": [
+        {
+          "scene": "motor",
+          "readings": [
+            "0-0",
+            "1-0"
+          ]
+        },
+        {
+          "scene": "signalRemoval",
+          "readings": [
+            "0-0",
+            "1-0"
+          ]
+        }
       ]
     },
     "scene": {

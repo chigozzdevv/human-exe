@@ -957,5 +957,27 @@
     "cid": 1110,
     "name": "Succinic acid",
     "sha256": "9cf09b44be90e0888d8709c72359888375b93cc2d86be4ce16fab8811eac6a46"
+  },
+  "leu-leu": {
+    "name": "Leucyl-leucine",
+    "cid": 76807,
+    "aliases": ["Leu-Leu"],
+    "sha256": "1de4a0c4ae33d88f941b82b985447329fb80b7577faf43123a9293eba1095d62"
+  },
+  "ile-val": {
+    "name": "Isoleucyl-valine",
+    "cid": 449407,
+    "aliases": ["Ile-Val"],
+    "sha256": "2620c12f5c929eb35aa52a6d08c15080a243226576a464a317edb6788ae2f8ef"
+  },
+  "hydroxymelatonin": {
+    "cid": 1864,
+    "name": "6-Hydroxymelatonin",
+    "sha256": "36c96ecf4c43a45c10ca1639e717c1bbad093a822335cffb24f6098673cdb041"
+  },
+  "sulfatoxymelatonin": {
+    "cid": 65096,
+    "name": "6-Sulfatoxymelatonin",
+    "sha256": "08485de6a7b65bc13d48cd662eda0026f7bef0b8fe65036874fa4edfd244e159"
   }
 }

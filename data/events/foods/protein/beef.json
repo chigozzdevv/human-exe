@@ -22,10 +22,33 @@
     "recording": "foods/protein/beef.json",
     "primary": "Total essential amino acids",
     "molecular": {
-      "at": "muscle",
-      "scene": "muscle",
+      "at": "absorption",
+      "scene": "leucinePair",
       "readings": [
         "0-0"
+      ],
+      "duration": 0.254,
+      "window": [
+        0.34,
+        0.651
+      ],
+      "next": [
+        {
+          "scene": "leucine",
+          "readings": [
+            "0-0"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "scene": "muscle",
+          "readings": [
+            "0-0"
+          ],
+          "at": "muscle",
+          "duration": 0.159
+        }
       ]
     },
     "pathway": {

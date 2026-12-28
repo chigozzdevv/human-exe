@@ -33,6 +33,7 @@
         "0-0",
         "1-0"
       ],
+      "duration": 0.264,
       "next": [
         {
           "scene": "dealkylation",
@@ -42,7 +43,21 @@
           ]
         }
       ],
-      "duration": 0.336
+      "then": [
+        {
+          "at": "plasma",
+          "scene": "plasmaBinding",
+          "readings": [
+            "0-0",
+            "2-0"
+          ],
+          "window": [
+            0.455,
+            0.748
+          ],
+          "duration": 0.168
+        }
+      ]
     },
     "pathway": {
       "route": "tablet",

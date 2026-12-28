@@ -52,6 +52,10 @@ test('every molecular sequence uses a real host, a pinned structure and its own 
         }
         return [host,...host.next??[]].map(item=>({item,chapter}))
       })
+      const initial=d.sample(p.current()),binding=initial.medicine?.binding??initial.binding
+      const structures=new Set(stages.map(({item})=>protein(scene(item.scene).structure).id))
+      if(binding)structures.add(binding.id)
+      assert.ok(structures.size>=2,key+' needs at least two distinct molecular sites')
       for(const [i,{item,chapter}] of stages.entries()){
         const script=scene(item.scene)
         const model=protein(script.structure)
@@ -206,6 +210,10 @@ test('named molecules and reactions keep the current body, preparation and sourc
     ['paracetamol',1,'Thr374','protein','glucuronidation'],['paracetamol',1,'sulfation','stage2','sulfation'],
     ['midazolam',0,'CYP3A4','molecule2','hepaticOxidation'],['midazolam',0,'PDB 5TE8','protein2','hepaticOxidation'],
     ['rice',0,'SGLT1','stage2','sglt'],
+    ['beef',0,'first leucine','product','leucinePair'],['beef',0,'second leucine','product2','leucinePair'],
+    ['fish',0,'both amino acids','change','branchedPair'],
+    ['cold-water',0,'PDB 9ZF0','protein2','cooledPore'],
+    ['water',0,'AQP2','stage2','collectingWater'],['melatonin',0,'SULT1A1','stage2','melatoninSulfate'],
     ['ethanol',0,'mitochondria','organelle','aldehyde'],
     ['paracetamol',0,'endoplasmic reticulum','organelle','glucuronidation'],
     ['clarithromycin',0,'smooth ER','organelle','macrolideSite'],

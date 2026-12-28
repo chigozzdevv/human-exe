@@ -24,14 +24,35 @@
     "primary": "Serum isoleucine",
     "molecular": {
       "at": "absorption",
-      "scene": "neutral",
+      "scene": "branchedPair",
       "readings": [
         "0-0",
         "1-0"
       ],
+      "duration": 0.259,
       "window": [
         0.34,
         0.654
+      ],
+      "next": [
+        {
+          "scene": "neutral",
+          "readings": [
+            "0-0",
+            "1-0"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "scene": "branchedMuscle",
+          "readings": [
+            "0-0",
+            "1-0"
+          ],
+          "at": "muscle",
+          "duration": 0.165
+        }
       ]
     },
     "pathway": {
