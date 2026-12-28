@@ -30,21 +30,21 @@ Human.exe is an educational model for people who want to see where a change star
 
 ## 2. Coverage
 
-The library contains **117 events in 10 categories**. Each has an anatomical presentation. The original 115 entries are included, together with two independent endocrine examples. A preparation, source population or experimental condition can add a run. A run can expose several measurements. The 862 measurement choices below count signals within runs, including repeated measurements in different preparations.
+The library contains **117 events in 10 categories**. Each has an anatomical presentation. The original 115 entries are included, together with two independent endocrine examples. A preparation, source population or experimental condition can add a run. A run can expose several measurements. The measurement choices below count signals within runs, including repeated measurements in different preparations.
 
 | Category | Events | Runs | Measurement choices |
 |---|---:|---:|---:|
-| Medicines | 68 | 73 | 191 |
+| Medicines | 68 | 77 | 202 |
 | Foods and meals | 26 | 40 | 474 |
-| Drinks | 5 | 5 | 130 |
-| Vitamins | 2 | 3 | 6 |
+| Drinks | 5 | 5 | 147 |
+| Vitamins | 2 | 3 | 8 |
 | Other supplements | 2 | 2 | 3 |
 | Nicotine products | 3 | 6 | 12 |
 | Cannabis | 2 | 2 | 6 |
 | Physical activities | 2 | 4 | 17 |
 | Environmental exposures | 2 | 2 | 7 |
 | Physiological responses | 5 | 5 | 16 |
-| **Total** | **117** | **142** | **862** |
+| **Total** | **117** | **146** | **892** |
 
 ### Depth of the experience
 
@@ -52,7 +52,7 @@ The library contains **117 events in 10 categories**. Each has an anatomical pre
 |---|---:|---:|---|
 | Oral caffeine | 2 | 2 | Versioned transport, a directed journey, digestive motion, simultaneous regional balances, cellular and molecular detail. Coffee and the caffeine component of an energy drink use the same solute. |
 | Medicine transport | 23 | 23 | A registered administration route, a named transport record and linked compartments or actions. The available fields depend on the particular compound and protocol. |
-| Exposure and response | 69 | 81 | Prepared time series linked to named locations. Route, intake, release, distribution and effect cues are enabled separately. Some runs begin with a measured response and have no supported intake curve. |
+| Exposure and response | 69 | 85 | Prepared time series linked to named locations. Route, intake, release, distribution and effect cues are enabled separately. Some runs begin with a measured response and have no supported intake curve. |
 | Individual foods | 11 | 22 | A shared meal model with preparation-specific composition and explicit assumptions for digestive contents, nutrient handling and disposal. |
 | Digestive examples | 3 | 3 | Standard meal, water and water with sodium use their own digestive records. |
 | Chest, activity and fluid responses | 7 | 9 | Recorded responses and local motion models for exercise, deep breathing, altitude, cold water, cough, stress and fluid loss. |
@@ -60,7 +60,7 @@ The library contains **117 events in 10 categories**. Each has an anatomical pre
 
 A run qualifies for the library when it has a bounded numerical record or calculation, a valid anatomical presentation, an identifiable source and controls that can seek and replay it. Each [event entry](#events) states what its source supports. The numerical and visual detail can differ substantially. In particular, a plasma curve alone cannot tell us what happened inside an organ or establish an effect on symptoms. The scene may explain a relevant structure while the chart reports the plasma curve.
 
-**Molecular coverage.** Across 53 events, 64 runs have a dedicated binding step using 43 different [structural records](data/parameters/sites.json). These counts overlap the mechanism groups above. A structure can recur across preparations. For example, the three nicotine events share [9LH9](https://www.rcsb.org/structure/9LH9) while their entry routes differ. Foods can illustrate an interaction involving a nutrient or a hormone. The food itself does not bind there. The two caffeine journeys use a separate comparison. A structural pose establishes geometry. The dose, time course and response each require their own evidence.
+**Molecular coverage.** Across 53 events, 67 runs have a dedicated binding step using 43 different [structural records](data/parameters/sites.json). These counts overlap the mechanism groups above. A structure can recur across preparations. For example, the three nicotine events share [9LH9](https://www.rcsb.org/structure/9LH9) while their entry routes differ. Foods can illustrate an interaction involving a nutrient or a hormone. The food itself does not bind there. The two caffeine journeys use a separate comparison. A structural pose establishes geometry. The dose, time course and response each require their own evidence.
 
 The [event index](folder.md#index) links to the underlying files. [Catalog checks](client/scripts/catalog.ts) compare the published entries to the actual definitions, run selections and measurements.
 
@@ -207,13 +207,37 @@ The [atlas](client/src/viewer/atlas/) streams overview and detailed anatomy. The
 
 The [circulation](client/src/simulation/circulation.ts) defines directed edges, tissue exchange and return paths. Major routes share junctions. The [lumen builder](client/src/viewer/flow/walls.ts) joins cross-sections into a continuous surface. A station records position and radius. Its cross-section can be bound to source triangles or reconstructed between named landmarks.
 
-**Following a blood sample.** The [route checks](client/tests/player/library.test.ts) cover 55 events and 62 runs that lead from systemic circulation into the blood close-up. The camera follows the [left subclavian supply](https://www.ncbi.nlm.nih.gov/books/NBK539736/), the hand exchange bed and an [upper limb vein](https://www.ncbi.nlm.nih.gov/books/NBK546676/). It uses the same branches and coordinates as the flowing markers. The viewing axis follows the local vein. The [microscopic field](client/src/viewer/micro/suspension.ts) illustrates a small region of blood with red cells, platelets and, when relevant, a white cell. Its cell count, apparent velocity, sampling location and transit time are illustrative. The concentration and clock come from the selected record. A subsequent molecular structure illustrates the binding site independently of the sampling location.
+**Reading a moving tracer.** A blood signal drives 134 of the 146 preparations, covering 111 of 117 events. Eight runs show exercise, breathing, altitude, cold water, coughing or fluid loss without introducing a substance. Four runs show the original pain or gastric acidity study for naproxen, famotidine, lansoprazole or vonoprazan. Each of those medicines has a separate plasma study for transport. The [playback checks](client/tests/player/regional.test.ts) cover every preparation on both reference bodies. Switching bodies changes the vessel geometry and the fitted transit volumes for regional estimates. The same study or reference protocol retains its original population and units.
 
-**Following blood back to an organ.** In 28 events spanning 33 preparations, a sample leads to a subsequent tissue view. The [camera](client/src/viewer/medicine/circuit.ts) follows the vein into the superior vena cava and [right heart](https://www.nhlbi.nih.gov/health/heart/blood-flow). The pulmonary route can end at the lungs or continue to the left heart. The selected arterial branch then leads to the [brain](https://www.ncbi.nlm.nih.gov/books/NBK532297/), [heart muscle](https://www.ncbi.nlm.nih.gov/books/NBK482413/), liver, kidney, [pancreas](https://www.ncbi.nlm.nih.gov/books/NBK532912/) or [thigh](https://www.ncbi.nlm.nih.gov/books/NBK27342/). The camera can also join directly from the heart or aorta. This sequence follows a possible recirculation path. Other organs receive blood in parallel. The sample does not establish a compulsory route through the arm or measure the time of first arrival at a target.
+| Available information | How material reaches an organ |
+|---|---|
+| A coupled amount model | The [transport solver](engine/src/circulation/transfer.rs) moves the parent compound and its product through blood and tissue compartments. This is the path used by the caffeine drinks. |
+| Blood values at several locations | The [recorded profiles](client/src/simulation/medicine/traces.ts) and [event definitions](client/src/simulation/exposure/distribution.ts) assign samples to named sites. Between them, the model delays transport by the intervening transit times and mixes inflows in proportion to flow. A known venous outlet constrains the far end of its exchange bed. |
+| A single circulating signal | The [regional model](client/src/simulation/regional.ts) treats the signal as a constraint on the volume-weighted mean of a **relative** tracer. A recorded input or a rise in the signal supplies the entry site. Unresolved losses are distributed across exchange beds by flow. Missing samples break the history. |
+
+The regional [Rust calculation](engine/src/circulation/regional.rs) divides each of 98 branches into two volumes in series. At a junction it sums incoming mass per second and divides it among outgoing branches by blood flow. A 0.25 s integration step resolves the spread of a unit input until it has mixed. Integrating the difference from equilibrium lets a seek recover the same distribution as a replay. A common scaling of the deviations prevents a negative concentration during a rapid decline while preserving the mean. An early intestinal input can produce a stronger signal in the portal vein than in the arm. After mixing, levels can converge.
+
+An arterial sample, venous sample and tissue amount answer different questions. The [digoxin](engine/src/models/digoxin.rs) and [ethanol](engine/src/models/ethanol.rs) models derive their organ return concentrations from returning solute flux divided by blood flow. Each substance has its own display scale across its blood samples. The [ethanol reference](https://doi.org/10.1371/journal.pcbi.1009110) uses separate units for ethanol and acetaldehyde. Colors cannot establish their molar ratio. For the [vitamin C crossover study](https://pmc.ncbi.nlm.nih.gov/articles/PMC3847741/), the [recording adapter](client/src/simulation/recording.ts) pairs tablet or kiwifruit results at matching timestamps. The urinary change per creatinine remains separate from blood concentration, filtrate production and bladder volume.
+
+The [principles of physiological pharmacokinetic modeling](https://docs.open-systems-pharmacology.org/v12/mechanistic-modeling-of-pharmacokinetics-and-dynamics/modeling-concepts/principles-of-pbpk-modeling) distinguish circulation from tissue partition and clearance. A single blood curve cannot identify local tissue exposure or the source of every loss. These regional estimates illustrate transport. They cannot predict a particular person's organ concentrations, effects or safe dose.
+
+**Containment and visibility.** The [lumen builder](client/src/viewer/flow/walls.ts) sizes branch openings from their fitted radii, angles and available length. Intersecting tubes share an open junction. [Moving samples](client/src/viewer/flow/column.ts) follow the same deformed geometry as the flowing blood. An [offscreen field](client/src/viewer/flow/volume.ts) records the nearest sample, its depth, strength, compound, local reach and channel. A matching vessel or liquid surface admits the sample within a depth interval based on the local radius. Overlying tissue attenuates the result. The camera can make tissue more translucent around its focus while preserving the position of the vessel. Local signal strength sets the fraction of visible samples and their opacity. A stable sampling order preserves their appearance during a rewind. Magnification and optical depth also affect the result. A [depth-of-field pass](client/src/viewer/atlas/focus.ts) softens tissue in front of a guided close-up while leaving the original depth buffer available for tracer containment. The moving marks have no units of dose, molecule count or flow speed.
+
+**Independent plasma studies.** The default runs for [naproxen](https://www.accessdata.fda.gov/drugsatfda_docs/anda/2001/75-390_Naproxen_bioeqr.pdf#page=25), [famotidine](https://www.accessdata.fda.gov/drugsatfda_docs/anda/2001/75-311_Famotidine_Bioeqr.pdf#page=15) and [lansoprazole](https://www.accessdata.fda.gov/drugsatfda_docs/anda/2010/078730Orig1s000.pdf#page=154) use published plasma means. The [vonoprazan study](https://doi.org/10.1002/cpdd.1009) provides a plotted mean. The digitized fed series uses Figure 1A on page 281, rendered at 2,441 × 3,158 pixels. The vertical scale spans rows 1,191 to 360 for 0 to 20 ng/mL. The [extraction parameters](data/parameters/protocols.json) retain the marker positions. The original pain and acidity runs remain separate because the experiments differ in treatment, sampling or population. Choosing a plasma run gives no corresponding pain or pH prediction.
+
+**Following a blood sample.** The [route checks](client/tests/player/library.test.ts) cover 59 events and 67 runs that lead from systemic circulation into the blood close-up. The camera follows the [left subclavian supply](https://www.ncbi.nlm.nih.gov/books/NBK539736/), the hand exchange bed and an [upper limb vein](https://www.ncbi.nlm.nih.gov/books/NBK546676/). It uses the same branches and coordinates as the flowing markers. The viewing axis follows the local vein. The [microscopic field](client/src/viewer/micro/suspension.ts) illustrates a small region of blood with red cells, platelets and, when relevant, a white cell. Its cell count, apparent velocity, sampling location and transit time are illustrative. The sample clock and measured value come from the selected record. The close-up takes its tracer color from the modeled position in the vein. A subsequent molecular structure illustrates the binding site independently of the sampling location.
+
+**Following blood back to an organ.** In 29 events spanning 34 preparations, a sample leads to a subsequent tissue view. The [camera](client/src/viewer/medicine/circuit.ts) follows the vein into the superior vena cava and [right heart](https://www.nhlbi.nih.gov/health/heart/blood-flow). The pulmonary route can end at the lungs or continue to the left heart. The selected arterial branch then leads to the [brain](https://www.ncbi.nlm.nih.gov/books/NBK532297/), [heart muscle](https://www.ncbi.nlm.nih.gov/books/NBK482413/), liver, kidney, [pancreas](https://www.ncbi.nlm.nih.gov/books/NBK532912/) or [thigh](https://www.ncbi.nlm.nih.gov/books/NBK27342/). The camera can also join directly from the heart or aorta. This sequence follows a possible recirculation path. Other organs receive blood in parallel. The sample does not establish a compulsory route through the arm or measure the time of first arrival at a target.
 
 **Geometric time.** For a tapered segment of length `L` with end radii `r` and `s`, its volume is `πL(r² + rs + s²)/3`. The [column sampler](client/src/viewer/flow/routes.ts) uses cumulative volume when placing a parcel. That avoids treating equal distances through a narrow and a wide vessel as equal transit times. The modeled volume of a physiological compartment can include smaller vessels and unresolved tissue. A mesh volume alone is insufficient to determine it.
 
 **Regional connections.** The [wall build](client/scripts/walls/) recovers BodyParts3D surfaces and fits them to each reference. It preserves source identifiers and uses regional labels when a side or location contradicts the source label. The [branch build](client/scripts/arbor/) considers wall contact, vessel type, territory, radius and the named parent chains in the [HRA vascular table](https://github.com/hubmapconsortium/hra-vccf/blob/main/Vessel.csv). It uses the same parent assignment in both detail levels. A fitted sleeve can close a short missing segment. Crossing surfaces alone cannot authorize a transfer between an artery and a vein.
+
+The fitter checks the entire proposed parent chain for a known descendant of the branch. Equal contacts use a stable ordering, so a distant change cannot reshuffle tied connections. Portal veins inside the liver follow a separate direction rule. Each [anterior choroidal artery](https://pubmed.ncbi.nlm.nih.gov/16425152/) follows the internal carotid on its own side. The [lateral circumflex femoral artery](https://www.ncbi.nlm.nih.gov/books/NBK546684/) cannot take its supply from a nearby perforating branch. These choices describe the reference anatomy. Individual branching patterns can vary.
+
+The two vertebral arteries meet at the [basilar artery](https://www.ncbi.nlm.nih.gov/sites/books/NBK459137/). A surface has one parent for timing. Its tracer and product values at this junction combine both incoming flows by their relative supply. The [posterior cerebral](https://pmc.ncbi.nlm.nih.gov/articles/PMC9179054/), pontine and superior cerebellar branches inherit that mixture. The fitted [thalamic branches](https://pubmed.ncbi.nlm.nih.gov/14504815/) follow same-side posterior cerebral contacts. The model represents a shared basilar concentration and does not resolve separate streams within that artery.
+
+The registered [ascending lumbar veins](https://www.elsevier.com/resources/anatomy/cardiovascular-system/veins/left-ascending-lumbar-vein/19206) retain their original identifiers. The source labels for FJ3493 and FJ3589 are reversed relative to the fitted anatomy. The build labels them right and left respectively and uses their same-side common iliac connections for the lower return. The [hemiazygos vein](https://www.ncbi.nlm.nih.gov/books/NBK554430/) returns through the azygos vein to the superior vena cava. Flow reversals in lumbar collateral vessels are outside this model.
 
 The female reference has 1,098 regional surfaces and the male reference has 1,090. The number of fitted sleeves can differ between resolutions because a coarser surface can lose a contact. The [reduction step](client/scripts/walls/decimate.ts) protects open rims, narrow branches and junctions. [Tests](client/tests/viewer/arbor.test.ts) compare each surface's Euler characteristic, open edges, edges shared by more than two faces and orientation conflicts between resolutions. Some source meshes contain such defects. The connected flow graph does not certify a watertight wall for every source surface.
 
@@ -225,7 +249,17 @@ The [source atlas](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/RE
 
 Both reference bodies route the left and right gastric veins to the [main portal vein](https://pmc.ncbi.nlm.nih.gov/articles/PMC12916557/). The builder uses the vessel names to preserve that choice at both resolutions. Close contact between the two gastric veins cannot change their parent. [Angiographic observations](https://pmc.ncbi.nlm.nih.gov/articles/PMC3253403/) show that other drainage patterns also occur.
 
-**What flows through a smaller branch.** A connected region receives its parent signal. The projection divides relative weight among daughters in proportion to the cube of fitted radius, normalized at each junction. This is a geometric approximation informed by [Murray's branching rule and its limitations](https://pmc.ncbi.nlm.nih.gov/articles/PMC3000688/). The projection maps travel along the wall triangles to a sampled position in the parent flow. A pulse has a separate direction and distance along each tree, including side branches attached at the final station of a larger vessel. The shader reads blood, tracer and product signals from the same texture used by the principal lumen. Weights subdivide a region and create no additional blood or solute. Readings on small vessels describe the parent region. Local pressures, individual capillary transit times and unobserved collateral flows remain unresolved.
+The [right gastroepiploic artery](https://www.ncbi.nlm.nih.gov/books/NBK545306/) branches from the gastroduodenal trunk. A [reconstructed vascular bed](client/src/viewer/gut/arcade.ts) extends the atlas endpoints onto the moving gastric wall. Nine small pathways represent [local exchange](https://pubmed.ncbi.nlm.nih.gov/3504083/). Blood returns via the [gastroepiploic veins](https://pmc.ncbi.nlm.nih.gov/articles/PMC12651528/) to the superior mesenteric vein on the right and the splenic vein on the left, following [documented portal anatomy](https://pmc.ncbi.nlm.nih.gov/articles/PMC4062237/). The fine branches and their contact points are reconstructions. Their relative flow follows a [resistance calculation](client/src/viewer/flow/pressure.ts) using resting lengths and radii. The network carries the arterial mixture without adding a second dose or inferring absorption from the stomach.
+
+The [rectus sheath](https://www.ncbi.nlm.nih.gov/sites/books/NBK537153/) contains connections between the superior and inferior epigastric systems. Their [branching patterns vary](https://pubmed.ncbi.nlm.nih.gov/2971981/). On each side the [abdominal wall model](client/src/viewer/arbor/epigastric.ts) uses two superior branches, an inferior branch and one deep venous return. Its fine connections represent one possible arrangement. They do not describe an individual’s measured collateral circulation. This blood supply remains separate from the gastric wall.
+
+The two [inferior phrenic arteries](https://pubmed.ncbi.nlm.nih.gov/32710792/) arise from the abdominal aorta in this reconstruction. Each supplies its own diaphragm branches, including the portions that extend into the thorax. The atlas shows a left inferior phrenic vein, which follows a [left renal drainage pattern](https://pubmed.ncbi.nlm.nih.gov/24737134/). Both origins and drainage can vary between people.
+
+At a [tissue junction](client/src/viewer/arbor/attachment.ts), a cross-section of the existing vessel determines the center and available radius of the new opening. In the two reconstructed networks the [solver](client/src/viewer/arbor/bed.ts) apportions a shared inflow by hydraulic resistance, mixes parent and product separately at a confluence, and keeps each supply’s share of the return. Static resistance estimates use the reference shape. Moving tissue carries the vessel and the samples together. The [geometric checks](client/tests/viewer/arcade.test.ts) cover rim placement, conservation, channel isolation, gastric contraction and containment at both detail levels.
+
+**What flows through a smaller branch.** A connected region receives its parent signal. The projection divides relative weight among daughters in proportion to the cube of fitted radius, normalized at each junction. This is a geometric approximation informed by [Murray's branching rule and its limitations](https://pmc.ncbi.nlm.nih.gov/articles/PMC3000688/). The projection maps travel along the wall triangles to a sampled position in the parent flow. A pulse has a separate direction and distance along each tree, including side branches attached at the final station of a larger vessel. The shader reads blood, tracer and product signals from the same texture used by the principal lumen. Weights subdivide a region and create no additional blood or solute.
+
+The [vessel readout](client/src/viewer/flow/pick.ts) interpolates the parent substance at the selected point before the renderer applies color and opacity. Where flows meet it uses the mixed value. Flow in mL/min refers to the parent region. Local pressures, individual capillary transit times and unobserved collateral flows remain unresolved.
 
 **Portal circulation.** Absorbed material reaches the liver through portal supply. The liver also receives arterial blood. The inputs mix in a modeled exchange region and return through the hepatic veins. A portal branch within the liver conducts blood towards that exchange, even though its anatomical name includes “vein”. The [lobule](client/src/viewer/liver/lobule.ts) checks that inflows sum to outflow. The [fitted branches](client/src/viewer/liver/tributaries.ts) connect a portal branch (`FJ3126`) and an arterial branch (`FJ3091`) through five parallel sinusoids to a hepatic vein (`FJ2415`). Each reconstructed opening shares a rim with the surrounding wall. The [perfusion view](client/src/viewer/liver/perfusion.ts) uses the relative volumes and flow shares of those paths and compresses travel along distant branches. The location and number of sinusoids are illustrative. The [pulmonary branches](client/src/viewer/flow/lobes.ts) likewise separate delivery, exchange and return.
 
@@ -358,6 +392,8 @@ A preliminary alignment used the trachea, kidneys, gallbladder and pancreas as f
 **Conducting airways.** The [airway builder](tools/src/bin/airway/) reconstructs a continuous airway through the registered trachea and bronchi. The female reference has 65 outlets into 4,167 smaller branches with 2,116 terminal ends. The male reference has 80 outlets into 7,662 branches with 3,869 terminal ends. These counts reflect the sampling and reconstruction of the two source meshes. They do not establish a difference between populations. The [airway checks](client/tests/viewer/airway.test.ts) follow the model from the mouth, compare shared rims and check particle clearance.
 
 **Respiratory units.** [Inhaled volume](client/src/viewer/chest/ventilation.ts) advances through the airway tree during inspiration and reverses during expiration. A [150 mL dead space](engine/src/breath.rs) and the fitted volume of each lung set the scale. One detailed acinus per lung uses a weight of 1 in 30,000 across both lungs, drawn from [estimates of acinar number](https://pmc.ncbi.nlm.nih.gov/articles/PMC5026132/). Other terminal paths divide the remaining allocation on each side. The detailed [alveolar duct](client/src/viewer/chest/) uses dimensions informed by [human acinar casts](https://doi.org/10.1002/ar.1092200410). A capillary network links a pulmonary artery to a pulmonary vein around the duct. The markers describe the timing of ventilation, local perfusion and gas exchange. Predicting particle deposition or individual alveolar flow would require other models.
+
+**Skin.** The [dermal network](client/src/viewer/skin/transport.ts) uses the same artery, vein and 30 routes at limb and microscopic scales. A pressure calculation divides flow between 17 superficial loops, five vessels around the sweat gland and eight deeper paths. The [delivery model](client/src/viewer/skin/depot.ts) passes material from a patch or subcutaneous depot into the corresponding capillaries and follows their venous return. The [sweat duct](client/src/viewer/skin/gland.ts) carries fluid separately. Recorded whole-body sweat loss drives its motion. The local geometry and division of blood flow illustrate a representative site. No local measurements are inferred from skin temperature.
 
 **Working muscle.** In both forearms and both thighs, a [side branch](client/src/viewer/muscle/connection.ts) connects the arterial lumen to 39 capillary routes and a venous outlet. A [pressure calculation](client/src/viewer/muscle/bed.ts) divides relative flow across 169 segments at 132 points. The [muscle model](client/src/simulation/limb.ts) allocates 64% of leg inflow and 47% of arm inflow to working tissue. These assumed shares subdivide existing flows. The small field of view represents many such units. Each red cell marker advances with cumulative perfusion, slows for inspection and deforms in the narrower passages. The [cell and vessel checks](client/tests/viewer/muscle.test.ts) compare flow at junctions, both wall resolutions, red cell volume and clearance. [Red cell deformation](https://pubmed.ncbi.nlm.nih.gov/5778020/) and [human mitochondrial organization](https://pubmed.ncbi.nlm.nih.gov/30655224/) inform the illustration. Individual cell trajectories and intracellular oxygen gradients are illustrative.
 
@@ -748,10 +784,11 @@ Actual residence varies. The model does not measure pain relief.
 Exposure and tissue context · Oral · [Definition](data/events/medicines/pain/naproxen.json)
 
 - **Osteoarthritis · study arms** · Fixed model run · 0–2016 hours · 13 samples · WOMAC pain (points (0–10))
+- **Naproxen · plasma · 500 mg** · Table mean · 0–72 hours · 22 samples · Plasma concentration (µg/mL)
 
-Summary-level evidence only. No acute or individual pain trajectory.
+The plasma and pain studies are independent. Summary-level evidence only. No acute or individual pain trajectory.
 
-[Paper](https://doi.org/10.1002/psp4.12299) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Boucher_2018_naproxen_mbma.R) · [PDB 3NT1 · Naproxen](https://www.rcsb.org/structure/3NT1)
+[Paper](https://doi.org/10.1002/psp4.12299) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Boucher_2018_naproxen_mbma.R) · [PDB 3NT1 · Naproxen](https://www.rcsb.org/structure/3NT1) · [Plasma · Table 3, MEAN2](https://www.accessdata.fda.gov/drugsatfda_docs/anda/2001/75-390_Naproxen_bioeqr.pdf#page=25)
 
 <a id="event-prednisone"></a>
 
@@ -965,7 +1002,7 @@ Older adults in the source study. Heart rate requires separate data.
 
 Exposure and tissue context · Oral · [Definition](data/events/medicines/heart/digoxin.json)
 
-- **Digoxin** · Fixed model run · 0–24 hours · 1441 samples · Venous plasma (ng/mL), Arterial blood (ng/mL), Portal blood (ng/mL), Stomach contents (µg), Duodenum contents (µg), Jejunum contents (µg), Ileum contents (µg), Large bowel contents (µg), Gut walls (µg), Liver (µg), Kidneys (µg), Lungs (µg), Heart (µg), Brain (µg), Muscle (µg), Skin (µg), Adipose (µg), Spleen (µg), Other tissues (µg), Renal loss (µg), Hepatic loss (µg), Unabsorbed loss (µg)
+- **Digoxin** · Fixed model run · 0–24 hours · 1441 samples · Venous plasma (ng/mL), Arterial blood (ng/mL), Portal blood (ng/mL), Stomach contents (µg), Duodenum contents (µg), Jejunum contents (µg), Ileum contents (µg), Large bowel contents (µg), Gut walls (µg), Liver (µg), Kidneys (µg), Lungs (µg), Heart (µg), Brain (µg), Muscle (µg), Skin (µg), Adipose (µg), Spleen (µg), Other tissues (µg), Renal loss (µg), Hepatic loss (µg), Unabsorbed loss (µg), Gastrointestinal venous digoxin (ng/mL), Splenic venous digoxin (ng/mL), Hepatic venous digoxin (ng/mL), Cerebral venous digoxin (ng/mL), Renal venous digoxin (ng/mL), Coronary sinus digoxin (ng/mL), Pulmonary venous digoxin (ng/mL)
 
 These are model estimates. Intracellular pump binding, heart rate and individual treatment response are outside this run.
 
@@ -1083,10 +1120,11 @@ Acidity cannot tell us how much discomfort a person feels.
 Exposure and tissue context · Oral · [Definition](data/events/medicines/acid/famotidine.json)
 
 - **Famotidine · hourly gastric pH** · Figure estimate · 60–360 minutes · 6 samples · Previous hour · mean gastric pH (pH)
+- **Famotidine · plasma · 40 mg** · Table mean · 0–16 hours · 18 samples · Plasma concentration (ng/mL)
 
-The published hourly summaries cannot reconstruct continuous readings.
+The plasma and gastric pH studies are independent. The published hourly summaries cannot reconstruct continuous readings.
 
-[Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/) · [PDB 7UL3 · Famotidine](https://www.rcsb.org/structure/7UL3)
+[Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/) · [PDB 7UL3 · Famotidine](https://www.rcsb.org/structure/7UL3) · [Plasma · Table 2, MEAN2](https://www.accessdata.fda.gov/drugsatfda_docs/anda/2001/75-311_Famotidine_Bioeqr.pdf#page=15)
 
 <a id="event-lansoprazole"></a>
 
@@ -1095,10 +1133,11 @@ The published hourly summaries cannot reconstruct continuous readings.
 Exposure and tissue context · Oral · [Definition](data/events/medicines/acid/lansoprazole.json)
 
 - **Lansoprazole · hourly gastric pH** · Figure estimate · 60–360 minutes · 6 samples · Previous hour · mean gastric pH (pH)
+- **Lansoprazole · plasma · 30 mg** · Table mean · 0–24 hours · 22 samples · Plasma concentration (ng/mL)
 
-The published hourly summaries cannot reconstruct continuous readings.
+The plasma and gastric pH studies are independent. The published hourly summaries cannot reconstruct continuous readings.
 
-[Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/)
+[Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/) · [Plasma · Table 33, MEAN3](https://www.accessdata.fda.gov/drugsatfda_docs/anda/2010/078730Orig1s000.pdf#page=154) · [Dosage form](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c9a43df0-efab-4486-860f-92afdb258c8b)
 
 <a id="event-vonoprazan"></a>
 
@@ -1107,10 +1146,11 @@ The published hourly summaries cannot reconstruct continuous readings.
 Exposure and tissue context · Oral · [Definition](data/events/medicines/acid/vonoprazan.json)
 
 - **Vonoprazan · hourly gastric pH** · Figure estimate · 60–360 minutes · 6 samples · Previous hour · mean gastric pH (pH)
+- **Vonoprazan · plasma · 20 mg** · Figure estimate · 0–48 hours · 15 samples · Plasma concentration (ng/mL)
 
-The published hourly summaries cannot reconstruct continuous readings.
+The plasma and gastric pH studies are independent. The published hourly summaries cannot reconstruct continuous readings.
 
-[Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/) · [PDB 5YLU · Vonoprazan](https://www.rcsb.org/structure/5YLU)
+[Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/) · [PDB 5YLU · Vonoprazan](https://www.rcsb.org/structure/5YLU) · [Plasma · Figure 1](https://doi.org/10.1002/cpdd.1009)
 
 #### Nausea
 
@@ -2032,7 +2072,7 @@ No brand, taurine, sugar, heartbeat, alertness or combined drink model.
 
 Exposure and tissue context · oral · [Definition](data/events/drinks/ethanol.json)
 
-- **Alcoholic drink, ethanol only** · Fixed model run · 0–8 hours · 961 samples · Arterial ethanol (mmol/L), Brain ethanol (mmol/L), Liver ethanol (mmol/L), Arterial acetaldehyde (µmol/L), Liver acetaldehyde (µmol/L), Portal ethanol (mmol/L), Stomach contents (mmol), Intestinal contents (mmol), Stomach tissue (mmol), Intestinal tissue (mmol), Lung tissue (mmol), Gastric removal (mmol), Hepatic conversion (mmol), Acetaldehyde removal (mmol)
+- **Alcoholic drink, ethanol only** · Fixed model run · 0–8 hours · 961 samples · Arterial ethanol (mmol/L), Brain ethanol (mmol/L), Liver ethanol (mmol/L), Arterial acetaldehyde (µmol/L), Liver acetaldehyde (µmol/L), Portal ethanol (mmol/L), Stomach contents (mmol), Intestinal contents (mmol), Stomach tissue (mmol), Intestinal tissue (mmol), Lung tissue (mmol), Gastric removal (mmol), Hepatic conversion (mmol), Acetaldehyde removal (mmol), Mixed venous ethanol (mmol/L), Gastrointestinal venous ethanol (mmol/L), Splenic and pancreatic venous ethanol (mmol/L), Hepatic venous ethanol (mmol/L), Cerebral venous ethanol (mmol/L), Renal venous ethanol (mmol/L), Coronary sinus ethanol (mmol/L), Pulmonary venous ethanol (mmol/L), Mixed venous acetaldehyde (µmol/L), Gastrointestinal venous acetaldehyde (µmol/L), Splenic and pancreatic venous acetaldehyde (µmol/L), Hepatic venous acetaldehyde (µmol/L), Cerebral venous acetaldehyde (µmol/L), Renal venous acetaldehyde (µmol/L), Coronary sinus acetaldehyde (µmol/L), Pulmonary venous acetaldehyde (µmol/L), Portal acetaldehyde (µmol/L)
 
 **Also accepts** · alcohol, ethanol
 
@@ -2053,7 +2093,7 @@ This is a modified model with no whole-body metabolic optimizer. The reference r
 Exposure and tissue context · oral chewable tablet · [Definition](data/events/vitamins/c.json)
 
 - **Plasma ascorbate** · Figure estimate · 0–480 minutes · 13 samples · Plasma ascorbate change (µmol/L)
-- **Urinary ascorbate** · Figure estimate · 0–480 minutes · 9 samples · Urinary ascorbate change (µmol/mmol creatinine)
+- **Urinary ascorbate** · Figure estimate · 0–480 minutes · 9 samples · Urinary ascorbate change (µmol/mmol creatinine), Plasma ascorbate change (µmol/L)
 
 **Also accepts** · ascorbic acid, vitamin c
 
@@ -2396,7 +2436,7 @@ The [research foundations](#research) explain how each material is used. The [ev
 
 **Systems pharmacology.** N. Nemitz, M. Elias and M. König, [dapagliflozin model v0.10.0](https://zenodo.org/records/23618447) and [reproducibility article](https://journal.physiomeproject.org/articles/S000034). Selected signals from a fixed model and its control. The [glimepiride](#event-glimepiride), [losartan](#event-losartan) and [omeprazole](#event-omeprazole) entries identify their respective archives.
 
-**Nicotine.** [Kovar and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC7467963/) and the [Open Systems Pharmacology nicotine and cotinine model](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/README.md). Each of the six selected runs has a relative time axis and independently normalized signals.
+**Nicotine.** [Kovar and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC7467963/) and the [Open Systems Pharmacology nicotine and cotinine model](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/README.md). Each of the six selected runs has a relative time axis and independently normalized signals. The [source durations](data/parameters/intervals.json) match the case and revision of the archived simulation. The solver converts [PK-Sim minutes](https://docs.open-systems-pharmacology.org/appendix/appendix) to seconds for transit while the display retains the original percentage clock.
 
 **Study data.** Each food, drink, medicine and supplement entry cites the relevant publication or model. A value transcribed from a table, an estimate from a figure and a calculation derived from either must retain separate descriptions. Where several entries share a study, credit the original study and identify the selected arm.
 

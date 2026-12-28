@@ -24,7 +24,7 @@ Choose **Female** or **Male**. Enter the following request and press Enter or th
 
 > Show me what happens inside my body after drinking coffee. Compress eight hours into 30 seconds and slow down at the brain.
 
-Follow the liquid through the oesophagus, watch the stomach empty, and look for the gold tracer as it enters circulation. Pause at the brain and open the conversation. Try “Where is the caffeine now?”, “What changed in the last 30 minutes?” or “Replay where it entered the blood at half speed.”
+Follow the liquid through the oesophagus, watch the stomach empty and follow the amber signal from the intestine into the portal vein. Pause at the brain and open the conversation. Try “Where is the caffeine now?”, “What changed in the last 30 minutes?” or “Replay where it entered the blood at half speed.”
 
 - Drag to orbit, scroll or Shift-drag to pan, and pinch at the cursor to zoom. The zoom buttons operate on the current view.
 - In the **Human.exe** menu, use **Explore** to inspect anatomy, **Measurements** for the numerical timeline, **Edit prompt** for a different request and **Credits** for sources. Return brings back a paused checkpoint.
@@ -33,9 +33,9 @@ Follow the liquid through the oesophagus, watch the stomach empty, and look for 
 
 ## Scope
 
-The [catalog](folder.md#index) has 117 events and 142 selectable runs. The original 115 events include 68 medicines. Two additional hormone examples have independent source clocks. Each run has an anatomical presentation. The depth of the local model varies by process and available evidence.
+The [catalog](folder.md#index) has 117 events and 146 selectable runs. The original 115 events include 68 medicines. Two additional hormone examples have independent source clocks. Each run has an anatomical presentation. The depth of the local model varies by process and available evidence.
 
-The coffee example uses a fixed 100 mg caffeine input. A second drink uses the same engine. The other runs combine recorded simulations, published measurements, local models and illustrative anatomy. Markers represent transport. Their number, apparent diameter and speed are display choices. A receptor view can compare deposited structures without measuring how many receptors are occupied.
+The coffee example uses a fixed 100 mg caffeine input. A second drink uses the same engine. The other runs combine recorded simulations, published measurements, local models and illustrative anatomy. In 134 runs a [blood signal](human.md#vessels) drives transport. Where only one blood curve is available, the model estimates its distribution through the circulation. Marker density and brightness reflect the local signal. Visible particles represent relative exposure and have no fixed molecule count. A receptor view can compare deposited structures without measuring how many receptors are occupied.
 
 Human.exe is an educational visualization. It cannot estimate an individual's response, recommend a dose, diagnose illness or establish treatment outcomes. The [evidence and rights notes](human.md#credits) cover reuse of third-party material.
 

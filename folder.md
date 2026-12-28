@@ -216,6 +216,7 @@ Human.exe/
 │   │   ├── glb.ts
 │   │   ├── glomerulus.ts
 │   │   ├── gltf.ts
+│   │   ├── graphics.ts
 │   │   ├── lipoprotein.ts
 │   │   ├── lungs.ts
 │   │   ├── lymph.ts
@@ -295,6 +296,7 @@ Human.exe/
 │   │   │   ├── perfusion.ts
 │   │   │   ├── physiology.ts
 │   │   │   ├── recording.ts
+│   │   │   ├── regional.ts
 │   │   │   ├── respiration.ts
 │   │   │   ├── revision.ts
 │   │   │   ├── rhythm.ts
@@ -328,14 +330,18 @@ Human.exe/
 │   │   │   └── style.css
 │   │   ├── viewer/
 │   │   │   ├── arbor/
+│   │   │   │   ├── attachment.ts
+│   │   │   │   ├── bed.ts
 │   │   │   │   ├── bind.ts
 │   │   │   │   ├── course.ts
 │   │   │   │   ├── distance.ts
+│   │   │   │   ├── epigastric.ts
 │   │   │   │   └── graft.ts
 │   │   │   ├── atlas/
 │   │   │   │   ├── assets.ts
 │   │   │   │   ├── camera.ts
 │   │   │   │   ├── catalog.ts
+│   │   │   │   ├── focus.ts
 │   │   │   │   ├── index.ts
 │   │   │   │   ├── journey.ts
 │   │   │   │   ├── layers.ts
@@ -376,6 +382,7 @@ Human.exe/
 │   │   │   │   ├── cells.ts
 │   │   │   │   ├── cerebral.ts
 │   │   │   │   ├── collar.ts
+│   │   │   │   ├── column.ts
 │   │   │   │   ├── cortex.ts
 │   │   │   │   ├── course.ts
 │   │   │   │   ├── descent.ts
@@ -407,6 +414,7 @@ Human.exe/
 │   │   │   │   ├── transit.ts
 │   │   │   │   ├── tree.ts
 │   │   │   │   ├── ventricles.ts
+│   │   │   │   ├── volume.ts
 │   │   │   │   ├── wall.glsl
 │   │   │   │   ├── walls.ts
 │   │   │   │   └── windows.ts
@@ -425,10 +433,12 @@ Human.exe/
 │   │   │   │   ├── vessels.ts
 │   │   │   │   └── visit.ts
 │   │   │   ├── gut/
+│   │   │   │   ├── arcade.ts
 │   │   │   │   ├── bends.ts
 │   │   │   │   ├── bowel.ts
 │   │   │   │   ├── contents.ts
 │   │   │   │   ├── deform.ts
+│   │   │   │   ├── dispersion.ts
 │   │   │   │   ├── fit.ts
 │   │   │   │   ├── fold.ts
 │   │   │   │   ├── format.ts
@@ -476,8 +486,7 @@ Human.exe/
 │   │   │   │   └── index.ts
 │   │   │   ├── medicine/
 │   │   │   │   ├── camera.ts
-│   │   │   │   ├── circuit.ts
-│   │   │   │   └── transport.ts
+│   │   │   │   └── circuit.ts
 │   │   │   ├── micro/
 │   │   │   │   ├── adipose.ts
 │   │   │   │   ├── apical.ts
@@ -569,7 +578,8 @@ Human.exe/
 │   │   │   │   ├── index.ts
 │   │   │   │   ├── layers.ts
 │   │   │   │   ├── plexus.ts
-│   │   │   │   └── section.ts
+│   │   │   │   ├── section.ts
+│   │   │   │   └── transport.ts
 │   │   │   ├── anatomy.ts
 │   │   │   ├── batches.ts
 │   │   │   ├── camera.ts
@@ -598,6 +608,7 @@ Human.exe/
 │   │   │   ├── exposure.test.ts
 │   │   │   ├── library.test.ts
 │   │   │   ├── medicine.test.ts
+│   │   │   ├── regional.test.ts
 │   │   │   └── rhythm.test.ts
 │   │   ├── simulation/
 │   │   │   └── caffeine/
@@ -613,6 +624,7 @@ Human.exe/
 │   │       ├── acinus.test.ts
 │   │       ├── airway.test.ts
 │   │       ├── arbor.test.ts
+│   │       ├── arcade.test.ts
 │   │       ├── assets.test.ts
 │   │       ├── atlas.test.ts
 │   │       ├── capillaries.ts
@@ -836,6 +848,7 @@ Human.exe/
 │   │   ├── ibuprofen.json
 │   │   ├── iliac.json
 │   │   ├── intake.json
+│   │   ├── intervals.json
 │   │   ├── intestine.json
 │   │   ├── lipoprotein.json
 │   │   ├── lobule.json
@@ -1061,6 +1074,7 @@ Human.exe/
 │   │   │   ├── driven.rs
 │   │   │   └── feedback.rs
 │   │   ├── circulation/
+│   │   │   ├── regional.rs
 │   │   │   └── transfer.rs
 │   │   ├── models/
 │   │   │   ├── clinical.rs
@@ -1304,7 +1318,7 @@ A run is a selectable protocol or preparation. The definition and input columns 
 | [Ibuprofen tablet](human.md#event-ibuprofen) | 3 | [medicines/pain/ibuprofen.json](data/events/medicines/pain/ibuprofen.json) | [parameters/ibuprofen.json](data/parameters/ibuprofen.json) |
 | [Enteric-coated aspirin](human.md#event-aspirin) | 2 | [medicines/pain/aspirin.json](data/events/medicines/pain/aspirin.json) | [recordings/medicines/pain/aspirin.json](data/recordings/medicines/pain/aspirin.json) |
 | [Diclofenac](human.md#event-diclofenac) | 1 | [medicines/pain/diclofenac.json](data/events/medicines/pain/diclofenac.json) | [recordings/medicines/pain/diclofenac.json](data/recordings/medicines/pain/diclofenac.json) |
-| [Naproxen](human.md#event-naproxen) | 1 | [medicines/pain/naproxen.json](data/events/medicines/pain/naproxen.json) | [recordings/medicines/pain/naproxen.json](data/recordings/medicines/pain/naproxen.json) |
+| [Naproxen](human.md#event-naproxen) | 2 | [medicines/pain/naproxen.json](data/events/medicines/pain/naproxen.json) | [recordings/medicines/pain/naproxen.json](data/recordings/medicines/pain/naproxen.json) |
 | [Prednisone](human.md#event-prednisone) | 1 | [medicines/pain/prednisone.json](data/events/medicines/pain/prednisone.json) | [recordings/medicines/pain/prednisone.json](data/recordings/medicines/pain/prednisone.json) · [transport/medicines/pain/prednisone.json](data/transport/medicines/pain/prednisone.json) |
 | [Metformin](human.md#event-metformin) | 1 | [medicines/diabetes/metformin.json](data/events/medicines/diabetes/metformin.json) | [recordings/medicines/diabetes/metformin.json](data/recordings/medicines/diabetes/metformin.json) |
 | [Regular human insulin](human.md#event-regular-human-insulin) | 1 | [medicines/diabetes/insulin.json](data/events/medicines/diabetes/insulin.json) | [recordings/medicines/diabetes/insulin.json](data/recordings/medicines/diabetes/insulin.json) |
@@ -1330,9 +1344,9 @@ A run is a selectable protocol or preparation. The definition and input columns 
 | [Warfarin](human.md#event-warfarin) | 1 | [medicines/clotting/warfarin.json](data/events/medicines/clotting/warfarin.json) | [recordings/medicines/clotting/warfarin.json](data/recordings/medicines/clotting/warfarin.json) |
 | [Clopidogrel](human.md#event-clopidogrel) | 1 | [medicines/clotting/clopidogrel.json](data/events/medicines/clotting/clopidogrel.json) | [recordings/medicines/clotting/clopidogrel.json](data/recordings/medicines/clotting/clopidogrel.json) |
 | [Omeprazole](human.md#event-omeprazole) | 1 | [medicines/acid/omeprazole.json](data/events/medicines/acid/omeprazole.json) | [recordings/medicines/acid/omeprazole.json](data/recordings/medicines/acid/omeprazole.json) · [transport/medicines/acid/omeprazole.json](data/transport/medicines/acid/omeprazole.json) |
-| [Famotidine](human.md#event-famotidine) | 1 | [medicines/acid/famotidine.json](data/events/medicines/acid/famotidine.json) | [recordings/medicines/acid/famotidine.json](data/recordings/medicines/acid/famotidine.json) |
-| [Lansoprazole](human.md#event-lansoprazole) | 1 | [medicines/acid/lansoprazole.json](data/events/medicines/acid/lansoprazole.json) | [recordings/medicines/acid/lansoprazole.json](data/recordings/medicines/acid/lansoprazole.json) |
-| [Vonoprazan](human.md#event-vonoprazan) | 1 | [medicines/acid/vonoprazan.json](data/events/medicines/acid/vonoprazan.json) | [recordings/medicines/acid/vonoprazan.json](data/recordings/medicines/acid/vonoprazan.json) |
+| [Famotidine](human.md#event-famotidine) | 2 | [medicines/acid/famotidine.json](data/events/medicines/acid/famotidine.json) | [recordings/medicines/acid/famotidine.json](data/recordings/medicines/acid/famotidine.json) |
+| [Lansoprazole](human.md#event-lansoprazole) | 2 | [medicines/acid/lansoprazole.json](data/events/medicines/acid/lansoprazole.json) | [recordings/medicines/acid/lansoprazole.json](data/recordings/medicines/acid/lansoprazole.json) |
+| [Vonoprazan](human.md#event-vonoprazan) | 2 | [medicines/acid/vonoprazan.json](data/events/medicines/acid/vonoprazan.json) | [recordings/medicines/acid/vonoprazan.json](data/recordings/medicines/acid/vonoprazan.json) |
 | [Ondansetron](human.md#event-ondansetron) | 1 | [medicines/nausea/ondansetron.json](data/events/medicines/nausea/ondansetron.json) | [recordings/medicines/nausea/ondansetron.json](data/recordings/medicines/nausea/ondansetron.json) |
 | [Salbutamol inhaler](human.md#event-salbutamol) | 1 | [medicines/airways/salbutamol.json](data/events/medicines/airways/salbutamol.json) | [recordings/medicines/airways/salbutamol.json](data/recordings/medicines/airways/salbutamol.json) · [transport/medicines/airways/salbutamol.json](data/transport/medicines/airways/salbutamol.json) |
 | [Montelukast](human.md#event-montelukast) | 1 | [medicines/airways/montelukast.json](data/events/medicines/airways/montelukast.json) | [recordings/medicines/airways/montelukast.json](data/recordings/medicines/airways/montelukast.json) |

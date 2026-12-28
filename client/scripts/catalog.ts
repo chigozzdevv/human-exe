@@ -82,7 +82,14 @@ function reference(e:Entry) {
 
 function contents() {
   const index:string[]=[],descriptions:string[]=[]
+  const coverage=['| Category | Events | Runs | Measurement choices |','|---|---:|---:|---:|']
+  let runCount=0,choices=0
   for(const [category,list] of categories){
+    const runs=list.flatMap(e=>e.tracks.map((_,i)=>Object.keys(resolve(e.id,i).signals).length))
+    const signals=runs.reduce((a,b)=>a+b,0)
+    coverage.push('| '+category+' | '+list.length+' | '+runs.length+' | '+signals+' |')
+    runCount+=runs.length
+    choices+=signals
     const {group}=fileFor(list[0])
     const node=(prefix:string)=>'<a id="'+prefix+'-'+group+'"></a>'
     descriptions.push(node('events'),'### '+category)
@@ -100,7 +107,8 @@ function contents() {
     }
     index.push(table.join('\n'))
   }
-  return {index:index.join('\n\n'),descriptions:descriptions.join('\n\n')}
+  coverage.push('| **Total** | **'+library.size+'** | **'+runCount+'** | **'+choices+'** |')
+  return {coverage:coverage.join('\n'),index:index.join('\n\n'),descriptions:descriptions.join('\n\n')}
 }
 
 function projectTree() {
@@ -139,7 +147,8 @@ function publish(name:string,begin:string,end:string,content:string) {
   writeFileSync(file,text)
 }
 
-const {index,descriptions}=contents()
+const {coverage,index,descriptions}=contents()
+publish('human.md','| Category | Events | Runs |','### Depth of the experience',coverage)
 publish('human.md','<a id="events-medicines">','<a id="credits">',descriptions)
 publish('folder.md','```text\nHuman.exe/','</details>',projectTree())
 publish('folder.md','<a id="files-medicines">','## Locating shared files',index)

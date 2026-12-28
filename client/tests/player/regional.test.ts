@@ -134,6 +134,7 @@ test('plasma preparations use their own clock and never borrow a pain or pH valu
 
 test('every preparation can seek and replay on both bodies without converting non-blood endpoints into blood levels',()=>{
   let total=0,withSignal=0
+  const transport=new Set<string>(),responses:string[]=[]
   for(const [id,{tracks}]of library)for(const selection of tracks.keys()){
     const event=resolve(id,selection)
     const active=bodies.map(body=>{
@@ -168,9 +169,17 @@ test('every preparation can seek and replay on both bodies without converting no
       return activity
     })
     assert.deepEqual(active[0],active[1],id)
-    if(Object.values(active[0]).some(Boolean))withSignal++
+    if(Object.values(active[0]).some(Boolean)){
+      withSignal++
+      transport.add(id)
+    }else responses.push(id+'/'+selection)
     total++
   }
   assert.equal(total,146)
   assert.equal(withSignal,134)
+  assert.equal(transport.size,111)
+  assert.deepEqual(responses.sort(),[
+    'altitude/0','breath/0','breath/1','cold-water/0','cough/0','exercise/0','exercise/1',
+    'famotidine/0','fluid-loss/0','lansoprazole/0','naproxen/0','vonoprazan/0',
+  ])
 })
