@@ -106,10 +106,21 @@ async function passageCheck(drink=false) {
   assert(!message&&el('rate').value==='0.5','Replay should start at half speed. '+message)
   await ready()
   const position=Number(el('seek').value)
-  const started=drink?position>=5.6&&position<7:position>13&&position<18
-  assert(started&&el('play').textContent==='Pause','Wrong replay position '+position)
+  window.humanSync?.capture()
+  const clip=window.humanSync?.load()?.position.clip
+  const chapter=drink?'gut-to-brain':'arm-to-brain'
+  assert(clip?.chapter===chapter&&position>0&&position<clip.end&&el('play').textContent==='Pause','Wrong replay position '+position)
   const result=await send('Go back')
   assert(result?.includes('Returned')&&Number(el('seek').value)===original,'Return after replay. '+result)
+  if(drink){
+    const time=el('seek').value
+    await send('Show me the cell surface')
+    await settleInspection('cell surface',time)
+    assert(el('scene').dataset.scale==='cortical'&&el('stage-bottom').hidden,'Cell surface left the atlas')
+    await send('Go back')
+    await settleInspection('cell surface return',time)
+    assert(el('scene').dataset.scale==='body','Cell surface did not return to the body')
+  }
   report('Verified chat replay and exact return for '+prompt)
 }
 async function ready(checkStart=false) {
@@ -228,6 +239,17 @@ async function frames() {
   }
   report('complete')
 }
+async function settleInspection(key:string,time:string){
+  const start=performance.now()
+  await ready()
+  while(el('scene').dataset.magnifying){
+    assert(el('seek').value===time,'Inspection changed the clock '+key)
+    assert(performance.now()-start<16000,'Inspection stalled '+key)
+    await next()
+  }
+  assert(el('seek').value===time,'Inspection moved playback '+key)
+  checkGraphics(key)
+}
 async function checkMolecules(){
   let runs=0
   assert(!el('scene').hidden,'Molecular verification requires WebGL')
@@ -257,20 +279,22 @@ async function checkMolecules(){
       await next()
       const time=el('seek').value
       await send('Show me what happens at the molecular level')
-      await ready()
+      await settleInspection(key,time)
       const molecule=el('scene').dataset.molecule
-      assert(molecule&&time===el('seek').value,'Molecular inspection '+key)
-      checkGraphics(key)
+      assert(molecule,'Molecular inspection '+key)
+      const location=await send('Where am I?')
+      assert(location&&el('scene').dataset.molecule===molecule,'Lost molecular location '+key)
       const label=await send('What molecule is this?')
       assert(label&&el('scene').dataset.molecule===molecule,'Molecular explanation '+key)
       await send('Go back')
-      assert(time===el('seek').value,'Return from inspection '+key)
+      await settleInspection('return '+key,time)
       await send('Replay the molecular level at half speed')
       assert(el('rate').value==='0.5'&&el('play').textContent==='Pause','Molecular replay '+key)
       await send('Go back')
       assert(time===el('seek').value,'Return from replay '+key)
       checkGraphics(key)
       runs++
+      if(runs%10===0)report('Inspected and replayed '+runs+' runs on '+body)
     }
   }
   report(JSON.stringify({body,runs,events:eventIds.length}))
