@@ -1,9 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+import { Vector3 } from 'three'
+import { prepare } from '../../src/viewer/atlas/assets.ts'
+import { crossingPose } from '../../src/viewer/atlas/relocate.ts'
 import { interpret,reply } from '#assistant'
-import { resolve } from '#events'
+import { library,resolve } from '#events'
 import { session,type Player } from '#player'
-import { inspection } from '../../src/viewer/molecular/inspection.ts'
+import { inspection,type Snapshot } from '../../src/viewer/molecular/inspection.ts'
 
 function start(){
   const player=session(resolve('ethanol',0),interpret('ethanol','female',0).plan!)
@@ -12,9 +17,9 @@ function start(){
   return player
 }
 
-function capture(player:Player){
+function capture(player:Player):Snapshot{
   const frame=player.current()
-  return {frame,observation:player.event.depiction!.sample(frame)}
+  return {frame,observation:player.event.depiction?.sample(frame),tracer:player.event.journey?.sample(frame)}
 }
 
 for(const request of ['Show me what happens at the molecular level','Show me a molecular sample','Show me a single molecule']){
@@ -28,21 +33,23 @@ for(const request of ['Show me what happens at the molecular level','Show me a m
     assert.equal(first.progress,0)
     assert.equal(first.weight,0)
     assert.equal(first.entering,true)
-    for(let i=1;i<4;i++)travel.sample(60*i,false)
-    const part=travel.sample(240,false)!
+    let ticks=0,part=first
+    while(part.weight<.25&&ticks<60)part=travel.sample(++ticks*60,false)!
+    const moment=ticks*60
     assert.ok(part.weight>0&&part.weight<1)
-    assert.ok(part.base.frame.pose.zoom>host.frame.pose.zoom)
+    if(part.crossing)assert.ok(part.base.frame.pose.zoom<host.frame.pose.zoom)
+    else assert.ok(part.base.frame.pose.zoom>host.frame.pose.zoom)
     assert.equal(part.base.frame.pose.yaw,host.frame.pose.yaw)
-    reply(player,'Go back',240)
+    reply(player,'Go back',moment)
     const back=capture(player)
     travel.select(detail,back)
-    const reversed=travel.sample(240,false)!
+    const reversed=travel.sample(moment,false)!
     assert.equal(reversed.entering,false)
     assert.equal(reversed.weight,part.weight)
     assert.deepEqual(reversed.base.frame.pose,part.base.frame.pose)
-    assert.ok(travel.sample(300,false)!.progress<part.progress)
-    for(let i=6;i<11;i++)travel.sample(i*60,false)
-    assert.equal(travel.sample(660,false),undefined)
+    assert.ok(travel.sample(moment+60,false)!.progress<part.progress)
+    for(let i=2;i<=ticks;i++)travel.sample(moment+i*60,false)
+    assert.ok(!travel.sample(moment*2+60,false))
     assert.equal(back.frame.source,host.frame.source)
     assert.equal(back.frame.film,host.frame.film)
     assert.equal(back.frame.pose,host.frame.pose)
@@ -65,7 +72,7 @@ test('play, seek, model, gesture, event and reduced-motion changes cancel an ins
     }
     const next=action==='replace'?start():player
     travel.select(detail,action==='hide'?undefined:capture(next))
-    assert.equal(travel.sample(60,action==='reduce'),undefined,action)
+    assert.ok(!travel.sample(60,action==='reduce'),action)
   }
 })
 
@@ -76,16 +83,100 @@ test('a completed inspection returns from full magnification without changing sa
   const detail=capture(player)
   travel.select(host,detail)
   let last=0
-  for(let i=0;i<15;i++){
-    const frame=travel.sample(i*65,false)!
+  let reachedTissue=false,reachedProtein=false
+  for(let i=0;i<60;i++){
+    const frame=travel.sample(i*65,false)
+    if(!frame)break
     assert.ok(frame.progress>=last)
     assert.equal(frame.base.frame.source,host.frame.source)
+    assert.equal(frame.host?.frame.source,host.frame.source)
+    assert.equal(frame.host?.frame.view,'sinusoid')
+    assert.ok(frame.crossing)
+    assert.equal(frame.crossing.route.from,'small_intestine')
+    assert.equal(frame.crossing.route.to,'liver')
+    if(frame.arrived===1&&!frame.weight){
+      assert.equal(frame.crossing.t,1)
+      reachedTissue=true
+    }
+    if(frame.weight===1){
+      assert.ok(reachedTissue)
+      reachedProtein=true
+    }
     last=frame.progress
   }
-  assert.equal(travel.sample(975,false),undefined)
+  assert.ok(reachedProtein&&last>.92)
+  assert.ok(!travel.sample(3990,false))
   player.restore()
   travel.select(detail,capture(player))
-  assert.equal(travel.sample(1000,false)!.weight,1)
-  for(let i=1;i<16;i++)travel.sample(1000+i*65,false)
-  assert.equal(travel.sample(2100,false),undefined)
+  assert.equal(travel.sample(4000,false)!.weight,1)
+  for(let i=1;i<60;i++)travel.sample(4000+i*65,false)
+  assert.ok(!travel.sample(7990,false))
+})
+
+for(const body of ['female','male'] as const)test(body+' atlas resolves every guided route at both screen shapes',async()=>{
+  const pack='overview-'+body
+  const atlas=await prepare(Uint8Array.from(gunzipSync(readFileSync('assets/'+pack+'.bin.gz'))).buffer,pack)
+  const base={center:atlas.bounds.get('skin')!.getCenter(new Vector3()),span:1.9,yaw:0,pitch:0,shift:0}
+  const paths=new Set<string>()
+  const runs=new Set<string>()
+  try{
+    for(const [id,record]of library)for(const index of record.tracks.keys()){
+      const player=session(resolve(id,index),interpret(id,body,index).plan!)
+      const local=player.event.depiction?.guide?.(body)
+      player.seek(.19*player.cut.seconds)
+      const host=capture(player)
+      for(const view of Object.keys(local?.places??player.event.views)){
+        player.inspect(view)
+        const detail=capture(player),travel=inspection()
+        travel.select(host,detail)
+        const route=travel.sample(0,false)?.crossing?.route
+        player.restore()
+        if(!route)continue
+        const key=route.from+' → '+route.to
+        runs.add(id+'-'+index)
+        assert.equal(route.shot.frame.body,body)
+        assert.equal(route.shot.frame.source,host.frame.source)
+        if(paths.has(key))continue
+        paths.add(key)
+        for(const aspect of [.47,1.6]){
+          for(let i=0;i<=20;i++){
+            const shot=crossingPose(atlas,base,aspect,route,i/20)
+            assert.ok(shot.span>.05&&Number.isFinite(shot.span+shot.center.length()+shot.yaw+shot.pitch),key)
+            if(!i||i===20){
+              const region=i===0?route.from:route.to
+              if(region==='skin')assert.deepEqual(shot.center,base.center)
+              else assert.ok(shot.center.distanceTo(base.center)>1e-6,id+' '+view+' '+key)
+            }
+          }
+        }
+      }
+    }
+    assert.ok(paths.size>40)
+    assert.equal(runs.size,[...library.values()].reduce((n,r)=>n+r.tracks.length,0))
+  }finally{atlas.dispose()}
+})
+
+test('the cerebral approach crosses the registered brain and cortex on the way to a membrane',()=>{
+  const player=session(resolve('coffee',0),interpret('coffee','male',0).plan!)
+  player.seek(.102*player.cut.seconds)
+  const host=capture(player)
+  reply(player,'Show me the receptor',0)
+  const target=capture(player),travel=inspection()
+  travel.select(host,target)
+  const steps:number[]=[]
+  for(let i=0;i<92;i++){
+    const step=travel.sample(i*42,false)
+    if(!step)break
+    const {depth}=step.crossing!
+    assert.ok(depth>=(steps.at(-1)??0))
+    if(step.weight)assert.ok(depth>4.5)
+    steps.push(depth)
+  }
+  assert.equal(steps[0],0)
+  assert.ok(steps.some(n=>n>.9&&n<1.1))
+  assert.ok(steps.some(n=>n>2&&n<4))
+  assert.ok(steps.at(-1)!>4.5)
+  player.restore()
+  travel.select(target,capture(player))
+  assert.equal(travel.sample(4400,false)?.crossing?.depth,steps.at(-1))
 })

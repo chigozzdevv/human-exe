@@ -1,6 +1,8 @@
 import type { Frame } from '#player'
 import type { Observation } from '../../simulation/activity.ts'
 import type { Transport } from '../../simulation/transport.ts'
+import { directedSites } from '../../simulation/sites.ts'
+import { crossingFrame,relocate,type Crossing } from '../atlas/relocate.ts'
 import { ease } from '../atlas/journey.ts'
 
 export type Snapshot={frame:Frame,tracer?:Transport,observation?:Observation}
@@ -8,14 +10,43 @@ export type Snapshot={frame:Frame,tracer?:Transport,observation?:Observation}
 function focus(shot:Snapshot){
   const {frame,observation}=shot
   const sample=frame.solute??frame.volume
-  if(sample)return {key:frame.clip!.chapter,name:sample.name,shot}
+  if(sample)return {key:frame.clip!.chapter,name:sample.name,shot,sample}
+  if(!frame.inspecting)return
+  const key=frame.view+'-'+Number(frame.pose.atomic??false)
   const stage=observation?.molecular
-  if(frame.inspecting&&stage?.locked)
-    return {key:frame.view+'-'+Number(frame.pose.atomic??false),name:stage.id,shot,stage}
+  if(stage?.locked)return {key,name:stage.id,shot,stage}
+  const site=frame.view==='binding'?observation?.medicine?.binding??observation?.binding:undefined
+  const directed=!observation&&Object.hasOwn(directedSites,frame.view)?directedSites[frame.view as keyof typeof directedSites]:undefined
+  return {key,name:site?.id??directed??'',shot,site}
 }
 
 type Target=NonNullable<ReturnType<typeof focus>>
-type Travel={base:Snapshot,target:Target,progress:number,entering:boolean,elapsed?:number}
+type Travel={base:Snapshot,target:Target,host?:Snapshot,route?:Crossing,progress:number,entering:boolean,elapsed?:number}
+
+function environment(base:Snapshot,target:Target):Snapshot|undefined {
+  const {frame,observation,tracer}=target.shot
+  if(frame.pose.atomic&&target.key.startsWith(base.frame.view+'-'))return
+  const host=target.stage?.host
+  const current=base.observation
+  const site=current?.medicine?.site??current?.visit?.site??current?.inspection
+  const pose={pitch:0,yaw:0,zoom:1}
+  const active=current?.molecular
+  if(host&&observation&&site!==host&&!(active&&active.weight>.5&&active.host===host)){
+    return {frame:{...frame,view:host,pose},observation:{...observation,molecular:undefined,cortical:undefined,inspection:host},tracer}
+  }
+  if(tracer&&!target.sample){
+    const subject=frame.view
+    const neural=subject==='receptor'||subject==='adenosine'
+    const view=neural?'surface':subject==='cyp'?'hepatocyte':undefined
+    const local=neural?['surface','receptor','adenosine']:['cyp','hepatocyte']
+    if(view&&!local.includes(base.frame.view))return {frame:{...frame,view,pose},tracer}
+  }
+}
+
+function zoom(shot:Snapshot,factor:number){
+  const {frame}=shot
+  return {...shot,frame:{...frame,pose:{...frame.pose,zoom:Math.min(35,frame.pose.zoom*factor)}}}
+}
 
 export function inspection(){
   let travel:Travel|undefined
@@ -29,28 +60,40 @@ export function inspection(){
       return
     }
     const target=next??previous
-    if(!target||previous&&next&&!previous.stage&&!next.stage)return cancel()
+    if(!target||previous?.sample&&next?.sample)return cancel()
     const entering=!!next
     if(travel&&travel.target.key===target.key&&travel.entering!==entering){
       travel.entering=entering
       travel.target=target
       travel.base=entering?from:to
+      travel.host=environment(travel.base,target)
+      travel.route=relocate(travel.base,target.shot)
       return
     }
-    travel={base:entering?from:to,target,progress:entering?0:1,entering}
+    const base=entering?from:to
+    travel={base,target,host:environment(base,target),route:relocate(base,target.shot),progress:entering?0:1,entering}
   }
   function sample(now:number,reduced:boolean){
     if(reduced||!travel)return cancel()
-    const {target,base,entering}=travel
+    const {target,base,host,route,entering}=travel
     const elapsed=travel.elapsed==null?0:Math.min(86,Math.max(0,now-travel.elapsed))
     travel.elapsed=now
-    const duration=target.stage?920:590
+    const flight=route?.duration??0
+    const descent=(target.sample?590:target.name?920:680)+(host?490:0)
+    const duration=flight+descent
     const p=travel.progress+=(entering?1:-1)*elapsed/duration
     if(entering?p>=1:p<=0)return cancel()
-    const weight=ease(p,.088,.552)
-    const zoom=1+1.32*ease(p,0,.58)
-    const pose={...base.frame.pose,zoom:Math.min(35,base.frame.pose.zoom*zoom)}
-    return {target,base:{...base,frame:{...base.frame,pose}},weight,progress:p,entering}
+    const ms=duration*p
+    const near=Math.max(0,(ms-flight)/descent)
+    const position=host?Math.max(0,(near-.34)/.66):near
+    const weight=ease(position,.088,.552)
+    const arrived=host?ease(near,.036,.331):0
+    const approach=1+1.32*ease(position,0,.58)
+    const crossing=route&&crossingFrame(route,ms)
+    const origin=zoom(base,crossing?1-.48*crossing.weight:host?1+.48*arrived:approach)
+    const entry=route&&route.end>1?.97:.56
+    const via=host&&zoom(host,(entry+(1-entry)*ease(near,.04,.38))*approach)
+    return {target,base:origin,host:via,crossing,weight,arrived,progress:p,position,entering}
   }
   return {select,sample,cancel}
 }

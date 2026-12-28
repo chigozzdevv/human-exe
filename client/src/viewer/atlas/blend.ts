@@ -1,4 +1,4 @@
-import { Mesh, OrthographicCamera, PlaneGeometry, ShaderMaterial, WebGLRenderTarget, type WebGLRenderer } from 'three'
+import { FramebufferTexture, Mesh, OrthographicCamera, PlaneGeometry, ShaderMaterial, WebGLRenderTarget, type WebGLRenderer } from 'three'
 
 export function blend(renderer:WebGLRenderer) {
   const layers = [new WebGLRenderTarget(2,2)]
@@ -48,7 +48,28 @@ export function blend(renderer:WebGLRenderer) {
       if(renderer.getRenderTarget()!==previous)renderer.setRenderTarget(previous)
     }
   }
+  let frame:FramebufferTexture|undefined
+  // The atlas can composite several nested tissue views into one camera frame.
+  function move(primary:()=>void,secondary:()=>void,weight:number){
+    if(weight<=0)return primary()
+    if(weight>=1)return secondary()
+    primary()
+    const {width,height}=renderer.domElement
+    if(!frame||frame.image.width!==width||frame.image.height!==height){
+      frame?.dispose()
+      frame=new FramebufferTexture(width,height)
+    }
+    renderer.setRenderTarget(null)
+    renderer.copyFramebufferToTexture(frame)
+    secondary()
+    uniforms.image.value=frame
+    uniforms.linear.value=false
+    uniforms.focus.value=false
+    uniforms.opacity.value=1-weight
+    overlay(quad,null)
+  }
   function dispose() {
+    frame?.dispose()
     for(const layer of layers)layer.dispose()
     quad.geometry.dispose()
     quad.material.dispose()
@@ -57,5 +78,5 @@ export function blend(renderer:WebGLRenderer) {
     renderer.initRenderTarget(layers[0])
     return {scene:quad,camera}
   }
-  return {mix, prepare, dispose}
+  return {mix, move, prepare, dispose}
 }

@@ -85,8 +85,8 @@ export function pocket(site:BindingSite) {
   const structure:Protein={...site,contacts:site.polar,coordination:site.metal,membrane:site.plane,axis:site.plane?.normal}
   const vicinity=site.cortical==='excitatory'||site.cortical==='inhibitory'?'synapse':undefined
   const view=microscope(structure,{environment,vicinity,mode:'binding'})
-  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,phase:number){
-    view.draw(renderer,out,frame,{phase:frame.inspecting?.394:phase,local:true})
+  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,phase:number,approach?:number){
+    view.draw(renderer,out,frame,{phase:frame.inspecting?.394:phase,local:true,approach})
   }
   return {...view,site,draw}
 }

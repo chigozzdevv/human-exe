@@ -15,7 +15,7 @@ import { muscleScale,resistanceRadius } from './connection.ts'
 
 export const mediaRadius=resistanceRadius+2.8
 
-export function resistanceVisit(net:VascularModel,base:Framing,aspect:number,m:Medicine,vital:Vitals,motion:RespiratoryPose){
+export function resistanceVisit(net:VascularModel,base:Framing,aspect:number,m:Medicine,vital:Vitals,motion:RespiratoryPose,advance=1){
   if(m.effect!=='pressure'&&!m.targets?.includes('pressure'))return
   const {site,phase:t,locked}=m
   if(site==='binding'&&m.effect!=='pressure')return
@@ -36,8 +36,8 @@ export function resistanceVisit(net:VascularModel,base:Framing,aspect:number,m:M
   const pressure=site==='pressure'
   const initial=m.from==='artery'&&!locked?ease(t,0,.269):1
   const turn=binding?(locked?1:ease(t,0,.262)):pressure?(locked?1:initial*(1-ease(t,.765,1))):0
-  const timing=binding?(locked?1:ease(t,.266,.764)):pressure&&!locked&&m.from==='binding'?1-ease(t,.066,.451):0
-  const focus=binding?(locked?1:ease(t,.747,.911)):pressure&&!locked&&m.from==='binding'?1-ease(t,0,.103):0
+  const timing=binding?(locked?ease(advance,.195,.806):ease(t,.266,.764)):pressure&&!locked&&m.from==='binding'?1-ease(t,.066,.451):0
+  const focus=binding?(locked?ease(advance,.771,.987):ease(t,.747,.911)):pressure&&!locked&&m.from==='binding'?1-ease(t,0,.103):0
   const changes=pulse(m.at.systolic,m.at.diastolic,vital.heart.pressure[6])
   const delta=changes.width**2-resistanceRadius**2
   const surface=new Vector3(0,-Math.sqrt(mediaRadius**2+delta),0)

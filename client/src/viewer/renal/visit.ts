@@ -13,14 +13,15 @@ type Shot=Visit&{effect:string}
 type Field={pose:Framing,filter?:number,wall?:WallMount,carrier?:CarrierMount}
 type Kidney=Renal['sides'][number]
 
-export function renalVisit(base:Framing,k:Kidney,shot:Shot,aspect:number,motion:RespiratoryPose,binding?:BindingSite):Field|undefined{
+export function renalVisit(base:Framing,k:Kidney,shot:Shot,aspect:number,motion:RespiratoryPose,binding?:BindingSite,advance=1):Field|undefined{
   const {site,from,next,phase:t,locked,effect}=shot
   const sugar=binding?.membrane?.source==='P31639'?binding:undefined
   const salt=effect==='diuresis'
   if(locked){
     if(!(site==='binding'&&sugar||site==='carrier'&&salt))return
     const wall=salt?k.wall.ascending:k.wall.proximal
-    const {pose,region}=carrierView(base,wall,aspect,motion,1,1,.577,sugar)
+    const origin=advance<1?lookInside(base,wall,.586,1,aspect,motion).pose:base
+    const {pose,region}=carrierView(origin,wall,aspect,motion,ease(advance,.19,.825),ease(advance,.755,.989),.577,sugar)
     return {pose,carrier:region,wall:{site:wall,phase:.586,weight:1}}
   }
   const cover=1/Math.min(1,aspect**.68)

@@ -34,7 +34,7 @@ export function coffeeTransport(frame:Frame,liquid=parameters.liquid): Transport
   const field=run.field?.(minutes)
   const levels = field?.levels ?? Float32Array.from(circuit,e => exposure(e.index,minutes,halfLife,frame.body,parameters.absorptionPerHour))
   return {
-    minutes, seconds:minutes*60,motion:cadence(profile.motion,minutes*60), halfLife, dose:run.parameters.dose, ...distribution(levels),
+    place:coffeePlace(frame),minutes, seconds:minutes*60,motion:cadence(profile.motion,minutes*60), halfLife, dose:run.parameters.dose, ...distribution(levels),
     reaction:profile.solutes.caffeine.reaction,enzyme:profile.solutes.caffeine.enzyme,liquid,field, balance: field ? values as Balance : undefined,
     gut:values.gut!, systemic:values.systemic!, removed:values.removed!, rate:values.rate!,
   }

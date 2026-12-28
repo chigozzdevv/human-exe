@@ -47,13 +47,13 @@ export function receptor(renderer:WebGLRenderer) {
   const caffeine=show(structures.caffeine,0xffaa20)
   const bilayer=leaflet(s,structures.caffeine.backbone,align)
   const center=point(),normal=point()
-  function draw(frame:Frame,reduced:boolean,bound:boolean,out:WebGLRenderTarget|null) {
+  function draw(frame:Frame,reduced:boolean,bound:boolean,out:WebGLRenderTarget|null,advance?:number) {
     const {progress:p,pose}=frame
     const {clientWidth:w,clientHeight:h}=renderer.domElement
     const ratio=w/h
     const still=reduced||frame.inspecting
-    const approach=still?0:1-ease(p,.094,.279)*(1-ease(p,.72,.906))
-    const close=(still?1:ease(p,.249,.367)*(1-ease(p,.635,.759)))*ease(pose.zoom,.4,.94)
+    const approach=advance!=null?1-ease(advance,.115,.723):still?0:1-ease(p,.094,.279)*(1-ease(p,.72,.906))
+    const close=(advance!=null?ease(advance,.606,.971):still?1:ease(p,.249,.367)*(1-ease(p,.635,.759)))*ease(pose.zoom,.4,.94)
     const turn=still?0:.51*(p-.48)-.34*(1-close)
     const pitch=still?0:.094*Math.cos(5.68*p)-.18*(1-close)
     normal.setFromSphericalCoords(1,Math.PI/2-pitch-pose.pitch,turn+pose.yaw)
