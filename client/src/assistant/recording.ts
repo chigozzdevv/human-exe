@@ -1,6 +1,7 @@
 import { identifyStructure } from '../simulation/molecular/terms.ts'
 import { normalize } from './normalize.ts'
 import { account } from '../simulation/exposure/balance.ts'
+import { productBreakdown,productSummary } from '../simulation/exposure/products.ts'
 import { allocation } from '../simulation/molecular/partition.ts'
 import { location } from './location.ts'
 import { requestedPlace } from '../simulation/activity.ts'
@@ -25,6 +26,13 @@ export function answerRecording(player: Player, text: string, now: number) {
     }
     const balance=state.exposure?.disposition
     if(balance){
+      const products=state.exposure?.products
+      if(products){
+        if(/^(?:(?:show|track) (?:me )?(?:the )?)?(?:products|metabolite breakdown|product breakdown|product balance|where are (?:the |my )?(?:metabolites|products)|what happens to (?:the )?(?:metabolites|products))$/.test(text))return productBreakdown(products)
+        if(/^(?:how much.*(?:urine|bladder|kidney|excreted)|(?:renal|urinary) (?:clearance|recovery|excretion)|where (?:do|did) (?:the )?products go)/.test(text))
+          return products.limits+' '+productSummary(products)
+        if(/^(?:(?:show|explain) (?:me )?)?(?:product model|metabolite model|turnover|product turnover|how (?:did|do) you (?:calculate|model) (?:the )?(?:products|metabolites))$/.test(text))return products.method+' '+products.limits
+      }
       if(/^(?:how much (?:has been|is|was) (?:cleared|removed|eliminated)|where did it go|mass balance|how much is left|how much remains)$/.test(text))
         return account(balance)
       if(state.molecular&&/^(?:show (?:me )?(?:the )?)?(?:metabolites|metabolism breakdown|clearance pathways|what did it turn into|how much was metabolized)$/.test(text)){

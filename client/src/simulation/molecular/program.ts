@@ -18,11 +18,12 @@ interface Anchor extends Action {
   at:string
   after?:Site
   via?:Site[]
+  onward?:Site[]
   next?:Action[]
   window?:[number,number]
   duration?:number
 }
-export interface Selection extends Anchor { then?:Anchor[] }
+export interface Selection extends Anchor { then?:Anchor[],turnover?:string }
 export interface Specimen { id:string,script:Scene }
 export interface Molecular extends Specimen {
   chapter:string
@@ -40,14 +41,14 @@ export interface Molecular extends Specimen {
 
 export function extend(path:Pathway,selection:Selection):Pathway {
   const areas=path.areas.slice()
-  for(const {at,after,via} of [selection,...selection.then??[]]){
+  for(const {at,after,via,onward} of [selection,...selection.then??[]]){
     if(!after)continue
     const index=areas.indexOf(after)
-    const stops=[...via??[],at as Site]
-    if(index===-1||stops.some(site=>!Object.hasOwn(names,site)||areas.includes(site)))throw RangeError('Invalid molecular stop '+at)
+    const stops=[...via??[],at as Site,...onward??[]]
+    if(index===-1||new Set(stops).size!==stops.length||stops.some(site=>!Object.hasOwn(names,site)||areas.includes(site)))throw RangeError('Invalid molecular stop '+at)
     areas.splice(index+1,0,...stops)
   }
-  return {...path,areas}
+  return selection.turnover?{...path,areas,turnover:selection.turnover}:{...path,areas}
 }
 
 function ramp(x:number,start:number,end:number){
@@ -56,6 +57,15 @@ function ramp(x:number,start:number,end:number){
 }
 type Reading=(frame:Frame,state:Observation)=>{text:string,level:number|null}
 function reading(run:RecordedRun,key:string):Reading {
+  if(key.startsWith('circulating.')){
+    const route=key.slice(12)
+    return (_,state)=>{
+      const sample=state.exposure?.products?.rows.find(r=>r.route===route)
+      if(!sample)throw RangeError('Missing product pool '+route)
+      const text=sample.name+' · '+Number((100*sample.central).toFixed(3))+'% of the available input in the central pool, modeled in parent equivalents'
+      return {level:sample.level,text}
+    }
+  }
   if(key.startsWith('vascular.')){
     const region=key.slice(9)
     if(!Object.hasOwn(names,region))throw RangeError('Unknown circulation region '+region)

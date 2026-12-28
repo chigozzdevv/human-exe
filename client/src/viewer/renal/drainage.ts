@@ -6,6 +6,7 @@ import type { Frame } from '#player'
 import { clearanceAt } from '../../player/transit.ts'
 import type { Field } from '../../simulation/oral.ts'
 import type { Filtration } from '../../simulation/nutrition.ts'
+import type { Observation } from '../../simulation/activity.ts'
 import type { Medicine } from '../../simulation/medicine/index.ts'
 import type { Concentrations } from '../flow/markers.ts'
 import { local } from '../../simulation/regional.ts'
@@ -46,6 +47,22 @@ export function amount({parent,product}:Mass,k:number,factor:number){
 const routes={
   l:[edgeIndex('renal','lKidney'),edgeIndex('lHilum','lGonadReturn')],
   r:[edgeIndex('renal','rKidney'),edgeIndex('rHilum','renalReturn')],
+}
+
+export function productFlow(side:'l'|'r',blood:Concentrations,removal:number){
+  const supply=local(blood,routes[side][0],1).product
+  const delivery=Math.min(1,Math.max(0,supply))
+  return {conjugate:delivery,elimination:delivery>0?removal:0}
+}
+
+export function filtrationFlow(reading?:Observation){
+  if(!reading?.colorant)return
+  const products=reading.exposure?.products
+  const strength:Record<string,number>={}
+  if(products)strength.conjugate=productFlow('l',reading.colorant,products.elimination).conjugate
+  else if(reading.filtration)strength.filtration=reading.filtration.filtered/170
+  else return
+  return {...reading.colorant,strength}
 }
 
 export function renalTracer(side:'r'|'l',blood:Concentrations,k:number,id:number){
@@ -198,7 +215,7 @@ export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
     add(conduit(s,'tubule'),'tubule_'+s.code,5,0xefbb78,.97)
   }
   const p=new Vector3()
-  function draw(renderer:WebGLRenderer,camera:OrthographicCamera,out:WebGLRenderTarget|null,view:View,weight:number,clock:number,s?:Transport,medicine?:Medicine,fluid?:Filtration,highDetail=false,blood?:Concentrations,ratio?:number) {
+  function draw(renderer:WebGLRenderer,camera:OrthographicCamera,out:WebGLRenderTarget|null,view:View,weight:number,clock:number,s?:Transport,medicine?:Medicine,fluid?:Filtration,highDetail=false,blood?:Concentrations,ratio?:number,removal?:number) {
     const zoom=1-ease(camera.top-camera.bottom,.017,.11)
     const focus=view.focus
     time.value=clock/(s?.field?.serving.ureterSeconds??12)
@@ -219,16 +236,17 @@ export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
       mesh.material.uniforms.strength.value=section*(paired&&!same&&!adjacent?.46:1)
     }
     const span=camera.top-camera.bottom
-    if(s||medicine||fluid)tissue.show(camera,renal.sides[1],pose,weight)
+    if(s||medicine||fluid||removal!=null)tissue.show(camera,renal.sides[1],pose,weight)
     else tissue.mesh.visible=false
     const coverage=ease(span,.00045,.0041)
     const sizeFactor=.011+.989*ease(span,.0016,.068)
     range.value=camera.far-camera.near
-    urine.value=!s?.field
+    urine.value=!s?.field&&removal==null
     volume.begin()
     const add=(q:Vector3,r:number,d:number,k:number,product:number,index:number)=>
       volume.add(pose.point(q,posed),Math.min(d,r*1.28),r,k*coverage,product,index)
     const discharge=medicine&&output(medicine)
+    let downstream=0
     for(const route of renal.sides) {
       const {side,connected}=route
       const start=side==='l'?4:0
@@ -252,6 +270,13 @@ export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
           drain(region,size,weight*intensity,violet)
         })
       }
+      if(blood&&removal!=null){
+        const {elimination}=productFlow(side,blood,removal)
+        downstream+=elimination/renal.sides.length
+        if(elimination>0)urinaryMarkers(route,p,clock*.392,front,(region,id,size,intensity)=>{
+          drain(region,size,Math.sqrt(elimination)*intensity*(.52+.48*scatter(id)),1)
+        })
+      }
       const sample=fluid?.sides?.[side==='r'?'R':'L']
       const signal=sample?{travel:sample.ml*.2,rate:sample.rate}:discharge
       if(signal&&signal.rate>0){
@@ -262,6 +287,10 @@ export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
       }
     }
     const fill=discharge?.fill
+    if(downstream>0)for(const [i,cell] of renal.fluid.entries()){
+      p.copy(cell).multiplyScalar(.84+.024*Math.sin(clock*.8+seed(i)*6.28)).add(renal.reservoir)
+      add(p,.058,.0023+.0015*scatter(i),Math.sqrt(downstream)*(.35+.58*scatter(i+209)),1,channel.bladder)
+    }
     if(ratio&&ratio>0){
       for(const [i,cell]of renal.fluid.entries()){
         p.copy(cell).multiplyScalar(.84+.024*Math.sin(clock*.8+seed(i)*6.28)).add(renal.reservoir)

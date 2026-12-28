@@ -30,6 +30,7 @@ export interface Pathway {
   binding?:string
   primary?:string
   release?:string
+  turnover?:string
   process?:Process
 }
 export const ingested=(route:Route)=>entries[route].some(p=>p==='swallow')

@@ -2,6 +2,20 @@
   "conjugation": {
     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5562097/",
     "measure": "Median partial oral clearance in mL/min/kg in healthy volunteers, estimated from 0–12 h urine collections",
+    "references": {
+      "Product turnover": "https://doi.org/10.1007/s40262-015-0357-0",
+      "Urinary pathways": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4498995/",
+      "Renal transport": "https://pubmed.ncbi.nlm.nih.gov/6491906/",
+      "Tubule localization": "https://pubmed.ncbi.nlm.nih.gov/11856762/"
+    },
+    "method": "Partial clearances apportion one modeled input. Product volumes, transit and elimination use the pooled base estimates from van Rongen et al., Table 2. The study followed 28 surgical patients for up to eight hours after an intravenous dose. Applying its product parameters to oral input and later times is an extrapolation.",
+    "limits": "Product removal includes all routes. The urinary path illustrates one of them. The model supplies neither measured urine recovery nor a predicted urine volume.",
+    "pools": {
+      "Glucuronidation": { "name": "Glucuronide", "volumeL": 29.7, "clearanceLMin": 0.211, "transitPerMin": 0.094 },
+      "Sulfation": { "name": "Sulfate", "volumeL": 5.66, "clearanceLMin": 0.097, "exchange": { "volumeL": 5.66, "flowLMin": 0.346 } },
+      "Oxidation": { "name": "Cysteine and mercapturate conjugates", "volumeL": 15.6, "clearanceLMin": 0.294, "transitPerMin": 0.0063 },
+      "Unchanged renal clearance": { "name": "Unchanged parent", "direct": true }
+    },
     "shares": {
       "Glucuronidation": 3,
       "Sulfation": 1.5,

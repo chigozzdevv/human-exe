@@ -36,7 +36,7 @@ import { lymphatic } from '../lymph/index.ts'
 import { windowAt } from '../pelvis/axis.ts'
 import { localPerfusion } from '../pelvis/vessels.ts'
 import { localView } from '../pelvis/fit.ts'
-import { drainage, renalView, urinaryPart } from '../renal/drainage.ts'
+import { drainage, filtrationFlow, renalView, urinaryPart } from '../renal/drainage.ts'
 import { renalVisit } from '../renal/visit.ts'
 import { glomerulus,renalWindow } from '../renal/tuft.ts'
 import { decodeRenal } from '../renal/fit.ts'
@@ -323,6 +323,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       if(areas.includes('brain'))include('brain')
       if(areas.includes('barrier'))include('cortical')
       if(areas.includes('kidney'))include('renal-'+body)
+      if(areas.includes('glomerulus'))include('glomerulus')
       if(areas.some(s=>s==='joint'||s==='muscle'||s==='adipose'))include('muscle-'+body)
     }
     if(observation?.gut?.serving||areas?.includes('lymph'))include('lymph-'+body)
@@ -579,8 +580,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       brainFrame.pose = brainPose
     }
     const renalGuide=bodyFrame?.nephron
-    const renalField=tracer??med??(observation?.filtration&&observation.colorant?
-      {...observation.colorant,strength:{filtration:observation.filtration.filtered/170}}:undefined)
+    const renalField=tracer??med??filtrationFlow(observation)
     const region=observation?.axis&&observation.visit&&windowAt(observation.axis,observation.visit)
     function paint(n: ScaleIndex,out: WebGLRenderTarget | null = null,focus?:string) {
       const { a,current,frame,pose } = n===0 ? bodyFrame! : n===1 ? brainFrame! : sample(5)
@@ -706,7 +706,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       if(filtration>.001){
         const study=observation?.exposure
         const ratio=study?.spec.process==='urine'?study.strength.urine??undefined:undefined
-        urine?.draw(renderer,camera,out,surface,filtration,clock,tracer,med,observation?.filtration,!!corpuscle,dye,ratio)
+        urine?.draw(renderer,camera,out,surface,filtration,clock,tracer,med,observation?.filtration,!!corpuscle,dye,ratio,study?.products?.elimination)
       }
       if(corpuscle&&tuft&&renalField)urine?.detail(renderer,out,camera,clock,tuft,renalField,false)
       const urinary=n===0 && filtration>.001 && urinaryPart(surface.focus)

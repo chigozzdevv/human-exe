@@ -270,12 +270,15 @@ pub fn exposure(id: &str, selection: usize, time: &[f64]) -> Option<Samples> {
 }
 
 // Trace a unit of the current input separately from any earlier doses in the source curve.
-pub fn disposition(id: &str, selection: usize, time: &[f64]) -> Option<Vec<[f64; 2]>> {
+pub(super) fn current(id: &str, selection: usize) -> Option<(Model, Input, usize)> {
     let case = protocol(id, selection)?;
-    let system = case.compartments(true);
     let input = infusion(case.lag, 0, 1., case.duration);
+    Some((case.compartments(true), input, case.rates.len()))
+}
+
+pub fn disposition(id: &str, selection: usize, time: &[f64]) -> Option<Vec<[f64; 2]>> {
+    let (system, input, central) = current(id, selection)?;
     let rows = system.run(time, &[input], None);
-    let central = case.rates.len();
     Some(
         rows.into_iter()
             .map(|row| {

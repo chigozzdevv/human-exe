@@ -41,7 +41,7 @@ export function arrival(body:Body,spec:Pathway){
   })
 }
 
-export function circulation(spec:Pathway,run:RecordedRun,released?:number[]) {
+export function circulation(spec:Pathway,run:RecordedRun,released?:number[],products?:number[]) {
   const unit=secondsPerUnit(run),time=run.time.map(t=>(t-run.start)*unit)
   const route=inlet(spec)
   const cache=new Map<Field,ReturnType<typeof series>>()
@@ -88,6 +88,7 @@ export function circulation(spec:Pathway,run:RecordedRun,released?:number[]) {
       return recorded.get(body)!(t)
     }
   }
+  const tracer=products?series(time,products):undefined
   const measured=observed(spec.vessels?.parent)
   const converted=observed(spec.vessels?.product)
   return (body:Body,d:Readout,second:boolean,selected:string):Concentrations=>{
@@ -99,7 +100,7 @@ export function circulation(spec:Pathway,run:RecordedRun,released?:number[]) {
     const t=d.model?(d.source-run.start)*unit:time[run.index(d.source)]
     const parent=measured?.(body,t)??distribute(body,route,signal(main),t,d.model?delivery(v,second):undefined)
     const origin=product===v.insulin?'splenic':product===v.other?route:'hepatic'
-    const byproduct=converted?.(body,t)??(product?distribute(body,origin,signal(product),t):undefined)
+    const byproduct=converted?.(body,t)??(tracer?distribute(body,'hepatic',tracer,t):product?distribute(body,origin,signal(product),t):undefined)
     const state=field(parent,byproduct)
     if(signal(main).at(t)==null)state.unavailable=true
     return state

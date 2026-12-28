@@ -150,7 +150,90 @@ fn inputs(entries: &Value, distribution: bool) -> Result<Value> {
     ensure!(!output.as_object().unwrap().is_empty());
     Ok(output)
 }
+fn turnover(entries: &Value) -> Result<Value> {
+    use human_engine::models::{Pool, Route, disposition, products};
+    let definitions = read(root().join("data/parameters/molecular/branches.json"))?;
+    let mut output = json!({});
+    for entry in catalog::definitions(&root().join("data/events"))? {
+        let playback = &entry["playback"];
+        let Some(key) = playback["molecular"]["turnover"].as_str() else {
+            continue;
+        };
+        let id = entry["id"].as_str().context("missing parent")?;
+        let definition = &definitions[key];
+        let shares = definition["shares"]
+            .as_object()
+            .context("partial clearance")?;
+        let pools = definition["pools"].as_object().context("turnover rates")?;
+        ensure!(shares.len() == pools.len());
+        let mut routes = vec![];
+        for (label, value) in shares {
+            let row = pools.get(label).context("unknown product")?;
+            let weight = number(value)?;
+            let pool = if row["direct"] == true {
+                None
+            } else {
+                Some(Pool {
+                    volume_l: number(&row["volumeL"])?,
+                    clearance_l_min: number(&row["clearanceLMin"])?,
+                    transit_min: row.get("transitPerMin").map(number).transpose()?,
+                    exchange: if let Some(q) = row.get("exchange") {
+                        Some((number(&q["volumeL"])?, number(&q["flowLMin"])?))
+                    } else {
+                        None
+                    },
+                })
+            };
+            routes.push(Route { weight, pool });
+        }
+        let total = routes.iter().map(|route| route.weight).sum::<f64>();
+        for (i, track) in array(&entries[id])?.iter().enumerate() {
+            let tag = format!("{id}/{i}");
+            ensure!(
+                playback["pathway"][i]["release"] == tag && track["clock"] == "hours",
+                "unmatched parent {tag}"
+            );
+            let time = array(&track["time"])?
+                .iter()
+                .map(number)
+                .collect::<Result<Vec<_>>>()?;
+            let parent = disposition(id, i, &time).context("missing parent balance")?;
+            let rows = products(id, i, &time, &routes).context("invalid product model")?;
+            let mut data = json!({});
+            for ((name, route), samples) in shares.keys().zip(&routes).zip(rows) {
+                ensure!(
+                    samples.len() == time.len()
+                        && samples.windows(2).all(|w| w[0][2] <= w[1][2] + 1e-9)
+                );
+                for (reference, sample) in parent.iter().zip(&samples) {
+                    let available = reference[1] * route.weight / total;
+                    let remaining = available - sample.iter().sum::<f64>();
+                    ensure!(
+                        remaining >= -1e-9
+                            && (route.pool.and_then(|p| p.exchange).is_some() || remaining <= 1e-9),
+                        "unbalanced route {tag}: {name}"
+                    );
+                }
+                data[name] = json!(
+                    samples
+                        .into_iter()
+                        .map(|row| row.map(|x| (x * 1e9).round() / 1e9))
+                        .collect::<Vec<_>>()
+                );
+            }
+            output[tag] = json!({"model":key,"rows":data});
+        }
+    }
+    ensure!(!output.as_object().unwrap().is_empty());
+    Ok(output)
+}
 fn verify(entries: &Value) -> Result<()> {
+    compare(
+        &turnover(entries)?,
+        &read(root().join("data/parameters/turnover.json"))?,
+        1e-10,
+        1e-10,
+    )?;
     compare(
         &inputs(entries, true)?,
         &read(root().join("data/parameters/disposition.json"))?,
@@ -199,6 +282,10 @@ fn main() -> Result<()> {
             fs::File::create_new(dest)?,
             &inputs(&entries, distribution)?,
         )?;
+    } else if output.as_deref() == Some(std::ffi::OsStr::new("--turnover")) {
+        let dest = args.next().context("Provide an unused output filename")?;
+        ensure!(args.next().is_none(), "Unexpected product options");
+        serde_json::to_writer(fs::File::create_new(dest)?, &turnover(&entries)?)?;
     } else if output.as_deref() == Some(std::ffi::OsStr::new("--export")) {
         let dest = args.next().context("Provide an unused output filename")?;
         ensure!(args.next().is_none(), "Unexpected export options");

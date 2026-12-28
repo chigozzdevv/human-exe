@@ -4,7 +4,10 @@ mod digoxin;
 mod ethanol;
 mod kinetics;
 mod linear;
+mod products;
 mod response;
+
+pub use products::{Pool, Route, products};
 
 pub use linear::{delivery, disposition};
 

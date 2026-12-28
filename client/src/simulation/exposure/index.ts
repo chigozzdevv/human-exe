@@ -19,7 +19,7 @@ export function exposure(run:RecordedRun,spec:Pathway,id:string,index:number,nam
   const binding=bindingSite(spec.binding??key)
   if(binding?.membrane?.source==='P31639')places.binding='SGLT2'
   if(!!binding!==!!sections.binding)throw RangeError('Invalid molecular reference for '+id)
-  const color=circulation(spec,run,data.released)
+  const color=circulation(spec,run,data.released,data.converted)
   const skin=spec.route==='injection'||spec.route==='patch'?spec.route:undefined
   const source='route1-'+revision([spec,binding?.id])
   let previous:Frame|undefined,result:Observation

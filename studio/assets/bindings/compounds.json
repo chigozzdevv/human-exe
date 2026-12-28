@@ -336,5 +336,10 @@
     "cid": 107917,
     "name": "1′-Hydroxymidazolam",
     "sha256": "74b3c114a8440729cd52c03f19ccdda3fa89a1c429f0d0f52c1984b3378b99b9"
+  },
+  "apap-cys": {
+    "cid": 83997,
+    "name": "Paracetamol–cysteine",
+    "sha256": "7de9b37a50d63112a9761e31480700fbb0f567a604e2852068cef301f6e050a4"
   }
 }

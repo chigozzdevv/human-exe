@@ -60,7 +60,9 @@ export function residue(model:Protein,omitLigand=false){
 
 export function credits(items:Selection|Selection[]){
   const links:Record<string,string>={}
-  const anchors=(Array.isArray(items)?items:[items]).flatMap(item=>[item,...item.then??[]])
+  const selections=Array.isArray(items)?items:[items]
+  for(const s of selections)if(s.turnover)Object.assign(links,lookup(branches,s.turnover).references)
+  const anchors=selections.flatMap(item=>[item,...item.then??[]])
   for(const item of anchors)for(const step of [item,...item.next??[]]){
     const script=scene(step.scene)
     const model=protein(script.structure)

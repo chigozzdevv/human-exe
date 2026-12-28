@@ -288,10 +288,33 @@ test('both paracetamol arms conserve the modeled input and only partition cleare
       assert.ok(b.cleared>=last)
       const shares=partition(o.molecular.script,b)!
       assert.ok(Math.abs(shares.reduce((sum,x)=>sum+x.fraction,0)-b.cleared)<1e-8)
+      const products=o.exposure?.products
+      assert.ok(products)
+      const {forming,central,peripheral,removed,unchanged}=products
+      assert.ok(Math.abs(b.cleared-forming-central-peripheral-removed-unchanged)<3e-8)
+      assert.equal(products.rows.length,shares.length)
+      for(const part of products.rows){
+        const fraction=shares.find(s=>s.route===part.route)!.fraction
+        assert.ok(Math.abs(part.central+part.peripheral+part.forming+part.removed-fraction)<1e-8)
+        assert.ok([part.central,part.peripheral,part.forming,part.removed,part.level].every(y=>y>=0&&y<=1))
+      }
+      assert.ok(o.colorant?.products)
+      assert.equal(o.colorant.products.some(x=>x>0),central>0)
+      if(time===1){
+        const reference=arm?[.032221607,.015194191,.000959076]:[.088944142,.028675634,.003437035]
+        assert.ok(Math.abs(central-reference.reduce((a,b)=>a+b))<1e-8)
+      }
       last=b.cleared
     }
     assert.ok(last>.8&&last<1)
     assert.match(reply(p,'How much was cleared?',0),/Earlier doses are excluded/)
     assert.match(reply(p,'Metabolites',0),/separate cohort/)
+    assert.match(reply(p,'Show me the product breakdown',0),/Glucuronide.*Sulfate.*Cysteine and mercapturate/)
+    assert.match(reply(p,'How much reached the bladder?',0),/neither measured urine recovery/)
+    assert.match(reply(p,'Product model',0),/intravenous dose/)
+    assert.match(reply(p,'Show me MRP4',0),/inward-facing human MRP4/)
+    assert.equal(d.sample(p.current()).molecular?.id,'conjugate-efflux')
+    assert.match(reply(p,'Show me the cysteine conjugate',0),/cysteine/)
+    assert.deepEqual(Object.keys(d.sections).slice(-5),['kidney','glomerulus','tubule','ureter','bladder'])
   }
 })

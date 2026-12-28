@@ -9,6 +9,7 @@ import { localCamera,type Mount } from './registration.ts'
 import { wallOptics,type TissueFrame } from './window.ts'
 import { slide,point } from './slide.ts'
 
+type Secretion={conjugate:number,elimination:number}
 type Recovery={production:number,reabsorption:number}
 const spots=28
 
@@ -38,10 +39,11 @@ export function epithelium(kind:Segment,field?:TissueFrame) {
     return point
   })
   const arrivals=sites.map(({center:{x}})=>vein.path.getPoint(.5+x/vein.path.getLength()))
-  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,m:Medicine|Recovery|{acid:number}|undefined,phase:number,clock:number,mount?:Mount){
+  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,m:Medicine|Recovery|Secretion|{acid:number}|undefined,phase:number,clock:number,mount?:Mount){
     const recovery=!!m&&'reabsorption' in m
     const acidity=!!m&&'acid' in m
-    const {delivery,flow,availability}=recovery?{flow:m.production,availability:null,delivery:0}:!m||acidity?{flow:0,availability:null,delivery:0}:transporters(m)
+    const secretion=!!m&&'conjugate' in m
+    const {delivery,flow,availability}=secretion?{flow:m.elimination,delivery:m.conjugate,availability:null}:recovery?{flow:m.production,availability:null,delivery:0}:!m||acidity?{flow:0,availability:null,delivery:0}:transporters(m)
     const h=renderer.domElement.height,d=renderer.getPixelRatio()
     marker.begin(h,d,7.5,38)
     blood(clock)
@@ -68,7 +70,13 @@ export function epithelium(kind:Segment,field?:TissueFrame) {
         drug.add(p,.44,1.62*Math.sqrt(delivery)*Math.sin(t*Math.PI))
       } else {
         const alpha=Math.sin(t*Math.PI)*.86
-        if(recovery){
+        if(secretion){
+          const carry=ease(t,.034,.69)
+          p.lerpVectors(arrivals[i],site,carry)
+          p.x+=.33*Math.sin(i+carry*6.28)*Math.sin(carry*Math.PI)
+          p.addScaledVector(normal,3.78*ease(t,.69,.99))
+          drug.add(p,.72,1.34*alpha*Math.sqrt(delivery),1)
+        }else if(recovery){
           const inside=ease(t,.04,.92)
           p.set(x+.38*Math.cos(i+t*4),y+3.4-inside*23.9,z+.6-inside*2.3)
           cargo.add(p,.79,alpha*Math.sqrt(m.reabsorption),1)
@@ -92,19 +100,19 @@ export function epithelium(kind:Segment,field?:TissueFrame) {
       }
     }
     const forward=field?.direction??1
-    const flux=!m?0:acidity?m.acid:recovery?flow:gland?m.strength.acid:salt?m.strength.tubuleL:flow
-    const progress=m&&!recovery&&!acidity&&salt?m.at.urineTotal*.064:travel*.24
+    const flux=!m?0:acidity?m.acid:recovery||secretion?flow:gland?m.strength.acid:salt?m.strength.tubuleL:flow
+    const progress=m&&!recovery&&!acidity&&!secretion&&salt?m.at.urineTotal*.064:travel*.24
     if(m)for(let i=0;i<486;i++){
       const t=fraction(seed(i)+progress)
       const a=-Math.PI*scatter(i+32)
       const r=(cavity-1.62)*Math.sqrt(scatter(i+180))
       bend(p.set((t-.5)*147*forward,-r*Math.cos(a),r*Math.sin(a)))
-      const value=!recovery&&!acidity&&salt&&i%3===0?m.strength.sodium:flux
-      cargo.add(p,.33+.21*scatter(i),(.18+.61*scatter(i+327))*(value??0)**.5,Number(!gland&&i%3!==0))
+      const value=!recovery&&!acidity&&!secretion&&salt&&i%3===0?m.strength.sodium:flux
+      cargo.add(p,.33+.21*scatter(i),(.18+.61*scatter(i+327))*(value??0)**.5,Number(!secretion&&!gland&&i%3!==0))
     }
     for(let i=0;i<41;i++) {
       vein.path.getPointAt(fraction(seed(i)+clock*.21),p)
-      drug.add(p,.57,delivery*.66)
+      drug.add(p,.57,delivery*.66,Number(secretion))
     }
     cargo.end()
     drug.end()

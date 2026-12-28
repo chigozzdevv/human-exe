@@ -38,6 +38,7 @@ export function passage(s:Slide,model:Nephron){
     const recovery='strength' in fluid?0:returnShare(fluid.balance)
     const productRecovery='strength' in fluid?0:productReturnShare(fluid)
     const blood='strength' in fluid?fluid:{levels:fluid.levels,products:fluid.field?.products}
+    const conjugate='strength' in fluid?fluid.strength.conjugate:undefined
     const peripheral=site?margin:0
     markers.begin(renderer.domElement.height,renderer.getPixelRatio(),0,19)
     filtrate.begin(renderer.domElement.height,renderer.getPixelRatio(),0,19)
@@ -56,7 +57,7 @@ export function passage(s:Slide,model:Nephron){
     }
     for(let i=0;i<openings.length*3;i++){
       const {weight,violet}=section?amount(section,i,154):
-        {weight:'strength' in fluid?Math.sqrt(fluid.strength.filtration??0):0,violet:1}
+        {weight:'strength' in fluid?Math.sqrt(conjugate??fluid.strength.filtration??0):0,violet:1}
       if(!weight)continue
       const limit=site?1.48:1
       const t=fraction((seed(i+89)+clock*(.284+.118*scatter(i*5)))/limit)*limit
@@ -74,7 +75,7 @@ export function passage(s:Slide,model:Nephron){
       }
       const alpha=weight*ease(t,0,.065)*(1-ease(t,limit-.047,limit))
       const crossing=reabsorb?ease(t,exchange.start,exchange.start+.031)*(1-ease(t,exchange.start+.086,exchange.start+.13)):0
-      const track=section?markers:filtrate
+      const track=section||conjugate!=null?markers:filtrate
       track.add(p,1.32-.37*ease(t,.42,.68),alpha*(.57+.31*scatter(i*7)+.31*crossing),violet)
     }
     markers.end()

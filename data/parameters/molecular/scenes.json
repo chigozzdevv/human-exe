@@ -48,6 +48,19 @@
     "evidence": "PDB 6IPB resolves the cofactor-binding domain of human UGT2B15. The close-up shows the region around Thr374. The comparison shows separate free molecules. The domain alone cannot establish a bound drug pose.",
     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5562097/"
   },
+  "conjugate-efflux": {
+    "title": "MRP4 transporter",
+    "aliases": ["MRP4", "ABCC4", "APAP CYS", "cysteine conjugate", "renal secretion"],
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "8BJF",
+    "section": "Proximal tubule membrane",
+    "compounds": ["apap-cys"],
+    "partition": "conjugation",
+    "explanation": "The outward side of this cell faces the tubule fluid. MRP4 can pump organic anions out of the cell using ATP. The separate molecule is a cysteine conjugate from the minor oxidative branch.",
+    "evidence": "PDB 8BJF shows inward-facing human MRP4. Conjugate transport was demonstrated in membrane vesicles. The renal location and transporter capability come from separate studies. Neither the exact binding pose nor this pump’s share of urinary transport is known here.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7415487/"
+  },
   "sulfation": {
     "title": "Sulfotransferase 1A1",
     "aliases": ["sulfation", "sulphation", "SULT1A1", "sulfate formation"],

@@ -18,6 +18,7 @@ import { signals } from '../flow/exchange.ts'
 import { barrier } from './barrier.ts'
 import { closeup } from '../flow/windows.ts'
 import { villusScene } from '../gut/villus.ts'
+import { filtrationFlow,productFlow } from '../renal/drainage.ts'
 import { renalWindow,type glomerulus } from '../renal/tuft.ts'
 import { detail } from '../medicine/camera.ts'
 import type { Mount } from './registration.ts'
@@ -176,7 +177,9 @@ export function microscope(renderer:WebGLRenderer) {
     const select=(weight:number,render:Render,under?:Render,structure?:string)=>({weight,render,under,structure})
     const m=reading?.medicine
     const micro=detail(m??reading?.visit)
-    const filtration=reading?.filtration&&reading.colorant?{...reading.colorant,strength:{filtration:reading.filtration.filtered/170}}:m
+    const filtration=filtrationFlow(reading)??m
+    const products=reading?.exposure?.products
+    const conjugates=products&&reading?.colorant?productFlow('l',reading.colorant,products.elimination):undefined
     if(m&&reading&&mount?.resistance){
       const vessel=mount.resistance
       if(!vessel.weight)return
@@ -211,7 +214,7 @@ export function microscope(renderer:WebGLRenderer) {
       const recovery=reading.filtration?.reabsorption
       const kind=renalSegment(reading)
       if(kind){
-        const values=kind==='recovery'?{production:reading.filtration!.production/1.11,reabsorption:recovery!/640}:m
+        const values=kind==='recovery'?{production:reading.filtration!.production/1.11,reabsorption:recovery!/640}:conjugates??m
         const wall=lining(kind,mount.wall.site)
         const render:Render=out=>wall.draw(renderer,out,frame,values,phase,clock,mount)
         const carrier=mount.carrier
@@ -281,7 +284,7 @@ export function microscope(renderer:WebGLRenderer) {
         }
         if(site==='tubule'){
           const wall=lining('proximal')
-          return select(weight,out=>wall.draw(renderer,out,frame,undefined,phase,clock))
+          return select(weight,out=>wall.draw(renderer,out,frame,conjugates,phase,clock))
         }
         if(site==='barrier'&&cortical?.capillary) {
           const blood=reading.colorant&&local(reading.colorant,edgeIndex('lBrain','lDrain'),.5)

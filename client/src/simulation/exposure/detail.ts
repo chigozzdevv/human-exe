@@ -123,6 +123,17 @@ export function describe(label:string,spec:Pathway,visit:Visit & {effect:string}
   if(site==='portal'&&!d.labels.portal)description+=' The recording gives no local portal measurement.'
   if(site==='barrier'&&!d.labels.brain)description='The view approaches a brain capillary. Blood measurements give no individual brain-tissue concentration or crossing rate.'
   if(site==='barrier'&&spec.process==='relative')description+=' Each series uses its own maximum.'
+  if(d.products){
+    const p=d.products
+    const central=number(100*p.central)+'% of the available parent input is in central product pools.'
+    if(site==='sinusoid')description='The parent compound and newly formed products share the same circulation. '+central
+    if(site==='plasma')description='Violet follows products returning from the liver. Each color uses its own scale. '+central
+    if(site==='kidney')description='The renal artery delivers parent and products to the kidney. '+central+' These are systemic estimates, with no measured kidney concentration.'
+    if(site==='glomerulus')description='Blood enters the glomerular capillaries. Some small solutes can pass into the filtrate while blood cells stay in the vessels. The reference model gives no filtration rate for individual compounds.'
+    if(site==='tubule')description='Proximal tubule cells can secrete conjugates from nearby blood into the tubular fluid. Violet follows relative product elimination. '+p.limits
+    if(site==='ureter'||site==='bladder')description=(site==='ureter'?'The renal pelvis drains into the ureter. Muscle contractions propel fluid toward the bladder. ':'The bladder receives fluid through both ureters. ')+
+      'Violet indicates a possible urinary pathway. '+p.limits
+  }
   const field=values[0]
   const value=field&&frame.values[field.key]
   const suffix=field&&value!=null&&field.unit.length<20&&!(site==='plasma'&&spec.process==='pain')&&
