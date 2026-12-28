@@ -17,6 +17,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"vascular": "esketamine"},
     "recording": "medicines/anesthetics/ketamine.json",
     "primary": "Mean arterial pressure",
     "molecular": {

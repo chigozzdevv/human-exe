@@ -1,3 +1,4 @@
+import { isolated,sampleKey,volumeSampler } from '../simulation/molecular/solution.ts'
 import type { Experience } from '#events'
 import type { Readings } from '#simulation'
 import type { Bookmark, Plan, Playback, Snapshot } from './types.ts'
@@ -25,6 +26,10 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
     pose: neutral, view: null, chart: !event.depiction && !event.motion && !!event.track, clip: null,
   }
   if (plan.signal != null) signal(plan.signal)
+  const sampler=event.solutes&&volumeSampler(event.solutes,event.signals,run,event.depiction?.regional)
+  const volumeKey=()=>sampleKey(state.clip?.chapter,event.solutes)
+  const solute=()=>isolated(state.clip?.chapter,event.specimens)
+  const sampling=()=>!!(volumeKey()||solute())
   const storage = persistence(event,plan,run,cut,edit?.edition)
   let mark: Bookmark | null = null
   if (saved) {
@@ -39,12 +44,14 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
     const frame = cut.frame(clock.film, clock.film === state.clip?.end)
     const source = frame.minutes
     const row = run.index?.(source) ?? 0
+    const values=run.at(source) as Readings
+    const key=volumeKey()
     return {
       ...frame, source, row, sampled: run.time?.[row] ?? source,
       ...state,
       view: state.view ?? frame.shot.id,
       inspecting: state.view !== null,
-      values: run.at(frame.minutes) as Readings,
+      values,solute:solute(),volume:key?sampler?.read(key,values,source):undefined,
       other: state.comparison?.at(source),
       playing: clock.playing,
       rate: clock.rate,
@@ -64,7 +71,7 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
   }
   function seek(film: number) {
     clock.seek(film)
-    state.clip = null
+    if(!sampling())state.clip = null
     state.view = null
     state.pose = neutral
   }
@@ -81,7 +88,7 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
     seek(cut.seek(run.time[next]))
   }
   function play(now: number) {
-    if (state.clip && clock.film >= state.clip.end) state.clip = null
+    if (state.clip && !sampling() && clock.film >= state.clip.end) state.clip = null
     if (state.view) state.pose = neutral
     state.view = null
     clock.play(now, state.clip?.end)
@@ -96,11 +103,21 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
     clock.speed(rate)
     play(now)
   }
+  function sample(key:string,single=false) {
+    const chapter=(single?'solute-':'sample-')+key
+    if(!sampleKey(chapter,event.solutes)&&!isolated(chapter,event.specimens))throw RangeError('No sample for this signal')
+    bookmark()
+    state.view=null
+    state.chart=false
+    state.clip=Object.freeze({chapter,end:cut.seconds})
+    state.pose=neutral
+  }
   function inspect(view: string, atomic=false) {
     const local=event.depiction?.guide?.(state.body)
     if (local&&!Object.hasOwn(local.places,view)) throw RangeError('Structure unavailable on this reference')
     if (!Object.hasOwn(event.views, view)) throw RangeError('Unknown view')
     bookmark()
+    if(sampling())state.clip=null
     state.view = view
     state.pose = atomic ? Object.freeze({...neutral,atomic:true}) : neutral
     state.chart = false
@@ -120,7 +137,7 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
         state.view=null
         state.pose=neutral
       }
-      state.clip=null
+      if(!sampling())state.clip=null
     }
     state.body = value
   }
@@ -144,7 +161,7 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
   }
   return {
     event, cut, clock, current, step, bookmark, restore, seek, jump, play, replay,
-    inspect, compare, reference, signal, orbit,
+    inspect, compare, reference, signal, orbit, sampler, sample,
     snapshot() { return storage.save({ ...state, film: clock.film, rate: clock.rate }, mark) },
     get marked() { return mark != null },
     chart(enabled: boolean) { state.chart = enabled },

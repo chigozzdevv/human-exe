@@ -1,3 +1,4 @@
+import { chemicalSource } from '../simulation/molecular/solution.ts'
 import { sourceLabel } from '../simulation/molecular/reference.ts'
 import { coffeePlace } from '../simulation/caffeine/transport.ts'
 import { bindingSite,receptorPose,directedSites } from '../simulation/sites.ts'
@@ -21,6 +22,7 @@ function activeReference(f:Frame){
 export function inspectAtoms(player:Player,text:string){
   if(!atomic.test(text))return
   const f=player.current(),event=player.event
+  if(f.volume||f.solute)return 'This view shows an isolated solute. No protein contact is present. Ask to go back to the tissue first.'
   const state=event.depiction?.sample(f)
   const stage=state?.molecular
   const binding=(state?.visit??state?.medicine)?.site==='binding'
@@ -44,6 +46,7 @@ const reference=/^(?:is (?:this|it|that|the (?:protein|structure|receptor|model|
 const glossary=/^(?:what (?:are|do) (?:those |the |these )?colou?rs(?: mean| represent)?|explain (?:the )?colou?rs)$/
 
 export function molecularAnswer(text:string,frame:Frame,state?:Observation){
+  if(frame.volume||frame.solute)return
   const measure=distance.test(text)
   const palette=glossary.test(text)
   const origin=reference.test(text)
@@ -86,10 +89,7 @@ export function molecularAnswer(text:string,frame:Frame,state?:Observation){
       return measured&&script.compounds?.length?measured+' '+script.evidence:measured
     }
     const molecule=free&&compound(free)
-    const detail=molecule?molecule.name+' · '+('cid'in molecule?'PubChem CID '+molecule.cid+
-      (molecule.trans?' with the trans cyclohexane geometry modeled':
-        molecule.protonate?' with modeled proton positions on the amines':molecule.template?' with a modeled hydroxyl group':''):
-      'pdb'in molecule?'PDB '+molecule.pdb+(molecule.range?' residues '+molecule.range.join('–')+' with a modeled terminal oxygen':''):'PDB chemical component '+molecule.ccd)+'. ':''
+    const detail=molecule?molecule.name+' · '+chemicalSource(molecule)+'. ':''
     return detail+model.name+' · '+source+' '+script.evidence
   }
   const site=state?.medicine?.binding??state?.binding

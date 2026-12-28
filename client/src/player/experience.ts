@@ -38,6 +38,8 @@ export type Anatomy = {
   explanation?: string
 }
 interface Presentation extends Anatomy {
+  specimens?:ReturnType<typeof import('../simulation/molecular/solution.ts').structures>
+  solutes?:import('../simulation/molecular/solution.ts').Solutes
   depiction?: Depiction
   previous?: () => Experience
   revision?: (source:string) => Experience | undefined
@@ -113,6 +115,7 @@ export interface TourView {
   camera: CameraMove
 }
 export interface TourSpec {
+  solutes?:import('../simulation/molecular/solution.ts').Solutes
   kind: 'directed'
   title: string
   model: 'caffeine'
@@ -145,6 +148,7 @@ export interface Tour extends TourSpec {
   closingMinutes: number
 }
 export interface Playback {
+  solutes?:Record<string,string>|(Record<string,string>|null)[]
   regions?: Record<string, Region>
   kind: 'recorded'
   recording?: string

@@ -1,6 +1,7 @@
 import { tourHelp } from '../assistant/tour.ts'
 import { recordingHelp } from '../assistant/recording.ts'
 import { directedView,returning } from '../assistant/reply.ts'
+import { sampleRequest } from '../assistant/solution.ts'
 import { requestedPlace } from '../simulation/activity.ts'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { find, library } from '#events'
@@ -78,8 +79,8 @@ export function Prompt() {
   const graphics = useHuman(s => s.graphics)
   const assistant = useHuman(s => s.assistant)
   const result = useInterpretation()
-  const local=playback&&/^(?:show|follow|replay) /i.test(prompt.trim())&&requestedPlace(player.event.depiction,
-    prompt.trim().replace(/^replay /i,'').replace(/ (?:at )?half speed[!?.]*$/i,''))
+  const local=playback&&(sampleRequest(prompt)||/^(?:show|follow|replay) /i.test(prompt.trim())&&requestedPlace(player.event.depiction,
+    prompt.trim().replace(/^replay /i,'').replace(/ (?:at )?half speed[!?.]*$/i,'')))
   const { entry, plan } = local ? {entry:undefined,plan:undefined} : result
   const [status, setStatus] = useState('')
   const [idle, setIdle] = useState(false)
@@ -164,6 +165,7 @@ export function Prompt() {
     } else if (info) {
       const {mode,frame,player} = state()
       if (mode !== 'readings') respond(identify(view()))
+      else if (frame.volume||frame.solute) respond(reply(player,command,performance.now()))
       else if (player.event.depiction) {
         respond(player.event.depiction.sample(frame).detail)
       } else if (player.event.journey) {

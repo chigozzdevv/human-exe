@@ -19,6 +19,7 @@
   "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "carbamazepine", "1-0": "cbz-epoxide", "2-0": "cbz-2oh", "3-0": "cbz-3oh"},
     "recording": "medicines/neurology/carbamazepine.json",
     "primary": "Carbamazepine",
     "molecular": {

@@ -3,7 +3,7 @@ import { digest,rounded } from './compound.ts'
 import { records,table } from './structure.ts'
 
 export type Component={name:string,ccd:string,sha256:string}
-export type Chain={name:string,pdb:string,chains:string[],range?:number[],sha256:string}
+export type Chain={name:string,pdb:string,chains:string[],range?:number[],termini?:string[],sha256:string}
 
 function order(value:string){
   value=value.toLowerCase()
@@ -73,9 +73,22 @@ function peptide(chain:ReturnType<typeof records>,range:number[]){
   return data
 }
 
-export function polymer(ref:Pick<Chain,'chains'|'pdb'|'range'>,text:string){
+function closeTerminus(data:ReturnType<typeof records>,group:string){
+  const site=data.filter(r=>r.residue===group)
+  const alpha=site.find(a=>a.atom==='CA')
+  const carbon=site.find(a=>a.atom==='C')
+  const oxygen=site.find(a=>a.atom==='O')
+  if(!alpha||!carbon||!oxygen||site.some(a=>a.atom==='OXT'))throw Error('Invalid terminal carboxyl '+group)
+  const direction=(r:typeof carbon)=>carbon.p.clone().sub(r.p).normalize()
+  const p=direction(alpha).add(direction(oxygen)).setLength(1.31).add(carbon.p)
+  if(data.some(a=>a!==carbon&&a.p.distanceTo(p)<1.8))throw Error('Terminal oxygen collision at '+group)
+  data.push({...carbon,p,atom:'OXT',el:'O',key:group+'.OXT'})
+}
+
+export function polymer(ref:Pick<Chain,'chains'|'pdb'|'range'|'termini'>,text:string){
   const chain=records(ref.pdb,text).filter(r=>ref.chains.includes(r.chain))
   const data=ref.range?peptide(chain,ref.range):chain
+  for(const group of ref.termini??[])closeTerminus(data,group)
   const origin=data.reduce((v,x)=>v.add(x.p),data[0].p.clone().setScalar(0)).divideScalar(data.length)
   const index=new Map(data.map((a,i)=>[a.key,i]))
   const atoms=data.map(x=>[x.el,...x.p.clone().sub(origin).toArray().map(rounded)])
@@ -108,5 +121,5 @@ export function polymer(ref:Pick<Chain,'chains'|'pdb'|'range'>,text:string){
   const seen=new Set([0])
   for(const k of seen)for(const [a,b]of bonds)if(k===a||k===b)seen.add(k===a?b:a)
   if(seen.size!==atoms.length)throw Error('Disconnected peptide '+ref.pdb+' '+seen.size+' of '+atoms.length)
-  return {pdb:ref.pdb,range:ref.range,sha256:digest(text),atoms,bonds}
+  return {pdb:ref.pdb,range:ref.range,termini:ref.termini,sha256:digest(text),atoms,bonds}
 }

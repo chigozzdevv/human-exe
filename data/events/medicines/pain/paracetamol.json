@@ -24,6 +24,7 @@
   "terms": "Morse article CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ Independent model calculation. PK-Sim observations excluded.",
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "paracetamol"},
     "recording": "medicines/pain/paracetamol.json",
     "primary": "Plasma concentration",
     "preparations": {

@@ -44,6 +44,7 @@ export interface Places {
 }
 
 export interface Depiction extends Places {
+  regional?:import('./molecular/solution.ts').Regional
   bindingSignals?:Map<string,BindingSite>
   nativeSections?:Places['sections']
   clips?:Record<string,[number,number]>

@@ -27,6 +27,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": [{"0-0": "glucose"}, null, {"0-0": "glucose", "0-1": "glucose", "0-2": "glucose", "0-3": "glucose"}],
     "recording": "foods/sugars/glucose.json",
     "primary": [
       "Plasma glucose",

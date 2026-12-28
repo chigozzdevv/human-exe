@@ -18,6 +18,17 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {
+      "0-0": "glimepiride",
+      "0-1": "glimepiride",
+      "1-0": "hydroxyglimepiride",
+      "1-1": "hydroxyglimepiride",
+      "2-0": "carboxyglimepiride",
+      "2-1": "carboxyglimepiride",
+      "vascular": "glimepiride",
+      "metabolite": "hydroxyglimepiride",
+      "region.secondary": "carboxyglimepiride"
+    },
     "recording": "medicines/diabetes/glimepiride.json",
     "primary": "Parent drug in plasma",
     "molecular": {

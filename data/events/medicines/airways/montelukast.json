@@ -18,6 +18,7 @@
   "terms": "Computed from four aggregate parameters in the public FDA review. No figures, subject records or sponsor code included.",
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "montelukast"},
     "recording": "medicines/airways/montelukast.json",
     "primary": "Plasma concentration",
     "molecular": {

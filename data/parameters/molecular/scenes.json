@@ -147,14 +147,19 @@
   },
   "incretin": {
     "title": "GLP-1 receptor",
-    "aliases": ["GLP1R", "GLP-1R"],
+    "aliases": [
+      "GLP1R",
+      "GLP-1R"
+    ],
     "mode": "reference",
     "environment": "membrane",
     "structure": "7KI0",
     "section": "Pancreatic beta cell",
-    "compounds": ["liraglutide"],
+    "compounds": [
+      "liraglutide"
+    ],
     "explanation": "Liraglutide activates GLP-1 receptors. In beta cells the resulting signal can increase insulin release when glucose is elevated.",
-    "evidence": "The human receptor comes from PDB 7KI0 with semaglutide omitted. Liraglutide is an independent NMR model from PDB 9Z2G. The run supplies total drug concentration.",
+    "evidence": "The human receptor comes from PDB 7KI0 with semaglutide omitted. The independent liraglutide model uses PDB 9Z2G with two terminal carboxyl oxygens reconstructed from the neighboring bonds. The run supplies total drug concentration.",
     "source": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=0450d8a2-a88e-4849-9788-ed4f5246f223&type=display"
   },
   "cardiac": {

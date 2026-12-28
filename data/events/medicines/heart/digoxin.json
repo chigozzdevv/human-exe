@@ -20,6 +20,18 @@
   "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
   "playback": {
     "kind": "recorded",
+    "solutes": {
+      "0-0": "digoxin",
+      "1-0": "digoxin",
+      "2-0": "digoxin",
+      "22-0": "digoxin",
+      "23-0": "digoxin",
+      "24-0": "digoxin",
+      "25-0": "digoxin",
+      "26-0": "digoxin",
+      "27-0": "digoxin",
+      "28-0": "digoxin"
+    },
     "recording": "medicines/heart/digoxin.json",
     "primary": "Venous plasma",
     "binding": "4RET",

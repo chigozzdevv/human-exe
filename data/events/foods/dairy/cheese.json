@@ -21,6 +21,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-1": "leucine"},
     "recording": "foods/dairy/cheese.json",
     "primary": "Plasma leucine",
     "binding": "5DJ4",

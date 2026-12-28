@@ -17,6 +17,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "pralidoxime", "vascular": "pralidoxime"},
     "recording": "medicines/antidotes/pralidoxime.json",
     "primary": "Plasma pralidoxime",
     "molecular": {

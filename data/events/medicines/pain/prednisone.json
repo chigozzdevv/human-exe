@@ -17,6 +17,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "prednisone", "vascular": "prednisone"},
     "recording": "medicines/pain/prednisone.json",
     "primary": "Plasma prednisone",
     "molecular": {

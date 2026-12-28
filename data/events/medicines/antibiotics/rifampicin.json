@@ -20,6 +20,7 @@
   "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "rifampicin"},
     "recording": "medicines/antibiotics/rifampicin.json",
     "primary": "Plasma concentration",
     "molecular": {

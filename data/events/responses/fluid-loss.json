@@ -20,6 +20,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"1-0": "sodium"},
     "recording": "responses/fluid-loss.json",
     "primary": "Blood volume",
     "molecular": {

@@ -18,6 +18,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"1-0": "fentanyl", "vascular": "fentanyl"},
     "recording": "medicines/opioids/fentanyl.json",
     "primary": "Change in breathing rate",
     "molecular": {

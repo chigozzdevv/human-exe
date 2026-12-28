@@ -18,6 +18,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"vascular": "omeprazole", "metabolite": "hydroxyomeprazole"},
     "recording": "medicines/acid/omeprazole.json",
     "primary": "Active proton pumps",
     "molecular": {

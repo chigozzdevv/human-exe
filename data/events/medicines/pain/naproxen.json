@@ -20,6 +20,7 @@
   "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed. Published group means transcribed from FDA ANDA 75-390, Table 3, MEAN2. No figure or participant records reproduced.",
   "playback": {
     "kind": "recorded",
+    "solutes": [null, {"0-0": "naproxen"}],
     "recording": "medicines/pain/naproxen.json",
     "primary": [
       "WOMAC pain",

@@ -18,6 +18,7 @@
   "related": [],
   "playback": {
     "kind": "directed",
+    "solutes": {"plasma": "caffeine", "venous": "caffeine", "primaryPlasma": "paraxanthine"},
     "model": "caffeine",
     "title": "Coffee",
     "recording": "drinks/coffee.json"

@@ -19,6 +19,7 @@
   "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced. Published group means transcribed from FDA ANDA 78-730, Table 33, MEAN3. No figure or participant records reproduced.",
   "playback": {
     "kind": "recorded",
+    "solutes": [null, {"0-0": "lansoprazole"}],
     "recording": "medicines/acid/lansoprazole.json",
     "primary": [
       "Previous hour · mean gastric pH",

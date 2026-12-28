@@ -17,6 +17,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"vascular": "midazolam"},
     "recording": "medicines/anesthetics/midazolam.json",
     "primary": "Model sedation level",
     "molecular": {

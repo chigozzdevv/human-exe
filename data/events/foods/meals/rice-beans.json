@@ -17,6 +17,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "glucose", "0-1": "glucose"},
     "recording": "foods/meals/rice-beans.json",
     "primary": "Blood glucose",
     "binding": "3FGU",

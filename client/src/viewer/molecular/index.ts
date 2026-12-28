@@ -8,6 +8,7 @@ import { ease } from '../atlas/journey.ts'
 import { point,slide } from '../micro/slide.ts'
 import { specimens } from './comparison.ts'
 import { leafletField } from './boundary.ts'
+import { sampleLens } from './solution.ts'
 import { waterColumn } from './water.ts'
 import { fluid } from './field.ts'
 import { fold,proteinSpace } from './fold.ts'
@@ -76,6 +77,7 @@ function specimen({id,script}:Specimen){
 }
 
 export function molecularView(){
+  const solution=sampleLens()
   const pool=new Map<string,ReturnType<typeof specimen>>()
   function prepare(step:Specimen){
     if(!pool.has(step.id))pool.set(step.id,specimen(step))
@@ -97,6 +99,6 @@ export function molecularView(){
     if(embedded?.site!==model){embedded?.dispose();embedded=pocket(model)}
     return embedded
   }
-  function release(){stages();embedded?.dispose();embedded=undefined}
-  return {prepare,stages,detail,release}
+  function release(){stages();embedded?.dispose();embedded=undefined;solution.release()}
+  return {prepare,stages,detail,release,solution}
 }

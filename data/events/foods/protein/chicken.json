@@ -20,6 +20,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "leucine"},
     "recording": "foods/protein/chicken.json",
     "primary": "Plasma leucine",
     "binding": "5DJ4",

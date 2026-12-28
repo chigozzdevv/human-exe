@@ -25,6 +25,7 @@
   "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed. Koh article CC BY-NC 4.0. No clinical observations reproduced.",
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "aspirin", "1-0": "salicylate"},
     "recording": "medicines/pain/aspirin.json",
     "primary": "Plasma aspirin",
     "preparations": {

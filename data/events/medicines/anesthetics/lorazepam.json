@@ -17,6 +17,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "lorazepam", "vascular": "lorazepam"},
     "recording": "medicines/anesthetics/lorazepam.json",
     "primary": "Plasma lorazepam",
     "molecular": {

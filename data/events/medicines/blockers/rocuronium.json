@@ -19,6 +19,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"vascular": "rocuronium"},
     "recording": "medicines/blockers/rocuronium.json",
     "primary": "Model neuromuscular block",
     "molecular": {

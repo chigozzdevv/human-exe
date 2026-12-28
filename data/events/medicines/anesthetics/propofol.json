@@ -18,6 +18,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"vascular": "propofol"},
     "recording": "medicines/anesthetics/propofol.json",
     "primary": "Model sedation level",
     "molecular": {

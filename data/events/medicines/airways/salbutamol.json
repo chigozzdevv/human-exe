@@ -22,6 +22,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"vascular": "salbutamol"},
     "recording": "medicines/airways/salbutamol.json",
     "primary": "Inspiratory resistance",
     "molecular": {

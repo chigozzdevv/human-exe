@@ -18,6 +18,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"vascular": "naloxone"},
     "recording": "medicines/antidotes/naloxone.json",
     "primary": "Breathing rate",
     "molecular": {

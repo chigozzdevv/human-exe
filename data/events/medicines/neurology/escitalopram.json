@@ -19,6 +19,7 @@
   "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "escitalopram"},
     "recording": "medicines/neurology/escitalopram.json",
     "primary": "Plasma concentration",
     "binding": "5I71",

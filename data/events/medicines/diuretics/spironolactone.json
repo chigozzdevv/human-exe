@@ -20,6 +20,7 @@
   "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "spironolactone", "1-0": "canrenone"},
     "recording": "medicines/diuretics/spironolactone.json",
     "primary": "Spironolactone",
     "binding": "3VHU",

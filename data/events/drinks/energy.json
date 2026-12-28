@@ -23,6 +23,7 @@
   "related": [],
   "playback": {
     "kind": "directed",
+    "solutes": {"plasma": "caffeine", "venous": "caffeine", "primaryPlasma": "paraxanthine"},
     "model": "caffeine",
     "title": "Energy drink",
     "recording": "drinks/energy.json",

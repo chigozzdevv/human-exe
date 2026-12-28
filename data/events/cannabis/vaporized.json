@@ -22,6 +22,7 @@
   "terms": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ Figure marker estimates, rounded. No artwork reproduced.",
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "thc", "1-0": "hydroxythc", "2-0": "carboxythc"},
     "recording": "cannabis/vaporized.json",
     "primary": "Serum THC",
     "molecular": {

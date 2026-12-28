@@ -21,6 +21,7 @@
   "terms": "CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ Figure marker estimates, rounded. No artwork reproduced.",
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "melatonin", "0-1": "melatonin"},
     "recording": "supplements/melatonin.json",
     "primary": "Plasma melatonin",
     "signals": {

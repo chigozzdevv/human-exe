@@ -17,6 +17,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"vascular": "vasopressin"},
     "recording": "medicines/emergency/vasopressin.json",
     "primary": "Mean arterial pressure",
     "molecular": {

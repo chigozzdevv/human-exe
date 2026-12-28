@@ -16,6 +16,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"2-0": "sodium"},
     "recording": "drinks/water.json",
     "primary": "Water in stomach",
     "molecular": {

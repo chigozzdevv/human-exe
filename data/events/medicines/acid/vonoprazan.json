@@ -19,6 +19,7 @@
   "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced. Adapted from Figure 1A. © 2021 Phathom pharmaceuticals. CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/",
   "playback": {
     "kind": "recorded",
+    "solutes": [null, {"0-0": "vonoprazan"}],
     "recording": "medicines/acid/vonoprazan.json",
     "primary": [
       "Previous hour · mean gastric pH",

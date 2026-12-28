@@ -17,6 +17,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "desflurane", "vascular": "desflurane"},
     "recording": "medicines/anesthetics/desflurane.json",
     "primary": "Plasma desflurane",
     "molecular": {

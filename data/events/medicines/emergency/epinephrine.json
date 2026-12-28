@@ -20,6 +20,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"vascular": "epinephrine"},
     "recording": "medicines/emergency/epinephrine.json",
     "primary": "Heart rate",
     "molecular": {

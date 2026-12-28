@@ -175,5 +175,6 @@ export function pharmacology(run:RecordedRun,file:string,id:string,label:string,
     }
     return prior={mode:'medicine',vital:body(values),progress,inspection,medicine,gut,cue,detail}
   }
-  return {sample,places,sections,timing,source:p.source}
+  const regional={series:p.series,time:p.time}
+  return {sample,places,sections,timing,regional,source:p.source}
 }

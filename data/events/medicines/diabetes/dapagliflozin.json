@@ -19,6 +19,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "dapagliflozin", "0-1": "dapagliflozin", "vascular": "dapagliflozin", "metabolite": "d3g"},
     "recording": "medicines/diabetes/dapagliflozin.json",
     "primary": "Drug in venous plasma",
     "molecular": {

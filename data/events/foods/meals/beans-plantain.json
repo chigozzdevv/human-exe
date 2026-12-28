@@ -19,6 +19,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "glucose", "0-1": "glucose"},
     "recording": "foods/meals/beans-plantain.json",
     "primary": "Blood glucose",
     "binding": "3FGU",

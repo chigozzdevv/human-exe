@@ -24,6 +24,7 @@
   "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "artemether", "1-0": "dihydroartemisinin", "2-0": "lumefantrine", "3-0": "desbutyl"},
     "recording": "medicines/malaria/artemether-lumefantrine.json",
     "primary": "Artemether",
     "molecular": {

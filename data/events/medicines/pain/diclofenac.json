@@ -21,6 +21,7 @@
   "terms": "Independent calculations from published parameters. Model reference from nlmixr2lib under GPL-2.0-or-later. No third-party code or study observations included.",
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "diclofenac"},
     "recording": "medicines/pain/diclofenac.json",
     "primary": "Plasma concentration",
     "binding": "1PXX",

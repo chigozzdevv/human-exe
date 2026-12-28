@@ -6,6 +6,7 @@ import { drink, input } from '../simulation/caffeine/model.ts'
 import { profile, settings } from '../simulation/oral.ts'
 import type { DirectedEvent } from './experience.ts'
 import { caffeineRoute, coffeeCue, coffeeDetail, coffeeTransport, coffeePlace } from '../simulation/caffeine/transport.ts'
+import { structures } from '../simulation/molecular/solution.ts'
 import { timeline } from './clock.ts'
 import { tourCamera } from '../viewer/tour.ts'
 import { explainTour } from '../assistant/tour.ts'
@@ -67,6 +68,8 @@ export function createTour(entry: CatalogEntry, spec: TourSpec, version:1|2|3|4=
   const direct=(options:Direction,peak?:number)=>edit(options,peak).cut
   return Object.freeze({
     id: entry.id, name: tour.title, aliases: entry.aliases, route: entry.route,
+    specimens:version===4?structures(tour.solutes):undefined,
+    solutes:version===4?tour.solutes:undefined,
     references: tour.references, signals: tour.signals, chapters: tour.chapters,
     focuses: tour.focuses, focusAliases: tour.focusAliases, replayThrough: tour.replayThrough,
     revision, substance:tour.model, journey:{

@@ -19,6 +19,7 @@
   "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "enalapril", "1-0": "enalaprilat"},
     "recording": "medicines/heart/enalapril.json",
     "primary": "Enalapril",
     "binding": "9QAV",

@@ -11,6 +11,7 @@ import { bindingSite } from '../simulation/sites.ts'
 import { neuralBinding } from '../simulation/molecular/cortex.ts'
 import { extend,magnify } from '../simulation/molecular/program.ts'
 import { register } from './catalog.ts'
+import { compartments,structures } from '../simulation/molecular/solution.ts'
 import { timeline } from './clock.ts'
 import { createTour } from './tour.ts'
 import type { Cue, Entry, Experience, ViewMap } from './experience.ts'
@@ -127,10 +128,13 @@ function recorded(entry:Entry,selection:number,definition:import('./experience.t
   const depiction=base&&molecular?magnify(base,run,molecular,shots,brain,!!site?.membrane):base&&brain?neuralBinding(base,brain):base
   if(depiction) for(const [key,label] of Object.entries(depiction.places)) views[key]=[label,entry.limit]
   const signals = Object.fromEntries(run.fields.map(f => [f.key, [f.label, f.unit] as const]))
+  const fields=Array.isArray(definition.solutes)?definition.solutes[selection]??undefined:definition.solutes
+  const solutes=compartments(fields,depiction?.regional)
   return {
     previous:molecular||brain?()=>recorded(entry,selection,{...definition,molecular:undefined},!molecular):undefined,
     ...anatomy(run, scene), depiction, id, selection, regions: definition.regions, track, entry, route: entry.route, references: ['female', 'male'],
-    name: entry.name, signals, initialSignal, model: () => run,
+    specimens:structures(solutes,molecular),
+    name: entry.name, signals, solutes, initialSignal, model: () => run,
     views, chapters, replayThrough,
     direct({ seconds }) {
       if (!Number.isInteger(seconds) || seconds < 10 || seconds > 120) throw RangeError('Invalid film length')

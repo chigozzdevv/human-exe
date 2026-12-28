@@ -28,6 +28,7 @@
   ],
   "playback": {
     "kind": "recorded",
+    "solutes": [{"0-0": "leucine"}, null],
     "recording": "foods/dairy/milk.json",
     "primary": [
       "Plasma leucine",

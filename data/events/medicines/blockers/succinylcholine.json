@@ -21,6 +21,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"vascular": "succinylcholine"},
     "recording": "medicines/blockers/succinylcholine.json",
     "primary": "Model neuromuscular block",
     "molecular": {

@@ -502,6 +502,21 @@ export function createAtlas(renderer: WebGLRenderer) {
     if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio)||renderer.getPixelRatio()!==ratio)
       renderer.setDrawingBufferSize(w,h,ratio)
     let animating = false
+    const specimen=auto?.solute??auto?.volume
+    if(auto&&specimen){
+      try {
+        molecules.solution.show(renderer,auto)
+        canvas.dataset.molecule=specimen.name
+        canvas.dataset.depth=depth.toFixed(4)
+        canvas.dataset.scale=displayed
+        if(state.buffering&&!buffering()&&!state.error)setView({buffering:false})
+      } catch(error) {
+        console.warn('Molecular sample failed',error)
+        setView({error:'Unable to draw this view. Retry'})
+      }
+      return
+    }
+    molecules.solution.release()
     if(pump && pump.network!==get(0)?.vessels){
       pump.dispose()
       pump=undefined

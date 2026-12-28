@@ -1,5 +1,5 @@
 import { bindingSite } from '../simulation/sites.ts'
-import { credits } from '../simulation/molecular/library.ts'
+import { compound,credits } from '../simulation/molecular/library.ts'
 import { meals } from '../simulation/food/kernel.ts'
 import { pairedTracks } from '../simulation/recording.ts'
 import { checkTrack, ibuprofen, type Track } from '#simulation'
@@ -18,6 +18,8 @@ function dataFor(id: string, file: string | undefined, recordings: Recordings): 
 
 function validate(id: string, options: Playback, tracks: Track[]) {
   const { primary, scene, chapter, preparations, signals } = options
+  if(Array.isArray(options.solutes)&&options.solutes.length!==tracks.length)
+    throw Error('Unmatched solute signals for '+id)
   if(Array.isArray(options.molecular)&&options.molecular.length!==tracks.length)
     throw Error('Unmatched molecular sequences for '+id)
   if (options.defaultRun !== undefined && (!Number.isInteger(options.defaultRun) || !tracks[options.defaultRun]))
@@ -77,6 +79,11 @@ function bind(file: EventFile, recordings: Recordings): Entry {
   for (const track of tracks) checkTrack(track)
   if (playback.kind === 'recorded') validate(id, playback, tracks)
   const sources=playback.kind==='recorded'&&playback.molecular?credits(playback.molecular):{}
+  for(const solutes of [playback.solutes].flat())for(const k of Object.values(solutes??{})){
+    const model=compound(k)
+    if('cid'in model)sources['PubChem · '+model.name]='https://pubchem.ncbi.nlm.nih.gov/compound/'+model.cid
+    if('ccd'in model)sources[model.name+' · '+model.ccd]='https://www.rcsb.org/ligand/'+model.ccd
+  }
   if(playback.kind==='recorded'){
     const paths=[playback.pathway].flat()
     for(const key of [playback.binding,...Object.values(playback.poses??{}),...paths.map(p=>p?.binding)]){

@@ -19,6 +19,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"vascular": "norepinephrine"},
     "recording": "medicines/emergency/norepinephrine.json",
     "primary": "Mean arterial pressure",
     "molecular": {

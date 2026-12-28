@@ -1,3 +1,4 @@
+import { isolated,sampleKey } from '../simulation/molecular/solution.ts'
 import type { Experience } from '#events'
 import { hepaticShare, inflow, outflow, pulmonary, returning } from './transit.ts'
 import type { Film, Body } from './types.ts'
@@ -42,7 +43,7 @@ export function replayChapters(event:Experience,cut:Film,body?:Body){
 }
 
 export function replayRange(event:Experience,cut:Film,chapter:string,body?:Body) {
-  if(chapter==='run') return {start:0,end:cut.seconds}
+  if(chapter==='run'||sampleKey(chapter,event.solutes)||isolated(chapter,event.specimens)) return {start:0,end:cut.seconds}
   const clips=event.depiction?.clips
   const sections=clips&&Object.hasOwn(clips,chapter)?clips:guide(event,body)?.sections
   if(sections && Object.hasOwn(sections,chapter)) {

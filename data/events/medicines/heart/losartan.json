@@ -19,6 +19,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "e3174", "0-1": "e3174", "vascular": "losartan", "metabolite": "e3174"},
     "recording": "medicines/heart/losartan.json",
     "primary": "Active metabolite E3174",
     "molecular": {

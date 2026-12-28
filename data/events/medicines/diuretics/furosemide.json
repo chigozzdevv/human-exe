@@ -17,6 +17,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"vascular": "furosemide", "region.tubuleL": "sodium", "region.tubuleR": "sodium"},
     "recording": "medicines/diuretics/furosemide.json",
     "primary": "Urine production",
     "molecular": {

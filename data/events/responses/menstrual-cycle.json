@@ -32,6 +32,7 @@
   "limit": "The subphase medians do not describe a single person or predict fertility. The ovary and uterus appear on the female reference. The other reference keeps the same study values in a blood view. The detailed tissue and circulation illustrate anatomy. Marker density follows the relative serum value. Secretory rates and tissue concentrations are unknown.",
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "estradiol", "2-0": "progesterone"},
     "recording": "responses/menstrual-cycle.json",
     "primary": "Estradiol",
     "binding": "1A52",

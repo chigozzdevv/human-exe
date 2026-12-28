@@ -21,6 +21,7 @@
   "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed. Huang article CC BY-NC-ND 4.0. No study curves or software reproduced.",
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "cholecalciferol", "1-0": "calcifediol"},
     "recording": "vitamins/d3.json",
     "primary": "Venous D3",
     "binding": "1J78",

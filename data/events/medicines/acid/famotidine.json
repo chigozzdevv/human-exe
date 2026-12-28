@@ -19,6 +19,7 @@
   "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced. Published group means transcribed from FDA ANDA 75-311, Table 2, MEAN2. No figure or participant records reproduced.",
   "playback": {
     "kind": "recorded",
+    "solutes": [null, {"0-0": "famotidine"}],
     "recording": "medicines/acid/famotidine.json",
     "primary": [
       "Previous hour · mean gastric pH",

@@ -42,7 +42,11 @@
       "B",
       "C"
     ],
-    "sha256": "eeb84aac48316dc716caa1c041454aa52f0657e97220857adb214044f7f3048b"
+    "sha256": "eeb84aac48316dc716caa1c041454aa52f0657e97220857adb214044f7f3048b",
+    "termini": [
+      "A.GLY31",
+      "C.GGL102"
+    ]
   },
   "vasopressin": {
     "name": "Vasopressin",
@@ -979,5 +983,66 @@
     "cid": 65096,
     "name": "6-Sulfatoxymelatonin",
     "sha256": "08485de6a7b65bc13d48cd662eda0026f7bef0b8fe65036874fa4edfd244e159"
+  },
+  "caffeine": {
+    "cid": 2519,
+    "name": "Caffeine",
+    "sha256": "2a39f51e18d694f92396939024b07a43731add0f15591e15b1f44848dd40e202"
+  },
+  "lisinopril": {
+    "cid": 5362119,
+    "name": "Lisinopril",
+    "sha256": "9f074e593785d32148a46cc36afe5cb3027906379c13220b24fa3d4e4049e87b"
+  },
+  "dapagliflozin": {
+    "cid": 9887712,
+    "name": "Dapagliflozin",
+    "sha256": "e4606297619a27b989884de37a0b945b52af82ab4c8e6ff9392e41a78b035b61"
+  },
+  "empagliflozin": {
+    "cid": 11949646,
+    "name": "Empagliflozin",
+    "sha256": "1c3c741ed7a9d35525afc04e0a32c1f731fbb44a2825e9a64ab0630b983b3d2e"
+  },
+  "digoxin": {
+    "ccd": "DGX",
+    "name": "Digoxin",
+    "sha256": "915b320fd227b2dec9354c85191e1d89afddb3aa1a40fe230ec69e7a2cd7a6cc"
+  },
+  "hydrochlorothiazide": {
+    "cid": 3639,
+    "name": "Hydrochlorothiazide",
+    "sha256": "f15a4fc6e3b7d3262ddcb80873f99e1d6f50d02308639b5de52115749aa9f826"
+  },
+  "famotidine": {
+    "cid": 5702160,
+    "name": "Famotidine",
+    "sha256": "2e83ea3c1ede1ec468d94538d431067029385f624efb07c431d0939cc4b0bfcd"
+  },
+  "vonoprazan": {
+    "cid": 15981397,
+    "name": "Vonoprazan",
+    "sha256": "5fdf9a1f57dd429678b65fe173ba15d60da93cf6be9c4f56108a9aeae07bd208"
+  },
+  "paraxanthine": {
+    "cid": 4687,
+    "name": "Paraxanthine",
+    "sha256": "50fd43243a73de05aec5b27e088c1a06746fb7fd0249299b28e36148ebd23a88"
+  },
+  "rocuronium": {
+    "cid": 441290,
+    "name": "Rocuronium",
+    "sha256": "31caaf65aed5906a3c7414fd4e731e1a5140e635cc592a2b4f875e33cd04171a"
+  },
+  "salbutamol": {
+    "cid": 2083,
+    "name": "Salbutamol",
+    "sha256": "1cd50420d87adacecc717b14ce90dbb99f60baa51b4351ab6d4ab169a09f1fc7"
+  },
+  "d3g": {
+    "cid": 91617971,
+    "name": "Dapagliflozin 3-O-glucuronide",
+    "aliases": ["D3G","D3OG","dapagliflozin glucuronide"],
+    "sha256": "54032ff6def232e9c23797623798350ecc1fb61e3e742bd50332297004ffe3df"
   }
 }

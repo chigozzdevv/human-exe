@@ -18,6 +18,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"0-0": "etomidate", "vascular": "etomidate"},
     "recording": "medicines/anesthetics/etomidate.json",
     "primary": "Plasma etomidate",
     "molecular": {

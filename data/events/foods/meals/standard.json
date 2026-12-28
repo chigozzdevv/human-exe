@@ -16,6 +16,7 @@
   "related": [],
   "playback": {
     "kind": "recorded",
+    "solutes": {"2-0": "glucose"},
     "recording": "foods/meals/standard.json",
     "primary": "Carbohydrate in stomach",
     "molecular": {
