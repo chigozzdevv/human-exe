@@ -19,6 +19,18 @@
     "kind": "recorded",
     "recording": "medicines/diuretics/furosemide.json",
     "primary": "Urine production",
+    "molecular": {
+      "at": "carrier",
+      "scene": "salt",
+      "readings": [
+        "1-0",
+        "0-0"
+      ],
+      "window": [
+        0.26,
+        0.72
+      ]
+    },
     "transport": {
       "route": "injection",
       "effect": "diuresis"

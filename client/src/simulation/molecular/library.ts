@@ -1,3 +1,4 @@
+import { predictions } from './prediction.ts'
 import type { Selection } from './program.ts'
 import branches from '../../../../data/parameters/molecular/branches.json' with {type:'json'}
 import compounds from '../../../../data/parameters/molecular/compounds.json' with {type:'json'}
@@ -10,13 +11,15 @@ export interface Structure {
   bonds:number[][]
   sha256:string
 }
-export interface Compound extends Structure { cid:number }
+export type Compound=Structure&({cid:number}|{pdb:string}|{ccd:string})
 export interface Protein extends Structure {
   id:string
+  link?:string
   count:number
   trace:number[][][]
   names:string[]
   axis?:number[]
+  membrane?:{source:string,offset:number,normal:number[],segments:number}
   contacts:number[][]
 }
 export interface Scene {
@@ -37,7 +40,7 @@ function lookup<T>(collection:Record<string,T>,key:string):T {
   return collection[key]
 }
 export function compound(key:string){return lookup<Compound>(compounds,key)}
-export function protein(id:string){return lookup<Protein>(proteins,id)}
+export function protein(id:string){return Object.hasOwn(predictions,id)?predictions[id]:lookup<Protein>(proteins,id)}
 export function scene(name:string){return lookup<Scene>(scenes as Record<string,Scene>,name)}
 
 export function credits(items:Selection|Selection[]){
@@ -46,11 +49,15 @@ export function credits(items:Selection|Selection[]){
     const script=scene(step.scene)
     const model=protein(script.structure)
     links[script.title]=script.source
-    links['PDB '+model.id]='https://www.rcsb.org/structure/'+model.id
+    if(model.link)links[model.id]=model.link
+    else links['PDB '+model.id]='https://www.rcsb.org/structure/'+model.id
+    if(model.membrane)links['UniProt · '+model.membrane.source]='https://www.uniprot.org/uniprotkb/'+model.membrane.source
     if(script.partition)links['Clearance reference']=lookup(branches,script.partition).source
     for(const name of script.compounds??[]){
       const c=compound(name)
-      links['PubChem · '+c.name]='https://pubchem.ncbi.nlm.nih.gov/compound/'+c.cid
+      if('pdb'in c)links[c.name+' · '+c.pdb]='https://www.rcsb.org/structure/'+c.pdb
+      else if('ccd'in c)links[c.name+' · '+c.ccd]='https://www.rcsb.org/ligand/'+c.ccd
+      else links['PubChem · '+c.name]='https://pubchem.ncbi.nlm.nih.gov/compound/'+c.cid
     }
   }
   return links

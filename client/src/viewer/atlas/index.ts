@@ -331,7 +331,7 @@ export function createAtlas(renderer: WebGLRenderer) {
     }
     if(observation?.axis||view().focus==='pituitary')include('brain')
     if(observation?.gut||observation?.axis)include('anatomy-'+body)
-    if(film&&!film.run.track&&film.run.field||m?.product||areas?.includes('sinusoid'))include('hepatocyte')
+    if(film&&!film.run.track&&film.run.field||m?.product||m?.microscope||areas?.includes('sinusoid'))include('hepatocyte')
     if (film && !film.run.track && film.run.field || observation?.filtration) include('glomerulus')
     if (film && !film.run.track && film.run.field || observation?.filtration || urinaryPart(view().focus)) include('renal-'+body)
     if ((film || view().focus==='heart') && !chambers) include('chambers')
@@ -539,9 +539,12 @@ export function createAtlas(renderer: WebGLRenderer) {
       if(n===0 && auto && !observation && pose!==frame.framing)pose={...pose,center:breathingMotion.point(pose.center)}
       if(n===0&&vascular)pose=circuitPose(a.vessels!,pose,w/h,vascular,{vital:physiology,heart:pump},skin?cuticle?.site.venous.t:undefined)
       if(n===0&&sampleEntry&&action)pose=plasmaPose(a.vessels!,pose,action.phase,w/h,sampleEntry)
-      if(n===0&&med?.effect==='gastric'&&!med.locked&&med.site==='stomach'&&
-        (vascular?.gastric!=null||med.from==='gland'))
-        pose=slides.corpus(a).follow(pose,med.from==='gland',med.phase,w/h,breathingMotion)
+      if(n===0&&vascular?.gastric!=null)
+        pose=slides.corpus(a).follow(pose,false,vascular.gastric,w/h,breathingMotion)
+      if(n===0&&med?.effect==='gastric'&&!med.locked&&med.site==='stomach'&&med.from==='gland')
+        pose=slides.corpus(a).follow(pose,true,med.phase,w/h,breathingMotion)
+      if(n===0&&action?.site==='gland'&&action.from==='artery'&&!action.locked&&action.phase<.4)
+        pose=slides.corpus(a).follow(pose,false,1,w/h,breathingMotion)
       if(n===0&&auto&&action&&liverFlow)
         pose=slides.hepatic(a).guided(pose,auto,liverFlow,w/h,action.phase,breathingMotion)
       if(n===0 && !action && effort && locomotor)pose=approachMuscle(pose,w/h,effort,locomotor.select(effort.arm),stance)
@@ -550,7 +553,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       const nephron=n===0&&action&&urine&&(action.site!=='glomerulus'&&action.from!=='glomerulus'||tuft)?
         renalVisit(pose,urine.renal.sides[1],action,w/h,breathingMotion,med?.binding??observation?.binding):undefined
       const gastric=n===0&&auto&&!auto.inspecting&&action?.site==='gland'&&!action.locked&&
-        (med?.effect==='gastric'||observation?.exposure?.at.ph!=null)?
+        (med?.effect==='gastric'||observation?.exposure)?
         slides.corpus(a).guided(pose,action.phase,w/h,breathingMotion,observation?.gut?.water??0,action.next==='binding',med?.effect==='gastric'):undefined
       const resistance=n===0&&auto&&med&&med.effect==='pressure'?
         resistanceVisit(a.vessels!,pose,w/h,med,physiology,breathingMotion):undefined
@@ -597,8 +600,9 @@ export function createAtlas(renderer: WebGLRenderer) {
       const preview=auto?.playing && display.preview && pose.span>.21
       const mesh=preview && n===0 ? cache.get('overview-'+body) ?? a : a
       const digestive=n===0 && a.digestive
-      const conduit=n===0&&auto&&!auto.inspecting&&med?.effect==='gastric'&&!med.locked&&
-        (vascular?.gastric!=null||med.site==='gland'||med.site==='stomach'&&med.from==='gland')?med:undefined
+      const conduit=n===0&&auto&&!auto.inspecting&&action&&!action.locked&&
+        (vascular?.gastric!=null||action.site==='gland'&&(med?.effect==='gastric'||action.from==='artery')||
+          med?.effect==='gastric'&&action.site==='stomach'&&action.from==='gland')?action:undefined
       const exit=conduit?.site==='gland'?conduit.phase>.665:conduit?.from==='gland'
       const escort=conduit?exit&&conduit.site==='stomach'?1-ease(conduit.phase,.41,.952):1:0
       const drainage=fold?.site==='absorption'&&action?.next==='portal'?ease(fold.phase,.646,.772):

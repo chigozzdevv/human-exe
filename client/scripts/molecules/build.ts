@@ -3,7 +3,8 @@ import { join } from 'node:path'
 import compounds from '../../../studio/assets/bindings/compounds.json' with {type:'json'}
 import proteins from '../../../studio/assets/bindings/proteins.json' with {type:'json'}
 import { conformer } from './compound.ts'
-import { structure } from './structure.ts'
+import { structure,type Selection } from './structure.ts'
+import { dictionary,polymer,type Component,type Chain } from './residue.ts'
 
 const folder=process.argv[2]
 if(!folder)throw Error('Supply a source directory, optionally followed by --fetch')
@@ -21,14 +22,23 @@ async function source(name:string,url:string) {
 }
 
 const molecules:Record<string,unknown>={},structures:Record<string,unknown>={}
-for(const [id,{cid,name,sha256}] of Object.entries(compounds)){
-  const raw=await source(cid+'.sdf','https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/'+cid+'/SDF?record_type=3d')
-  const model=conformer(cid,raw)
-  if(model.sha256!==sha256)throw Error('Recheck PubChem coordinates for '+name)
-  molecules[id]={name,...model}
+type Reference=Component|Chain|{cid:number,name:string,sha256:string}
+const archive=(id:string)=>source(id+'.cif','https://files.rcsb.org/download/'+id+'.cif')
+
+async function reference(ref:Reference) {
+  if('pdb'in ref)return polymer(ref,await archive(ref.pdb))
+  if('ccd'in ref)return dictionary(ref.ccd,await source(ref.ccd+'.cif','https://files.rcsb.org/ligands/download/'+ref.ccd+'.cif'))
+  const raw=await source(ref.cid+'.sdf','https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/'+ref.cid+'/SDF?record_type=3d')
+  return conformer(ref.cid,raw)
 }
-for(const [id,ref] of Object.entries(proteins)){
-  const raw=await source(id+'.cif','https://files.rcsb.org/download/'+id+'.cif')
+
+for(const [id,ref] of Object.entries<Reference>(compounds)){
+  const model=await reference(ref)
+  if(model.sha256!==ref.sha256)throw Error('Recheck compound coordinates for '+ref.name)
+  molecules[id]={name:ref.name,...model}
+}
+for(const [id,ref] of Object.entries(proteins) as [string,Selection][]){
+  const raw=await archive(id)
   const model=structure(id,ref,raw)
   if(model.sha256!==ref.sha256)throw Error('Recheck PDB revision '+id)
   structures[id]=model

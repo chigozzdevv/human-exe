@@ -19,6 +19,14 @@
     "kind": "recorded",
     "recording": "medicines/pain/prednisone.json",
     "primary": "Plasma prednisone",
+    "molecular": {
+      "at": "sinusoid",
+      "scene": "reduction",
+      "readings": [
+        "0-0"
+      ],
+      "after": "liver"
+    },
     "transport": {
       "route": "injection",
       "effect": "exposure"

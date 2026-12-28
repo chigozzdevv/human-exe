@@ -6,6 +6,7 @@ import type { Molecular,Specimen } from '../../simulation/molecular/program.ts'
 import { ease } from '../atlas/journey.ts'
 import { point,slide } from '../micro/slide.ts'
 import { specimens } from './comparison.ts'
+import { leafletField } from './boundary.ts'
 import { fluid } from './field.ts'
 import { fold,proteinSpace } from './fold.ts'
 
@@ -17,6 +18,7 @@ function specimen(step:Specimen) {
   const {radius,pivot,reach,backbone}=space
   const front=backbone.reduce((z,p)=>Math.max(z,p.z),0)+16
   const surroundings=fluid(s,script.environment,radius+pivot.length())
+  const boundary=structure.membrane&&leafletField(s,backbone,structure.membrane.offset)
   const display=fold(s,structure,space)
   const compare=specimens(s,script,front)
   const center=point(),direction=point()
@@ -32,6 +34,7 @@ function specimen(step:Specimen) {
     const span=compare(t,center,broad*(close/broad)**detail*(1-focus))/Math.min(1,aspect**.36)
     const yaw=.39*Math.sin(6.28*t-.82),pitch=.145*Math.cos(t*8)
     direction.setFromSphericalCoords(1,Math.PI/2-pitch-frame.pose.pitch,yaw+frame.pose.yaw)
+    boundary?.(span)
     display(direction,detail)
     surroundings(frame.film,center,span,front,levels[0]??0)
     s.render(renderer,out,frame,center,span,yaw,pitch)

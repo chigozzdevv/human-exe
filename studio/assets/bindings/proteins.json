@@ -46,5 +46,343 @@
     "center": "A.HIS108.NE2",
     "radius": 7,
     "sha256": "bdff4b3c5df2f055a4474995930a02ad5c35669b3b622056e456d5d498c365be"
+  },
+  "5YKF": {
+    "name": "KATP channel subunit pair",
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [],
+    "center": "B.TYR377.OH",
+    "membrane": {
+      "source": "Q61743",
+      "chain": "A",
+      "spans": [
+        [
+          66,
+          92
+        ],
+        [
+          143,
+          171
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "88c7925fab89a0f047f37806cfc424176320c72792e7ea195bee46cdf8b3c83a"
+  },
+  "7KI0": {
+    "name": "Human GLP-1 receptor",
+    "chains": [
+      "F"
+    ],
+    "components": [],
+    "center": "F.ARG310.NH1",
+    "membrane": {
+      "source": "P43220",
+      "chain": "F",
+      "spans": [
+        [
+          149,
+          173
+        ],
+        [
+          185,
+          210
+        ],
+        [
+          237,
+          260
+        ],
+        [
+          275,
+          299
+        ],
+        [
+          315,
+          337
+        ],
+        [
+          358,
+          379
+        ],
+        [
+          393,
+          413
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "6f1e1d579d51da5eed31cf7f219522c0468306fc52fcf0653b71849e3186ccc9"
+  },
+  "7BU6": {
+    "name": "Human β1 adrenoceptor",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.ASP1138.OD1",
+    "exclude": [
+      [
+        1,
+        170
+      ]
+    ],
+    "membrane": {
+      "source": "P08588",
+      "chain": "A",
+      "spans": [
+        [
+          175,
+          198
+        ],
+        [
+          213,
+          238
+        ],
+        [
+          246,
+          271
+        ],
+        [
+          294,
+          316
+        ],
+        [
+          339,
+          362
+        ],
+        [
+          441,
+          466
+        ],
+        [
+          475,
+          494
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "d41cc37a6a91b697f47f7fecee491e1f97637b0c27f5f5456e80a3c1bf87a19a"
+  },
+  "4NTJ": {
+    "name": "Human P2Y12 receptor",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.CYS97.SG",
+    "exclude": [
+      [
+        233,
+        338
+      ]
+    ],
+    "membrane": {
+      "source": "Q9H244",
+      "chain": "A",
+      "spans": [
+        [
+          37,
+          59
+        ],
+        [
+          71,
+          91
+        ],
+        [
+          107,
+          127
+        ],
+        [
+          152,
+          171
+        ],
+        [
+          195,
+          216
+        ],
+        [
+          349,
+          374
+        ],
+        [
+          394,
+          413
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "90cde19796f761aa7386e41a26943537077838a33d6ec5635ad7462ea66f5b4a"
+  },
+  "6RZ5": {
+    "name": "Human cysteinyl leukotriene receptor 1",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.TYR104.OH",
+    "exclude": [
+      [
+        226,
+        330
+      ]
+    ],
+    "membrane": {
+      "source": "Q9Y271",
+      "chain": "A",
+      "spans": [
+        [
+          32,
+          52
+        ],
+        [
+          61,
+          81
+        ],
+        [
+          110,
+          130
+        ],
+        [
+          145,
+          165
+        ],
+        [
+          197,
+          217
+        ],
+        [
+          343,
+          363
+        ],
+        [
+          389,
+          409
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "25c42551a6ffd87730a770a2e2f464d0a7e73c0c6e3f250ef1dca80c38fb159d"
+  },
+  "8X63": {
+    "name": "Human histamine H1 receptor",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.TYR108.OH",
+    "exclude": [
+      [
+        207,
+        312
+      ]
+    ],
+    "membrane": {
+      "source": "P35367",
+      "chain": "A",
+      "spans": [
+        [
+          19,
+          39
+        ],
+        [
+          54,
+          78
+        ],
+        [
+          87,
+          112
+        ],
+        [
+          134,
+          153
+        ],
+        [
+          178,
+          200
+        ],
+        [
+          322,
+          345
+        ],
+        [
+          352,
+          374
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "a3489edf459d3b8b4002b940f3203bd0404a29fea1f9dcdafe50bf2c5070b968"
+  },
+  "6JXK": {
+    "name": "Pig gastric proton pump",
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [],
+    "center": "A.CYS813.SG",
+    "membrane": {
+      "source": "P19156",
+      "chain": "A",
+      "spans": [
+        [
+          51,
+          71
+        ],
+        [
+          95,
+          115
+        ],
+        [
+          252,
+          271
+        ],
+        [
+          284,
+          301
+        ],
+        [
+          736,
+          755
+        ],
+        [
+          766,
+          786
+        ],
+        [
+          807,
+          829
+        ],
+        [
+          882,
+          901
+        ],
+        [
+          916,
+          934
+        ],
+        [
+          950,
+          970
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "45c00cc78e08ba0d7768f87c24ba42494914c9bfae16f5535d4a800f5915de8d"
+  },
+  "3PDJ": {
+    "name": "Human 11β-hydroxysteroid dehydrogenase 1",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "D.NAP"
+    ],
+    "center": "A.TYR183.OH",
+    "radius": 5.3,
+    "sha256": "ccd95d04a44d58bafa7bdebcf8e6030218b876a7b08573c275842e489dcce66c"
   }
 }

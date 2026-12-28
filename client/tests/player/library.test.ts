@@ -207,6 +207,7 @@ test('each recording enters and leaves the vascular camera on the same branch',(
         assert.ok(early&&early.entry&&early.entry.progress>0&&early.entry.progress<1,message)
         const end=transitAt({...v,phase:.792},route)!
         if(v.site==='brain')assert.ok(end.t>.94,message)
+        if(v.site==='artery')assert.ok(end.gastric&&end.gastric>.48&&end.gastric<.6,message)
         if(v.site==='lungs')assert.ok(end.t>.426&&end.t<.494,message)
         if(v.site==='kidney')assert.ok(end.renal>.6,message)
         if(v.site==='heart')assert.equal(end.supply?.organ,'coronary')
@@ -229,10 +230,10 @@ test('each recording enters and leaves the vascular camera on the same branch',(
   }
   assert.equal(arms.size,59)
   assert.equal(runs.size,67)
-  assert.equal(onward.size,29)
+  assert.equal(onward.size,30)
   assert.ok(returns.has('vitamin-c/1'))
-  assert.equal(returns.size,34)
-  assert.deepEqual([...destinations].sort(),['brain','heart','kidney','liver','lungs','muscle','pancreas'])
+  assert.equal(returns.size,35)
+  assert.deepEqual([...destinations].sort(),['artery','brain','heart','kidney','liver','lungs','muscle','pancreas'])
   for(const id of ['ondansetron','ciprofloxacin','pralidoxime','losartan','furosemide'])assert.ok(routed.has(id))
 })
 

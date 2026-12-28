@@ -15,6 +15,7 @@ interface Action {
 export interface Selection extends Action {
   at:string
   after?:Site
+  via?:Site[]
   next?:Action[]
   window?:[number,number]
   duration?:number
@@ -34,7 +35,7 @@ export function extend(path:Pathway,selection:Selection):Pathway {
   const index=path.areas.indexOf(after)
   if(index===-1||!Object.hasOwn(names,at)||path.areas.includes(at as Site))throw RangeError('Invalid molecular stop '+at)
   const areas=path.areas.slice()
-  areas.splice(index+1,0,at as Site)
+  areas.splice(index+1,0,...selection.via??[],at as Site)
   return {...path,areas}
 }
 
@@ -42,7 +43,12 @@ function ramp(x:number,start:number,end:number){
   const t=Math.max(0,Math.min(1,(x-start)/(end-start)))
   return t*t*(3-2*t)
 }
-function reading(run:RecordedRun,key:string) {
+type Reading=(frame:Frame)=>{text:string,level:number|null}
+function reading(run:RecordedRun,key:string):Reading {
+  if(key==='selected'){
+    const fields=new Map(run.fields.map(f=>[f.key,reading(run,f.key)]))
+    return frame=>fields.get(frame.signal)!(frame)
+  }
   if(!Object.hasOwn(run.channels,key))throw RangeError('Unknown molecular reading '+run.track.title+' / '+key)
   const field=run.channels[key]
   let low=0,high=0
@@ -106,6 +112,9 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     const weight=lock?1:ramp(phase,0,.145)*(1-ramp(phase,.862,1))
     const values=sample.map(read=>read(frame))
     const molecular={id,script,sequence,phase,weight,levels:values.map(v=>v.level),locked:!!lock}
+    const islet=at==='islet'&&!o.hormone
+    const hormone=islet?{organ:'pancreas' as const,activity:0,concentration:0}:o.hormone
+    const medicine=o.medicine&&at==='sinusoid'?{...o.medicine,microscope:true}:o.medicine
     const focused=weight>.5
     const pick=focused&&Object.keys(stops).find(k=>k!=='molecule'&&p>=stops[k][0]&&p<stops[k][1])
     const cue=pick?labels[pick]:focused?script.title:o.cue
@@ -113,7 +122,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     const shares=focused&&balance?allocation(script,balance):undefined
     const description=focused?[script.explanation,script.evidence,values.map(v=>v.text).join(' · ')+'.',shares].filter(Boolean).join(' '):o.detail
     previous=frame
-    return result={...o,cue,detail:description,molecular,inspection:lock?frame.view:o.inspection}
+    return result={...o,hormone,medicine,cue,detail:description,molecular,inspection:lock?frame.view:o.inspection}
   }
   const guide=base.guide?(body:Body)=>locations(base.guide!(body),labels):undefined
   return {...locations(base,labels),guide,clips,timing:points,source,sample:detail,nativeSections:base.sections}

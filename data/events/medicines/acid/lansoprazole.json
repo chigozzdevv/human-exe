@@ -24,6 +24,30 @@
       "Previous hour · mean gastric pH",
       "Plasma concentration"
     ],
+    "molecular": [
+      {
+        "at": "gland",
+        "scene": "acidification",
+        "readings": [
+          "0-0"
+        ]
+      },
+      {
+        "at": "gland",
+        "scene": "acidification",
+        "readings": [
+          "0-0"
+        ],
+        "after": "plasma",
+        "via": [
+          "artery"
+        ],
+        "window": [
+          0.48,
+          0.65
+        ]
+      }
+    ],
     "pathway": [
       {
         "route": "study",

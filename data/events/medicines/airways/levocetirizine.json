@@ -21,6 +21,13 @@
     "kind": "recorded",
     "recording": "medicines/airways/levocetirizine.json",
     "primary": "Plasma concentration",
+    "molecular": {
+      "at": "plasma",
+      "scene": "antihistamine",
+      "readings": [
+        "0-0"
+      ]
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

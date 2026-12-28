@@ -106,6 +106,7 @@ export function describe(label:string,spec:Pathway,visit:Visit & {effect:string}
   }
   if(site==='mouth')description=spec.route==='buccal'?'Nicotine can enter through the lining of the mouth. A swallowed fraction also reaches the gut. The split is unknown here.':
     'An inhaled aerosol passes from the mouth to the airways. Its visible droplets illustrate the route.'
+  if(site==='gland'&&!d.labels.ph)description='The gastric artery supplies the cells of the stomach lining. The plasma study does not measure stomach acidity or local drug levels.'
   if(site==='stomach'&&spec.process==='acid')description=narrative.gland!
   if(spec.route==='granules'){
     if(site==='swallow')description='The tablet disperses in the mouth. The swallow carries small coated granules.'

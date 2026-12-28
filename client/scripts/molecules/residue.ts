@@ -1,0 +1,66 @@
+import { digest,rounded } from './compound.ts'
+import { records,table } from './structure.ts'
+
+export type Component={name:string,ccd:string,sha256:string}
+export type Chain={name:string,pdb:string,chains:string[],sha256:string}
+
+function order(value:string){
+  value=value.toLowerCase()
+  if(!['sing','doub','trip'].includes(value))throw Error('Unknown order '+value)
+  return value==='doub'?2:value==='trip'?3:1
+}
+
+export function dictionary(tag:string,text:string){
+  const keys=['atom_id','type_symbol','pdbx_model_Cartn_x_ideal','pdbx_model_Cartn_y_ideal','pdbx_model_Cartn_z_ideal']
+  let rows=table(text,'chem_comp_atom',keys)
+  const experimental=rows.some(a=>a.slice(2).includes('?'))
+  if(experimental)rows=table(text,'chem_comp_atom',['atom_id','type_symbol','model_Cartn_x','model_Cartn_y','model_Cartn_z'])
+  const index=new Map(rows.map(([name],i)=>[name,i]))
+  const atoms=rows.map(([,el,...xyz])=>{
+    if(xyz.some(x=>!Number.isFinite(+x)))throw Error('Missing ideal coordinate '+tag)
+    return [el.toUpperCase(),...xyz.map(Number)]
+  })
+  const bonds=table(text,'chem_comp_bond',['atom_id_1','atom_id_2','value_order']).map(([from,to,n])=>{
+    if(!index.has(from)||!index.has(to))throw Error('Invalid bond in '+tag)
+    return [index.get(from)!,index.get(to)!,order(n)]
+  })
+  if(!atoms.length||bonds.length<atoms.length-1)throw Error('Incomplete component '+tag)
+  return {ccd:tag,sha256:digest(text),experimental,atoms,bonds}
+}
+
+export function polymer(ref:Pick<Chain,'chains'|'pdb'>,text:string){
+  const data=records(ref.pdb,text).filter(r=>ref.chains.includes(r.chain))
+  const origin=data.reduce((v,x)=>v.add(x.p),data[0].p.clone().setScalar(0)).divideScalar(data.length)
+  const index=new Map(data.map((a,i)=>[a.key,i]))
+  const atoms=data.map(x=>[x.el,...x.p.clone().sub(origin).toArray().map(rounded)])
+  const bonds:number[][]=[]
+  const add=(i:number,j:number,n=1)=>{
+    if(bonds.some(([a,b])=>a===i&&b===j||a===j&&b===i))return
+    const d=data[i].p.distanceTo(data[j].p)
+    if(!(d>.84&&d<2.3))throw Error('Incorrect polymer link in '+ref.pdb)
+    bonds.push([i,j,n])
+  }
+  const pairs=table(text,'chem_comp_bond',['comp_id','atom_id_1','atom_id_2','value_order'])
+  for(const [i,a]of data.entries()){
+    for(const [type,source,target,n]of pairs)if(a.type===type&&a.atom===source){
+      const j=index.get(a.residue+'.'+target)
+      if(j!=null)add(i,j,order(n))
+    }
+    if(a.atom==='C'&&a.seq){
+      const j=data.findIndex(b=>b.atom==='N'&&b.chain===a.chain&&b.seq===a.seq+1)
+      if(j>=0)add(i,j)
+    }
+  }
+  const fields=['label_asym_id','label_comp_id','label_atom_id']
+  for(const [kind,c1,n1,k1,c2,n2,k2]of table(text,'struct_conn',
+    ['conn_type_id',...fields.map(v=>'ptnr1_'+v),...fields.map(v=>'ptnr2_'+v)])){
+    if(kind!=='disulf'&&kind!=='covale')continue
+    const left=data.filter(x=>x.chain===c1&&x.type===n1&&x.atom===k1)
+    const right=data.filter(x=>x.chain===c2&&x.type===n2&&x.atom===k2)
+    for(const a of left)for(const b of right)if(a!==b&&a.p.distanceTo(b.p)<2.3)add(index.get(a.key)!,index.get(b.key)!)
+  }
+  const seen=new Set([0])
+  for(const k of seen)for(const [a,b]of bonds)if(k===a||k===b)seen.add(k===a?b:a)
+  if(seen.size!==atoms.length)throw Error('Disconnected peptide '+ref.pdb+' '+seen.size+' of '+atoms.length)
+  return {pdb:ref.pdb,sha256:digest(text),atoms,bonds}
+}

@@ -4,11 +4,11 @@
     "mode": "conversion",
     "environment": "cytosol",
     "structure": "1HSZ",
-    "compounds": [
-      "ethanol",
-      "acetaldehyde"
+    "compounds": ["ethanol", "acetaldehyde"],
+    "orient": [
+      [2, 0, 1],
+      [1, 0, 2]
     ],
-    "orient": [[2, 0, 1], [1, 0, 2]],
     "section": "Hepatocyte",
     "explanation": "In the liver cell, alcohol dehydrogenase uses NAD⁺ as ethanol becomes acetaldehyde. The model tracks hepatic conversion and acetaldehyde separately.",
     "evidence": "PDB 1HSZ shows a human enzyme with NAD and catalytic zinc. The free molecules are separate 3D conformers. The change in bonds compares the two chemical structures.",
@@ -20,7 +20,10 @@
     "environment": "mitochondrion",
     "structure": "1O00",
     "compounds": ["acetaldehyde", "acetate"],
-    "orient": [[1, 0, 2], [2, 1, 3]],
+    "orient": [
+      [1, 0, 2],
+      [2, 1, 3]
+    ],
     "section": "Liver cell mitochondrion",
     "explanation": "In the mitochondrial matrix, ALDH2 oxidizes acetaldehyde to acetate. NAD⁺ accepts electrons in this reaction.",
     "evidence": "PDB 1O00 shows a human ALDH2 subunit with one of its cofactor conformations. The free molecules illustrate the chemical change. The model tracks acetaldehyde removal without calculating acetate concentration.",
@@ -33,7 +36,10 @@
     "structure": "6IPB",
     "section": "Liver cell endoplasmic reticulum",
     "compounds": ["paracetamol", "glucuronide"],
-    "orient": [[10, 0, 1], [22, 1, 7]],
+    "orient": [
+      [10, 0, 1],
+      [22, 1, 7]
+    ],
     "partition": "conjugation",
     "explanation": "In the liver, several UGT enzymes transfer a glucuronyl group to the phenolic oxygen of paracetamol. The resulting glucuronide is more water soluble.",
     "evidence": "PDB 6IPB resolves the cofactor-binding domain of human UGT2B15. The close-up shows the region around Thr374. The comparison shows separate free molecules. The domain alone cannot establish a bound drug pose.",
@@ -46,10 +52,134 @@
     "structure": "1LS6",
     "section": "Liver cell cytosol",
     "compounds": ["paracetamol", "sulfate"],
-    "orient": [[10, 0, 1], [14, 1, 3]],
+    "orient": [
+      [10, 0, 1],
+      [14, 1, 3]
+    ],
     "partition": "conjugation",
     "explanation": "Sulfation is another route for the original paracetamol molecule. A sulfotransferase transfers a sulfuryl group from PAPS to the phenolic oxygen, producing paracetamol sulfate.",
     "evidence": "PDB 1LS6 shows human SULT1A1 and PAP. The crystallized substrate was different and has been omitted. The free paracetamol and sulfate conformers illustrate an alternative to glucuronidation.",
     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4819960/"
+  },
+  "reduction": {
+    "title": "11β-hydroxysteroid dehydrogenase 1",
+    "mode": "conversion",
+    "environment": "reticulum",
+    "structure": "3PDJ",
+    "section": "Liver cell endoplasmic reticulum",
+    "compounds": ["prednisone", "prednisolone"],
+    "explanation": "11β-HSD1 can reduce a carbonyl on prednisone to the 11β-hydroxyl group of prednisolone. This conversion activates the steroid.",
+    "evidence": "PDB 3PDJ supplies the human enzyme and cofactor. The original inhibitor is omitted. The recording gives prednisone in plasma. The comparison illustrates the product without assigning it a concentration.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/17200165/"
+  },
+  "sulfonylurea": {
+    "title": "ATP-sensitive potassium channel",
+    "mode": "channel",
+    "environment": "membrane",
+    "structure": "5YKF",
+    "section": "Pancreatic beta cell",
+    "compounds": ["glimepiride"],
+    "explanation": "Glimepiride can close ATP-sensitive potassium channels through their sulfonylurea receptor. Reduced potassium efflux helps trigger insulin release.",
+    "evidence": "PDB 5YKF provides one mouse and hamster channel subunit pair. Glibenclamide is omitted. Glimepiride is shown separately. The measurements track parent and metabolites in plasma, without a glucose or insulin response.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=744a5cca-7863-491a-b43a-1b649791702c"
+  },
+  "incretin": {
+    "title": "GLP-1 receptor",
+    "mode": "reference",
+    "environment": "membrane",
+    "structure": "7KI0",
+    "section": "Pancreatic beta cell",
+    "compounds": ["liraglutide"],
+    "explanation": "Liraglutide activates GLP-1 receptors. In beta cells the resulting signal can increase insulin release when glucose is elevated.",
+    "evidence": "The human receptor comes from PDB 7KI0 with semaglutide omitted. Liraglutide is an independent NMR model from PDB 9Z2G. The run supplies total drug concentration.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=0450d8a2-a88e-4849-9788-ed4f5246f223&type=display"
+  },
+  "cardiac": {
+    "title": "Cardiac β1 receptor",
+    "mode": "reference",
+    "environment": "membrane",
+    "structure": "7BU6",
+    "section": "Cardiomyocyte membrane",
+    "compounds": ["metoprolol"],
+    "explanation": "Metoprolol competes with catecholamines at cardiac β1 receptors and can reduce the adrenergic drive to the heart.",
+    "evidence": "PDB 7BU6 shows the human receptor in an agonist complex. Noradrenaline is omitted. The free drug is a separate conformer. Plasma exposure alone provides no beat-by-beat response.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b5f4fed2-369c-4808-a682-8a5b8cfdbb4f"
+  },
+  "salt": {
+    "title": "Sodium–potassium–chloride cotransporter",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "AF-Q13621-F1-model_v6",
+    "section": "Thick ascending limb",
+    "compounds": ["furosemide"],
+    "explanation": "NKCC2 normally reabsorbs sodium, potassium and chloride in the thick ascending limb. Furosemide inhibits this transport. The run follows sodium excretion and urine production.",
+    "evidence": "The human NKCC2 core is an AlphaFold prediction. The membrane orientation is approximate. The separate drug conformer implies no binding position or occupancy.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/33356004/"
+  },
+  "platelet": {
+    "title": "Platelet P2Y12 receptor",
+    "mode": "conversion",
+    "environment": "membrane",
+    "structure": "4NTJ",
+    "section": "Platelet membrane",
+    "compounds": ["clopidogrel", "h4"],
+    "explanation": "Liver metabolism produces an active thiol metabolite of clopidogrel. H4 can inhibit platelet P2Y12 receptors and reduce signaling by ADP. The chemical comparison shows the circulating precursor and product.",
+    "evidence": "PDB 4NTJ supplies the human receptor. Its different antagonist is omitted. The two plasma traces do not quantify receptor engagement or platelet aggregation.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=edae8df1-caf9-ff72-1304-5ae8b355f8e7&type=display"
+  },
+  "acid": {
+    "title": "Gastric proton pump",
+    "mode": "reference",
+    "environment": "membrane",
+    "structure": "6JXK",
+    "section": "Parietal cell canaliculus",
+    "compounds": ["omeprazole"],
+    "explanation": "After acid activation in the canaliculus, omeprazole can inhibit the gastric H⁺/K⁺ pump. The timeline follows the modeled active pump pool and acidity.",
+    "evidence": "PDB 6JXK is a pig gastric pump. The close-up centers on Cys813. The isolated parent molecule is distinct from the reactive intermediate and covalent adduct.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1637016/"
+  },
+  "acidification": {
+    "title": "Gastric proton pump",
+    "mode": "reference",
+    "environment": "membrane",
+    "structure": "6JXK",
+    "section": "Parietal cell canaliculus",
+    "compounds": ["lansoprazole"],
+    "explanation": "The acidic secretory canaliculus activates lansoprazole. The activated form can inhibit the gastric H⁺/K⁺ pump.",
+    "evidence": "PDB 6JXK is a pig gastric pump with no bound lansoprazole. The separate structure shows the parent compound. The pH study and plasma study have independent clocks.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1637016/"
+  },
+  "leukotriene": {
+    "title": "Cysteinyl leukotriene receptor 1",
+    "mode": "reference",
+    "environment": "membrane",
+    "structure": "6RZ5",
+    "section": "Airway smooth muscle",
+    "compounds": ["montelukast"],
+    "explanation": "Montelukast blocks signaling at CysLT1 receptors, including those on airway smooth muscle.",
+    "evidence": "PDB 6RZ5 supplies the human receptor with zafirlukast omitted. The separate montelukast structure illustrates the drug. Plasma exposure does not determine airway caliber.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ecaa9b4b-5941-4af5-930c-35e9f3b2b4ba"
+  },
+  "histamine": {
+    "title": "Histamine H1 receptor",
+    "mode": "reference",
+    "environment": "membrane",
+    "structure": "8X63",
+    "section": "Peripheral vascular endothelium",
+    "compounds": ["fexofenadine"],
+    "explanation": "Fexofenadine acts at peripheral H1 receptors and limits responses to histamine. Here the receptor is shown at the boundary between plasma and a vessel wall.",
+    "evidence": "PDB 8X63 supplies the human H1 receptor with its crystallized ligand omitted. The free drug has no assigned pose. This run measures whole-blood exposure.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a3d17e8d-a8ce-4e1a-9ec2-13736af1d7b5"
+  },
+  "antihistamine": {
+    "title": "Histamine H1 receptor",
+    "mode": "reference",
+    "environment": "membrane",
+    "structure": "8X63",
+    "section": "Peripheral vascular endothelium",
+    "compounds": ["levocetirizine"],
+    "explanation": "Levocetirizine can limit the effects of histamine at peripheral H1 receptors. The molecular reference is placed at the blood vessel wall.",
+    "evidence": "The human H1 receptor comes from PDB 8X63. Its experimental ligand is omitted. The separate levocetirizine conformer carries no claim about local occupancy or relief of symptoms.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=50ccc700-72cf-4d1e-92f6-6dc98c20928a"
   }
 }

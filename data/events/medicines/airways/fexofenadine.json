@@ -21,6 +21,13 @@
     "kind": "recorded",
     "recording": "medicines/airways/fexofenadine.json",
     "primary": "Whole blood concentration",
+    "molecular": {
+      "at": "plasma",
+      "scene": "histamine",
+      "readings": [
+        "0-0"
+      ]
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

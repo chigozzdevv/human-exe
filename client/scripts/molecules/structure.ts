@@ -7,14 +7,21 @@ export interface Selection {
   components:string[]
   center?:string
   axis?:[string,string]
+  exclude?:[number,number][]
+  membrane?:{source:string,chain:string,spans:number[][]}
   radius?:number
   sha256:string
 }
 
-function table(text:string,name:string,keys:string[]) {
+export function table(text:string,name:string,keys:string[]) {
   const start=text.indexOf('\n_'+name+'.')
   if(start<0)return []
   const lines=text.slice(start,text.indexOf('\n#',start)).trim().split('\n')
+  if(lines.every(line=>line.startsWith('_'+name+'.'))){
+    const values=Object.fromEntries(lines.map(line=>line.slice(name.length+2).trim().split(/\s+/)))
+    if(keys.some(k=>values[k]==null))throw Error('Missing '+name+' attribute')
+    return [keys.map(k=>values[k])]
+  }
   const labels=lines.filter(row=>row.startsWith('_'+name+'.')).map(x=>x.trim().slice(name.length+2))
   const indices=keys.map(k=>labels.indexOf(k))
   if(indices.includes(-1))throw Error('Missing '+name+' column')
@@ -25,9 +32,8 @@ function table(text:string,name:string,keys:string[]) {
   })
 }
 
-export function structure(id:string,ref:Selection,text:string) {
-  const sha256=digest(text)
-  const all=table(text,'atom_site',['group_PDB','type_symbol','label_atom_id','label_alt_id','label_comp_id','label_asym_id',
+export function records(id:string,text:string) {
+  return table(text,'atom_site',['group_PDB','type_symbol','label_atom_id','label_alt_id','label_comp_id','label_asym_id',
     'label_seq_id','Cartn_x','Cartn_y','Cartn_z','pdbx_PDB_model_num','auth_seq_id'])
     .filter(([,el,,alt,,,,,,,model])=>model==='1'&&['.','A'].includes(alt)&&!['H','D'].includes(el))
     .map(([group,el,atom,,type,chain,seq,x,y,z,,auth])=>{
@@ -36,7 +42,35 @@ export function structure(id:string,ref:Selection,text:string) {
       if(!Number.isFinite(p.lengthSq()))throw Error('Invalid coordinate in '+id)
       return {group,el,atom,type,chain,seq:+seq,auth,residue,key:residue+'.'+atom,p}
     })
-  const region=all.filter(a=>a.group==='ATOM'&&ref.chains.includes(a.chain))
+}
+
+function plane(region:ReturnType<typeof records>,center:Vector3,ref:NonNullable<Selection['membrane']>) {
+  const backbone=region.filter(v=>v.chain===ref.chain&&v.atom==='CA')
+  const average=(items:typeof backbone)=>items.reduce((p,a)=>p.add(a.p),new Vector3()).divideScalar(items.length)
+  const paths=ref.spans.map(([start,end])=>{
+    const atoms=backbone.filter(a=>a.seq>=start&&a.seq<=end)
+    if(atoms.length<10)return
+    const first=average(atoms.slice(0,4)),last=average(atoms.slice(-4))
+    if(first.distanceTo(last)<12)return
+    return {mid:first.clone().lerp(last,.5).sub(center),direction:first.sub(last).normalize()}
+  }).filter(v=>v!=null)
+  if(paths.length<2)throw RangeError('Insufficient membrane spans for '+ref.source)
+  const normal=paths[0].direction.clone()
+  for(let iteration=0;iteration<4;iteration++){
+    const sum=new Vector3()
+    for(const {direction}of paths)sum.addScaledVector(direction,direction.dot(normal))
+    normal.copy(sum.normalize())
+  }
+  const coordinates=paths.map(p=>p.mid.dot(normal)).sort((a,b)=>a-b)
+  const offset=(coordinates[Math.floor(paths.length/2)]+coordinates[Math.floor((paths.length-1)/2)])/2
+  return {source:ref.source,offset:rounded(offset),normal:normal.toArray().map(rounded),segments:paths.length}
+}
+
+export function structure(id:string,ref:Selection,text:string) {
+  const sha256=digest(text)
+  const all=records(id,text)
+  const region=all.filter(a=>a.group==='ATOM'&&ref.chains.includes(a.chain)&&
+    !ref.exclude?.some(([from,to])=>a.seq>=from&&a.seq<=to))
   const component=all.filter(a=>ref.components.includes(a.chain+'.'+a.type)||ref.components.includes(a.residue))
   for(const c of ref.components)if(!component.some(a=>a.chain+'.'+a.type===c||a.residue===c))throw Error('Missing '+id+' '+c)
   for(const c of ref.chains)if(!region.some(a=>a.chain===c))throw Error('Missing '+id+' chain '+c)
@@ -47,7 +81,8 @@ export function structure(id:string,ref:Selection,text:string) {
   }
   const mean=(list:typeof all)=>list.reduce((sum,a)=>sum.add(a.p),new Vector3()).divideScalar(list.length)
   const center=ref.center?point(ref.center):mean(component.length?component:region)
-  const axis=ref.axis?point(ref.axis[1]).sub(point(ref.axis[0])).normalize().toArray().map(rounded):undefined
+  const membrane=ref.membrane&&plane(region,center,ref.membrane)
+  const axis=membrane?membrane.normal:ref.axis?point(ref.axis[1]).sub(point(ref.axis[0])).normalize().toArray().map(rounded):undefined
   const local=(p:Vector3)=>p.clone().sub(center).toArray().map(rounded)
   const trace:number[][][]=[]
   let previous:typeof region[number]|undefined
@@ -85,6 +120,6 @@ export function structure(id:string,ref:Selection,text:string) {
       if(distance<=3.35)contacts.push([i,j,rounded(distance)])
     }
   }
-  return {id,sha256,name:ref.name,axis,trace:trace.filter(row=>row.length>2),count:component.length,
+  return {id,sha256,name:ref.name,axis,membrane,trace:trace.filter(row=>row.length>2),count:component.length,
     atoms:selected.map(a=>[a.el,...local(a.p)]),names:selected.map(a=>a.key),bonds,contacts}
 }

@@ -20,6 +20,18 @@
     "kind": "recorded",
     "recording": "medicines/acid/omeprazole.json",
     "primary": "Active proton pumps",
+    "molecular": {
+      "at": "gland",
+      "scene": "acid",
+      "readings": [
+        "0-0",
+        "1-0"
+      ],
+      "window": [
+        0.536,
+        0.76
+      ]
+    },
     "transport": {
       "route": "oral",
       "effect": "gastric"

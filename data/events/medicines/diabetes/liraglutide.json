@@ -21,6 +21,18 @@
     "kind": "recorded",
     "recording": "medicines/diabetes/liraglutide.json",
     "primary": "Total liraglutide",
+    "molecular": {
+      "at": "islet",
+      "scene": "incretin",
+      "readings": [
+        "0-0"
+      ],
+      "after": "pancreas",
+      "window": [
+        0.39,
+        0.67
+      ]
+    },
     "pathway": {
       "route": "injection",
       "areas": [

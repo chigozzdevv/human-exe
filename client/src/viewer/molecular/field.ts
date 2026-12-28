@@ -49,6 +49,7 @@ export function fluid(s:Slide,environment:Scene['environment'],extent:number) {
   for(let i=0;i<640;i++){
     const r=6+18*scatter(i+48)
     const p=point().setFromSphericalCoords(extent+r+8+252*scatter(i+975),Math.acos(2*scatter(i+711)-1),i*2.39996)
+    if(environment==='membrane'&&Math.abs(p.y)<r+32)continue
     if(p.z>0&&Math.hypot(p.x,p.y)<78+r)continue
     shapes.add(p.x,p.y,p.z,r,.56*r,.83*r,i*.716,i,i*.3,pigment[i%3])
   }
@@ -71,6 +72,7 @@ export function fluid(s:Slide,environment:Scene['environment'],extent:number) {
       for(const [i,p] of centers.entries()){
         const t=clock*.42+i*14
         const radius=1.02+1.43*scatter(i+19)
+        if(environment==='membrane'&&Math.abs(p.y)<26)continue
         if(p.z>look.z&&Math.hypot(p.x-look.x,p.y-look.y)<.33*span)continue
         particles.add(p.x+2.4*Math.sin(t),p.y+3.1*Math.cos(t*.54),p.z,radius,radius*.7,radius,t,0,t*.7)
       }

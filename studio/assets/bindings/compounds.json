@@ -28,5 +28,108 @@
     "cid": 83939,
     "name": "Paracetamol sulfate",
     "sha256": "2ed5a090e8d1734c7161d9403abc633ed11b83d02ffdc48c85d2f9bb1b685870"
+  },
+  "liraglutide": {
+    "name": "Liraglutide",
+    "pdb": "9Z2G",
+    "chains": [
+      "A",
+      "B",
+      "C"
+    ],
+    "sha256": "eeb84aac48316dc716caa1c041454aa52f0657e97220857adb214044f7f3048b"
+  },
+  "vasopressin": {
+    "name": "Vasopressin",
+    "pdb": "7R0C",
+    "chains": [
+      "B"
+    ],
+    "sha256": "c33c9ddf5e0ea65865782c8595793bfcb0900e01b31310b8b8ed156694741ebd"
+  },
+  "sodium": {
+    "name": "Sodium ion",
+    "ccd": "NA",
+    "sha256": "20217f27f1a323c0fca9496de452bff6823168bd91029c69525e61e90785048c"
+  },
+  "chloride": {
+    "name": "Chloride ion",
+    "ccd": "CL",
+    "sha256": "0ebfed36965cba75818c63b979fe2ff85160fb45d0d8e6b5096ccba917cd452d"
+  },
+  "azithromycin": {
+    "name": "Azithromycin",
+    "ccd": "ZIT",
+    "sha256": "a2b54ad4d8f08b3357fdf2f20038ef520f6985da7599d81710098f15b007f6c8"
+  },
+  "clarithromycin": {
+    "name": "Clarithromycin",
+    "ccd": "CTY",
+    "sha256": "b191d90d7e768da9d7957ee32315a4ae13664f137c48e9f2ee0775b92de6c4f1"
+  },
+  "rifampicin": {
+    "name": "Rifampicin",
+    "ccd": "RFP",
+    "sha256": "e97a9c035586d70010f2d607e82aeb27fcf36d323fdb9710b9d668d5b5cee83e"
+  },
+  "prednisone": {
+    "cid": 5865,
+    "name": "Prednisone",
+    "sha256": "c8e7ccad406166679a16e1191bb275107703e77df41716408af45db3445a165c"
+  },
+  "prednisolone": {
+    "cid": 5755,
+    "name": "Prednisolone",
+    "sha256": "fc2dd481df3223adc527ef64ff03ba30949fa8677efdae00db74aa9593fadb2e"
+  },
+  "glimepiride": {
+    "cid": 3476,
+    "name": "Glimepiride",
+    "sha256": "f1f869a6f460d49d55a24e3f6d872581baa7aa110dc6b17c437ed3669ca113d7"
+  },
+  "metoprolol": {
+    "cid": 4171,
+    "name": "Metoprolol",
+    "sha256": "701211eb937d948d4d9703e66a70a8e8e408e5252e1439078393f2acd893c3c2"
+  },
+  "furosemide": {
+    "cid": 3440,
+    "name": "Furosemide",
+    "sha256": "bb9f48395e6c6f048d0c0afd1586781cb9d402ac5a5ad46ff93a711937c4b2a9"
+  },
+  "clopidogrel": {
+    "cid": 60606,
+    "name": "Clopidogrel",
+    "sha256": "dac25ed81c41838b44b340839b1dc52bdeb165ee8ce546862d7e623642664536"
+  },
+  "h4": {
+    "cid": 71712269,
+    "name": "Clopidogrel thiol metabolite H4",
+    "sha256": "3a211e367fc596adb37849ccc1a1e63591600a2fe41e16f3228f64c8dd27ab65"
+  },
+  "omeprazole": {
+    "cid": 4594,
+    "name": "Omeprazole",
+    "sha256": "8ecd736e7434a0fef13360c92b4cc9ef5d319765e9c65a05908728db1b813c21"
+  },
+  "lansoprazole": {
+    "cid": 3883,
+    "name": "Lansoprazole",
+    "sha256": "ccfd1964c9c1469c8f42b90cdd03c8831b7fc718ddb225f18d9094eecee6c83e"
+  },
+  "montelukast": {
+    "cid": 5281040,
+    "name": "Montelukast",
+    "sha256": "10d128374c895e1eb8374eed11790441def5f573e1da8c030aac2d81abd89d46"
+  },
+  "fexofenadine": {
+    "cid": 3348,
+    "name": "Fexofenadine",
+    "sha256": "a56a60c8be5e6225e3b757e589663888297cee9bdbab699e7ab80fa6cd91fde0"
+  },
+  "levocetirizine": {
+    "cid": 1549000,
+    "name": "Levocetirizine",
+    "sha256": "2874493153cd41ae0c6c0f8d0adf54fcfcfba1e0ba3546f1d22dff21771006e2"
   }
 }

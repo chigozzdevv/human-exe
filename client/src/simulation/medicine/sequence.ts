@@ -1,10 +1,11 @@
 import type { Binding, Profile, Timing } from './traces.ts'
 
 import { profile as intake } from '../oral.ts'
-import { itinerary,names } from '../itinerary.ts'
+import type { Selection } from '../molecular/program.ts'
+import { itinerary,names,type Site } from '../itinerary.ts'
 export type { Visit } from '../itinerary.ts'
 
-export function sequence(spec:Binding,p:Profile,site=false) {
+export function sequence(spec:Binding,p:Profile,site=false,extension?:Selection) {
   const {route,effect}=spec
   const horizon=p.time.at(-1)!
   const inlet=route==='muscular'?'muscle':route==='inhaled'?'lungs':'vein'
@@ -12,7 +13,16 @@ export function sequence(spec:Binding,p:Profile,site=false) {
     [.226,925],[.362,3300],[.521,6100],[.79,13400],[1,horizon]]:
     effect==='aerosol'?[[0,0],[.071,30],[.104,p.start],[.137,33],[.235,33.16],[.36,34],[.53,38],[.69,52.96],[.83,96],[1,horizon]]:
     [[0,0],[route==='reversal'?.22:.083,p.start],[.354,p.start+16],[.5,p.start+60],[1,horizon]]
-  const {places,sections,step,select,stops}=itinerary()
+  const {places,sections,step:add,select,stops}=itinerary()
+  function step(id:Site,to:number){
+    if(extension?.after&&stops.at(-1)?.id===extension.after&&!Object.hasOwn(places,extension.at)){
+      const via=[...extension.via??[],extension.at as Site]
+      const start=stops.at(-1)!.to
+      const width=(to-start)/(via.length+1.35)
+      for(const [i,part] of via.entries())add(part,start+(i+1)*width)
+    }
+    add(id,to)
+  }
   if(p.oral) {
     step('body',.027)
     step('swallow',.119)

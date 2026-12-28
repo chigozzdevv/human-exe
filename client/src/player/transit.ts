@@ -53,8 +53,8 @@ function downstream(v:Visit):Handoff|undefined{
   const vein=from==='plasma'
   const direct=from==='heart'||from==='artery'
   if(!vein&&!(direct&&(site==='brain'||site==='muscle')))return
-  const organ=site==='heart'?'coronary':site
-  if(organ!=='brain'&&organ!=='lungs'&&organ!=='coronary'&&organ!=='muscle'&&organ!=='kidney'&&organ!=='liver'&&organ!=='pancreas')return
+  const organ=site==='heart'?'coronary':site==='artery'&&v.next==='gland'?'gastric':site
+  if(organ!=='gastric'&&organ!=='brain'&&organ!=='lungs'&&organ!=='coronary'&&organ!=='muscle'&&organ!=='kidney'&&organ!=='liver'&&organ!=='pancreas')return
   const start=vein?.223:from==='artery'?.699:outflow
   const arrival=vein?(organ==='lungs'?.312:.226):0
   const arch=vein?.557:from==='artery'?0:.134
@@ -64,6 +64,10 @@ function downstream(v:Visit):Handoff|undefined{
   const weight=enter*(1-ramp(fraction(p,organ==='brain'?.746:.781,.956)))
   if(vein&&t<.377)return {t,weight,renal:0,entry:{region:'forearm',progress:Math.min(1,p/arrival),start:plasmaStation}}
   if(organ==='lungs')return {t,weight,renal:0}
+  if(organ==='gastric'){
+    const gastric=fraction(p,arch,1)
+    return {t,weight:enter*(1-ramp(fraction(gastric,.825,1))),renal:0,gastric:p>=arch?gastric:undefined}
+  }
   const progress=fraction(p,arch,organ==='brain'?.804:.887)
   if(organ==='brain')return {t:t+.295*progress,weight,renal:0}
   if(organ==='kidney'||!progress)return {t,weight,renal:progress}

@@ -20,6 +20,13 @@
     "kind": "recorded",
     "recording": "medicines/heart/metoprolol.json",
     "primary": "Plasma concentration",
+    "molecular": {
+      "at": "heart",
+      "scene": "cardiac",
+      "readings": [
+        "0-0"
+      ]
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

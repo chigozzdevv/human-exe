@@ -7,6 +7,7 @@ import { session, type Body } from '#player'
 import { edgeIndex } from '../../src/simulation/transport.ts'
 import { models } from '../../src/simulation/circulation.ts'
 import { profile } from '../../src/simulation/medicine/traces.ts'
+import type { Selection } from '../../src/simulation/molecular/program.ts'
 import { output } from '../../src/viewer/renal/urine.ts'
 
 function open(id:string,body:Body='female'){
@@ -36,11 +37,12 @@ test('each archived exposure drives the same connected circulation on both bodie
       assert.ok(!p.player.current().chart)
       const end=p.player.cut.horizon
       for(const [k,i] of Object.keys(p.scene.places).map((k,i)=>[k,i] as const)) {
-        const v=p.at(end*(i+1)/16)
+        const v=p.at(end*(i+1)/(Object.keys(p.scene.places).length+1))
         p.player.inspect(k)
         const observation=p.scene.sample(p.player.current())
         const m=observation.medicine!
-        assert.equal(m.site,k)
+        const target:Selection|undefined=Array.isArray(e.molecular)?e.molecular[p.player.event.selection??0]:e.molecular
+        assert.equal(m.site,observation.molecular?.locked?target?.at:k,id+' / '+k)
         assert.deepEqual(m.at,v.at)
         assert.deepEqual(m.levels,v.levels)
         assert.ok(m.levels.every(n=>n>=0 && n<=1))

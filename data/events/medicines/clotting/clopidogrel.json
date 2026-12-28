@@ -20,6 +20,14 @@
     "kind": "recorded",
     "recording": "medicines/clotting/clopidogrel.json",
     "primary": "Clopidogrel",
+    "molecular": {
+      "at": "plasma",
+      "scene": "platelet",
+      "readings": [
+        "0-0",
+        "1-0"
+      ]
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

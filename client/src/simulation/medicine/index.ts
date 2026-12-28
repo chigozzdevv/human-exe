@@ -5,9 +5,11 @@ import type { RecordedRun } from '../types.ts'
 import { drive, fractionAt, profile, type Binding, type Samples } from './traces.ts'
 import { bindingSite,describeSite,type BindingSite } from '../sites.ts'
 import { delivery } from '../exposure/intake.ts'
+import type { Selection } from '../molecular/program.ts'
 import { sequence, type Visit } from './sequence.ts'
 
 export type Medicine=Samples & Visit & Binding & {
+  microscope?:boolean
   label:string
   binding?:BindingSite
   introduced:boolean
@@ -59,6 +61,9 @@ export function describe(m:Medicine):[string,string]{
       return ['Gut wall · '+fmt(v.absorption)+' µmol/min','Transfer into the intestinal wall is '+fmt(v.absorption)+' µmol/min. A representative fold shows the crossing. Gut plasma is '+value('gut')+'.']
     case 'portal':
       return ['Portal vein · '+value('portal'),'Portal blood carries absorbed '+label.toLowerCase()+' from the intestinal circulation to the liver. The portal plasma sample is '+value('portal')+'.']
+    case 'pancreas':
+    case 'islet':
+      return ['Pancreatic islet','The beta cell is a structural reference. The run does not measure insulin secretion or glucose in the islet.']
     case 'liver':
     case 'sinusoid':
       if(product) return [site==='liver'?'Liver · '+value('liver'):product+' · '+fmt(v.conversion)+' µmol/min',
@@ -133,11 +138,11 @@ export function describe(m:Medicine):[string,string]{
   }
 }
 
-export function pharmacology(run:RecordedRun,file:string,id:string,label:string,spec:Binding,key?:string):Depiction {
+export function pharmacology(run:RecordedRun,file:string,id:string,label:string,spec:Binding,key?:string,extension?:Selection):Depiction {
   const p=profile(run,file,id,spec)
   const binding=bindingSite(key)
   if(binding && binding.name!==(spec.analyte??label)) throw Error('Incorrect binding partner for '+label)
-  const {select,timing,places,sections}=sequence(spec,p,binding!=null)
+  const {select,timing,places,sections}=sequence(spec,p,binding!=null,extension)
   if(binding?.membrane?.source==='P31639')places.binding='SGLT2'
   const body=drive(p,timing)
   const controls:Record<string,number[]>={}

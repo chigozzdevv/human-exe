@@ -151,7 +151,7 @@ export function microscope(renderer:WebGLRenderer) {
     const stage=(build:Prepare[1])=>plan.push(['linear',build])
     if(a.digestive&&(m?.route==='oral'||reading.gut?.absorption!=null||reading.gut?.serving))
       stage(()=>villus(a))
-    if(m?.route==='oral'||areas?.includes('sinusoid'))stage(()=>hepatic(a))
+    if(m?.route==='oral'||m?.microscope||areas?.includes('sinusoid'))stage(()=>hepatic(a))
     if(cortex?.capillary&&areas?.includes('barrier'))stage(()=>cerebral(cortex))
     if(areas?.some(name=>name==='plasma'||name==='leukocyte'||name==='infusion'))stage(()=>vein??=plasma())
     if(m?.effect==='gastric'||exposure?.at.ph!=null){
@@ -199,8 +199,7 @@ export function microscope(renderer:WebGLRenderer) {
         if(!weight)return select(mount.gastric,lower)
         const wall=lining('gastric',mount.wall.site)
         const ph=reading.exposure?.at.ph
-        if(!m&&ph==null)return select(mount.gastric,lower)
-        const values=m??{acid:Math.min(1,10**((1-ph!)/2))}
+        const values=m??(ph==null?undefined:{acid:Math.min(1,10**((1-ph)/2))})
         const membrane:Render=out=>wall.draw(renderer,out,frame,values,phase,clock,mount)
         const target=mount.pump
         if(target?.weight&&m){
@@ -276,9 +275,9 @@ export function microscope(renderer:WebGLRenderer) {
           const field={...reading.colorant,formation:d.formation??0,microscope:!!reading.molecular}
           return select(weight,out=>hepatic(a).draw(renderer,out,frame,field,phase,clock,mount))
         }
-        if(site==='gland'&&d.at.ph!=null){
+        if(site==='gland'){
           const wall=lining('gastric')
-          const measure={acid:Math.min(1,10**((1-d.at.ph)/2))}
+          const measure=d.at.ph==null?undefined:{acid:Math.min(1,10**((1-d.at.ph)/2))}
           return select(weight,out=>wall.draw(renderer,out,frame,measure,phase,clock))
         }
         if(site==='barrier'&&cortical?.capillary) {
