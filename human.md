@@ -149,19 +149,19 @@ The [timeline](client/src/player/clock.ts) validates forward source intervals an
 
 ### The 30-second edit
 
-These are the boundaries produced by the [current edit](data/parameters/caffeine-tour.json) for the opening example, rounded to hundredths of a second. The drink uses a five-hour reference half-life. The brain peak anchors the hold. Changing the focus, duration, horizon or model parameters can change the boundaries.
+These are the boundaries produced by the [current edit](data/parameters/caffeine-tour.json) for the opening example, rounded to hundredths of a second. The drink uses a five-hour reference half-life. The brain peak anchors the hold. Changing the focus, duration, horizon or model parameters can change the boundaries. Long edits allocate extra time to clearance and the two cardiac passages after the liver. Saved runs carry the edit identifier so an earlier bookmark still maps to its original source time.
 
 | Film seconds | Model time | Camera subject |
 |---|---|---|
-| 0–3.36 | 0–6 s | Approach the first swallow, follow the liquid through a moving oesophagus. |
-| 3.36–5.60 | 6–60 s | Follow repeated sips into the stomach and see the liquid mix. |
-| 5.60–8.73 | 1–8 min | Trace gastric outflow, intestinal folds and passage through a representative villus. |
-| 8.73–11.64 | 8–18 min | Follow portal delivery, hepatic return, the heart and pulmonary circulation. |
-| 11.64–16.23 | 18–27.25 min | Move along the cerebral supply towards a smaller vessel and the blood–brain interface. |
-| 16.23–18.36 | 27.25 min, held | Inspect cortical tissue and the cellular context. |
-| 18.36–21.04 | 27.25 min, held | Inspect a receptor and its binding pocket. |
-| 21.04–24.63 | 27.25–120 min | Pull back from the sample and re-establish the whole body. |
-| 24.63–27.76 | 120–420 min | Follow metabolism and venous return through the heart and lungs, then enter the renal supply. |
+| 0–2.91 | 0–6 s | Approach the first swallow, follow the liquid through a moving oesophagus. |
+| 2.91–5.04 | 6–60 s | Follow repeated sips into the stomach and see the liquid mix. |
+| 5.04–8.17 | 1–8 min | Trace gastric outflow, intestinal folds and passage through a representative villus. |
+| 8.17–11.08 | 8–18 min | Follow portal delivery, hepatic return, the heart and pulmonary circulation. |
+| 11.08–15.67 | 18–27.25 min | Move along the cerebral supply towards a smaller vessel and the blood–brain interface. |
+| 15.67–17.80 | 27.25 min, held | Inspect cortical tissue and the cellular context. |
+| 17.80–20.49 | 27.25 min, held | Inspect a receptor and its binding pocket. |
+| 20.49–23.40 | 27.25–120 min | Pull back from the sample and re-establish the whole body. |
+| 23.40–27.76 | 120–420 min | Follow metabolism and venous return through the heart and lungs, then enter the renal supply. |
 | 27.76–30 | 420–480 min | Follow filtration, tubular return and drainage, then pull back to the whole body. |
 
 The camera order is editorial. Caffeine can enter circulation before the camera visits a vessel. Processing in the liver continues long before the liver close-up. Holding the brain frame makes the structural explanation legible without assigning the animation a measured binding time.

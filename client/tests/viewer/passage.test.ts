@@ -11,7 +11,7 @@ import { vitals } from '../../src/simulation/vitals.ts'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { cardiacScene } from '../../src/viewer/heart/index.ts'
 import { decodeHeart } from '../../src/viewer/heart/surface.ts'
-import { circulationView,passageLight } from '../../src/viewer/flow/course.ts'
+import { circulationView,passageLight,renalLight } from '../../src/viewer/flow/course.ts'
 import { passageLimit,passageMarkers } from '../../src/viewer/flow/markers.ts'
 import { circuitLight,circuitPath,circuitPose } from '../../src/viewer/medicine/circuit.ts'
 import { frameCamera } from '../../src/viewer/atlas/journey.ts'
@@ -38,6 +38,12 @@ for(const body of ['female','male'] as const)test(body+' carries the view and tr
       const camera=new OrthographicCamera()
       const artery=circuitPath(net,'renal')
       const left=net.kidneys.find(k=>k.side==='l')!
+      const handoff=circuitLight(net,{t:.699,weight:1,renal:1,returning:true})
+      assert.equal(renalLight(net,0,handoff),handoff)
+      const focus=renalLight(net,1,handoff)!
+      assert.ok(focus[left.bed.index]>focus[artery.route.at(-1)!.index])
+      assert.ok(focus[artery.route.at(-1)!.index]>focus[steps.at(-1)!.branch.index])
+      assert.ok(focus.every(x=>Number.isFinite(x)&&x>0))
       artery.point(1,p)
       left.bed.sample(0,q)
       assert.ok(p.distanceTo(q)<1e-5,id+' renal artery meets kidney')
@@ -45,7 +51,7 @@ for(const body of ['female','male'] as const)test(body+' carries the view and tr
       left.unit.inlet.getPointAt(0,q)
       assert.ok(p.distanceTo(q)<1e-5,id+' renal bed meets afferent arteriole')
       for(const aspect of [.48,1.5]){
-        for(let i=613;i<=892;i++){
+        for(let i=550;i<=900;i++){
           const {path}=clearanceAt(i/1000)
           if(!path||path.weight<.96)continue
           const pose=circuitPose(net,junction,aspect,path,motion)

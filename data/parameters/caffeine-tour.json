@@ -724,6 +724,16 @@
       0.15
     ]
   },
+  "clearance": {
+    "revision": "flow1",
+    "extra": {
+      "body": -0.5,
+      "stomach": -0.125,
+      "back": -0.125,
+      "wide": -0.625,
+      "liver": 1.375
+    }
+  },
   "emphasis": {
     "brain": {
       "revision": "brain2",

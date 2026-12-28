@@ -30,8 +30,7 @@ export function createTour(entry: CatalogEntry, spec: TourSpec, version:1|2|3|4=
   const views: ViewMap = Object.fromEntries(Object.entries(tour.views).map(([id, view]) =>
     [id, [view.label, view.caption]]))
   const emphasis=legacy?undefined:tour.emphasis
-  const editions=emphasis&&Object.fromEntries(Object.entries(emphasis).map(([key,edit])=>[key,edit.revision]))
-  function direct({ horizon, seconds, focus }: Direction, peak=referencePeak, prior=false) {
+  function edit({ horizon, seconds, focus }: Direction, peak=referencePeak, record?:{id:string,source:string}) {
     validateHorizon(horizon)
     if (!Number.isInteger(seconds) || seconds < 10 || seconds > 120)
       throw RangeError('Choose 10–120 whole seconds for the film.')
@@ -46,25 +45,31 @@ export function createTour(entry: CatalogEntry, spec: TourSpec, version:1|2|3|4=
     }
     const shots: Shot[] = []
     const stages=legacy && tour.archive ? tour.archive : tour.stages
-    const extraWeights=!prior&&focus&&emphasis&&Object.hasOwn(emphasis,focus)?emphasis[focus].extra:undefined
+    const original=record&&record.source===record.id
+    const focusEdit=!original&&focus&&emphasis&&Object.hasOwn(emphasis,focus)?emphasis[focus]:undefined
+    const prior=record&&focusEdit&&record.source===record.id+'-'+focusEdit.revision
+    const clearance=version===4&&horizon>tour.returnMinutes&&!original&&!prior?tour.clearance:undefined
+    const edition=[focusEdit?.revision,clearance?.revision].filter(Boolean).join('-')||undefined
+    const extraWeights=focusEdit?.extra
     for (const { view, until, weight, chapter = view, extended } of stages) {
       if (extended && horizon <= tour.returnMinutes) continue
       if (!views[view] || !tour.chapters[chapter]) throw RangeError('Invalid stage ' + view)
       const to = previous&&view==='blood'?profile.archive.bloodMinutes:previous&&view==='gut'?profile.archive.gutMinutes:
         typeof until === 'number' ? until : times[until]
       const extra=extraWeights?(extraWeights[view]??0):view===focus?weight:0
-      shots.push({ id:view, chapter, to, weight:weight+extra })
+      shots.push({ id:view, chapter, to, weight:weight+extra+(clearance?.extra[view]??0) })
     }
     if (focus != null && !tour.focuses.includes(focus)) throw RangeError('Unknown focus.')
     if (focus != null && !shots.some(s => s.id === focus))
       throw RangeError('Liver focus needs a window longer than two hours.')
-    return timeline(shots, seconds)
+    return {cut:timeline(shots,seconds),edition}
   }
+  const direct=(options:Direction,peak?:number)=>edit(options,peak).cut
   return Object.freeze({
     id: entry.id, name: tour.title, aliases: entry.aliases, route: entry.route,
     references: tour.references, signals: tour.signals, chapters: tour.chapters,
     focuses: tour.focuses, focusAliases: tour.focusAliases, replayThrough: tour.replayThrough,
-    revision, substance:tour.model, journey:{ editions, previousEdit:(options:Direction)=>direct(options,referencePeak,true), warm:legacy ? undefined : settings(input(undefined,formula)), sample:(frame:Parameters<typeof coffeeTransport>[0])=>coffeeTransport(frame,spec.liquid), cue:coffeeCue, place:coffeePlace, detail:coffeeDetail, substance:tour.model },
+    revision, substance:tour.model, journey:{ edit, warm:legacy ? undefined : settings(input(undefined,formula)), sample:(frame:Parameters<typeof coffeeTransport>[0])=>coffeeTransport(frame,spec.liquid), cue:coffeeCue, place:coffeePlace, detail:coffeeDetail, substance:tour.model },
     parameters, model: legacy ? caffeine : (half?:number,horizon?:number)=>drink(half,horizon,formula), referencePeak, direct, views, explain: explainTour(tour), ...tourCamera(tour),
   })
 }

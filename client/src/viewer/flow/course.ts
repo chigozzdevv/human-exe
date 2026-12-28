@@ -153,3 +153,14 @@ export function organLight(network:VascularModel,{organ,weight}:{organ:string,we
     return 1-weight*(direct?0:related?.26:1)
   })
 }
+
+export function renalLight(net:VascularModel,weight:number,base?:Float32Array){
+  if(!weight)return base
+  const target=net.kidneys.find(k=>k.side==='l')?.bed
+  if(!target)return base
+  return Float32Array.from(net.branches,b=>{
+    const value=base?.[b.index]??1
+    const signal=b.index===target.index?2.44:b.to===target.from?1.94:b.from===target.to?1.49:.309
+    return value+(signal-value)*weight
+  })
+}

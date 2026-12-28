@@ -9,7 +9,12 @@ const coffee = directed('coffee')
 const create = (text: string) => session(coffee, interpret(text, 'female').plan!)
 
 test('reference edit pins source anchors, including two hold shots', () => {
-  const { cut } = create('coffee')
+  const fresh=create('coffee')
+  const saved=fresh.snapshot()
+  const original={...saved,source:saved.source.replace(/-flow1$/,'')}
+  const reference=session(coffee,original.plan,original)
+  assert.deepEqual(reference.snapshot(),original)
+  const {cut}=reference
   const f = coffee.referencePeak
   for (const [film, minutes] of [[0,0],[3.75,.1],[6.25,1],[9.75,8],[13,18],[16.5,f],[18,f],[19.99,f],[20,f],[24,120],[27.5,420],[30,480]])
     assert.equal(cut.frame(film).minutes, minutes)
@@ -94,7 +99,7 @@ test('return restores camera, time, chart, signal, branch, body and rate and sta
   p.clock.tick(17500)
   assert.equal(p.current().view, 'receptor')
   p.clock.tick(22500)
-  assert.equal(p.current().film, 20)
+  assert.equal(p.current().film, p.cut.intervals.find(s=>s.id==='receptor')!.end)
   assert.equal(p.current().view, 'receptor')
   assert.equal(p.current().shot.hold, true)
   assert.equal(p.clock.playing, false)
@@ -106,7 +111,7 @@ test('return restores camera, time, chart, signal, branch, body and rate and sta
 test('inspection on a playing run restores the displayed frame paused; chart shares the 2 h cursor', () => {
   const p = create('coffee')
   p.play(0)
-  p.clock.tick(24000)
+  p.clock.tick(p.cut.seek(120)*1000)
   p.chart(true)
   const chart = p.current()
   assert.equal(chart.minutes, 120)
@@ -220,8 +225,13 @@ test('brain focus also slows the crossing and both structures while older bookma
   }
   brain.seek(18.6)
   const current=brain.snapshot()
-  assert.ok(current.source.endsWith('-brain2'))
-  const older={...current,source:current.source.slice(0,-7)}
+  assert.ok(current.source.endsWith('-brain2-flow1'))
+  const second={...current,source:current.source.slice(0,-6)}
+  const replay=session(coffee,second.plan,second)
+  assert.deepEqual(replay.snapshot(),second)
+  const cell=replay.cut.intervals.find(i=>i.id==='cell')!
+  assert.ok(Math.abs(cell.start-30*18.125/33.5)<1e-7)
+  const older={...second,source:second.source.slice(0,-7)}
   const restored=session(coffee,older.plan,older)
   const first=restored.cut.intervals.find(i=>i.id==='cell')!
   assert.ok(Math.abs(first.start-30*20/33.5)<1e-7)
@@ -229,4 +239,24 @@ test('brain focus also slows the crossing and both structures while older bookma
   assert.deepEqual(session(coffee,current.plan,current).snapshot(),current)
   assert.notEqual(brain.current().view,restored.current().view)
   assert.equal(brain.current().minutes,restored.current().minutes)
+})
+
+test('clearance has time for both cardiac passages without changing the biological samples',()=>{
+  const fresh=create('coffee')
+  const {cut}=fresh
+  const f=coffee.referencePeak
+  for(const [film,minutes]of [[0,0],[3.25,.1],[5.625,1],[9.125,8],[12.375,18],[15.875,f],[17.625,f],[19.375,f],[22.625,120],[27.5,420],[30,480]])
+    assert.equal(cut.frame(film).minutes,minutes)
+  for(const subject of ['coffee','energy drink']){
+    for(const focus of ['',' focus on brain']){
+      const plan=interpret(subject+focus,'female').plan!
+      const p=session(directed(plan.event),plan)
+      const liver=p.cut.intervals.find(s=>s.id==='liver')!
+      assert.ok(liver.end-liver.start>4.3)
+      p.replay('recirculation',.5,0)
+      const current=p.snapshot()
+      assert.deepEqual(session(p.event,current.plan,current).snapshot(),current)
+      assert.throws(()=>session(p.event,current.plan,{...current,source:current.source+'x'}),/changed/)
+    }
+  }
 })

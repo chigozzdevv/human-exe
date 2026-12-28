@@ -15,16 +15,17 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
   const run = event.model(halfLife ?? undefined, horizon)
   if (event.track && ((plan.selection ?? 0) !== event.selection || plan.horizon !== run.horizon))
     throw RangeError('Run does not match the selected source.')
-  const edition=plan.focus?event.journey?.editions?.[plan.focus]:undefined
-  const prior=edition&&!run.track&&saved?.source===run.id&&event.journey?.previousEdit
-  const cut=prior?prior(plan):event.direct(plan,'brainPeak' in run?run.brainPeak:undefined)
+  const peak='brainPeak' in run?run.brainPeak:undefined
+  const record=saved&&!run.track?{id:run.id,source:saved.source}:undefined
+  const edit=event.journey?.edit?.(plan,peak,record)
+  const cut=edit?.cut??event.direct(plan,peak)
   const clock = transport(cut.seconds)
   const state: Playback = {
     run, body, comparison: null, signal: event.track ? event.initialSignal : Object.keys(event.signals)[0],
     pose: neutral, view: null, chart: !event.depiction && !event.motion && !!event.track, clip: null,
   }
   if (plan.signal != null) signal(plan.signal)
-  const storage = persistence(event,plan,run,cut,prior?undefined:edition)
+  const storage = persistence(event,plan,run,cut,edit?.edition)
   let mark: Bookmark | null = null
   if (saved) {
     const restored = storage.load(saved)

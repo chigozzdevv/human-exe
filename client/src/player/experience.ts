@@ -42,8 +42,7 @@ interface Presentation extends Anatomy {
   revision?: (source:string) => Experience | undefined
   journey?: {
     warm?: readonly number[]
-    editions?:Record<string,string>
-    previousEdit?:(options:Direction)=>Film
+    edit?:(options:Direction,peak?:number,record?:{id:string,source:string})=>{cut:Film,edition?:string}
     sample: (frame:Frame) => Transport
     place?: (frame:Frame) => string
     cue: (frame:Frame) => string
@@ -119,6 +118,10 @@ export interface TourSpec {
   previousPrimary?:string
   liquid?:{dark:string,light:string}
 }
+interface TourEdit {
+  revision:string
+  extra:Record<string,number>
+}
 export interface Tour extends TourSpec {
   peakSeconds:number
   references: Body[]
@@ -131,7 +134,8 @@ export interface Tour extends TourSpec {
   subjects: Record<string, Subject>
   targets: Record<Body, Record<string, Lens>> & Record<string, Lens | Record<string, Lens>>
   views: Record<string, TourView>
-  emphasis?:Record<string,{revision:string,extra:Record<string,number>}>
+  emphasis?:Record<string,TourEdit>
+  clearance?:TourEdit
   archive?: Tour['stages']
   stages: { view: string, until: number | 'arrival' | 'peak' | 'returnStart' | 'returnEnd' | 'finish' | 'end',
     weight: number, chapter?: string, extended?: boolean }[]

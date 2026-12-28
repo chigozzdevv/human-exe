@@ -90,7 +90,7 @@ function recirculation(net:VascularModel,base:Framing,path:Handoff,portrait:numb
   const toward=path.renal
   const sweep=ease(path.t,.156,.454)
   const zoom=ease(toward,.048,.972)
-  const turn=ease(path.t+.47*toward,.34,1.164)
+  const turn=ease(path.t+.368*toward,.179,1.079)
   view.point(path.t,center,motion)
   if(toward){
     circuitPath(net,'renal').point(toward,center)
@@ -98,7 +98,7 @@ function recirculation(net:VascularModel,base:Framing,path:Handoff,portrait:numb
   }
   center.lerp(core,(.54+.18*sweep)*(1-ease(toward,0,.46)))
   const span=(.349-.106*sweep+.072*ease(path.t,.5,.689))*(.089/.315)**zoom
-  return approach(base,center,span*portrait,path.weight,.204+2.68*turn,.108)
+  return approach(base,center,span*portrait,path.weight,.228+2.72*turn,.108)
 }
 
 export function circuitPose(net:VascularModel,base:Framing,aspect:number,path:Handoff,motion:Motion,inlet?:number) {

@@ -8,7 +8,7 @@ import { cranial, detail as magnification, medicinePose, neuralPose, weights } f
 import { resistanceVisit } from '../muscle/resistance.ts'
 import { circuitLight,circuitPose } from '../medicine/circuit.ts'
 import { clearanceAt, intestinalPhase,transitAt } from '../../player/transit.ts'
-import { passageLight,organLight } from '../flow/course.ts'
+import { passageLight,organLight,renalLight } from '../flow/course.ts'
 import { vascularFlow } from '../medicine/transport.ts'
 import { endocrine,endocrinePose,closeup } from '../endocrine/index.ts'
 import { locate } from '../endocrine/fit.ts'
@@ -620,7 +620,9 @@ export function createAtlas(renderer: WebGLRenderer) {
       const light=link?circuitLight(a.vessels!,link):transit!=null?passageLight(a.vessels!,transit):opening?organLight(a.vessels!,opening):undefined
       const follow=escort?slides.corpus(a).illuminate(exit,escort*ease(link?.gastric??1,.471,.724),light)
         : hepatic&&auto?slides.hepatic(a).illuminate(action?.site==='sinusoid'?action.phase:transfer?.hepatic??auto.progress,light):undefined
-      const route=follow?.light??light
+      const entering=transfer?ease(transfer.kidney,.791,.843):1
+      const perfusion=filtering?entering*(1-ease(pose.span,.061,.129)):0
+      const route=renalLight(a.vessels!,perfusion,follow?.light??light)
       const aperture=transit==null?0:ease(transit,-.34,-.251)*(1-ease(transit,.086,.184))
       const through=guiding?auto.progress:link?.t??0
       const tracking=guiding?1:link?link.weight*(1-ease(link.gastric??link.brachial??link.renal,0,.41))*ease(link.entry?.progress??1,.47,.94):0

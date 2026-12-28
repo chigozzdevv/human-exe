@@ -3,6 +3,7 @@ import {
   type BufferGeometry, type WebGLRenderer, type OrthographicCamera, type WebGLRenderTarget,
 } from 'three'
 import type { Frame } from '#player'
+import { clearanceAt } from '../../player/transit.ts'
 import type { Field } from '../../simulation/oral.ts'
 import type { Filtration } from '../../simulation/nutrition.ts'
 import type { Medicine } from '../../simulation/medicine/index.ts'
@@ -28,7 +29,7 @@ export function renalView(frame?:Frame) {
   if(!frame) return 0
   if(['kidney','glomerulus','tubule','bladder','ureter'].includes(frame.view)) return 1
   if(frame.inspecting || frame.run.track || !frame.run.field) return 0
-  if(frame.view==='liver') return ease(frame.progress,.815,.883)
+  if(frame.view==='liver') return ease(clearanceAt(frame.progress).kidney,.79,.846)
   if(frame.view==='end') return 1-ease(frame.progress,.72,.96)
   return 0
 }
@@ -185,10 +186,12 @@ export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
       const same=!!side&&focus?.endsWith('_'+side.toLowerCase())
       const adjacent=part==='outlet'||part==='bladder'
       const paired=focus?.startsWith('ureter_')||focus?.startsWith('kidney_')
-      mesh.material.uniforms.strength.value=paired&&!same&&!adjacent?.46:1
+      const cortex=part==='kidney'&&mesh.renderOrder>0&&mesh.renderOrder<5
+      const section=cortex?1-.69*zoom:1
+      mesh.material.uniforms.strength.value=section*(paired&&!same&&!adjacent?.46:1)
     }
     const span=camera.top-camera.bottom
-    if(s||medicine||fluid)tissue.show(camera,renal.sides[1],pose,weight)
+    if(s||medicine||fluid)tissue.show(camera,renal.sides[1],pose,weight*(1-ease(span,.0036,.029)))
     else tissue.mesh.visible=false
     const coverage=ease(span,.00045,.0041)
     const sizeFactor=.011+.989*ease(span,.0016,.068)

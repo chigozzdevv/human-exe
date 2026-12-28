@@ -85,15 +85,15 @@ export function transitAt(v:Visit,route?:string):Handoff|undefined{
 
 const fraction=(p:number,a:number,b:number)=>Math.max(0,Math.min(1,(p-a)/(b-a)))
 const ramp=(u:number)=>u*u*(3-2*u)
-export const hepaticShare=.78
+export const hepaticShare=.7
 
 // The camera follows the venous outlet, pulmonary circuit and renal supply on the same source clock.
 export function clearanceAt(p:number) {
   const hepatic=Math.min(1,p/hepaticShare)
-  const kidney=.79+.21*fraction(p,.831,1)
-  const chest=fraction(p,.626,.777)
-  const supply=fraction(p,.777,.867)
-  const weight=ramp(fraction(p,.613,.669))*(1-ramp(fraction(p,.856,.892)))
+  const kidney=.79+.21*fraction(p,.806,1)
+  const chest=fraction(p,.561,.735)
+  const supply=fraction(p,.735,.851)
+  const weight=ramp(fraction(p,.55,.602))*(1-ramp(fraction(p,.84,.874)))
   const t=.143+(.699-.143)*chest
   const path:Handoff|undefined=weight>0?{t,weight,renal:supply,returning:true}:undefined
   const passage=path&&hepatic>=.802&&path.renal<.88?renalPassage(path):undefined
