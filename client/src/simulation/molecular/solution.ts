@@ -198,7 +198,9 @@ export function singleText({model}:Specimen){
       (chemical?' Ask for the free molecule to compare with '+compound(chemical).name+'.':'')
   }
   return model.name+' · '+chemicalSource(model)+'. One representative structure is magnified here. '+
-    (model.hydration?'The surrounding water molecules illustrate hydration. ':'')+'This view is independent of concentration.'
+    (model.hydration?'The surrounding water molecules illustrate hydration. ':'')+
+    (model.coordination?.length?'Cyan dots show metal coordination. ':'')+
+    (model.unspecifiedCharge?'The reference leaves the net charge unspecified. ':'')+'This view is independent of concentration.'
 }
 
 export function sampleText(v:Volume){

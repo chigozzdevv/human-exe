@@ -15,6 +15,8 @@ export interface Structure {
 }
 export type Compound=Structure&{
   aliases?:string[]
+  coordination?:number[][]
+  unspecifiedCharge?:boolean
   deposit?:{source:string,reference:Reference,target:string,chemical?:string,coordination?:number[][]}
   hydration?:{distance:number,count?:number,source:string}
   equivalence?:{unit:string,pmol:number,source:string}

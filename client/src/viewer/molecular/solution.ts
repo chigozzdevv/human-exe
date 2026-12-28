@@ -69,7 +69,7 @@ function suspension(s:Slide,model:Compound,copies:number){
   const {root,material}=atoms(s,shape,positions,0xf2b671,0,positions.length,{
     color:'color*=.83+.17*smoothstep(-14.,6.,P.z);',
   })
-  const pairs=model.deposit?.coordination
+  const pairs=model.deposit?.coordination??model.coordination
   if(pairs?.length){
     const marks=s.group(pairs.length*7,material)
     for(const [i,j]of pairs)for(let k=1;k<=7;k++){

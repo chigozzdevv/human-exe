@@ -277,7 +277,7 @@ test('a deposited component keeps its coordinates and cannot be used to infer a 
     const p=open(id,body,i)
     const list=p.event.specimens!
     const available=new Set(list.filter(s=>s.model.deposit).map(s=>s.name))
-    assert.ok(available.size,id+' '+i+' '+body)
+    assert.ok(list.some(({model})=>model.deposit?.chemical),id+' '+i+' '+body)
     const signals=p.event.depiction?.bindingSignals
     const views=Object.keys(p.event.views).filter(key=>/^(protein\d*|binding|receptor|adenosine|cyp)$/.test(key))
     for(const view of views)for(const key of view==='binding'&&signals?.size?new Set([p.current().signal,...signals.keys()]):[p.current().signal]){
@@ -317,7 +317,7 @@ test('a deposited component keeps its coordinates and cannot be used to infer a 
     assert.deepEqual([...available],[],id+' '+i+' '+body)
   }
   assert.ok(unique.size>=136)
-  assert.ok(linked.size>=123)
+  assert.ok(linked.size>=134)
 })
 
 test('the selected enzyme stays paired with its cofactor after saving and reopening',()=>{
@@ -369,5 +369,24 @@ test('carrier and channel structures distinguish the resolved chemical from the 
       reply(p,'Show the free molecule',0)
       assert.equal(p.current().solute?.name,key)
     }
+  }
+})
+test('metal coordination stays distinct from covalent bonds and an unspecified net charge',()=>{
+  const heme=compound('heme')
+  const fe=heme.atoms.findIndex(a=>a[0]==='FE')
+  assert.equal(chemicalFormula(heme),'C34H32FeN4O4')
+  assert.ok(heme.unspecifiedCharge)
+  assert.equal(heme.coordination?.length,4)
+  for(const [a,b]of heme.coordination!){
+    assert.deepEqual([heme.atoms[a][0],heme.atoms[b][0]],['FE','N'])
+  }
+  assert.ok(!heme.bonds.some(([a,b])=>a===fe||b===fe))
+  assert.equal(chemicalFormula(compound('ala-phe')),'C12H16N2O3')
+  for(const body of ['female','male']as const){
+    const p=open('coffee',body)
+    p.inspect('cyp')
+    assert.match(reply(p,'Isolate the cofactor',0),/Heme.*2HI4/)
+    assert.match(reply(p,'Show the free molecule',0),/metal coordination/)
+    assert.match(reply(p,'What is the chemical formula?',0),/net charge unspecified/)
   }
 })

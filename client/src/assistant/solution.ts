@@ -83,7 +83,8 @@ export function sampleAnswer(player:Player,text:string,now:number){
     if(/\b(formula|mol(?:ar|ecular) (?:weight|mass)|atomic composition)\b/.test(text)){
       if(v.model.deposit)return 'These coordinates may omit atoms. A full formula or molar mass cannot be calculated from the selection.'+
         (v.model.deposit.chemical?' Ask to see the free molecule.':'')
-      return v.model.name+' · '+chemicalFormula(v.model)+' · '+molarMass(v.model).toFixed(2)+' g/mol for the represented chemical form.'
+      return v.model.name+' · '+chemicalFormula(v.model)+' · '+molarMass(v.model).toFixed(2)+' g/mol for the represented chemical form.'+
+        (v.model.unspecifiedCharge?' The reference leaves the net charge unspecified.':'')
     }
     if(/\b(source|structure|what is bound|resolution|pdb|species)\b/.test(text))return singleText(v)
     if(/\b(calculated?|work this out|counted|why (?:so many|so few|none|zero))\b/.test(text)){

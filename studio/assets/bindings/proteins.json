@@ -836,7 +836,8 @@
   },
   "7PMW": {
     "group": {
-      "name": "Alanylphenylalanine"
+      "name": "Alanylphenylalanine",
+      "chemical": "ala-phe"
     },
     "name": "Human peptide transporter 1",
     "chains": [
@@ -1087,7 +1088,8 @@
   },
   "1TQN": {
     "group": {
-      "name": "Heme"
+      "name": "Heme",
+      "chemical": "heme"
     },
     "name": "Human cytochrome P450 3A4",
     "chains": [
@@ -1102,7 +1104,8 @@
   },
   "5WBG": {
     "group": {
-      "name": "Heme"
+      "name": "Heme",
+      "chemical": "heme"
     },
     "name": "Human cytochrome P450 2B6 variant",
     "chains": [
@@ -1719,7 +1722,8 @@
   },
   "5W0C": {
     "group": {
-      "name": "Heme"
+      "name": "Heme",
+      "chemical": "heme"
     },
     "name": "Human cytochrome P450 2C9 variant",
     "chains": [
@@ -1817,7 +1821,8 @@
   "2DN1": {
     "group": {
       "name": "Oxygen-bound heme",
-      "chemical": "oxygen"
+      "chemical": "oxygen",
+      "others": ["heme"]
     },
     "name": "Oxygenated adult human hemoglobin",
     "chains": [
@@ -1843,7 +1848,8 @@
   },
   "2DN2": {
     "group": {
-      "name": "Heme"
+      "name": "Heme",
+      "chemical": "heme"
     },
     "name": "Deoxygenated adult human hemoglobin",
     "chains": [
@@ -2240,7 +2246,8 @@
   },
   "3E4E": {
     "group": {
-      "name": "Heme"
+      "name": "Heme",
+      "chemical": "heme"
     },
     "name": "Human cytochrome P450 2E1",
     "chains": [
@@ -3937,7 +3944,8 @@
   },
   "4GQS": {
     "group": {
-      "name": "Heme"
+      "name": "Heme",
+      "chemical": "heme"
     },
     "name": "Human cytochrome P450 2C19",
     "chains": [
@@ -4391,7 +4399,8 @@
   },
   "3QM4": {
     "group": {
-      "name": "Heme"
+      "name": "Heme",
+      "chemical": "heme"
     },
     "name": "Human cytochrome P450 2D6",
     "chains": [
@@ -4578,7 +4587,8 @@
   },
   "1Z10": {
     "group": {
-      "name": "Heme"
+      "name": "Heme",
+      "chemical": "heme"
     },
     "name": "Human cytochrome P450 2A6",
     "chains": [
@@ -4609,7 +4619,8 @@
   "6MA7": {
     "group": {
       "name": "Fluconazole and heme",
-      "chemical": "fluconazole"
+      "chemical": "fluconazole",
+      "others": ["heme"]
     },
     "name": "Human CYP3A4 with fluconazole",
     "chains": [
@@ -4838,7 +4849,8 @@
   },
   "2HI4": {
     "group": {
-      "name": "Heme"
+      "name": "Heme",
+      "chemical": "heme"
     },
     "name": "Human cytochrome P450 1A2",
     "chains": [

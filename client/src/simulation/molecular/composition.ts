@@ -1,6 +1,6 @@
 import type { Compound } from './library.ts'
 
-const weights:Record<string,number>={C:12.011,H:1.008,N:14.007,O:15.999,S:32.06,CL:35.45,F:18.998,NA:22.99,P:30.974,CA:40.078,K:39.098,MG:24.305,ZN:65.38}
+const weights:Record<string,number>={C:12.011,H:1.008,N:14.007,O:15.999,S:32.06,CL:35.45,F:18.998,NA:22.99,P:30.974,CA:40.078,K:39.098,MG:24.305,ZN:65.38,FE:55.845}
 const valence:Record<string,number>={C:4,N:3,O:2,S:2}
 
 function composition(model:Compound){
@@ -32,6 +32,7 @@ export function chemicalFormula(model:Compound){
   const first=counts.C?['C','H']:[]
   const order=[...first,...Object.keys(counts).sort().filter(k=>!first.includes(k))]
   const formula=order.filter(el=>counts[el]).map(el=>el[0]+el.slice(1).toLowerCase()+(counts[el]>1?counts[el]:'')).join('')
+  if(model.unspecifiedCharge)return formula
   const charge=model.charges?.reduce((q,[,v])=>q+v,0)??0
   return formula+(charge?(Math.abs(charge)>1?'^'+Math.abs(charge):'')+(charge>0?'+':'−'):'')
 }

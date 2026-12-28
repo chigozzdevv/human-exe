@@ -1020,6 +1020,7 @@
     }
   },
   "2HI4": {
+    "compound": "heme",
     "ligand": "HEM",
     "copy": "B",
     "chains": "A",

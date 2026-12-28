@@ -21,13 +21,21 @@ export function dictionary(tag:string,text:string){
     if(xyz.some(x=>!Number.isFinite(+x)))throw Error('Missing ideal coordinate '+tag)
     return [el.toUpperCase(),...xyz.map(Number)]
   })
-  const bonds=table(text,'chem_comp_bond',['atom_id_1','atom_id_2','value_order']).map(([from,to,n])=>{
-    if(!index.has(from)||!index.has(to))throw Error('Invalid bond in '+tag)
-    return [index.get(from)!,index.get(to)!,order(n)]
-  })
-  if(!atoms.length||bonds.length<atoms.length-1)throw Error('Incomplete component '+tag)
-  const charges=table(text,'chem_comp_atom',['charge']).flatMap(([charge],i)=>+charge?[[i,+charge]]:[])
-  return {ccd:tag,sha256:digest(text),experimental,atoms,bonds,charges:charges.length?charges:undefined}
+  const labels=['atom_id_1','atom_id_2','value_order']
+  if(text.includes('_chem_comp_bond.pdbx_metal_coordination_flag'))labels.push('pdbx_metal_coordination_flag')
+  const bonds:number[][]=[],coordination:number[][]=[]
+  for(const [from,to,n,metal]of table(text,'chem_comp_bond',labels)){
+    const a=index.get(from),b=index.get(to)
+    if(a==null||b==null)throw Error('Invalid bond in '+tag)
+    if(metal==='Y')coordination.push([a,b])
+    else bonds.push([a,b,order(n)])
+  }
+  if(!atoms.length||bonds.length+coordination.length<atoms.length-1)throw Error('Incomplete component '+tag)
+  const chargeRows=table(text,'chem_comp_atom',['charge'])
+  const charges=chargeRows.flatMap(([charge],i)=>+charge?[[i,+charge]]:[])
+  const partialCharge=chargeRows.some(([q])=>q==='?'||q==='.')
+  return {ccd:tag,sha256:digest(text),experimental,atoms,bonds,charges:charges.length?charges:undefined,
+    coordination:coordination.length?coordination:undefined,unspecifiedCharge:partialCharge||undefined}
 }
 
 export type Protonated={name:string,cid:number,template:string,protonate:string[],sha256:string}

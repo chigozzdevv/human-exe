@@ -1300,5 +1300,26 @@
     ],
     "ccd": "AKG",
     "sha256": "82b8924b478f8f9efa0b5c907a65c58b8153f7af0afb137d02a4bfb363874cc6"
+  },
+  "heme": {
+    "name": "Heme",
+    "aliases": [
+      "heme b",
+      "haem",
+      "iron protoporphyrin",
+      "protoporphyrin IX containing iron"
+    ],
+    "ccd": "HEM",
+    "sha256": "4f9e9172890efd65afce1899e7d90c051c2e70168fddd7286e766bbd0a1bab82"
+  },
+  "ala-phe": {
+    "name": "L-Alanyl-L-phenylalanine",
+    "aliases": [
+      "alanylphenylalanine",
+      "ala phe",
+      "alaphe"
+    ],
+    "cid": 96814,
+    "sha256": "f8a0e8b750d96e43072515490108354746923c2002f439c0cad9cfe21df69ea3"
   }
 }
