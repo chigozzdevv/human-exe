@@ -242,3 +242,37 @@ test('a different chemical never inherits the previous sample geometry',()=>{
   travel.select(sample,drug)
   assert.equal(travel.sample(0,false)?.pair,'compare')
 })
+
+test('focusing atoms on a visible protein stays in its molecular frame on both bodies',()=>{
+  let checked=0
+  for(const body of ['female','male'] as const)for(const [id,record]of library)for(const index of record.tracks.keys()){
+    const event=resolve(id,index)
+    if(!event.depiction?.clips)continue
+    const player=session(event,interpret(id,body,index).plan!)
+    for(const [key,[a,b]]of Object.entries(event.depiction.clips)){
+      if(!/^protein\d*$/.test(key))continue
+      player.seek((a+b)*.5*player.cut.seconds)
+      const current=capture(player)
+      const stage=current.observation!.molecular!
+      if(stage.overlap)continue
+      assert.equal(stage.weight,1,id+' '+key)
+      player.inspect(key,true)
+      const detail=capture(player),travel=inspection()
+      travel.select(current,detail)
+      const start=travel.sample(0,false)!
+      assert.equal(start.contact?.id,stage.id,id+' '+key)
+      assert.equal(start.contact?.camera,stage.camera)
+      assert.equal(start.host,undefined)
+      assert.equal(start.crossing,undefined)
+      const mid=travel.sample(82,false)!
+      assert.equal(mid.base.frame.pose,current.frame.pose)
+      player.restore()
+      travel.select(detail,capture(player))
+      const back=travel.sample(82,false)!
+      assert.equal(back.position,mid.position)
+      assert.equal(back.contact?.id,stage.id)
+      checked++
+    }
+  }
+  assert.ok(checked>400)
+})

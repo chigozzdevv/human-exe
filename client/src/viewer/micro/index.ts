@@ -356,12 +356,14 @@ export function microscope(renderer:WebGLRenderer) {
     const lens=closeup(frame)
     if(!lens?.weight)return
     if(lens.tissue==='liver') {
-      const {phase:p}=lens
+      const incoming=frame.inspecting&&frame.view==='cyp'&&advance!=null
+      const p=incoming ? .409+(lens.phase-.409)*ease(advance,.16,.95):lens.phase
       const blood:Render=out=>hepatic(a).draw(renderer,out,frame,sample,p,clock,mount)
-      const active=sample.reaction==='N3-demethylation'&&(frame.inspecting||(sample.balance?.formation??sample.rate)>0)
-      if(!active||p<=.516||p>=.709)return select(lens.weight,blood)
+      const active=frame.inspecting||(sample.balance?.formation??sample.rate)>0
+      const structure=active&&sample.place==='cyp'?sample.enzyme:undefined
+      if(!active||sample.reaction!=='N3-demethylation'||p<=.516||p>=.709)return select(lens.weight,blood,undefined,structure)
       const molecule:Render=out=>product().draw(renderer,out,frame,p)
-      return select(ease(p,.516,.565)*(1-ease(p,.652,.709)),molecule,blood)
+      return select(ease(p,.516,.565)*(1-ease(p,.652,.709)),molecule,blood,structure)
     }
     if(lens.tissue==='gut'&&a.digestive)
       return select(lens.weight,out=>villus(a).draw(renderer,out,frame,sample,lens.phase,clock,mount))

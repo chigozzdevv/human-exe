@@ -1,7 +1,19 @@
+import type { Pose } from '#player'
 import type { Scene } from '../../simulation/molecular/library.ts'
 import { ease } from '../atlas/journey.ts'
 
 type Environment=Scene['environment']
+
+export function orbitBetween(a:Pose,b:Pose,t:number):Pose{
+  const turn=b.yaw-a.yaw
+  return {
+    yaw:a.yaw+Math.atan2(Math.sin(turn),Math.cos(turn))*t,
+    pitch:a.pitch+(b.pitch-a.pitch)*t,
+    zoom:a.zoom*(b.zoom/a.zoom)**t,
+    panX:(a.panX??0)*(1-t)+(b.panX??0)*t,
+    panY:(a.panY??0)*(1-t)+(b.panY??0)*t,
+  }
+}
 
 // All extents share the angstrom coordinate system of the resolved protein.
 const landscape:Record<Environment,number>={

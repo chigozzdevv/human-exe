@@ -457,7 +457,14 @@ export function createAtlas(renderer: WebGLRenderer) {
       }
     }
     try{
-      if(path.pair){
+      const contact=path.contact
+      if(contact&&stage){
+        const model=molecules.prepare(stage)
+        const adjust=(out:WebGLRenderTarget|null,original:boolean)=>model.draw(renderer,out,frame,
+          {phase:stage.camera,local:stage.local,host:stage.host},
+          {frame:base.frame,phase:contact.camera,local:contact.local,progress:position,original})
+        crossing.mix(()=>adjust(null,true),out=>adjust(out,false),weight,true)
+      }else if(path.pair){
         const lens=molecules.solution
         const step=path.pair==='isolate'?specimenFocus(base.frame,frame,position):undefined
         crossing.mix(()=>lens.show(renderer,base.frame,null,step),out=>lens.show(renderer,frame,out,step),weight,true)

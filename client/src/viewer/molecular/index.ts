@@ -12,9 +12,12 @@ import { specimens } from './comparison.ts'
 import { curvature,leafletField } from './boundary.ts'
 import { sampleLens } from './solution.ts'
 import { waterColumn } from './water.ts'
-import { magnification } from './scale.ts'
+import { magnification,orbitBetween } from './scale.ts'
 import { fluid } from './field.ts'
 import { fold,proteinSpace } from './fold.ts'
+
+interface Lens {phase:number,local?:boolean,cell?:CellFrame,host?:string,approach?:number}
+interface Refocus {frame:Frame,phase:number,local:boolean,progress:number,original:boolean}
 
 function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment'|'vicinity'|'orient'|'omitLigand'|'mode'|'comparison'|'permeation'>) {
   const space=proteinSpace(structure,script.comparison?protein(script.comparison):undefined,script.omitLigand)
@@ -33,11 +36,10 @@ function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment
     script.vicinity==='brush'||script.vicinity==='lumen'||script.vicinity==='emulsion'?0x2e171c:
     script.environment==='nucleus'||script.vicinity==='secretory'?0x20182b:0x09222a)
   const medium=new Color(0x091825)
-  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,step:Pick<Molecular,'phase'> & {local?:boolean,cell?:CellFrame,host?:string,approach?:number}){
+  function framing(frame:Frame,step:Lens,aspect:number){
     const focusAtoms=frame.pose.atomic
     const free=!!script.compounds?.length
     const t=focusAtoms?(free?.39:.55):step.phase
-    const aspect=renderer.domElement.clientWidth/renderer.domElement.clientHeight
     const {span:wide,away:entering,contact}=magnification(script.environment,t,broad,aspect,step.local)
     const detail=free?ease(t,.204,.364)*(1-ease(t,.83,.938)):contact
     const focus=ease(t,.292,.375)*(1-ease(t,.49,.655))
@@ -50,8 +52,6 @@ function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment
     if(script.vicinity==='brush')center.y-=1190*opening
     if(script.vicinity==='emulsion')center.y-=547*opening
     if(script.vicinity==='secretory'&&structure.membrane)center.y-=978*opening
-    const background=s.scene.background as Color
-    background.copy(medium).lerp(siteColor,ease(wide,109,1240))
     const presenting=script.compounds?.length?ease(t,.383,.554)*(1-ease(t,.81,.93)):0
     const stream=column?.move(t)??0
     const steady=(1-(script.mode==='conversion'||script.mode==='cleavage'?1:.86)*presenting)*(1-near)
@@ -70,6 +70,32 @@ function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment
       span=extent*(span/extent)**ease(progress,.69,1)
       center.lerp(pivot,1-ease(progress,.33,1))
     }
+    return {span,wide,yaw,pitch,detail,near,stream}
+  }
+  const saved=point()
+  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,step:Lens,contact?:Refocus){
+    const aspect=renderer.domElement.clientWidth/renderer.domElement.clientHeight
+    let pose
+    if(contact){
+      const first={phase:contact.phase,local:contact.local}
+      const a=framing(contact.original?frame:contact.frame,contact.original?step:first,aspect)
+      saved.copy(center)
+      const b=framing(contact.original?contact.frame:frame,contact.original?first:step,aspect)
+      const t=ease(contact.progress)
+      const k=contact.original?1-t:t
+      const mix=(x:number,y:number)=>x+(y-x)*k
+      const extra=Math.max(0,center.distanceTo(saved)*.77-.5*Math.max(a.span,b.span))
+      center.lerp(saved,1-k)
+      pose={
+        span:a.span*(b.span/a.span)**k+4*extra*k*(1-k),
+        wide:a.wide*(b.wide/a.wide)**k,yaw:mix(a.yaw,b.yaw),pitch:mix(a.pitch,b.pitch),
+        detail:mix(a.detail,b.detail),near:mix(a.near,b.near),stream:mix(a.stream,b.stream),
+      }
+      frame={...frame,pose:orbitBetween(contact.frame.pose,frame.pose,t)}
+    }else pose=framing(frame,step,aspect)
+    const {span,wide,yaw,pitch,detail,near,stream}=pose
+    const background=s.scene.background as Color
+    background.copy(medium).lerp(siteColor,ease(wide,109,1240))
     direction.setFromSphericalCoords(1,Math.PI/2-pitch-frame.pose.pitch,yaw+frame.pose.yaw)
     boundary?.(span,frame.film)
     display(direction,detail,near,stream,center)

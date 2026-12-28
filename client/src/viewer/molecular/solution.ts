@@ -4,6 +4,7 @@ import type { Compound } from '../../simulation/molecular/library.ts'
 import { scatter } from '../flow/particles.ts'
 import { point,slide,type Slide } from '../micro/slide.ts'
 import { ease } from '../atlas/journey.ts'
+import { orbitBetween } from './scale.ts'
 import { atoms,coordinates,orientation } from './atoms.ts'
 import { shell } from './hydration.ts'
 
@@ -36,15 +37,8 @@ const cloudSpan=85
 
 export function specimenFocus(volume:Frame,solute:Frame,progress:number){
   if(!volume.volume?.count||volume.volume.model!==solute.solute?.model)return
-  const a=volume.pose,b=solute.pose,t=ease(progress)
-  const turn=b.yaw-a.yaw
-  const pose={
-    yaw:a.yaw+Math.atan2(Math.sin(turn),Math.cos(turn))*t,
-    pitch:a.pitch+(b.pitch-a.pitch)*t,
-    zoom:a.zoom*(b.zoom/a.zoom)**t,
-    panX:(a.panX??0)*(1-t)+(b.panX??0)*t,
-    panY:(a.panY??0)*(1-t)+(b.panY??0)*t,
-  }
+  const t=ease(progress)
+  const pose=orbitBetween(volume.pose,solute.pose,t)
   const span=cloudSpan*(singleSpan/cloudSpan)**t
   return {span,pose,focus:ease(progress,.25,.967)}
 }
