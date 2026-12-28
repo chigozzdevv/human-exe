@@ -37,13 +37,13 @@ Start **Alcohol** and ask “Show me alcohol dehydrogenase”. Follow it with �
 
 Start **Paracetamol** and select a preparation. Try “Show me CYP2E1”, “Show me one molecule of NAPQI” and “Show me glutathione conjugation”. The [liver and kidney views](human.md#event-paracetamol) distinguish parallel metabolic pathways from the single measured or calculated signal that accompanies a scene.
 
-In any run, ask “Show me what happens at the molecular level”. You can rotate the structure, ask “What molecule is this?” and use “Show me the closest atoms” to inspect a deposited contact or a named landmark. Use “Where does the structure come from?” to check the reference.
+In any run, ask “Show me what happens at the molecular level”. Rotate the structure and ask “Show me the closest atoms”. At a site with resolved components, “Isolate the bound ligand” keeps their deposited positions. “Show me the free molecule” switches to the linked chemical reference when available. Ask “What is the formula?” or “Where does the structure come from?” Then use “Go back” to return to the original time and camera.
 
 ## Scope
 
 The [catalog](folder.md#index) contains 117 events and 146 runs on the female and male reference bodies. Every run includes anatomical playback, molecular inspection, replay and a return to the original moment. A selected reference changes the anatomy. The source protocol supplies the physiological measurements.
 
-For 83 events, one or more runs have absolute concentration data linked to a chemical structure. Ask “Show me a molecular sample” to see the estimated count in a stated volume. “Show me one molecule” opens a representative structure independently of concentration. [Methods and limits](human.md#coverage) explain when a measurement supports these views.
+In 85 events, at least one preparation has an absolute concentration linked to a chemical structure. Regular human insulin has a separate conversion from activity units. Ask “Show me a sample here” to see an estimated count in a stated volume when a suitable reading exists. The other 31 events support inspection without counts. [Methods and limits](human.md#coverage) explain the distinction.
 
 The coffee example uses a fixed 100 mg caffeine input. A second drink uses the same engine. The other runs combine recorded simulations, published measurements, local models and illustrative anatomy. In 134 runs a [blood signal](human.md#vessels) drives transport. Where only one blood curve is available, the model estimates its distribution through the circulation. Marker density and brightness reflect the local signal. Visible particles represent relative exposure and have no fixed molecule count. A receptor view can compare deposited structures without measuring how many receptors are occupied.
 

@@ -64,9 +64,10 @@ A run qualifies for the library when it has a bounded numerical record or calcul
 
 - **Two directed journeys** use the caffeine transport calculation, paired adenosine and caffeine complexes and a separate hepatic enzyme view.
 - **115 events** use a [shared sequence of molecular views](client/src/simulation/molecular/program.ts) at named points in the body. A preparation may select different reactions or measurements. Within this group, 53 events include a dedicated binding step. The others use combinations of transporters, enzymes, channels, signaling structures and chemical comparisons.
-- **83 events** have absolute concentrations linked to specific chemicals in at least one preparation. The [sample calculation](client/src/simulation/molecular/solution.ts) uses these values to estimate counts in a small volume. The remaining 34 events support rotation, close inspection and replay with the available measurements. A percent change, clinical score or amount without a volume cannot establish molecular density.
+- **Every preparation** includes at least one comparison between a deposited component and a separate chemical structure. The [library](data/parameters/molecular/) contains 205 chemical structures and 201 reusable scenes. The 137 selections from experimental coordinates include drugs, reaction partners, cofactors, fragments, ions and water. Of these, 135 have a matching reference for comparison. An acarbose-derived oligosaccharide and the first five residues of β-endorphin remain isolated selections.
+- **86 events** across 89 preparations support [small-volume estimates](client/src/simulation/molecular/solution.ts). In 85 events an absolute concentration is available for a known chemical. The regular human insulin run uses [an activity conversion](https://pmc.ncbi.nlm.nih.gov/articles/PMC6501531/) of 6 pmol/L per mU/L. The other 31 events support inspection and replay without counts. A percentage, clinical score or amount without a volume cannot establish molecular density.
 
-The same controls work across the library. Scientific resolution varies by mechanism. An experimental reference can establish a bound pose. A predicted fold, tissue measurement or concentration alone cannot.
+The same controls work across the library. Scientific resolution varies by mechanism. An experimental reference can establish a bound pose. A predicted fold, tissue measurement or concentration alone cannot. The chemical structure in a sample can illustrate one form of a compound measured as a mixture. For example, the ketamine trace combines enantiomers and the structural example uses S-ketamine. The trace cannot establish the concentration of that enantiomer alone.
 
 The [event index](folder.md#index) links to the underlying files. [Catalog checks](client/scripts/catalog.ts) compare the published entries to the actual definitions, run selections and measurements.
 
@@ -146,6 +147,10 @@ The [command handler](client/src/assistant/reply.ts) and [scene context](client/
 | “Show me the closest atoms” | A close-up of a measured separation in the reference, or a named residue if a ligand was omitted. |
 | “Where does the structure come from?” | The active reference and its limitations. Where available, ask about species, resolution and experimental method. |
 | “Show me a single molecule” | A rotatable reference structure. A chemical name can select another structure present in this event. |
+| “Isolate the bound ligand” | At a site with deposited atoms, remove the surrounding protein and preserve the selected coordinates. An enzyme can contain a cofactor, an analogue or a fragment. |
+| “Show me the free molecule” | Open a separate chemical reference for the resolved component. Its protonation, conformation and completeness can differ from the protein-bound form. |
+| “What is the chemical formula?” | Composition and molar mass of a complete chemical reference. Selected deposited atoms can be incomplete, so no formula is inferred from them. |
+| “Show me a sample here” | Look up a concentration tied to the selected substance and site at the current instant. An unsupported product stays unquantified. |
 | “Show a sample of liver acetaldehyde” | In the alcohol run, an estimated number in a small volume using the current liver reading. |
 | “Replay the molecular sample at half speed” | Changes in the selected sample over the run, with the volume held fixed. |
 | “Go back” | The bookmarked time, rate, camera and body. |
@@ -322,6 +327,7 @@ Every [molecular scene](data/parameters/molecular/scenes.json) names its host en
 | Tissue | Cortical scenes register a local neuron and selected [H01](https://h01-release.storage.googleapis.com/landing.html) electron microscopy sections. Liver scenes enter representative reticulum or mitochondrial cutaways. | The microscopy identifies structure in a specimen. Animated traffic is illustrative. |
 | Protein | The [coordinate importer](client/scripts/molecules/structure.ts) extracts selected chains, ligands, nearby residues, backbone traces and reported metal coordination. Membrane orientation uses annotated spans. | Deposited structures retain their species, construct and experimental context. Predicted folds and omitted ligands are identified in the explanation. |
 | Atomic contacts | The [contact calculation](client/src/simulation/molecular/contacts.ts) distinguishes deposited coordination, candidate polar contacts and nearest heavy atoms. | A separation in ångströms describes the selected coordinates. Proximity does not determine bond strength, affinity or occupancy. |
+| Deposited atoms | The [selection](client/src/simulation/molecular/solution.ts) preserves the selected atom order and geometry. A separate reference can include modeled hydrogens, [peptide extensions](client/scripts/molecules/extension.ts) and [lipid conformations](client/scripts/molecules/lipid.ts). | A structural comparison cannot determine the proportion of molecules bound in a living organ. Missing coordinates remain absent from the deposited view. |
 | Chemical change | The [correspondence builder](client/scripts/molecules/mapping.ts) matches atoms across a transformation. The [rigid alignment](client/src/viewer/molecular/align.ts) preserves handedness. Hydrolysis can separate two products. | The comparison highlights chemical differences. Intermediates, proton transfers and cofactors appear only where documented. |
 | Water | [Pore tracing](client/scripts/molecules/water.ts) fits a path through the selected aquaporin using channel landmarks and distances to its walls. | Water molecules move through the pore as a geometric illustration. Their speed and spacing do not measure single-channel flux. |
 
@@ -771,11 +777,13 @@ The product model combines separate studies and extrapolates beyond eight hours.
 
 **Molecular views** · [UGT2B15 cofactor domain (6IPB)](https://www.rcsb.org/structure/6IPB) · [Sulfotransferase 1A1 (1LS6)](https://www.rcsb.org/structure/1LS6) · [Cytochrome P450 2E1 (3E4E)](https://www.rcsb.org/structure/3E4E) · [Glutathione conjugation (6ATO)](https://www.rcsb.org/structure/6ATO) · [Mercapturic acid pathway (6XPC)](https://www.rcsb.org/structure/6XPC) · [MRP4 transporter (8BJF)](https://www.rcsb.org/structure/8BJF)
 
-**Concentration samples** · Paracetamol
+**Deposited components** · 3′-Phosphoadenosine 5′-phosphate · Heme · Glutathione
+
+**Reference structures for concentration samples** · Paracetamol
 
 Tablet exposure cannot predict pain relief or injury.
 
-[PK-Sim](https://github.com/Open-Systems-Pharmacology/Paracetamol-Model) · [Food comparison](https://pmc.ncbi.nlm.nih.gov/articles/PMC9232434/) · [Snapshot](https://github.com/Open-Systems-Pharmacology/Paracetamol-Model/blob/25c711511186ca64432a52320afa06f4a152f05e/Paracetamol-Model.json) · [Product turnover](https://doi.org/10.1007/s40262-015-0357-0) · [Urinary pathways](https://pmc.ncbi.nlm.nih.gov/articles/PMC4498995/) · [Cysteine conjugate acetylation](https://pmc.ncbi.nlm.nih.gov/articles/PMC2881811/) · [Renal transport](https://pubmed.ncbi.nlm.nih.gov/6491906/) · [Tubule localization](https://pubmed.ncbi.nlm.nih.gov/11856762/) · [UGT2B15 cofactor domain](https://pmc.ncbi.nlm.nih.gov/articles/PMC5562097/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Paracetamol](https://pubchem.ncbi.nlm.nih.gov/compound/1983) · [PubChem · Paracetamol glucuronide](https://pubchem.ncbi.nlm.nih.gov/compound/83944) · [Sulfotransferase 1A1](https://pmc.ncbi.nlm.nih.gov/articles/PMC4819960/) · [PubChem · Paracetamol sulfate](https://pubchem.ncbi.nlm.nih.gov/compound/83939) · [Cytochrome P450 2E1](https://pmc.ncbi.nlm.nih.gov/articles/PMC5489132/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [PubChem · NAPQI](https://pubchem.ncbi.nlm.nih.gov/compound/39763) · [Glutathione conjugation](https://pmc.ncbi.nlm.nih.gov/articles/PMC5765191/) · [PubChem · Paracetamol–glutathione](https://pubchem.ncbi.nlm.nih.gov/compound/83998) · [Mercapturic acid pathway](https://pmc.ncbi.nlm.nih.gov/articles/PMC7173497/) · [PubChem · Paracetamol–cysteine](https://pubchem.ncbi.nlm.nih.gov/compound/171264) · [PubChem · Paracetamol mercapturate](https://pubchem.ncbi.nlm.nih.gov/compound/83967) · [MRP4 transporter](https://pmc.ncbi.nlm.nih.gov/articles/PMC7415487/) · [UniProt · O15439](https://www.uniprot.org/uniprotkb/O15439)
+[PK-Sim](https://github.com/Open-Systems-Pharmacology/Paracetamol-Model) · [Food comparison](https://pmc.ncbi.nlm.nih.gov/articles/PMC9232434/) · [Snapshot](https://github.com/Open-Systems-Pharmacology/Paracetamol-Model/blob/25c711511186ca64432a52320afa06f4a152f05e/Paracetamol-Model.json) · [Product turnover](https://doi.org/10.1007/s40262-015-0357-0) · [Urinary pathways](https://pmc.ncbi.nlm.nih.gov/articles/PMC4498995/) · [Cysteine conjugate acetylation](https://pmc.ncbi.nlm.nih.gov/articles/PMC2881811/) · [Renal transport](https://pubmed.ncbi.nlm.nih.gov/6491906/) · [Tubule localization](https://pubmed.ncbi.nlm.nih.gov/11856762/) · [UGT2B15 cofactor domain](https://pmc.ncbi.nlm.nih.gov/articles/PMC5562097/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Paracetamol](https://pubchem.ncbi.nlm.nih.gov/compound/1983) · [PubChem · Paracetamol glucuronide](https://pubchem.ncbi.nlm.nih.gov/compound/83944) · [Sulfotransferase 1A1](https://pmc.ncbi.nlm.nih.gov/articles/PMC4819960/) · [3′-Phosphoadenosine 5′-phosphate · A3P](https://www.rcsb.org/ligand/A3P) · [PubChem · Paracetamol sulfate](https://pubchem.ncbi.nlm.nih.gov/compound/83939) · [Cytochrome P450 2E1](https://pmc.ncbi.nlm.nih.gov/articles/PMC5489132/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · NAPQI](https://pubchem.ncbi.nlm.nih.gov/compound/39763) · [Glutathione conjugation](https://pmc.ncbi.nlm.nih.gov/articles/PMC5765191/) · [Glutathione · GSH](https://www.rcsb.org/ligand/GSH) · [PubChem · Paracetamol–glutathione](https://pubchem.ncbi.nlm.nih.gov/compound/83998) · [Mercapturic acid pathway](https://pmc.ncbi.nlm.nih.gov/articles/PMC7173497/) · [PubChem · Paracetamol–cysteine](https://pubchem.ncbi.nlm.nih.gov/compound/171264) · [PubChem · Paracetamol mercapturate](https://pubchem.ncbi.nlm.nih.gov/compound/83967) · [MRP4 transporter](https://pmc.ncbi.nlm.nih.gov/articles/PMC7415487/) · [UniProt · O15439](https://www.uniprot.org/uniprotkb/O15439)
 
 <a id="event-ibuprofen"></a>
 
@@ -791,11 +799,13 @@ Exposure and tissue context · Oral tablet · [Definition](data/events/medicines
 
 **Molecular views** · [Ibuprofen hydroxylation (1R9O)](https://www.rcsb.org/structure/1R9O) · [Ibuprofen on albumin (2BXG)](https://www.rcsb.org/structure/2BXG) · [Prostaglandin synthesis (4AL0)](https://www.rcsb.org/structure/4AL0) · [Ibuprofen · murine cyclooxygenase-2 (4PH9)](https://www.rcsb.org/structure/4PH9)
 
+**Deposited components** · Ibuprofen · Glutathione
+
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 No pain relief or individual dose prediction.
 
-[Food comparison](https://pubmed.ncbi.nlm.nih.gov/25784216/) · [Paper](https://doi.org/10.1007/s13318-022-00766-9) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Morse_2022_ibuprofen.R) · [Ibuprofen hydroxylation](https://pubmed.ncbi.nlm.nih.gov/18787056/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · S-ibuprofen](https://pubchem.ncbi.nlm.nih.gov/compound/39912) · [PubChem · S-2-hydroxyibuprofen](https://pubchem.ncbi.nlm.nih.gov/compound/12617415) · [Conformer · S-2-hydroxyibuprofen](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/00C086C700000003/SDF) · [Prostaglandin synthesis](https://pmc.ncbi.nlm.nih.gov/articles/PMC1174970/) · [UniProt · O14684](https://www.uniprot.org/uniprotkb/O14684) · [PubChem · Prostaglandin H₂](https://pubchem.ncbi.nlm.nih.gov/compound/445049) · [Conformer · Prostaglandin H₂](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0006CA790000001B/SDF) · [PubChem · Prostaglandin E₂](https://pubchem.ncbi.nlm.nih.gov/compound/5280360) · [Conformer · Prostaglandin E₂](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0050926800000014/SDF)
+[Food comparison](https://pubmed.ncbi.nlm.nih.gov/25784216/) · [Paper](https://doi.org/10.1007/s13318-022-00766-9) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Morse_2022_ibuprofen.R) · [Ibuprofen hydroxylation](https://pubmed.ncbi.nlm.nih.gov/18787056/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · S-ibuprofen](https://pubchem.ncbi.nlm.nih.gov/compound/39912) · [PubChem · S-2-hydroxyibuprofen](https://pubchem.ncbi.nlm.nih.gov/compound/12617415) · [Conformer · S-2-hydroxyibuprofen](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/00C086C700000003/SDF) · [Prostaglandin synthesis](https://pmc.ncbi.nlm.nih.gov/articles/PMC1174970/) · [UniProt · O14684](https://www.uniprot.org/uniprotkb/O14684) · [Glutathione · GSH](https://www.rcsb.org/ligand/GSH) · [PubChem · Prostaglandin H₂](https://pubchem.ncbi.nlm.nih.gov/compound/445049) · [Conformer · Prostaglandin H₂](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0006CA790000001B/SDF) · [PubChem · Prostaglandin E₂](https://pubchem.ncbi.nlm.nih.gov/compound/5280360) · [Conformer · Prostaglandin E₂](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0050926800000014/SDF)
 
 <a id="event-aspirin"></a>
 
@@ -810,7 +820,9 @@ Exposure and tissue context · Enteric-coated tablet or capsule · [Definition](
 
 **Molecular views** · [Aspirin hydrolysis (prediction)](https://alphafold.ebi.ac.uk/entry/O00748) · [Cyclooxygenase acetylation (5F19)](https://www.rcsb.org/structure/5F19) · [Salicylate · human cyclooxygenase-2 (5F1A)](https://www.rcsb.org/structure/5F1A)
 
-**Concentration samples** · Aspirin, Salicylate
+**Deposited components** · Salicylate
+
+**Reference structures for concentration samples** · Aspirin, Salicylate
 
 Five-day study protocol. No generic single-tablet or platelet prediction.
 
@@ -826,11 +838,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/pain/d
 
 **Molecular views** · [Diclofenac hydroxylation (1R9O)](https://www.rcsb.org/structure/1R9O) · [Diclofenac on albumin (4Z69)](https://www.rcsb.org/structure/4Z69) · [Prostaglandin synthesis (4AL0)](https://www.rcsb.org/structure/4AL0) · [Diclofenac · murine cyclooxygenase-2 (1PXX)](https://www.rcsb.org/structure/1PXX)
 
-**Concentration samples** · Diclofenac
+**Deposited components** · Diclofenac · Glutathione
+
+**Reference structures for concentration samples** · Diclofenac
 
 Actual residence varies. The model does not measure pain relief.
 
-[Playback reference](https://doi.org/10.1208/s12248-012-9324-y) · [diclofenac model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Henin_2012_diclofenac.R) · [Paper](https://doi.org/10.1038/s41540-018-0062-3) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Thiel_2018_diclofenac_painrelief.R) · [Diclofenac hydroxylation](https://pubmed.ncbi.nlm.nih.gov/11829203/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Diclofenac](https://pubchem.ncbi.nlm.nih.gov/compound/3033) · [PubChem · 4′-Hydroxydiclofenac](https://pubchem.ncbi.nlm.nih.gov/compound/116545) · [Prostaglandin synthesis](https://pmc.ncbi.nlm.nih.gov/articles/PMC1174970/) · [UniProt · O14684](https://www.uniprot.org/uniprotkb/O14684) · [PubChem · Prostaglandin H₂](https://pubchem.ncbi.nlm.nih.gov/compound/445049) · [Conformer · Prostaglandin H₂](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0006CA790000001B/SDF) · [PubChem · Prostaglandin E₂](https://pubchem.ncbi.nlm.nih.gov/compound/5280360) · [Conformer · Prostaglandin E₂](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0050926800000014/SDF)
+[Playback reference](https://doi.org/10.1208/s12248-012-9324-y) · [diclofenac model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Henin_2012_diclofenac.R) · [Paper](https://doi.org/10.1038/s41540-018-0062-3) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Thiel_2018_diclofenac_painrelief.R) · [Diclofenac hydroxylation](https://pubmed.ncbi.nlm.nih.gov/11829203/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Diclofenac](https://pubchem.ncbi.nlm.nih.gov/compound/3033) · [PubChem · 4′-Hydroxydiclofenac](https://pubchem.ncbi.nlm.nih.gov/compound/116545) · [Prostaglandin synthesis](https://pmc.ncbi.nlm.nih.gov/articles/PMC1174970/) · [UniProt · O14684](https://www.uniprot.org/uniprotkb/O14684) · [Glutathione · GSH](https://www.rcsb.org/ligand/GSH) · [PubChem · Prostaglandin H₂](https://pubchem.ncbi.nlm.nih.gov/compound/445049) · [Conformer · Prostaglandin H₂](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0006CA790000001B/SDF) · [PubChem · Prostaglandin E₂](https://pubchem.ncbi.nlm.nih.gov/compound/5280360) · [Conformer · Prostaglandin E₂](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0050926800000014/SDF)
 
 <a id="event-naproxen"></a>
 
@@ -843,11 +857,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/pain/n
 
 **Molecular views** · [Naproxen on albumin (2VDB)](https://www.rcsb.org/structure/2VDB) · [Prostaglandin synthesis (4AL0)](https://www.rcsb.org/structure/4AL0) · [Naproxen · murine cyclooxygenase-2 (3NT1)](https://www.rcsb.org/structure/3NT1) · [Naproxen demethylation (1R9O)](https://www.rcsb.org/structure/1R9O)
 
-**Concentration samples** · Naproxen
+**Deposited components** · Naproxen · Glutathione
+
+**Reference structures for concentration samples** · Naproxen
 
 The plasma and pain studies are independent. Summary-level evidence only. No acute or individual pain trajectory.
 
-[Paper](https://doi.org/10.1002/psp4.12299) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Boucher_2018_naproxen_mbma.R) · [Plasma · Table 3, MEAN2](https://www.accessdata.fda.gov/drugsatfda_docs/anda/2001/75-390_Naproxen_bioeqr.pdf#page=25) · [Prostaglandin synthesis](https://pmc.ncbi.nlm.nih.gov/articles/PMC1174970/) · [UniProt · O14684](https://www.uniprot.org/uniprotkb/O14684) · [PubChem · Prostaglandin H₂](https://pubchem.ncbi.nlm.nih.gov/compound/445049) · [Conformer · Prostaglandin H₂](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0006CA790000001B/SDF) · [PubChem · Prostaglandin E₂](https://pubchem.ncbi.nlm.nih.gov/compound/5280360) · [Conformer · Prostaglandin E₂](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0050926800000014/SDF) · [Naproxen demethylation](https://pubmed.ncbi.nlm.nih.gov/8825200/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Naproxen](https://pubchem.ncbi.nlm.nih.gov/compound/156391) · [PubChem · 6-O-Desmethylnaproxen](https://pubchem.ncbi.nlm.nih.gov/compound/13393711)
+[Paper](https://doi.org/10.1002/psp4.12299) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Boucher_2018_naproxen_mbma.R) · [Plasma · Table 3, MEAN2](https://www.accessdata.fda.gov/drugsatfda_docs/anda/2001/75-390_Naproxen_bioeqr.pdf#page=25) · [PubChem · Naproxen](https://pubchem.ncbi.nlm.nih.gov/compound/156391) · [Prostaglandin synthesis](https://pmc.ncbi.nlm.nih.gov/articles/PMC1174970/) · [UniProt · O14684](https://www.uniprot.org/uniprotkb/O14684) · [Glutathione · GSH](https://www.rcsb.org/ligand/GSH) · [PubChem · Prostaglandin H₂](https://pubchem.ncbi.nlm.nih.gov/compound/445049) · [Conformer · Prostaglandin H₂](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0006CA790000001B/SDF) · [PubChem · Prostaglandin E₂](https://pubchem.ncbi.nlm.nih.gov/compound/5280360) · [Conformer · Prostaglandin E₂](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0050926800000014/SDF) · [Naproxen demethylation](https://pubmed.ncbi.nlm.nih.gov/8825200/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · 6-O-Desmethylnaproxen](https://pubchem.ncbi.nlm.nih.gov/compound/13393711)
 
 <a id="event-prednisone"></a>
 
@@ -859,11 +875,13 @@ Drug delivery and response · Injection scenario · [Definition](data/events/med
 
 **Molecular views** · [11β-hydroxysteroid dehydrogenase 1 (3PDJ)](https://www.rcsb.org/structure/3PDJ) · [Prednisolone at an ancestral receptor (6W9K)](https://www.rcsb.org/structure/6W9K)
 
-**Concentration samples** · Prednisone
+**Deposited components** · NADP (oxidized) · Prednisolone
+
+**Reference structures for concentration samples** · Prednisone
 
 Research injection scenario only. No inflammation signal or oral treatment outcome.
 
-[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Prednisone.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [11β-hydroxysteroid dehydrogenase 1](https://pubmed.ncbi.nlm.nih.gov/17200165/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Prednisone](https://pubchem.ncbi.nlm.nih.gov/compound/5865) · [PubChem · Prednisolone](https://pubchem.ncbi.nlm.nih.gov/compound/5755)
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Prednisone.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [11β-hydroxysteroid dehydrogenase 1](https://pubmed.ncbi.nlm.nih.gov/17200165/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [NADP (oxidized) · NAP](https://www.rcsb.org/ligand/NAP) · [PubChem · Prednisone](https://pubchem.ncbi.nlm.nih.gov/compound/5865) · [PubChem · Prednisolone](https://pubchem.ncbi.nlm.nih.gov/compound/5755)
 
 #### Diabetes and metabolism
 
@@ -877,11 +895,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/diabet
 
 **Molecular views** · [OCT1 open towards the cell (8SC4)](https://www.rcsb.org/structure/8SC4) · [Metformin secretion (9R1F)](https://www.rcsb.org/structure/9R1F) · [Metformin · human OCT1 transporter (8JTS)](https://www.rcsb.org/structure/8JTS)
 
-**Concentration samples** · Metformin
+**Deposited components** · Metformin
+
+**Reference structures for concentration samples** · Metformin
 
 Tissue distribution and glucose response come from separate implementations. Validate any link.
 
-[Paper 1](https://doi.org/10.1371/journal.pone.0249594) · [Model 1](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zake_2021_metformin_human_pbpk.R) · [Paper 2](https://doi.org/10.1111/j.1365-2125.2012.04260.x) · [Model 2](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chae_2012_metformin.R) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Metformin-Model/blob/master/Metformin-Model.json) · [UniProt · O15245](https://www.uniprot.org/uniprotkb/O15245) · [Metformin secretion](https://pmc.ncbi.nlm.nih.gov/articles/pmid/19483665/) · [UniProt · Q96FL8](https://www.uniprot.org/uniprotkb/Q96FL8) · [PubChem · Metformin](https://pubchem.ncbi.nlm.nih.gov/compound/4091)
+[Paper 1](https://doi.org/10.1371/journal.pone.0249594) · [Model 1](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zake_2021_metformin_human_pbpk.R) · [Paper 2](https://doi.org/10.1111/j.1365-2125.2012.04260.x) · [Model 2](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chae_2012_metformin.R) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Metformin-Model/blob/master/Metformin-Model.json) · [UniProt · O15245](https://www.uniprot.org/uniprotkb/O15245) · [PubChem · Metformin](https://pubchem.ncbi.nlm.nih.gov/compound/4091) · [Metformin secretion](https://pmc.ncbi.nlm.nih.gov/articles/pmid/19483665/) · [UniProt · Q96FL8](https://www.uniprot.org/uniprotkb/Q96FL8)
 
 <a id="event-regular-human-insulin"></a>
 
@@ -895,11 +915,13 @@ Exposure and tissue context · Subcutaneous · [Definition](data/events/medicine
 
 **Molecular views** · [GLUT4 in muscle (7WSM)](https://www.rcsb.org/structure/7WSM) · [Muscle hexokinase (2NZT)](https://www.rcsb.org/structure/2NZT) · [Insulin · human insulin receptor ectodomain (6SOF)](https://www.rcsb.org/structure/6SOF)
 
-Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
+**Deposited components** · Insulin · α-D-Glucose
+
+**Reference structures for concentration samples** · Human insulin (activity equivalent)
 
 A clamp holds glucose near a target during research. An ordinary meal needs a separate model.
 
-[Glucose model](https://github.com/Open-Systems-Pharmacology/Glucose-Insulin-Model) · [Paper](https://doi.org/10.1002/psp4.12189) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Ruppel_2017_insulin.R) · [GLUT4 in muscle](https://pmc.ncbi.nlm.nih.gov/articles/PMC8977147/) · [UniProt · P14672](https://www.uniprot.org/uniprotkb/P14672) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [PubChem · β-D-Glucose 6-phosphate](https://pubchem.ncbi.nlm.nih.gov/compound/439427)
+[Glucose model](https://github.com/Open-Systems-Pharmacology/Glucose-Insulin-Model) · [Paper](https://doi.org/10.1002/psp4.12189) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Ruppel_2017_insulin.R) · [GLUT4 in muscle](https://pmc.ncbi.nlm.nih.gov/articles/PMC8977147/) · [UniProt · P14672](https://www.uniprot.org/uniprotkb/P14672) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose 6-phosphate](https://pubchem.ncbi.nlm.nih.gov/compound/439427) · [Human insulin · Activity units](https://pmc.ncbi.nlm.nih.gov/articles/PMC6501531/)
 
 <a id="event-acarbose"></a>
 
@@ -910,6 +932,8 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/diabet
 - **Rice challenge · placebo and swallowed acarbose** · Figure estimate · 0–120 minutes · 5 samples · Blood glucose change (mg/dL)
 
 **Molecular views** · [Acarbose in the brush border (2QMJ)](https://www.rcsb.org/structure/2QMJ) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Acarbose-derived oligosaccharide · human pancreatic α-amylase (1B2Y)](https://www.rcsb.org/structure/1B2Y)
+
+**Deposited components** · Acarbose-derived oligosaccharide · α-Acarbose
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
@@ -927,11 +951,13 @@ Drug delivery and response · Oral · [Definition](data/events/medicines/diabete
 
 **Molecular views** · [Dapagliflozin glucuronidation (prediction)](https://alphafold.ebi.ac.uk/entry/O60656) · [Transport pocket closed (9KKQ)](https://www.rcsb.org/structure/9KKQ) · [Transport pocket facing inward (9KMN)](https://www.rcsb.org/structure/9KMN) · [Dapagliflozin · SGLT2 (8HEZ)](https://www.rcsb.org/structure/8HEZ)
 
-**Concentration samples** · Dapagliflozin, Dapagliflozin 3-O-glucuronide
+**Deposited components** · Dapagliflozin · Fluorinated glucose analogue
+
+**Reference structures for concentration samples** · Dapagliflozin, Dapagliflozin 3-O-glucuronide
 
 The urine trace shows a cumulative amount. Blood glucose and urinary concentration are separate quantities.
 
-[Physiome](https://journal.physiomeproject.org/articles/S000034) · [Archive](https://zenodo.org/records/23618447) · [Model XML](https://github.com/matthiaskoenig/dapagliflozin-model/blob/0.10.0/models/dapagliflozin_body_flat.xml) · [Dapagliflozin glucuronidation](https://pubmed.ncbi.nlm.nih.gov/24105299/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Dapagliflozin](https://pubchem.ncbi.nlm.nih.gov/compound/9887712) · [PubChem · Dapagliflozin 3-O-glucuronide](https://pubchem.ncbi.nlm.nih.gov/compound/91617971) · [Transport pocket closed](https://www.nature.com/articles/s41467-025-62421-6) · [UniProt · P31639](https://www.uniprot.org/uniprotkb/P31639) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689)
+[Physiome](https://journal.physiomeproject.org/articles/S000034) · [Archive](https://zenodo.org/records/23618447) · [Model XML](https://github.com/matthiaskoenig/dapagliflozin-model/blob/0.10.0/models/dapagliflozin_body_flat.xml) · [Dapagliflozin glucuronidation](https://pubmed.ncbi.nlm.nih.gov/24105299/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Dapagliflozin](https://pubchem.ncbi.nlm.nih.gov/compound/9887712) · [PubChem · Dapagliflozin 3-O-glucuronide](https://pubchem.ncbi.nlm.nih.gov/compound/91617971) · [Transport pocket closed](https://www.nature.com/articles/s41467-025-62421-6) · [UniProt · P31639](https://www.uniprot.org/uniprotkb/P31639) · [Fluorinated glucose analogue · A1EFW](https://www.rcsb.org/ligand/A1EFW) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689)
 
 <a id="event-empagliflozin"></a>
 
@@ -943,11 +969,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/diabet
 
 **Molecular views** · [Transport pocket closed (9KKQ)](https://www.rcsb.org/structure/9KKQ) · [Transport pocket facing inward (9KMN)](https://www.rcsb.org/structure/9KMN) · [Empagliflozin · human sodium-glucose cotransporter SGLT2 (7VSI)](https://www.rcsb.org/structure/7VSI)
 
-**Concentration samples** · Empagliflozin
+**Deposited components** · Empagliflozin · Fluorinated glucose analogue
+
+**Reference structures for concentration samples** · Empagliflozin
 
 The selected model covers exposure. Do not substitute a different kidney drug’s results.
 
-[Paper](https://doi.org/10.1007/s13300-016-0174-y) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Baron_2016_empagliflozin.R) · [Transport pocket closed](https://www.nature.com/articles/s41467-025-62421-6) · [UniProt · P31639](https://www.uniprot.org/uniprotkb/P31639) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [PubChem · Empagliflozin](https://pubchem.ncbi.nlm.nih.gov/compound/11949646)
+[Paper](https://doi.org/10.1007/s13300-016-0174-y) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Baron_2016_empagliflozin.R) · [Transport pocket closed](https://www.nature.com/articles/s41467-025-62421-6) · [UniProt · P31639](https://www.uniprot.org/uniprotkb/P31639) · [Fluorinated glucose analogue · A1EFW](https://www.rcsb.org/ligand/A1EFW) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [PubChem · Empagliflozin](https://pubchem.ncbi.nlm.nih.gov/compound/11949646)
 
 <a id="event-glimepiride"></a>
 
@@ -959,11 +987,13 @@ Drug delivery and response · Oral · [Definition](data/events/medicines/diabete
 
 **Molecular views** · [Glimepiride oxidation (5W0C)](https://www.rcsb.org/structure/5W0C) · [ATP-sensitive potassium channel (5YKF)](https://www.rcsb.org/structure/5YKF) · [ATP-sensitive potassium pore (6C3O)](https://www.rcsb.org/structure/6C3O)
 
-**Concentration samples** · Glimepiride, Hydroxyglimepiride, Carboxyglimepiride
+**Deposited components** · Heme · ATP
+
+**Reference structures for concentration samples** · Glimepiride, Hydroxyglimepiride, Carboxyglimepiride
 
 The model output covers drug disposition only. No glucose response is shown.
 
-[Physiome](https://journal.physiomeproject.org/articles/S000033) · [Study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12540372/) · [Model XML](https://github.com/matthiaskoenig/glimepiride-model/blob/0.6.2/models/glimepiride_body_flat.xml) · [Glimepiride oxidation](https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=8b309577-5461-43eb-bb0b-0a5293ee9392&type=display) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Glimepiride](https://pubchem.ncbi.nlm.nih.gov/compound/3476) · [PubChem · Hydroxyglimepiride](https://pubchem.ncbi.nlm.nih.gov/compound/130939) · [PubChem · Carboxyglimepiride](https://pubchem.ncbi.nlm.nih.gov/compound/10075365) · [ATP-sensitive potassium channel](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=744a5cca-7863-491a-b43a-1b649791702c) · [UniProt · Q61743](https://www.uniprot.org/uniprotkb/Q61743) · [ATP-sensitive potassium pore](https://pubmed.ncbi.nlm.nih.gov/24134160/) · [UniProt · Q14654](https://www.uniprot.org/uniprotkb/Q14654)
+[Physiome](https://journal.physiomeproject.org/articles/S000033) · [Study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12540372/) · [Model XML](https://github.com/matthiaskoenig/glimepiride-model/blob/0.6.2/models/glimepiride_body_flat.xml) · [Glimepiride oxidation](https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=8b309577-5461-43eb-bb0b-0a5293ee9392&type=display) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · Glimepiride](https://pubchem.ncbi.nlm.nih.gov/compound/3476) · [PubChem · Hydroxyglimepiride](https://pubchem.ncbi.nlm.nih.gov/compound/130939) · [PubChem · Carboxyglimepiride](https://pubchem.ncbi.nlm.nih.gov/compound/10075365) · [ATP-sensitive potassium channel](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=744a5cca-7863-491a-b43a-1b649791702c) · [UniProt · Q61743](https://www.uniprot.org/uniprotkb/Q61743) · [ATP-sensitive potassium pore](https://pubmed.ncbi.nlm.nih.gov/24134160/) · [UniProt · Q14654](https://www.uniprot.org/uniprotkb/Q14654) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF)
 
 <a id="event-glibenclamide"></a>
 
@@ -977,11 +1007,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/diabet
 
 **Molecular views** · [Glucose phosphorylation (3FGU)](https://www.rcsb.org/structure/3FGU) · [Beta cell potassium gate (6C3O)](https://www.rcsb.org/structure/6C3O) · [Glibenclamide · hamster SUR1 subunit of a pancreatic potassium channel (5YKF)](https://www.rcsb.org/structure/5YKF)
 
-**Concentration samples** · β-D-Glucose
+**Deposited components** · Glibenclamide · β-D-Glucose · ATP
+
+**Reference structures for concentration samples** · β-D-Glucose
 
 Fixed study population with type 2 diabetes. No personalized response.
 
-[Paper](https://doi.org/10.2147/CPAA.S102674) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Rambiritch_2016_glibenclamide_dose_glucoseprofile.R) · [Glucose phosphorylation](https://pubmed.ncbi.nlm.nih.gov/17956314/) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [PubChem · β-D-Glucose 6-phosphate](https://pubchem.ncbi.nlm.nih.gov/compound/439427) · [Beta cell potassium gate](https://pubmed.ncbi.nlm.nih.gov/15041461/) · [UniProt · Q14654](https://www.uniprot.org/uniprotkb/Q14654) · [PubChem · Glibenclamide](https://pubchem.ncbi.nlm.nih.gov/compound/3488) · [UniProt · A0A1U7R319](https://www.uniprot.org/uniprotkb/A0A1U7R319)
+[Paper](https://doi.org/10.2147/CPAA.S102674) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Rambiritch_2016_glibenclamide_dose_glucoseprofile.R) · [Glucose phosphorylation](https://pubmed.ncbi.nlm.nih.gov/17956314/) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [PubChem · β-D-Glucose 6-phosphate](https://pubchem.ncbi.nlm.nih.gov/compound/439427) · [Beta cell potassium gate](https://pubmed.ncbi.nlm.nih.gov/15041461/) · [UniProt · Q14654](https://www.uniprot.org/uniprotkb/Q14654) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF) · [PubChem · Glibenclamide](https://pubchem.ncbi.nlm.nih.gov/compound/3488) · [UniProt · A0A1U7R319](https://www.uniprot.org/uniprotkb/A0A1U7R319)
 
 <a id="event-liraglutide"></a>
 
@@ -995,11 +1027,13 @@ Exposure only. The glucose, insulin and glucagon meal interaction requires match
 
 **Molecular views** · [GLP-1 receptor (7KI0)](https://www.rcsb.org/structure/7KI0) · [Cyclic AMP signaling (5KJX)](https://www.rcsb.org/structure/5KJX)
 
-**Concentration samples** · Liraglutide
+**Deposited components** · Cyclic AMP
+
+**Reference structures for concentration samples** · Liraglutide
 
 Reproduce the specific meal and hormone model before showing this interaction.
 
-[Paper](https://doi.org/10.1002/psp4.12752) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Bosch_2022_liraglutide_qsp.R) · [GLP-1 receptor](https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=0450d8a2-a88e-4849-9788-ed4f5246f223&type=display) · [UniProt · P43220](https://www.uniprot.org/uniprotkb/P43220) · [Liraglutide · 9Z2G](https://www.rcsb.org/structure/9Z2G) · [Cyclic AMP signaling](https://pmc.ncbi.nlm.nih.gov/articles/PMC3556522/) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF) · [PubChem · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/compound/6076) · [Conformer · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/000017BC00000007/SDF)
+[Paper](https://doi.org/10.1002/psp4.12752) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Bosch_2022_liraglutide_qsp.R) · [GLP-1 receptor](https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=0450d8a2-a88e-4849-9788-ed4f5246f223&type=display) · [UniProt · P43220](https://www.uniprot.org/uniprotkb/P43220) · [Liraglutide · 9Z2G](https://www.rcsb.org/structure/9Z2G) · [Cyclic AMP signaling](https://pmc.ncbi.nlm.nih.gov/articles/PMC3556522/) · [PubChem · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/compound/6076) · [Conformer · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/000017BC00000007/SDF) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF)
 
 <a id="event-semaglutide"></a>
 
@@ -1013,11 +1047,13 @@ Weekly exposure only. Hjerpsted meal curves are separate, noncommercial study ma
 
 **Molecular views** · [Cyclic AMP signaling (5KJX)](https://www.rcsb.org/structure/5KJX) · [Semaglutide (resolved segment) · human GLP-1 receptor (7KI0)](https://www.rcsb.org/structure/7KI0)
 
-Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
+**Deposited components** · Semaglutide (resolved segment) · Cyclic AMP
+
+**Reference structures for concentration samples** · Semaglutide
 
 The meal study followed 12 weeks of treatment. It cannot show instant weight loss or a first-injection meal response.
 
-[Meal study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5836914/) · [Paper](https://doi.org/10.1007/s13300-018-0458-5) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/CarlssonPetri_2018_semaglutide.R) · [Cyclic AMP signaling](https://pmc.ncbi.nlm.nih.gov/articles/PMC3556522/) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF) · [PubChem · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/compound/6076) · [Conformer · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/000017BC00000007/SDF) · [UniProt · P43220](https://www.uniprot.org/uniprotkb/P43220)
+[Meal study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5836914/) · [Paper](https://doi.org/10.1007/s13300-018-0458-5) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/CarlssonPetri_2018_semaglutide.R) · [Cyclic AMP signaling](https://pmc.ncbi.nlm.nih.gov/articles/PMC3556522/) · [PubChem · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/compound/6076) · [Conformer · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/000017BC00000007/SDF) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF) · [Terminal template · 9Z2G](https://www.rcsb.org/structure/9Z2G) · [Semaglutide · Composition](https://cdn.who.int/media/docs/default-source/international-nonproprietary-names-%28inn%29/pl101.pdf#page=36) · [Semaglutide · Chemical structure](https://pubchem.ncbi.nlm.nih.gov/compound/155557169) · [UniProt · P43220](https://www.uniprot.org/uniprotkb/P43220)
 
 <a id="event-tirzepatide"></a>
 
@@ -1031,11 +1067,13 @@ Exposure is computed internally. The fixed weekly scenario does not reproduce tr
 
 **Molecular views** · [GIP receptor activation (7RBT)](https://www.rcsb.org/structure/7RBT) · [Cyclic AMP signaling (5KJX)](https://www.rcsb.org/structure/5KJX) · [Tirzepatide (resolved segment) · human GLP-1 receptor (7FIM)](https://www.rcsb.org/structure/7FIM)
 
-Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
+**Deposited components** · Tirzepatide (resolved segment) · Tirzepatide residues 1–10 · Cyclic AMP
+
+**Reference structures for concentration samples** · Tirzepatide
 
 The body composition model needs an exposure input. Use a long study clock.
 
-[Paper](https://doi.org/10.1002/cpt.3750) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chigutsa_2025_tirzepatide.R) · [UniProt · P48546](https://www.uniprot.org/uniprotkb/P48546) · [Cyclic AMP signaling](https://pmc.ncbi.nlm.nih.gov/articles/PMC3556522/) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF) · [PubChem · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/compound/6076) · [Conformer · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/000017BC00000007/SDF) · [UniProt · P43220](https://www.uniprot.org/uniprotkb/P43220)
+[Paper](https://doi.org/10.1002/cpt.3750) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chigutsa_2025_tirzepatide.R) · [UniProt · P48546](https://www.uniprot.org/uniprotkb/P48546) · [Terminal template · 1JRJ](https://www.rcsb.org/structure/1JRJ) · [Tirzepatide · Composition](https://www.ema.europa.eu/en/documents/assessment-report/mounjaro-epar-public-assessment-report_en.pdf#page=12) · [Tirzepatide · Chemical structure](https://pubchem.ncbi.nlm.nih.gov/compound/166567236) · [Cyclic AMP signaling](https://pmc.ncbi.nlm.nih.gov/articles/PMC3556522/) · [PubChem · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/compound/6076) · [Conformer · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/000017BC00000007/SDF) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF) · [UniProt · P43220](https://www.uniprot.org/uniprotkb/P43220)
 
 #### Heart and blood pressure
 
@@ -1049,7 +1087,9 @@ Drug delivery and response · Oral · [Definition](data/events/medicines/heart/l
 
 **Molecular views** · [Losartan oxidation (5XXI)](https://www.rcsb.org/structure/5XXI) · [Losartan · AT₁ receptor (9ZXC)](https://www.rcsb.org/structure/9ZXC)
 
-**Concentration samples** · Losartan, E3174
+**Deposited components** · Losartan
+
+**Reference structures for concentration samples** · Losartan, E3174
 
 One virtual reference. Personal blood pressure responses can differ.
 
@@ -1065,11 +1105,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/heart/
 
 **Molecular views** · [Amlodipine oxidation (1TQN)](https://www.rcsb.org/structure/1TQN) · [Arterial calcium channel (8WE8)](https://www.rcsb.org/structure/8WE8) · [Amlodipine · rabbit CaV1.1 channel (7JPX)](https://www.rcsb.org/structure/7JPX)
 
-**Concentration samples** · S-amlodipine
+**Deposited components** · Amlodipine · Heme · S-amlodipine
+
+**Reference structures for concentration samples** · S-amlodipine
 
 This component comes from combination studies. Avoid assigning the full blood pressure response to one drug.
 
-[Paper](https://doi.org/10.1002/cpdd.17) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Song_2013_amlodipine.R) · [Amlodipine oxidation](https://pubmed.ncbi.nlm.nih.gov/24301608) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · S-amlodipine](https://pubchem.ncbi.nlm.nih.gov/compound/9822750) · [Conformer · S-amlodipine](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0095E21E00000017/SDF) · [PubChem · Dehydroamlodipine](https://pubchem.ncbi.nlm.nih.gov/compound/14271877) · [Conformer · Dehydroamlodipine](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/00D9C58500000028/SDF) · [UniProt · Q13936](https://www.uniprot.org/uniprotkb/Q13936) · [Calcium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/11456545/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Calcium ion · CA](https://www.rcsb.org/ligand/CA) · [UniProt · P07293](https://www.uniprot.org/uniprotkb/P07293)
+[Paper](https://doi.org/10.1002/cpdd.17) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Song_2013_amlodipine.R) · [Amlodipine oxidation](https://pubmed.ncbi.nlm.nih.gov/24301608) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · S-amlodipine](https://pubchem.ncbi.nlm.nih.gov/compound/9822750) · [Conformer · S-amlodipine](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0095E21E00000017/SDF) · [PubChem · Dehydroamlodipine](https://pubchem.ncbi.nlm.nih.gov/compound/14271877) · [Conformer · Dehydroamlodipine](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/00D9C58500000028/SDF) · [UniProt · Q13936](https://www.uniprot.org/uniprotkb/Q13936) · [Calcium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/11456545/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Calcium ion · CA](https://www.rcsb.org/ligand/CA) · [UniProt · P07293](https://www.uniprot.org/uniprotkb/P07293)
 
 <a id="event-lisinopril"></a>
 
@@ -1081,11 +1123,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/heart/
 
 **Molecular views** · [Angiotensin cleavage (4APH)](https://www.rcsb.org/structure/4APH) · [Lisinopril · human angiotensin-converting enzyme (1O86)](https://www.rcsb.org/structure/1O86)
 
-**Concentration samples** · Lisinopril
+**Deposited components** · Lisinopril · Angiotensin II residues 1–6
+
+**Reference structures for concentration samples** · Lisinopril
 
 Use only the studied hypertension cohorts. A first tablet is a different scenario.
 
-[Paper](https://doi.org/10.1111/j.1365-2125.1989.tb05335.x) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Thomson_1989_lisinopril.R) · [Angiotensin cleavage](https://pmc.ncbi.nlm.nih.gov/articles/PMC7102827/) · [Angiotensin I · 6I3F](https://www.rcsb.org/structure/6I3F) · [PubChem · Lisinopril](https://pubchem.ncbi.nlm.nih.gov/compound/5362119)
+[Paper](https://doi.org/10.1111/j.1365-2125.1989.tb05335.x) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Thomson_1989_lisinopril.R) · [Angiotensin cleavage](https://pmc.ncbi.nlm.nih.gov/articles/PMC7102827/) · [Angiotensin II · 6I3F](https://www.rcsb.org/structure/6I3F) · [PubChem · Lisinopril](https://pubchem.ncbi.nlm.nih.gov/compound/5362119)
 
 <a id="event-enalapril"></a>
 
@@ -1097,11 +1141,13 @@ Exposure and tissue context · Oral tablet · [Definition](data/events/medicines
 
 **Molecular views** · [Enalapril activation (5A7F)](https://www.rcsb.org/structure/5A7F) · [Angiotensin cleavage (4APH)](https://www.rcsb.org/structure/4APH) · [Enalaprilat · N-domain of human angiotensin-converting enzyme (9QAV)](https://www.rcsb.org/structure/9QAV)
 
-**Concentration samples** · Enalapril, Enalaprilat
+**Deposited components** · Enalaprilat · Angiotensin II residues 1–6
+
+**Reference structures for concentration samples** · Enalapril, Enalaprilat
 
 No blood pressure curve from this model alone.
 
-[Paper](https://doi.org/10.3389/fped.2019.00281) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Faisal_2019_enalapril_reference.R) · [Enalapril activation](https://pubmed.ncbi.nlm.nih.gov/26076923/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Enalapril](https://pubchem.ncbi.nlm.nih.gov/compound/5388962) · [PubChem · Enalaprilat](https://pubchem.ncbi.nlm.nih.gov/compound/5462501) · [Angiotensin cleavage](https://pmc.ncbi.nlm.nih.gov/articles/PMC7102827/) · [Angiotensin I · 6I3F](https://www.rcsb.org/structure/6I3F)
+[Paper](https://doi.org/10.3389/fped.2019.00281) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Faisal_2019_enalapril_reference.R) · [Enalapril activation](https://pubmed.ncbi.nlm.nih.gov/26076923/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Enalapril](https://pubchem.ncbi.nlm.nih.gov/compound/5388962) · [PubChem · Enalaprilat](https://pubchem.ncbi.nlm.nih.gov/compound/5462501) · [Angiotensin cleavage](https://pmc.ncbi.nlm.nih.gov/articles/PMC7102827/) · [Angiotensin II · 6I3F](https://www.rcsb.org/structure/6I3F)
 
 <a id="event-metoprolol"></a>
 
@@ -1111,13 +1157,15 @@ Exposure and tissue context · Oral, immediate-release tartrate · [Definition](
 
 - **Metoprolol** · Fixed model run · 0–12 hours · 49 samples · Plasma concentration (ng/mL)
 
-**Molecular views** · [Metoprolol demethylation (3QM4)](https://www.rcsb.org/structure/3QM4) · [Cardiac β1 receptor (7BU6)](https://www.rcsb.org/structure/7BU6)
+**Molecular views** · [Metoprolol demethylation (3QM4)](https://www.rcsb.org/structure/3QM4) · [Norepinephrine at a cardiac receptor (7BU6) · Cardiac β1 receptor (7BU6)](https://www.rcsb.org/structure/7BU6)
 
-**Concentration samples** · Metoprolol
+**Deposited components** · Heme · Norepinephrine
+
+**Reference structures for concentration samples** · Metoprolol
 
 Older adults in the source study. Heart rate requires separate data.
 
-[Paper](https://doi.org/10.1111/cts.70677) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chai_2026_metoprolol.R) · [Metoprolol demethylation](https://pmc.ncbi.nlm.nih.gov/articles/PMC6066528/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Metoprolol](https://pubchem.ncbi.nlm.nih.gov/compound/4171) · [PubChem · O-Demethylmetoprolol](https://pubchem.ncbi.nlm.nih.gov/compound/162181) · [UniProt · P08588](https://www.uniprot.org/uniprotkb/P08588) · [Cardiac β1 receptor](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b5f4fed2-369c-4808-a682-8a5b8cfdbb4f)
+[Paper](https://doi.org/10.1111/cts.70677) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chai_2026_metoprolol.R) · [Metoprolol demethylation](https://pmc.ncbi.nlm.nih.gov/articles/PMC6066528/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · Metoprolol](https://pubchem.ncbi.nlm.nih.gov/compound/4171) · [PubChem · O-Demethylmetoprolol](https://pubchem.ncbi.nlm.nih.gov/compound/162181) · [UniProt · P08588](https://www.uniprot.org/uniprotkb/P08588) · [PubChem · Norepinephrine](https://pubchem.ncbi.nlm.nih.gov/compound/439260) · [Cardiac β1 receptor](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b5f4fed2-369c-4808-a682-8a5b8cfdbb4f)
 
 <a id="event-digoxin"></a>
 
@@ -1129,7 +1177,9 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/heart/
 
 **Molecular views** · [Sodium in the pump (7E21)](https://www.rcsb.org/structure/7E21) · [Potassium in the pump (7E20)](https://www.rcsb.org/structure/7E20) · [Cardiac calcium exchange (8SGT)](https://www.rcsb.org/structure/8SGT) · [Digoxin · porcine sodium-potassium pump (4RET)](https://www.rcsb.org/structure/4RET)
 
-**Concentration samples** · Digoxin
+**Deposited components** · Digoxin · Three sodium ions · Two potassium ions · Four calcium ions
+
+**Reference structures for concentration samples** · Digoxin
 
 These are model estimates. Intracellular pump binding, heart rate and individual treatment response are outside this run.
 
@@ -1147,11 +1197,13 @@ Drug delivery and response · Intravenous injection · [Definition](data/events/
 
 **Molecular views** · [Sodium–potassium–chloride cotransporter (prediction)](https://alphafold.ebi.ac.uk/entry/Q13621) · [Furosemide on a related transporter (9C0E)](https://www.rcsb.org/structure/9C0E)
 
-**Concentration samples** · Furosemide, Sodium ion
+**Deposited components** · Furosemide
+
+**Reference structures for concentration samples** · Furosemide, Sodium ion
 
 An injection recording with a reference patient. Keep it separate from a tablet.
 
-[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Furosemide.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [Sodium–potassium–chloride cotransporter](https://pubmed.ncbi.nlm.nih.gov/33356004/) · [UniProt · Q13621](https://www.uniprot.org/uniprotkb/Q13621) · [PubChem · Furosemide](https://pubchem.ncbi.nlm.nih.gov/compound/3440) · [Furosemide on a related transporter](https://pmc.ncbi.nlm.nih.gov/articles/PMC11876703/) · [UniProt · P55011](https://www.uniprot.org/uniprotkb/P55011) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA)
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Furosemide.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [Sodium–potassium–chloride cotransporter](https://pubmed.ncbi.nlm.nih.gov/33356004/) · [UniProt · Q13621](https://www.uniprot.org/uniprotkb/Q13621) · [PubChem · Furosemide](https://pubchem.ncbi.nlm.nih.gov/compound/3440) · [Furosemide on a related transporter](https://pmc.ncbi.nlm.nih.gov/articles/PMC11876703/) · [UniProt · P55011](https://www.uniprot.org/uniprotkb/P55011) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA)
 
 <a id="event-hydrochlorothiazide"></a>
 
@@ -1163,7 +1215,9 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/diuret
 
 **Molecular views** · [Salt recovery in the distal tubule (7Y6I)](https://www.rcsb.org/structure/7Y6I) · [Hydrochlorothiazide · human sodium-chloride cotransporter S344E (9BWT)](https://www.rcsb.org/structure/9BWT)
 
-**Concentration samples** · Hydrochlorothiazide
+**Deposited components** · Hydrochlorothiazide · Sodium and chloride ions
+
+**Reference structures for concentration samples** · Hydrochlorothiazide
 
 The exposure model comes from combination studies. No direct urine volume estimate.
 
@@ -1179,7 +1233,9 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/diuret
 
 **Molecular views** · [Sulfur-retaining pathway (prediction)](https://alphafold.ebi.ac.uk/entry/Q6UX53) · [Circulating parent and canrenone (1AO6)](https://www.rcsb.org/structure/1AO6) · [Spironolactone · engineered human mineralocorticoid receptor C808S/S810L (3VHU)](https://www.rcsb.org/structure/3VHU)
 
-**Concentration samples** · Spironolactone, Canrenone
+**Deposited components** · Spironolactone
+
+**Reference structures for concentration samples** · Spironolactone, Canrenone
 
 This isolated subsystem does not estimate potassium, kidney function or urine output.
 
@@ -1197,11 +1253,13 @@ Exposure and tissue context · Oral, repeated study schedule · [Definition](dat
 
 **Molecular views** · [Mevalonate formation (1DQ9)](https://www.rcsb.org/structure/1DQ9) · [Atorvastatin · human HMG-CoA reductase (8PKN)](https://www.rcsb.org/structure/8PKN)
 
+**Deposited components** · Atorvastatin · HMG-CoA
+
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 The response model has no anatomical plaque removal signal.
 
-[Paper](https://doi.org/10.1111/bcp.12405) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Kakara_2014_atorvastatin.R) · [ApoB100 · human LDL](https://www.rcsb.org/structure/9EA7) · [LDL composition](https://www.ncbi.nlm.nih.gov/books/NBK305896/) · [Mevalonate formation](https://pmc.ncbi.nlm.nih.gov/articles/PMC545772/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [HMG-CoA · HMG](https://www.rcsb.org/ligand/HMG) · [PubChem · R-mevalonate](https://pubchem.ncbi.nlm.nih.gov/compound/5288798)
+[Paper](https://doi.org/10.1111/bcp.12405) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Kakara_2014_atorvastatin.R) · [ApoB100 · human LDL](https://www.rcsb.org/structure/9EA7) · [LDL composition](https://www.ncbi.nlm.nih.gov/books/NBK305896/) · [Mevalonate formation](https://pmc.ncbi.nlm.nih.gov/articles/PMC545772/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [HMG-CoA · HMG](https://www.rcsb.org/ligand/HMG) · [PubChem · R-mevalonate](https://pubchem.ncbi.nlm.nih.gov/compound/5288798) · [PubChem · Atorvastatin](https://pubchem.ncbi.nlm.nih.gov/compound/60823)
 
 <a id="event-simvastatin"></a>
 
@@ -1214,7 +1272,9 @@ Exposure and tissue context · Oral, repeated study schedule · [Definition](dat
 
 **Molecular views** · [Lactone ring opening (prediction)](https://alphafold.ebi.ac.uk/entry/Q15166) · [Mevalonate formation (1DQ9)](https://www.rcsb.org/structure/1DQ9) · [Simvastatin acid · human HMG-CoA reductase (1HW9)](https://www.rcsb.org/structure/1HW9)
 
-**Concentration samples** · Simvastatin, Simvastatin acid
+**Deposited components** · Simvastatin acid · HMG-CoA
+
+**Reference structures for concentration samples** · Simvastatin, Simvastatin acid
 
 Use separate clocks for exposure and response.
 
@@ -1232,7 +1292,9 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/clotti
 
 **Molecular views** · [Warfarin hydroxylation (1OG5)](https://www.rcsb.org/structure/1OG5) · [S-warfarin · human vitamin K epoxide reductase (6WV3)](https://www.rcsb.org/structure/6WV3)
 
-**Concentration samples** · S-warfarin
+**Deposited components** · S-warfarin
+
+**Reference structures for concentration samples** · S-warfarin
 
 The model tracks the S form and INR. No personal bleeding risk or dosing tool.
 
@@ -1248,11 +1310,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/clotti
 
 **Molecular views** · [Clopidogrel bioactivation (4GQS)](https://www.rcsb.org/structure/4GQS) · [ADP signaling on platelets (4PXZ)](https://www.rcsb.org/structure/4PXZ) · [Platelet P2Y12 receptor (4NTJ)](https://www.rcsb.org/structure/4NTJ)
 
-**Concentration samples** · Clopidogrel, Clopidogrel thiol metabolite H4
+**Deposited components** · Heme · 2-Methylthio-ADP
+
+**Reference structures for concentration samples** · Clopidogrel, Clopidogrel thiol metabolite H4
 
 An active metabolite curve cannot establish an individual’s platelet response.
 
-[Paper](https://doi.org/10.1007/s00228-017-2334-z) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Danielak_2017_clopidogrel.R) · [Clopidogrel bioactivation](https://pubmed.ncbi.nlm.nih.gov/26220948/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Clopidogrel](https://pubchem.ncbi.nlm.nih.gov/compound/60606) · [Conformer · Clopidogrel](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000ECBE00000005/SDF) · [PubChem · 2-Oxoclopidogrel](https://pubchem.ncbi.nlm.nih.gov/compound/56848893) · [Conformer · 2-Oxoclopidogrel](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/036371FD0000000A/SDF) · [PubChem · Clopidogrel thiol metabolite H4](https://pubchem.ncbi.nlm.nih.gov/compound/71712269) · [Conformer · Clopidogrel thiol metabolite H4](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/04463E0D00000017/SDF) · [UniProt · Q9H244](https://www.uniprot.org/uniprotkb/Q9H244) · [PubChem · ADP](https://pubchem.ncbi.nlm.nih.gov/compound/6022) · [Conformer · ADP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000178600000111/SDF) · [Platelet P2Y12 receptor](https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=edae8df1-caf9-ff72-1304-5ae8b355f8e7&type=display)
+[Paper](https://doi.org/10.1007/s00228-017-2334-z) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Danielak_2017_clopidogrel.R) · [Clopidogrel bioactivation](https://pubmed.ncbi.nlm.nih.gov/26220948/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · Clopidogrel](https://pubchem.ncbi.nlm.nih.gov/compound/60606) · [Conformer · Clopidogrel](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000ECBE00000005/SDF) · [PubChem · 2-Oxoclopidogrel](https://pubchem.ncbi.nlm.nih.gov/compound/56848893) · [Conformer · 2-Oxoclopidogrel](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/036371FD0000000A/SDF) · [PubChem · Clopidogrel thiol metabolite H4](https://pubchem.ncbi.nlm.nih.gov/compound/71712269) · [Conformer · Clopidogrel thiol metabolite H4](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/04463E0D00000017/SDF) · [UniProt · Q9H244](https://www.uniprot.org/uniprotkb/Q9H244) · [2-Methylthio-ADP · 6AD](https://www.rcsb.org/ligand/6AD) · [PubChem · ADP](https://pubchem.ncbi.nlm.nih.gov/compound/6022) · [Conformer · ADP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000178600000111/SDF) · [Platelet P2Y12 receptor](https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=edae8df1-caf9-ff72-1304-5ae8b355f8e7&type=display)
 
 #### Stomach acid
 
@@ -1266,11 +1330,13 @@ Drug delivery and response · Oral, enteric-coated · [Definition](data/events/m
 
 **Molecular views** · [Omeprazole hydroxylation (4GQS)](https://www.rcsb.org/structure/4GQS) · [Gastric potassium exchange (6JXH)](https://www.rcsb.org/structure/6JXH) · [Gastric proton pump (6JXK)](https://www.rcsb.org/structure/6JXK)
 
-**Concentration samples** · Omeprazole, 5-Hydroxyomeprazole
+**Deposited components** · Heme · Potassium ion
+
+**Reference structures for concentration samples** · Omeprazole, 5-Hydroxyomeprazole
 
 Acidity cannot tell us how much discomfort a person feels.
 
-[Archive](https://zenodo.org/records/23622747) · [Project](https://github.com/matthiaskoenig/omeprazole-model) · [Model XML](https://github.com/matthiaskoenig/omeprazole-model/blob/0.9.0/models/omeprazole_body_flat.xml) · [Omeprazole hydroxylation](https://pubmed.ncbi.nlm.nih.gov/10901708/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Omeprazole](https://pubchem.ncbi.nlm.nih.gov/compound/4594) · [Conformer · Omeprazole](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/000011F200000035/SDF) · [PubChem · 5-Hydroxyomeprazole](https://pubchem.ncbi.nlm.nih.gov/compound/119560) · [Conformer · 5-Hydroxyomeprazole](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0001D3080000002A/SDF) · [Gastric potassium exchange](https://pmc.ncbi.nlm.nih.gov/articles/PMC6706254/) · [UniProt · P19156](https://www.uniprot.org/uniprotkb/P19156) · [Potassium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/35895329/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Potassium ion · K](https://www.rcsb.org/ligand/K) · [Gastric proton pump](https://pmc.ncbi.nlm.nih.gov/articles/PMC1637016/)
+[Archive](https://zenodo.org/records/23622747) · [Project](https://github.com/matthiaskoenig/omeprazole-model) · [Model XML](https://github.com/matthiaskoenig/omeprazole-model/blob/0.9.0/models/omeprazole_body_flat.xml) · [Omeprazole hydroxylation](https://pubmed.ncbi.nlm.nih.gov/10901708/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · Omeprazole](https://pubchem.ncbi.nlm.nih.gov/compound/4594) · [Conformer · Omeprazole](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/000011F200000035/SDF) · [PubChem · 5-Hydroxyomeprazole](https://pubchem.ncbi.nlm.nih.gov/compound/119560) · [Conformer · 5-Hydroxyomeprazole](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0001D3080000002A/SDF) · [Gastric potassium exchange](https://pmc.ncbi.nlm.nih.gov/articles/PMC6706254/) · [UniProt · P19156](https://www.uniprot.org/uniprotkb/P19156) · [Potassium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/35895329/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Potassium ion · K](https://www.rcsb.org/ligand/K) · [Gastric proton pump](https://pmc.ncbi.nlm.nih.gov/articles/PMC1637016/)
 
 <a id="event-famotidine"></a>
 
@@ -1283,11 +1349,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/acid/f
 
 **Molecular views** · [Histamine at the H₂ receptor (8POK)](https://www.rcsb.org/structure/8POK) · [Potassium in the gastric pump (6JXH)](https://www.rcsb.org/structure/6JXH) · [Famotidine · human histamine H₂ receptor (7UL3)](https://www.rcsb.org/structure/7UL3)
 
-**Concentration samples** · Famotidine
+**Deposited components** · Famotidine · Histamine · Potassium ion
+
+**Reference structures for concentration samples** · Famotidine
 
 The plasma and gastric pH studies are independent. The published hourly summaries cannot reconstruct continuous readings.
 
-[Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/) · [Plasma · Table 2, MEAN2](https://www.accessdata.fda.gov/drugsatfda_docs/anda/2001/75-311_Famotidine_Bioeqr.pdf#page=15) · [Histamine at the H₂ receptor](https://pmc.ncbi.nlm.nih.gov/articles/PMC7327232/) · [UniProt · P25021](https://www.uniprot.org/uniprotkb/P25021) · [Potassium in the gastric pump](https://pmc.ncbi.nlm.nih.gov/articles/PMC6706254/) · [UniProt · P19156](https://www.uniprot.org/uniprotkb/P19156) · [Potassium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/35895329/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Potassium ion · K](https://www.rcsb.org/ligand/K) · [PubChem · Famotidine](https://pubchem.ncbi.nlm.nih.gov/compound/5702160)
+[Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/) · [Plasma · Table 2, MEAN2](https://www.accessdata.fda.gov/drugsatfda_docs/anda/2001/75-311_Famotidine_Bioeqr.pdf#page=15) · [Histamine at the H₂ receptor](https://pmc.ncbi.nlm.nih.gov/articles/PMC7327232/) · [UniProt · P25021](https://www.uniprot.org/uniprotkb/P25021) · [Histamine · HSM](https://www.rcsb.org/ligand/HSM) · [Potassium in the gastric pump](https://pmc.ncbi.nlm.nih.gov/articles/PMC6706254/) · [UniProt · P19156](https://www.uniprot.org/uniprotkb/P19156) · [Potassium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/35895329/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Potassium ion · K](https://www.rcsb.org/ligand/K) · [PubChem · Famotidine](https://pubchem.ncbi.nlm.nih.gov/compound/5702160)
 
 <a id="event-lansoprazole"></a>
 
@@ -1300,11 +1368,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/acid/l
 
 **Molecular views** · [Gastric potassium exchange (6JXH)](https://www.rcsb.org/structure/6JXH) · [Gastric proton pump (6JXK)](https://www.rcsb.org/structure/6JXK) · [Lansoprazole hydroxylation (4GQS)](https://www.rcsb.org/structure/4GQS)
 
-**Concentration samples** · Lansoprazole
+**Deposited components** · Potassium ion · Heme
+
+**Reference structures for concentration samples** · Lansoprazole
 
 The plasma and gastric pH studies are independent. The published hourly summaries cannot reconstruct continuous readings.
 
-[Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/) · [Plasma · Table 33, MEAN3](https://www.accessdata.fda.gov/drugsatfda_docs/anda/2010/078730Orig1s000.pdf#page=154) · [Dosage form](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c9a43df0-efab-4486-860f-92afdb258c8b) · [Gastric potassium exchange](https://pmc.ncbi.nlm.nih.gov/articles/PMC6706254/) · [UniProt · P19156](https://www.uniprot.org/uniprotkb/P19156) · [Potassium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/35895329/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Potassium ion · K](https://www.rcsb.org/ligand/K) · [Gastric proton pump](https://pmc.ncbi.nlm.nih.gov/articles/PMC1637016/) · [PubChem · Lansoprazole](https://pubchem.ncbi.nlm.nih.gov/compound/3883) · [Lansoprazole hydroxylation](https://pubmed.ncbi.nlm.nih.gov/15448955/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · 5-Hydroxylansoprazole](https://pubchem.ncbi.nlm.nih.gov/compound/9800271)
+[Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/) · [Plasma · Table 33, MEAN3](https://www.accessdata.fda.gov/drugsatfda_docs/anda/2010/078730Orig1s000.pdf#page=154) · [Dosage form](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c9a43df0-efab-4486-860f-92afdb258c8b) · [Gastric potassium exchange](https://pmc.ncbi.nlm.nih.gov/articles/PMC6706254/) · [UniProt · P19156](https://www.uniprot.org/uniprotkb/P19156) · [Potassium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/35895329/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Potassium ion · K](https://www.rcsb.org/ligand/K) · [Gastric proton pump](https://pmc.ncbi.nlm.nih.gov/articles/PMC1637016/) · [PubChem · Lansoprazole](https://pubchem.ncbi.nlm.nih.gov/compound/3883) · [Lansoprazole hydroxylation](https://pubmed.ncbi.nlm.nih.gov/15448955/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · 5-Hydroxylansoprazole](https://pubchem.ncbi.nlm.nih.gov/compound/9800271)
 
 <a id="event-vonoprazan"></a>
 
@@ -1317,11 +1387,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/acid/v
 
 **Molecular views** · [Histamine at the H₂ receptor (8POK)](https://www.rcsb.org/structure/8POK) · [Potassium in the gastric pump (6JXH)](https://www.rcsb.org/structure/6JXH) · [Vonoprazan · porcine gastric proton pump (5YLU)](https://www.rcsb.org/structure/5YLU)
 
-**Concentration samples** · Vonoprazan
+**Deposited components** · Vonoprazan · Histamine · Potassium ion
+
+**Reference structures for concentration samples** · Vonoprazan
 
 The plasma and gastric pH studies are independent. The published hourly summaries cannot reconstruct continuous readings.
 
-[Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/) · [Plasma · Figure 1](https://doi.org/10.1002/cpdd.1009) · [Histamine at the H₂ receptor](https://pmc.ncbi.nlm.nih.gov/articles/PMC7327232/) · [UniProt · P25021](https://www.uniprot.org/uniprotkb/P25021) · [Potassium in the gastric pump](https://pmc.ncbi.nlm.nih.gov/articles/PMC6706254/) · [UniProt · P19156](https://www.uniprot.org/uniprotkb/P19156) · [Potassium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/35895329/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Potassium ion · K](https://www.rcsb.org/ligand/K) · [PubChem · Vonoprazan](https://pubchem.ncbi.nlm.nih.gov/compound/15981397)
+[Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/) · [Plasma · Figure 1](https://doi.org/10.1002/cpdd.1009) · [Histamine at the H₂ receptor](https://pmc.ncbi.nlm.nih.gov/articles/PMC7327232/) · [UniProt · P25021](https://www.uniprot.org/uniprotkb/P25021) · [Histamine · HSM](https://www.rcsb.org/ligand/HSM) · [Potassium in the gastric pump](https://pmc.ncbi.nlm.nih.gov/articles/PMC6706254/) · [UniProt · P19156](https://www.uniprot.org/uniprotkb/P19156) · [Potassium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/35895329/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Potassium ion · K](https://www.rcsb.org/ligand/K) · [PubChem · Vonoprazan](https://pubchem.ncbi.nlm.nih.gov/compound/15981397)
 
 #### Nausea
 
@@ -1335,11 +1407,13 @@ Exposure and tissue context · Intravenous · [Definition](data/events/medicines
 
 **Molecular views** · [Resting serotonin channel (8AXD)](https://www.rcsb.org/structure/8AXD) · [Serotonin in the 5-HT₃ channel (6DG7)](https://www.rcsb.org/structure/6DG7) · [Ondansetron hydroxylation (1TQN)](https://www.rcsb.org/structure/1TQN) · [Ondansetron · murine 5-HT₃A receptor (6W1M)](https://www.rcsb.org/structure/6W1M)
 
-**Concentration samples** · S-ondansetron
+**Deposited components** · Ondansetron · Serotonin · Heme
+
+**Reference structures for concentration samples** · S-ondansetron
 
 Use the adult subset. No nausea score.
 
-[Paper](https://doi.org/10.1046/j.1365-2125.1998.00756.x) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/deAlwis_1998_ondansetron.R) · [UniProt · P46098](https://www.uniprot.org/uniprotkb/P46098) · [PubChem · Serotonin](https://pubchem.ncbi.nlm.nih.gov/compound/5202) · [UniProt · E9QLC0](https://www.uniprot.org/uniprotkb/E9QLC0) · [Ondansetron hydroxylation](https://pubmed.ncbi.nlm.nih.gov/8013282/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · S-ondansetron](https://pubchem.ncbi.nlm.nih.gov/compound/698135) · [Conformer · S-ondansetron](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/000AA71700000004/SDF) · [PubChem · 8-Hydroxyondansetron](https://pubchem.ncbi.nlm.nih.gov/compound/19734439) · [Conformer · 8-Hydroxyondansetron](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/012D1FA70000000F/SDF) · [UniProt · Q8K1F4](https://www.uniprot.org/uniprotkb/Q8K1F4)
+[Paper](https://doi.org/10.1046/j.1365-2125.1998.00756.x) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/deAlwis_1998_ondansetron.R) · [UniProt · P46098](https://www.uniprot.org/uniprotkb/P46098) · [PubChem · Serotonin](https://pubchem.ncbi.nlm.nih.gov/compound/5202) · [UniProt · E9QLC0](https://www.uniprot.org/uniprotkb/E9QLC0) · [Ondansetron hydroxylation](https://pubmed.ncbi.nlm.nih.gov/8013282/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · S-ondansetron](https://pubchem.ncbi.nlm.nih.gov/compound/698135) · [Conformer · S-ondansetron](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/000AA71700000004/SDF) · [PubChem · 8-Hydroxyondansetron](https://pubchem.ncbi.nlm.nih.gov/compound/19734439) · [Conformer · 8-Hydroxyondansetron](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/012D1FA70000000F/SDF) · [UniProt · Q8K1F4](https://www.uniprot.org/uniprotkb/Q8K1F4)
 
 #### Airways and allergy
 
@@ -1355,11 +1429,13 @@ Drug delivery and response · Inhaled aerosol · [Definition](data/events/medici
 
 **Molecular views** · [Cyclic AMP in the airway (5KJX)](https://www.rcsb.org/structure/5KJX) · [Salbutamol · β₂ receptor (7DHI)](https://www.rcsb.org/structure/7DHI)
 
-**Concentration samples** · Salbutamol
+**Deposited components** · Salbutamol · Cyclic AMP
+
+**Reference structures for concentration samples** · Salbutamol
 
 Aerosol measurements describe six regions. Local particle paths are illustrative. The resistance trace does not measure individual airway diameters.
 
-[Pulse](https://pulse.kitware.com/_drugs_methodology.html) · [Archive](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Albuterol.json) · [Cyclic AMP in the airway](https://pmc.ncbi.nlm.nih.gov/articles/PMC4132805/) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF) · [PubChem · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/compound/6076) · [Conformer · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/000017BC00000007/SDF) · [PubChem · Salbutamol](https://pubchem.ncbi.nlm.nih.gov/compound/2083) · [UniProt · P07550](https://www.uniprot.org/uniprotkb/P07550)
+[Pulse](https://pulse.kitware.com/_drugs_methodology.html) · [Archive](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Albuterol.json) · [Cyclic AMP in the airway](https://pmc.ncbi.nlm.nih.gov/articles/PMC4132805/) · [PubChem · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/compound/6076) · [Conformer · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/000017BC00000007/SDF) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF) · [PubChem · Salbutamol](https://pubchem.ncbi.nlm.nih.gov/compound/2083) · [UniProt · P07550](https://www.uniprot.org/uniprotkb/P07550)
 
 <a id="event-montelukast"></a>
 
@@ -1371,11 +1447,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/airway
 
 **Molecular views** · [Leukotriene in an airway receptor (45DG)](https://www.rcsb.org/structure/45DG) · [Cysteinyl leukotriene receptor 1 (6RZ5)](https://www.rcsb.org/structure/6RZ5)
 
-**Concentration samples** · Montelukast
+**Deposited components** · Leukotriene E₄
+
+**Reference structures for concentration samples** · Montelukast
 
 The fit is non-unique and does not measure airway response. The chewable study is separate.
 
-[Playback reference](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2002/21-409_Singulair_BioPharmr.pdf#page=55) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Montelukast-Model/blob/master/Montelukast.json) · [UniProt · Q9Y271](https://www.uniprot.org/uniprotkb/Q9Y271) · [Cysteinyl leukotriene receptor 1](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ecaa9b4b-5941-4af5-930c-35e9f3b2b4ba) · [PubChem · Montelukast](https://pubchem.ncbi.nlm.nih.gov/compound/5281040)
+[Playback reference](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2002/21-409_Singulair_BioPharmr.pdf#page=55) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Montelukast-Model/blob/master/Montelukast.json) · [UniProt · Q9Y271](https://www.uniprot.org/uniprotkb/Q9Y271) · [Leukotriene E₄ · A1D7P](https://www.rcsb.org/ligand/A1D7P) · [Cysteinyl leukotriene receptor 1](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ecaa9b4b-5941-4af5-930c-35e9f3b2b4ba) · [PubChem · Montelukast](https://pubchem.ncbi.nlm.nih.gov/compound/5281040)
 
 <a id="event-fexofenadine"></a>
 
@@ -1387,11 +1465,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/airway
 
 **Molecular views** · [Histamine in the H₁ receptor (7DFL)](https://www.rcsb.org/structure/7DFL) · [Histamine H1 receptor (8X63)](https://www.rcsb.org/structure/8X63)
 
-**Concentration samples** · Fexofenadine
+**Deposited components** · Histamine
+
+**Reference structures for concentration samples** · Fexofenadine
 
 The apple juice comparison is outside this protocol.
 
-[Playback reference](https://doi.org/10.1007/s40262-024-01470-4) · [fexofenadine model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Gaspar_2025_fexofenadine.R) · [Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC5351340/) · [UniProt · P35367](https://www.uniprot.org/uniprotkb/P35367) · [Histamine H1 receptor](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a3d17e8d-a8ce-4e1a-9ec2-13736af1d7b5) · [PubChem · Fexofenadine](https://pubchem.ncbi.nlm.nih.gov/compound/3348)
+[Playback reference](https://doi.org/10.1007/s40262-024-01470-4) · [fexofenadine model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Gaspar_2025_fexofenadine.R) · [Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC5351340/) · [UniProt · P35367](https://www.uniprot.org/uniprotkb/P35367) · [Histamine · HSM](https://www.rcsb.org/ligand/HSM) · [Histamine H1 receptor](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a3d17e8d-a8ce-4e1a-9ec2-13736af1d7b5) · [PubChem · Fexofenadine](https://pubchem.ncbi.nlm.nih.gov/compound/3348)
 
 <a id="event-levocetirizine"></a>
 
@@ -1403,11 +1483,13 @@ Exposure and tissue context · Oral tablet · [Definition](data/events/medicines
 
 **Molecular views** · [Histamine in the H₁ receptor (7DFL)](https://www.rcsb.org/structure/7DFL) · [Histamine H1 receptor (8X63)](https://www.rcsb.org/structure/8X63)
 
-**Concentration samples** · Levocetirizine
+**Deposited components** · Histamine
+
+**Reference structures for concentration samples** · Levocetirizine
 
 Adult concentration data and pediatric skin-response data came from different cohorts. Keep them separate.
 
-[Skin study](https://doi.org/10.1016/j.jaci.2005.04.010) · [Paper](https://doi.org/10.3390/pharmaceutics16010146) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Jeong_2024_levocetirizine.R) · [UniProt · P35367](https://www.uniprot.org/uniprotkb/P35367) · [Histamine H1 receptor](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=50ccc700-72cf-4d1e-92f6-6dc98c20928a) · [PubChem · Levocetirizine](https://pubchem.ncbi.nlm.nih.gov/compound/1549000)
+[Skin study](https://doi.org/10.1016/j.jaci.2005.04.010) · [Paper](https://doi.org/10.3390/pharmaceutics16010146) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Jeong_2024_levocetirizine.R) · [UniProt · P35367](https://www.uniprot.org/uniprotkb/P35367) · [Histamine · HSM](https://www.rcsb.org/ligand/HSM) · [Histamine H1 receptor](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=50ccc700-72cf-4d1e-92f6-6dc98c20928a) · [PubChem · Levocetirizine](https://pubchem.ncbi.nlm.nih.gov/compound/1549000)
 
 #### Antibiotics
 
@@ -1419,13 +1501,15 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/antibi
 
 - **Amoxicillin** · Fixed model run · 0–8 hours · 161 samples · Central concentration (mg/L)
 
-**Molecular views** · [Intestinal peptide transporter (7PMW)](https://www.rcsb.org/structure/7PMW) · [Renal peptide recovery (9BIS)](https://www.rcsb.org/structure/9BIS)
+**Molecular views** · [Peptide recognition (7PMW) · Intestinal peptide transporter (7PMW)](https://www.rcsb.org/structure/7PMW) · [Renal peptide recovery (9BIS)](https://www.rcsb.org/structure/9BIS)
 
-**Concentration samples** · Amoxicillin
+**Deposited components** · Alanylphenylalanine · Bound amoxicillin component (AXL)
+
+**Reference structures for concentration samples** · Amoxicillin
 
 This is a model-based scenario. No infection treatment prediction.
 
-[Paper](https://doi.org/10.3390/antibiotics12050838) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Carral_2023_amoxicillin.R) · [UniProt · P46059](https://www.uniprot.org/uniprotkb/P46059) · [Intestinal peptide transporter](https://pmc.ncbi.nlm.nih.gov/articles/PMC1817799/) · [PubChem · Amoxicillin](https://pubchem.ncbi.nlm.nih.gov/compound/33613) · [Renal peptide recovery](https://pubmed.ncbi.nlm.nih.gov/16434549/) · [UniProt · Q63424](https://www.uniprot.org/uniprotkb/Q63424)
+[Paper](https://doi.org/10.3390/antibiotics12050838) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Carral_2023_amoxicillin.R) · [UniProt · P46059](https://www.uniprot.org/uniprotkb/P46059) · [PubChem · L-Alanyl-L-phenylalanine](https://pubchem.ncbi.nlm.nih.gov/compound/96814) · [Intestinal peptide transporter](https://pmc.ncbi.nlm.nih.gov/articles/PMC1817799/) · [PubChem · Amoxicillin](https://pubchem.ncbi.nlm.nih.gov/compound/33613) · [Renal peptide recovery](https://pubmed.ncbi.nlm.nih.gov/16434549/) · [UniProt · Q63424](https://www.uniprot.org/uniprotkb/Q63424)
 
 <a id="event-azithromycin"></a>
 
@@ -1435,13 +1519,15 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/antibi
 
 - **Azithromycin · tissue distribution** · Fixed model run · 0–73.45 hours · 290 samples · Unbound plasma (mg/L), Muscle interstitial fluid (mg/L), Adipose interstitial fluid (mg/L), White-cell cytosol (mg/L)
 
-**Molecular views** · [Transport back toward the gut (7A65)](https://www.rcsb.org/structure/7A65) · [Lysosomal ion trapping (6WM3)](https://www.rcsb.org/structure/6WM3)
+**Molecular views** · [Transport back toward the gut (7A65)](https://www.rcsb.org/structure/7A65) · [Energy for acidification (6WM3) · Lysosomal proton pump (6WM3) · Lysosomal ion trapping (6WM3)](https://www.rcsb.org/structure/6WM3)
 
-**Concentration samples** · Azithromycin
+**Deposited components** · ADP
+
+**Reference structures for concentration samples** · Azithromycin
 
 Display drug distribution only. Tissue concentration does not measure infection clearance.
 
-[Paper](https://doi.org/10.1128/AAC.02904-14) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zheng_2014_azithromycin.R) · [White blood cell morphology](https://histology.leeds.ac.uk/home/blood/blood_wbc/) · [Transport back toward the gut](https://pmc.ncbi.nlm.nih.gov/articles/PMC353093/) · [UniProt · P08183](https://www.uniprot.org/uniprotkb/P08183) · [Azithromycin · ZIT](https://www.rcsb.org/ligand/ZIT) · [Energy for acidification](https://pmc.ncbi.nlm.nih.gov/articles/PMC4338836/) · [UniProt · P27449](https://www.uniprot.org/uniprotkb/P27449) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF) · [PubChem · ADP](https://pubchem.ncbi.nlm.nih.gov/compound/6022) · [Conformer · ADP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000178600000111/SDF) · [Lysosomal proton pump](https://pubmed.ncbi.nlm.nih.gov/7558665/) · [Lysosomal ion trapping](https://pmc.ncbi.nlm.nih.gov/articles/PMC4061966/) · [PubChem · Doubly protonated azithromycin](https://pubchem.ncbi.nlm.nih.gov/compound/90657842)
+[Paper](https://doi.org/10.1128/AAC.02904-14) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zheng_2014_azithromycin.R) · [White blood cell morphology](https://histology.leeds.ac.uk/home/blood/blood_wbc/) · [Transport back toward the gut](https://pmc.ncbi.nlm.nih.gov/articles/PMC353093/) · [UniProt · P08183](https://www.uniprot.org/uniprotkb/P08183) · [Azithromycin · ZIT](https://www.rcsb.org/ligand/ZIT) · [Energy for acidification](https://pmc.ncbi.nlm.nih.gov/articles/PMC4338836/) · [UniProt · P27449](https://www.uniprot.org/uniprotkb/P27449) · [PubChem · ADP](https://pubchem.ncbi.nlm.nih.gov/compound/6022) · [Conformer · ADP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000178600000111/SDF) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF) · [Lysosomal proton pump](https://pubmed.ncbi.nlm.nih.gov/7558665/) · [Lysosomal ion trapping](https://pmc.ncbi.nlm.nih.gov/articles/PMC4061966/) · [PubChem · Doubly protonated azithromycin](https://pubchem.ncbi.nlm.nih.gov/compound/90657842)
 
 <a id="event-clarithromycin"></a>
 
@@ -1453,11 +1539,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/antibi
 
 **Molecular views** · [Macrolide recognition (2J0D)](https://www.rcsb.org/structure/2J0D) · [Clarithromycin oxidation (1TQN)](https://www.rcsb.org/structure/1TQN)
 
-**Concentration samples** · Clarithromycin, (14R)-14-Hydroxyclarithromycin
+**Deposited components** · Erythromycin A · Heme
+
+**Reference structures for concentration samples** · Clarithromycin, (14R)-14-Hydroxyclarithromycin
 
 Apparent metabolite parameters absorb the unknown formation fraction. Cumulative removal uses parent equivalents.
 
-[Playback reference](https://doi.org/10.1128/AAC.01193-08) · [clarithromycin model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Abduljalil_2009_clarithromycin.R) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Clarithromycin-Model/blob/master/Clarithromycin-Model.json) · [Macrolide recognition](https://pubmed.ncbi.nlm.nih.gov/16954191/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Clarithromycin oxidation](https://pubmed.ncbi.nlm.nih.gov/9152603/) · [Clarithromycin · CTY](https://www.rcsb.org/ligand/CTY) · [PubChem · (14R)-14-Hydroxyclarithromycin](https://pubchem.ncbi.nlm.nih.gov/compound/13921565)
+[Playback reference](https://doi.org/10.1128/AAC.01193-08) · [clarithromycin model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Abduljalil_2009_clarithromycin.R) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Clarithromycin-Model/blob/master/Clarithromycin-Model.json) · [Macrolide recognition](https://pubmed.ncbi.nlm.nih.gov/16954191/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Erythromycin A · ERY](https://www.rcsb.org/ligand/ERY) · [Clarithromycin oxidation](https://pubmed.ncbi.nlm.nih.gov/9152603/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [Clarithromycin · CTY](https://www.rcsb.org/ligand/CTY) · [PubChem · (14R)-14-Hydroxyclarithromycin](https://pubchem.ncbi.nlm.nih.gov/compound/13921565)
 
 <a id="event-ciprofloxacin"></a>
 
@@ -1467,13 +1555,15 @@ Exposure and tissue context · Intravenous · [Definition](data/events/medicines
 
 - **Ciprofloxacin** · Fixed model run · 0–12 hours · 49 samples · Unbound plasma concentration (mg/L)
 
-**Molecular views** · [Free drug in the glomerulus (1AO6)](https://www.rcsb.org/structure/1AO6) · [Renal organic anion transporter (prediction)](https://alphafold.ebi.ac.uk/entry/Q8TCC7)
+**Molecular views** · [Free drug in the glomerulus (1AO6)](https://www.rcsb.org/structure/1AO6) · [Renal organic anion transporter (prediction)](https://alphafold.ebi.ac.uk/entry/Q8TCC7) · [The gradient behind tubular secretion (8UVC)](https://www.rcsb.org/structure/8UVC)
 
-**Concentration samples** · Ciprofloxacin
+**Deposited components** · α-Ketoglutarate, orientation A
+
+**Reference structures for concentration samples** · Ciprofloxacin
 
 This case cannot represent an oral tablet.
 
-[Paper](https://doi.org/10.1007/s00228-020-02873-5) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Abdulla_2020_ciprofloxacin.R) · [Free drug in the glomerulus](https://pubmed.ncbi.nlm.nih.gov/16497464/) · [PubChem · Ciprofloxacin](https://pubchem.ncbi.nlm.nih.gov/compound/2764) · [Renal organic anion transporter](https://pubmed.ncbi.nlm.nih.gov/18381565/) · [UniProt · Q8TCC7](https://www.uniprot.org/uniprotkb/Q8TCC7)
+[Paper](https://doi.org/10.1007/s00228-020-02873-5) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Abdulla_2020_ciprofloxacin.R) · [Free drug in the glomerulus](https://pubmed.ncbi.nlm.nih.gov/16497464/) · [PubChem · Ciprofloxacin](https://pubchem.ncbi.nlm.nih.gov/compound/2764) · [Renal organic anion transporter](https://pubmed.ncbi.nlm.nih.gov/18381565/) · [UniProt · Q8TCC7](https://www.uniprot.org/uniprotkb/Q8TCC7) · [The gradient behind tubular secretion](https://www.nature.com/articles/s41594-024-01433-0) · [UniProt · Q8WWT9](https://www.uniprot.org/uniprotkb/Q8WWT9) · [2-Oxoglutaric acid · AKG](https://www.rcsb.org/ligand/AKG)
 
 <a id="event-doxycycline"></a>
 
@@ -1485,11 +1575,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/antibi
 
 **Molecular views** · [Albumin carrying a fatty acid (1E7H)](https://www.rcsb.org/structure/1E7H) · [Plasma albumin (1AO6)](https://www.rcsb.org/structure/1AO6)
 
-**Concentration samples** · Doxycycline
+**Deposited components** · Palmitic acid
+
+**Reference structures for concentration samples** · Doxycycline
 
 Match the original formulation and meal conditions.
 
-[Paper](https://doi.org/10.1128/AAC.02401-16) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Hopkins_2017_doxycycline.R) · [Plasma albumin](https://pubmed.ncbi.nlm.nih.gov/25095435/) · [PubChem · Doxycycline](https://pubchem.ncbi.nlm.nih.gov/compound/54671203)
+[Paper](https://doi.org/10.1128/AAC.02401-16) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Hopkins_2017_doxycycline.R) · [PubChem · Palmitic acid](https://pubchem.ncbi.nlm.nih.gov/compound/985) · [Plasma albumin](https://pubmed.ncbi.nlm.nih.gov/25095435/) · [PubChem · Doxycycline](https://pubchem.ncbi.nlm.nih.gov/compound/54671203)
 
 <a id="event-metronidazole"></a>
 
@@ -1501,11 +1593,13 @@ Exposure and tissue context · Intravenous · [Definition](data/events/medicines
 
 **Molecular views** · [Endothelial tight junction (prediction)](https://alphafold.ebi.ac.uk/entry/O00501) · [Oxidation at the methyl group (1Z10)](https://www.rcsb.org/structure/1Z10)
 
-**Concentration samples** · Metronidazole
+**Deposited components** · Heme
+
+**Reference structures for concentration samples** · Metronidazole
 
 The study involved neurocritical care patients. Keep this as a specialist view.
 
-[Paper](https://doi.org/10.3390/antibiotics11101293) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chauzy_2022_metronidazole_pbpk.R) · [Endothelial tight junction](https://pubmed.ncbi.nlm.nih.gov/24277041/) · [UniProt · O00501](https://www.uniprot.org/uniprotkb/O00501) · [PubChem · Metronidazole](https://pubchem.ncbi.nlm.nih.gov/compound/4173) · [Oxidation at the methyl group](https://pubmed.ncbi.nlm.nih.gov/23813797/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · 2-Hydroxymetronidazole](https://pubchem.ncbi.nlm.nih.gov/compound/121858)
+[Paper](https://doi.org/10.3390/antibiotics11101293) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Chauzy_2022_metronidazole_pbpk.R) · [Endothelial tight junction](https://pubmed.ncbi.nlm.nih.gov/24277041/) · [UniProt · O00501](https://www.uniprot.org/uniprotkb/O00501) · [PubChem · Metronidazole](https://pubchem.ncbi.nlm.nih.gov/compound/4173) · [Oxidation at the methyl group](https://pubmed.ncbi.nlm.nih.gov/23813797/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · 2-Hydroxymetronidazole](https://pubchem.ncbi.nlm.nih.gov/compound/121858)
 
 <a id="event-cefuroxime-axetil"></a>
 
@@ -1515,13 +1609,15 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/antibi
 
 - **Cefuroxime axetil suspension** · Fixed model run · 0–12 hours · 145 samples · Cefuroxime (mg/L)
 
-**Molecular views** · [Intestinal ester hydrolysis (prediction)](https://alphafold.ebi.ac.uk/entry/O00748) · [Cefuroxime at the filter (1AO6)](https://www.rcsb.org/structure/1AO6)
+**Molecular views** · [Intestinal ester hydrolysis (prediction)](https://alphafold.ebi.ac.uk/entry/O00748) · [Cefuroxime at the filter (1AO6)](https://www.rcsb.org/structure/1AO6) · [The gradient behind tubular secretion (8UVC)](https://www.rcsb.org/structure/8UVC)
 
-**Concentration samples** · Cefuroxime
+**Deposited components** · α-Ketoglutarate, orientation A
+
+**Reference structures for concentration samples** · Cefuroxime
 
 Keep the studied oral formulation and reference population.
 
-[Cefuroxime axetil stereoisomers](https://pubmed.ncbi.nlm.nih.gov/9512942/) · [Paper](https://doi.org/10.1128/AAC.00054-09) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Bulitta_2009_cefuroxime_axetil.R) · [Intestinal ester hydrolysis](https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=8dce5b09-9b27-457b-994e-0f7cad674a3c&type=display) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Cefuroxime axetil](https://pubchem.ncbi.nlm.nih.gov/compound/6321416) · [PubChem · Cefuroxime](https://pubchem.ncbi.nlm.nih.gov/compound/5479529) · [Cefuroxime at the filter](https://pubmed.ncbi.nlm.nih.gov/9212783/)
+[Cefuroxime axetil stereoisomers](https://pubmed.ncbi.nlm.nih.gov/9512942/) · [Paper](https://doi.org/10.1128/AAC.00054-09) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Bulitta_2009_cefuroxime_axetil.R) · [Intestinal ester hydrolysis](https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=8dce5b09-9b27-457b-994e-0f7cad674a3c&type=display) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Cefuroxime axetil](https://pubchem.ncbi.nlm.nih.gov/compound/6321416) · [PubChem · Cefuroxime](https://pubchem.ncbi.nlm.nih.gov/compound/5479529) · [Cefuroxime at the filter](https://pubmed.ncbi.nlm.nih.gov/9212783/) · [The gradient behind tubular secretion](https://www.nature.com/articles/s41594-024-01433-0) · [UniProt · Q8WWT9](https://www.uniprot.org/uniprotkb/Q8WWT9) · [2-Oxoglutaric acid · AKG](https://www.rcsb.org/ligand/AKG)
 
 <a id="event-rifampicin"></a>
 
@@ -1535,7 +1631,9 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/antibi
 
 **Molecular views** · [Hepatic uptake transporter (8PHW)](https://www.rcsb.org/structure/8PHW) · [Nuclear recognition of rifampicin (1SKX)](https://www.rcsb.org/structure/1SKX)
 
-**Concentration samples** · Rifampicin
+**Deposited components** · Rifampicin
+
+**Reference structures for concentration samples** · Rifampicin
 
 Patient cohort. Drug levels alone cannot establish treatment outcome.
 
@@ -1555,11 +1653,13 @@ Exposure and tissue context · Oral combination · [Definition](data/events/medi
 
 **Molecular views** · [Artemether demethylation (5WBG)](https://www.rcsb.org/structure/5WBG) · [Lumefantrine dealkylation (1TQN)](https://www.rcsb.org/structure/1TQN) · [Circulating parent drugs (1AO6)](https://www.rcsb.org/structure/1AO6)
 
-**Concentration samples** · Artemether, Dihydroartemisinin, Lumefantrine, Desbutyl-lumefantrine
+**Deposited components** · Heme
+
+**Reference structures for concentration samples** · Artemether, Dihydroartemisinin, Lumefantrine, Desbutyl-lumefantrine
 
 The curves are paired population estimates. They do not predict parasite clearance or clinical benefit.
 
-[Playback reference](https://doi.org/10.1002/bcp.70301) · [artemether model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Ding_2026_artemether.R) · [lumefantrine model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Ding_2026_lumefantrine.R) · [Paper 2](https://doi.org/10.1371/journal.pmed.1002579) · [Model 2](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Kloprogge_2018_lumefantrine.R) · [Artemether demethylation](https://pubmed.ncbi.nlm.nih.gov/21746968/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Artemether](https://pubchem.ncbi.nlm.nih.gov/compound/68911) · [PubChem · Dihydroartemisinin](https://pubchem.ncbi.nlm.nih.gov/compound/3000518) · [Lumefantrine dealkylation](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7866ec19-dfac-47d4-a53f-511a12643cbf) · [PubChem · Lumefantrine](https://pubchem.ncbi.nlm.nih.gov/compound/6437380) · [PubChem · Desbutyl-lumefantrine](https://pubchem.ncbi.nlm.nih.gov/compound/9934522)
+[Playback reference](https://doi.org/10.1002/bcp.70301) · [artemether model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Ding_2026_artemether.R) · [lumefantrine model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Ding_2026_lumefantrine.R) · [Paper 2](https://doi.org/10.1371/journal.pmed.1002579) · [Model 2](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Kloprogge_2018_lumefantrine.R) · [Artemether demethylation](https://pubmed.ncbi.nlm.nih.gov/21746968/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · Artemether](https://pubchem.ncbi.nlm.nih.gov/compound/68911) · [PubChem · Dihydroartemisinin](https://pubchem.ncbi.nlm.nih.gov/compound/3000518) · [Lumefantrine dealkylation](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7866ec19-dfac-47d4-a53f-511a12643cbf) · [PubChem · Lumefantrine](https://pubchem.ncbi.nlm.nih.gov/compound/6437380) · [PubChem · Desbutyl-lumefantrine](https://pubchem.ncbi.nlm.nih.gov/compound/9934522)
 
 #### Antifungal
 
@@ -1573,11 +1673,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/antifu
 
 **Molecular views** · [Triazole nitrogen meets heme iron (6MA7)](https://www.rcsb.org/structure/6MA7) · [Choroid plexus water channel (4CSK)](https://www.rcsb.org/structure/4CSK)
 
-**Concentration samples** · Fluconazole
+**Deposited components** · Fluconazole and heme
+
+**Reference structures for concentration samples** · Fluconazole
 
 The fluid compartment cannot resolve concentrations within individual brain regions or predict treatment response.
 
-[Playback reference](https://doi.org/10.1128/AAC.00885-18) · [fluconazole model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Stott_2018_fluconazole.R) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Fluconazole-Model/blob/main/Fluconazole-Model.json) · [Triazole nitrogen meets heme iron](https://pubmed.ncbi.nlm.nih.gov/30676743/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Choroid plexus water channel](https://pmc.ncbi.nlm.nih.gov/articles/PMC9821203/) · [UniProt · P29972](https://www.uniprot.org/uniprotkb/P29972) · [PubChem · Fluconazole](https://pubchem.ncbi.nlm.nih.gov/compound/3365)
+[Playback reference](https://doi.org/10.1128/AAC.00885-18) · [fluconazole model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Stott_2018_fluconazole.R) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Fluconazole-Model/blob/main/Fluconazole-Model.json) · [Triazole nitrogen meets heme iron](https://pubmed.ncbi.nlm.nih.gov/30676743/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Fluconazole](https://pubchem.ncbi.nlm.nih.gov/compound/3365) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [Choroid plexus water channel](https://pmc.ncbi.nlm.nih.gov/articles/PMC9821203/) · [UniProt · P29972](https://www.uniprot.org/uniprotkb/P29972)
 
 #### Antiviral
 
@@ -1591,11 +1693,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/antivi
 
 **Molecular views** · [Hepatic CYP2B6 (5WBG)](https://www.rcsb.org/structure/5WBG) · [Efavirenz in plasma (1AO6)](https://www.rcsb.org/structure/1AO6)
 
-**Concentration samples** · Efavirenz
+**Deposited components** · Heme
+
+**Reference structures for concentration samples** · Efavirenz
 
 The short study does not establish individual effects or long-term exposure.
 
-[Playback reference](https://doi.org/10.1128/AAC.01813-16) · [efavirenz model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Robarge_2017_efavirenz.R) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Efavirenz-Model/blob/master/Efavirenz-Model.json) · [Hepatic CYP2B6](https://pubmed.ncbi.nlm.nih.gov/12676886/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Efavirenz](https://pubchem.ncbi.nlm.nih.gov/compound/64139) · [PubChem · 8-Hydroxyefavirenz](https://pubchem.ncbi.nlm.nih.gov/compound/487643) · [Efavirenz in plasma](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5eedb5d-4cab-4056-a14a-ffdf67701355)
+[Playback reference](https://doi.org/10.1128/AAC.01813-16) · [efavirenz model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Robarge_2017_efavirenz.R) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Efavirenz-Model/blob/master/Efavirenz-Model.json) · [Hepatic CYP2B6](https://pubmed.ncbi.nlm.nih.gov/12676886/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · Efavirenz](https://pubchem.ncbi.nlm.nih.gov/compound/64139) · [PubChem · 8-Hydroxyefavirenz](https://pubchem.ncbi.nlm.nih.gov/compound/487643) · [Efavirenz in plasma](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5eedb5d-4cab-4056-a14a-ffdf67701355)
 
 #### Nervous system
 
@@ -1609,11 +1713,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/neurol
 
 **Molecular views** · [Bridging carbons 10 and 11 (1TQN)](https://www.rcsb.org/structure/1TQN) · [Hydroxyl group at carbon 2 (3E4E)](https://www.rcsb.org/structure/3E4E) · [Hydroxyl group at carbon 3 (5WBG)](https://www.rcsb.org/structure/5WBG) · [Carbamazepine at NaV1.7 (8S9C)](https://www.rcsb.org/structure/8S9C)
 
-**Concentration samples** · Carbamazepine, Carbamazepine 10,11-epoxide, 2-Hydroxycarbamazepine, 3-Hydroxycarbamazepine
+**Deposited components** · Heme · Carbamazepine
+
+**Reference structures for concentration samples** · Carbamazepine, Carbamazepine 10,11-epoxide, 2-Hydroxycarbamazepine, 3-Hydroxycarbamazepine
 
 Repeated exposure and individual genetic effects are outside this run.
 
-[Playback reference](https://doi.org/10.1111/bcp.14667) · [carbamazepine model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Yip_2021_carbamazepine.R) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Carbamazepine-Model/blob/main/Carbamazepine-Model.json) · [Bridging carbons 10 and 11](https://pubmed.ncbi.nlm.nih.gov/25545162/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Carbamazepine](https://pubchem.ncbi.nlm.nih.gov/compound/2554) · [PubChem · Carbamazepine 10,11-epoxide](https://pubchem.ncbi.nlm.nih.gov/compound/2555) · [Hydroxyl group at carbon 2](https://pubmed.ncbi.nlm.nih.gov/12386121/) · [PubChem · 2-Hydroxycarbamazepine](https://pubchem.ncbi.nlm.nih.gov/compound/129274) · [PubChem · 3-Hydroxycarbamazepine](https://pubchem.ncbi.nlm.nih.gov/compound/135290) · [UniProt · Q15858](https://www.uniprot.org/uniprotkb/Q15858)
+[Playback reference](https://doi.org/10.1111/bcp.14667) · [carbamazepine model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Yip_2021_carbamazepine.R) · [PK-Sim file](https://github.com/Open-Systems-Pharmacology/Carbamazepine-Model/blob/main/Carbamazepine-Model.json) · [Bridging carbons 10 and 11](https://pubmed.ncbi.nlm.nih.gov/25545162/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · Carbamazepine](https://pubchem.ncbi.nlm.nih.gov/compound/2554) · [PubChem · Carbamazepine 10,11-epoxide](https://pubchem.ncbi.nlm.nih.gov/compound/2555) · [Hydroxyl group at carbon 2](https://pubmed.ncbi.nlm.nih.gov/12386121/) · [PubChem · 2-Hydroxycarbamazepine](https://pubchem.ncbi.nlm.nih.gov/compound/129274) · [PubChem · 3-Hydroxycarbamazepine](https://pubchem.ncbi.nlm.nih.gov/compound/135290) · [UniProt · Q15858](https://www.uniprot.org/uniprotkb/Q15858)
 
 <a id="event-escitalopram"></a>
 
@@ -1625,11 +1731,13 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/neurol
 
 **Molecular views** · [Escitalopram demethylation (4GQS)](https://www.rcsb.org/structure/4GQS) · [Serotonin capture by SERT (7LIA)](https://www.rcsb.org/structure/7LIA) · [Serotonin enclosed by SERT (7MGW)](https://www.rcsb.org/structure/7MGW) · [Escitalopram · stabilized human serotonin transporter (5I71)](https://www.rcsb.org/structure/5I71)
 
-**Concentration samples** · Escitalopram
+**Deposited components** · Escitalopram · Heme · Serotonin
+
+**Reference structures for concentration samples** · Escitalopram
 
 No mood or symptom forecasts.
 
-[Paper](https://doi.org/10.1208/aapsj080102) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Areberg_2006_escitalopram.R) · [Escitalopram demethylation](https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/219130s000lbl.pdf#page=21) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Escitalopram](https://pubchem.ncbi.nlm.nih.gov/compound/146570) · [Conformer · Escitalopram](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/00023C8A00000007/SDF) · [PubChem · Desmethylescitalopram](https://pubchem.ncbi.nlm.nih.gov/compound/11255350) · [Conformer · Desmethylescitalopram](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/00ABBE3600000005/SDF) · [Serotonin capture by SERT](https://pubmed.ncbi.nlm.nih.gov/34851672/) · [UniProt · P31645](https://www.uniprot.org/uniprotkb/P31645) · [PubChem · Serotonin](https://pubchem.ncbi.nlm.nih.gov/compound/5202)
+[Paper](https://doi.org/10.1208/aapsj080102) · [Model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Areberg_2006_escitalopram.R) · [Escitalopram demethylation](https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/219130s000lbl.pdf#page=21) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · Escitalopram](https://pubchem.ncbi.nlm.nih.gov/compound/146570) · [Conformer · Escitalopram](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/00023C8A00000007/SDF) · [PubChem · Desmethylescitalopram](https://pubchem.ncbi.nlm.nih.gov/compound/11255350) · [Conformer · Desmethylescitalopram](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/00ABBE3600000005/SDF) · [Serotonin capture by SERT](https://pubmed.ncbi.nlm.nih.gov/34851672/) · [UniProt · P31645](https://www.uniprot.org/uniprotkb/P31645) · [PubChem · Serotonin](https://pubchem.ncbi.nlm.nih.gov/compound/5202)
 
 <a id="event-gabapentin"></a>
 
@@ -1641,7 +1749,9 @@ Exposure and tissue context · Oral · [Definition](data/events/medicines/neurol
 
 **Molecular views** · [Leucine bound to LAT1 (8X0W)](https://www.rcsb.org/structure/8X0W) · [Gabapentin and the LAT1 carrier (8KDJ)](https://www.rcsb.org/structure/8KDJ) · [Gabapentin · rabbit α₂δ-1 subunit of a CaV1.2 complex with a human pore (8FD7)](https://www.rcsb.org/structure/8FD7)
 
-**Concentration samples** · Gabapentin
+**Deposited components** · Gabapentin · L-Leucine
+
+**Reference structures for concentration samples** · Gabapentin
 
 Hospital cohort. No subjective pain or sedation forecast.
 
@@ -1661,11 +1771,13 @@ Drug delivery and response · Injection scenario · [Definition](data/events/med
 
 **Molecular views** · [Epinephrine in an α₁A receptor (8THL)](https://www.rcsb.org/structure/8THL) · [Cyclic AMP in the heart (5KJX)](https://www.rcsb.org/structure/5KJX) · [Epinephrine · β₁ receptor (7BTS)](https://www.rcsb.org/structure/7BTS)
 
-**Concentration samples** · Epinephrine
+**Deposited components** · Epinephrine · Cyclic AMP
+
+**Reference structures for concentration samples** · Epinephrine
 
 The simulation used a standard patient. It does not model anaphylaxis recovery.
 
-[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Epinephrine.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [Epinephrine in an α₁A receptor](https://pubmed.ncbi.nlm.nih.gov/32473788/) · [UniProt · P35348](https://www.uniprot.org/uniprotkb/P35348) · [Cyclic AMP in the heart](https://pmc.ncbi.nlm.nih.gov/articles/PMC3522494/) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF) · [PubChem · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/compound/6076) · [Conformer · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/000017BC00000007/SDF) · [PubChem · Epinephrine](https://pubchem.ncbi.nlm.nih.gov/compound/5816) · [UniProt · P08588](https://www.uniprot.org/uniprotkb/P08588)
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Epinephrine.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [Epinephrine in an α₁A receptor](https://pubmed.ncbi.nlm.nih.gov/32473788/) · [UniProt · P35348](https://www.uniprot.org/uniprotkb/P35348) · [PubChem · Epinephrine](https://pubchem.ncbi.nlm.nih.gov/compound/5816) · [Cyclic AMP in the heart](https://pmc.ncbi.nlm.nih.gov/articles/PMC3522494/) · [PubChem · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/compound/6076) · [Conformer · Cyclic AMP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/000017BC00000007/SDF) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF) · [UniProt · P08588](https://www.uniprot.org/uniprotkb/P08588)
 
 <a id="event-norepinephrine"></a>
 
@@ -1679,11 +1791,13 @@ Drug delivery and response · Infusion · [Definition](data/events/medicines/eme
 
 **Molecular views** · [Noradrenaline at α1A (7YMH)](https://www.rcsb.org/structure/7YMH) · [Calcium release from the muscle cell store (6DQS)](https://www.rcsb.org/structure/6DQS) · [Calcium recognition by calmodulin (1CLL)](https://www.rcsb.org/structure/1CLL) · [Norepinephrine at a cardiac receptor (7BU6)](https://www.rcsb.org/structure/7BU6)
 
-**Concentration samples** · Norepinephrine
+**Deposited components** · Norepinephrine · Inositol 1,4,5-trisphosphate · Calcium ion
+
+**Reference structures for concentration samples** · Norepinephrine
 
 Use the recorded reference only. No treatment target.
 
-[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Norepinephrine.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [Noradrenaline at α1A](https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=759807dd-61a8-4f6f-8bf5-f6ee773c81bc&type=display) · [UniProt · P35348](https://www.uniprot.org/uniprotkb/P35348) · [Calcium release from the muscle cell store](https://pmc.ncbi.nlm.nih.gov/articles/PMC3378287/) · [UniProt · Q14573](https://www.uniprot.org/uniprotkb/Q14573) · [Calcium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/11456545/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Calcium ion · CA](https://www.rcsb.org/ligand/CA) · [Calcium recognition by calmodulin](https://pmc.ncbi.nlm.nih.gov/articles/PMC2836766/) · [UniProt · P08588](https://www.uniprot.org/uniprotkb/P08588) · [PubChem · Norepinephrine](https://pubchem.ncbi.nlm.nih.gov/compound/439260)
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Norepinephrine.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [Noradrenaline at α1A](https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=759807dd-61a8-4f6f-8bf5-f6ee773c81bc&type=display) · [UniProt · P35348](https://www.uniprot.org/uniprotkb/P35348) · [PubChem · Norepinephrine](https://pubchem.ncbi.nlm.nih.gov/compound/439260) · [Calcium release from the muscle cell store](https://pmc.ncbi.nlm.nih.gov/articles/PMC3378287/) · [UniProt · Q14573](https://www.uniprot.org/uniprotkb/Q14573) · [Inositol 1,4,5-trisphosphate · I3P](https://www.rcsb.org/ligand/I3P) · [Calcium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/11456545/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Calcium ion · CA](https://www.rcsb.org/ligand/CA) · [Calcium recognition by calmodulin](https://pmc.ncbi.nlm.nih.gov/articles/PMC2836766/) · [UniProt · P08588](https://www.uniprot.org/uniprotkb/P08588)
 
 <a id="event-phenylephrine"></a>
 
@@ -1695,11 +1809,13 @@ Drug delivery and response · Infusion · [Definition](data/events/medicines/eme
 
 **Molecular views** · [Vascular α1A receptor (7YMH)](https://www.rcsb.org/structure/7YMH) · [Calcium release from the muscle cell store (6DQS)](https://www.rcsb.org/structure/6DQS) · [Calcium recognition by calmodulin (1CLL)](https://www.rcsb.org/structure/1CLL)
 
-**Concentration samples** · Phenylephrine
+**Deposited components** · Inositol 1,4,5-trisphosphate · Calcium ion
+
+**Reference structures for concentration samples** · Phenylephrine
 
 The infusion cannot represent a nasal product.
 
-[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Phenylephrine.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [Vascular α1A receptor](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=6d59ee85-08e5-452d-a09a-35fcc2a82b75) · [UniProt · P35348](https://www.uniprot.org/uniprotkb/P35348) · [PubChem · Phenylephrine](https://pubchem.ncbi.nlm.nih.gov/compound/6041) · [Calcium release from the muscle cell store](https://pmc.ncbi.nlm.nih.gov/articles/PMC3378287/) · [UniProt · Q14573](https://www.uniprot.org/uniprotkb/Q14573) · [Calcium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/11456545/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Calcium ion · CA](https://www.rcsb.org/ligand/CA) · [Calcium recognition by calmodulin](https://pmc.ncbi.nlm.nih.gov/articles/PMC2836766/)
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Phenylephrine.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [Vascular α1A receptor](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=6d59ee85-08e5-452d-a09a-35fcc2a82b75) · [UniProt · P35348](https://www.uniprot.org/uniprotkb/P35348) · [PubChem · Phenylephrine](https://pubchem.ncbi.nlm.nih.gov/compound/6041) · [Calcium release from the muscle cell store](https://pmc.ncbi.nlm.nih.gov/articles/PMC3378287/) · [UniProt · Q14573](https://www.uniprot.org/uniprotkb/Q14573) · [Inositol 1,4,5-trisphosphate · I3P](https://www.rcsb.org/ligand/I3P) · [Calcium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/11456545/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Calcium ion · CA](https://www.rcsb.org/ligand/CA) · [Calcium recognition by calmodulin](https://pmc.ncbi.nlm.nih.gov/articles/PMC2836766/)
 
 <a id="event-vasopressin"></a>
 
@@ -1711,11 +1827,13 @@ Drug delivery and response · Infusion · [Definition](data/events/medicines/eme
 
 **Molecular views** · [Vasopressin V1a receptor (9XB1)](https://www.rcsb.org/structure/9XB1) · [Calcium release from the muscle cell store (6DQS)](https://www.rcsb.org/structure/6DQS) · [Calcium recognition by calmodulin (1CLL)](https://www.rcsb.org/structure/1CLL) · [Water conservation signal (7R0C)](https://www.rcsb.org/structure/7R0C)
 
-**Concentration samples** · Vasopressin
+**Deposited components** · Inositol 1,4,5-trisphosphate · Calcium ion · Vasopressin
+
+**Reference structures for concentration samples** · Vasopressin
 
 No extrapolation to a patient in shock.
 
-[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Vasopressin.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [Vasopressin V1a receptor](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=52324969-4536-2b7c-e063-6394a90a9b4d) · [UniProt · P37288](https://www.uniprot.org/uniprotkb/P37288) · [Calcium release from the muscle cell store](https://pmc.ncbi.nlm.nih.gov/articles/PMC3378287/) · [UniProt · Q14573](https://www.uniprot.org/uniprotkb/Q14573) · [Calcium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/11456545/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Calcium ion · CA](https://www.rcsb.org/ligand/CA) · [Calcium recognition by calmodulin](https://pmc.ncbi.nlm.nih.gov/articles/PMC2836766/) · [Water conservation signal](https://pubmed.ncbi.nlm.nih.gov/24598801/) · [UniProt · P30518](https://www.uniprot.org/uniprotkb/P30518)
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Vasopressin.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [Vasopressin V1a receptor](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=52324969-4536-2b7c-e063-6394a90a9b4d) · [UniProt · P37288](https://www.uniprot.org/uniprotkb/P37288) · [Calcium release from the muscle cell store](https://pmc.ncbi.nlm.nih.gov/articles/PMC3378287/) · [UniProt · Q14573](https://www.uniprot.org/uniprotkb/Q14573) · [Inositol 1,4,5-trisphosphate · I3P](https://www.rcsb.org/ligand/I3P) · [Calcium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/11456545/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Calcium ion · CA](https://www.rcsb.org/ligand/CA) · [Calcium recognition by calmodulin](https://pmc.ncbi.nlm.nih.gov/articles/PMC2836766/) · [Water conservation signal](https://pubmed.ncbi.nlm.nih.gov/24598801/) · [UniProt · P30518](https://www.uniprot.org/uniprotkb/P30518)
 
 #### Antidotes
 
@@ -1729,7 +1847,9 @@ Drug delivery and response · Combined injection scenario · [Definition](data/e
 
 **Molecular views** · [Natural opioid binding site (8F7Q)](https://www.rcsb.org/structure/8F7Q) · [Naloxone glucuronidation (prediction)](https://alphafold.ebi.ac.uk/entry/P16662) · [Naloxone · μ-opioid receptor (9PXU)](https://www.rcsb.org/structure/9PXU)
 
-**Concentration samples** · Naloxone
+**Deposited components** · Naloxone · β-Endorphin residues 1–5
+
+**Reference structures for concentration samples** · Naloxone
 
 Two substances are present. The scenario cannot establish an individual rescue response.
 
@@ -1743,13 +1863,15 @@ Drug delivery and response · Intramuscular injection · [Definition](data/event
 
 - **Pralidoxime** · Pulse recording · 0–530 seconds · 298 samples · Plasma pralidoxime (µg/L)
 
-**Molecular views** · [Acetylcholine recognition (9DMH)](https://www.rcsb.org/structure/9DMH) · [Acetylcholinesterase (4EY4)](https://www.rcsb.org/structure/4EY4)
+**Molecular views** · [Acetylcholine recognition (9DMH)](https://www.rcsb.org/structure/9DMH) · [Clearing acetylcholine (4EY4) · Acetylcholinesterase (4EY4)](https://www.rcsb.org/structure/4EY4)
 
-**Concentration samples** · Pralidoxime
+**Deposited components** · Acetylcholine
+
+**Reference structures for concentration samples** · Pralidoxime
 
 This case has no poisoning challenge. It cannot show reversal.
 
-[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Pralidoxime.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [UniProt · P02708](https://www.uniprot.org/uniprotkb/P02708) · [Clearing acetylcholine](https://pmc.ncbi.nlm.nih.gov/articles/PMC8733319/) · [PubChem · Acetylcholine](https://pubchem.ncbi.nlm.nih.gov/compound/187) · [PubChem · Acetate](https://pubchem.ncbi.nlm.nih.gov/compound/175) · [PubChem · Choline](https://pubchem.ncbi.nlm.nih.gov/compound/305) · [Acetylcholinesterase](https://dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=2741d8fd-51c2-46be-880b-99f2b20a6137&type=pdf#page=1) · [PubChem · Pralidoxime](https://pubchem.ncbi.nlm.nih.gov/compound/135398747)
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Pralidoxime.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [UniProt · P02708](https://www.uniprot.org/uniprotkb/P02708) · [PubChem · Acetylcholine](https://pubchem.ncbi.nlm.nih.gov/compound/187) · [Clearing acetylcholine](https://pmc.ncbi.nlm.nih.gov/articles/PMC8733319/) · [PubChem · Acetate](https://pubchem.ncbi.nlm.nih.gov/compound/175) · [PubChem · Choline](https://pubchem.ncbi.nlm.nih.gov/compound/305) · [Acetylcholinesterase](https://dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=2741d8fd-51c2-46be-880b-99f2b20a6137&type=pdf#page=1) · [PubChem · Pralidoxime](https://pubchem.ncbi.nlm.nih.gov/compound/135398747)
 
 #### Opioid analgesics
 
@@ -1761,9 +1883,11 @@ Drug delivery and response · Injection scenario · [Definition](data/events/med
 
 - **Morphine** · Pulse recording · 0–530 seconds · 278 samples · Model sedation level (fraction), Breathing rate (breaths/min)
 
-**Molecular views** · [β-Endorphin in the μ receptor (8F7Q)](https://www.rcsb.org/structure/8F7Q) · [Morphine at position 6 (prediction)](https://alphafold.ebi.ac.uk/entry/P16662) · [Morphine · μ-opioid receptor (8EF6)](https://www.rcsb.org/structure/8EF6)
+**Molecular views** · [β-Endorphin in the μ receptor (8F7Q)](https://www.rcsb.org/structure/8F7Q) · [Morphine at position 3 (prediction) · Morphine at position 6 (prediction)](https://alphafold.ebi.ac.uk/entry/P16662) · [Morphine · μ-opioid receptor (8EF6)](https://www.rcsb.org/structure/8EF6)
 
-**Concentration samples** · Morphine
+**Deposited components** · Morphine · β-Endorphin residues 1–5
+
+**Reference structures for concentration samples** · Morphine
 
 No pain or safety inference.
 
@@ -1779,11 +1903,13 @@ Drug delivery and response · Injection scenario · [Definition](data/events/med
 
 **Molecular views** · [β-Endorphin in the μ receptor (8F7Q)](https://www.rcsb.org/structure/8F7Q) · [Norfentanyl formation (1TQN)](https://www.rcsb.org/structure/1TQN) · [Fentanyl · μ-opioid receptor (8EF5)](https://www.rcsb.org/structure/8EF5)
 
-**Concentration samples** · Fentanyl
+**Deposited components** · Fentanyl · β-Endorphin residues 1–5 · Heme
+
+**Reference structures for concentration samples** · Fentanyl
 
 No pain or safety inference.
 
-[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Fentanyl.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [β-Endorphin in the μ receptor](https://pmc.ncbi.nlm.nih.gov/articles/PMC8424565/) · [UniProt · P35372](https://www.uniprot.org/uniprotkb/P35372) · [Norfentanyl formation](https://pubmed.ncbi.nlm.nih.gov/9311623/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Fentanyl](https://pubchem.ncbi.nlm.nih.gov/compound/3345) · [PubChem · Norfentanyl](https://pubchem.ncbi.nlm.nih.gov/compound/259381)
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Fentanyl.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [β-Endorphin in the μ receptor](https://pmc.ncbi.nlm.nih.gov/articles/PMC8424565/) · [UniProt · P35372](https://www.uniprot.org/uniprotkb/P35372) · [Norfentanyl formation](https://pubmed.ncbi.nlm.nih.gov/9311623/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · Fentanyl](https://pubchem.ncbi.nlm.nih.gov/compound/3345) · [PubChem · Norfentanyl](https://pubchem.ncbi.nlm.nih.gov/compound/259381)
 
 #### Sedatives and anesthetics
 
@@ -1797,7 +1923,9 @@ Drug delivery and response · Injection scenario · [Definition](data/events/med
 
 **Molecular views** · [GABA-A receptor (6D6U)](https://www.rcsb.org/structure/6D6U) · [Midazolam at CYP3A4 (5TE8)](https://www.rcsb.org/structure/5TE8)
 
-**Concentration samples** · Midazolam
+**Deposited components** · Midazolam
+
+**Reference structures for concentration samples** · Midazolam
 
 An engine variable cannot establish consciousness.
 
@@ -1813,7 +1941,9 @@ Drug delivery and response · Injection scenario · [Definition](data/events/med
 
 **Molecular views** · [Benzodiazepine site (6D6U)](https://www.rcsb.org/structure/6D6U) · [GABA at an inhibitory channel (6X3Z)](https://www.rcsb.org/structure/6X3Z) · [Lorazepam glucuronidation (6IPB)](https://www.rcsb.org/structure/6IPB)
 
-**Concentration samples** · Lorazepam
+**Deposited components** · GABA
+
+**Reference structures for concentration samples** · Lorazepam
 
 This recording cannot represent an oral medicine or an anxiety score.
 
@@ -1829,7 +1959,9 @@ Drug delivery and response · Injection scenario · [Definition](data/events/med
 
 **Molecular views** · [GABA at an inhibitory channel (6X3Z)](https://www.rcsb.org/structure/6X3Z) · [Propofol glucuronidation (prediction)](https://alphafold.ebi.ac.uk/entry/O60656) · [Propofol · GABAᴀ receptor (6X3T)](https://www.rcsb.org/structure/6X3T)
 
-**Concentration samples** · Propofol
+**Deposited components** · Propofol · GABA
+
+**Reference structures for concentration samples** · Propofol
 
 Use as an anesthesia illustration only.
 
@@ -1845,7 +1977,9 @@ Drug delivery and response · Injection scenario · [Definition](data/events/med
 
 **Molecular views** · [GABA at an inhibitory channel (6X3Z)](https://www.rcsb.org/structure/6X3Z) · [Etomidate ester hydrolysis (5A7F)](https://www.rcsb.org/structure/5A7F) · [Etomidate · GABAᴀ receptor (9FG9)](https://www.rcsb.org/structure/9FG9)
 
-**Concentration samples** · Etomidate
+**Deposited components** · Etomidate · GABA
+
+**Reference structures for concentration samples** · Etomidate
 
 No individual level of consciousness can be inferred.
 
@@ -1859,13 +1993,15 @@ Drug delivery and response · Injection scenario · [Definition](data/events/med
 
 - **Ketamine** · Pulse recording · 0–530 seconds · 295 samples · Mean arterial pressure (mmHg), Model sedation level (fraction)
 
-**Molecular views** · [S-ketamine in the NMDA channel (7EU7)](https://www.rcsb.org/structure/7EU7) · [Removal of a methyl group (5WBG)](https://www.rcsb.org/structure/5WBG)
+**Molecular views** · [Glutamate recognition (7EU7) · S-ketamine in the NMDA channel (7EU7)](https://www.rcsb.org/structure/7EU7) · [Removal of a methyl group (5WBG)](https://www.rcsb.org/structure/5WBG)
 
-**Concentration samples** · S-Ketamine
+**Deposited components** · Glutamate · S-Ketamine · Heme
+
+**Reference structures for concentration samples** · S-Ketamine
 
 No depiction of a subjective state.
 
-[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Ketamine.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [Glutamate recognition](https://pubmed.ncbi.nlm.nih.gov/34321660/) · [UniProt · Q05586](https://www.uniprot.org/uniprotkb/Q05586) · [Removal of a methyl group](https://pubmed.ncbi.nlm.nih.gov/20609441/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · S-Ketamine](https://pubchem.ncbi.nlm.nih.gov/compound/182137) · [PubChem · S-Norketamine](https://pubchem.ncbi.nlm.nih.gov/compound/11775775) · [Conformer · S-Norketamine](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/00B3AF1F00000001/SDF)
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Ketamine.json) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [Glutamate recognition](https://pubmed.ncbi.nlm.nih.gov/34321660/) · [UniProt · Q05586](https://www.uniprot.org/uniprotkb/Q05586) · [L-Glutamic acid · GLU](https://www.rcsb.org/ligand/GLU) · [PubChem · S-Ketamine](https://pubchem.ncbi.nlm.nih.gov/compound/182137) · [Removal of a methyl group](https://pubmed.ncbi.nlm.nih.gov/20609441/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · S-Norketamine](https://pubchem.ncbi.nlm.nih.gov/compound/11775775) · [Conformer · S-Norketamine](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/00B3AF1F00000001/SDF)
 
 <a id="event-desflurane"></a>
 
@@ -1877,7 +2013,9 @@ Drug delivery and response · Inhaled anesthetic · [Definition](data/events/med
 
 **Molecular views** · [GABA-A transmembrane helix (6D6U)](https://www.rcsb.org/structure/6D6U) · [GABA at an inhibitory channel (6X3Z)](https://www.rcsb.org/structure/6X3Z)
 
-**Concentration samples** · Desflurane
+**Deposited components** · GABA
+
+**Reference structures for concentration samples** · Desflurane
 
 Specific to the recorded equipment and gas protocol.
 
@@ -1895,11 +2033,13 @@ Drug delivery and response · Injection scenario · [Definition](data/events/med
 
 **Molecular views** · [Empty transmitter pocket (9DMG)](https://www.rcsb.org/structure/9DMG) · [Acetylcholine recognition (9DMH)](https://www.rcsb.org/structure/9DMH) · [Rocuronium at a muscle receptor (8ESK)](https://www.rcsb.org/structure/8ESK)
 
-**Concentration samples** · Rocuronium
+**Deposited components** · Acetylcholine · Rocuronium
+
+**Reference structures for concentration samples** · Rocuronium
 
 The muscle block signal cannot indicate sedation or consciousness.
 
-[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Rocuronium.json) · [Blockade](https://www.ncbi.nlm.nih.gov/books/NBK538301/) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [UniProt · P02708](https://www.uniprot.org/uniprotkb/P02708) · [Rocuronium at a muscle receptor](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ad34ecc7-ff1f-4ee5-a235-e453873d0313) · [UniProt · P02710](https://www.uniprot.org/uniprotkb/P02710) · [PubChem · Acetylcholine](https://pubchem.ncbi.nlm.nih.gov/compound/187) · [PubChem · Rocuronium](https://pubchem.ncbi.nlm.nih.gov/compound/441290)
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Rocuronium.json) · [Blockade](https://www.ncbi.nlm.nih.gov/books/NBK538301/) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [UniProt · P02708](https://www.uniprot.org/uniprotkb/P02708) · [PubChem · Acetylcholine](https://pubchem.ncbi.nlm.nih.gov/compound/187) · [Rocuronium at a muscle receptor](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ad34ecc7-ff1f-4ee5-a235-e453873d0313) · [UniProt · P02710](https://www.uniprot.org/uniprotkb/P02710) · [PubChem · Rocuronium](https://pubchem.ncbi.nlm.nih.gov/compound/441290)
 
 <a id="event-succinylcholine"></a>
 
@@ -1911,13 +2051,15 @@ Drug delivery and response · Injection scenario · [Definition](data/events/med
 
 **Also accepts** · suxamethonium
 
-**Molecular views** · [Second ester cleavage in plasma (1P0M)](https://www.rcsb.org/structure/1P0M) · [Acetylcholine recognition (9DMH)](https://www.rcsb.org/structure/9DMH) · [Succinylcholine at a muscle receptor (8F6Z)](https://www.rcsb.org/structure/8F6Z)
+**Molecular views** · [First ester cleavage in plasma (1P0M) · Second ester cleavage in plasma (1P0M)](https://www.rcsb.org/structure/1P0M) · [Acetylcholine recognition (9DMH)](https://www.rcsb.org/structure/9DMH) · [Succinylcholine at a muscle receptor (8F6Z)](https://www.rcsb.org/structure/8F6Z)
 
-**Concentration samples** · Succinylcholine
+**Deposited components** · Choline · Acetylcholine · Succinylcholine
+
+**Reference structures for concentration samples** · Succinylcholine
 
 The recorded exposure differs from the rocuronium example. These two cases are unsuitable for a direct comparison.
 
-[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Succinylcholine.json) · [Blockade](https://www.ncbi.nlm.nih.gov/books/NBK538301/) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [First ester cleavage in plasma](https://pmc.ncbi.nlm.nih.gov/articles/PMC4631707/) · [PubChem · Succinylcholine](https://pubchem.ncbi.nlm.nih.gov/compound/5314) · [PubChem · Succinylmonocholine](https://pubchem.ncbi.nlm.nih.gov/compound/160784) · [PubChem · Choline](https://pubchem.ncbi.nlm.nih.gov/compound/305) · [PubChem · Succinic acid](https://pubchem.ncbi.nlm.nih.gov/compound/1110) · [UniProt · P02708](https://www.uniprot.org/uniprotkb/P02708) · [Succinylcholine at a muscle receptor](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7d0f0431-e616-49c2-80d8-0752a45428db) · [UniProt · P02710](https://www.uniprot.org/uniprotkb/P02710)
+[Scenario](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/drug/Succinylcholine.json) · [Blockade](https://www.ncbi.nlm.nih.gov/books/NBK538301/) · [Engine](https://pulse.kitware.com/_drugs_methodology.html) · [First ester cleavage in plasma](https://pmc.ncbi.nlm.nih.gov/articles/PMC4631707/) · [PubChem · Choline](https://pubchem.ncbi.nlm.nih.gov/compound/305) · [PubChem · Succinylcholine](https://pubchem.ncbi.nlm.nih.gov/compound/5314) · [PubChem · Succinylmonocholine](https://pubchem.ncbi.nlm.nih.gov/compound/160784) · [PubChem · Succinic acid](https://pubchem.ncbi.nlm.nih.gov/compound/1110) · [UniProt · P02708](https://www.uniprot.org/uniprotkb/P02708) · [PubChem · Acetylcholine](https://pubchem.ncbi.nlm.nih.gov/compound/187) · [Succinylcholine at a muscle receptor](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7d0f0431-e616-49c2-80d8-0752a45428db) · [UniProt · P02710](https://www.uniprot.org/uniprotkb/P02710)
 
 <a id="events-foods"></a>
 
@@ -1936,13 +2078,15 @@ Digestion and nutrient transfer · Oral · [Definition](data/events/foods/starch
 
 **Also accepts** · boiled polished rice, white rice, boiled rice
 
-**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA)
+**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Sugar enclosed by the intestinal transporter (7YNI)](https://www.rcsb.org/structure/7YNI)
+
+**Deposited components** · 4-Deoxy-4-fluoro-β-D-glucose
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.
 
-[USDA FDC 169757](https://fdc.nal.usda.gov/food-details/169757/nutrients) · [USDA FDC 169704](https://fdc.nal.usda.gov/food-details/169704/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/) · [Nigerian foods study](https://pubmed.ncbi.nlm.nih.gov/7168000/) · [Rice and chickpeas study](https://pmc.ncbi.nlm.nih.gov/articles/PMC9596526/) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA)
+[USDA FDC 169757](https://fdc.nal.usda.gov/food-details/169757/nutrients) · [USDA FDC 169704](https://fdc.nal.usda.gov/food-details/169704/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/) · [Nigerian foods study](https://pubmed.ncbi.nlm.nih.gov/7168000/) · [Rice and chickpeas study](https://pmc.ncbi.nlm.nih.gov/articles/PMC9596526/) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Sugar enclosed by the intestinal transporter](https://www.nature.com/articles/s41467-023-38720-1) · [4-Deoxy-4-fluoro-β-D-glucose · KQC](https://www.rcsb.org/ligand/KQC)
 
 <a id="event-bread"></a>
 
@@ -1953,13 +2097,15 @@ Digestion and nutrient transfer · Oral · [Definition](data/events/foods/starch
 - **White bread · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
 - **Whole wheat bread · 100 g** · Nutrient model · 0–480 minutes · 559 samples · Carbohydrate (g), Protein equivalents (g), Fat equivalents (g), Transfer (mg/min)
 
-**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA)
+**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Sugar enclosed by the intestinal transporter (7YNI)](https://www.rcsb.org/structure/7YNI)
+
+**Deposited components** · 4-Deoxy-4-fluoro-β-D-glucose
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.
 
-[USDA FDC 174924](https://fdc.nal.usda.gov/food-details/174924/nutrients) · [USDA FDC 172688](https://fdc.nal.usda.gov/food-details/172688/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA)
+[USDA FDC 174924](https://fdc.nal.usda.gov/food-details/174924/nutrients) · [USDA FDC 172688](https://fdc.nal.usda.gov/food-details/172688/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Sugar enclosed by the intestinal transporter](https://www.nature.com/articles/s41467-023-38720-1) · [4-Deoxy-4-fluoro-β-D-glucose · KQC](https://www.rcsb.org/ligand/KQC)
 
 <a id="event-pasta"></a>
 
@@ -1972,13 +2118,15 @@ Digestion and nutrient transfer · Oral · [Definition](data/events/foods/starch
 
 **Also accepts** · macaroni, spaghetti
 
-**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA)
+**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Sugar enclosed by the intestinal transporter (7YNI)](https://www.rcsb.org/structure/7YNI)
+
+**Deposited components** · 4-Deoxy-4-fluoro-β-D-glucose
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.
 
-[USDA FDC 168928](https://fdc.nal.usda.gov/food-details/168928/nutrients) · [USDA FDC 168910](https://fdc.nal.usda.gov/food-details/168910/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA)
+[USDA FDC 168928](https://fdc.nal.usda.gov/food-details/168928/nutrients) · [USDA FDC 168910](https://fdc.nal.usda.gov/food-details/168910/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Sugar enclosed by the intestinal transporter](https://www.nature.com/articles/s41467-023-38720-1) · [4-Deoxy-4-fluoro-β-D-glucose · KQC](https://www.rcsb.org/ligand/KQC)
 
 <a id="event-potatoes"></a>
 
@@ -1992,13 +2140,15 @@ Digestion and nutrient transfer · Oral · [Definition](data/events/foods/starch
 
 **Also accepts** · boiled potato, potato
 
-**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA)
+**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Sugar enclosed by the intestinal transporter (7YNI)](https://www.rcsb.org/structure/7YNI)
+
+**Deposited components** · 4-Deoxy-4-fluoro-β-D-glucose
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.
 
-[USDA FDC 170438](https://fdc.nal.usda.gov/food-details/170438/nutrients) · [USDA FDC 170093](https://fdc.nal.usda.gov/food-details/170093/nutrients) · [USDA FDC 167605](https://fdc.nal.usda.gov/food-details/167605/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA)
+[USDA FDC 170438](https://fdc.nal.usda.gov/food-details/170438/nutrients) · [USDA FDC 170093](https://fdc.nal.usda.gov/food-details/170093/nutrients) · [USDA FDC 167605](https://fdc.nal.usda.gov/food-details/167605/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Sugar enclosed by the intestinal transporter](https://www.nature.com/articles/s41467-023-38720-1) · [4-Deoxy-4-fluoro-β-D-glucose · KQC](https://www.rcsb.org/ligand/KQC)
 
 <a id="event-yam"></a>
 
@@ -2010,13 +2160,15 @@ Digestion and nutrient transfer · Oral · [Definition](data/events/foods/starch
 
 **Also accepts** · boiled yam
 
-**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA)
+**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Sugar enclosed by the intestinal transporter (7YNI)](https://www.rcsb.org/structure/7YNI)
+
+**Deposited components** · 4-Deoxy-4-fluoro-β-D-glucose
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response. The USDA record combines boiled and baked yam.
 
-[USDA FDC 170072](https://fdc.nal.usda.gov/food-details/170072/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Nigerian foods study](https://pubmed.ncbi.nlm.nih.gov/7168000/) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA)
+[USDA FDC 170072](https://fdc.nal.usda.gov/food-details/170072/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Nigerian foods study](https://pubmed.ncbi.nlm.nih.gov/7168000/) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Sugar enclosed by the intestinal transporter](https://www.nature.com/articles/s41467-023-38720-1) · [4-Deoxy-4-fluoro-β-D-glucose · KQC](https://www.rcsb.org/ligand/KQC)
 
 #### Legumes
 
@@ -2032,13 +2184,15 @@ Digestion and nutrient transfer · Oral · [Definition](data/events/foods/legume
 
 **Also accepts** · cowpeas, black eyed peas, cooked beans, boiled beans
 
-**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Neutral amino acid uptake (9KXX)](https://www.rcsb.org/structure/9KXX)
+**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Sugar enclosed by the intestinal transporter (7YNI)](https://www.rcsb.org/structure/7YNI) · [Neutral amino acid uptake (9KXX)](https://www.rcsb.org/structure/9KXX)
+
+**Deposited components** · 4-Deoxy-4-fluoro-β-D-glucose
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.
 
-[USDA FDC 173759](https://fdc.nal.usda.gov/food-details/173759/nutrients) · [USDA FDC 173735](https://fdc.nal.usda.gov/food-details/173735/nutrients) · [USDA FDC 175194](https://fdc.nal.usda.gov/food-details/175194/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/) · [Nigerian foods study](https://pubmed.ncbi.nlm.nih.gov/7168000/) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Neutral amino acid uptake](https://pmc.ncbi.nlm.nih.gov/articles/PMC7619124/) · [UniProt · Q695T7](https://www.uniprot.org/uniprotkb/Q695T7) · [PubChem · L-Isoleucine](https://pubchem.ncbi.nlm.nih.gov/compound/6306) · [PubChem · L-Valine](https://pubchem.ncbi.nlm.nih.gov/compound/6287)
+[USDA FDC 173759](https://fdc.nal.usda.gov/food-details/173759/nutrients) · [USDA FDC 173735](https://fdc.nal.usda.gov/food-details/173735/nutrients) · [USDA FDC 175194](https://fdc.nal.usda.gov/food-details/175194/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/) · [Nigerian foods study](https://pubmed.ncbi.nlm.nih.gov/7168000/) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Sugar enclosed by the intestinal transporter](https://www.nature.com/articles/s41467-023-38720-1) · [4-Deoxy-4-fluoro-β-D-glucose · KQC](https://www.rcsb.org/ligand/KQC) · [Neutral amino acid uptake](https://pmc.ncbi.nlm.nih.gov/articles/PMC7619124/) · [UniProt · Q695T7](https://www.uniprot.org/uniprotkb/Q695T7) · [PubChem · L-Isoleucine](https://pubchem.ncbi.nlm.nih.gov/compound/6306) · [PubChem · L-Valine](https://pubchem.ncbi.nlm.nih.gov/compound/6287)
 
 <a id="event-chickpeas"></a>
 
@@ -2050,13 +2204,15 @@ Digestion and nutrient transfer · Oral · [Definition](data/events/foods/legume
 
 **Also accepts** · chickpea, garbanzo beans
 
-**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Neutral amino acid uptake (9KXX)](https://www.rcsb.org/structure/9KXX)
+**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Sugar enclosed by the intestinal transporter (7YNI)](https://www.rcsb.org/structure/7YNI) · [Neutral amino acid uptake (9KXX)](https://www.rcsb.org/structure/9KXX)
+
+**Deposited components** · 4-Deoxy-4-fluoro-β-D-glucose
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.
 
-[USDA FDC 173757](https://fdc.nal.usda.gov/food-details/173757/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Rice and chickpeas study](https://pmc.ncbi.nlm.nih.gov/articles/PMC9596526/) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Neutral amino acid uptake](https://pmc.ncbi.nlm.nih.gov/articles/PMC7619124/) · [UniProt · Q695T7](https://www.uniprot.org/uniprotkb/Q695T7) · [PubChem · L-Isoleucine](https://pubchem.ncbi.nlm.nih.gov/compound/6306) · [PubChem · L-Valine](https://pubchem.ncbi.nlm.nih.gov/compound/6287)
+[USDA FDC 173757](https://fdc.nal.usda.gov/food-details/173757/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Rice and chickpeas study](https://pmc.ncbi.nlm.nih.gov/articles/PMC9596526/) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Sugar enclosed by the intestinal transporter](https://www.nature.com/articles/s41467-023-38720-1) · [4-Deoxy-4-fluoro-β-D-glucose · KQC](https://www.rcsb.org/ligand/KQC) · [Neutral amino acid uptake](https://pmc.ncbi.nlm.nih.gov/articles/PMC7619124/) · [UniProt · Q695T7](https://www.uniprot.org/uniprotkb/Q695T7) · [PubChem · L-Isoleucine](https://pubchem.ncbi.nlm.nih.gov/compound/6306) · [PubChem · L-Valine](https://pubchem.ncbi.nlm.nih.gov/compound/6287)
 
 #### Fruit
 
@@ -2072,13 +2228,15 @@ Digestion and nutrient transfer · Oral · [Definition](data/events/foods/fruit/
 
 **Also accepts** · whole apple, raw apple, apples
 
-**Molecular views** · [Fructose transporter GLUT5 (prediction)](https://alphafold.ebi.ac.uk/entry/P22732) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA)
+**Molecular views** · [Fructose transporter GLUT5 (prediction)](https://alphafold.ebi.ac.uk/entry/P22732) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Sugar enclosed by the intestinal transporter (7YNI)](https://www.rcsb.org/structure/7YNI)
+
+**Deposited components** · 4-Deoxy-4-fluoro-β-D-glucose
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response. The preparations differ in composition only.
 
-[USDA FDC 171688](https://fdc.nal.usda.gov/food-details/171688/nutrients) · [USDA FDC 171695](https://fdc.nal.usda.gov/food-details/171695/nutrients) · [USDA FDC 173933](https://fdc.nal.usda.gov/food-details/173933/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Apple MRI study](https://pubmed.ncbi.nlm.nih.gov/32805050/) · [Fructose transporter GLUT5](https://www.uniprot.org/uniprotkb/P22732/entry) · [UniProt · P22732](https://www.uniprot.org/uniprotkb/P22732) · [PubChem · β-D-Fructofuranose](https://pubchem.ncbi.nlm.nih.gov/compound/439709) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA)
+[USDA FDC 171688](https://fdc.nal.usda.gov/food-details/171688/nutrients) · [USDA FDC 171695](https://fdc.nal.usda.gov/food-details/171695/nutrients) · [USDA FDC 173933](https://fdc.nal.usda.gov/food-details/173933/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Apple MRI study](https://pubmed.ncbi.nlm.nih.gov/32805050/) · [Fructose transporter GLUT5](https://www.uniprot.org/uniprotkb/P22732/entry) · [UniProt · P22732](https://www.uniprot.org/uniprotkb/P22732) · [PubChem · β-D-Fructofuranose](https://pubchem.ncbi.nlm.nih.gov/compound/439709) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Sugar enclosed by the intestinal transporter](https://www.nature.com/articles/s41467-023-38720-1) · [4-Deoxy-4-fluoro-β-D-glucose · KQC](https://www.rcsb.org/ligand/KQC)
 
 <a id="event-grapes"></a>
 
@@ -2090,13 +2248,15 @@ Digestion and nutrient transfer · Oral · [Definition](data/events/foods/fruit/
 
 **Also accepts** · red grapes, green grapes
 
-**Molecular views** · [Fructose transporter GLUT5 (prediction)](https://alphafold.ebi.ac.uk/entry/P22732) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA)
+**Molecular views** · [Fructose transporter GLUT5 (prediction)](https://alphafold.ebi.ac.uk/entry/P22732) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Sugar enclosed by the intestinal transporter (7YNI)](https://www.rcsb.org/structure/7YNI)
+
+**Deposited components** · 4-Deoxy-4-fluoro-β-D-glucose
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.
 
-[USDA FDC 174683](https://fdc.nal.usda.gov/food-details/174683/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/) · [Fructose transporter GLUT5](https://www.uniprot.org/uniprotkb/P22732/entry) · [UniProt · P22732](https://www.uniprot.org/uniprotkb/P22732) · [PubChem · β-D-Fructofuranose](https://pubchem.ncbi.nlm.nih.gov/compound/439709) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA)
+[USDA FDC 174683](https://fdc.nal.usda.gov/food-details/174683/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/) · [Fructose transporter GLUT5](https://www.uniprot.org/uniprotkb/P22732/entry) · [UniProt · P22732](https://www.uniprot.org/uniprotkb/P22732) · [PubChem · β-D-Fructofuranose](https://pubchem.ncbi.nlm.nih.gov/compound/439709) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Sugar enclosed by the intestinal transporter](https://www.nature.com/articles/s41467-023-38720-1) · [4-Deoxy-4-fluoro-β-D-glucose · KQC](https://www.rcsb.org/ligand/KQC)
 
 <a id="event-plantain"></a>
 
@@ -2110,13 +2270,15 @@ Digestion and nutrient transfer · Oral · [Definition](data/events/foods/fruit/
 
 **Also accepts** · boiled plantain, boiled unripe plantain, green plantain
 
-**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Fructose transporter GLUT5 (prediction)](https://alphafold.ebi.ac.uk/entry/P22732)
+**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Sugar enclosed by the intestinal transporter (7YNI)](https://www.rcsb.org/structure/7YNI) · [Fructose transporter GLUT5 (prediction)](https://alphafold.ebi.ac.uk/entry/P22732)
+
+**Deposited components** · 4-Deoxy-4-fluoro-β-D-glucose
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response.
 
-[USDA FDC 168216](https://fdc.nal.usda.gov/food-details/168216/nutrients) · [USDA FDC 169131](https://fdc.nal.usda.gov/food-details/169131/nutrients) · [USDA FDC 168199](https://fdc.nal.usda.gov/food-details/168199/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Nigerian foods study](https://pubmed.ncbi.nlm.nih.gov/7168000/) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Fructose transporter GLUT5](https://www.uniprot.org/uniprotkb/P22732/entry) · [UniProt · P22732](https://www.uniprot.org/uniprotkb/P22732) · [PubChem · β-D-Fructofuranose](https://pubchem.ncbi.nlm.nih.gov/compound/439709)
+[USDA FDC 168216](https://fdc.nal.usda.gov/food-details/168216/nutrients) · [USDA FDC 169131](https://fdc.nal.usda.gov/food-details/169131/nutrients) · [USDA FDC 168199](https://fdc.nal.usda.gov/food-details/168199/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Nigerian foods study](https://pubmed.ncbi.nlm.nih.gov/7168000/) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Sugar enclosed by the intestinal transporter](https://www.nature.com/articles/s41467-023-38720-1) · [4-Deoxy-4-fluoro-β-D-glucose · KQC](https://www.rcsb.org/ligand/KQC) · [Fructose transporter GLUT5](https://www.uniprot.org/uniprotkb/P22732/entry) · [UniProt · P22732](https://www.uniprot.org/uniprotkb/P22732) · [PubChem · β-D-Fructofuranose](https://pubchem.ncbi.nlm.nih.gov/compound/439709)
 
 <a id="event-mixed-berries"></a>
 
@@ -2128,13 +2290,15 @@ Digestion and nutrient transfer · Oral · [Definition](data/events/foods/fruit/
 
 **Also accepts** · berries
 
-**Molecular views** · [Fructose transporter GLUT5 (prediction)](https://alphafold.ebi.ac.uk/entry/P22732) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA)
+**Molecular views** · [Fructose transporter GLUT5 (prediction)](https://alphafold.ebi.ac.uk/entry/P22732) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Sugar enclosed by the intestinal transporter (7YNI)](https://www.rcsb.org/structure/7YNI)
+
+**Deposited components** · 4-Deoxy-4-fluoro-β-D-glucose
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 The model uses reference transfer rates across foods. It does not predict blood sugar, insulin or a personal response. The mixture uses equal masses of three raw fruits.
 
-[USDA FDC 167762](https://fdc.nal.usda.gov/food-details/167762/nutrients) · [USDA FDC 167755](https://fdc.nal.usda.gov/food-details/167755/nutrients) · [USDA FDC 173946](https://fdc.nal.usda.gov/food-details/173946/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/) · [Fructose transporter GLUT5](https://www.uniprot.org/uniprotkb/P22732/entry) · [UniProt · P22732](https://www.uniprot.org/uniprotkb/P22732) · [PubChem · β-D-Fructofuranose](https://pubchem.ncbi.nlm.nih.gov/compound/439709) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA)
+[USDA FDC 167762](https://fdc.nal.usda.gov/food-details/167762/nutrients) · [USDA FDC 167755](https://fdc.nal.usda.gov/food-details/167755/nutrients) · [USDA FDC 173946](https://fdc.nal.usda.gov/food-details/173946/nutrients) · [Reference absorption equation](https://doi.org/10.1038/s41540-020-00159-1) · [Carbohydrate appearance](https://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf) · [Lipid transfer](https://doi.org/10.1016/j.metop.2026.100522) · [Stanford study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/) · [Fructose transporter GLUT5](https://www.uniprot.org/uniprotkb/P22732/entry) · [UniProt · P22732](https://www.uniprot.org/uniprotkb/P22732) · [PubChem · β-D-Fructofuranose](https://pubchem.ncbi.nlm.nih.gov/compound/439709) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Sugar enclosed by the intestinal transporter](https://www.nature.com/articles/s41467-023-38720-1) · [4-Deoxy-4-fluoro-β-D-glucose · KQC](https://www.rcsb.org/ligand/KQC)
 
 #### Eggs, meat and fish
 
@@ -2150,7 +2314,9 @@ Exposure and tissue context · Oral · [Definition](data/events/foods/protein/eg
 
 **Molecular views** · [Leucine uptake (9KXX)](https://www.rcsb.org/structure/9KXX) · [Leucine at LAT1 (8X0W)](https://www.rcsb.org/structure/8X0W) · [Leucine · human Sestrin2 (5DJ4)](https://www.rcsb.org/structure/5DJ4)
 
-**Concentration samples** · L-Leucine
+**Deposited components** · Leucine · L-Leucine
+
+**Reference structures for concentration samples** · L-Leucine
 
 The participants completed an hour of exercise before eating. Keep the exercise and the five-egg portion together.
 
@@ -2168,7 +2334,9 @@ Exposure and tissue context · Oral · [Definition](data/events/foods/protein/ch
 
 **Molecular views** · [Leucine uptake (9KXX)](https://www.rcsb.org/structure/9KXX) · [Leucine at LAT1 (8X0W)](https://www.rcsb.org/structure/8X0W) · [Leucine · human Sestrin2 (5DJ4)](https://www.rcsb.org/structure/5DJ4)
 
-**Concentration samples** · L-Leucine
+**Deposited components** · Leucine · L-Leucine
+
+**Reference structures for concentration samples** · L-Leucine
 
 The preparation includes 7 g of olive oil. The two chart series cover only times shared by the article text and the figure.
 
@@ -2186,11 +2354,13 @@ Exposure and tissue context · Oral · [Definition](data/events/foods/protein/be
 
 **Molecular views** · [Breaking a peptide bond (4FYQ)](https://www.rcsb.org/structure/4FYQ) · [Leucine uptake (9KXX)](https://www.rcsb.org/structure/9KXX) · [Leucine at LAT1 (8X0W)](https://www.rcsb.org/structure/8X0W)
 
+**Deposited components** · Zinc ion · L-Leucine
+
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 Use the fixed patty. A steak, sandwich or different portion needs a separate study. The plotted points are unevenly spaced.
 
-[Church et al. (2024) · Figure 3A](https://pmc.ncbi.nlm.nih.gov/articles/PMC11600063/#fig3) · [Breaking a peptide bond](https://pmc.ncbi.nlm.nih.gov/articles/PMC4956471/) · [PubChem · Leucyl-leucine](https://pubchem.ncbi.nlm.nih.gov/compound/76807) · [PubChem · L-Leucine](https://pubchem.ncbi.nlm.nih.gov/compound/6106) · [Leucine uptake](https://www.cambridge.org/core/journals/proceedings-of-the-nutrition-society/article/nutrient-sensing-and-signalling-by-the-gut/EC7715600405C5816D5F996C6217FAC7) · [UniProt · Q695T7](https://www.uniprot.org/uniprotkb/Q695T7) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Leucine at LAT1](https://pmc.ncbi.nlm.nih.gov/articles/PMC2867366/) · [UniProt · Q01650](https://www.uniprot.org/uniprotkb/Q01650)
+[Church et al. (2024) · Figure 3A](https://pmc.ncbi.nlm.nih.gov/articles/PMC11600063/#fig3) · [Breaking a peptide bond](https://pmc.ncbi.nlm.nih.gov/articles/PMC4956471/) · [Zinc ion · Hydration](https://www.mdpi.com/2673-8015/2/3/14) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Zinc ion · ZN](https://www.rcsb.org/ligand/ZN) · [PubChem · Leucyl-leucine](https://pubchem.ncbi.nlm.nih.gov/compound/76807) · [PubChem · L-Leucine](https://pubchem.ncbi.nlm.nih.gov/compound/6106) · [Leucine uptake](https://www.cambridge.org/core/journals/proceedings-of-the-nutrition-society/article/nutrient-sensing-and-signalling-by-the-gut/EC7715600405C5816D5F996C6217FAC7) · [UniProt · Q695T7](https://www.uniprot.org/uniprotkb/Q695T7) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Leucine at LAT1](https://pmc.ncbi.nlm.nih.gov/articles/PMC2867366/) · [UniProt · Q01650](https://www.uniprot.org/uniprotkb/Q01650)
 
 <a id="event-fish"></a>
 
@@ -2204,11 +2374,13 @@ Exposure and tissue context · Oral · [Definition](data/events/foods/protein/fi
 
 **Molecular views** · [Separating two branched-chain amino acids (4FYQ)](https://www.rcsb.org/structure/4FYQ) · [Intestinal B⁰AT1 (9KXX)](https://www.rcsb.org/structure/9KXX) · [Exchange at the muscle cell surface (8X0W)](https://www.rcsb.org/structure/8X0W)
 
+**Deposited components** · Zinc ion
+
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 A mixed meal with toast, vegetables and dressing in women with rheumatoid arthritis. The results cannot be generalized to plain fish or a typical healthy adult.
 
-[Lindqvist et al. (2025) · Figure 3C and D](https://pmc.ncbi.nlm.nih.gov/articles/PMC12106552/#Fig3) · [Separating two branched-chain amino acids](https://pmc.ncbi.nlm.nih.gov/articles/PMC4956471/) · [PubChem · Isoleucyl-valine](https://pubchem.ncbi.nlm.nih.gov/compound/449407) · [PubChem · L-Isoleucine](https://pubchem.ncbi.nlm.nih.gov/compound/6306) · [PubChem · L-Valine](https://pubchem.ncbi.nlm.nih.gov/compound/6287) · [Intestinal B⁰AT1](https://pmc.ncbi.nlm.nih.gov/articles/PMC7619124/) · [UniProt · Q695T7](https://www.uniprot.org/uniprotkb/Q695T7) · [Exchange at the muscle cell surface](https://pmc.ncbi.nlm.nih.gov/articles/PMC3290995/) · [UniProt · Q01650](https://www.uniprot.org/uniprotkb/Q01650)
+[Lindqvist et al. (2025) · Figure 3C and D](https://pmc.ncbi.nlm.nih.gov/articles/PMC12106552/#Fig3) · [Separating two branched-chain amino acids](https://pmc.ncbi.nlm.nih.gov/articles/PMC4956471/) · [Zinc ion · Hydration](https://www.mdpi.com/2673-8015/2/3/14) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Zinc ion · ZN](https://www.rcsb.org/ligand/ZN) · [PubChem · Isoleucyl-valine](https://pubchem.ncbi.nlm.nih.gov/compound/449407) · [PubChem · L-Isoleucine](https://pubchem.ncbi.nlm.nih.gov/compound/6306) · [PubChem · L-Valine](https://pubchem.ncbi.nlm.nih.gov/compound/6287) · [Intestinal B⁰AT1](https://pmc.ncbi.nlm.nih.gov/articles/PMC7619124/) · [UniProt · Q695T7](https://www.uniprot.org/uniprotkb/Q695T7) · [Exchange at the muscle cell surface](https://pmc.ncbi.nlm.nih.gov/articles/PMC3290995/) · [UniProt · Q01650](https://www.uniprot.org/uniprotkb/Q01650)
 
 #### Dairy
 
@@ -2225,11 +2397,13 @@ Exposure and tissue context · Oral · [Definition](data/events/foods/dairy/milk
 
 **Molecular views** · [Leucine uptake (9KXX)](https://www.rcsb.org/structure/9KXX) · [Leucine at LAT1 (8X0W)](https://www.rcsb.org/structure/8X0W) · [Leucine · human Sestrin2 (5DJ4)](https://www.rcsb.org/structure/5DJ4) · [Lactase (prediction)](https://alphafold.ebi.ac.uk/entry/P09848) · [ATP-sensitive potassium pore (6C3O)](https://www.rcsb.org/structure/6C3O) · [Glucose · human glucokinase (3FGU)](https://www.rcsb.org/structure/3FGU)
 
-**Concentration samples** · L-Leucine
+**Deposited components** · Leucine · L-Leucine · Glucose · ATP
+
+**Reference structures for concentration samples** · L-Leucine
 
 These are two studies with different milk products, participants and portions. Keep the curves separate.
 
-[de Hart et al. (2021) · Figure 3B](https://pmc.ncbi.nlm.nih.gov/articles/PMC7917914/#nutrients-13-00614-f003) · [Hillesheim et al. (2025) · Figure 2A and D](https://pmc.ncbi.nlm.nih.gov/articles/PMC12519632/#Fig2) · [Leucine uptake](https://www.cambridge.org/core/journals/proceedings-of-the-nutrition-society/article/nutrient-sensing-and-signalling-by-the-gut/EC7715600405C5816D5F996C6217FAC7) · [UniProt · Q695T7](https://www.uniprot.org/uniprotkb/Q695T7) · [PubChem · L-Leucine](https://pubchem.ncbi.nlm.nih.gov/compound/6106) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Leucine at LAT1](https://pmc.ncbi.nlm.nih.gov/articles/PMC2867366/) · [UniProt · Q01650](https://www.uniprot.org/uniprotkb/Q01650) · [Lactase](https://www.uniprot.org/uniprotkb/P09848/entry) · [PubChem · β-Lactose](https://pubchem.ncbi.nlm.nih.gov/compound/6134) · [PubChem · β-D-Galactose](https://pubchem.ncbi.nlm.nih.gov/compound/439353) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [ATP-sensitive potassium pore](https://pubmed.ncbi.nlm.nih.gov/24134160/) · [UniProt · Q14654](https://www.uniprot.org/uniprotkb/Q14654)
+[de Hart et al. (2021) · Figure 3B](https://pmc.ncbi.nlm.nih.gov/articles/PMC7917914/#nutrients-13-00614-f003) · [Hillesheim et al. (2025) · Figure 2A and D](https://pmc.ncbi.nlm.nih.gov/articles/PMC12519632/#Fig2) · [Leucine uptake](https://www.cambridge.org/core/journals/proceedings-of-the-nutrition-society/article/nutrient-sensing-and-signalling-by-the-gut/EC7715600405C5816D5F996C6217FAC7) · [UniProt · Q695T7](https://www.uniprot.org/uniprotkb/Q695T7) · [PubChem · L-Leucine](https://pubchem.ncbi.nlm.nih.gov/compound/6106) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Leucine at LAT1](https://pmc.ncbi.nlm.nih.gov/articles/PMC2867366/) · [UniProt · Q01650](https://www.uniprot.org/uniprotkb/Q01650) · [Lactase](https://www.uniprot.org/uniprotkb/P09848/entry) · [PubChem · β-Lactose](https://pubchem.ncbi.nlm.nih.gov/compound/6134) · [PubChem · β-D-Galactose](https://pubchem.ncbi.nlm.nih.gov/compound/439353) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [ATP-sensitive potassium pore](https://pubmed.ncbi.nlm.nih.gov/24134160/) · [UniProt · Q14654](https://www.uniprot.org/uniprotkb/Q14654) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF)
 
 <a id="event-yoghurt"></a>
 
@@ -2243,11 +2417,13 @@ Exposure and tissue context · Oral · [Definition](data/events/foods/dairy/yogh
 
 **Molecular views** · [Lactase (prediction)](https://alphafold.ebi.ac.uk/entry/P09848) · [ATP-sensitive potassium pore (6C3O)](https://www.rcsb.org/structure/6C3O) · [Glucose · human glucokinase (3FGU)](https://www.rcsb.org/structure/3FGU)
 
+**Deposited components** · Glucose · ATP
+
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 The trial used a specific full-fat yoghurt made with the same milk as its comparator. Keep the 600 mL study portion.
 
-[Hillesheim et al. (2025) · Figure 2A and D](https://pmc.ncbi.nlm.nih.gov/articles/PMC12519632/#Fig2) · [Lactase](https://www.uniprot.org/uniprotkb/P09848/entry) · [PubChem · β-Lactose](https://pubchem.ncbi.nlm.nih.gov/compound/6134) · [PubChem · β-D-Galactose](https://pubchem.ncbi.nlm.nih.gov/compound/439353) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [ATP-sensitive potassium pore](https://pubmed.ncbi.nlm.nih.gov/24134160/) · [UniProt · Q14654](https://www.uniprot.org/uniprotkb/Q14654)
+[Hillesheim et al. (2025) · Figure 2A and D](https://pmc.ncbi.nlm.nih.gov/articles/PMC12519632/#Fig2) · [Lactase](https://www.uniprot.org/uniprotkb/P09848/entry) · [PubChem · β-Lactose](https://pubchem.ncbi.nlm.nih.gov/compound/6134) · [PubChem · β-D-Galactose](https://pubchem.ncbi.nlm.nih.gov/compound/439353) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [ATP-sensitive potassium pore](https://pubmed.ncbi.nlm.nih.gov/24134160/) · [UniProt · Q14654](https://www.uniprot.org/uniprotkb/Q14654) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF)
 
 <a id="event-cheese"></a>
 
@@ -2261,7 +2437,9 @@ Exposure and tissue context · Oral · [Definition](data/events/foods/dairy/chee
 
 **Molecular views** · [Leucine uptake (9KXX)](https://www.rcsb.org/structure/9KXX) · [Leucine at LAT1 (8X0W)](https://www.rcsb.org/structure/8X0W) · [Leucine · human Sestrin2 (5DJ4)](https://www.rcsb.org/structure/5DJ4)
 
-**Concentration samples** · L-Leucine
+**Deposited components** · Leucine · L-Leucine
+
+**Reference structures for concentration samples** · L-Leucine
 
 This young Cheddar does not represent all cheeses.
 
@@ -2279,13 +2457,15 @@ Exposure and tissue context · Oral · [Definition](data/events/foods/fats/butte
 
 **Also accepts** · butter, breakfast with 42 g butter
 
-**Molecular views** · [Pancreatic lipase (1N8S)](https://www.rcsb.org/structure/1N8S) · [Lipoprotein lipase (6E7K)](https://www.rcsb.org/structure/6E7K)
+**Molecular views** · [Pancreatic lipase (1N8S) · Release of the second fatty acid (1N8S)](https://www.rcsb.org/structure/1N8S) · [Triglyceride assembly in the intestinal cell (6VP0)](https://www.rcsb.org/structure/6VP0) · [Lipoprotein lipase (6E7K)](https://www.rcsb.org/structure/6E7K) · [Palmitate in albumin (1E7H)](https://www.rcsb.org/structure/1E7H)
+
+**Deposited components** · Oleoyl-CoA · Palmitic acid
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 The study measured the complete breakfast. The butter provided 35 g of added fat.
 
-[Svensson, Rosenquist and Ohlsson (2011) · Figure 1A and B](https://pmc.ncbi.nlm.nih.gov/articles/PMC3141546/#F1) · [PubChem · Palmitic acid](https://pubchem.ncbi.nlm.nih.gov/compound/985)
+[Svensson, Rosenquist and Ohlsson (2011) · Figure 1A and B](https://pmc.ncbi.nlm.nih.gov/articles/PMC3141546/#F1) · [Intestinal lipid transport](https://pmc.ncbi.nlm.nih.gov/articles/PMC7000543/) · [Pancreatic lipase](https://pmc.ncbi.nlm.nih.gov/articles/PMC2692399/) · [PubChem · Tripalmitin](https://pubchem.ncbi.nlm.nih.gov/compound/11147) · [PubChem · Glycerol](https://pubchem.ncbi.nlm.nih.gov/compound/753) · [PubChem · Palmitic acid](https://pubchem.ncbi.nlm.nih.gov/compound/985) · [PubChem · 1,2-Dipalmitoyl-sn-glycerol](https://pubchem.ncbi.nlm.nih.gov/compound/644078) · [PubChem · 2-Palmitoylglycerol](https://pubchem.ncbi.nlm.nih.gov/compound/123409) · [Triglyceride assembly in the intestinal cell](https://www.nature.com/articles/s41586-020-2280-2) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [UniProt · O75907](https://www.uniprot.org/uniprotkb/O75907) · [Oleoyl-CoA · 3VV](https://www.rcsb.org/ligand/3VV) · [Palmitate in albumin](https://pubmed.ncbi.nlm.nih.gov/29099975/)
 
 <a id="event-olive-oil"></a>
 
@@ -2297,13 +2477,15 @@ Exposure and tissue context · Oral · [Definition](data/events/foods/fats/olive
 
 **Also accepts** · extra-virgin olive oil, olive oil, breakfast with 35 g extra-virgin olive oil
 
-**Molecular views** · [Pancreatic lipase (1N8S)](https://www.rcsb.org/structure/1N8S) · [Lipoprotein lipase (6E7K)](https://www.rcsb.org/structure/6E7K)
+**Molecular views** · [Pancreatic lipase (1N8S) · Release of the second fatty acid (1N8S)](https://www.rcsb.org/structure/1N8S) · [Triglyceride assembly in the intestinal cell (6VP0)](https://www.rcsb.org/structure/6VP0) · [Lipoprotein lipase (6E7K)](https://www.rcsb.org/structure/6E7K) · [Oleate in albumin (1GNI)](https://www.rcsb.org/structure/1GNI)
+
+**Deposited components** · Oleoyl-CoA · Oleic acid
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 The fixed breakfast is shared with the butter comparison. This curve cannot be used for olive oil taken alone.
 
-[Svensson, Rosenquist and Ohlsson (2011) · Figure 1A and B](https://pmc.ncbi.nlm.nih.gov/articles/PMC3141546/#F1) · [PubChem · Oleic acid](https://pubchem.ncbi.nlm.nih.gov/compound/445639)
+[Svensson, Rosenquist and Ohlsson (2011) · Figure 1A and B](https://pmc.ncbi.nlm.nih.gov/articles/PMC3141546/#F1) · [Intestinal lipid transport](https://pmc.ncbi.nlm.nih.gov/articles/PMC7000543/) · [Pancreatic lipase](https://pmc.ncbi.nlm.nih.gov/articles/PMC2692399/) · [PubChem · Triolein](https://pubchem.ncbi.nlm.nih.gov/compound/5497163) · [PubChem · Glycerol](https://pubchem.ncbi.nlm.nih.gov/compound/753) · [PubChem · Oleic acid](https://pubchem.ncbi.nlm.nih.gov/compound/445639) · [PubChem · 1,2-Dioleoyl-sn-glycerol](https://pubchem.ncbi.nlm.nih.gov/compound/9543716) · [PubChem · 2-Oleoylglycerol](https://pubchem.ncbi.nlm.nih.gov/compound/5319879) · [Triglyceride assembly in the intestinal cell](https://www.nature.com/articles/s41586-020-2280-2) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [UniProt · O75907](https://www.uniprot.org/uniprotkb/O75907) · [Oleoyl-CoA · 3VV](https://www.rcsb.org/ligand/3VV) · [Oleate in albumin](https://pubmed.ncbi.nlm.nih.gov/29099975/)
 
 #### Isolated sugars
 
@@ -2319,13 +2501,15 @@ Exposure and tissue context · oral · [Definition](data/events/foods/sugars/glu
 
 **Also accepts** · dextrose, oral glucose, pure glucose
 
-**Molecular views** · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Glucose · human glucokinase (3FGU)](https://www.rcsb.org/structure/3FGU) · [ATP-sensitive potassium pore (6C3O)](https://www.rcsb.org/structure/6C3O) · [Glucose · human GLUT3 transporter (4ZW9)](https://www.rcsb.org/structure/4ZW9)
+**Molecular views** · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Sugar enclosed by the intestinal transporter (7YNI)](https://www.rcsb.org/structure/7YNI) · [Glucose phosphorylation (3FGU) · Glucose · human glucokinase (3FGU)](https://www.rcsb.org/structure/3FGU) · [ATP-sensitive potassium pore (6C3O)](https://www.rcsb.org/structure/6C3O) · [Glucose · human GLUT3 transporter (4ZW9)](https://www.rcsb.org/structure/4ZW9)
 
-**Concentration samples** · β-D-Glucose
+**Deposited components** · Glucose · 4-Deoxy-4-fluoro-β-D-glucose · β-D-Glucose · ATP
+
+**Reference structures for concentration samples** · β-D-Glucose
 
 Keep study arms and virtual model distinct. Body appearance cannot choose a response group.
 
-[Maas et al.](https://doi.org/10.1177/1932296814562607) · [E-DES teaching notebook](https://github.com/shauna-odonovan/Parameter_Indentifiability_EDES/blob/bb4548da15227da5b9ed67337070cc3e19f7766e/EDES_Model_Identifiability.ipynb) · [BioModels record via Eindhoven University of Technology](https://research.tue.nl/en/datasets/edes10/) · [Alkhudaydi and Spencer, Tables 3 and 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC12430597/) · [Publisher](https://www.mdpi.com/2072-6643/17/17/2849) · [Takahashi et al., Table 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC5831567/#tab2) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Glucose phosphorylation](https://pubmed.ncbi.nlm.nih.gov/17956314/) · [PubChem · β-D-Glucose 6-phosphate](https://pubchem.ncbi.nlm.nih.gov/compound/439427) · [ATP-sensitive potassium pore](https://pubmed.ncbi.nlm.nih.gov/24134160/) · [UniProt · Q14654](https://www.uniprot.org/uniprotkb/Q14654) · [UniProt · P11169](https://www.uniprot.org/uniprotkb/P11169)
+[Maas et al.](https://doi.org/10.1177/1932296814562607) · [E-DES teaching notebook](https://github.com/shauna-odonovan/Parameter_Indentifiability_EDES/blob/bb4548da15227da5b9ed67337070cc3e19f7766e/EDES_Model_Identifiability.ipynb) · [BioModels record via Eindhoven University of Technology](https://research.tue.nl/en/datasets/edes10/) · [Alkhudaydi and Spencer, Tables 3 and 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC12430597/) · [Publisher](https://www.mdpi.com/2072-6643/17/17/2849) · [Takahashi et al., Table 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC5831567/#tab2) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Sugar enclosed by the intestinal transporter](https://www.nature.com/articles/s41467-023-38720-1) · [4-Deoxy-4-fluoro-β-D-glucose · KQC](https://www.rcsb.org/ligand/KQC) · [Glucose phosphorylation](https://pubmed.ncbi.nlm.nih.gov/17956314/) · [PubChem · β-D-Glucose 6-phosphate](https://pubchem.ncbi.nlm.nih.gov/compound/439427) · [ATP-sensitive potassium pore](https://pubmed.ncbi.nlm.nih.gov/24134160/) · [UniProt · Q14654](https://www.uniprot.org/uniprotkb/Q14654) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [UniProt · P11169](https://www.uniprot.org/uniprotkb/P11169)
 
 <a id="event-sucrose"></a>
 
@@ -2337,13 +2521,15 @@ Exposure and tissue context · oral · [Definition](data/events/foods/sugars/suc
 
 **Also accepts** · sucrose, sugar water, table sugar
 
-**Molecular views** · [Sucrase (prediction)](https://alphafold.ebi.ac.uk/entry/P14410) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Fructose transporter GLUT5 (prediction)](https://alphafold.ebi.ac.uk/entry/P22732) · [ATP-sensitive potassium pore (6C3O)](https://www.rcsb.org/structure/6C3O) · [Glucose · human glucokinase (3FGU)](https://www.rcsb.org/structure/3FGU)
+**Molecular views** · [Sucrase (prediction)](https://alphafold.ebi.ac.uk/entry/P14410) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Sugar enclosed by the intestinal transporter (7YNI)](https://www.rcsb.org/structure/7YNI) · [Fructose transporter GLUT5 (prediction)](https://alphafold.ebi.ac.uk/entry/P22732) · [ATP-sensitive potassium pore (6C3O)](https://www.rcsb.org/structure/6C3O) · [Glucose · human glucokinase (3FGU)](https://www.rcsb.org/structure/3FGU)
+
+**Deposited components** · Glucose · 4-Deoxy-4-fluoro-β-D-glucose · ATP
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 The sucrose arm is a group-average replay. No simulated fructose path or individual responses.
 
-[Alkhudaydi and Spencer, Tables 3 and 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC12430597/) · [Publisher](https://www.mdpi.com/2072-6643/17/17/2849) · [Sucrase](https://pmc.ncbi.nlm.nih.gov/articles/PMC5491789/) · [PubChem · Sucrose](https://pubchem.ncbi.nlm.nih.gov/compound/5988) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Fructofuranose](https://pubchem.ncbi.nlm.nih.gov/compound/439709) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Fructose transporter GLUT5](https://www.uniprot.org/uniprotkb/P22732/entry) · [UniProt · P22732](https://www.uniprot.org/uniprotkb/P22732) · [ATP-sensitive potassium pore](https://pubmed.ncbi.nlm.nih.gov/24134160/) · [UniProt · Q14654](https://www.uniprot.org/uniprotkb/Q14654)
+[Alkhudaydi and Spencer, Tables 3 and 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC12430597/) · [Publisher](https://www.mdpi.com/2072-6643/17/17/2849) · [Sucrase](https://pmc.ncbi.nlm.nih.gov/articles/PMC5491789/) · [PubChem · Sucrose](https://pubchem.ncbi.nlm.nih.gov/compound/5988) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Fructofuranose](https://pubchem.ncbi.nlm.nih.gov/compound/439709) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Sugar enclosed by the intestinal transporter](https://www.nature.com/articles/s41467-023-38720-1) · [4-Deoxy-4-fluoro-β-D-glucose · KQC](https://www.rcsb.org/ligand/KQC) · [Fructose transporter GLUT5](https://www.uniprot.org/uniprotkb/P22732/entry) · [UniProt · P22732](https://www.uniprot.org/uniprotkb/P22732) · [ATP-sensitive potassium pore](https://pubmed.ncbi.nlm.nih.gov/24134160/) · [UniProt · Q14654](https://www.uniprot.org/uniprotkb/Q14654) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF)
 
 #### Reference meal
 
@@ -2355,13 +2541,15 @@ Fluid and nutrient balance · [Definition](data/events/foods/meals/standard.json
 
 - **Nutrition** · Pulse recording · 0–21600 seconds · 335 samples · Carbohydrate in stomach (g), Protein in stomach (g), Blood glucose (mg/dL), Insulin synthesis (pmol/min)
 
-**Molecular views** · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Glucose at glucokinase (3FGU)](https://www.rcsb.org/structure/3FGU) · [ATP-sensitive potassium pore (6C3O)](https://www.rcsb.org/structure/6C3O)
+**Molecular views** · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Sugar enclosed by the intestinal transporter (7YNI)](https://www.rcsb.org/structure/7YNI) · [Glucose at glucokinase (3FGU)](https://www.rcsb.org/structure/3FGU) · [ATP-sensitive potassium pore (6C3O)](https://www.rcsb.org/structure/6C3O)
 
-**Concentration samples** · β-D-Glucose
+**Deposited components** · 4-Deoxy-4-fluoro-β-D-glucose · β-D-Glucose · ATP
+
+**Reference structures for concentration samples** · β-D-Glucose
 
 The run begins with the default meal already present. It cannot identify individual foods or compute a custom meal.
 
-[Nutrition](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/nutrition/Nutrition.json) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Glucose at glucokinase](https://pubmed.ncbi.nlm.nih.gov/3510141/) · [PubChem · β-D-Glucose 6-phosphate](https://pubchem.ncbi.nlm.nih.gov/compound/439427) · [ATP-sensitive potassium pore](https://pubmed.ncbi.nlm.nih.gov/24134160/) · [UniProt · Q14654](https://www.uniprot.org/uniprotkb/Q14654)
+[Nutrition](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/nutrition/Nutrition.json) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Sugar enclosed by the intestinal transporter](https://www.nature.com/articles/s41467-023-38720-1) · [4-Deoxy-4-fluoro-β-D-glucose · KQC](https://www.rcsb.org/ligand/KQC) · [Glucose at glucokinase](https://pubmed.ncbi.nlm.nih.gov/3510141/) · [PubChem · β-D-Glucose 6-phosphate](https://pubchem.ncbi.nlm.nih.gov/compound/439427) · [ATP-sensitive potassium pore](https://pubmed.ncbi.nlm.nih.gov/24134160/) · [UniProt · Q14654](https://www.uniprot.org/uniprotkb/Q14654) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF)
 
 #### Mixed meals
 
@@ -2373,13 +2561,15 @@ Exposure and tissue context · Oral · [Definition](data/events/foods/meals/rice
 
 - **Rice and beans** · Study means · 0–120 minutes · 5 samples · Blood glucose (mg/dL)
 
-**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Glucose · human glucokinase (3FGU)](https://www.rcsb.org/structure/3FGU)
+**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Sugar enclosed by the intestinal transporter (7YNI)](https://www.rcsb.org/structure/7YNI) · [Glucose phosphorylation (3FGU) · Glucose · human glucokinase (3FGU)](https://www.rcsb.org/structure/3FGU)
 
-**Concentration samples** · β-D-Glucose
+**Deposited components** · Glucose · 4-Deoxy-4-fluoro-β-D-glucose · β-D-Glucose
+
+**Reference structures for concentration samples** · β-D-Glucose
 
 Compare each meal to its own group reference. Preserve baseline and sampling times. Do not rank meals as if each person tried all three. Table 3 and the Figure 1 caption disagree at 30 minutes for group A. This extraction follows Table 3. Check the discrepancy before public release.
 
-[Study](https://doi.org/10.1002/fsn3.550) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Glucose phosphorylation](https://pubmed.ncbi.nlm.nih.gov/17956314/) · [PubChem · β-D-Glucose 6-phosphate](https://pubchem.ncbi.nlm.nih.gov/compound/439427)
+[Study](https://doi.org/10.1002/fsn3.550) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Sugar enclosed by the intestinal transporter](https://www.nature.com/articles/s41467-023-38720-1) · [4-Deoxy-4-fluoro-β-D-glucose · KQC](https://www.rcsb.org/ligand/KQC) · [Glucose phosphorylation](https://pubmed.ncbi.nlm.nih.gov/17956314/) · [PubChem · β-D-Glucose 6-phosphate](https://pubchem.ncbi.nlm.nih.gov/compound/439427)
 
 <a id="event-rice-plantain"></a>
 
@@ -2391,13 +2581,15 @@ Exposure and tissue context · Oral · [Definition](data/events/foods/meals/rice
 
 **Also accepts** · rice and plantain
 
-**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Glucose · human glucokinase (3FGU)](https://www.rcsb.org/structure/3FGU)
+**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Sugar enclosed by the intestinal transporter (7YNI)](https://www.rcsb.org/structure/7YNI) · [Glucose phosphorylation (3FGU) · Glucose · human glucokinase (3FGU)](https://www.rcsb.org/structure/3FGU)
 
-**Concentration samples** · β-D-Glucose
+**Deposited components** · Glucose · 4-Deoxy-4-fluoro-β-D-glucose · β-D-Glucose
+
+**Reference structures for concentration samples** · β-D-Glucose
 
 Compare each meal to its own group reference. Preserve baseline and sampling times. Do not rank meals as if each person tried all three. Table 3 and the Figure 1 caption disagree at 30 minutes for group A. This extraction follows Table 3. Check the discrepancy before public release.
 
-[Study](https://doi.org/10.1002/fsn3.550) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Glucose phosphorylation](https://pubmed.ncbi.nlm.nih.gov/17956314/) · [PubChem · β-D-Glucose 6-phosphate](https://pubchem.ncbi.nlm.nih.gov/compound/439427)
+[Study](https://doi.org/10.1002/fsn3.550) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Sugar enclosed by the intestinal transporter](https://www.nature.com/articles/s41467-023-38720-1) · [4-Deoxy-4-fluoro-β-D-glucose · KQC](https://www.rcsb.org/ligand/KQC) · [Glucose phosphorylation](https://pubmed.ncbi.nlm.nih.gov/17956314/) · [PubChem · β-D-Glucose 6-phosphate](https://pubchem.ncbi.nlm.nih.gov/compound/439427)
 
 <a id="event-beans-plantain"></a>
 
@@ -2409,13 +2601,15 @@ Exposure and tissue context · Oral · [Definition](data/events/foods/meals/bean
 
 **Also accepts** · beans and plantain
 
-**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Glucose · human glucokinase (3FGU)](https://www.rcsb.org/structure/3FGU)
+**Molecular views** · [Pancreatic α-amylase (1HNY)](https://www.rcsb.org/structure/1HNY) · [Brush-border maltase (2QLY)](https://www.rcsb.org/structure/2QLY) · [Sodium–glucose cotransporter (7SLA)](https://www.rcsb.org/structure/7SLA) · [Sugar enclosed by the intestinal transporter (7YNI)](https://www.rcsb.org/structure/7YNI) · [Glucose phosphorylation (3FGU) · Glucose · human glucokinase (3FGU)](https://www.rcsb.org/structure/3FGU)
 
-**Concentration samples** · β-D-Glucose
+**Deposited components** · Glucose · 4-Deoxy-4-fluoro-β-D-glucose · β-D-Glucose
+
+**Reference structures for concentration samples** · β-D-Glucose
 
 Compare each meal to its own group reference. Preserve baseline and sampling times. Do not rank meals as if each person tried all three. Table 3 and the Figure 1 caption disagree at 30 minutes for group A. This extraction follows Table 3. Check the discrepancy before public release.
 
-[Study](https://doi.org/10.1002/fsn3.550) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Glucose phosphorylation](https://pubmed.ncbi.nlm.nih.gov/17956314/) · [PubChem · β-D-Glucose 6-phosphate](https://pubchem.ncbi.nlm.nih.gov/compound/439427)
+[Study](https://doi.org/10.1002/fsn3.550) · [Pancreatic α-amylase](https://www1.rcsb.org/structure/1HNY) · [PubChem · Maltotriose](https://pubchem.ncbi.nlm.nih.gov/compound/92146) · [PubChem · Maltose](https://pubchem.ncbi.nlm.nih.gov/compound/6255) · [Brush-border maltase](https://pubmed.ncbi.nlm.nih.gov/18036614/) · [PubChem · α-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/79025) · [PubChem · β-D-Glucose](https://pubchem.ncbi.nlm.nih.gov/compound/64689) · [Sodium–glucose cotransporter](https://pubmed.ncbi.nlm.nih.gov/8599647/) · [UniProt · P13866](https://www.uniprot.org/uniprotkb/P13866) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Sugar enclosed by the intestinal transporter](https://www.nature.com/articles/s41467-023-38720-1) · [4-Deoxy-4-fluoro-β-D-glucose · KQC](https://www.rcsb.org/ligand/KQC) · [Glucose phosphorylation](https://pubmed.ncbi.nlm.nih.gov/17956314/) · [PubChem · β-D-Glucose 6-phosphate](https://pubchem.ncbi.nlm.nih.gov/compound/439427)
 
 <a id="events-drinks"></a>
 
@@ -2433,11 +2627,13 @@ Fluid and nutrient balance · [Definition](data/events/drinks/water.json)
 
 **Molecular views** · [Control of water reabsorption (7R0C)](https://www.rcsb.org/structure/7R0C) · [Water through aquaporin-2 (4NEF)](https://www.rcsb.org/structure/4NEF) · [Aquaporin-1 (7UZE)](https://www.rcsb.org/structure/7UZE)
 
-**Concentration samples** · Sodium ion
+**Deposited components** · Vasopressin · Water oxygen
+
+**Reference structures for concentration samples** · Sodium ion
 
 The stomach measurement stops at 41 min 57.98 s. Leave the gap blank.
 
-[WaterIngestion](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/nutrition/WaterIngestion.json) · [Control of water reabsorption](https://pubmed.ncbi.nlm.nih.gov/2529782/) · [UniProt · P30518](https://www.uniprot.org/uniprotkb/P30518) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Water through aquaporin-2](https://pmc.ncbi.nlm.nih.gov/articles/PMC4035913/) · [UniProt · P41181](https://www.uniprot.org/uniprotkb/P41181) · [Aquaporin-1](https://pubmed.ncbi.nlm.nih.gov/14514735/) · [UniProt · P29972](https://www.uniprot.org/uniprotkb/P29972) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA)
+[WaterIngestion](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/nutrition/WaterIngestion.json) · [Control of water reabsorption](https://pubmed.ncbi.nlm.nih.gov/2529782/) · [UniProt · P30518](https://www.uniprot.org/uniprotkb/P30518) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Water through aquaporin-2](https://pmc.ncbi.nlm.nih.gov/articles/PMC4035913/) · [UniProt · P41181](https://www.uniprot.org/uniprotkb/P41181) · [Aquaporin-1](https://pubmed.ncbi.nlm.nih.gov/14514735/) · [UniProt · P29972](https://www.uniprot.org/uniprotkb/P29972) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA)
 
 <a id="event-water-with-sodium"></a>
 
@@ -2451,7 +2647,9 @@ Fluid and nutrient balance · [Definition](data/events/drinks/sodium.json)
 
 **Molecular views** · [Sodium-bound pump (7E21)](https://www.rcsb.org/structure/7E21) · [Potassium-bound pump (7E20)](https://www.rcsb.org/structure/7E20)
 
-**Concentration samples** · Sodium ion
+**Deposited components** · Three sodium ions · Two potassium ions
+
+**Reference structures for concentration samples** · Sodium ion
 
 Only the tested pair. No arbitrary salt levels, named sports drinks or hydration recommendations.
 
@@ -2471,11 +2669,13 @@ Caffeine and metabolites · oral · [Definition](data/events/drinks/coffee.json)
 
 **Molecular views** · [Caffeine · A₂A receptor (5MZP)](https://www.rcsb.org/structure/5MZP) · [Adenosine · A₂A receptor (2YDO)](https://www.rcsb.org/structure/2YDO) · [Heme · human CYP1A2 (2HI4)](https://www.rcsb.org/structure/2HI4)
 
-**Concentration samples** · Caffeine, Paraxanthine
+**Deposited components** · Caffeine · Adenosine · Heme
+
+**Reference structures for concentration samples** · Caffeine, Paraxanthine
 
 Coffee, espresso and caffeine share one fixed example. No brew-specific, alertness or sleep prediction.
 
-[PubChem · Caffeine](https://pubchem.ncbi.nlm.nih.gov/compound/2519) · [PubChem · Paraxanthine](https://pubchem.ncbi.nlm.nih.gov/compound/4687) · [Transport assumptions](data/parameters/caffeine.json)
+[PubChem · Caffeine](https://pubchem.ncbi.nlm.nih.gov/compound/2519) · [PubChem · Paraxanthine](https://pubchem.ncbi.nlm.nih.gov/compound/4687) · [PubChem · Adenosine](https://pubchem.ncbi.nlm.nih.gov/compound/60961) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [Transport assumptions](data/parameters/caffeine.json)
 
 <a id="event-energy-drink-caffeine"></a>
 
@@ -2489,11 +2689,13 @@ Caffeine and metabolites · oral · [Definition](data/events/drinks/energy.json)
 
 **Molecular views** · [Caffeine · A₂A receptor (5MZP)](https://www.rcsb.org/structure/5MZP) · [Adenosine · A₂A receptor (2YDO)](https://www.rcsb.org/structure/2YDO) · [Heme · human CYP1A2 (2HI4)](https://www.rcsb.org/structure/2HI4)
 
-**Concentration samples** · Caffeine, Paraxanthine
+**Deposited components** · Caffeine · Adenosine · Heme
+
+**Reference structures for concentration samples** · Caffeine, Paraxanthine
 
 No brand, taurine, sugar, heartbeat, alertness or combined drink model.
 
-[White et al., caffeine exposure](https://pmc.ncbi.nlm.nih.gov/articles/PMC4898153/) · [Miles-Chan et al., beverage comparison](https://pmc.ncbi.nlm.nih.gov/articles/PMC4393199/) · [PubChem · Caffeine](https://pubchem.ncbi.nlm.nih.gov/compound/2519) · [PubChem · Paraxanthine](https://pubchem.ncbi.nlm.nih.gov/compound/4687) · [Transport assumptions](data/parameters/caffeine.json)
+[White et al., caffeine exposure](https://pmc.ncbi.nlm.nih.gov/articles/PMC4898153/) · [Miles-Chan et al., beverage comparison](https://pmc.ncbi.nlm.nih.gov/articles/PMC4393199/) · [PubChem · Caffeine](https://pubchem.ncbi.nlm.nih.gov/compound/2519) · [PubChem · Paraxanthine](https://pubchem.ncbi.nlm.nih.gov/compound/4687) · [PubChem · Adenosine](https://pubchem.ncbi.nlm.nih.gov/compound/60961) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [Transport assumptions](data/parameters/caffeine.json)
 
 #### Alcohol
 
@@ -2509,11 +2711,13 @@ Exposure and tissue context · oral · [Definition](data/events/drinks/ethanol.j
 
 **Molecular views** · [Alcohol dehydrogenase (1HSZ)](https://www.rcsb.org/structure/1HSZ) · [Aldehyde dehydrogenase 2 (1O00)](https://www.rcsb.org/structure/1O00) · [NMDA receptor (6IRA)](https://www.rcsb.org/structure/6IRA)
 
-**Concentration samples** · Ethanol, Acetaldehyde
+**Deposited components** · Zinc and NAD⁺ · Magnesium and NAD⁺
+
+**Reference structures for concentration samples** · Ethanol, Acetaldehyde
 
 This is a modified model with no whole-body metabolic optimizer. The reference remains male on either atlas. No individual blood alcohol, impairment or driving estimate.
 
-[NMDA receptor current](https://pubmed.ncbi.nlm.nih.gov/2467382/) · [GluN1 sensitivity](https://pubmed.ncbi.nlm.nih.gov/11572853/) · [Blood–brain barrier](https://pmc.ncbi.nlm.nih.gov/articles/PMC4314297/) · [Playback reference](https://doi.org/10.1371/journal.pcbi.1009110) · [ethanol pbpk model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zhu_2021_ethanol_pbpk.R) · [MATLAB driver](https://github.com/LMSE/HH-PBPK-Ethanol/blob/b14305aedf548f341dec41100c418010b0e16cce/main.m) · [Equations](https://github.com/LMSE/HH-PBPK-Ethanol/blob/b14305aedf548f341dec41100c418010b0e16cce/ODE.m) · [Alcohol dehydrogenase](https://pmc.ncbi.nlm.nih.gov/articles/PMC6527027/) · [PubChem · Ethanol](https://pubchem.ncbi.nlm.nih.gov/compound/702) · [PubChem · Acetaldehyde](https://pubchem.ncbi.nlm.nih.gov/compound/177) · [Aldehyde dehydrogenase 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC6541449/) · [Mitochondrial membranes](https://pmc.ncbi.nlm.nih.gov/articles/PMC3161574/) · [PubChem · Acetate](https://pubchem.ncbi.nlm.nih.gov/compound/175) · [UniProt · Q05586](https://www.uniprot.org/uniprotkb/Q05586)
+[NMDA receptor current](https://pubmed.ncbi.nlm.nih.gov/2467382/) · [GluN1 sensitivity](https://pubmed.ncbi.nlm.nih.gov/11572853/) · [Blood–brain barrier](https://pmc.ncbi.nlm.nih.gov/articles/PMC4314297/) · [Playback reference](https://doi.org/10.1371/journal.pcbi.1009110) · [ethanol pbpk model](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zhu_2021_ethanol_pbpk.R) · [MATLAB driver](https://github.com/LMSE/HH-PBPK-Ethanol/blob/b14305aedf548f341dec41100c418010b0e16cce/main.m) · [Equations](https://github.com/LMSE/HH-PBPK-Ethanol/blob/b14305aedf548f341dec41100c418010b0e16cce/ODE.m) · [Alcohol dehydrogenase](https://pmc.ncbi.nlm.nih.gov/articles/PMC6527027/) · [NAD (oxidized) · NAD](https://www.rcsb.org/ligand/NAD) · [Zinc ion · Hydration](https://www.mdpi.com/2673-8015/2/3/14) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Zinc ion · ZN](https://www.rcsb.org/ligand/ZN) · [PubChem · Ethanol](https://pubchem.ncbi.nlm.nih.gov/compound/702) · [PubChem · Acetaldehyde](https://pubchem.ncbi.nlm.nih.gov/compound/177) · [Aldehyde dehydrogenase 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC6541449/) · [Mitochondrial membranes](https://pmc.ncbi.nlm.nih.gov/articles/PMC3161574/) · [Magnesium ion · MG](https://www.rcsb.org/ligand/MG) · [PubChem · Acetate](https://pubchem.ncbi.nlm.nih.gov/compound/175) · [UniProt · Q05586](https://www.uniprot.org/uniprotkb/Q05586)
 
 <a id="events-vitamins"></a>
 
@@ -2534,6 +2738,8 @@ Exposure and tissue context · oral chewable tablet · [Definition](data/events/
 
 **Molecular views** · [Vitamin C transport (8JF1)](https://www.rcsb.org/structure/8JF1) · [Ascorbate · human SVCT1 transporter (8JEW)](https://www.rcsb.org/structure/8JEW)
 
+**Deposited components** · Ascorbate
+
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 No immune protection claim or extrapolation to other vitamins.
@@ -2552,7 +2758,9 @@ Exposure and tissue context · oral · [Definition](data/events/vitamins/d3.json
 
 **Molecular views** · [Vitamin D 25-hydroxylation (3C6G)](https://www.rcsb.org/structure/3C6G) · [25-hydroxyvitamin D₃ · human vitamin D binding protein (1J78)](https://www.rcsb.org/structure/1J78)
 
-**Concentration samples** · Cholecalciferol, Calcifediol
+**Deposited components** · 25-hydroxyvitamin D₃ · Cholecalciferol
+
+**Reference structures for concentration samples** · Cholecalciferol, Calcifediol
 
 No deficiency diagnosis, supplement plan or instantaneous effect.
 
@@ -2574,6 +2782,8 @@ Exposure and tissue context · oral · [Definition](data/events/supplements/crea
 
 **Molecular views** · [Phosphocreatine formation (1I0E)](https://www.rcsb.org/structure/1I0E) · [Creatine · human creatine transporter (9KRH)](https://www.rcsb.org/structure/9KRH)
 
+**Deposited components** · Creatine
+
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 No muscle gain, muscle saturation, strength or exercise predictions.
@@ -2594,11 +2804,13 @@ Exposure and tissue context · oral capsule · [Definition](data/events/suppleme
 
 **Molecular views** · [Melatonin hydroxylation (2HI4)](https://www.rcsb.org/structure/2HI4) · [Sulfation of hydroxymelatonin (1LS6)](https://www.rcsb.org/structure/1LS6) · [Melatonin receptor MT1 (6ME4)](https://www.rcsb.org/structure/6ME4)
 
-**Concentration samples** · Melatonin
+**Deposited components** · Heme · 3′-Phosphoadenosine 5′-phosphate
+
+**Reference structures for concentration samples** · Melatonin
 
 No sleep onset, duration, quality or personal circadian prediction.
 
-[Thanawala et al., Figure 2 and Table 3](https://pmc.ncbi.nlm.nih.gov/articles/PMC11510348/) · [Publisher](https://www.mdpi.com/1999-4923/16/10/1248) · [Melatonin hydroxylation](https://pubmed.ncbi.nlm.nih.gov/15616152) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Melatonin](https://pubchem.ncbi.nlm.nih.gov/compound/896) · [PubChem · 6-Hydroxymelatonin](https://pubchem.ncbi.nlm.nih.gov/compound/1864) · [Sulfation of hydroxymelatonin](https://pubmed.ncbi.nlm.nih.gov/26577053/) · [PubChem · 6-Sulfatoxymelatonin](https://pubchem.ncbi.nlm.nih.gov/compound/65096) · [Melatonin receptor MT1](https://pubmed.ncbi.nlm.nih.gov/17072839) · [UniProt · P48039](https://www.uniprot.org/uniprotkb/P48039)
+[Thanawala et al., Figure 2 and Table 3](https://pmc.ncbi.nlm.nih.gov/articles/PMC11510348/) · [Publisher](https://www.mdpi.com/1999-4923/16/10/1248) · [Melatonin hydroxylation](https://pubmed.ncbi.nlm.nih.gov/15616152) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · Melatonin](https://pubchem.ncbi.nlm.nih.gov/compound/896) · [PubChem · 6-Hydroxymelatonin](https://pubchem.ncbi.nlm.nih.gov/compound/1864) · [Sulfation of hydroxymelatonin](https://pubmed.ncbi.nlm.nih.gov/26577053/) · [3′-Phosphoadenosine 5′-phosphate · A3P](https://www.rcsb.org/ligand/A3P) · [PubChem · 6-Sulfatoxymelatonin](https://pubchem.ncbi.nlm.nih.gov/compound/65096) · [Melatonin receptor MT1](https://pubmed.ncbi.nlm.nih.gov/17072839) · [UniProt · P48039](https://www.uniprot.org/uniprotkb/P48039)
 
 <a id="events-nicotine"></a>
 
@@ -2619,11 +2831,13 @@ Exposure and tissue context · inhaled, cigarette · [Definition](data/events/ni
 
 **Molecular views** · [α4β2 nicotine site (5KXI)](https://www.rcsb.org/structure/5KXI) · [Nicotine oxidation (4EJJ)](https://www.rcsb.org/structure/4EJJ) · [Nicotine · α7 nicotinic receptor (9LH9)](https://www.rcsb.org/structure/9LH9)
 
+**Deposited components** · Nicotine
+
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 Nicotine only. No smoke mixture, vaping, lung injury, addiction or effectiveness claim.
 
-[Kovar et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC7467963/) · [Open Systems Pharmacology](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/README.md) · [PK-Sim project](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/Nicotine-Cotinine-PBPK-Model.pksim5) · [UniProt · P43681](https://www.uniprot.org/uniprotkb/P43681) · [Nicotine oxidation](https://pmc.ncbi.nlm.nih.gov/articles/PMC8167289/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Nicotine](https://pubchem.ncbi.nlm.nih.gov/compound/89594) · [PubChem · Cotinine](https://pubchem.ncbi.nlm.nih.gov/compound/854019) · [UniProt · P36544](https://www.uniprot.org/uniprotkb/P36544)
+[Kovar et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC7467963/) · [Open Systems Pharmacology](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/README.md) · [PK-Sim project](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/Nicotine-Cotinine-PBPK-Model.pksim5) · [UniProt · P43681](https://www.uniprot.org/uniprotkb/P43681) · [PubChem · Nicotine](https://pubchem.ncbi.nlm.nih.gov/compound/89594) · [Nicotine oxidation](https://pmc.ncbi.nlm.nih.gov/articles/PMC8167289/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Cotinine](https://pubchem.ncbi.nlm.nih.gov/compound/854019) · [UniProt · P36544](https://www.uniprot.org/uniprotkb/P36544)
 
 #### Gum
 
@@ -2639,11 +2853,13 @@ Exposure and tissue context · oral mucosa and swallowed fraction · [Definition
 
 **Molecular views** · [α4β2 nicotine site (5KXI)](https://www.rcsb.org/structure/5KXI) · [Nicotine oxidation (4EJJ)](https://www.rcsb.org/structure/4EJJ) · [Nicotine · α7 nicotinic receptor (9LH9)](https://www.rcsb.org/structure/9LH9)
 
+**Deposited components** · Nicotine
+
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 Nicotine only. No smoke mixture, vaping, lung injury, addiction or effectiveness claim.
 
-[Kovar et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC7467963/) · [Open Systems Pharmacology](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/README.md) · [PK-Sim project](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/Nicotine-Cotinine-PBPK-Model.pksim5) · [UniProt · P43681](https://www.uniprot.org/uniprotkb/P43681) · [Nicotine oxidation](https://pmc.ncbi.nlm.nih.gov/articles/PMC8167289/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Nicotine](https://pubchem.ncbi.nlm.nih.gov/compound/89594) · [PubChem · Cotinine](https://pubchem.ncbi.nlm.nih.gov/compound/854019) · [UniProt · P36544](https://www.uniprot.org/uniprotkb/P36544)
+[Kovar et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC7467963/) · [Open Systems Pharmacology](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/README.md) · [PK-Sim project](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/Nicotine-Cotinine-PBPK-Model.pksim5) · [UniProt · P43681](https://www.uniprot.org/uniprotkb/P43681) · [PubChem · Nicotine](https://pubchem.ncbi.nlm.nih.gov/compound/89594) · [Nicotine oxidation](https://pmc.ncbi.nlm.nih.gov/articles/PMC8167289/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Cotinine](https://pubchem.ncbi.nlm.nih.gov/compound/854019) · [UniProt · P36544](https://www.uniprot.org/uniprotkb/P36544)
 
 #### Patch
 
@@ -2659,11 +2875,13 @@ Exposure and tissue context · transdermal · [Definition](data/events/nicotine/
 
 **Molecular views** · [α4β2 nicotine site (5KXI)](https://www.rcsb.org/structure/5KXI) · [Nicotine oxidation (4EJJ)](https://www.rcsb.org/structure/4EJJ) · [Nicotine · α7 nicotinic receptor (9LH9)](https://www.rcsb.org/structure/9LH9)
 
+**Deposited components** · Nicotine
+
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 Nicotine only. No smoke mixture, vaping, lung injury, addiction or effectiveness claim.
 
-[Kovar et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC7467963/) · [Open Systems Pharmacology](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/README.md) · [PK-Sim project](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/Nicotine-Cotinine-PBPK-Model.pksim5) · [UniProt · P43681](https://www.uniprot.org/uniprotkb/P43681) · [Nicotine oxidation](https://pmc.ncbi.nlm.nih.gov/articles/PMC8167289/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Nicotine](https://pubchem.ncbi.nlm.nih.gov/compound/89594) · [PubChem · Cotinine](https://pubchem.ncbi.nlm.nih.gov/compound/854019) · [UniProt · P36544](https://www.uniprot.org/uniprotkb/P36544)
+[Kovar et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC7467963/) · [Open Systems Pharmacology](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/README.md) · [PK-Sim project](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/Nicotine-Cotinine-PBPK-Model.pksim5) · [UniProt · P43681](https://www.uniprot.org/uniprotkb/P43681) · [PubChem · Nicotine](https://pubchem.ncbi.nlm.nih.gov/compound/89594) · [Nicotine oxidation](https://pmc.ncbi.nlm.nih.gov/articles/PMC8167289/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Cotinine](https://pubchem.ncbi.nlm.nih.gov/compound/854019) · [UniProt · P36544](https://www.uniprot.org/uniprotkb/P36544)
 
 <a id="events-cannabis"></a>
 
@@ -2683,11 +2901,13 @@ Exposure and tissue context · oral · [Definition](data/events/cannabis/oral.js
 
 **Molecular views** · [Hepatic THC metabolism (5W0C)](https://www.rcsb.org/structure/5W0C) · [Cannabinoid receptor CB1 (7WV9)](https://www.rcsb.org/structure/7WV9)
 
-**Concentration samples** · Δ9-THC, 11-Hydroxy-THC, THC-COOH
+**Deposited components** · Heme
+
+**Reference structures for concentration samples** · Δ9-THC, 11-Hydroxy-THC, THC-COOH
 
 No generic cannabis, CBD-only product, intoxication score or drug test prediction.
 
-[Li et al.](https://pubmed.ncbi.nlm.nih.gov/39831603/) · [R implementation](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Li_2025_tetrahydrocannabinol.R) · [Hepatic THC metabolism](https://pmc.ncbi.nlm.nih.gov/articles/PMC11648329/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Δ9-THC](https://pubchem.ncbi.nlm.nih.gov/compound/16078) · [PubChem · 11-Hydroxy-THC](https://pubchem.ncbi.nlm.nih.gov/compound/644022) · [PubChem · THC-COOH](https://pubchem.ncbi.nlm.nih.gov/compound/108207) · [UniProt · P21554](https://www.uniprot.org/uniprotkb/P21554)
+[Li et al.](https://pubmed.ncbi.nlm.nih.gov/39831603/) · [R implementation](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Li_2025_tetrahydrocannabinol.R) · [Hepatic THC metabolism](https://pmc.ncbi.nlm.nih.gov/articles/PMC11648329/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · Δ9-THC](https://pubchem.ncbi.nlm.nih.gov/compound/16078) · [PubChem · 11-Hydroxy-THC](https://pubchem.ncbi.nlm.nih.gov/compound/644022) · [PubChem · THC-COOH](https://pubchem.ncbi.nlm.nih.gov/compound/108207) · [UniProt · P21554](https://www.uniprot.org/uniprotkb/P21554)
 
 #### Inhaled
 
@@ -2703,11 +2923,13 @@ Exposure and tissue context · inhaled, vaporized medical cannabis · [Definitio
 
 **Molecular views** · [Hepatic THC metabolism (5W0C)](https://www.rcsb.org/structure/5W0C) · [Cannabinoid receptor CB1 (7WV9)](https://www.rcsb.org/structure/7WV9)
 
-**Concentration samples** · Δ9-THC, 11-Hydroxy-THC, THC-COOH
+**Deposited components** · Heme
+
+**Reference structures for concentration samples** · Δ9-THC, 11-Hydroxy-THC, THC-COOH
 
 Separate from oral THC and smoked products. No impairment, detection window or use advice.
 
-[Busardò et al., Figures 3 and 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC7828520/) · [Separate inhalation model with a different protocol](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Henthorn_2024_tetrahydrocannabinol.R) · [Hepatic THC metabolism](https://pmc.ncbi.nlm.nih.gov/articles/PMC11648329/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [PubChem · Δ9-THC](https://pubchem.ncbi.nlm.nih.gov/compound/16078) · [PubChem · 11-Hydroxy-THC](https://pubchem.ncbi.nlm.nih.gov/compound/644022) · [PubChem · THC-COOH](https://pubchem.ncbi.nlm.nih.gov/compound/108207) · [UniProt · P21554](https://www.uniprot.org/uniprotkb/P21554)
+[Busardò et al., Figures 3 and 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC7828520/) · [Separate inhalation model with a different protocol](https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Henthorn_2024_tetrahydrocannabinol.R) · [Hepatic THC metabolism](https://pmc.ncbi.nlm.nih.gov/articles/PMC11648329/) · [Microsomal enzyme orientation](https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/) · [Endoplasmic reticulum](https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · Δ9-THC](https://pubchem.ncbi.nlm.nih.gov/compound/16078) · [PubChem · 11-Hydroxy-THC](https://pubchem.ncbi.nlm.nih.gov/compound/644022) · [PubChem · THC-COOH](https://pubchem.ncbi.nlm.nih.gov/compound/108207) · [UniProt · P21554](https://www.uniprot.org/uniprotkb/P21554)
 
 <a id="events-activities"></a>
 
@@ -2726,13 +2948,15 @@ Cardiorespiratory response · [Definition](data/events/activities/exercise.json)
 
 **Also accepts** · workout, exercising, physical activity
 
-**Molecular views** · [Oxygenated hemoglobin (2DN1)](https://www.rcsb.org/structure/2DN1) · [ATP replenishment (1I0E)](https://www.rcsb.org/structure/1I0E)
+**Molecular views** · [Oxygenated hemoglobin (2DN1)](https://www.rcsb.org/structure/2DN1) · [Creatine kinase (1I0E) · ATP replenishment (1I0E)](https://www.rcsb.org/structure/1I0E)
+
+**Deposited components** · Oxygen-bound heme
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 Fixed reference scenario only. No prediction for the person looking at it.
 
-[ExerciseStages](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/energyenvironment/ExerciseStages.json) · [ExerciseVO2max](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/energyenvironment/ExerciseVO2max.json) · [Oxygenated hemoglobin](https://pubmed.ncbi.nlm.nih.gov/16765986/) · [PubChem · Oxygen](https://pubchem.ncbi.nlm.nih.gov/compound/977) · [Creatine kinase](https://pubmed.ncbi.nlm.nih.gov/28286928/) · [PubChem · Phosphocreatine](https://pubchem.ncbi.nlm.nih.gov/compound/9548602) · [Conformer · Phosphocreatine](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0091B33A0000002B/SDF) · [PubChem · Creatine](https://pubchem.ncbi.nlm.nih.gov/compound/586) · [Conformer · Creatine](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000024A00000007/SDF) · [PubChem · ADP](https://pubchem.ncbi.nlm.nih.gov/compound/6022) · [Conformer · ADP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000178600000111/SDF) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF)
+[ExerciseStages](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/energyenvironment/ExerciseStages.json) · [ExerciseVO2max](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/energyenvironment/ExerciseVO2max.json) · [Oxygenated hemoglobin](https://pubmed.ncbi.nlm.nih.gov/16765986/) · [PubChem · Oxygen](https://pubchem.ncbi.nlm.nih.gov/compound/977) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [Creatine kinase](https://pubmed.ncbi.nlm.nih.gov/28286928/) · [PubChem · Phosphocreatine](https://pubchem.ncbi.nlm.nih.gov/compound/9548602) · [Conformer · Phosphocreatine](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0091B33A0000002B/SDF) · [PubChem · Creatine](https://pubchem.ncbi.nlm.nih.gov/compound/586) · [Conformer · Creatine](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000024A00000007/SDF) · [PubChem · ADP](https://pubchem.ncbi.nlm.nih.gov/compound/6022) · [Conformer · ADP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000178600000111/SDF) · [PubChem · ATP](https://pubchem.ncbi.nlm.nih.gov/compound/5957) · [Conformer · ATP](https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/0000174500000096/SDF)
 
 #### Breathing
 
@@ -2749,11 +2973,13 @@ Cardiorespiratory response · [Definition](data/events/activities/breathing.json
 
 **Molecular views** · [Deoxygenated hemoglobin (2DN2)](https://www.rcsb.org/structure/2DN2) · [Oxygenated hemoglobin (2DN1)](https://www.rcsb.org/structure/2DN1) · [Bicarbonate exchange (7TY7)](https://www.rcsb.org/structure/7TY7) · [Carbonic anhydrase II (3D92)](https://www.rcsb.org/structure/3D92)
 
+**Deposited components** · Heme · Oxygen-bound heme · Bicarbonate · Carbon dioxide
+
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 The recording gives relative volume after drift correction. The nerve paths and gas transfer are modelled.
 
-[RespiratoryEMG](https://doi.org/10.1016/j.dib.2019.104217) · [ConsciousRespiration](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/miscellaneous/ConsciousRespiration.json) · [Deoxygenated hemoglobin](https://pubmed.ncbi.nlm.nih.gov/16765986/) · [PubChem · Oxygen](https://pubchem.ncbi.nlm.nih.gov/compound/977) · [Bicarbonate exchange](https://www.ncbi.nlm.nih.gov/books/NBK532988/) · [UniProt · P02730](https://www.uniprot.org/uniprotkb/P02730) · [PubChem · Bicarbonate](https://pubchem.ncbi.nlm.nih.gov/compound/769) · [Chloride ion · Hydration](https://pubs.rsc.org/en/content/articlelanding/1988/dc/dc9888500137) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Chloride ion · CL](https://www.rcsb.org/ligand/CL) · [PubChem · Carbon dioxide](https://pubchem.ncbi.nlm.nih.gov/compound/280)
+[RespiratoryEMG](https://doi.org/10.1016/j.dib.2019.104217) · [ConsciousRespiration](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/miscellaneous/ConsciousRespiration.json) · [Deoxygenated hemoglobin](https://pubmed.ncbi.nlm.nih.gov/16765986/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · Oxygen](https://pubchem.ncbi.nlm.nih.gov/compound/977) · [Bicarbonate exchange](https://www.ncbi.nlm.nih.gov/books/NBK532988/) · [UniProt · P02730](https://www.uniprot.org/uniprotkb/P02730) · [PubChem · Bicarbonate](https://pubchem.ncbi.nlm.nih.gov/compound/769) · [Chloride ion · Hydration](https://pubs.rsc.org/en/content/articlelanding/1988/dc/dc9888500137) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Chloride ion · CL](https://www.rcsb.org/ligand/CL) · [PubChem · Carbon dioxide](https://pubchem.ncbi.nlm.nih.gov/compound/280)
 
 <a id="events-environment"></a>
 
@@ -2773,11 +2999,13 @@ Cardiorespiratory response · [Definition](data/events/environment/altitude.json
 
 **Molecular views** · [Deoxygenated hemoglobin (2DN2)](https://www.rcsb.org/structure/2DN2) · [Oxygenated hemoglobin (2DN1)](https://www.rcsb.org/structure/2DN1) · [Bicarbonate exchange (7TY7)](https://www.rcsb.org/structure/7TY7) · [Carbonic anhydrase II (3D92)](https://www.rcsb.org/structure/3D92)
 
+**Deposited components** · Heme · Oxygen-bound heme · Bicarbonate · Carbon dioxide
+
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 Fixed reference scenario only. No prediction for the person looking at it.
 
-[HighAltitudeEnvironmentChange](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/energyenvironment/HighAltitudeEnvironmentChange.json) · [Deoxygenated hemoglobin](https://pubmed.ncbi.nlm.nih.gov/16765986/) · [PubChem · Oxygen](https://pubchem.ncbi.nlm.nih.gov/compound/977) · [Bicarbonate exchange](https://www.ncbi.nlm.nih.gov/books/NBK532988/) · [UniProt · P02730](https://www.uniprot.org/uniprotkb/P02730) · [PubChem · Bicarbonate](https://pubchem.ncbi.nlm.nih.gov/compound/769) · [Chloride ion · Hydration](https://pubs.rsc.org/en/content/articlelanding/1988/dc/dc9888500137) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Chloride ion · CL](https://www.rcsb.org/ligand/CL) · [PubChem · Carbon dioxide](https://pubchem.ncbi.nlm.nih.gov/compound/280)
+[HighAltitudeEnvironmentChange](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/energyenvironment/HighAltitudeEnvironmentChange.json) · [Deoxygenated hemoglobin](https://pubmed.ncbi.nlm.nih.gov/16765986/) · [Heme · HEM](https://www.rcsb.org/ligand/HEM) · [PubChem · Oxygen](https://pubchem.ncbi.nlm.nih.gov/compound/977) · [Bicarbonate exchange](https://www.ncbi.nlm.nih.gov/books/NBK532988/) · [UniProt · P02730](https://www.uniprot.org/uniprotkb/P02730) · [PubChem · Bicarbonate](https://pubchem.ncbi.nlm.nih.gov/compound/769) · [Chloride ion · Hydration](https://pubs.rsc.org/en/content/articlelanding/1988/dc/dc9888500137) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Chloride ion · CL](https://www.rcsb.org/ligand/CL) · [PubChem · Carbon dioxide](https://pubchem.ncbi.nlm.nih.gov/compound/280)
 
 #### Cold
 
@@ -2791,13 +3019,15 @@ Cardiorespiratory response · [Definition](data/events/environment/cold.json)
 
 **Also accepts** · cold plunge, cold water, submersion
 
-**Molecular views** · [TRPM8 cold sensor (8BDC)](https://www.rcsb.org/structure/8BDC) · [Cold sensor in a membrane vesicle (9ZF0)](https://www.rcsb.org/structure/9ZF0) · [An open cold-sensor pore (8E4L)](https://www.rcsb.org/structure/8E4L)
+**Molecular views** · [TRPM8 cold sensor (8BDC)](https://www.rcsb.org/structure/8BDC) · [Cold sensor in a membrane vesicle (9ZF0)](https://www.rcsb.org/structure/9ZF0) · [An open cold-sensor pore (8E4L) · A calcium site beside the cold sensor pore (8E4L)](https://www.rcsb.org/structure/8E4L)
+
+**Deposited components** · Calcium ion
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 Fixed reference scenario only. No prediction for the person looking at it.
 
-[ColdWaterSubmersion](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/energyenvironment/ColdWaterSubmersion.json) · [TRPM8 cold sensor](https://pmc.ncbi.nlm.nih.gov/articles/PMC10587237/) · [UniProt · Q7Z2W7](https://www.uniprot.org/uniprotkb/Q7Z2W7) · [Cold sensor in a membrane vesicle](https://www.nature.com/articles/s41586-026-10276-2) · [UniProt · Q8R4D5](https://www.uniprot.org/uniprotkb/Q8R4D5) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA)
+[ColdWaterSubmersion](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/energyenvironment/ColdWaterSubmersion.json) · [TRPM8 cold sensor](https://pmc.ncbi.nlm.nih.gov/articles/PMC10587237/) · [UniProt · Q7Z2W7](https://www.uniprot.org/uniprotkb/Q7Z2W7) · [Cold sensor in a membrane vesicle](https://www.nature.com/articles/s41586-026-10276-2) · [UniProt · Q8R4D5](https://www.uniprot.org/uniprotkb/Q8R4D5) · [Sodium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/28249415/) · [PubChem · Water](https://pubchem.ncbi.nlm.nih.gov/compound/962) · [Sodium ion · NA](https://www.rcsb.org/ligand/NA) · [Calcium ion · Hydration](https://pubmed.ncbi.nlm.nih.gov/11456545/) · [Calcium ion · CA](https://www.rcsb.org/ligand/CA)
 
 <a id="events-responses"></a>
 
@@ -2817,11 +3047,13 @@ Cardiorespiratory response · [Definition](data/events/responses/cough.json)
 
 **Molecular views** · [Empty transmitter pocket (9DMG)](https://www.rcsb.org/structure/9DMG) · [Muscle acetylcholine receptor (9DMH)](https://www.rcsb.org/structure/9DMH) · [Clearing acetylcholine (4EY4)](https://www.rcsb.org/structure/4EY4)
 
+**Deposited components** · Acetylcholine
+
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 
 Fixed reference scenario only. No prediction for the person looking at it.
 
-[Cough](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/patient/Cough.json) · [UniProt · P02708](https://www.uniprot.org/uniprotkb/P02708) · [Clearing acetylcholine](https://pmc.ncbi.nlm.nih.gov/articles/PMC8733319/) · [PubChem · Acetylcholine](https://pubchem.ncbi.nlm.nih.gov/compound/187) · [PubChem · Acetate](https://pubchem.ncbi.nlm.nih.gov/compound/175) · [PubChem · Choline](https://pubchem.ncbi.nlm.nih.gov/compound/305)
+[Cough](https://gitlab.kitware.com/physiology/engine/-/blob/REL_4_4_1/data/human/adult/scenarios/patient/Cough.json) · [UniProt · P02708](https://www.uniprot.org/uniprotkb/P02708) · [PubChem · Acetylcholine](https://pubchem.ncbi.nlm.nih.gov/compound/187) · [Clearing acetylcholine](https://pmc.ncbi.nlm.nih.gov/articles/PMC8733319/) · [PubChem · Acetate](https://pubchem.ncbi.nlm.nih.gov/compound/175) · [PubChem · Choline](https://pubchem.ncbi.nlm.nih.gov/compound/305)
 
 #### Stress
 
@@ -2837,7 +3069,9 @@ Cardiorespiratory response · [Definition](data/events/responses/stress.json)
 
 **Molecular views** · [Adrenaline synthesis (3HCD)](https://www.rcsb.org/structure/3HCD) · [Epinephrine · β₁ receptor (7BTS)](https://www.rcsb.org/structure/7BTS)
 
-**Concentration samples** · Epinephrine
+**Deposited components** · Epinephrine · Norepinephrine
+
+**Reference structures for concentration samples** · Epinephrine
 
 The adrenal gland illustrates the human mechanism. Pulse applies release at the renal vessels and measures systemic and aortic epinephrine.
 
@@ -2857,7 +3091,9 @@ Cardiorespiratory response · [Definition](data/events/responses/fluid-loss.json
 
 **Molecular views** · [Water in the secretory coil (3D9S)](https://www.rcsb.org/structure/3D9S) · [CFTR chloride channel (5UAK)](https://www.rcsb.org/structure/5UAK) · [Sodium recovery in the duct (6WTH)](https://www.rcsb.org/structure/6WTH)
 
-**Concentration samples** · Sodium ion
+**Deposited components** · Water oxygen · Sodium ion
+
+**Reference structures for concentration samples** · Sodium ion
 
 Fixed reference scenario only. No prediction for the person looking at it.
 
@@ -2877,7 +3113,9 @@ Serum hormones · [Definition](data/events/responses/menstrual-cycle.json)
 
 **Molecular views** · [Luteinizing hormone (prediction)](https://alphafold.ebi.ac.uk/entry/P01229) · [Estradiol in blood (1LHU)](https://www.rcsb.org/structure/1LHU) · [Progesterone in blood (4BB2)](https://www.rcsb.org/structure/4BB2) · [Estradiol · human estrogen receptor alpha (1A52)](https://www.rcsb.org/structure/1A52) · [Progesterone · human progesterone receptor (1A28)](https://www.rcsb.org/structure/1A28)
 
-**Concentration samples** · Estradiol, Progesterone
+**Deposited components** · Estradiol · Progesterone
+
+**Reference structures for concentration samples** · Estradiol, Progesterone
 
 The subphase medians do not describe a single person or predict fertility. The ovary and uterus appear on the female reference. The other reference keeps the same study values in a blood view. The detailed tissue and circulation illustrate anatomy. Marker density follows the relative serum value. Secretory rates and tissue concentrations are unknown.
 
@@ -2894,6 +3132,8 @@ Serum hormones · [Definition](data/events/responses/testosterone.json)
 **Also accepts** · testosterone rhythm, testosterone levels, testosterone throughout the day, daily testosterone, testosterone over the day, testosterone cycle, testosterone in blood
 
 **Molecular views** · [Testosterone in blood (1D2S)](https://www.rcsb.org/structure/1D2S) · [Testosterone · human androgen receptor (2AM9)](https://www.rcsb.org/structure/2AM9)
+
+**Deposited components** · Testosterone
 
 Inspect individual structures here. A count per unit volume requires a linked absolute concentration.
 

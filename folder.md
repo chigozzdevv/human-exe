@@ -113,7 +113,9 @@ Human.exe/
 │   │   │   ├── build.ts
 │   │   │   ├── cleavage.ts
 │   │   │   ├── compound.ts
+│   │   │   ├── extension.ts
 │   │   │   ├── hydroxyl.ts
+│   │   │   ├── lipid.ts
 │   │   │   ├── mapping.ts
 │   │   │   ├── origin.ts
 │   │   │   ├── residue.ts
@@ -297,6 +299,7 @@ Human.exe/
 │   │   │   │   └── traces.ts
 │   │   │   ├── molecular/
 │   │   │   │   ├── changes.ts
+│   │   │   │   ├── composition.ts
 │   │   │   │   ├── contacts.ts
 │   │   │   │   ├── cortex.ts
 │   │   │   │   ├── library.ts

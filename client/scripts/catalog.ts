@@ -57,17 +57,26 @@ function sample(t:Track) {
 }
 
 function molecular(e:Entry,playback:Definition,links:Map<string,string>){
-  const structures=new Map<string,string>(),solutes=new Map<string,string>()
+  const structures=new Map<string,Set<string>>(),solutes=new Set<string>(),poses=new Set<string>()
+  function label(url:string,title:string){
+    const names=structures.get(url)??new Set<string>()
+    names.add(title)
+    structures.set(url,names)
+  }
   function site(id?:string){
     if(!id)return
     const data=bindingSite(id)
     if(!data)throw Error('Missing structural reference for '+e.id+' / '+id)
-    structures.set(data.url,data.name+' · '+data.target+' ('+id+')')
+    label(data.url,data.name+' · '+data.target+' ('+id+')')
   }
   for(const selection of e.tracks.keys()){
     const run=resolve(e.id,selection)
-    if(!run.specimens?.length)throw Error('Missing isolated molecular view for '+e.id)
-    for(const key of Object.values(run.solutes??{}))solutes.set(key,compound(key).name)
+    if(!run.specimens?.some(s=>s.model.deposit?.chemical))throw Error('Missing molecular comparison for '+e.id)
+    for(const {model}of run.specimens)if(model.deposit)poses.add(model.name)
+    for(const key of Object.values(run.solutes??{})){
+      const m=compound(key)
+      solutes.add(m.name+(m.equivalence?' (activity equivalent)':''))
+    }
     if(playback.kind==='directed'){
       for(const id of Object.values(directedSites))site(id)
     }else if(playback.kind==='recorded'){
@@ -76,7 +85,7 @@ function molecular(e:Entry,playback:Definition,links:Map<string,string>){
       for(const anchor of [program,...program.then??[]])for(const step of [anchor,...anchor.next??[]]){
         const s=scene(step.scene),p=protein(s.structure)
         const url=p.link??'https://www.rcsb.org/structure/'+p.id
-        structures.set(url,s.title+' ('+(p.link?'prediction':p.id)+')')
+        label(url,s.title+' ('+(p.link?'prediction':p.id)+')')
       }
       site(playback.binding)
       for(const id of Object.values(playback.poses??{}))site(id)
@@ -84,14 +93,15 @@ function molecular(e:Entry,playback:Definition,links:Map<string,string>){
       site(path?.binding)
     }
   }
-  const names=Array.from(structures,([url,title])=>{
+  const names=Array.from(structures,([url,titles])=>{
     links.delete(url)
-    return '['+title+']('+url+')'
+    return '['+[...titles].join(' · ')+']('+url+')'
   })
   if(names.length<2)throw Error('A molecular journey needs more than one structural context for '+e.id)
-  const samples=solutes.size?'**Concentration samples** · '+[...solutes.values()].join(', '):
+  const samples=solutes.size?'**Reference structures for concentration samples** · '+[...solutes.values()].join(', '):
     'Inspect individual structures here. A count per unit volume requires a linked absolute concentration.'
-  return '**Molecular views** · '+names.join(' · ')+'\n\n'+samples
+  const isolated='**Deposited components** · '+[...poses].join(' · ')
+  return ['**Molecular views** · '+names.join(' · '),isolated,samples].join('\n\n')
 }
 
 function reference(e:Entry) {
