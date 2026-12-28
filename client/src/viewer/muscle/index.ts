@@ -136,6 +136,7 @@ export function locomotion(muscle:Muscle) {
   }
   let cells:ReturnType<typeof fibre>|undefined
   const p=new Vector3()
+  const detail=()=>cells??=fibre()
   const select=(arm:boolean)=>arm?muscle.arms[0]:muscle.legs[0]
   function draw(renderer:WebGLRenderer,camera:OrthographicCamera,out:WebGLRenderTarget|null,m:Observation,action:Window,stance?:Posture) {
     const {arm,weight}=action
@@ -181,12 +182,9 @@ export function locomotion(muscle:Muscle) {
     renderer.setRenderTarget(out)
     try{renderer.clearDepth();renderer.render(scene,camera)}
     finally{renderer.setRenderTarget(null);renderer.autoClear=was}
-    if(span<.008) {
-      cells??=fibre()
-      cells.draw(renderer,out,camera,mount,exchange,chosen.transit)
-    }
+    if(span<.008)detail().draw(renderer,out,camera,mount,exchange,chosen.transit)
   }
-  return {scene,select,muscle,draw,dispose(){
+  return {scene,select,muscle,draw,detail,dispose(){
     for(const {mesh} of layers)mesh.material.dispose()
     field.dispose()
     joint.dispose()

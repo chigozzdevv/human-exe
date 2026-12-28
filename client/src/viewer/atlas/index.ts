@@ -156,6 +156,7 @@ export function createAtlas(renderer: WebGLRenderer) {
           ['display',()=>respiration],
           ['display',()=>respiration&&{scene:respiration.detail()}],
           ['display',()=>reading.mode==='effort'?locomotor:undefined],
+          ['display',()=>reading.mode==='effort'?locomotor?.detail():undefined],
           ['display',()=>urinary?urine:undefined],
           ['display',()=>urinary?(plexus??=localPerfusion(body,render.inner)):undefined],
           ['both',()=>filter?tuft:undefined],

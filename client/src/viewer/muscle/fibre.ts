@@ -274,7 +274,7 @@ export function fibre() {
     try { renderer.clearDepth();renderer.render(scene,local) }
     finally {renderer.setRenderTarget(null);renderer.autoClear=was}
   }
-  return {draw,dispose(){
+  return {scene,draw,dispose(){
     lining.dispose()
     gas.dispose()
     for(const m of [bands,adjacent,mitochondria,cells])m.dispose()
