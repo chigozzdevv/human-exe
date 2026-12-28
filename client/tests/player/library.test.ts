@@ -230,9 +230,11 @@ test('each recording enters and leaves the vascular camera on the same branch',(
   }
   assert.equal(arms.size,59)
   assert.equal(runs.size,67)
-  assert.equal(onward.size,32)
+  assert.equal(onward.size,34)
   assert.ok(returns.has('vitamin-c/1'))
-  assert.equal(returns.size,37)
+  assert.equal(returns.size,39)
+  assert.ok(returns.has('melatonin/0'))
+  assert.ok(returns.has('thc-oral/0'))
   assert.ok(returns.has('ciprofloxacin/0'))
   assert.ok(returns.has('carbamazepine/0'))
   assert.ok(returns.has('lansoprazole/1'))

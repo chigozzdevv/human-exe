@@ -21,6 +21,30 @@
     "kind": "recorded",
     "recording": "foods/fats/butter.json",
     "primary": "Change in plasma triglycerides",
+    "molecular": {
+      "at": "gut",
+      "scene": "lipase",
+      "readings": [
+        "0-0",
+        "1-0"
+      ],
+      "duration": 0.106,
+      "then": [
+        {
+          "at": "plasma",
+          "scene": "saturated",
+          "readings": [
+            "0-0",
+            "1-0"
+          ],
+          "window": [
+            0.529,
+            0.747
+          ],
+          "duration": 0.204
+        }
+      ]
+    },
     "pathway": {
       "route": "meal",
       "areas": [

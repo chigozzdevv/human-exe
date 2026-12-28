@@ -47,7 +47,8 @@ export function scene(name:string){return lookup<Scene>(scenes as Record<string,
 
 export function credits(items:Selection|Selection[]){
   const links:Record<string,string>={}
-  for(const item of Array.isArray(items)?items:[items])for(const step of [item,...item.next??[]]){
+  const anchors=(Array.isArray(items)?items:[items]).flatMap(item=>[item,...item.then??[]])
+  for(const item of anchors)for(const step of [item,...item.next??[]]){
     const script=scene(step.scene)
     const model=protein(script.structure)
     links[script.title]=script.source

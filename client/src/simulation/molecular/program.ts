@@ -12,7 +12,7 @@ interface Action {
   scene:string
   readings:string[]
 }
-export interface Selection extends Action {
+interface Anchor extends Action {
   at:string
   after?:Site
   via?:Site[]
@@ -20,8 +20,10 @@ export interface Selection extends Action {
   window?:[number,number]
   duration?:number
 }
+export interface Selection extends Anchor { then?:Anchor[] }
 export interface Specimen { id:string,script:Scene }
 export interface Molecular extends Specimen {
+  chapter:string
   sequence:Specimen[]
   phase:number
   weight:number
@@ -30,12 +32,14 @@ export interface Molecular extends Specimen {
 }
 
 export function extend(path:Pathway,selection:Selection):Pathway {
-  const {after,at}=selection
-  if(!after)return path
-  const index=path.areas.indexOf(after)
-  if(index===-1||!Object.hasOwn(names,at)||path.areas.includes(at as Site))throw RangeError('Invalid molecular stop '+at)
   const areas=path.areas.slice()
-  areas.splice(index+1,0,...selection.via??[],at as Site)
+  for(const {at,after,via} of [selection,...selection.then??[]]){
+    if(!after)continue
+    const index=areas.indexOf(after)
+    const stops=[...via??[],at as Site]
+    if(index===-1||stops.some(site=>!Object.hasOwn(names,site)||areas.includes(site)))throw RangeError('Invalid molecular stop '+at)
+    areas.splice(index+1,0,...stops)
+  }
   return {...path,areas}
 }
 
@@ -62,61 +66,75 @@ function reading(run:RecordedRun,key:string):Reading {
 }
 
 export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots:Shot[]):Depiction {
-  const {at}=selection
-  const host=base.sections[at]
-  if(!host)throw Error('Missing molecular anchor for '+run.track.title+' / '+at)
-  const stages=[selection,...selection.next??[]].map(({scene:id,readings})=>{
-    const script=scene(id)
-    const structure=protein(script.structure)
-    const molecules=script.compounds?.map(compound)??[]
-    const sample=readings.map(key=>reading(run,key))
-    if(!sample.length)throw Error('No molecular readings for '+id)
-    return {id,script,sample,molecules,digest:[structure.sha256,...molecules.map(m=>m.sha256)]}
-  })
-  const sequence=stages.map(({id,script})=>({id,script}))
-  const window=selection.window??(at==='sinusoid'?[.332,.704]:[.366,.872])
-  const [start,end]=window.map(t=>host[0]+t*(host[1]-host[0]))
-  const timing=base.timing??linear(run,shots)
-  const {retime,intervals,points,locations}=slowMotion(timing,[start,end],selection.duration??.196)
-  const stops:Record<string,[number,number]>={molecule:[0,1]}
-  const labels:Record<string,string>={molecule:'Molecular detail'}
-  function stop(index:number,key:string,label:string,a:number,b:number) {
-    let n=1,tag=key
-    while(Object.hasOwn(labels,tag))tag=key+(++n)
-    stops[tag]=[(index+a)/stages.length,(index+b)/stages.length]
-    labels[tag]=label
-  }
-  for(const [index,{script,molecules}] of stages.entries()){
-    stop(index,'protein',script.title,.16,.484)
-    const period=.354/molecules.length
-    for(const [i,m] of molecules.entries()){
-      const name=i?(script.mode==='conversion'?'product':'partner'):'substrate'
-      stop(index,name,m.name,.491+i*period,.491+(i+1)*period)
+  const anchors=[selection,...selection.then??[]]
+  const stops=new Map<string,{group:number,position:number,interval:[number,number]}>()
+  const labels:Record<string,string>={}
+  const windows=anchors.map((anchor,group)=>{
+    const {at}=anchor
+    const host=base.sections[at]
+    if(!host)throw Error('Missing molecular anchor for '+run.track.title+' / '+at)
+    const stages=[anchor,...anchor.next??[]].map(({scene:id,readings})=>{
+      const script=scene(id)
+      const structure=protein(script.structure)
+      const molecules=script.compounds?.map(compound)??[]
+      const sample=readings.map(key=>reading(run,key))
+      if(!sample.length)throw Error('No molecular readings for '+id)
+      return {id,script,sample,molecules,digest:[structure.sha256,...molecules.map(m=>m.sha256)]}
+    })
+    const window=anchor.window??(at==='sinusoid'?[.332,.704]:[.366,.872])
+    if(!(window[0]>0&&window[0]<window[1]&&window[1]<1))throw RangeError('Molecular focus outside '+at)
+    const [start,end]=window.map(t=>host[0]+t*(host[1]-host[0]))
+    const extra=anchor.duration??(anchors.length===1?.196:.32/anchors.length)
+    const absolute=(n:number)=>start+(end-start)*n/stages.length
+    function stop(key:string,label:string,a:number,b:number,position=(a+b)*.5){
+      let n=1,tag=key
+      while(stops.has(tag))tag=key+(++n)
+      if(Object.hasOwn(base.places,tag))throw Error('Duplicate molecular location '+tag)
+      labels[tag]=label
+      stops.set(tag,{group,position,interval:[absolute(a),absolute(b)]})
+      return tag
     }
-  }
-  const clips=intervals(base.clips??{})
-  for(const [key,[a,b]] of Object.entries(stops))
-    clips[key]=[retime(start+(end-start)*a),retime(start+(end-start)*b)]
+    const chapter=stop('molecule',group?'Molecular detail · '+base.places[at]:'Molecular detail',0,stages.length,.372)
+    for(const [index,{script,molecules}] of stages.entries()){
+      stop('protein',script.title,index+.16,index+.484)
+      for(const [i,m] of molecules.entries()){
+        const period=.354/molecules.length
+        const name=i?(script.mode==='conversion'?'product':'partner'):'substrate'
+        stop(name,m.name,index+.491+i*period,index+.491+(i+1)*period)
+      }
+    }
+    return {at,start,end,extra,chapter,stages}
+  })
+  const stages=windows.flatMap(w=>w.stages)
+  const sequence=stages.map(({id,script})=>({id,script}))
+  const timing=base.timing??linear(run,shots)
+  const {intervals,points,locations}=slowMotion(timing,windows)
+  const clips=intervals({...base.clips,...Object.fromEntries(Array.from(stops,([key,item])=>[key,item.interval]))})
   const source='mol-'+revision([base.source,selection,stages.map(s=>s.digest)])
   let previous:Frame|undefined,result:Observation
   function detail(frame:Frame):Observation {
     if(previous===frame)return result
-    const lock=frame.inspecting&&Object.hasOwn(stops,frame.view)?stops[frame.view]:undefined
-    const o=base.sample(lock?{...frame,view:at}:frame)
-    const p=lock?(frame.view==='molecule'?.372/stages.length:(lock[0]+lock[1])/2):
-      frame.inspecting?-1:(o.progress-start)/(end-start)
-    const cursor=Math.min(1,Math.max(0,p))*stages.length
-    const i=Math.min(stages.length-1,Math.floor(cursor))
+    const lock=frame.inspecting?stops.get(frame.view):undefined
+    const o=base.sample(lock?{...frame,view:windows[lock.group].at}:frame)
+    const w=windows[lock?.group??Math.max(0,windows.findLastIndex(slot=>slot.start<=o.progress))]
+    const {at,start,end,chapter}=w
+    const p=frame.inspecting?-1:(o.progress-start)/(end-start)
+    const cursor=lock?.position??Math.min(1,Math.max(0,p))*w.stages.length
+    const i=Math.min(w.stages.length-1,Math.floor(cursor))
     const phase=cursor-i
-    const {id,script,sample}=stages[i]
+    const {id,script,sample}=w.stages[i]
     const weight=lock?1:ramp(phase,0,.145)*(1-ramp(phase,.862,1))
     const values=sample.map(read=>read(frame))
-    const molecular={id,script,sequence,phase,weight,levels:values.map(v=>v.level),locked:!!lock}
+    const molecular={id,script,chapter,sequence,phase,weight,levels:values.map(v=>v.level),locked:!!lock}
     const islet=at==='islet'&&!o.hormone
     const hormone=islet?{organ:'pancreas' as const,activity:0,concentration:0}:o.hormone
     const medicine=o.medicine&&at==='sinusoid'?{...o.medicine,microscope:true}:o.medicine
     const focused=weight>.5
-    const pick=focused&&Object.keys(stops).find(k=>k!=='molecule'&&p>=stops[k][0]&&p<stops[k][1])
+    const pick=focused&&(lock?frame.view!==chapter&&frame.view:Object.keys(labels).find(key=>{
+      if(key.startsWith('molecule'))return false
+      const [a,b]=stops.get(key)!.interval
+      return o.progress>=a&&o.progress<b
+    }))
     const cue=pick?labels[pick]:focused?script.title:o.cue
     const balance=o.exposure?.disposition
     const shares=focused&&balance?allocation(script,balance):undefined

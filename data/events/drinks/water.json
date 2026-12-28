@@ -18,6 +18,18 @@
     "kind": "recorded",
     "recording": "drinks/water.json",
     "primary": "Water in stomach",
+    "molecular": {
+      "at": "tubule",
+      "scene": "water",
+      "readings": [
+        "1-0",
+        "2-0"
+      ],
+      "window": [
+        0.501,
+        0.737
+      ]
+    },
     "scene": {
       "type": "digestion",
       "organ": "stomach"

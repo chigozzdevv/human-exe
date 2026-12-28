@@ -430,5 +430,187 @@
     "explanation": "CYP2B6 contributes to the formation of 8-hydroxyefavirenz. The two structures illustrate the addition of oxygen to the parent drug.",
     "evidence": "PDB 5WBG provides a human CYP2B6 variant with its bound analogue omitted. The free compounds are comparisons. Plasma data and total model clearance cannot resolve this product concentration.",
     "source": "https://pubmed.ncbi.nlm.nih.gov/12676886/"
+  },
+  "starch": {
+    "title": "Pancreatic α-amylase",
+    "mode": "reference",
+    "environment": "cytosol",
+    "structure": "1HNY",
+    "section": "Small intestine",
+    "compounds": ["maltotriose", "maltose"],
+    "explanation": "Pancreatic amylase cleaves internal α-1,4 bonds in accessible starch. Maltotriose and maltose illustrate two of the short sugars left in the intestinal lumen.",
+    "evidence": "PDB 1HNY supplies the human enzyme. The sugars are separate products. This preparation models total carbohydrate equivalents without measuring individual sugar species.",
+    "source": "https://www1.rcsb.org/structure/1HNY"
+  },
+  "maltase": {
+    "title": "Brush-border maltase",
+    "mode": "conversion",
+    "environment": "cytosol",
+    "structure": "2QLY",
+    "section": "Intestinal villus",
+    "compounds": ["maltose", "glucose"],
+    "explanation": "Maltase-glucoamylase at the brush border can hydrolyze maltose. Each maltose yields two glucose molecules. One glucose structure is shown for comparison.",
+    "evidence": "PDB 2QLY is the human N-terminal catalytic domain. The shapes illustrate the molecules before and after cleavage. Transfer is a whole-meal estimate.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/18036614/"
+  },
+  "sglt": {
+    "title": "Sodium–glucose cotransporter",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "7SLA",
+    "section": "Enterocyte brush border",
+    "compounds": ["glucose", "sodium"],
+    "explanation": "SGLT1 uses the sodium gradient to carry glucose into an intestinal cell. Two sodium ions accompany a glucose molecule in a coupled cycle.",
+    "evidence": "PDB 7SLA supplies a human SGLT1 construct. The glucose and sodium examples are independent of the structure. The meal signal gives total carbohydrate transfer without per-carrier flux.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/8599647/"
+  },
+  "fructose": {
+    "title": "Fructose transporter GLUT5",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "AF-P22732-F1-model_v6",
+    "section": "Enterocyte brush border",
+    "compounds": ["fructose"],
+    "explanation": "Free fructose can enter an intestinal cell through GLUT5 by facilitated diffusion. Nearby SGLT1 uses a different mechanism for glucose.",
+    "evidence": "Human GLUT5 is predicted by AlphaFold. The fructose ring is an independent conformer. The preparation supplies a combined carbohydrate estimate, without a fructose fraction.",
+    "source": "https://www.uniprot.org/uniprotkb/P22732/entry"
+  },
+  "legume": {
+    "title": "Neutral amino acid uptake",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "9KXX",
+    "section": "Enterocyte brush border",
+    "compounds": ["isoleucine", "valine"],
+    "explanation": "Digestion also releases amino acids. The sodium-coupled transporter B⁰AT1 can take up neutral amino acids such as isoleucine and valine from the intestine.",
+    "evidence": "PDB 9KXX is an engineered human transporter in an inward-open state. The model tracks protein equivalents. The individual amino acids are examples, with no measured split or occupied pose.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7619124/"
+  },
+  "muscle": {
+    "title": "Leucine at LAT1",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "8X0W",
+    "section": "Muscle cell membrane",
+    "explanation": "After dietary protein is digested and absorbed, amino acids circulate to skeletal muscle. LAT1 exchanges large neutral amino acids across a cell membrane. This structure contains leucine.",
+    "evidence": "PDB 8X0W is the human LAT1–4F2hc complex. Total essential amino acids in blood give no individual leucine flux or muscle protein synthesis rate.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2867366/"
+  },
+  "neutral": {
+    "title": "Intestinal B⁰AT1",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "9KXX",
+    "section": "Enterocyte brush border",
+    "compounds": ["isoleucine", "valine"],
+    "explanation": "Amino acids released during protein digestion reach the brush border. B⁰AT1 is one route for uptake of neutral amino acids including isoleucine and valine.",
+    "evidence": "PDB 9KXX supplies an engineered human transporter. The two free molecules correspond to serum measurements, which do not isolate a single carrier’s contribution.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7619124/"
+  },
+  "lipase": {
+    "title": "Pancreatic lipase",
+    "mode": "reference",
+    "environment": "cytosol",
+    "structure": "1N8S",
+    "section": "Small intestinal lumen",
+    "explanation": "Together with colipase, pancreatic lipase acts at the interface between water and dietary fat. Hydrolysis releases fatty acids and monoacylglycerols for uptake by intestinal cells.",
+    "evidence": "PDB 1N8S provides human lipase with porcine colipase. The view shows the enzyme surface, without a bound fat molecule. The study measures plasma lipids.",
+    "source": "https://www.rcsb.org/structure/1N8S"
+  },
+  "saturated": {
+    "title": "Lipoprotein lipase",
+    "mode": "reference",
+    "environment": "plasma",
+    "structure": "6E7K",
+    "section": "Capillary surface",
+    "compounds": ["palmitate"],
+    "explanation": "After lymphatic transport, chylomicrons enter blood. Lipoprotein lipase held at the capillary surface by GPIHBP1 releases fatty acids from circulating triglycerides. Palmitic acid illustrates a saturated chain.",
+    "evidence": "PDB 6E7K supplies one human enzyme–carrier pair. The trial measures groups of lipids. The free fatty acid is an example and has no assigned binding position.",
+    "source": "https://www.rcsb.org/structure/6E7K"
+  },
+  "unsaturated": {
+    "title": "Lipoprotein lipase",
+    "mode": "reference",
+    "environment": "plasma",
+    "structure": "6E7K",
+    "section": "Capillary surface",
+    "compounds": ["oleate"],
+    "explanation": "Chylomicrons carry triglycerides from the intestine into circulation. Lipoprotein lipase at the capillary surface releases fatty acids. Oleic acid illustrates the bend produced by a cis double bond.",
+    "evidence": "The human lipase–GPIHBP1 structure is from PDB 6E7K. The study reports groups of lipids. Oleic acid is a representative molecule without a measured fraction or assigned pose.",
+    "source": "https://www.rcsb.org/structure/6E7K"
+  },
+  "sensor": {
+    "title": "Glucose at glucokinase",
+    "mode": "binding",
+    "environment": "cytosol",
+    "structure": "3FGU",
+    "section": "Pancreatic beta cell",
+    "explanation": "Glucokinase transfers a phosphate from ATP to glucose. This step helps beta cells sense glucose availability and participates in the pathway leading to insulin secretion.",
+    "evidence": "PDB 3FGU supplies human glucokinase with bound glucose. The ATP analogue is omitted. This recording tracks blood glucose and insulin synthesis without measuring individual enzyme turnovers.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/3510141/"
+  },
+  "water": {
+    "title": "Aquaporin-1",
+    "mode": "channel",
+    "environment": "membrane",
+    "structure": "4CSK",
+    "section": "Kidney proximal tubule",
+    "compounds": ["water"],
+    "explanation": "Water can move through aquaporin-1 down an osmotic gradient as the proximal tubule reabsorbs filtered fluid.",
+    "evidence": "PDB 4CSK shows one human channel subunit. The water molecule is a separate example. Whole-body fluid measurements give no per-channel water count.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/14514735/"
+  },
+  "sodiumPump": {
+    "title": "Sodium-bound pump",
+    "mode": "channel",
+    "environment": "membrane",
+    "structure": "7E21",
+    "section": "Proximal tubule, blood-facing membrane",
+    "explanation": "The Na⁺/K⁺ pump maintains the sodium gradient needed for tubular reabsorption. This inward-facing state shows three sodium ions at the transport sites.",
+    "evidence": "PDB 7E21 supplies the human pump with a nucleotide analogue omitted. Local site occupancy is independent of the blood sodium curve. This extreme sodium challenge is a simulation only. Do not reproduce it.",
+    "source": "https://www.rcsb.org/structure/7E21"
+  },
+  "potassiumPump": {
+    "title": "Potassium-bound pump",
+    "mode": "channel",
+    "environment": "membrane",
+    "structure": "7E20",
+    "section": "Proximal tubule, blood-facing membrane",
+    "explanation": "The pump exchanges three sodium ions for two potassium ions per ATP cycle. This second structure shows the two potassium ions.",
+    "evidence": "PDB 7E20 is a separate human pump structure. The two snapshots do not establish the speed of molecular motion. This extreme sodium challenge is a simulation only. Do not reproduce it.",
+    "source": "https://www.rcsb.org/structure/7E20"
+  },
+  "clock": {
+    "title": "Melatonin receptor MT1",
+    "mode": "reference",
+    "environment": "membrane",
+    "structure": "6ME4",
+    "section": "Neuronal membrane",
+    "compounds": ["melatonin"],
+    "explanation": "Melatonin signals through receptors including MT1 in the brain. The release profiles show different plasma time courses.",
+    "evidence": "PDB 6ME4 supplies an engineered human receptor. The crystallized analogue is omitted. The separate melatonin molecule has no inferred binding time or predicted sleep effect.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/17072839"
+  },
+  "cannabinoid": {
+    "title": "Cannabinoid receptor CB1",
+    "mode": "reference",
+    "environment": "membrane",
+    "structure": "7WV9",
+    "section": "Presynaptic membrane",
+    "compounds": ["thc"],
+    "explanation": "Δ9-THC can partially activate CB1 receptors. At susceptible nerve terminals, CB1 signalling can reduce transmitter release.",
+    "evidence": "PDB 7WV9 supplies human CB1 with the experimental ligands omitted. The free THC shape is separate. The model measures circulating species without predicting individual brain levels or experience.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11648329/"
+  },
+  "oxidative": {
+    "title": "Hepatic THC metabolism",
+    "mode": "conversion",
+    "environment": "reticulum",
+    "structure": "5W0C",
+    "section": "Hepatocyte endoplasmic reticulum",
+    "compounds": ["thc", "hydroxythc", "carboxythc"],
+    "explanation": "CYP2C9 contributes to formation of 11-hydroxy-THC. Further oxidation through additional steps produces THC-COOH. The three molecular structures correspond to distinct circulating species.",
+    "evidence": "PDB 5W0C supplies a human heme enzyme with its inhibitor omitted. The sequence compares free compounds. It does not attribute every reaction to one enzyme or predict a subjective response.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11648329/"
   }
 }

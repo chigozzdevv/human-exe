@@ -27,6 +27,21 @@
       "immediate release": "immediate release",
       "sustained release": "sustained release"
     },
+    "molecular": {
+      "at": "barrier",
+      "scene": "clock",
+      "readings": [
+        "selected"
+      ],
+      "after": "plasma",
+      "via": [
+        "brain"
+      ],
+      "window": [
+        0.481,
+        0.804
+      ]
+    },
     "pathway": {
       "route": "capsule",
       "areas": [

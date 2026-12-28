@@ -52,15 +52,16 @@ function downstream(v:Visit):Handoff|undefined{
   const {from,site,phase:p}=v
   const vein=from==='plasma'
   const direct=from==='heart'||from==='artery'
-  if(!vein&&!(direct&&(site==='brain'||site==='muscle')))return
+  const hepatic=from==='sinusoid'&&site==='brain'
+  if(!vein&&!hepatic&&!(direct&&(site==='brain'||site==='muscle'||site==='pancreas'&&v.target==='islet')))return
   const organ=site==='heart'?'coronary':site==='artery'&&v.next==='gland'?'gastric':site
   if(organ!=='gastric'&&organ!=='brain'&&organ!=='lungs'&&organ!=='coronary'&&organ!=='muscle'&&organ!=='kidney'&&organ!=='liver'&&organ!=='pancreas')return
-  const start=vein?.223:from==='artery'?.699:outflow
+  const start=vein?.223:hepatic?.143:from==='artery'?.699:outflow
   const arrival=vein?(organ==='lungs'?.312:.226):0
-  const arch=vein?.557:from==='artery'?0:.134
+  const arch=vein?.557:hepatic?.493:from==='artery'?0:.134
   const end=organ==='lungs'?.461:organ==='coronary'?outflow:.699
   const t=start===end?end:start+(end-start)*fraction(p,arrival,organ==='lungs'?.637:arch)
-  const enter=vein?ramp(fraction(p,0,.042)):1
+  const enter=vein||hepatic?ramp(fraction(p,0,.042)):1
   const weight=enter*(1-ramp(fraction(p,organ==='brain'?.746:.781,.956)))
   if(vein&&t<.377)return {t,weight,renal:0,entry:{region:'forearm',progress:Math.min(1,p/arrival),start:plasmaStation}}
   if(organ==='lungs')return {t,weight,renal:0}
@@ -111,7 +112,7 @@ export function transitAt(v:Visit,route?:string):Handoff|undefined{
   }
   const into=(a:number,b:number,weight=1)=>({t:a+(b-a)*p,weight,renal:0})
   const exit=1-smooth(.78,1)
-  const outbound=route||v.target==='barrier'?downstream(v):undefined
+  const outbound=route||v.target==='barrier'||v.target==='islet'?downstream(v):undefined
   if(outbound)return outbound
   const sample=plasmaInlet(v)
   if(sample&&p<sample+.155){
@@ -132,7 +133,7 @@ export function transitAt(v:Visit,route?:string):Handoff|undefined{
   if(site==='heart'){
     const gastric=next==='stomach'&&v.effect==='gastric'
     const end=next==='lungs'?pulmonary:(next==='kidney'||gastric)?.699:outflow
-    const onward=route&&(next==='brain'||next==='muscle')
+    const onward=route&&(next==='brain'||next==='muscle')||v.target==='islet'&&next==='pancreas'
     const leave=next==='lungs'||next==='kidney'||next==='artery'||next==='plasma'||onward||gastric?1:exit
     const include=from==='vein'?1:smooth(.006,.219)
     if(from==='vein'||from==='liver'||from==='sinusoid'||from==='portal'){

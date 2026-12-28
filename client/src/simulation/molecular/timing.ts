@@ -4,12 +4,19 @@ import type { Timing } from '../measure.ts'
 type Pair=[number,number]
 type Intervals=Record<string,Pair>
 
-export function slowMotion(timing:Timing,window:Pair,extra:number) {
-  const [low,high]=window
-  if(!(low>=0&&low<high&&high<=1&&extra>=0&&extra<1))throw Error('Invalid molecular interval')
-  const span=high-low
-  const retime=(t:number)=>t+extra*(Math.min(1,Math.max(0,(t-low)/span))-t)
-  const keys=Array.from(new Set([...timing.map(k=>k[0]),low,high])).sort((a,b)=>a-b)
+type Span={start:number,end:number,extra:number}
+export function slowMotion(timing:Timing,windows:Span[]) {
+  let last=0,total=0
+  for(const {start,end,extra} of windows){
+    if(!(last<=start&&start<end&&end<=1&&extra>=0))throw Error('Invalid molecular interval')
+    last=end
+    total+=extra
+  }
+  if(!(total<1))throw Error('No time for the anatomical route')
+  const retime=(t:number)=>windows.reduce((p,{start,end,extra})=>
+    p+extra*Math.min(1,Math.max(0,(t-start)/(end-start))),t*(1-total))
+  const borders=windows.flatMap(({start,end})=>[start,end])
+  const keys=Array.from(new Set([...timing.map(k=>k[0]),...borders])).sort((a,b)=>a-b)
   const points:Timing=keys.flatMap((p,i)=>{
     if(i>0&&p-keys[i-1]<1e-10&&!timing.some(k=>k[0]===p))return []
     if(i+1<keys.length&&keys[i+1]-p<1e-10&&!timing.some(k=>k[0]===p))return []

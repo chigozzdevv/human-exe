@@ -22,6 +22,18 @@
     "kind": "recorded",
     "recording": "foods/protein/fish.json",
     "primary": "Serum isoleucine",
+    "molecular": {
+      "at": "absorption",
+      "scene": "neutral",
+      "readings": [
+        "0-0",
+        "1-0"
+      ],
+      "window": [
+        0.34,
+        0.654
+      ]
+    },
     "pathway": {
       "route": "meal",
       "areas": [

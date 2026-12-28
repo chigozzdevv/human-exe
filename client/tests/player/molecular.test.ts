@@ -26,9 +26,15 @@ test('every molecular sequence uses a real host, a pinned structure and its own 
       const {p,plan,d,previous,clips}=open(id,body,selection)
       const key=id+'/'+selection+'/'+body
       const action:Selection=Array.isArray(def.molecular)?def.molecular[selection]:def.molecular
-      const parent=d.sections[action.at]
-      assert.ok(parent&&clips.molecule[0]>parent[0]&&clips.molecule[1]<parent[1],key)
-      for(const [i,item] of [action,...action.next??[]].entries()){
+      const hosts=[action,...action.then??[]]
+      const stages=hosts.flatMap((host,index)=>{
+        const parent=d.sections[host.at]
+        const chapter=index?'molecule'+(index+1):'molecule'
+        const [a,b]=clips[chapter]
+        assert.ok(parent&&a>parent[0]&&b<parent[1],key)
+        return [host,...host.next??[]].map(item=>({item,chapter}))
+      })
+      for(const [i,{item,chapter}] of stages.entries()){
         const script=scene(item.scene)
         const model=protein(script.structure)
         assert.equal(model.sha256.length,64,key)
@@ -44,6 +50,7 @@ test('every molecular sequence uses a real host, a pinned structure and its own 
         p.seek((a+b)*plan.seconds/2)
         const f=p.current(),o=d.sample(f)
         assert.equal(o.molecular?.id,item.scene,key)
+        assert.equal(o.molecular?.chapter,chapter,key)
         assert.equal(o.molecular?.weight,1,key)
         assert.equal(o.cue,script.title,key)
         assert.ok(o.molecular.levels.every(x=>x==null||Number.isFinite(x)&&x>=0&&x<=1),key)

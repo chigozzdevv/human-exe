@@ -27,6 +27,28 @@
   "terms": "USDA FoodData Central, SR Legacy, April 2018. CC0 1.0. Values in grams per 100 g of edible food.",
   "playback": {
     "kind": "recorded",
+    "molecular": {
+      "at": "absorption",
+      "scene": "fructose",
+      "readings": [
+        "0-2",
+        "3-0"
+      ],
+      "duration": 0.265,
+      "window": [
+        0.341,
+        0.657
+      ],
+      "next": [
+        {
+          "scene": "sglt",
+          "readings": [
+            "0-3",
+            "3-0"
+          ]
+        }
+      ]
+    },
     "model": "meal",
     "primary": "Carbohydrate",
     "portions": [

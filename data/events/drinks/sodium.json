@@ -21,6 +21,28 @@
     "kind": "recorded",
     "recording": "drinks/sodium.json",
     "primary": "Water in stomach",
+    "molecular": {
+      "at": "tubule",
+      "scene": "sodiumPump",
+      "readings": [
+        "2-0",
+        "1-0"
+      ],
+      "window": [
+        0.495,
+        0.754
+      ],
+      "duration": 0.251,
+      "next": [
+        {
+          "scene": "potassiumPump",
+          "readings": [
+            "2-0",
+            "1-0"
+          ]
+        }
+      ]
+    },
     "scene": {
       "type": "digestion",
       "organ": "stomach"

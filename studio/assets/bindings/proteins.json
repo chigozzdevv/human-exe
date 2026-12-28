@@ -1160,5 +1160,557 @@
       "size": 107354
     },
     "sha256": "4bc4e5fb1fd5a5f6b05a0758ea93e37eed14a6f361d480348e9d5994436f63fb"
+  },
+  "8X0W": {
+    "name": "Human LAT1 and 4F2hc with L-leucine",
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [
+      "G.LEU"
+    ],
+    "membrane": {
+      "source": "Q01650",
+      "chain": "B",
+      "spans": [
+        [
+          7,
+          27
+        ],
+        [
+          41,
+          61
+        ],
+        [
+          84,
+          104
+        ],
+        [
+          127,
+          147
+        ],
+        [
+          150,
+          171
+        ],
+        [
+          200,
+          220
+        ],
+        [
+          234,
+          254
+        ],
+        [
+          282,
+          302
+        ],
+        [
+          327,
+          347
+        ],
+        [
+          353,
+          373
+        ],
+        [
+          388,
+          408
+        ],
+        [
+          415,
+          435
+        ]
+      ]
+    },
+    "radius": 5.3,
+    "sha256": "7d1f57207d17da925a2f59d149eab92a33ca180ef5fdb767ee3729f8a2d14631"
+  },
+  "9KXX": {
+    "name": "Human B0AT1",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.GLY51.CA",
+    "membrane": {
+      "source": "Q695T7",
+      "chain": "A",
+      "spans": [
+        [
+          36,
+          56
+        ],
+        [
+          62,
+          82
+        ],
+        [
+          115,
+          135
+        ],
+        [
+          187,
+          207
+        ],
+        [
+          216,
+          236
+        ],
+        [
+          263,
+          283
+        ],
+        [
+          299,
+          319
+        ],
+        [
+          408,
+          428
+        ],
+        [
+          451,
+          471
+        ],
+        [
+          485,
+          505
+        ],
+        [
+          526,
+          546
+        ],
+        [
+          576,
+          596
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "0387d03eb6ee087a0241570560ddaf062ce5a4a951fd4dd7f7349204163ddac9"
+  },
+  "2QLY": {
+    "name": "Human maltase-glucoamylase N-terminal domain",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.ASP443.OD1",
+    "radius": 8.1,
+    "sha256": "3b615d4bf2e2caf76b80b3067d71a39354d62c914dbf95b3fcb09bfca8af94a3"
+  },
+  "7SLA": {
+    "name": "Human sodium-glucose cotransporter 1",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.GLN457.OE1",
+    "membrane": {
+      "source": "P13866",
+      "chain": "A",
+      "spans": [
+        [
+          25,
+          47
+        ],
+        [
+          67,
+          90
+        ],
+        [
+          96,
+          117
+        ],
+        [
+          140,
+          169
+        ],
+        [
+          177,
+          193
+        ],
+        [
+          203,
+          221
+        ],
+        [
+          276,
+          295
+        ],
+        [
+          310,
+          331
+        ],
+        [
+          376,
+          406
+        ],
+        [
+          423,
+          444
+        ],
+        [
+          452,
+          477
+        ],
+        [
+          482,
+          504
+        ],
+        [
+          526,
+          547
+        ],
+        [
+          645,
+          662
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "83590b89ac1b57dacf90bb8144d9c92b7f4d8911fd9c9c303537b51e6ded4ea0"
+  },
+  "6E7K": {
+    "name": "Human lipoprotein lipase and GPIHBP1",
+    "chains": [
+      "A",
+      "C"
+    ],
+    "components": [],
+    "center": "A.SER159.OG",
+    "radius": 8.1,
+    "sha256": "347753357db225cff87652162c6c92db59f27f9c878d93380a61e7df1479f6b8"
+  },
+  "3FGU": {
+    "name": "Glucokinase with glucose",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "B.BGC"
+    ],
+    "radius": 5.3,
+    "sha256": "d7db2fd8074158512019b8b4371b56565faacafe31d8d237379598383380935d"
+  },
+  "1HNY": {
+    "name": "Human pancreatic α-amylase",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.ASP197.OD1",
+    "radius": 8.1,
+    "sha256": "0a9c4c0d75c604ff276a7d3e97276439a0c1948e09301754769deeee1bd9835f"
+  },
+  "7E21": {
+    "name": "Human sodium–potassium pump in E1",
+    "chains": [
+      "A",
+      "B",
+      "C"
+    ],
+    "components": [
+      "E.NA",
+      "F.NA",
+      "G.NA"
+    ],
+    "membrane": {
+      "source": "P05023",
+      "chain": "A",
+      "spans": [
+        [
+          92,
+          116
+        ],
+        [
+          128,
+          148
+        ],
+        [
+          291,
+          312
+        ],
+        [
+          319,
+          342
+        ],
+        [
+          773,
+          795
+        ],
+        [
+          804,
+          822
+        ],
+        [
+          845,
+          870
+        ],
+        [
+          918,
+          938
+        ],
+        [
+          952,
+          970
+        ],
+        [
+          985,
+          1008
+        ]
+      ]
+    },
+    "radius": 5.3,
+    "sha256": "0b76f301b12f3bb6e9cbbc88037f323e46437b35f198f985e07b06dc53900d02"
+  },
+  "7E20": {
+    "name": "Human sodium–potassium pump in E2",
+    "chains": [
+      "A",
+      "B",
+      "C"
+    ],
+    "components": [
+      "E.K",
+      "F.K"
+    ],
+    "membrane": {
+      "source": "P05023",
+      "chain": "A",
+      "spans": [
+        [
+          92,
+          116
+        ],
+        [
+          128,
+          148
+        ],
+        [
+          291,
+          312
+        ],
+        [
+          319,
+          342
+        ],
+        [
+          773,
+          795
+        ],
+        [
+          804,
+          822
+        ],
+        [
+          845,
+          870
+        ],
+        [
+          918,
+          938
+        ],
+        [
+          952,
+          970
+        ],
+        [
+          985,
+          1008
+        ]
+      ]
+    },
+    "radius": 5.3,
+    "sha256": "fd661fc4721cd247959896ccf867603020bc893245117800aa032c40dd803f10"
+  },
+  "6ME4": {
+    "name": "Human melatonin MT1 receptor",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.PHE179.CZ",
+    "exclude": [
+      [
+        210,
+        405
+      ]
+    ],
+    "membrane": {
+      "source": "P48039",
+      "chain": "A",
+      "spans": [
+        [
+          21,
+          41
+        ],
+        [
+          55,
+          75
+        ],
+        [
+          94,
+          114
+        ],
+        [
+          134,
+          154
+        ],
+        [
+          179,
+          199
+        ],
+        [
+          419,
+          439
+        ],
+        [
+          453,
+          473
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "81c1941f676b1ad1efb58d24f149632b75c63290b98abeeb1d3c73ce60ac310b"
+  },
+  "7WV9": {
+    "name": "Human cannabinoid CB1 receptor",
+    "chains": [
+      "D"
+    ],
+    "components": [],
+    "center": "D.PHE268.CZ",
+    "membrane": {
+      "source": "P21554",
+      "chain": "D",
+      "spans": [
+        [
+          117,
+          142
+        ],
+        [
+          155,
+          175
+        ],
+        [
+          188,
+          212
+        ],
+        [
+          233,
+          255
+        ],
+        [
+          274,
+          299
+        ],
+        [
+          345,
+          365
+        ],
+        [
+          378,
+          399
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "28ae3f205d8a32f404bf8ef05e06d398757e7ba07febdec822e177f674d0bba0"
+  },
+  "5W0C": {
+    "name": "Human cytochrome P450 2C9 variant",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "B.HEM"
+    ],
+    "center": "B.HEM500.FE",
+    "radius": 5.3,
+    "sha256": "8ab2aefc68acfaae82679f2c735c3349fc747874e5eef6fa69d16cd0878c7c6d"
+  },
+  "AF-P22732-F1-model_v6": {
+    "name": "Human GLUT5",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.GLN167.OE1",
+    "membrane": {
+      "source": "P22732",
+      "chain": "A",
+      "spans": [
+        [
+          19,
+          39
+        ],
+        [
+          69,
+          91
+        ],
+        [
+          99,
+          119
+        ],
+        [
+          127,
+          149
+        ],
+        [
+          162,
+          182
+        ],
+        [
+          193,
+          213
+        ],
+        [
+          278,
+          298
+        ],
+        [
+          314,
+          334
+        ],
+        [
+          343,
+          363
+        ],
+        [
+          372,
+          394
+        ],
+        [
+          413,
+          433
+        ],
+        [
+          440,
+          460
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "prediction": {
+      "source": "P22732",
+      "checksum": "090B12F529C7B857",
+      "offset": 1055735296,
+      "size": 98406
+    },
+    "sha256": "69aea7eddc4bb08c688783fa62aec415f9c36eb5d6b14d87c984794ac6edc5eb"
+  },
+  "1N8S": {
+    "name": "Human pancreatic lipase and porcine colipase",
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [],
+    "center": "A.SER152.OG",
+    "radius": 7.8,
+    "sha256": "5f35189599778335961508c2ddd1a5ec5660ba1106a55842c425eef855982732"
   }
 }

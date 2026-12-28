@@ -233,5 +233,75 @@
     ],
     "stereo": "R",
     "sha256": "6a9ea4a0717b771395c3b9cb7081174574c17516b13843d9fce59b648b14a1c3"
+  },
+  "glucose": {
+    "cid": 64689,
+    "name": "β-D-Glucose",
+    "sha256": "520ee80ae7bb4211e9faff0c3245b9c0d8a024a63f4db63e696d31a48c9a3674"
+  },
+  "fructose": {
+    "cid": 439709,
+    "name": "β-D-Fructofuranose",
+    "sha256": "5531d98245591c91b5c5a49fe49b5067247c3a9849b9a5875fbd169a91eec40e"
+  },
+  "maltose": {
+    "cid": 439186,
+    "name": "Maltose",
+    "sha256": "f3f84504efa4e6db0314cd19f7121100be47a9671754c667ead23da33066838d"
+  },
+  "isoleucine": {
+    "cid": 6306,
+    "name": "L-Isoleucine",
+    "sha256": "b6ebb772b3370a2e748a9c6cc0decbca7e6aabe26238686b2c5cb70b7242f10d"
+  },
+  "valine": {
+    "cid": 6287,
+    "name": "L-Valine",
+    "sha256": "ea234d29e8ce3ab708f541ada026a46858a883850ddec372945caf76de4b3ff4"
+  },
+  "palmitate": {
+    "cid": 985,
+    "name": "Palmitic acid",
+    "sha256": "ea55179e1f59cf2ead15426e1f459723f4bec0895d9c1c16c50afd5a8967def2"
+  },
+  "oleate": {
+    "cid": 445639,
+    "name": "Oleic acid",
+    "sha256": "4f6b175fa4237abc7afe629a57c5ba174340787c7c3a8a3644be351d03a843a7"
+  },
+  "glycerol": {
+    "cid": 753,
+    "name": "Glycerol",
+    "sha256": "cbfcd230ad9251660801033f97902c54a1e9902e34487bc426181e2ab62fbf1d"
+  },
+  "water": {
+    "cid": 962,
+    "name": "Water",
+    "sha256": "3a63b6f6d2650fa38ddf471771a58629d91ca6771ea253e97e3b5ac9dda95f8f"
+  },
+  "melatonin": {
+    "cid": 896,
+    "name": "Melatonin",
+    "sha256": "d3f1c4e8c64ccf3a4c5bb3372599fde52d578b574a51d89af4e34d4e7a653d67"
+  },
+  "thc": {
+    "cid": 16078,
+    "name": "Δ9-THC",
+    "sha256": "666c28fcdfe58259424f31bfead15f92535987628c35ba37a5c84471090afe2f"
+  },
+  "hydroxythc": {
+    "cid": 37482,
+    "name": "11-Hydroxy-THC",
+    "sha256": "f78b8951ed94967835b6ae9463fe4e77b151fd3b23c3e3ea036f073e28142137"
+  },
+  "carboxythc": {
+    "cid": 107885,
+    "name": "THC-COOH",
+    "sha256": "fc53ff384b82044d96612a00c10022288ebd03d012854b026f2c5025d37f4a1c"
+  },
+  "maltotriose": {
+    "cid": 92146,
+    "name": "Maltotriose",
+    "sha256": "bb79397f9e5842af144e9886c61991f7231eeaa4b18f92a5d90fc829e4948b87"
   }
 }

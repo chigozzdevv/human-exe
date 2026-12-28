@@ -22,6 +22,35 @@
     "kind": "recorded",
     "recording": "cannabis/oral.json",
     "primary": "THC",
+    "molecular": {
+      "at": "sinusoid",
+      "scene": "oxidative",
+      "readings": [
+        "0-0",
+        "1-0",
+        "2-0"
+      ],
+      "duration": 0.22,
+      "then": [
+        {
+          "at": "barrier",
+          "scene": "cannabinoid",
+          "readings": [
+            "0-0",
+            "1-0"
+          ],
+          "via": [
+            "brain"
+          ],
+          "window": [
+            0.469,
+            0.777
+          ],
+          "duration": 0.166,
+          "after": "plasma"
+        }
+      ]
+    },
     "pathway": {
       "route": "liquid",
       "areas": [

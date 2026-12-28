@@ -18,6 +18,18 @@
     "kind": "recorded",
     "recording": "foods/meals/standard.json",
     "primary": "Carbohydrate in stomach",
+    "molecular": {
+      "at": "islet",
+      "scene": "sensor",
+      "readings": [
+        "2-0",
+        "3-0"
+      ],
+      "window": [
+        0.401,
+        0.635
+      ]
+    },
     "scene": {
       "type": "digestion",
       "organ": "stomach"
