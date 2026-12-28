@@ -24,14 +24,45 @@
     "recording": "medicines/blockers/succinylcholine.json",
     "primary": "Model neuromuscular block",
     "molecular": {
-      "at": "channel",
-      "scene": "depolarization",
+      "at": "vein",
+      "scene": "cholineRelease",
       "readings": [
-        "0-0"
+        "vascular.venous"
       ],
       "window": [
-        0.552,
-        0.86
+        0.589,
+        0.87
+      ],
+      "duration": 0.251,
+      "next": [
+        {
+          "scene": "lastEster",
+          "readings": [
+            "vascular.venous"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "scene": "motorOccupied",
+          "readings": [
+            "0-0"
+          ],
+          "at": "channel",
+          "window": [
+            0.552,
+            0.86
+          ],
+          "duration": 0.221,
+          "next": [
+            {
+              "scene": "depolarization",
+              "readings": [
+                "0-0"
+              ]
+            }
+          ]
+        }
       ]
     },
     "transport": {

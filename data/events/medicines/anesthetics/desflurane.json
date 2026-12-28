@@ -26,7 +26,16 @@
         "0-0",
         "1-0"
       ],
-      "after": "brain"
+      "after": "brain",
+      "duration": 0.292,
+      "next": [
+        {
+          "scene": "gabaSignal",
+          "readings": [
+            "vascular.brain"
+          ]
+        }
+      ]
     },
     "transport": {
       "route": "inhaled",

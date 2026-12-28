@@ -4329,5 +4329,199 @@
     ],
     "radius": 5.55,
     "sha256": "585155577fd2eb253c97a014d7485cf95a5ade279813d46b63f28ea65d19843b"
+  },
+  "6DQS": {
+    "name": "Human type 3 inositol trisphosphate receptor",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "components": [
+      "F.I3P"
+    ],
+    "radius": 5.6,
+    "membrane": {
+      "source": "Q14573",
+      "chain": "A",
+      "spans": [
+        [
+          2203,
+          2223
+        ],
+        [
+          2236,
+          2256
+        ],
+        [
+          2265,
+          2285
+        ],
+        [
+          2326,
+          2346
+        ],
+        [
+          2369,
+          2389
+        ],
+        [
+          2497,
+          2517
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "23de882fb42d4d7ff148eaf743bef89898dcd3916be5fd8fb848b4b4bb6f8422"
+  },
+  "1CLL": {
+    "name": "Calcium-loaded human calmodulin",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "B.CA"
+    ],
+    "context": [
+      "C.CA",
+      "D.CA",
+      "E.CA"
+    ],
+    "radius": 6.6,
+    "sha256": "a8be375d00d2d5d47ffacae491f775167d1c0488ab8485cabd269410e596d3aa"
+  },
+  "7R0C": {
+    "name": "Human V₂ receptor with vasopressin",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "B.CYS",
+      "B.TYR",
+      "B.PHE",
+      "B.GLN",
+      "B.ASN",
+      "B.PRO",
+      "B.ARG",
+      "B.GLY",
+      "B.NH2"
+    ],
+    "radius": 5.55,
+    "membrane": {
+      "source": "P30518",
+      "chain": "A",
+      "spans": [
+        [
+          46,
+          67
+        ],
+        [
+          85,
+          108
+        ],
+        [
+          116,
+          142
+        ],
+        [
+          166,
+          184
+        ],
+        [
+          207,
+          233
+        ],
+        [
+          279,
+          300
+        ],
+        [
+          315,
+          332
+        ]
+      ]
+    },
+    "sha256": "c33c9ddf5e0ea65865782c8595793bfcb0900e01b31310b8b8ed156694741ebd"
+  },
+  "9DMG": {
+    "name": "Human muscle receptor at rest",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "components": [],
+    "center": "A.TRP149.NE1",
+    "radius": 8.2,
+    "membrane": {
+      "source": "P02708",
+      "chain": "A",
+      "spans": [
+        [
+          233,
+          253
+        ],
+        [
+          265,
+          285
+        ],
+        [
+          297,
+          317
+        ],
+        [
+          428,
+          448
+        ]
+      ]
+    },
+    "sha256": "c5644ff57e70049cddfc9144bd6c4ba096d9ab02d841353315596f37b3b6ea7f"
+  },
+  "1P0M": {
+    "name": "Human butyrylcholinesterase with choline",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "K.CHT"
+    ],
+    "radius": 6,
+    "sha256": "bbc3c793046b88dd7cd47ecaa58677ad4965bd044c21bb7a4982fec926cc3cbd"
+  },
+  "7EU7-GLU": {
+    "pdb": "7EU7",
+    "name": "Human NMDA receptor with glutamate",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "components": [
+      "R.GLU"
+    ],
+    "radius": 5.5,
+    "membrane": {
+      "source": "Q05586",
+      "chain": "A",
+      "spans": [
+        [
+          560,
+          580
+        ],
+        [
+          628,
+          648
+        ],
+        [
+          812,
+          835
+        ]
+      ]
+    },
+    "sha256": "7bbee15dff41f25e3f753d85fe9b3b4979d03870e6664f229887dad2ae241aab"
   }
 }

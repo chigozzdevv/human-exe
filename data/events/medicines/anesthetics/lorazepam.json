@@ -26,7 +26,30 @@
         "0-0",
         "1-0"
       ],
-      "after": "brain"
+      "after": "brain",
+      "duration": 0.251,
+      "next": [
+        {
+          "scene": "gabaSignal",
+          "readings": [
+            "vascular.brain"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "scene": "lorazepamConjugation",
+          "readings": [
+            "vascular.liver"
+          ],
+          "at": "sinusoid",
+          "after": "barrier",
+          "via": [
+            "liver"
+          ],
+          "duration": 0.174
+        }
+      ]
     },
     "transport": {
       "route": "injection",

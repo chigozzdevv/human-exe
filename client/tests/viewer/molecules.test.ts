@@ -260,6 +260,18 @@ test('reaction views retain the handedness of shared centres and keep changed bo
   }
 })
 
+test('symmetric ester cleavage accepts interchangeable ends only when parent charges agree',()=>{
+  const [parent,a,b]=scene('cholineRelease').compounds!.map(compound)
+  const [first,second]=parent.charges!
+  assert.equal(first[1],second[1])
+  assert.throws(()=>cleavage({...parent,charges:[first]},a,b),/unique cleavage/)
+  const peptide=protein('7R0C')
+  assert.equal(peptide.bonds.filter(([i,j])=>i<peptide.count&&j<peptide.count&&
+    peptide.atoms[i][0]==='S'&&peptide.atoms[j][0]==='S').length,1)
+  assert.equal(peptide.bonds.filter(([i,j])=>i<peptide.count&&j<peptide.count&&
+    peptide.names[i].split('.')[1]!==peptide.names[j].split('.')[1]).length,10)
+})
+
 test('hydrolysis preserves every parent heavy atom and supplies one new oxygen from water',()=>{
   const reactions=new Set()
   for(const key of Object.keys(scripts)){
@@ -279,13 +291,16 @@ test('hydrolysis preserves every parent heavy atom and supplies one new oxygen f
     assert.equal(atoms.size,parent.atoms.filter(([e])=>e!=='H').length+1)
     assert.equal(products.size,atoms.size)
     const {marked:[site,first,second]}=fragments(ids)
-    const leaving=key==='angiotensin'?'N':'O'
+    const leaving=fragments(ids).element
+    assert.ok(leaving==='N'||leaving==='O')
     assert.deepEqual(Array.from(site,j=>parent.atoms[j][0]),['C',leaving])
     assert.deepEqual(Array.from(first,j=>a.atoms[j][0]),['C','O'])
     assert.deepEqual(Array.from(second,j=>b.atoms[j][0]),[leaving])
     reactions.add(key)
   }
-  assert.deepEqual([...reactions].sort(),['angiotensin','lactase','maltase','sucrase'])
+  for(const step of ['angiotensin','lactase','maltase','sucrase','cholineRelease','signalRemoval','lastEster'])assert.ok(reactions.has(step))
+  assert.equal(fragments(scene('angiotensin').compounds!).element,'N')
+  assert.equal(fragments(scene('cholineRelease').compounds!).element,'O')
   assert.throws(()=>cleavage(compound('lactose'),compound('alpha-glucose'),compound('glucose')))
 })
 

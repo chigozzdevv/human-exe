@@ -17,6 +17,7 @@ interface Action {
 }
 interface Anchor extends Action {
   at:string
+  occurrence?:number
   before?:Site
   after?:Site
   via?:Site[]
@@ -79,12 +80,14 @@ function reading(run:RecordedRun,key:string):Reading {
   }
   if(key.startsWith('vascular.')){
     const region=key.slice(9)
-    if(!Object.hasOwn(names,region))throw RangeError('Unknown circulation region '+region)
+    const site=region==='venous'?'vein':region==='arterial'?'artery':region
+    if(!Object.hasOwn(names,site))throw RangeError('Unknown circulation region '+region)
     return (_,state)=>{
       const blood=state.medicine
       const value=blood?.at[region]
       if(!blood||value==null||!Number.isFinite(blood.strength[region]))throw RangeError('Missing vascular measurement '+region)
-      const text=names[region as Site]+' vessels · '+blood.label+' '+Number(value.toPrecision(4))+' '+blood.unit
+      const label=site===region?names[site as Site]+' vessels':names[site as Site]
+      const text=label+' · '+blood.label+' '+Number(value.toPrecision(4))+' '+blood.unit
       return {level:blood.strength[region],text}
     }
   }

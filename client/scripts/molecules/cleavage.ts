@@ -42,6 +42,22 @@ export function cleavage(parent:Structure,first:Structure,second:Structure){
       }
     }
   }
-  if(results.length!==1)throw Error('Expected a unique cleavage with matching stereochemistry in '+parent.name)
+  // Symmetric esters can give the same products from either end of the parent.
+  const signature=(rows:number[][])=>new Map(rows.filter(([i])=>i>=0).map(([i,side,j])=>[side+'/'+j,i]))
+  const firstMatch=results.length&&signature(results[0])
+  function equivalent(rows:number[][]){
+    if(!firstMatch)return false
+    const next=signature(rows)
+    const mirror=new Map([...firstMatch].map(([key,i])=>[i,next.get(key)!]))
+    const charge=(i:number)=>parent.charges?.find(([k])=>i===k)?.[1]??0
+    return source.heavy.every(i=>{
+      const j=mirror.get(i)
+      if(j==null||parent.atoms[i][0]!==parent.atoms[j][0]||charge(i)!==charge(j))return false
+      const adjacent=[...source.neighbors[i]],mapped=adjacent.map(k=>mirror.get(k)!)
+      if(adjacent.some((k,n)=>source.edges[i].get(k)!==source.edges[j].get(mapped[n])))return false
+      return !source.saturated[i]||source.volume(i,adjacent)*source.volume(j,mapped)>0
+    })
+  }
+  if(!results.length||!results.slice(1).every(equivalent))throw Error('Expected a unique cleavage with matching stereochemistry in '+parent.name)
   return results[0]
 }

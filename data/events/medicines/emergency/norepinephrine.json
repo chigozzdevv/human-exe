@@ -28,9 +28,42 @@
         "0-0",
         "1-0"
       ],
+      "duration": 0.306,
       "window": [
         0.324,
         0.665
+      ],
+      "next": [
+        {
+          "scene": "calciumStore",
+          "readings": [
+            "0-0",
+            "1-0"
+          ]
+        },
+        {
+          "scene": "contractile",
+          "readings": [
+            "0-0",
+            "1-0"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "scene": "betaAgonist",
+          "readings": [
+            "0-0",
+            "1-0"
+          ],
+          "at": "heart",
+          "occurrence": 2,
+          "window": [
+            0.386,
+            0.747
+          ],
+          "duration": 0.164
+        }
       ]
     },
     "scene": {

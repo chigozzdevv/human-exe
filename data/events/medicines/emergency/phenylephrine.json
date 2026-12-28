@@ -26,9 +26,26 @@
         "0-0",
         "1-0"
       ],
+      "duration": 0.361,
       "window": [
         0.324,
         0.665
+      ],
+      "next": [
+        {
+          "scene": "calciumStore",
+          "readings": [
+            "0-0",
+            "1-0"
+          ]
+        },
+        {
+          "scene": "contractile",
+          "readings": [
+            "0-0",
+            "1-0"
+          ]
+        }
       ]
     },
     "scene": {

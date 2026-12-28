@@ -315,7 +315,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       if(m.effect==='diuresis')include('glomerulus')
       if(m.targets?.includes('barrier')){include('brain');include('cortical')}
       if(m.effect==='block'||m.route==='muscular')include('muscle-'+body)
-      if(m.effect==='diuresis'||m.route==='oral'||m.site==='kidney')include('renal-'+body)
+      if(m.effect==='diuresis'||m.route==='oral'||m.site==='kidney'||m.targets?.includes('kidney'))include('renal-'+body)
     }
     const areas=observation?.exposure?.spec.areas
     if(areas) {

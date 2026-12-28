@@ -2114,5 +2114,133 @@
     "explanation": "Another branch from the parent drug forms a hydroxyl group one carbon farther along the ring. CYP2B6 and CYP3A4 can contribute to this route.",
     "evidence": "PDB 5WBG supplies a human CYP2B6 variant with its experimental ligand omitted. The curves compare modeled parent and product concentrations, without quantifying the share from this enzyme.",
     "source": "https://pubmed.ncbi.nlm.nih.gov/12386121/"
+  },
+  "calciumStore": {
+    "title": "Calcium release from the muscle cell store",
+    "mode": "channel",
+    "environment": "membrane",
+    "structure": "6DQS",
+    "section": "Sarcoplasmic reticulum",
+    "compounds": ["calcium"],
+    "aliases": ["IP3", "inositol trisphosphate", "sarcoplasmic reticulum", "calcium store", "calcium release"],
+    "explanation": "Receptor activation can produce the messenger IP₃. IP₃ binds on the cytosolic face of its channel, which can release calcium from the sarcoplasmic reticulum into the muscle cell.",
+    "evidence": "PDB 6DQS shows a human type 3 channel with one IP₃ site selected. The free hydrated ion illustrates calcium. This subtype is a structural example. No local calcium measurements are available.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3378287/"
+  },
+  "contractile": {
+    "title": "Calcium recognition by calmodulin",
+    "mode": "binding",
+    "environment": "cytosol",
+    "structure": "1CLL",
+    "section": "Vascular smooth muscle",
+    "aliases": ["calmodulin", "myosin light chain kinase", "smooth muscle contraction", "calcium sensor"],
+    "explanation": "Calcium binding changes the shape of calmodulin. Calcium-loaded calmodulin can activate myosin light-chain kinase, helping the muscle contract and narrow the vessel.",
+    "evidence": "One calcium coordination site is highlighted in human calmodulin from PDB 1CLL. Neither the kinase nor a rate of phosphorylation is modeled. Vessel responses come from the circulation model.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2836766/"
+  },
+  "renalVasopressin": {
+    "title": "Water conservation signal",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "7R0C",
+    "section": "Collecting duct principal cell",
+    "aliases": ["V2", "V2 receptor", "renal vasopressin", "water conservation", "vasopressin binding"],
+    "explanation": "Vasopressin can also bind V₂ receptors on the blood-facing side of collecting duct cells. Signaling can increase delivery of aquaporin-2 channels to the side facing tubular fluid.",
+    "evidence": "PDB 7R0C shows vasopressin bound to the human receptor in an arrestin complex. The selected structure omits arrestin. This recording supplies vascular concentrations without a count of channels or a water flux.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/24598801/"
+  },
+  "motorRest": {
+    "title": "Empty transmitter pocket",
+    "mode": "reference",
+    "environment": "membrane",
+    "structure": "9DMG",
+    "section": "Motor end plate",
+    "aliases": ["resting muscle receptor", "empty site", "unoccupied muscle receptor"],
+    "explanation": "Before acetylcholine arrives, its recognition site can be empty. The highlighted tryptophan helps form the pocket at the interface of two receptor subunits.",
+    "evidence": "PDB 9DMG shows an unoccupied human muscle nicotinic receptor. This reference has no local measurement of the resting fraction.",
+    "source": "https://www.rcsb.org/structure/9DMG"
+  },
+  "motorOccupied": {
+    "title": "Acetylcholine recognition",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "9DMH",
+    "section": "Motor end plate",
+    "aliases": ["muscle acetylcholine", "transmitter site", "acetylcholine site", "end plate receptor"],
+    "explanation": "Acetylcholine released by a motor nerve binds at two sites on the muscle receptor. Activation can open a pore, allowing positive ions to cross the membrane.",
+    "evidence": "PDB 9DMH shows a human muscle receptor with acetylcholine present. The view focuses on one recognition site. A bound structure alone cannot establish whether current is flowing.",
+    "source": "https://www.rcsb.org/structure/9DMH"
+  },
+  "signalRemoval": {
+    "title": "Clearing acetylcholine",
+    "mode": "cleavage",
+    "environment": "extracellular",
+    "structure": "4EY4",
+    "section": "Motor end plate",
+    "compounds": ["acetylcholine", "acetate", "choline"],
+    "aliases": ["acetylcholine cleavage", "acetylcholine breakdown", "acetylcholine hydrolysis", "acetylcholinesterase action"],
+    "explanation": "Acetylcholinesterase terminates the signal by splitting the ester bond of acetylcholine. The oxygen from water enters the acetate product while the other oxygen stays with choline.",
+    "evidence": "PDB 4EY4 shows unmodified human acetylcholinesterase. The separate structures illustrate the reaction products. Proton transfer, the enzyme intermediate and the speed of clearance are unresolved.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8733319/"
+  },
+  "cholineRelease": {
+    "title": "First ester cleavage in plasma",
+    "mode": "cleavage",
+    "environment": "plasma",
+    "structure": "1P0M",
+    "section": "Circulating plasma",
+    "compounds": ["succinylcholine", "succinylmonocholine", "choline"],
+    "aliases": ["first succinylcholine cleavage", "butyrylcholinesterase", "pseudocholinesterase", "BCHE"],
+    "explanation": "Plasma butyrylcholinesterase can remove choline from either equivalent end of succinylcholine. The remaining ester is succinylmonocholine. Only a fraction of the dose reaches the motor end plate intact.",
+    "evidence": "PDB 1P0M supplies a human enzyme variant with choline bound. The free structures illustrate cleavage. The product is shown in a protonated acid form. Plasma readings describe the parent alone.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4631707/"
+  },
+  "lastEster": {
+    "title": "Second ester cleavage in plasma",
+    "mode": "cleavage",
+    "environment": "plasma",
+    "structure": "1P0M",
+    "section": "Circulating plasma",
+    "compounds": ["succinylmonocholine", "succinic", "choline"],
+    "aliases": ["second succinylcholine cleavage", "second ester", "succinylmonocholine breakdown"],
+    "explanation": "A second, slower hydrolysis releases another choline and leaves the four-carbon succinic acid skeleton. This pathway occurs alongside distribution of the intact drug.",
+    "evidence": "PDB 1P0M supplies the enzyme reference. The acid structures show connectivity with their carboxyl groups protonated. Ionization and the concentrations of individual products are unresolved.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4631707/"
+  },
+  "lorazepamConjugation": {
+    "title": "Lorazepam glucuronidation",
+    "mode": "conversion",
+    "environment": "reticulum",
+    "structure": "6IPB",
+    "section": "Hepatocyte endoplasmic reticulum",
+    "compounds": ["lorazepam", "loraz-glucuronide"],
+    "aliases": ["UGT2B15", "lorazepam metabolism", "glucuronidation"],
+    "explanation": "Transferases including UGT2B15 can attach a glucuronic acid group to the hydroxyl oxygen of lorazepam. The comparison highlights the new bond to the sugar.",
+    "evidence": "PDB 6IPB supplies a human UGT2B15 domain. One stereochemical example is shown. Both enantiomers can be glucuronidated. The run measures parent drug in liver vessels without resolving either product.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/23554428/"
+  },
+  "glutamateSite": {
+    "title": "Glutamate recognition",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "7EU7-GLU",
+    "section": "Excitatory synapse",
+    "aliases": ["glutamate", "glutamate site", "GluN2A", "NMDA agonist"],
+    "cortical": "excitatory",
+    "explanation": "Glutamate binds the extracellular GluN2 domain. Together with a co-agonist at GluN1 it can promote channel opening. The ketamine site is deeper in the pore.",
+    "evidence": "This view selects a glutamate site from the same human NMDA receptor complex in PDB 7EU7. The structure also contains S-ketamine. These views do not measure opening or ligand arrival times.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/34321660/"
+  },
+  "ketamineDemethylation": {
+    "title": "Removal of a methyl group",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "5WBG",
+    "section": "Hepatocyte endoplasmic reticulum",
+    "compounds": ["esketamine", "norketamine"],
+    "aliases": ["N-demethylation", "ketamine metabolism", "CYP2B6", "ketamine clearance"],
+    "explanation": "Several liver enzymes, including CYP2B6, can remove the methyl group attached to the nitrogen of ketamine. Compare the amine before and after formation of norketamine.",
+    "evidence": "Human CYP2B6 from PDB 5WBG is a variant with its experimental ligand omitted. The S forms illustrate this reaction. The vascular ketamine data give no separate enantiomer or norketamine concentrations.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/20609441/"
   }
 }

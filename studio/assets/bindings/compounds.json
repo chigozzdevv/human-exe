@@ -915,5 +915,47 @@
     "cid": 135290,
     "name": "3-Hydroxycarbamazepine",
     "sha256": "52ae3a0f402e23bcb040583774342d790dc9a2643b745b7c18da7e2af50b2bc6"
+  },
+  "esketamine": {
+    "cid": 182137,
+    "name": "S-Ketamine",
+    "sha256": "db5f23e30fe2f7cc16fb85156f8296c30ae5e02d29fb863a5fe09672e64e1d11"
+  },
+  "norketamine": {
+    "cid": 11775775,
+    "name": "S-Norketamine",
+    "conformer": "00B3AF1F00000001",
+    "sha256": "a32359f89d3f189bd6c5923621bcb62f9ade6a5ba979a2f223abf688754bf67e"
+  },
+  "loraz-glucuronide": {
+    "cid": 62966,
+    "name": "Lorazepam glucuronide",
+    "aliases": ["lorazepam conjugate","lorazepam glucuronidation"],
+    "sha256": "d7b31024393964251a64e9464fc1403dc86d13c48e9fe47a3887f35ed96ac2fc"
+  },
+  "acetylcholine": {
+    "cid": 187,
+    "name": "Acetylcholine",
+    "sha256": "e157419c58324c8520713f184af880968ac31d2ae6eb03a19e442dd40efae2f6"
+  },
+  "choline": {
+    "cid": 305,
+    "name": "Choline",
+    "sha256": "b29e00f3827a16516616477fcaee3d45985f93492047851250f024702a17848c"
+  },
+  "succinylcholine": {
+    "cid": 5314,
+    "name": "Succinylcholine",
+    "sha256": "37dca67bb9d1a21c62d5dcda4102d24ac9c45c233a3ea402558d5ddfef7a9b61"
+  },
+  "succinylmonocholine": {
+    "cid": 160784,
+    "name": "Succinylmonocholine",
+    "sha256": "dd2bb55a0b876131b1a64f98270e75d9eb5a2f3d3d47e3e6b860727f5b823a43"
+  },
+  "succinic": {
+    "cid": 1110,
+    "name": "Succinic acid",
+    "sha256": "9cf09b44be90e0888d8709c72359888375b93cc2d86be4ce16fab8811eac6a46"
   }
 }

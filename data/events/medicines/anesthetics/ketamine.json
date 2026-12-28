@@ -21,12 +21,35 @@
     "primary": "Mean arterial pressure",
     "molecular": {
       "at": "barrier",
-      "scene": "nmda",
+      "scene": "glutamateSite",
       "readings": [
         "0-0",
         "1-0"
       ],
-      "after": "brain"
+      "after": "brain",
+      "duration": 0.249,
+      "next": [
+        {
+          "scene": "nmda",
+          "readings": [
+            "vascular.brain"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "scene": "ketamineDemethylation",
+          "readings": [
+            "vascular.liver"
+          ],
+          "at": "sinusoid",
+          "after": "barrier",
+          "via": [
+            "liver"
+          ],
+          "duration": 0.178
+        }
+      ]
     },
     "transport": {
       "route": "injection",

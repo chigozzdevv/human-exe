@@ -181,6 +181,25 @@ test('atom inspection uses the active structure and restores source time after r
   assert.equal(count,292)
 })
 
+test('repeated organ visits put the cardiac receptor after the arterial response',()=>{
+  for(const body of references){
+    const {p,d,plan,clips}=open('norepinephrine',body)
+    const [a,b]=clips.molecule2
+    assert.ok(a>d.sections.pressure[1]&&a>d.sections.heart[0]&&b<d.sections.heart[1])
+    p.seek((a+b)*plan.seconds/2)
+    const state=d.sample(p.current())
+    assert.equal(state.medicine?.site,'heart')
+    assert.equal(state.medicine.from,'pressure')
+    assert.equal(state.molecular?.id,'betaAgonist')
+    const {p:second,d:depiction,clips:places,plan:schedule}=open('succinylcholine',body)
+    second.seek((places.protein[0]+places.protein[1])*schedule.seconds/2)
+    const sample=depiction.sample(second.current())
+    assert.equal(sample.medicine?.site,'vein')
+    assert.match(sample.detail,/Vena cava · Succinylcholine/)
+    assert.equal(sample.molecular?.levels[0],sample.medicine.strength.venous)
+  }
+})
+
 test('named molecules and reactions keep the current body, preparation and source time on return',()=>{
   for(const [id,selection,name,view,expected] of [
     ['ethanol',0,'ADH1B','stage','oxidation'],['ethanol',0,'ALDH2','stage2','aldehyde'],

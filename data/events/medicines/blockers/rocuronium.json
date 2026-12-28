@@ -23,13 +23,28 @@
     "primary": "Model neuromuscular block",
     "molecular": {
       "at": "channel",
-      "scene": "competition",
+      "scene": "motorRest",
       "readings": [
         "0-0"
       ],
       "window": [
         0.552,
         0.86
+      ],
+      "duration": 0.31,
+      "next": [
+        {
+          "scene": "motorOccupied",
+          "readings": [
+            "0-0"
+          ]
+        },
+        {
+          "scene": "competition",
+          "readings": [
+            "0-0"
+          ]
+        }
       ]
     },
     "transport": {

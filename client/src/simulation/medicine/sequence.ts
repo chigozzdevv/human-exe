@@ -113,6 +113,11 @@ export function sequence(spec:Binding,p:Profile,site=false,extension?:Selection,
       step('body',1)
     }
   }
+  for(const {at,occurrence} of anchors)if(occurrence!=null){
+    const visit=stops.filter(stop=>stop.id===at)[occurrence-1]
+    if(!visit)throw RangeError('Missing visit '+occurrence+' to '+at)
+    sections[at]=[visit.from,visit.to]
+  }
   for (const id of ['body','heart','lungs','artery','vein','kidney','liver'] as const)
     if(id==='body'||id==='heart'||id==='lungs'||p.maximum.arterial>0)places[id]=names[id]
   if(p.series.brain) places.brain=names.brain
