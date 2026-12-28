@@ -1,4 +1,5 @@
 import type { Elements, InputId } from '../src/ui/elements.ts'
+import { checkLumen } from './graphics.ts'
 declare const eventIds: readonly string[]
 declare global {
   interface Window {
@@ -251,6 +252,8 @@ async function verify() {
   report('WebGL ' + gpu + ' · ' + el('scene').width + '×' + el('scene').height)
   if(window.webkit.messageHandlers.frame) return frames()
   if(gpu) {
+    checkLumen()
+    report('Verified vessel depth, channel isolation, attenuation and containment')
     const picker=document.querySelectorAll<HTMLButtonElement>('.body-picker button')
     for(const n of [1,0,1,0]) {
       picker[n].click()
@@ -310,7 +313,7 @@ async function verify() {
       runs++
     }
   }
-  assert(runs===142,'All 142 runs')
+  assert(runs===146,'All 146 runs')
   if(gpu){
     await passageCheck()
     await passageCheck(true)

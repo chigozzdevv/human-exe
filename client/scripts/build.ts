@@ -2,7 +2,6 @@ import './prepare.ts'
 import { release } from './release.ts'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { build } from 'vite'
-import ts from 'typescript'
 
 const read = (name: string) => readFileSync(name, 'utf8')
 await build()
@@ -22,10 +21,13 @@ const offline = html.replace(script[0], '')
   .replace(style[0], () => '<style>' + read('dist/' + style[1]) + '</style>')
   .replace('</body>', () => data.join('\n') + '<script type="module">' + bundle + '</script></body>')
 writeFileSync('index.html', offline)
-const probe = ts.transpileModule(read('scripts/browser.ts'), {
-  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
-}).outputText.replace(/export\s*\{\s*\};?\s*$/, '')
 const { library } = await import('#events')
-writeFileSync('assets/browser.js', '((eventIds) => {\n' + probe + '\n})(' + JSON.stringify([...library.keys()]) + ')')
+const probe = await build({
+  configFile: false, logLevel: 'warn', define: { eventIds: JSON.stringify([...library.keys()]) },
+  build: { write: false, lib: { entry: 'scripts/browser.ts', formats: ['iife'], name: 'browserCheck' } },
+})
+const output = (Array.isArray(probe) ? probe[0] : probe)
+if (!('output' in output) || output.output[0].type !== 'chunk') throw Error('Missing browser check')
+writeFileSync('assets/browser.js', output.output[0].code)
 release([...library.keys()])
 console.log('Offline app ·', Buffer.byteLength(offline), 'bytes')
