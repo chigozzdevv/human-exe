@@ -2,13 +2,18 @@ import { SphereGeometry, type WebGLRenderer, type WebGLRenderTarget } from 'thre
 import { ParametricGeometry } from 'three/examples/jsm/geometries/ParametricGeometry.js'
 import type { Frame } from '#player'
 import type { Exposure } from '../../simulation/exposure/index.ts'
+import { local,type Concentrations } from '../../simulation/regional.ts'
+import { edgeIndex } from '../../simulation/transport.ts'
+import { plasmaStation } from '../../player/transit.ts'
 import type { Vitals } from '../../simulation/vitals.ts'
 import { capacity,suspension } from './suspension.ts'
 import { erythrocyte } from '../flow/erythrocyte.ts'
-import { fraction,seed,scatter,particles } from '../flow/particles.ts'
+import { attenuation,density,fraction,seed,scatter,suspension as dissolved } from '../flow/particles.ts'
 import { ease } from '../atlas/journey.ts'
 import { slide,point } from './slide.ts'
 import { leukocyte } from './leukocyte.ts'
+
+const branch=edgeIndex('lPalm','lConfluence')
 
 export function plasma(){
   const s=slide(0x280d19,true,.669)
@@ -40,22 +45,23 @@ export function plasma(){
     `,
   }),erythrocyte(26))
   const platelets=s.group(stream.platelets.length,s.membrane(0xe7bc8b,.82,1,1.75),new SphereGeometry(1,16,12))
-  const cargo=particles(740)
+  const cargo=dissolved(740)
   s.scene.add(cargo.points)
   const p=point(),center=point()
   let immune:ReturnType<typeof leukocyte>|undefined
-  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,d:Pick<Exposure,'strength'|'release'|'channel'>,vital:Vitals,stage:string,phase:number,roll=0) {
+  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,d:Pick<Exposure,'strength'|'release'>,vital:Vitals,stage:string,phase:number,field?:Concentrations,roll=0) {
     const v=d.strength
     const white=stage==='leukocyte'
     const infusion=stage==='infusion'
-    const a=d.channel==='second'?v.second:v.plasma??v.arterial??v.glucose??v.amino??v.lipid
-    const b=d.channel==='second'?v.secondary:v.product??v.insulin??v.other
+    const site=field&&local(field,branch,plasmaStation)
+    const parent=site?.parent??0,product=site?.product??0
+    const strength=attenuation(parent+product)
     const clock=vital.seconds
     const position=clock*1.04+.007*Math.sin(6.283*vital.heart.phase)
     const close=ease(phase,0,.39)*(1-ease(phase,.69,1))
     RBC.reset()
     platelets.reset()
-    cargo.begin(renderer.domElement.height,renderer.getPixelRatio(),1.45,14.4)
+    cargo.begin(renderer.domElement.height,renderer.getPixelRatio(),0,14.4)
     const cells=stream.update(position,white)
     for(const c of cells)if(c.radius){
       const scale=c.radius/3.8
@@ -69,12 +75,11 @@ export function plasma(){
       const theta=2.4*i+.13*clock
       const x=156*(fraction(seed(i+195)+position*.33*(1-(r/24)**2))-.5)
       p.set(x,r*Math.sin(theta),r*Math.cos(theta))
-      const second=i%3===0
-      const strength=second?b:a
+      const second=scatter(i+97)*(parent+product)<product
       if(!strength)continue
       const r0=.52+.49*scatter(i+537)
       const opacity=stream.clearance(p.x,p.y,p.z,r0)
-      if(opacity)cargo.add(p,r0,Math.sqrt(strength)*.95*opacity,Number(second))
+      if(opacity)cargo.add(p,r0,density(strength,i)*opacity,Number(second))
     }
     if(infusion&&d.release!=null&&d.release<1)for(let i=0;i<117;i++){
       const t=fraction(seed(i+191)+clock*.52)
@@ -87,7 +92,7 @@ export function plasma(){
     if(white){
       immune??=leukocyte(s)
       immune.cell.position.z=stream.leukocyte
-      immune.adjust(renderer,clock,v.plasma??0,v.cell??0)
+      immune.adjust(renderer,clock,parent,v.cell??0)
     }
     if(immune)immune.cell.visible=white
     const focus=white?20.4:infusion?41:31

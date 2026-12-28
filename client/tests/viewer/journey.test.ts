@@ -5,10 +5,22 @@ import { directed } from '#events'
 import { session } from '#player'
 import { approach, tourDepth, depthOf, frameCamera, journey, lastStop, registerHead, visibleStop } from '../../src/viewer/atlas/journey.ts'
 import { cranialExposure } from '../../src/viewer/atlas/layers.ts'
+import { closeup } from '../../src/viewer/flow/windows.ts'
 import { destination } from '../../src/viewer/atlas/request.ts'
 import { home, retreat, selectSystem, travel, view, visit } from '../../src/viewer/atlas/state.ts'
 
 const coffee = directed('coffee')
+
+test('both directions keep the cortical view registered while the barrier becomes visible',()=>{
+  for(const view of ['cell','back'] as const){
+    for(let tick=0;tick<=1000;tick++){
+      const frame={view,progress:tick/1000,inspecting:false}
+      const lens=closeup(frame)!
+      if(lens.weight<1)assert.equal(tourDepth(frame),5)
+      if(lens.weight>0&&lens.weight<1)assert.ok(lens.phase>.78)
+    }
+  }
+})
 
 test('skull and jaw hold their registration on either side of the brain approach',()=>{
   const eye=new OrthographicCamera()

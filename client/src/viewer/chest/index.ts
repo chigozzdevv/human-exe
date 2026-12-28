@@ -11,13 +11,12 @@ import type { Anatomy } from '../atlas/assets.ts'
 import { excitation } from '../../simulation/nerves.ts'
 import { approach, ease, type Framing } from '../atlas/journey.ts'
 import { cardiacOrigin, chestMargin, chestPoint } from '../heart/motion.ts'
-import { particles } from '../flow/particles.ts'
+import { parcelField } from '../flow/volume.ts'
 import { expansion,airPoint } from './motion.ts'
 import { finish } from './tissue.ts'
 import type { parenchyma } from './parenchyma.ts'
 import { smallerAirways } from './branches.ts'
-import { airStream,droplets,type Aerosol } from './aerosol.ts'
-import { gasColors } from './alveolus.ts'
+import { airStream,airwayIndex,droplets,type Aerosol } from './aerosol.ts'
 import { pulmonaryFrame, type Chest } from './fit.ts'
 
 export function airWindow(m?:Observation) {
@@ -131,11 +130,13 @@ export function breathing(chest:Chest,a:Anatomy) {
   const region=visibility()
   const bronchioles=new Map<Mesh,{near:BufferGeometry,far:BufferGeometry}>()
   const diaphragm=a.bounds.get('diaphragm')!
-  const air=particles(480,false,gasColors)
-  const aerosol=particles(2240,false)
+  const suspended=parcelField(2240,.022)
+  const medicated={value:false}
   const add=(g:BufferGeometry,name:string,type:number)=>{
     if(type!==7)batches(g)
-    const mesh=new Mesh(g,finish(type,core,diaphragm))
+    const zone=type===7?'duct':type===6?'bronchiole':name==='oral'?'mouth':name==='trachea'?'trachea':'bronchus'
+    const channel=type===3||type>=6?airwayIndex(zone,name):-1
+    const mesh=new Mesh(g,finish(type,core,diaphragm,suspended.uniforms,channel,medicated))
     if(name==='bronchi')mesh.material.uniforms.openings.value=chest.sides.map(s=>s.airway.markers.at(-1)!)
     mesh.frustumCulled=false
     mesh.renderOrder=[6,0,2,1,3,3,4,5][type]
@@ -152,7 +153,6 @@ export function breathing(chest:Chest,a:Anatomy) {
     const unit=add(s.duct.physical,s.side,7)
     unit.material.uniforms.site.value.copy(s.site)
   }
-  scene.add(air.points,aerosol.points)
   const p=new Vector3()
   function draw(renderer:WebGLRenderer,camera:OrthographicCamera,out:WebGLRenderTarget|null,frame:Vitals,
     alpha:number,focus:string|null,showAir:boolean,auto?:Frame,site?:string,inhaled?:Aerosol,field?:ReturnType<typeof parenchyma>,recording?:Observation['physiology']) {
@@ -189,15 +189,18 @@ export function breathing(chest:Chest,a:Anatomy) {
         :type===1?focus===name?.87:.47+.37*underside:type===2?.61:type===3?.61:type===6?.68*(1-ease(span,.29,.62)):.84*zoom
       u.opacity.value=alpha*opacity*(type===2?ease(span,.002,.014):type===6?ease(span,.0019,.0098):type===7?1-ease(span,.061,.13):1)*(across && type!==0?.31:1)*(inhaled && type===0?.44:1)
     }
-    air.begin(renderer.domElement.height,renderer.getPixelRatio(),4,19,alpha*ease(span,.00037,.0038))
-    if(showAir) {
+    suspended.begin()
+    medicated.value=!!inhaled
+    if(inhaled)droplets(chest,core,frame,inhaled,(p,d,r,strength,channel)=>suspended.add(p,d,r,strength,0,channel))
+    else if(showAir) {
       for(const unit of chest.sides) {
         const {side,site}=unit
         if(organ && !side.startsWith(focus!.slice(-1))) continue
         if(focus==='trachea'||focus==='bronchi') continue
         if(zoom>.01)airStream(unit,frame.lung,undefined,(point,width,strength,index)=>{
-          airPoint(point,site,core,lung.breath,expansion(frame),p)
-          air.add(p,width,strength*zoom,index)
+          const scale=expansion(frame)
+          airPoint(point,site,core,lung.breath,scale,p)
+          suspended.add(p,width*scale,width*scale/.57,strength*zoom,index,airwayIndex('duct',side))
         })
       }
       const speed=Math.min(1,Math.abs(lung.airflow)/260)
@@ -210,13 +213,10 @@ export function breathing(chest:Chest,a:Anatomy) {
         if(zone==='mouth'&&organ)continue
         chestPoint(p,core,lung.breath,p)
         const alpha=ease(span,.021,.064)*speed*Math.min(1,Math.min(u,1-u)*32)
-        air.add(p,Math.min(.0038,radius*1.2),alpha,color)
+        suspended.add(p,Math.min(.0038,radius*.78),radius,alpha,color,airwayIndex(zone,side))
       }
     }
-    air.end()
-    aerosol.begin(renderer.domElement.height,renderer.getPixelRatio(),3.3,15,alpha)
-    if(inhaled)droplets(chest,core,frame,inhaled,aerosol.add)
-    aerosol.end()
+    suspended.resolve(renderer,camera,out)
     const was=renderer.autoClear
     renderer.autoClear=false
     renderer.setRenderTarget(out)
@@ -243,8 +243,7 @@ export function breathing(chest:Chest,a:Anatomy) {
       else mesh.geometry.dispose()
       mesh.material.dispose()
     }
-    air.dispose()
-    aerosol.dispose()
+    suspended.dispose()
     scene.clear()
   }}
 }

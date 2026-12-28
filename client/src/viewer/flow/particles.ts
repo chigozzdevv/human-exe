@@ -8,8 +8,25 @@ export function scatter(index:number) {
   return x-Math.floor(x)
 }
 
+export function attenuation(level:number){
+  return -Math.expm1(-2.8*Math.max(0,level))
+}
+
+// Share the optical signal between occupancy and opacity without changing its expected weight.
+export function density(strength:number,id:number){
+  if(strength<=0||strength>=1)return strength>0?1:0
+  const fill=Math.sqrt(strength),width=Math.min(.075,fill,1-fill)
+  const t=Math.min(1,Math.max(0,.5+.5*(fill-seed(id+361))/width))
+  return fill*t*t*(3-2*t)
+}
+
+export function sampleSolute(parent:number,product:number,id:number){
+  const total=parent+product
+  return {weight:density(attenuation(total),id),violet:Number(scatter(id+907)*total<product)}
+}
+
 export function particles(capacity:number, depthTest=true,
-  colors=[[1,.64,.035],[.46,.53,1]],motion?:RespiratoryPose) {
+  colors=[[1,.64,.035],[.46,.53,1]],motion?:RespiratoryPose,physical=false) {
   const posed=new Vector3()
   const geometry = new BufferGeometry()
   const position = new BufferAttribute(new Float32Array(capacity*3),3)
@@ -17,7 +34,7 @@ export function particles(capacity:number, depthTest=true,
   geometry.setAttribute('position',position)
   geometry.setAttribute('appearance',style)
   const material = new ShaderMaterial({
-    transparent:true, depthTest, depthWrite:false,
+    transparent:true, depthTest, depthWrite:false,defines:physical?{SUSPENSION:1}:{},
     uniforms:{ primary:{value:colors[0]},secondary:{value:colors[1]},pixels:{value:1}, floorSize:{value:1}, maxSize:{value:40} },
     vertexShader:`
       attribute vec3 appearance;
@@ -26,8 +43,13 @@ export function particles(capacity:number, depthTest=true,
       void main() {
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
         float size=appearance.x*pixels*projectionMatrix[1][1]/max(.01,gl_Position.w);
-        gl_PointSize=clamp(size,floorSize,maxSize);
         light=appearance.yz;
+        #ifdef SUSPENSION
+          gl_PointSize=clamp(size,1.,maxSize);
+          light.x*=min(1.,size*size);
+        #else
+          gl_PointSize=clamp(size,floorSize,maxSize);
+        #endif
       }`,
     fragmentShader:`
       uniform vec3 primary,secondary;
@@ -36,10 +58,16 @@ export function particles(capacity:number, depthTest=true,
         vec2 p=2.*gl_PointCoord-1.;
         float r=length(p);
         if(r>1.) discard;
-        float core=1.-smoothstep(.29,.41,r);
         vec3 dye=mix(primary,secondary,light.y);
+        #ifdef SUSPENSION
+        float coverage=1.-r*r;
+        vec3 ink=dye*(.77+.21*coverage+.09*dot(p,vec2(-.57,-.82)));
+        gl_FragColor=linearToOutputTexel(sRGBTransferEOTF(vec4(ink,min(.88,light.x*coverage))));
+        #else
+        float core=1.-smoothstep(.29,.41,r);
         vec3 ink=mix(dye,vec3(1.,.99,.87),core*(1.-smoothstep(.05,.38,length(p+.067))));
         gl_FragColor=linearToOutputTexel(sRGBTransferEOTF(vec4(ink,min(1.,light.x*(core+.53*exp(-4.6*r*r)))*(1.-smoothstep(.76,1.,r)))));
+        #endif
       }`,
   })
   const points = new Points(geometry,material)
@@ -71,4 +99,8 @@ export function particles(capacity:number, depthTest=true,
     }
   }
   return {points,begin,add,end,dispose(){ geometry.dispose(); material.dispose() }}
+}
+
+export function suspension(capacity:number,motion?:RespiratoryPose) {
+  return particles(capacity,true,[[.988,.708,.363],[.696,.579,.962]],motion,true)
 }

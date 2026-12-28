@@ -1,6 +1,6 @@
 import { CatmullRomCurve3,DodecahedronGeometry,IcosahedronGeometry,SphereGeometry } from 'three'
 import { erythrocyte } from '../flow/erythrocyte.ts'
-import { fraction,particles,scatter,seed } from '../flow/particles.ts'
+import { density,fraction,scatter,seed,suspension } from '../flow/particles.ts'
 import { point,slide } from '../micro/slide.ts'
 import type { Organ } from './fit.ts'
 import type { Observation } from '../../simulation/activity.ts'
@@ -97,11 +97,25 @@ export function granules(organ:Organ) {
     }
   }
   const flow=s.group(91,s.membrane(0xc53028,.08,1,.96),erythrocyte(15))
-  const signals=particles(1240,false)
+  const signals=suspension(1240)
+  signals.points.renderOrder=-1
   s.scene.add(signals.points)
+  function carried(clock:number,signal:Signal,emit:(p:typeof axis,weight:number,channel:number)=>void){
+    for(const [i,item] of sources.entries()){
+      const u=fraction(clock*.53+scatter(i))
+      for(let j=0;j<2;j++){
+        const id=i*2+j
+        const weight=density(signal.concentration,id)
+        if(!weight)continue
+        curves[item.i].getPointAt(fraction(clock*.258+seed(id)),p)
+        p.y+=Math.sin(i+j+u*2*Math.PI)*4
+        emit(p,weight,item.i)
+      }
+    }
+  }
   function advance(clock:number,signal:Signal,height:number,dpr:number) {
     flow.reset()
-    signals.begin(height,dpr,1.4,13)
+    signals.begin(height,dpr,0,13)
     for(let i=0;i<curves.length;i++){
       const path=curves[i]
       for(let j=0;j<16;j++){
@@ -110,27 +124,23 @@ export function granules(organ:Organ) {
         flow.add(p.x,p.y,p.z,1,.97,1,seed(i+j)*2.78,t*4,clock*.34+j*2.347)
       }
     }
-    const active=.11+.89*signal.activity
     const r=point()
     for(const [i,item] of sources.entries()) {
       const u=fraction(clock*.53+scatter(i))
       r.subVectors(item.end,item.start).normalize()
-      if(scatter(i+34)<active) {
+      const released=density(signal.activity,i+34)
+      if(released>0) {
         p.lerpVectors(item.start,item.end,Math.min(1,u/.42))
         if(u>.42)curves[item.i].getPointAt(item.u+(1-item.u)*(u-.42)/.58,p)
-        signals.add(p,.89,Math.sin(Math.PI*u)**.44,Number(!adrenal))
+        signals.add(p,.89,released*Math.sin(Math.PI*u)**.44,Number(!adrenal))
       }
       if(signal.glucose!=null) {
         p.copy(item.end).addScaledVector(r,-u*9)
-        signals.add(p,.73,signal.glucose*Math.sin(Math.PI*u))
-      }
-      for(let j=0;j<2;j++){
-        curves[item.i].getPointAt(fraction(clock*.258+seed(i*2+j)),p)
-        p.y+=Math.sin(i+j+u)*4
-        signals.add(p,.98,signal.concentration**.58,Number(!adrenal))
+        signals.add(p,.73,density(signal.glucose,i)*Math.sin(Math.PI*u))
       }
     }
+    carried(clock,signal,(p,w)=>signals.add(p,.98,w,Number(!adrenal)))
     signals.end()
   }
-  return {s,advance,dispose(){signals.dispose();s.dispose()}}
+  return {s,advance,carried,capacity:2*sources.length,dispose(){signals.dispose();s.dispose()}}
 }

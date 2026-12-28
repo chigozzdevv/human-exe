@@ -4,7 +4,7 @@ import type { Frame } from '#player'
 import type { Medicine } from '../../simulation/medicine/index.ts'
 import { brushHeight,membrane } from './apical.ts'
 import { ease } from '../atlas/journey.ts'
-import { particles, scatter, seed, fraction } from '../flow/particles.ts'
+import { particles, scatter, seed, fraction, suspension } from '../flow/particles.ts'
 import { localCamera,type Mount } from './registration.ts'
 import { wallOptics,type TissueFrame } from './window.ts'
 import { slide,point } from './slide.ts'
@@ -26,8 +26,8 @@ export function epithelium(kind:Segment,field?:TissueFrame) {
   const device=localCamera(1e-6,true,.000064)
   const {cavity,bend,blood,vein}=epithelialSheet(s,kind,field)
   const marker=particles(1,false)
-  const cargo=particles(670,false,gland?[[.98,.43,.13],[.2,.76,1]]:[[.82,.58,1],[.08,.84,1]])
-  const drug=particles(104,false)
+  const cargo=particles(670,true,gland?[[.98,.43,.13],[.2,.76,1]]:[[.82,.58,1],[.08,.84,1]],undefined,true)
+  const drug=suspension(104)
   s.scene.add(cargo.points,drug.points,marker.points)
   const p=point()
   const target=membrane(field,kind)
@@ -46,7 +46,7 @@ export function epithelium(kind:Segment,field?:TissueFrame) {
     marker.begin(h,d,7.5,38)
     blood(clock)
     cargo.begin(h,d,3.4,19)
-    drug.begin(h,d,4.6,19)
+    drug.begin(h,d,0,19)
     const travel=clock*.52
     if(m)for(const [i,{center:site,normal}] of sites.entries()){
       const active=availability==null||seed(i+1)<availability

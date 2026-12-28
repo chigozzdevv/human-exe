@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { Matrix4,OrthographicCamera,Quaternion,Triangle,Vector3,type BufferGeometry } from 'three'
 import { surface } from '../../scripts/alignment/surface.ts'
 import { descent,withdrawal } from '../../src/viewer/flow/descent.ts'
-import { cellDepth,converted,corticalSolutes } from '../../src/viewer/flow/transit.ts'
+import { cellDepth,soluteIndex,corticalSolutes,soluteFade,soluteDepth } from '../../src/viewer/flow/transit.ts'
+import { sampleSolute } from '../../src/viewer/flow/particles.ts'
 import { corticalFlow } from '../../src/viewer/flow/exchange.ts'
 import { bridgeCamera } from '../../src/viewer/micro/barrier.ts'
 import { closeup } from '../../src/viewer/flow/windows.ts'
@@ -62,7 +63,7 @@ export function checkTransit(head:ReturnType<typeof cerebral>,shell:Pick<ReturnT
   for(const station of head.route.paths[0].slice(head.route.zoomRange[0],head.route.zoomRange[1])){
     assert.ok(station.clearance&&station.clearance>0&&station.clearance<=station.r+.001)
   }
-  const exposure={strength:1,product:1,tissue:0,net:0}
+  const exposure={strength:.23,product:.06,tissue:0,net:0}
   const p=new Vector3()
   for(const feed of transit.feeds){
     const weights=new Map<typeof transit.legs[number],number>()
@@ -77,8 +78,10 @@ export function checkTransit(head:ReturnType<typeof cerebral>,shell:Pick<ReturnT
     }
   }
   for(const t of [0,12.318,.521,19.41]){
-    const close:Vector3[]=[]
-    corticalFlow(sampled,t,exposure,q=>close.push(q.clone().applyMatrix4(projection)))
+    const close:{p:Vector3,opacity:number,product:number}[]=[]
+    corticalFlow(sampled,t,exposure,(q,_,opacity,product=0)=>{
+      close.push({p:q.clone().applyMatrix4(projection),opacity,product})
+    })
     for(const kind of ['cell','plasma'] as const){
       const seen=new Map<number,Vector3>()
       const slots=new Set<number>()
@@ -91,8 +94,10 @@ export function checkTransit(head:ReturnType<typeof cerebral>,shell:Pick<ReturnT
         assert.ok(!slots.has(index))
         slots.add(index)
         if(kind==='plasma'){
-          assert.equal(converted(id,index),index%3===0)
-          assert.ok(close[index].distanceTo(point)<1e-7)
+          const {weight,violet}=sampleSolute(exposure.strength,exposure.product,soluteIndex(id,index))
+          assert.equal(close[index].product,violet)
+          assert.equal(close[index].opacity,weight*soluteFade(soluteDepth(index,t)))
+          assert.ok(close[index].p.distanceTo(point)<1e-7)
         }else{
           const h=2*cellDepth(index,t)+40
           const i=Math.min(79,Math.floor(h))

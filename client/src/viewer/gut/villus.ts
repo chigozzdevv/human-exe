@@ -7,7 +7,7 @@ import {localCamera,type Mount} from '../micro/registration.ts'
 import type { Frame } from '#player'
 import type { Transport } from '../../simulation/transport.ts'
 import { ease } from '../atlas/journey.ts'
-import { fraction, particles, scatter, seed } from '../flow/particles.ts'
+import { density, fraction, particles, scatter, seed, suspension } from '../flow/particles.ts'
 import type { VascularModel } from '../flow/routes.ts'
 import type { Digestive } from './trace.ts'
 import { circulation } from './plexus.ts'
@@ -72,8 +72,10 @@ export function villusScene(tract:Digestive,vessels:VascularModel) {
   }))
   lymph.renderOrder=2
   scene.add(lymph)
-  const dots=particles(165+effluxCount,false)
-  const chyle=particles(298,false,[[1,.95,.63],[.52,.99,.86]])
+  const dots=suspension(165+effluxCount)
+  const chyle=particles(298,true,[[1,.95,.63],[.52,.99,.86]],undefined,true)
+  dots.points.renderOrder=2
+  chyle.points.renderOrder=1
   scene.add(chyle.points)
   scene.add(dots.points)
   const p=new Vector3()
@@ -109,12 +111,11 @@ export function villusScene(tract:Digestive,vessels:VascularModel) {
     move(expansion('balance' in s?s.balance?.gastricMl??0:gastricMl))
     brush.visible=field.value<654
     bed.update(clock,aligned?.bend)
-    dots.begin(renderer.domElement.height,renderer.getPixelRatio(),4,28)
+    dots.begin(out?.height??renderer.domElement.height,renderer.getPixelRatio(),0,18)
     const flux='strength' in s?s.strength.absorption:uptake(tract,s)
     wall(phase,flux)
-    chyle.begin(renderer.domElement.height,renderer.getPixelRatio(),3,19)
+    chyle.begin(out?.height??renderer.domElement.height,renderer.getPixelRatio(),0,19)
     if(fat!=null&&fat>.00001){
-      const stream=Math.sqrt(fat)
       for(let i=0;i<260;i++){
         const t=fraction(seed(i)+clock*(.23+scatter(i*2+5)*.06))
         const x=scatter(i+16)>.5?1:-1
@@ -128,7 +129,7 @@ export function villusScene(tract:Digestive,vessels:VascularModel) {
         }
         p.x+=Math.cos(i+4*t)*7
         p.z+=5*Math.sin(i)
-        chyle.add(aligned?aligned.bend(p):p,3+2.2*scatter(i),stream*ease(t,0,.22)*(1-ease(t,.76,1)),Number(t>.45))
+        chyle.add(aligned?aligned.bend(p):p,3+2.2*scatter(i),density(fat,i)*ease(t,0,.22)*(1-ease(t,.76,1)),Number(t>.45))
       }
     }
     chyle.end()
@@ -141,7 +142,7 @@ export function villusScene(tract:Digestive,vessels:VascularModel) {
         tap.capillary.getPointAt(at+Math.max(0,t-.73)*.755,p)
         const z=11+10*(scatter(i+2)-.5)
         p.lerp(point(x+2.3*Math.sin(i+t*13),564-100*t,z),1-progress)
-        dots.add(aligned?aligned.bend(p):p,1.95+1.8*scatter(i+24),flux*ease(t,0,.24)*(1-ease(t,.84,1)))
+        dots.add(aligned?aligned.bend(p):p,1.1+.96*scatter(i+24),density(flux,i)*ease(t,0,.24)*(1-ease(t,.84,1)))
       }
       efflux(tap,clock,flux,(v,d,w)=>dots.add(aligned?aligned.bend(v):v,d,w))
     }

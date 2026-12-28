@@ -8,18 +8,21 @@ import type { Field } from '../../simulation/oral.ts'
 import type { Filtration } from '../../simulation/nutrition.ts'
 import type { Medicine } from '../../simulation/medicine/index.ts'
 import type { Concentrations } from '../flow/markers.ts'
+import { local } from '../../simulation/regional.ts'
 import { edgeIndex,type Transport } from '../../simulation/transport.ts'
 import { ease } from '../atlas/journey.ts'
 import type { View } from '../atlas/state.ts'
-import { fraction, particles, scatter, seed } from '../flow/particles.ts'
+import { fraction,scatter,seed } from '../flow/particles.ts'
+import { parcelField,sampleLumen } from '../flow/volume.ts'
 import { projectTissue,type RespiratoryPose } from '../heart/motion.ts'
 import { lobules,noise } from '../texture.ts'
 import type { Renal } from './fit.ts'
 import type { glomerulus,RenalFlow } from './tuft.ts'
 import {context,conduit} from './links.ts'
 import {parenchyma} from './tissue.ts'
-import {reach} from './site.ts'
-import {fluidColor,output,urinaryMarkers} from './urine.ts'
+import {reach,unit} from './site.ts'
+import {basal} from './capsule.ts'
+import {output,urinaryMarkers} from './urine.ts'
 
 export function urinaryPart(key?:string|null) {
   return !!key && (key.startsWith('kidney_') || key.startsWith('ureter_') || key==='bladder' || key==='urinary' || key==='urethra')
@@ -45,28 +48,42 @@ const routes={
   r:[edgeIndex('renal','rKidney'),edgeIndex('rHilum','renalReturn')],
 }
 
-export function renalTracer(side:'r'|'l',levels:Float32Array,products:Float32Array|undefined,k:number,id:number){
+export function renalTracer(side:'r'|'l',blood:Concentrations,k:number,id:number){
   const [a,v]=routes[side]
-  const level=(values?:Float32Array)=>values?values[a]*(1-k)+values[v]*k:0
-  return amount({parent:level(levels),product:level(products)},id,5)
+  const left=local(blood,a,1),right=local(blood,v,0)
+  return amount({parent:left.parent*(1-k)+right.parent*k,product:left.product*(1-k)+right.product*k},id,2.8)
+}
+
+const channel={vessel:0,tubule:1,pelvis:2,ureter:3,bladder:8}
+function renalLayer(name:string,layer:number){
+  if(name.includes('urinary_bladder')||name.startsWith('ureteral_orifice'))return channel.bladder
+  const side=name.match(/_([RL])(?:_|$)/)?.[1]
+  if(!side)return -1
+  const start=side==='L'?4:0
+  if(name.startsWith('ureter_'))return start+channel.ureter
+  if(name.includes('calyx')||name.startsWith('renal_pelvis'))return start+channel.pelvis
+  if(name.startsWith('tubule'))return start+channel.tubule
+  return layer===5||layer===6?start+channel.vessel:-1
 }
 
 export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
   const scene=new Scene()
   const tissue=parenchyma(scan)
   scene.add(tissue.mesh)
-  const dots=particles(590,false,undefined,pose)
-  const water=particles(396,false,fluidColor,pose)
+  const volume=parcelField(2*(90+2*116)+2*renal.fluid.length,.058)
+  const range={value:1},urine={value:false}
+  const posed=new Vector3()
   const opacity={value:0},near={value:0},time={value:0},expansion={value:0}
   let core:ReturnType<typeof context>|undefined
   const surfaces:{mesh:Mesh<BufferGeometry,ShaderMaterial>,side:string,part:string,radius:number}[]=[]
   function add(geometry:BufferGeometry,name:string,layer:number,tint:number,coverage:number){
     const ureter=name.startsWith('ureter_')
+    const index=renalLayer(name,layer)
     const material=new ShaderMaterial({
       defines:ureter?{URETER:1}:layer===5?{CONDUIT:1}:layer>5?{CORPUSCLE:1}:{},
-      uniforms:{...pose.uniforms,expansion,tint:{value:new Color(tint)},opacity,near,film:{value:coverage},time,
+      uniforms:{...pose.uniforms,...volume.uniforms,range,urine,channel:{value:index},expansion,tint:{value:new Color(tint)},opacity,near,film:{value:coverage},time,
         phase:{value:name.endsWith('_R')?.23:.66},strength:{value:1}},
-      side:layer===3?DoubleSide:FrontSide,transparent:true,depthTest:layer<5,depthWrite:layer<2,
+      side:layer===3?DoubleSide:FrontSide,transparent:true,depthTest:true,depthWrite:layer<2||layer===5||layer===6,
       vertexShader:`${projectTissue}
         varying vec3 N,P;
         varying float filling;
@@ -94,7 +111,9 @@ export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
           #endif
           gl_Position=projectTissue(P);
         }`,
-      fragmentShader:noise+(layer===5?lobules:'')+`
+      fragmentShader:noise+sampleLumen+(layer===5?lobules:'')+`
+        uniform float range,channel;
+        uniform bool urine;
         uniform vec3 tint; uniform float opacity,film,near,strength;
         varying float filling;
         varying vec3 N,P;
@@ -134,6 +153,14 @@ export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
           #else
             if(weight>.78) weight*=1.-near*.53;
           #endif
+          if(channel>=0.){
+            vec2 ink=suspended(range,channel);
+            bool water=urine&&channel!=0.&&channel!=4.;
+            vec3 dye=water?vec3(.48,.74,.83):mix(vec3(.95,.38,.06),vec3(.39,.28,.84),ink.y);
+            float path=ink.x*smoothstep(.07,.78,abs(n.z));
+            color=mix(color,dye,.86*path);
+            weight+=path*(1.-weight);
+          }
           gl_FragColor=vec4(color,min(.99,weight*(1.+.39*filling))*opacity*strength);
           #include <colorspace_fragment>
         }`,
@@ -171,7 +198,7 @@ export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
     add(conduit(s,'tubule'),'tubule_'+s.code,5,0xefbb78,.97)
   }
   const p=new Vector3()
-  function draw(renderer:WebGLRenderer,camera:OrthographicCamera,out:WebGLRenderTarget|null,view:View,weight:number,clock:number,s?:Transport,medicine?:Medicine,fluid?:Filtration,highDetail=false,blood?:Concentrations) {
+  function draw(renderer:WebGLRenderer,camera:OrthographicCamera,out:WebGLRenderTarget|null,view:View,weight:number,clock:number,s?:Transport,medicine?:Medicine,fluid?:Filtration,highDetail=false,blood?:Concentrations,ratio?:number) {
     const zoom=1-ease(camera.top-camera.bottom,.017,.11)
     const focus=view.focus
     time.value=clock/(s?.field?.serving.ureterSeconds??12)
@@ -188,42 +215,59 @@ export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
       const paired=focus?.startsWith('ureter_')||focus?.startsWith('kidney_')
       const cortex=part==='kidney'&&mesh.renderOrder>0&&mesh.renderOrder<5
       const section=cortex?1-.69*zoom:1
+      if(mesh.renderOrder<2)mesh.material.depthWrite=zoom<.6
       mesh.material.uniforms.strength.value=section*(paired&&!same&&!adjacent?.46:1)
     }
     const span=camera.top-camera.bottom
-    if(s||medicine||fluid)tissue.show(camera,renal.sides[1],pose,weight*(1-ease(span,.0036,.029)))
+    if(s||medicine||fluid)tissue.show(camera,renal.sides[1],pose,weight)
     else tissue.mesh.visible=false
     const coverage=ease(span,.00045,.0041)
     const sizeFactor=.011+.989*ease(span,.0016,.068)
-    for(const track of [dots,water])track.begin(renderer.domElement.height,renderer.getPixelRatio(),4*coverage,26,weight*coverage)
+    range.value=camera.far-camera.near
+    urine.value=!s?.field
+    volume.begin()
+    const add=(q:Vector3,r:number,d:number,k:number,product:number,index:number)=>
+      volume.add(pose.point(q,posed),Math.min(d,r*1.28),r,k*coverage,product,index)
     const discharge=medicine&&output(medicine)
     for(const route of renal.sides) {
       const {side,connected}=route
+      const start=side==='l'?4:0
+      const drain=(region:'tubule'|'pelvis'|'ureter',d:number,k:number,product=0)=>{
+        const r=region==='tubule'?basal*unit+expansion.value:region==='pelvis'?.012:.003
+        add(p,r,d*sizeFactor,k,product,start+channel[region])
+      }
       const {count,length}=connected.clock
       const margin=Math.floor(reach*count/length)
       if(blood)connected.clock.particles(clock,route,(q,t,id,row)=>{
         if(highDetail&&side==='l'&&row>=-margin&&row<count+margin)return
-        const mark=renalTracer(side,blood.levels,blood.products,t,id)
-        dots.add(q,.00086*sizeFactor,.7*mark.weight,mark.violet)
+        const mark=renalTracer(side,blood,t,id)
+        const radius=row<0||row>count?3.7*unit+expansion.value:3.7*unit
+        add(q,radius,.00086*sizeFactor,mark.weight,mark.violet,start+channel.vessel)
       })
       const front=fraction(time.value+(side==='r'?.23:.66))*1.52-.22
       const field=s?.field?.renal[route.k]
       if(field){
         urinaryMarkers(route,p,clock*.392,front,(region,id,size,intensity)=>{
           const {weight,violet}=amount(field[region],id,region==='tubule'?120:220)
-          dots.add(p,size*sizeFactor,weight*intensity,violet)
+          drain(region,size,weight*intensity,violet)
         })
       }
       const sample=fluid?.sides?.[side==='r'?'R':'L']
       const signal=sample?{travel:sample.ml*.2,rate:sample.rate}:discharge
       if(signal&&signal.rate>0){
         const strength=Math.min(1,Math.sqrt(signal.rate))
-        urinaryMarkers(route,p,signal.travel,front,(_region,id,size,intensity)=>{
-          water.add(p,size*sizeFactor,strength*intensity*(.44+.56*scatter(id)))
+        urinaryMarkers(route,p,signal.travel,front,(region,id,size,intensity)=>{
+          drain(region,size,strength*intensity*(.44+.56*scatter(id)))
         })
       }
     }
     const fill=discharge?.fill
+    if(ratio&&ratio>0){
+      for(const [i,cell]of renal.fluid.entries()){
+        p.copy(cell).multiplyScalar(.84+.024*Math.sin(clock*.8+seed(i)*6.28)).add(renal.reservoir)
+        add(p,.058,.0032,ratio*(.41+.52*scatter(i)),0,channel.bladder)
+      }
+    }
     if(fill||fluid?.bladderSodium)for(const [i,cell] of renal.fluid.entries()){
       if(fill!=null){
         if(scatter(i)>fill)continue
@@ -232,7 +276,7 @@ export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
         if(fluid?.bladderSodium==null||seed(i)*6.4>fluid.bladderSodium)continue
         p.copy(cell).add(renal.reservoir)
       }
-      water.add(p,.00234+.0018*scatter(i),.61)
+      add(p,.058,.00234+.0018*scatter(i),.61,0,channel.bladder)
     }
     if(s?.balance) {
       const b=s.balance
@@ -240,19 +284,16 @@ export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
       for(let i=0;i<renal.fluid.length;i++) {
         const {weight,violet}=amount(mass,i,.54)
         p.copy(renal.fluid[i]).multiplyScalar(1+.055*Math.sin(i+clock*1.8)).add(renal.reservoir)
-        dots.add(p,.0024+.0021*scatter(i),weight*(.35+.58*scatter(i+209)),violet)
+        add(p,.058,.0024+.0021*scatter(i),weight*(.35+.58*scatter(i+209)),violet,channel.bladder)
       }
     }
-    dots.end()
-    water.end()
+    volume.resolve(renderer,camera,out)
     const clear=renderer.autoClear
     renderer.autoClear=false
     renderer.setRenderTarget(out)
     try {
       renderer.clearDepth()
       renderer.render(scene,camera)
-      if(dots.points.visible) renderer.render(dots.points,camera)
-      if(water.points.visible) renderer.render(water.points,camera)
     } finally {renderer.setRenderTarget(null);renderer.autoClear=clear}
   }
   function fit(g:Awaited<ReturnType<typeof glomerulus>>){
@@ -274,7 +315,6 @@ export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
       mesh.material.dispose()
       mesh.geometry.dispose()
     }
-    dots.dispose()
-    water.dispose()
+    volume.dispose()
   }}
 }

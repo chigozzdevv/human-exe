@@ -1,5 +1,6 @@
 import { BufferGeometry,Float32BufferAttribute,Matrix4,ShaderMaterial,Vector3 } from 'three'
 import { noise } from '../texture.ts'
+import { sampleLumen,type parcelField } from './volume.ts'
 import type { VascularModel } from './routes.ts'
 import type { cerebralRoute } from './cerebral.ts'
 import { enclose,extension } from './plexus.ts'
@@ -65,12 +66,12 @@ export function perforator(network:VascularModel,route:ReturnType<typeof cerebra
     for(let j=0;j<address.count;j++){
       const t=address.getX(j)
       const i=Math.floor(t),u=t-i
-      const product=signal.getX(Math.round(address.getY(j)))
+      const product=network.tracer.getX(i)
       if(!u)flow.setXYZW(j,signal.getX(i),signal.getY(i),signal.getZ(i),product)
       else{
         const k=i+1
         flow.setXYZW(j,signal.getX(i)*(1-u)+signal.getX(k)*u,
-          signal.getY(i)*(1-u)+signal.getY(k)*u,signal.getZ(i)*(1-u)+signal.getZ(k)*u,product)
+          signal.getY(i)*(1-u)+signal.getY(k)*u,signal.getZ(i)*(1-u)+signal.getZ(k)*u,product*(1-u)+network.tracer.getX(k)*u)
       }
     }
     flow.needsUpdate=true
@@ -78,29 +79,34 @@ export function perforator(network:VascularModel,route:ReturnType<typeof cerebra
   return {wall,tube,refresh,cerebral,ends}
 }
 
-export function vesselMaterial(small:boolean) {
+export function vesselMaterial(field:ReturnType<typeof parcelField>,bed?:number) {
+  const small=bed!=null
   return new ShaderMaterial({
-    transparent:true,depthTest:false,depthWrite:false,
-    uniforms:{alpha:{value:0},clock:{value:0},parent:{value:0},product:{value:0},micro:{value:small},span:{value:1},extent:{value:1}},
+    transparent:true,depthTest:true,depthWrite:true,
+    uniforms:{...field.uniforms,alpha:{value:0},clock:{value:0},parent:{value:0},product:{value:0},micro:{value:small},span:{value:1},extent:{value:1}},
     vertexShader:`
       attribute vec4 blood;
+      ${small?'':'attribute vec2 address;'}
+      flat varying float channel;
       uniform float extent;
       varying vec4 level;
       varying vec3 eyeNormal,rest;
       varying float depth;
       void main(){
         level=blood;
+        channel=${small?bed+'.':'address.y'};
         eyeNormal=normalMatrix*normal;
         rest=position;
         vec4 v=modelViewMatrix*vec4(position,1.);
         gl_Position=projectionMatrix*v;
         depth=gl_Position.z*.5*extent;
       }`,
-    fragmentShader:noise+`
+    fragmentShader:noise+sampleLumen+`
+      flat varying float channel;
       varying vec4 level;
       varying vec3 eyeNormal,rest;
       varying float depth;
-      uniform float alpha,clock,parent,product,span;
+      uniform float alpha,clock,parent,product,span,extent;
       uniform bool micro;
       void main(){
         float scaled=abs(depth)/max(span,.00045);
@@ -115,12 +121,18 @@ export function vesselMaterial(small:boolean) {
         float wave=micro?.5+.5*cos(level.x*2416.-clock*3.41):level.x;
         float a=micro?parent:level.y, b=micro?product:level.w;
         vec3 blood=mix(vec3(.147,.27,.47),vec3(.694,.111,.108),level.z);
-        vec3 dye=mix(vec3(.98,.63,.11),vec3(.51,.48,.94),b/max(.0001,a+b));
-        vec3 base=mix(blood,dye,.56*(1.-exp(-4.*(a+b)))*smoothstep(.47,.92,center));
+        vec3 amber=vec3(.97,.62,.26),violet=vec3(.69,.52,.89);
+        vec3 dye=mix(amber,violet,b/max(.0001,a+b));
+        vec2 ink=suspended(extent,channel);
+        float fluid=smoothstep(.19,.91,center);
+        vec3 base=mix(blood,dye,(.19+.25*wave)*min(1.,a+b)*fluid);
+        base=mix(base,mix(amber,violet,ink.y),.73*ink.x*fluid);
         float fade=micro?.46*level.y:0.;
         vec3 color=base*(.57+.47*lit+.085*wave)+vec3(.47,.42,.39)*highlight(n);
         color+=.041*wave*center+local*(.058*border+.114*(detail-.5)+.074*(grain-.5));
-        gl_FragColor=vec4(color,alpha*focus*(1.-fade)*(.71+.23*center));
+        float opacity=alpha*focus*(1.-fade)*(.71+.23*center);
+        if(opacity<.01)discard;
+        gl_FragColor=vec4(color,opacity);
       }`,
   })
 }

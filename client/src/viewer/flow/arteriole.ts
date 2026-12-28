@@ -19,7 +19,7 @@ import { perivascular } from './glial.ts'
 import { objective } from '../micro/lens.ts'
 import type { Specimen } from '../micro/specimen.ts'
 import { noise } from '../texture.ts'
-import { particles, seed, scatter } from './particles.ts'
+import { suspension, seed, scatter, sampleSolute } from './particles.ts'
 import wall from './wall.glsl?raw'
 
 const bed=edgeIndex('lBrain','lDrain')
@@ -128,7 +128,7 @@ export function arteriole(renderer: WebGLRenderer, active: () => boolean, redraw
     specimen.add(passage.root)
   }
   const { cells, move } = redCells()
-  const plasma = particles(480)
+  const plasma = suspension(480)
   const spark = new Vector3()
   specimen.add(shell,cells,plasma.points)
   scene.add(specimen)
@@ -229,17 +229,17 @@ export function arteriole(renderer: WebGLRenderer, active: () => boolean, redraw
     interior.value = inside
     cells.visible=!connected
     if(cells.visible)move(time,rayLength,inside)
-    plasma.begin(canvas.height,renderer.getPixelRatio(),7,27)
+    plasma.begin(canvas.height,renderer.getPixelRatio(),0,27)
     if (tracer&&!connected) {
-      const parent=1-Math.exp(-16*tracer.levels[bed])
-      const metabolite=tracer.field?1-Math.exp(-16*tracer.field.products[bed]):0
+      const parent=tracer.levels[bed]
+      const metabolite=tracer.field?.products[bed]??0
       for(let i=0;i<480;i++) {
         const r=33.6*Math.sqrt(seed(i))
         const angle=i*2.114
         const x=(seed(i*7)*span+42*(1-r*r/1296)*time)%span-span/2
         spark.set(x,r*Math.sin(angle)+bend(x),r*Math.cos(angle))
-        const violet=i%4===0
-        plasma.add(spark,3.1,violet?metabolite:parent,Number(violet))
+        const {weight,violet}=sampleSolute(parent,metabolite,i)
+        plasma.add(spark,3.1,weight,violet)
       }
     }
     plasma.end()

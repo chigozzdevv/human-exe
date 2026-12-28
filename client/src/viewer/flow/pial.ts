@@ -4,7 +4,9 @@ import { passed } from '../../simulation/perfusion.ts'
 import type { Vitals } from '../../simulation/vitals.ts'
 import type { Anatomy } from '../atlas/assets.ts'
 import type { cerebralRoute } from './cerebral.ts'
-import type { Concentrations } from './markers.ts'
+import { attenuation,density } from './particles.ts'
+import { mixture,type Concentrations } from './markers.ts'
+import { sampleLumen,type parcelField } from './volume.ts'
 import { fraction, seed, type particles } from './particles.ts'
 import { ease } from '../atlas/journey.ts'
 import type { VascularModel } from './routes.ts'
@@ -91,11 +93,11 @@ export function neck(area:Area,venous:boolean){
   return g
 }
 
-export function pial(area:Area,route:Route,ends:BufferGeometry[]){
-  const u={alpha:{value:0},root:{value:0},extent:{value:1},span:{value:1},
+export function pial(area:Area,route:Route,ends:BufferGeometry[],field:ReturnType<typeof parcelField>,channel:number){
+  const u={...field.uniforms,channel:{value:channel},alpha:{value:0},root:{value:0},extent:{value:1},span:{value:1},
     center:{value:route.transform.cortex},tracer:{value:0},product:{value:0}}
   const mesh=new Mesh(area.surface,new ShaderMaterial({
-    uniforms:u,transparent:true,depthWrite:false,depthTest:false,
+    uniforms:u,transparent:true,depthWrite:true,depthTest:true,
     vertexShader:`
       attribute vec3 _territory;
       uniform vec3 center;
@@ -107,10 +109,10 @@ export function pial(area:Area,route:Route,ends:BufferGeometry[]){
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
         origin=vec2(_territory.z,gl_Position.z);
       }`,
-    fragmentShader:`
+    fragmentShader:sampleLumen+`
       varying vec3 n,details;
       varying vec2 origin;
-      uniform float alpha,root,tracer,product,extent,span;
+      uniform float alpha,root,tracer,product,extent,span,channel;
       void main(){
         float red=details.x;
         float facing=smoothstep(-.018,.046,details.z);
@@ -119,13 +121,17 @@ export function pial(area:Area,route:Route,ends:BufferGeometry[]){
         float light=max(.0,dot(N,normalize(vec3(-.46,.62,.74))));
         float glow=max(.0,N.z);
         vec3 stain=mix(vec3(.17,.38,.71),vec3(.79,.16,.118),red);
-        vec3 dye=mix(vec3(.99,.55,.07),vec3(.55,.49,1.),product/max(.00001,tracer+product));
+        vec3 dye=mix(vec3(.974,.621,.264),vec3(.69,.52,.89),product/max(.00001,tracer+product));
         vec3 blood=mix(stain,dye,.44*glow*min(1.,tracer+product));
+        vec2 ink=suspended(extent,channel);
+        blood=mix(blood,mix(vec3(.974,.621,.264),vec3(.69,.52,.89),ink.y),.78*ink.x*glow);
         vec3 c=blood*(.58+.49*light)+vec3(.36,.35,.37)*pow(light,17.);
         float focus=1.-smoothstep(.53,2.93,abs(origin.y)*.5*extent/max(.00045,span));
         float local=root*(.71+.23*abs(N.z))*focus;
         float surface=alpha*mix(.16,1.,facing)*(.72+.28*weight);
-        gl_FragColor=vec4(c,mix(surface,local,origin.x));
+        float a=mix(surface,local,origin.x);
+        if(a<.01)discard;
+        gl_FragColor=vec4(c,a);
       }`,
   }))
   const scene=new Group()
@@ -143,20 +149,20 @@ export function pial(area:Area,route:Route,ends:BufferGeometry[]){
     u.span.value=span
     u.extent.value=extent
     const index=area.bed.index
-    const a=source?1-Math.exp(-16*source.levels[index]):0
-    const b=source?.products?1-Math.exp(-16*source.products[index]):0
+    const a=attenuation(source?.levels[index]??0)
+    const b=attenuation(source?.products?.[index]??0)
     u.alpha.value=fade*(.54+.35*Math.min(1,a+b))
     u.tracer.value=a
     u.product.value=b
-    if(a+b<.0001||!mesh.visible)return
+    if(!source||a+b<.0001||!mesh.visible)return
     const delivery=passed(area.bed,vital)
     for(let i=0;i<180;i++) {
       const k=(i*167)%area.links.length
       const x=fraction(seed(i*9)+delivery/area.volumes[k])
       const r=area.sample(k,x,p)
-      const converted=i%4===1
-      const strength=fade*(converted?b:a)*Math.min(1,23*x,23*(1-x))
-      emit(p,r*2.8,.8*strength,Number(converted))
+      const dye=mixture(source,index,x)
+      const strength=fade*density(dye.strength,i)*Math.min(1,23*x,23*(1-x))
+      emit(p,r,.8*strength,dye.fraction)
     }
   }
   function dispose(){for(const g of ends)g.dispose();mesh.material.dispose()}

@@ -6,7 +6,8 @@ import { baseline,type Vitals } from '../../simulation/vitals.ts'
 import { engine } from '../../simulation/engine.ts'
 import { edgeIndex } from '../../simulation/transport.ts'
 import type { Medicine } from '../../simulation/medicine/index.ts'
-import { fraction,scatter,particles,seed } from '../flow/particles.ts'
+import { density,fraction,scatter,suspension,seed } from '../flow/particles.ts'
+import { mixture,type Concentrations } from '../flow/markers.ts'
 import { resistanceRadius } from '../muscle/connection.ts'
 import { erythrocyte } from '../flow/erythrocyte.ts'
 import { point,slide } from './slide.ts'
@@ -101,21 +102,20 @@ export function artery() {
     }
   }
   const cells=s.group(500,s.membrane(0xcd2632,.13,1,.85,{local:true}),erythrocyte(22))
-  const parcel=particles(492,true)
+  const parcel=suspension(492)
   s.scene.add(parcel.points)
   const center=point()
-  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,m:Pick<Medicine,'levels'|'products'|'at'>,phase:number,v:Vitals){
+  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,m:Concentrations & Pick<Medicine,'at'>,phase:number,v:Vitals){
     const {width,outer}=pulse(m.at.systolic,m.at.diastolic,v.heart.pressure[6])
     const fluidTime=v.seconds+v.heart.offset[6]
-    const parent=m.levels[supply]
-    const product=m.products?.[supply]??0
+    const dye=mixture(m,supply,1)
     const scale=width/radius
     wall.scale.set(1,scale,scale)
     change.value=width*width-radius*radius
     const expansion=(width+outer)/(radius*2+wallWidth)
     media.scale.set(1,expansion,expansion)
     cells.reset()
-    parcel.begin(renderer.domElement.height,renderer.getPixelRatio(),3.8,22)
+    parcel.begin(renderer.domElement.height,renderer.getPixelRatio(),0,22)
     for(let j=0;j<34;j++){
       const a=2*Math.PI*seed(j)
       const radius2=Math.sqrt((j+.5)/34)
@@ -127,11 +127,9 @@ export function artery() {
         const r=(width-4.05)*radius2
         cells.add(period*(t-.5),Math.cos(angle)*r,Math.sin(angle)*r,.97,.91,1,
           .6*v.seconds+i*3.21,.62*Math.sin(i*4+v.seconds),j+.16*v.seconds)
-        const drug=i%3!==1
         const q=fraction(t+.022)
-        const dose=drug?parent:product
         coord(period*(q-.5),r+.47,angle+.217,p)
-        parcel.add(p,2.32,1-Math.exp(-6*dose),Number(!drug))
+        parcel.add(p,2.32,density(dye.strength,i),Number(scatter(i+673)<dye.fraction))
       }
     }
     parcel.end()

@@ -248,7 +248,7 @@ test('both villi join the incoming intestinal bed and portal return in world coo
         for(const aspect of [.47,1.61]){
           const base={center:tract.stomach,span:.12,yaw:.21,pitch:.04,shift:0}
           for(const t of [.235,.25,.273,.299,.48]){
-            const pose=focusFold(base,tap,t,aspect,1,false,breath.point)
+            const pose=focusFold(base,tap,t,aspect,1,'venule',breath.point)
             frameCamera(cam,pose,aspect,4)
             if(t<=.273)near(reveal(tract,cam,view(),breath),1)
             const local=lens.align(cam,tap,breath)

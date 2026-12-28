@@ -2,6 +2,7 @@
 import { CatmullRomCurve3,Matrix4,Vector3 } from 'three'
 import site from '../../../../data/parameters/lobule.json' with {type:'json'}
 import { edgeIndex,type Transport } from '../../simulation/transport.ts'
+import { local,type Concentrations } from '../../simulation/regional.ts'
 import type { Medicine } from '../../simulation/medicine/index.ts'
 import { column,type VascularModel } from '../flow/routes.ts'
 import { scatter } from '../flow/particles.ts'
@@ -67,12 +68,15 @@ export function liverUnit(model:VascularModel) {
 }
 
 export type Lobule=ReturnType<typeof liverUnit>
-export type LiverField={levels:Float32Array,products?:Float32Array,formation:number}
+export type LiverField=Concentrations&{formation:number}
 export function liverSample(source:Transport|Medicine|LiverField) {
-  const product='field' in source?source.field?.products:'products' in source?source.products:undefined
-  const pair=(i:number)=>[source.levels[i],product?.[i]??0]
+  const blood='field'in source&&source.field?source.field:source
+  const pair=(i:number,t:number)=>{
+    const {parent,product}=local(blood,i,t)
+    return [parent,product]
+  }
   const formation='at' in source?source.strength.conversion:'formation' in source?source.formation:source.balance?.formation??source.rate/60
-  return {incoming:[pair(portal),pair(artery)],mixed:pair(bed),outgoing:pair(vein),formation:formation??0}
+  return {incoming:[pair(portal,1),pair(artery,1)],mixed:pair(bed,.5),outgoing:pair(vein,0),formation:formation??0}
 }
 
 export function route(model:Lobule,inlet:number,lane:number) {

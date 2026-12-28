@@ -63,22 +63,23 @@ export function renalVisit(base:Framing,k:Kidney,shot:Shot,aspect:number,motion:
   const exit=next==='ureter'
   const neutral=exit?{...base,span:.049*cover,center,yaw:3.08,pitch:.1}:base
   const turn=pocket?1-ease(t,sugar?.812:.347,sugar?1:.684):ease(t,a,travel)*(exit?1:1-ease(t,.86,1))
-  const tube=approach(neutral,pocket?motion.point(wall.center):center,.018*cover,turn,k.yaw,.071)
+  const span=.0068*cover
+  const tube=approach(neutral,pocket?motion.point(wall.center):center,span,turn,k.yaw,.071)
   if(via&&t<=a){
     const eye=filter(1)
     const tip=proximal.getPointAt(.514+.486*ease(t,0,a*.67)).applyMatrix4(k.world)
     const back=approach(eye,motion.point(tip),.00091*cover,ease(t,0,a*.69),k.yaw+.12,.155)
-    const wide=approach(back,center,.015*cover,ease(t,a*.55,a),k.yaw,.071)
+    const wide=approach(back,center,.0046*cover,ease(t,a*.55,a),k.yaw,.071)
     return {pose:wide,filter:1-ease(t,a*.49,a*.811)}
   }
   if(via){
     tube.center=center
-    tube.span=(.015+.003*arrive)*cover
+    tube.span=(.0046+.0022*arrive)*cover
     tube.yaw=k.yaw
     tube.pitch=.071
   }
   if(exit&&returning){
-    tube.span=(.018+.031*returning)*cover
+    tube.span=span+(.049*cover-span)*returning
     tube.yaw+=returning*Math.atan2(Math.sin(3.08-tube.yaw),Math.cos(3.08-tube.yaw))
     tube.pitch+=returning*(.1-tube.pitch)
   }

@@ -3,7 +3,7 @@ import {
   type Scene,
 } from 'three'
 import { ease } from '../atlas/journey.ts'
-import { fraction,scatter,seed } from '../flow/particles.ts'
+import { density,fraction,scatter,seed } from '../flow/particles.ts'
 import type { VascularModel } from '../flow/routes.ts'
 import { joinWalls } from '../flow/seam.ts'
 import { taper } from '../flow/taper.ts'
@@ -146,6 +146,7 @@ export function efflux(tap:Port,clock:number,strength:number,put:Mark){
     const turn=i*2.46+clock
     const lateral=(radius-2.7)*Math.sqrt(scatter(i*181))*.72
     p.addScaledVector(u,lateral*Math.sin(turn)).addScaledVector(v,lateral*Math.cos(turn))
-    put(p,Math.min(49,3.8+radius*.18),strength*.88*(1-ease(t,.96,1)))
+    const diameter=Math.min(49,radius*.41,1.25+radius*.17)
+    put(p,diameter,density(strength,i+13)*(1-ease(t,.96,1)))
   }
 }

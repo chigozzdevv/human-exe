@@ -100,8 +100,8 @@ function itinerary(line:Line,stations:Station[]){
   return {line,center,entry,half,lateral}
 }
 
-export function converted(id:number,index:number){
-  return id%2!==0?index%3===0:index%4===0
+export function soluteIndex(id:number,index:number){
+  return id%2!==0?index:index+corticalSolutes
 }
 
 function extension({path,lengths,inlet,outlet}:Ends){

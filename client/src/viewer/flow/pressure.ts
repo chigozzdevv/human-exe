@@ -1,6 +1,6 @@
 export type Segment={a:number,b:number,length:number,flow:number,radius?:number}
 
-export function perfusion(segments:Segment[],pressure:Float64Array,inlet:number,outlet:number) {
+export function perfusion(segments:Segment[],pressure:Float64Array,inlet:number,outlet:number|number[]) {
   const count=pressure.length
   const neighbors=Array.from({length:count},()=>[] as number[])
   const outgoing=Array.from({length:count},()=>[] as Segment[])
@@ -12,7 +12,9 @@ export function perfusion(segments:Segment[],pressure:Float64Array,inlet:number,
     neighbors[b].push(i)
     return weight
   })
-  if(inlet===outlet||!neighbors[inlet]||!neighbors[outlet]||neighbors.some(v=>!v.length))throw Error('Missing capillary junction')
+  const drains=Array.isArray(outlet)?outlet:[outlet]
+  if(!drains.length||!neighbors[inlet]||drains.some(i=>i===inlet||!neighbors[i])||neighbors.some(v=>!v.length))
+    throw Error('Missing capillary junction')
   const connected=new Set([inlet])
   for(const i of connected)for(const k of neighbors[i]){
     const {a,b}=segments[k]
@@ -20,12 +22,12 @@ export function perfusion(segments:Segment[],pressure:Float64Array,inlet:number,
   }
   if(connected.size!==count)throw Error('Disconnected capillary')
   pressure[inlet]=1
-  pressure[outlet]=0
+  for(const i of drains)pressure[i]=0
   let residual=1
   for(let step=0;step<6000&&residual>1e-14;step++) {
     residual=0
     for(let i=0;i<count;i++){
-      if(i===inlet||i===outlet)continue
+      if(i===inlet||drains.includes(i))continue
       let weight=0,total=0
       for(const k of neighbors[i]){
         const {a,b}=segments[k]

@@ -25,7 +25,7 @@ export function lymphatic(node:Node,pose:RespiratoryPose){
   const scene=new Scene()
   const tint={value:0}
   const focus={value:1}
-  const dots=particles(660,false,[[1,.91,.63],[.46,.59,1]],pose)
+  const dots=particles(660,true,[[1,.91,.63],[.46,.59,1]],pose,true)
   const group:Mesh[]=[]
   const {layers,feeder,discharge,duct,plexus}=node
   function attach(geometry:Mesh['geometry'],pigment:number,opacity:number,order:number,lining=false){

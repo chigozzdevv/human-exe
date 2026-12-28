@@ -24,6 +24,7 @@ import type { Part } from '../atlas/assets.ts'
 import { tissue } from '../atlas/tissue.ts'
 import { pigment } from '../atlas/catalog.ts'
 import { finish, uniforms, wallVertex } from './material.ts'
+import { dispersion } from './dispersion.ts'
 
 export function reveal(a:Digestive,camera:OrthographicCamera,view:View,pose:RespiratoryPose,s?:Transport,frame?:Frame) {
   if(view.surface!=='glass') return 0
@@ -65,7 +66,9 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
   const scene=new Scene(),surface=new Scene()
   const brush=villi(a,pose,vessels)
   surface.add(...brush.objects)
-  const shared=uniforms(pose)
+  const solute=dispersion(a,pose,vessels)
+  surface.add(solute.bed)
+  const shared={...uniforms(pose),...solute.field.uniforms}
   if(!a.sweep)throw Error('Missing intestinal registration')
   const {data,count,steps}=a.sweep
   const motion=new DataTexture(data,count*3/2,steps*2,RGBAFormat,FloatType)
@@ -123,7 +126,8 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
       attach(fluid,i,'liquid')
     }
   }
-  const solids=particles(188,false,[[1,.82,.35],[.88,.53,.42]],pose)
+  const solids=particles(188,true,[[.96,.73,.41],[.78,.48,.32]],pose,true)
+  solids.points.renderOrder=1.5
   const p=new Vector3()
   scene.add(solids.points)
   attach(inlet.geometry,1,'liquid',true)
@@ -143,6 +147,9 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
     u.openFold.value=1-ease(span,.022,.13)
     const incoming=food?.serving??food?.oral
     u.solid.value=0
+    u.clarity.value=0
+    u.release.value=0
+    u.lumen.value=0
     coated.mesh.visible=false
     if(!food)pill.set(undefined,strength)
     if(!food && !b)a.storage.fill(0)
@@ -175,6 +182,7 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
       u.contents.value=liquid.level
       u.mixing.value=b.freshMl/Math.max(.1,b.liquid)
       u.amount.value=Math.min(1,2*b.liquid/Math.max(1,b.gastricMl))
+      u.lumen.value=1-Math.exp(-4*b.lumen/s.dose)
     } else if(food){
       const total=food.water??0
       const fill=gastric(a,{gastricMl:total,freshMl:food.oral?.fresh??total},incoming)
@@ -183,13 +191,17 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
       if(pill.group.visible){
         u.bolus.value.copy(pill.group.position)
         u.solid.value=ease(food.oral!.solidity,.01,.11)
+        const oral=food.oral!
+        if(!oral.coating)u.release.value=4*oral.solidity*(1-oral.solidity)*(1-oral.gate)*ease(oral.transit,1,60)
       }
+      u.lumen.value=food.oral?.lumen??0
       inlet.update(fill,time)
       u.splash.value.copy(fill.inlet.v3)
       u.impact.value=fill.impact
       update(fill)
-      u.dark.value.set(food.meal?0x977049:0x226b80).convertLinearToSRGB()
-      u.light.value.set(food.serving?.food.portion.light??(food.meal?0xf1d69c:0xd1effc)).convertLinearToSRGB()
+      u.dark.value.set(food.meal?0x977049:0x635b54).convertLinearToSRGB()
+      u.light.value.set(food.serving?.food.portion.light??(food.meal?0xf1d69c:0xd6dfd8)).convertLinearToSRGB()
+      u.clarity.value=food.meal?0:1
       if(food.serving)u.dark.value.copy(u.light.value).multiplyScalar(.53)
       u.aperture.value=incoming?1-Math.exp(-incoming.outflow):Number(food.meal&&food.water!=null)
       const liquid=liquidColumn(a,fill.distention,food.moved??0,food.chyme??0,time)
@@ -209,6 +221,7 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
     }
     stage.frame(camera)
     surface.visible=brush.update(camera,u.distention.value,expose*Number(!view.focus||view.focus==='small_intestine'))
+    solute.update(camera,renderer.domElement.height,renderer.getPixelRatio(),u.distention.value,time,brush.perfusion.value,s,food)
     solids.end()
     for(const {object,region,liquid} of meshes) {
       const filled=food&&((object.geometry!==inlet.geometry&&object.geometry!==throat.slug)||!!incoming)&&
@@ -219,6 +232,7 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
     }
   }
   function draw(renderer:WebGLRenderer,camera:OrthographicCamera,target:WebGLRenderTarget|null) {
+    solute.field.resolve(renderer,camera,target)
     const was=renderer.autoClear
     renderer.autoClear=false
     renderer.setRenderTarget(target)
@@ -246,6 +260,7 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
     pill.dispose()
     coated.dispose()
     solids.dispose()
+    solute.dispose()
     scene.clear()
   }}
 }

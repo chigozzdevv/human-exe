@@ -9,7 +9,7 @@ import type { Frame, Pose } from '#player'
 import type { Renal } from '../renal/fit.ts'
 import {renalPose} from '../renal/lens.ts'
 import type { Anatomy } from './assets.ts'
-import { approach, ease, frameCamera, type Framing } from './journey.ts'
+import { approach, corticalBlend, ease, frameCamera, type Framing } from './journey.ts'
 
 import { circulationView,type Motion } from '../flow/course.ts'
 import { bridgeCamera } from '../micro/barrier.ts'
@@ -17,7 +17,14 @@ import { landmark } from '../liver/lobule.ts'
 import { capillary, cellSurface } from '../flow/cortex.ts'
 
 export function pocketDepth(frame: Frame) {
-  return ease(frame.progress,0,.18)*(1-ease(frame.progress,.83,1))
+  return ease(frame.progress,0,.26)*(1-ease(frame.progress,.74,1))
+}
+
+function pullback(t:number){
+  const ramp=.13
+  const x=Math.max(0,Math.min(1,(t-.56)/.37))
+  const eased=x<ramp?x*x/(2*ramp):x>1-ramp?1-ramp-(1-x)**2/(2*ramp):x-.5*ramp
+  return eased/(1-ramp)
 }
 
 export function guided(a: Anatomy, base: Framing, frame: Frame, aspect=1.5, renal?:Renal,motion?:Motion,filter=true,liverView?:(base:Framing)=>Framing) {
@@ -29,8 +36,8 @@ export function guided(a: Anatomy, base: Framing, frame: Frame, aspect=1.5, rena
     const panorama=approach(entry,middle,span,1,2.72,.34)
     if(frame.view==='synapse'&&a.cortex)return approach(base,a.cortex.contact,1.82/Math.min(1,aspect**.57),1,3.21,.07)
     if(frame.view==='surface')return approach(panorama,cellSurface,12*portrait,1,2.25,.53)
-    if(frame.view==='cell')return approach(entry,middle,span,frame.inspecting?1:ease(frame.progress,.49,.96),2.72,.34)
-    if(frame.view==='back')return approach(entry,middle,span,1-ease(frame.progress,0,.31),2.72,.34)
+    if(frame.view==='cell')return approach(entry,middle,span,frame.inspecting?1:ease(frame.progress,corticalBlend.enter[1],.96),2.72,.34)
+    if(frame.view==='back')return approach(entry,middle,span,1-ease(frame.progress,0,corticalBlend.leave[0]),2.72,.34)
     if(frame.view==='receptor')return approach(panorama,cellSurface,3.1*portrait,pocketDepth(frame),2.27,.57)
   }
   if (a.scale !== 'body') return base
@@ -74,12 +81,13 @@ export function guided(a: Anatomy, base: Framing, frame: Frame, aspect=1.5, rena
     if(view==='gut') {
       const fold=bendView(a.digestive,pylorus,frame.values,p,portrait)
       const tap=registerVillus(a.digestive,a.vessels!)
-      const entry=focusFold(fold.framing,tap,p,aspect,fold.arrival*ease(p,.176,.234))
-      if(p<.78||!fold.arrival)return entry
-      const target=circulationView(a.vessels!).portal(p)
-      const rise=ease(p,.78,.895),arc=ease(p,.866,1)
-      const first=approach(entry,target,.058*portrait,rise,-.24,.06)
-      const view=approach(first,target,junction.span,arc,junction.yaw,junction.pitch)
+      const entry=focusFold(fold.framing,tap,p,aspect,fold.arrival*ease(p,.176,.234),'portal')
+      const rise=pullback(p)
+      if(!rise||!fold.arrival)return entry
+      const target=p<.781?entry.center:circulationView(a.vessels!).portal(p)
+      const arc=ease(p,.868,1)
+      const first=approach(entry,target,junction.span,rise,-.24,.06)
+      const view=approach(first,target,first.span,arc,junction.yaw,junction.pitch)
       view.center.copy(target)
       return view
     }
@@ -143,9 +151,10 @@ export function travelPose(model: Anatomy, base: Framing, position: number, aspe
 }
 
 export function passage(renderer: WebGLRenderer) {
-  const layer = new WebGLRenderTarget(2,2,{ depthBuffer:true })
+  const layers = [new WebGLRenderTarget(2,2)]
+  let active=0
   const camera = new OrthographicCamera()
-  const uniforms = { linear:{value:false}, image: {value: layer.texture}, opacity: {value:1} }
+  const uniforms = { linear:{value:false}, image: {value: layers[0].texture}, opacity: {value:1} }
   const quad = new Mesh(new PlaneGeometry(2,2),new ShaderMaterial({
     uniforms,transparent:true,depthTest:false,depthWrite:false,
     vertexShader:'varying vec2 st; void main(){ st=uv; gl_Position=vec4(position.xy,0.,1.); }',
@@ -181,20 +190,30 @@ export function passage(renderer: WebGLRenderer) {
   function mix(primary: () => void,secondary: (target: WebGLRenderTarget | null) => void,weight: number,linear=false) {
     if (weight<=0) return primary()
     if (weight>=1) return secondary(null)
-    layer.setSize(renderer.domElement.width,renderer.domElement.height)
-    secondary(layer)
-    primary()
-    uniforms.linear.value=linear
-    uniforms.opacity.value=weight
-    overlay(quad,null)
+    // The primary view may itself blend two scales before this layer is composited.
+    const layer=layers[active]??=new WebGLRenderTarget(2,2)
+    const previous=renderer.getRenderTarget()
+    active++
+    try{
+      layer.setSize(renderer.domElement.width,renderer.domElement.height)
+      secondary(layer)
+      primary()
+      uniforms.image.value=layer.texture
+      uniforms.linear.value=linear
+      uniforms.opacity.value=weight
+      overlay(quad,null)
+    }finally{
+      active--
+      if(renderer.getRenderTarget()!==previous)renderer.setRenderTarget(previous)
+    }
   }
   function dispose() {
-    layer.dispose()
+    for(const layer of layers)layer.dispose()
     quad.geometry.dispose()
     quad.material.dispose()
   }
   function prepare() {
-    renderer.initRenderTarget(layer)
+    renderer.initRenderTarget(layers[0])
     return {scene:quad,camera}
   }
   return {mix, place, prepare, dispose}

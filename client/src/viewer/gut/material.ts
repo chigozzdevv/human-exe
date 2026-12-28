@@ -1,13 +1,14 @@
 import { projectTissue, type RespiratoryPose } from '../heart/motion.ts'
 import { noise } from '../texture.ts'
+import { sampleLumen } from '../flow/volume.ts'
 import { Color, DoubleSide, FrontSide, ShaderMaterial, Vector3, Vector4, type DataTexture } from 'three'
 
 export const uniforms=(pose:RespiratoryPose)=>({
   ...pose.uniforms,
-  bolus:{value:new Vector3()},solid:{value:0},impact:{value:0},splash:{value:new Vector3()},
+  bolus:{value:new Vector3()},solid:{value:0},release:{value:0},lumen:{value:0},impact:{value:0},splash:{value:new Vector3()},
   sections:{value:null as DataTexture|null},phase:{value:0},distention:{value:0},level:{value:0},strength:{value:0},
   dark:{value:new Color()},light:{value:new Color()},aperture:{value:0},reach:{value:0},contents:{value:0},mixing:{value:0},amount:{value:0},
-  lens:{value:new Vector4()},reveal:{value:0},focusPoint:{value:new Vector3()},openFold:{value:0},opacity:{value:.3},
+  lens:{value:new Vector4()},reveal:{value:0},focusPoint:{value:new Vector3()},openFold:{value:0},opacity:{value:.3},clarity:{value:0},
 })
 
 export const wallVertex=`${projectTissue}
@@ -189,6 +190,9 @@ const tissueFragment=`
 
 const fluidFragment=`
   ${aperture}
+  ${sampleLumen}
+  uniform float release,lumen,clarity;
+  uniform vec3 bolus;
   uniform float level,phase,strength,aperture,reach,contents,mixing,amount,impact;
   uniform vec3 dark,light,splash,focusPoint;
   uniform float openFold;
@@ -260,6 +264,23 @@ const fluidFragment=`
     float depth=1.-exp(-head*.064);
     float scatter=mix(.14+.54*eddy,.39+.45*eddy,pool);
     vec3 drink=mix(dark,light,scatter*(1.-.68*depth));
+    #if ORGAN == 2
+      float solute=suspended(lens.w,2.).x;
+      float front=smoothstep(.0,.035,reach-x);
+      float swirl=.5+.5*cos(1.41*station-3.*phase+3.1*eddy);
+      float carried=front*lumen*(.15+.31*swirl*crema);
+      drink=mix(drink,vec3(.94,.632,.264),carried+.42*solute);
+    #elif ORGAN == 0 || ORGAN == -3
+      drink=mix(drink,vec3(.92,.638,.283),.38*suspended(lens.w,0.).x);
+    #else
+      vec3 delta=(world-bolus)*1000.;
+      vec3 axis=vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z);
+      float separation=dot(axis,delta);
+      vec3 projected=delta-axis*separation;
+      float haze=release*exp(-.0009*dot(projected,projected)-.018*abs(separation));
+      float plume=smoothstep(.23,.68,eddy*.53+.47*crema)*haze;
+      drink=mix(drink,vec3(.978,.832,.58),plume*.69+.46*suspended(lens.w,1.).x);
+    #endif
     drink=mix(drink,vec3(1.,.85,.63),foam);
     #if ORGAN <= -2
       vec3 amber=drink*(.85+.16*eddy);
@@ -271,7 +292,8 @@ const fluidFragment=`
     amber*=.91+.16*grain;
     float ring=pow(max(0.,dot(n,normalize(vec3(.17,.51,.87)))),58.);
     amber+=vec3(1.,.875,.627)*(highlight(n)*(.64+pool)+.136*fresnel+.41*ring+.19*pool);
-    gl_FragColor=vec4(amber,strength*wet*(1.-clear)*(.77+.20*fresnel));
+    float filmDepth=mix(.77+.2*fresnel,.32+.24*depth+.18*pool+.23*fresnel,clarity);
+    gl_FragColor=vec4(amber,strength*wet*(1.-clear)*filmDepth);
   }`
 
 export function finish(shared:ReturnType<typeof uniforms>,region:number,layer:'shell'|'lining'|'liquid') {

@@ -124,7 +124,7 @@ export function createStage(canvas: HTMLCanvasElement, changed: () => void) {
     if (circulation && result.vessels) {
       const strength = frame.view === 'blood' ? 1 : frame.view === 'body' || frame.view === 'wide' ? .76 : .45
       blood.draw(renderer, camera, result.vessels, reduced.matches ? 0 : circulation.seconds, strength, null,
-        circulation.levels)
+        {levels:circulation.levels,products:circulation.field?.products})
     }
     lastLens = lens
     lastPose = frame.pose

@@ -5,22 +5,133 @@ import {
 } from 'three'
 import { chestMargin,chestPoint } from '../../src/viewer/heart/motion.ts'
 import { finish } from '../../src/viewer/chest/tissue.ts'
+import { airwayIndex } from '../../src/viewer/chest/aerosol.ts'
+import { parcelField } from '../../src/viewer/flow/volume.ts'
+import { attenuation,density,sampleSolute } from '../../src/viewer/flow/particles.ts'
 import { visibility } from '../../src/viewer/visibility.ts'
 import { resolution } from '../../src/viewer/atlas/resolution.ts'
+import { passage } from '../../src/viewer/atlas/passage.ts'
 import { prime } from '../../src/viewer/atlas/prime.ts'
 import { column } from '../../src/viewer/flow/routes.ts'
 import { objective } from '../../src/viewer/micro/lens.ts'
 import { dynamicNormals } from '../../src/viewer/normals.ts'
 
+test('a tissue transition retains its own image while the underlying camera blends between scales',()=>{
+  const viewport={width:64,height:48}
+  const output=new WebGLRenderTarget(2,2)
+  let target:WebGLRenderTarget|null=output
+  const shown:unknown[][]=[]
+  const renderer={
+    domElement:viewport,autoClear:true,
+    getRenderTarget(){return target},
+    setRenderTarget(next:typeof target){target=next},
+    render(quad:{material:{uniforms:Record<string,{value:unknown}>}}){
+      const {image,opacity,linear}=quad.material.uniforms
+      shown.push([image.value,opacity.value,linear.value])
+    }
+  } as unknown as WebGLRenderer
+  const blend=passage(renderer)
+  const layers:WebGLRenderTarget[]=[]
+  let disposed=0
+  const keep=(layer:WebGLRenderTarget|null)=>{
+    assert.ok(layer)
+    layers.push(layer)
+    layer.addEventListener('dispose',()=>disposed++)
+  }
+  blend.mix(()=>blend.mix(()=>{},keep,.38),keep,.98,true)
+  assert.equal(layers.length,2)
+  assert.notEqual(layers[0],layers[1])
+  assert.deepEqual(shown,[[layers[1].texture,.38,false],[layers[0].texture,.98,true]])
+  assert.equal(target,output)
+  assert.throws(()=>blend.mix(()=>{},layer=>{
+    renderer.setRenderTarget(layer)
+    throw Error('Missing layer')
+  },.8),/Missing layer/)
+  assert.equal(target,output)
+  blend.mix(()=>{},layer=>assert.equal(layer,layers[0]),.4)
+  blend.dispose()
+  assert.equal(disposed,2)
+  output.dispose()
+})
+
+test('a local concentration controls both the visible population and its optical weight',()=>{
+  const weights=new Float64Array(8192)
+  let previous=-1
+  for(const strength of [0,.002,.03,.12,.5,.8,1]){
+    let count=0,total=0
+    for(let id=0;id<weights.length;id++){
+      const value=density(strength,id)
+      assert.ok(value>=weights[id]&&value<=1)
+      weights[id]=value
+      if(value>0)count++
+      total+=value
+    }
+    assert.ok(count>previous)
+    assert.ok(Math.abs(total/weights.length-strength)<.001)
+    previous=count
+  }
+  for(const ratio of [0,.03,.25,.79,1]){
+    let sum=0,converted=0
+    for(let id=0;id<weights.length;id++){
+      const {weight,violet}=sampleSolute(.4*(1-ratio),.4*ratio,id)
+      assert.ok(Math.abs(weight-density(attenuation(.4),id))<1e-12)
+      sum+=weight
+      converted+=weight*violet
+    }
+    if(!ratio||ratio===1)assert.equal(converted/sum,ratio)
+    else assert.ok(Math.abs(converted/sum-ratio)<.02)
+  }
+})
+
 test('fading airway layers respect solid tissue without occluding the next branch',()=>{
   const bounds=new Box3(new Vector3(),new Vector3(.2,.1,.15))
+  const field=parcelField(2)
   for(const type of [0,1,2,3,6,7]){
-    const layer=finish(type,new Vector3(),bounds)
+    const layer=finish(type,new Vector3(),bounds,field.uniforms,type,{value:false})
     assert.equal(layer.transparent,true)
     assert.equal(layer.depthTest,true)
     assert.equal(layer.depthWrite,type===1||type===7)
     layer.dispose()
   }
+  const zones=['mouth','trachea','bronchus','bronchiole','duct']as const
+  assert.equal(new Set(zones.flatMap(zone=>['left','right'].map(side=>airwayIndex(zone,side)))).size,7)
+  field.dispose()
+})
+
+test('the lumen pass resets stale exposures and restores its caller after a draw failure',()=>{
+  const field=parcelField(1),input=new WebGLRenderTarget(31,17),camera=new OrthographicCamera()
+  let target:WebGLRenderTarget|null=input
+  const renderer={
+    domElement:{width:63,height:57},autoClear:true,
+    getClearColor(){},getClearAlpha(){return .3},setClearColor(){},clear(){},
+    getRenderTarget(){return target},setRenderTarget(v:typeof target){target=v},
+    render():void{
+      assert.notEqual(target,input)
+      assert.equal(target?.width,31)
+      assert.equal(target?.height,17)
+      throw Error('lost context')
+    },
+  }
+  const active=field.uniforms.hasParcels
+  field.begin()
+  const p=new Vector3()
+  assert.throws(()=>field.add(p,1,1,.6,0,255),RangeError)
+  field.add(p,.001,.002,.9,1,1)
+  assert.throws(()=>field.add(p,.001,.002,1,0,1),RangeError)
+  const gl=renderer as unknown as WebGLRenderer
+  assert.throws(()=>field.resolve(gl,camera,input),/lost context/)
+  assert.equal(active.value,false)
+  assert.equal(renderer.autoClear,true)
+  assert.equal(target,input)
+  renderer.render=()=>{}
+  field.resolve(gl,camera,input)
+  assert.equal(active.value,true)
+  field.begin()
+  field.add(p,.001,.01,0,1,1)
+  field.resolve(gl,camera,input)
+  assert.equal(active.value,false)
+  input.dispose()
+  field.dispose()
 })
 
 test('deformed tissue matches Three.js area weighted normals, including a collapsed edge',()=>{
@@ -53,6 +164,7 @@ test('column sampling advances by volume through both sharp and nearly cylindric
       const radius=path.sample(t,point)
       const volume=at*(r*r+r*radius+radius*radius)/(r*r+r*s+s*s)
       assert.ok(Math.abs(volume-t)<1e-12)
+      assert.ok(Math.abs(path.phaseAt(at)-t)<1e-12)
       assert.equal(radius,path.sampleAt(at,point))
       assert.equal(point.x,at*.024)
     }

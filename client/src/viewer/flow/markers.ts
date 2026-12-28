@@ -1,21 +1,38 @@
 import { Vector3,type OrthographicCamera } from 'three'
-import { allocation,parcel,passed } from '../../simulation/perfusion.ts'
+import { allocation,parcel,passed,pathsByBody } from '../../simulation/perfusion.ts'
 import type { Vitals } from '../../simulation/vitals.ts'
 import { circulationView } from './course.ts'
-import { distribution } from './streams.ts'
+import { local,type Concentrations } from '../../simulation/regional.ts'
 import type { VascularModel } from './routes.ts'
-import { seed, fraction, scatter, type particles } from './particles.ts'
-import { converted,corticalTransit } from './transit.ts'
+import { seed, fraction, scatter, attenuation,density,sampleSolute,type particles } from './particles.ts'
+import { soluteIndex,corticalTransit } from './transit.ts'
 import { exchangeBed,sectionAt,streamlines } from './capillaries.ts'
 import type { cerebralRoute } from './cerebral.ts'
 import { ease } from '../atlas/journey.ts'
+import { bedPackets } from '../arbor/bed.ts'
 
-export type Concentrations = {levels:Float32Array,products?:Float32Array}
+export type { Concentrations }
+const packetVolume=13
+function packets(loops: typeof pathsByBody.female) {
+  return loops.flatMap((loop,i) => {
+    const count = Math.max(1,Math.round(loop.flow * loop.seconds / (60 * packetVolume)))
+    return Array.from({length:count},(_,j)=>({ loop, offset:loop.seconds*(j+(i*.618)%1)/count }))
+  })
+}
+
+export const distribution = { female:packets(pathsByBody.female), male:packets(pathsByBody.male) }
+
 type Emit=ReturnType<typeof particles>['add']
-type VascularMarker=(p:Vector3,r:number,alpha:number,product:number,index:number,t:number,id:number)=>void
+type VascularMarker=(p:Vector3,r:number,alpha:number,product:number,index:number,t:number,id:number,channel?:number)=>void
 type Route=ReturnType<typeof cerebralRoute>
 export const detailPasses=8
 export const detailPackets=1536
+
+export function mixture(source:Concentrations,index:number,t:number){
+  const {parent,product}=local(source,index,t)
+  const total=parent+product
+  return {strength:attenuation(total),fraction:total>0?product/total:0}
+}
 
 export function proximity(camera:OrthographicCamera){
   const screen=new Vector3()
@@ -31,10 +48,26 @@ export function proximity(camera:OrthographicCamera){
   return {detail,strength,close}
 }
 
+function disperse(network:VascularModel) {
+  const wall=network.fluid.geometry.attributes.position
+  const q=new Vector3()
+  return (p:Vector3,index:number,at:number,id:number,scale=1)=>{
+    const rings=network.sections[index],path=network.branches[index]
+    const angle=scatter(id+861)
+    const lateral=.64*Math.sqrt(scatter(id))*scale
+    for(let k=Math.floor(at);k<=Math.ceil(at);k++){
+      if(k===0||k===rings.length-1)continue
+      const ring=rings[k]
+      q.fromBufferAttribute(wall,ring[Math.floor(ring.length*angle)])
+      q.sub(path.stations[k].p)
+      p.addScaledVector(q,lateral*(1-Math.abs(at-k)))
+    }
+  }
+}
+
 export function markers(network:VascularModel,source:Concentrations,vital:Vitals,
   emit:VascularMarker,passes=1,selected?:Set<number>) {
-  const p=new Vector3(),q=new Vector3(),packets=distribution[network.body]
-  const wall=network.fluid.geometry.attributes.position
+  const p=new Vector3(),spread=disperse(network),packets=distribution[network.body]
   for(let j=0;j<passes;j++) {
     for(let i=0;i<packets.length;i++) {
       const {loop,offset}=packets[i]
@@ -42,11 +75,11 @@ export function markers(network:VascularModel,source:Concentrations,vital:Vitals
       const point=parcel(loop,vital.seconds+offset+delay,vital)
       const {index}=point
       if(selected&&!selected.has(index))continue
-      const channels=source.products && (j+i)%3===1?source.products:source.levels
-      const signal=1-Math.exp(-14*channels[index])
-      if(signal<.001)continue
-      const path=network.branches[index]
+      const dye=mixture(source,index,point.fraction)
       const id=i+j*packets.length
+      const weight=density(dye.strength,id)*Math.min(1,passes-j)
+      if(weight<.002)continue
+      const path=network.branches[index]
       const bed=network.beds.get(index)
       const region=bed?.distribute(id)??-1
       const gut=network.mesentery?.index===index?network.mesentery:null
@@ -55,44 +88,57 @@ export function markers(network:VascularModel,source:Concentrations,vital:Vitals
       const at=region<0||gut?path.stationAt(point.fraction):0
       const r=unit??(gut&&at>=gut.fork?gut.sample(gut.choose(id),(at-gut.fork)*.5,p)
         :bed&&region>=0?bed.sample(region,point.fraction,p):path.sampleAt(at,p))
-      if(j>0&&unit===undefined&&region<0&&(!gut||at<gut.fork-1)){
-        const rings=network.sections[index]
-        const t=seed(id)
-        const lateral=.67*Math.sqrt(scatter(id))
-        for(let k=Math.floor(at);k<=Math.ceil(at);k++){
-          if(k===0||k===rings.length-1)continue
-          const ring=rings[k]
-          q.fromBufferAttribute(wall,ring[Math.floor(ring.length*t)])
-          q.sub(path.stations[k].p)
-          p.addScaledVector(q,lateral*(1-Math.abs(at-k)))
-        }
-      }
-      emit(p,r,signal*Math.min(1,passes-j),Number(channels===source.products),index,point.fraction,id)
+      if(j>0&&unit===undefined&&region<0&&(!gut||at<gut.fork-1))spread(p,index,at,id)
+      emit(p,r,weight,Number(scatter(id+907)<dye.fraction),index,point.fraction,id)
     }
   }
 }
 
 // A narrow segment occupies little of the column volume, so zoomed views need finer sampling.
 export function tributaries(network:VascularModel,source:Concentrations,vital:Vitals,
-  light:Float32Array,emit:VascularMarker) {
-  const p=new Vector3()
-  const edges=network.branches.filter(e=>light[e.index]>1.08 && e.pool==='vein' && e.stations.some(v=>v.radius<.0011))
+  light:Float32Array|undefined,emit:VascularMarker,zoom=0) {
+  const p=new Vector3(),spread=disperse(network)
+  const threshold=packetVolume/detailPasses
+  const edges=network.branches.filter(e=>{
+    if(e.pool!=='artery'&&e.pool!=='vein')return false
+    if(e.ml<threshold&&zoom>0)return true
+    return light&&light[e.index]>1.08&&e.stations.some(v=>v.radius<.0011)
+  })
   const count=Math.floor(detailPackets/Math.max(1,edges.length))
   for(const e of edges){
     const {index}=e
     const base=passed(e,vital)/allocation[network.body][index].ml
-    const attention=ease(light[index],1.08,1.71)
+    const detail=zoom*(1-ease(e.ml,threshold*.25,threshold))
+    const attention=ease(light?.[index]??0,1.08,1.71)
     for(let i=0;i<count;i++){
-      const product=source.products!=null&&i%3===1
-      const signal=(product?source.products!:source.levels)[index]
-      if(!(signal>0))continue
       const t=fraction(base+seed(i))
-      const r=e.sample(t,p)
-      if(r>=.00122)continue
-      const weight=attention*(1-ease(r,.00021,.00122))**2
+      const dye=mixture(source,index,t)
+      if(!dye.strength)continue
+      const station=e.stationAt(t)
+      const r=e.sampleAt(station,p)
+      const weight=density(dye.strength,i)*Math.max(detail*.53,attention*(1-ease(r,.00021,.00122))**2)
       if(weight<.007)continue
-      const strength=weight*(1-Math.exp(-14*signal))
-      emit(p,Math.max(.00054,r),strength,Number(product),index,t,i)
+      if(zoom>0)spread(p,index,station,i,zoom)
+      emit(p,r,weight,Number(scatter(i+907)<dye.fraction),index,t,i)
+    }
+  }
+}
+
+// The local bed carries its incoming mixture through to venous return without a second dose.
+export function perfusedBeds(network:VascularModel,source:Concentrations,vital:Vitals,zoom:number,emit:VascularMarker){
+  const beds=network.arbor?.beds
+  if(!beds?.length||!zoom)return
+  const p=new Vector3()
+  for(const [j,bed]of beds.entries()){
+    const {route,position}=bed.supply
+    const dye=mixture(source,route,position)
+    if(!dye.strength)continue
+    const turns=passed(network.branches[route],vital)/allocation[network.body][route].ml
+    for(let i=j;i<bedPackets;i+=beds.length){
+      const weight=density(dye.strength,i)*zoom
+      if(weight<.002)continue
+      const {radius,source:owner}=bed.sample(i,turns,p)
+      emit(p,radius,weight,Number(scatter(i+907)<dye.fraction),owner.route,owner.position,i,network.branches.length+j)
     }
   }
 }
@@ -104,7 +150,7 @@ export function passageMarkers(network:VascularModel,source:Concentrations,vital
   light:Float32Array,emit:VascularMarker){
   const {lung,passages}=circulationView(network)
   if(!lung)return
-  const p=new Vector3()
+  const p=new Vector3(),spread=disperse(network)
   let visible=0
   for(const {loop,at,count} of passages){
     if(!Array.from(at).some(i=>light[i]>1.14))continue
@@ -112,13 +158,16 @@ export function passageMarkers(network:VascularModel,source:Concentrations,vital
       const delay=loop.seconds*(i+.73*scatter(i+23))/count
       const {index,fraction}=parcel(loop,vital.seconds+delay,vital)
       if(!at.has(index)||light[index]<=1.03)continue
-      const product=source.products!=null&&i%5===1
-      const level=(product?source.products!:source.levels)[index]
-      if(!(level>0))continue
+      const dye=mixture(source,index,fraction)
+      if(!dye.strength)continue
       const inBed=index===lung.bed.branch
-      const r=inBed?lung.bed.sample(lung.region,fraction,p):network.branches[index].sample(fraction,p)
-      const signal=(1-Math.exp(-16*level))*ease(light[index],1.03,1.662)
-      emit(p,Math.max(.00157,r),signal*(inBed?1.45:.63),Number(product),index,fraction,i)
+      const branch=network.branches[index]
+      const station=inBed?0:branch.stationAt(fraction)
+      const r=inBed?lung.bed.sample(lung.region,fraction,p):branch.sampleAt(station,p)
+      const signal=density(dye.strength,i)*ease(light[index],1.03,1.662)
+      if(signal<.002)continue
+      if(!inBed)spread(p,index,station,i)
+      emit(p,r,signal*(inBed?1:.63),Number(scatter(i+907)<dye.fraction),index,fraction,i)
       if(++visible===passageLimit)return
     }
   }
@@ -150,14 +199,14 @@ export function capillaryMarkers(route:Route) {
   function draw(clock:number,span:number,source:Concentrations,emit:Emit) {
     const near=1-ease(span,.002,.018)
     const i=route.bed.index
-    const level=1-Math.exp(-19*source.levels[i])
-    const product=source.products?1-Math.exp(-19*source.products[i]):0
+    const level=source.levels[i]
+    const product=source.products?.[i]??0
     if(level+product<=.001)return
     transit.each('plasma',clock,(q,_,radius,id,__,index,___,alpha)=>{
-      const violet=converted(id,index)
+      const {weight,violet}=sampleSolute(level,product,soluteIndex(id,index))
       const region=ease(radius,48,170)
-      const signal=(violet?product:level)*alpha*(near+(1-near)*region)
-      if(signal>.001)emit(p.copy(q).applyMatrix4(route.world),1.48e-6*radius,signal,Number(violet))
+      const signal=weight*alpha*(near+(1-near)*region)
+      if(signal>.001)emit(p.copy(q).applyMatrix4(route.world),1e-6*radius,signal,violet)
     },16)
   }
   return {draw,sample,p,end,graph,lines,transit,drain}

@@ -7,6 +7,7 @@ import { surface } from '../../scripts/alignment/surface.ts'
 import { topology } from '../../scripts/walls/decimate.ts'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { alveolarDuct } from '../../src/viewer/chest/acini.ts'
+import { airSites,suspendedDroplet } from '../../src/viewer/chest/aerosol.ts'
 import { decodeChest } from '../../src/viewer/chest/fit.ts'
 import { airPoint } from '../../src/viewer/chest/motion.ts'
 import { redCells,microscopicWall } from '../../src/viewer/chest/passage.ts'
@@ -31,6 +32,24 @@ function manifold(input:Surface,chi:number,boundary:number) {
   assert.equal(tris.findIndex(tree.intersects),-1)
   return tree
 }
+
+test('suspended droplets stay in the airspace and weaken as the local concentration falls',()=>{
+  const lining=surface(faces(alveolarDuct()))
+  const p=new Vector3(),q=new Vector3(),v=new Vector3()
+  let visible=0
+  for(const [i,site] of airSites.entries()){
+    for(const volume of [0,176,500,1294]){
+      const drop=suspendedDroplet(site,i,volume,1,p)
+      assert.ok(lining.inside(p))
+      assert.ok(lining.nearest(p,q,v)>drop.diameter*.5)
+      assert.ok(drop.opacity>=0&&drop.opacity<=1)
+      if(drop.opacity>0)visible++
+      assert.ok(suspendedDroplet(site,i,volume,.05,p).opacity<=drop.opacity)
+      assert.equal(suspendedDroplet(site,i,volume,0,p).opacity,0)
+    }
+  }
+  assert.ok(visible>airSites.length)
+})
 
 test('the open acinar duct has one rim and its lining clears the perfused capillary sleeve',()=>{
   const air=alveolarDuct()

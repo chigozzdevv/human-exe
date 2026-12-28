@@ -1,6 +1,6 @@
 import { clearanceAt,intestinalPhase } from '../../player/transit.ts'
 import type { Frame } from '#player'
-import { ease } from '../atlas/journey.ts'
+import { corticalBlend,ease } from '../atlas/journey.ts'
 
 export type Window = { tissue:'gut'|'barrier'|'liver', weight:number, phase:number }
 export const sinusoidWindow=(p:number)=>ease(p,.116,.169)*(1-ease(p,.762,.796))
@@ -20,8 +20,8 @@ export function closeup({view,progress:p,inspecting}:Pick<Frame,'view'|'progress
     return {tissue:'gut',weight:foldWindow(phase),phase}
   }
   if (view==='brain') return {tissue:'barrier',weight:ease(p,.868,.934),phase:.46*ease(p,.88,1)}
-  if (view==='cell') return {tissue:'barrier',weight:1-ease(p,.32,.56),phase:.46+.54*ease(p,0,.56)}
-  if (view==='back') return {tissue:'barrier',weight:ease(p,.31,.54),phase:1-.54*ease(p,.31,1)}
+  if (view==='cell') return {tissue:'barrier',weight:1-ease(p,...corticalBlend.enter),phase:.46+.54*ease(p,0,corticalBlend.enter[1])}
+  if (view==='back') return {tissue:'barrier',weight:ease(p,...corticalBlend.leave),phase:1-.54*ease(p,corticalBlend.leave[0],1)}
   if (view==='wide') return {tissue:'barrier',weight:1-ease(p,.106,.185),phase:.46*(1-ease(p,0,.162))}
   if (view==='liver') {
     const {hepatic:phase}=clearanceAt(p)

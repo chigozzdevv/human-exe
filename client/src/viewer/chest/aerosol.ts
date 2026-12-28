@@ -3,7 +3,8 @@ import type { Quantities } from '../../simulation/medicine/traces.ts'
 import type { Vitals } from '../../simulation/vitals.ts'
 import { airPoint,expansion } from './motion.ts'
 import { chestPoint } from '../heart/motion.ts'
-import { seed, scatter } from '../flow/particles.ts'
+import { density, fraction, seed, scatter } from '../flow/particles.ts'
+import { liningRadius } from './acini.ts'
 import type { Chest } from './fit.ts'
 
 export type Aerosol={strength:Quantities}
@@ -19,9 +20,36 @@ export function aerosolSample(reading?:import('../../simulation/activity.ts').Ob
 const radial=(i:number)=>.87*Math.sqrt(scatter(i+79))
 export const throatRadius=(t:number)=>.0054+.0014*Math.sin(t*Math.PI*1.55)
 const contrast=(v:number)=>1-Math.exp(-3.1*v**.71)
+type Zone=ReturnType<Chest['flow']['point']>['zone']
+
+// Sample equal areas of the sac, excluding the open duct at its lower pole.
+const siteCount=900
+export const streamCount=124
+export const airSites=Array.from({length:siteCount},(_,i)=>{
+  const z=1-1.82*(i+.5)/siteCount,angle=2*Math.PI*seed(i),r=Math.sqrt(1-z*z)
+  const direction=new Vector3(r*Math.cos(angle),r*Math.sin(angle),z)
+  return direction.multiplyScalar(liningRadius(direction))
+})
+
+export function suspendedDroplet(site:Vector3,i:number,volume:number,amount:number,p:Vector3){
+  const t=fraction(scatter(i*41+9)+volume*.00066)
+  p.set(Math.cos(i*1.34+t*8),Math.sin(t*4+i),Math.sin(i+t*8)).multiplyScalar(1.6).add(site)
+  const diameter=1.25+scatter(i)
+  const r=liningRadius(p)
+  p.setLength(r-1.6-diameter*.5-21*(1-t)**2)
+  const opacity=density(contrast(amount),i)*Math.min(1,12*t,12*(1-t))
+  return {diameter,opacity,r}
+}
+
+export function airwayIndex(zone:Zone,side:string){
+  if(zone==='mouth')return 0
+  if(zone==='trachea')return 1
+  if(zone==='bronchus')return 2
+  return (zone==='bronchiole'?3:5)+Number(side==='left')
+}
 
 export function droplets(chest:Chest,core:Vector3,state:Vitals,sample:Aerosol,
-    mark:(p:Vector3,r:number,alpha:number)=>void) {
+    mark:(p:Vector3,d:number,r:number,alpha:number,channel:number)=>void) {
   const {volume,breath}=state.lung
   const {strength:s}=sample
   const p=new Vector3()
@@ -31,13 +59,14 @@ export function droplets(chest:Chest,core:Vector3,state:Vitals,sample:Aerosol,
     const amount=s[key]
     if(!(amount>0))continue
     chestPoint(p,core,breath,p)
-    const intensity=contrast(amount)*(.64+.34*scatter(i+218))*Math.min(1,Math.min(u,1-u)*55)
-    mark(p,Math.min(.0017,radius*.83)*(.6+.7*scatter(i+21)),intensity)
+    const intensity=density(contrast(amount),i)*Math.min(1,Math.min(u,1-u)*55)
+    mark(p,Math.min(.0017,radius*.6)*(.6+.7*scatter(i+21)),radius,intensity,airwayIndex(zone,side))
   }
   for(const unit of chest.sides){
     const {site}=unit
     airStream(unit,state.lung,sample,(point,width,weight)=>{
-      mark(airPoint(point,site,core,breath,expansion(state),p),width,weight)
+      const scale=expansion(state)
+      mark(airPoint(point,site,core,breath,scale,p),width*scale,width*scale/.57,weight,airwayIndex('duct',unit.side))
     })
   }
 }
@@ -51,7 +80,7 @@ export function airStream(unit:Unit,lung:Vitals['lung'],sample:Aerosol|undefined
   const target=sample?.strength
   const speed=Math.min(1,Math.abs(airflow)/260)
   const p=new Vector3(),v=new Vector3(),tangent=new Vector3()
-  for(let i=0;i<(target?124:64);i++){
+  for(let i=0;i<(target?streamCount:64);i++){
     const u=unit.stream.advance(i,volume)
     const r=unit.duct.radius(u)
     unit.distal.getPointAt(u,p)
@@ -61,7 +90,7 @@ export function airStream(unit:Unit,lung:Vitals['lung'],sample:Aerosol|undefined
     p.add(v)
     if(target){
       const strength=target['air.airway'+suffix]*(1-u)+target['air.alveoli'+suffix]*u
-      mark(p,.57*r,contrast(strength)*(.64+.34*scatter(i+218)),0)
+      mark(p,.57*r,density(contrast(strength),i),0)
     }else mark(p,.57*r,speed*(.4+.32*seed(i)),Number(airflow<0))
   }
 }

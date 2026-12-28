@@ -1,10 +1,27 @@
-import { CatmullRomCurve3,Matrix4,Raycaster,Vector3 } from 'three'
+import { CatmullRomCurve3,Matrix4,Raycaster,Vector3,type BufferGeometry } from 'three'
 import type { Anatomy } from '../atlas/assets.ts'
 import type { VascularModel } from '../flow/routes.ts'
 import { contour } from './section.ts'
 import type { Surface } from '../../simulation/surface.ts'
 import { approach,ease,type Framing } from '../atlas/journey.ts'
 import references from '../../../../data/parameters/muscle.json' with {type:'json'}
+
+export function matchRim(link:BufferGeometry,section:BufferGeometry,enter:boolean,sides:number) {
+  const a=link.getAttribute('position'),b=section.getAttribute('position')
+  const an=link.getAttribute('normal'),bn=section.getAttribute('normal')
+  const start=enter?a.count-sides:0,end=enter?0:b.count-sides
+  const p=new Vector3().fromBufferAttribute(a,start),q=new Vector3()
+  let offset=0,best=Infinity
+  for(let i=0;i<sides;i++){
+    const distance=p.distanceToSquared(q.fromBufferAttribute(b,end+i))
+    if(distance<best){best=distance;offset=i}
+  }
+  for(let i=0;i<sides;i++){
+    const j=end+(offset+i)%sides
+    a.setXYZ(start+i,b.getX(j),b.getY(j),b.getZ(j))
+    an.setXYZ(start+i,bn.getX(j),bn.getY(j),bn.getZ(j))
+  }
+}
 
 function atHeight(branch:VascularModel['branches'][number],height:number) {
   let gap=Infinity,t=0

@@ -1,20 +1,17 @@
 import type {WebGLRenderer} from 'three'
 import type {Transport} from '../../simulation/transport.ts'
+import type {Concentrations} from '../../simulation/regional.ts'
 import type {Balance} from '../../simulation/oral.ts'
 import {ease} from '../atlas/journey.ts'
 import {point,type Slide} from '../micro/slide.ts'
-import {fraction,particles,scatter,seed} from '../flow/particles.ts'
+import {fraction,particles,scatter,seed,suspension} from '../flow/particles.ts'
 import {erythrocyte} from '../flow/erythrocyte.ts'
 import {fluidColor} from './urine.ts'
 import {amount,renalTracer} from './drainage.ts'
 import {reach,type Site} from './site.ts'
 import {renalTransit,type Nephron} from './paths.ts'
 
-export type RenalFlow=Transport|{
-  levels:Float32Array
-  products?:Float32Array
-  strength:Record<string,number>
-}
+export type RenalFlow=Transport|Concentrations & {strength:Record<string,number>}
 
 export function returnShare(f?:Pick<Balance,'returned'|'drainage'>) {
   const total=f?f.returned+f.drainage:0
@@ -32,19 +29,18 @@ export function passage(s:Slide,model:Nephron){
   const margin=Math.floor(reach*count/length)
   const capacity=count+2*margin
   const red=s.group(capacity,s.membrane(0xbd1123,.074,1,.8),erythrocyte(16))
-  const markers=particles(capacity+3*openings.length)
-  const filtrate=particles(3*openings.length,true,fluidColor)
+  const markers=suspension(capacity+3*openings.length)
+  const filtrate=particles(3*openings.length,true,fluidColor,undefined,true)
   s.scene.add(markers.points,filtrate.points)
   const p=point()
   function draw(renderer:WebGLRenderer,fluid:RenalFlow,clock:number,site?:Site){
     const section='strength' in fluid?undefined:fluid.field?.renal[1].tubule
     const recovery='strength' in fluid?0:returnShare(fluid.balance)
     const productRecovery='strength' in fluid?0:productReturnShare(fluid)
-    const products='strength' in fluid?fluid.products:fluid.field?.products
+    const blood='strength' in fluid?fluid:{levels:fluid.levels,products:fluid.field?.products}
     const peripheral=site?margin:0
-    const floor=site?3*(1-ease(s.range.value,210,690)):3
-    markers.begin(renderer.domElement.height,renderer.getPixelRatio(),floor,19)
-    filtrate.begin(renderer.domElement.height,renderer.getPixelRatio(),floor,19)
+    markers.begin(renderer.domElement.height,renderer.getPixelRatio(),0,19)
+    filtrate.begin(renderer.domElement.height,renderer.getPixelRatio(),0,19)
     red.reset()
     const time=clock*71*count/length
     for(let i=-peripheral;i<count+peripheral;i++){
@@ -55,7 +51,7 @@ export function passage(s:Slide,model:Nephron){
       const d=q+.45*length/count
       if(!site&&d>length)continue
       place(d,id,p,site)
-      const {weight,violet}=renalTracer('l',fluid.levels,products,ease(d,start,cap),id)
+      const {weight,violet}=renalTracer('l',blood,ease(d,start,cap),id)
       markers.add(p,1.03,weight*.66,violet)
     }
     for(let i=0;i<openings.length*3;i++){

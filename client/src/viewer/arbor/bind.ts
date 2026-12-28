@@ -2,6 +2,7 @@ import { BufferAttribute,BufferGeometry,Float32BufferAttribute,Matrix4,Mesh,Uint
 import { decode } from '../geometry.ts'
 import type { WallRegion,walls } from '../flow/walls.ts'
 import { sleeve,type Arbor,type Link } from './graft.ts'
+import type { Bed } from './bed.ts'
 
 type Circuit=ReturnType<typeof walls>
 type Partition={record:WallRegion,link:Link}
@@ -36,7 +37,8 @@ export function bind(packed:Arbor,parts:Map<string,Mesh>,circuit:Circuit,high:bo
   const regions=groups.flatMap(g=>g.regions)
   const assigned=new Map<WallRegion,Link>(),joins=new Map<number,number>()
   const byId:Partition[]=[]
-  const grafts:Mesh[]=[],flows:Mesh[]=[]
+  const grafts:Mesh[]=[],flows:Mesh[]=[],beds:Bed[]=[]
+  const surfaces=new Map<WallRegion,BufferGeometry>()
   if(regions.length!==links.length)throw Error('Incomplete vascular atlas')
   for(const link of links){
     const {patch,parent,route,share,transit}=link
@@ -108,8 +110,8 @@ export function bind(packed:Arbor,parts:Map<string,Mesh>,circuit:Circuit,high:bo
       assigned.set(region,link)
     }
     if(count){
-      if(count===geometry.index!.count)stream(geometry,wall,signal,timing,span)
-      else{
+      let field=geometry
+      if(count!==geometry.index!.count){
         const partial=new BufferGeometry()
         const ix=geometry.index!.array
         const use=ix.slice(0,count)
@@ -120,8 +122,10 @@ export function bind(packed:Arbor,parts:Map<string,Mesh>,circuit:Circuit,high:bo
         }
         for(const [name,value]of Object.entries(geometry.attributes))partial.setAttribute(name,value)
         partial.setIndex(new BufferAttribute(use,1))
-        stream(partial,wall,signal,timing,span)
+        field=partial
       }
+      stream(field,wall,signal,timing,span)
+      for(const r of regions)if(!r.reconstructed)surfaces.set(r,field)
     }
     if(!index.length)continue
     const tube=new BufferGeometry()
@@ -129,6 +133,7 @@ export function bind(packed:Arbor,parts:Map<string,Mesh>,circuit:Circuit,high:bo
     tube.setAttribute('position',new Float32BufferAttribute(position,3))
     tube.setAttribute('supply',new Uint8BufferAttribute(supply,1))
     tube.userData.regions=fittings
+    for(const r of fittings)surfaces.set(r,tube)
     tube.computeVertexNormals()
     const graft=new Mesh(tube,wall.material)
     graft.name=key
@@ -138,6 +143,28 @@ export function bind(packed:Arbor,parts:Map<string,Mesh>,circuit:Circuit,high:bo
     grafts.push(graft)
     circuit.repairs.push(graft)
     stream(tube,graft,Float32Array.from(channels),Float32Array.from(phases),Uint16Array.from(sleeves))
+  }
+
+  // Returning branches carry the inlet mixture up to their first confluence.
+  function register(bed:Bed){
+    const channel=branches.length+beds.length
+    if(channel>=255)throw RangeError('Too many lumen channels')
+    function map(g:BufferGeometry,first:number,count:number,id:number){
+      if(!g.hasAttribute('tracerInlet'))
+        g.setAttribute('tracerInlet',new Float32BufferAttribute(new Float32Array(g.attributes.position.count*2).fill(-1),2))
+      const inlet=g.attributes.tracerInlet
+      for(let i=first;i<first+count;i++)inlet.setXY(i,bed.supply.address,id)
+    }
+    const g=bed.mesh.geometry
+    map(g,0,g.attributes.position.count,channel)
+    for(const {site} of bed.returns){
+      if(links.some(link=>link.parent===site.patch))throw Error('A terminal vein already drains another region')
+      for(const [r,geometry]of surfaces){
+        if(assigned.get(r)?.patch===site.patch)map(geometry,r.first,r.count,-1)
+      }
+    }
+    beds.push(bed)
+    circuit.fluid.add(bed.mesh)
   }
 
   function patch(id:string,route:number,local:Matrix4,at?:number) {
@@ -165,11 +192,18 @@ export function bind(packed:Arbor,parts:Map<string,Mesh>,circuit:Circuit,high:bo
   }
 
   function dispose(){
+    for(const {mesh,lining} of beds){
+      mesh.removeFromParent()
+      lining.removeFromParent()
+      mesh.geometry.dispose()
+    }
+    beds.length=0
+    surfaces.clear()
     for(const m of flows){
       m.removeFromParent()
       if(m.geometry!==parts.get(m.name)!.geometry&&!grafts.some(q=>q.geometry===m.geometry))m.geometry.dispose()
     }
     assigned.clear()
   }
-  return {byId,grafts,flows,assigned,patch,dispose,order:ranges.first}
+  return {byId,grafts,flows,surfaces,beds,assigned,patch,register,dispose,order:ranges.first}
 }

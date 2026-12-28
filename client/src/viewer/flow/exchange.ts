@@ -3,13 +3,13 @@ import { edgeIndex, type Transport } from '../../simulation/transport.ts'
 import { corticalSolutes,soluteDepth,soluteRing,soluteFade } from './transit.ts'
 import { capillary } from './cortex.ts'
 import type { Sample } from './plexus.ts'
-import { particles, seed, fraction,scatter } from './particles.ts'
+import { particles, seed, fraction,scatter,sampleSolute } from './particles.ts'
 
 const bed=edgeIndex('lBrain','lDrain')
 export type CorticalSignal={strength:number,product:number,tissue:number,net:number|null}
 export function signals(s:Transport):CorticalSignal {
-  const strength=1-Math.exp(-14*s.levels[bed])
-  const product=s.field?1-Math.exp(-14*s.field.products[bed]):0
+  const strength=s.levels[bed]
+  const product=s.field?.products[bed]??0
   const tissue=s.balance?1-Math.exp(-s.balance.brain):strength
   const flow=s.balance?1-Math.exp(-Math.abs(s.balance.exchange)*480):strength
   const net=s.balance&&s.balance.exchange<0?-flow:flow
@@ -28,7 +28,8 @@ export function corticalFlow(sample:Sample,clock:number,signal:CorticalSignal,ad
     const angle=2.41*i+clock*.33
     p.lerpVectors(a.center,b.center,h-k).addScaledVector(x,r*Math.cos(angle)).addScaledVector(y,r*Math.sin(angle))
     const fade=soluteFade(t)
-    add(p,.784,fade*(i%3?strength:product),Number(i%3===0))
+    const {weight,violet}=sampleSolute(strength,product,i)
+    add(p,.784,fade*weight,violet)
   }
   barrierFlow(sample,clock,signal,add)
 }

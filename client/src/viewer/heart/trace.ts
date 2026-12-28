@@ -3,7 +3,8 @@ import type { VascularModel } from '../flow/routes.ts'
 import { erythrocyte } from '../flow/erythrocyte.ts'
 import { parcel, pathsByBody } from '../../simulation/perfusion.ts'
 import type { Vitals } from '../../simulation/vitals.ts'
-import { seed } from '../flow/particles.ts'
+import { seed,suspension } from '../flow/particles.ts'
+import { mixture,type Concentrations } from '../flow/markers.ts'
 import { valves, type Fit } from './fit.ts'
 import type { conduit } from './conduit.ts'
 
@@ -19,6 +20,7 @@ export function trace(rig:Fit,channels:Channel[],network:VascularModel) {
   const near=erythrocyte(),far=erythrocyte(13)
   material.forceSinglePass=true
   const cells=new InstancedMesh(far,material,markers.length)
+  const solute=suspension(markers.length)
   cells.frustumCulled=false
   cells.setColorAt(0,new Color())
   const dummy=new Object3D(), p=dummy.position
@@ -89,11 +91,20 @@ export function trace(rig:Fit,channels:Channel[],network:VascularModel) {
     p.add(spread)
     return radius
   }
-  function update(frame:Vitals,alpha:number,pixelsPerMeter=Infinity) {
+  function update(frame:Vitals,alpha:number,pixelsPerMeter=Infinity,dye?:Concentrations,height=1) {
     cells.geometry=pixelsPerMeter*.0021>24?near:far
+    solute.begin(height,1,0,26,alpha)
     let count=0
     for(let i=0;i<markers.length;i++){
       const {loop,offset,order}=markers[i]
+      if(dye){
+        const edge=parcel(loop,frame.seconds+offset+.43*loop.seconds,frame)
+        const room=project(edge.index,edge.fraction,order+31,frame.seconds,p)
+        if(room){
+          const fluid=mixture(dye,edge.index,edge.fraction)
+          solute.add(p,room*.59,fluid.strength,fluid.fraction)
+        }
+      }
       const {index,fraction}=parcel(loop,frame.seconds+offset,frame)
       const radius=project(index,fraction,order,frame.seconds,p)
       if(!radius)continue
@@ -104,6 +115,7 @@ export function trace(rig:Fit,channels:Channel[],network:VascularModel) {
       cells.setMatrixAt(count,dummy.matrix)
       cells.setColorAt(count++,index===8 || index===9 || index===4 || index===7 ? oxygenated : returning)
     }
+    solute.end()
     cells.count=count
     material.opacity=alpha*.92
     for(const a of [cells.instanceMatrix,cells.instanceColor])if(a&&count){
@@ -112,7 +124,8 @@ export function trace(rig:Fit,channels:Channel[],network:VascularModel) {
       a.needsUpdate=true
     }
   }
-  return {cells,project,center:sample,update,dispose(){
+  return {cells,solute:solute.points,project,center:sample,update,dispose(){
+    solute.dispose()
     cells.dispose()
     near.dispose()
     far.dispose()

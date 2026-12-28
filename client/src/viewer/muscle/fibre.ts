@@ -212,7 +212,7 @@ export function fibre() {
     pose.updateMatrix()
     mitochondria.setMatrixAt(i,pose.matrix)
   }
-  const gas=particles(sites.length,false,gasColors)
+  const gas=particles(sites.length,true,gasColors,undefined,true)
   bundle.add(bands,adjacent,wall,cells,mitochondria,gas.points,lining.nuclei,lining.strands)
   scene.add(bundle)
   cells.renderOrder=1.5

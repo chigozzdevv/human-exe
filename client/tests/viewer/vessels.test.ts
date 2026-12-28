@@ -7,10 +7,23 @@ import type { Body } from '#player'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { catalog } from '../../src/viewer/atlas/catalog.ts'
 import { assemble, unpack } from '../../src/viewer/geometry.ts'
-import { connect, type VascularModel } from '../../src/viewer/flow/routes.ts'
+import { column,connect, type VascularModel } from '../../src/viewer/flow/routes.ts'
 import { perfuse } from '../../src/viewer/flow/streams.ts'
+import { detailPasses,markers,passageMarkers,tributaries } from '../../src/viewer/flow/markers.ts'
+import { vitals } from '../../src/simulation/vitals.ts'
 import { exposure } from '../../src/simulation/circulation.ts'
 import { outerShell, surface, triangles, vertices } from '../../scripts/alignment/surface.ts'
+
+test('focus follows vessel distance through a junction independently of sampling density',()=>{
+  const profile=(mm:number[])=>{
+    const path=column(mm.map(x=>({p:new Vector3(x*.001,0,0),radius:.002})))
+    return mm.map((_,j)=>Math.fround(path.lighting(j,.25,1.75,1.5)))
+  }
+  const sparse=profile([0,10,50,90,100])
+  const dense=profile([0,1,2,4,10,30,50,90,100])
+  assert.deepEqual(sparse,[1.75,1,.25,.875,1.5])
+  assert.deepEqual(sparse,[dense[0],dense[4],...dense.slice(-3)])
+})
 
 function check(body: Body, network: VascularModel, skin: Triangle[], vessels: Mesh[], outer = surface(skin)) {
   const shell = body === 'male' && network.id.includes('-') ? surface(skin) : outer
@@ -49,6 +62,7 @@ for (const body of ['female', 'male'] as const) {
       const network = atlas.vessels!
       check(body, network, skin, vessels, outer)
       continuity(network, vessels)
+      junctions(network)
       const samples = network.branches.flatMap(b => [.12,.51,.85].map(t => {
         const p = new Vector3()
         b.sample(t, p)
@@ -92,6 +106,45 @@ for (const body of ['female', 'male'] as const) {
   })
 }
 
+function junctions(network:VascularModel){
+  const {branches,sections,signal,offsets,fluid}=network
+  const light=new Float32Array(branches.length).fill(.15)
+  const portal=branches.find(e=>e.from==='portal')!.index
+  light[portal]=1.8
+  perfuse(network,0,null,undefined,undefined,undefined,light)
+  for(const {from,to,index,stations}of branches){
+    const start=from==='portal'
+    if(!start&&to!=='portal')continue
+    const end=start?0:stations.length-1
+    const {p,radius}=stations[end]
+    const axis=stations[start?1:end-1].p.clone().sub(p).normalize()
+    const point=new Vector3().fromBufferAttribute(fluid.geometry.attributes.position,sections[index][end][0]).sub(p)
+    const opening=point.addScaledVector(axis,-axis.dot(point)).length()
+    assert.ok(opening>radius*2/3,network.id+' pinched portal junction at '+from)
+    assert.equal(signal.getW(offsets[index]+end),light[portal])
+    if(!start)assert.equal(signal.getW(offsets[index]),light[index])
+  }
+}
+
+function containment(net:VascularModel,inside:(p:Vector3)=>boolean){
+  const count=net.branches.length
+  const light=new Float32Array(count).fill(2)
+  const field={levels:new Float32Array(count).fill(.6),products:new Float32Array(count).fill(.27)}
+  const visited=new Set<number>(),q=new Vector3()
+  const check:Parameters<typeof markers>[3]=(p,r,strength,_,index)=>{
+    if(strength<.002)return
+    assert.ok(r>0&&inside(q.copy(p).multiplyScalar(1000)),net.id+' escaped '+net.branches[index].name)
+    visited.add(index)
+  }
+  for(const time of [0,.107,.411,.758,1.2,2.5,5,7.4,15,22.3,25,30]){
+    const cycle=vitals(time)
+    markers(net,field,cycle,check,detailPasses)
+    tributaries(net,field,cycle,light,check,1)
+    passageMarkers(net,field,cycle,light,check)
+  }
+  assert.equal(visited.size,count,net.id+' unsampled vessel')
+}
+
 function continuity(network: VascularModel, vessels: Mesh[]) {
   const walls = new Map(vessels.map(m => [m.name, surface(triangles(m))]))
   const { branches, fluid, id } = network
@@ -115,6 +168,7 @@ function continuity(network: VascularModel, vessels: Mesh[]) {
   const lumen = surface(faces)
   assert.ok(!faces.some(lumen.intersects), id+' folded wall')
   if(id.includes('-')){
+    containment(network,lumen.inside)
     const bed=network.mesentery!
     const circulation=branches[bed.index]
     const first=circulation.stations[bed.fork]
@@ -234,7 +288,7 @@ function continuity(network: VascularModel, vessels: Mesh[]) {
   }
   const levels = Float32Array.from(branches, e => exposure(e.index, .01, 5, network.body))
   assert.ok(levels.some(v => v > 0))
-  perfuse(network, 3, null, levels)
+  perfuse(network, 3, null, {levels})
   const first = network.signal.array.slice()
   const {address,signal,offsets,exchange,beds}=network
   const countMain=branches.length
@@ -269,8 +323,8 @@ function continuity(network: VascularModel, vessels: Mesh[]) {
     const expected = 1-Math.exp(-2.8*levels[index])
     assert.ok(Math.abs(network.signal.getY(network.address.getX(vertex))-expected) < 1e-6, id+' misplaced tracer '+index)
   }
-  perfuse(network, 3.6, null, levels)
+  perfuse(network, 3.6, null, {levels})
   assert.ok(network.signal.array.some((v,i) => i%4===0 && Math.abs(v-first[i])>.001), id+' stationary blood')
-  perfuse(network, 3, null, levels)
+  perfuse(network, 3, null, {levels})
   assert.ok(network.signal.array.every((v,i) => Number.isFinite(v) && v===first[i]), id+' inconsistent seek')
 }

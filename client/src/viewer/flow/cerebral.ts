@@ -4,12 +4,13 @@ import {
 } from 'three'
 import type { Vitals } from '../../simulation/vitals.ts'
 import { field,type scan } from './scan.ts'
-import { markers, capillaryMarkers, type Concentrations } from './markers.ts'
+import { distribution,markers,capillaryMarkers,type Concentrations } from './markers.ts'
 import { pial,territory } from './pial.ts'
-import { particles } from './particles.ts'
+import { parcelField } from './volume.ts'
 import type { Anatomy } from '../atlas/assets.ts'
 import { ease } from '../atlas/journey.ts'
 import { bedFrame, plexus, type Sample } from './plexus.ts'
+import { attenuation } from './particles.ts'
 import { perfuse } from './streams.ts'
 import { perforator,vesselMaterial } from './perforator.ts'
 
@@ -79,17 +80,20 @@ export function cerebral(body:Anatomy,brain:Anatomy,sampled?:Sample,volume?:Retu
   const route=cerebralRoute(body,brain,sampled)
   const areas=[true,false].map(left=>territory(network,brain.parts.get('cortex')!,route,left))
   const map=perforator(network,route,areas)
-  const macro=new Mesh(map.wall,vesselMaterial(false))
-  const micro=new Mesh(map.tube,vesselMaterial(true))
+  const stem=capillaryMarkers(route)
+  const start=network.branches.length
+  const capillaries=start+areas.length
+  const fieldSize=6*distribution[network.body].length+180*areas.length+stem.transit.capacity('plasma',16)
+  const dots=parcelField(fieldSize,.008)
+  const macro=new Mesh(map.wall,vesselMaterial(dots))
+  const micro=new Mesh(map.tube,vesselMaterial(dots,capillaries))
   macro.scale.setScalar(1e-6)
   micro.scale.setScalar(1e-6)
   const scene=new Group()
   micro.renderOrder=1
-  const stem=capillaryMarkers(route)
-  const dots=particles(1536+stem.transit.capacity('plasma',16),false)
-  const trees=areas.map((area,i)=>pial(area,route,map.ends[i]))
+  const trees=areas.map((area,i)=>pial(area,route,map.ends[i],dots,start+i))
   scene.add(...trees.map(t=>t.scene))
-  scene.add(macro,micro,dots.points)
+  scene.add(macro,micro)
   const tissue=volume&&route.projection&&field(volume,route.world.clone().multiply(route.projection),true)
   if(tissue)scene.add(tissue.mesh)
   const projected=new Vector3()
@@ -104,7 +108,7 @@ export function cerebral(body:Anatomy,brain:Anatomy,sampled?:Sample,volume?:Retu
     macro.material.uniforms.extent.value=extent
     macro.visible=macro.material.uniforms.alpha.value>.001
     if(macro.visible) {
-      perfuse(network,clock,null,s?.levels,s?.products,vital)
+      perfuse(network,clock,null,s,vital)
       map.refresh()
     }
     const u=micro.material.uniforms
@@ -112,22 +116,23 @@ export function cerebral(body:Anatomy,brain:Anatomy,sampled?:Sample,volume?:Retu
     u.span.value=span
     u.extent.value=extent
     u.alpha.value=ease(depth,.65,.87)*(.54+.46*focus)
-    u.parent.value=s?1-Math.exp(-2.8*s.levels[route.bed.index]):0
-    u.product.value=s?.products?1-Math.exp(-2.8*s.products[route.bed.index]):0
-    dots.begin(renderer.domElement.height,renderer.getPixelRatio(),6.5,14,ease(depth,.65,.85))
-    for(const tree of trees)tree.update(vital,span,ease(depth,.66,.86),macro.material.uniforms.alpha.value,extent,s,dots.add)
+    u.parent.value=attenuation(s?.levels[route.bed.index]??0)
+    u.product.value=attenuation(s?.products?.[route.bed.index]??0)
+    dots.begin()
+    for(const [i,tree]of trees.entries())tree.update(vital,span,ease(depth,.66,.86),macro.material.uniforms.alpha.value,extent,s,
+      (p,r,k,product=0)=>dots.add(p,r,r,k,product,start+i))
     if(s) {
-      const emit=(q:Vector3,size:number,k:number,product=0)=>{
+      const emit=(q:Vector3,r:number,k:number,product=0,channel=capillaries)=>{
         const distance=Math.abs(projected.copy(q).project(camera).z)*.5*extent
         const fade=1-ease(distance/Math.max(span,.00045),.53,2.93)
-        if(fade>.004)dots.add(q,size,k*fade,product)
+        if(fade>.004)dots.add(q,r,r,k*fade,product,channel)
       }
-      if(macro.visible)markers(network,s,vital,(p,r,k,product)=>{
-        emit(route.transform.toBrain(p),1.91*r,k*macro.material.uniforms.alpha.value,product)
+      if(macro.visible)markers(network,s,vital,(p,r,k,product,index)=>{
+        emit(route.transform.toBrain(p),route.transform.ratio*r,k,product,index)
       },6,map.cerebral)
       stem.draw(clock,span,s,emit)
     }
-    dots.end()
+    dots.resolve(renderer,camera,out)
     const was=renderer.autoClear
     renderer.autoClear=false
     renderer.setRenderTarget(out)

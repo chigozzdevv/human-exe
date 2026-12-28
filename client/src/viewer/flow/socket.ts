@@ -47,26 +47,23 @@ function select(points:Vector3[],rings:number[][],branch:Branch,guide:Vector3,ph
   return selected
 }
 
+function faceIndex(index:number[],rim:number[]){
+  for(let i=0;i<index.length;i+=3)if(index[i]===rim[0]&&index[i+1]===rim[1]&&index[i+2]===rim[2]){
+    return i
+  }
+  throw Error('Missing artery or vein opening')
+}
+
 export function outletAt(branch:Branch,guide:Vector3,wall:Surface,labels:number[],rings:number[][],phase?:number){
   const {points,index}=wall
   const {k,opening}=select(points,rings,branch,guide,phase)
   const {center,n,rim,radius}=opening
+  const start=faceIndex(index,rim)
   const a=branch.stations[k].p,b=branch.stations[k+1].p
-  const unit=b.clone().sub(a)
-  const f=Math.min(.98,Math.max(.02,unit.dot(center.clone().sub(a))/unit.lengthSq()))
-  let low=branch.phaseAt(k),high=branch.phaseAt(k+1)
-  for(let i=0;i<35;i++){
-    const m=(low+high)/2
-    if(branch.stationAt(m)<k+f)low=m
-    else high=m
-  }
-  const t=(low+high)*.5,p=new Vector3(),r=branch.sample(t,p)
-  let start=-1
-  for(let i=0;i<index.length;i+=3)if(index[i]===rim[0]&&index[i+1]===rim[1]&&index[i+2]===rim[2]){
-    start=i
-    break
-  }
-  if(start<0)throw Error('Missing artery or vein opening')
+  const axis=b.clone().sub(a)
+  const f=Math.min(.98,Math.max(.02,axis.dot(center.clone().sub(a))/axis.lengthSq()))
+  const station=k+f,p=new Vector3()
+  branch.sampleAt(station,p)
   function cut(circle:number[]){
     const count=circle.length
     const nearest=rim.map((j,i)=>{
@@ -91,5 +88,5 @@ export function outletAt(branch:Branch,guide:Vector3,wall:Surface,labels:number[
       labels.push(branch.index)
     }
   }
-  return {branch,p,t,r,center,n,radius:Math.min(.000465,radius*.79),cut}
+  return Object.freeze({branch,p,t:branch.phaseAt(station),center,n,radius:Math.min(.000465,radius*.79),cut})
 }

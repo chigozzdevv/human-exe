@@ -6,6 +6,7 @@ import { contour } from './capillaries.ts'
 export const entrance=-1250
 export const mouth=-109
 export const inletRadius=135
+export const liningRadius=(direction:Vector3)=>contour(direction)-6.92
 const recesses=5,sections=5,arc=12,rows=10,width=recesses*arc,length=sections*rows
 const turn=2*Math.PI
 
@@ -91,19 +92,18 @@ export function airspace(){
   const direction=new Vector3()
   const start=Math.asin(44/117.6)
   const lining=points.length
-  const thickness=6.92
   for(let i=1;i<52;i++){
     const t=i/52,theta=start+(Math.PI-start)*t
     const row=rim.map((_,j)=>{
       const a=meridian(j)
       direction.set(Math.sin(theta)*Math.cos(a),Math.sin(theta)*Math.sin(a),-Math.cos(theta))
-      const r=contour(direction)-thickness
+      const r=liningRadius(direction)
       return vertex(a,r*direction.z,r*Math.sin(theta))
     })
     band(rim,row)
     rim=row
   }
-  seal(rim,vertex(0,contour(direction.set(0,0,1))-thickness,0))
+  seal(rim,vertex(0,liningRadius(direction.set(0,0,1)),0))
   return {...wall,inlet,neck,lining}
 }
 

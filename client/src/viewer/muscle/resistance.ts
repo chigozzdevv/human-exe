@@ -1,5 +1,7 @@
 import { Matrix4,Vector3 } from 'three'
 import type { Medicine } from '../../simulation/medicine/index.ts'
+import { local as concentrationAt } from '../../simulation/regional.ts'
+import { attenuation } from '../flow/particles.ts'
 import type { Vitals } from '../../simulation/vitals.ts'
 import { approach,ease,type Framing } from '../atlas/journey.ts'
 import type { VascularModel } from '../flow/routes.ts'
@@ -55,8 +57,8 @@ export function resistanceVisit(net:VascularModel,base:Framing,aspect:number,m:M
   const view=approach(frame,position,size,timing)
   const pose=orientation({...view,roll:frame.roll},world,-.179+.227*focus,.078+.126*focus,timing)
   const ligand=membraneFrame(receptor).ligand
-  const amount=m.levels[supply.supply.branch.index]
-  const strength=binding&&!locked?ease(t,.19,.279)*(1-Math.exp(-35*amount))*(1-ease(t,.69,.779)):0
+  const {parent}=concentrationAt(m,supply.supply.branch.index,supply.supply.t)
+  const strength=binding&&!locked?ease(t,.19,.279)*attenuation(parent)*(1-ease(t,.69,.779)):0
   const distance=16*(1-ease(t,.288,.696))*sizeFactor(pose.span*1e6)
   const local=world.clone().invert()
   const particle=ligand.clone().addScaledVector(new Vector3(-.56,1,.035),distance*1e4)

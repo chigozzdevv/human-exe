@@ -56,7 +56,7 @@ test('all recorded cardiac outputs reach the circulation, including exercise and
       if(trace.oral)continue
       drugs++
       const pump=drive(trace,event.depiction!.timing!)
-      for(const [j,t]of trace.time.entries())verify(pump(trace.sample(t)),trace.series.cardiac.values[j])
+      for(const [j,t]of trace.time.entries())verify(pump(trace.sample(t,'female')),trace.series.cardiac.values[j])
     } else if(Object.hasOwn(transports[e.recording]??{},'profiles'))for(const index of tracks.keys()){
       const run=resolve(id,index).model()
       assert.ok(run.track)

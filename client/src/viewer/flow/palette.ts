@@ -30,10 +30,12 @@ export function palette(sections:number[][][],count:number,beds:Exchange[],verti
   }
   if(next>65536)throw Error('Vascular signal table exceeds 16-bit addressing')
   const rows=Math.ceil(next/256)
-  const values=new Float32Array(256*rows*4)
-  const signal=new BufferAttribute(values,4)
-  const texture=new DataTexture(values,256,rows,RGBAFormat,FloatType)
-  return {address,exchange,signal,texture,offsets,pulses}
+  const length=256*rows*4
+  const values=new Float32Array(length*2)
+  const signal=new BufferAttribute(values.subarray(0,length),4)
+  const tracer=new BufferAttribute(values.subarray(length),4)
+  const texture=new DataTexture(values,256,2*rows,RGBAFormat,FloatType)
+  return {address,exchange,signal,tracer,texture,offsets,pulses}
 }
 
 export const samplePalette=`
@@ -47,5 +49,8 @@ export const samplePalette=`
     vec4 at=readStation(i);
     if(fract(offset)>0.)at=mix(at,readStation(i+1),fract(offset));
     return at;
+  }
+  vec4 mixtureAt(float offset){
+    return perfusion(offset+float(128*textureSize(bloodField,0).y));
   }
 `

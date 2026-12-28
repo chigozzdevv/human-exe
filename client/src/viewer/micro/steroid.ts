@@ -6,7 +6,7 @@ import type { Axis } from '../../simulation/rhythm.ts'
 import type { anchor } from '../pelvis/axis.ts'
 import { ease } from '../atlas/journey.ts'
 import { erythrocyte } from '../flow/erythrocyte.ts'
-import { fraction, particles, scatter, seed } from '../flow/particles.ts'
+import { fraction, suspension, scatter, seed } from '../flow/particles.ts'
 import { cellular } from './tissue.ts'
 import { liningMesh } from './lining.ts'
 import { slide, point, type Slide } from './slide.ts'
@@ -122,7 +122,7 @@ export function steroidView(kind:Tissue,{bed,link}:ReturnType<typeof anchor>){
     s.line(line,.067+.097*seed(j),reticular,72,5)
   }
   const red=s.group(22,s.membrane(0xb91128,.12,1,.64),erythrocyte(21))
-  const solute=particles(570)
+  const solute=suspension(570)
   const center=point(),p=point()
   s.scene.add(solute.points)
   function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,phase:number,vital:Vitals,axis:Axis){
@@ -131,7 +131,7 @@ export function steroidView(kind:Tissue,{bed,link}:ReturnType<typeof anchor>){
     const transit=(volume-link.arrival)/link.duration
     const offset=transit*.011
     red.reset()
-    solute.begin(renderer.domElement.height,renderer.getPixelRatio(),1.3,13)
+    solute.begin(renderer.domElement.height,renderer.getPixelRatio(),0,13)
     for(let i=0;i<22;i++) {
       const x=211*(fraction((i+seed(i)*.15)/22+offset)-.5)
       red.add(x,bend(x),depth(x),.92,.83,.93,i+.13*clock,.17*Math.cos(i+clock),1.26+.36*Math.sin(1.35*i+clock))

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { OrthographicCamera, Quaternion, Triangle, Vector3, type Points, type WebGLRenderer } from 'three'
+import { OrthographicCamera, Quaternion, Triangle, Vector3 } from 'three'
 import { directed } from '#events'
 import { session, type Body } from '#player'
 import { reply } from '#assistant'
@@ -22,7 +22,7 @@ import { surface } from '../../scripts/alignment/surface.ts'
 import { circulationView,passageLight } from '../../src/viewer/flow/course.ts'
 import { guided } from '../../src/viewer/atlas/passage.ts'
 import { frameCamera } from '../../src/viewer/atlas/journey.ts'
-import { landmarks, tracerField } from '../../src/viewer/flow/tracer.ts'
+import { landmarks } from '../../src/viewer/flow/tracer.ts'
 import { receptorFrame } from '../../src/viewer/micro/lipid.ts'
 import { demethylation } from '../../src/viewer/flow/receptor.ts'
 import { closeup } from '../../src/viewer/flow/windows.ts'
@@ -38,17 +38,14 @@ for(const body of ['female','male'] as const) {
   test(body+' digestive markers stay in place while inspecting, changing edit and restoring', async()=>{
     const id='anatomy-'+body
     const a=await prepare(Uint8Array.from(gunzipSync(readFileSync('assets/'+id+'.bin.gz'))).buffer,id,scaffold)
-    let points: number[][]=[]
-    const field=tracerField({
-      domElement:{height:720}, getPixelRatio:()=>1, setRenderTarget(){},
-      render(mesh:Points) {
-        const {drawRange,attributes}=mesh.geometry
-        points=Array.from({length:drawRange.count},(_,i)=>new Vector3().fromBufferAttribute(attributes.position,i).toArray())
-      },
-    } as unknown as WebGLRenderer)
     const sample=(p:ReturnType<typeof session>)=>{
       const f=p.current(), s=coffeeTransport(f)
-      field.draw(a,new OrthographicCamera(),null,s)
+      const points:number[][]=[]
+      digestiveTrace(a.digestive!,s,(q,size,alpha,region)=>{
+        assert.ok(size>0&&alpha>0&&alpha<=1)
+        assert.ok(region!=null&&Number.isInteger(region)&&region>=0&&region<=3)
+        points.push([...q.toArray(),size,alpha,region])
+      })
       assert.equal(points.length,125)
       const regions=['esophagus','stomach','small_intestine'].map(key=>points.filter(x=>a.bounds.get(key)!.containsPoint(new Vector3(...x))).length)
       return {points,regions,values:f.values}
@@ -71,7 +68,7 @@ for(const body of ['female','male'] as const) {
       assert.deepEqual(sample(p),held)
       longer.jump(p.current().minutes)
       assert.deepEqual(sample(longer),held)
-    } finally {field.dispose(); a.dispose()}
+    } finally {a.dispose()}
   })
 
   test(body+' swallow and portal route stay registered on both atlas resolutions',async()=>{
@@ -159,6 +156,20 @@ for(const body of ['female','male'] as const) {
           })
         }
         assert.ok(visible>=12&&particles>100)
+        for(const ratio of [.48,1.5]){
+          const ticks=Math.ceil(30*(bowel.end-bowel.start))
+          let prior
+          for(let i=Math.floor(ticks/2);i<=ticks;i++){
+            const progress=i/ticks,phase=intestinalPhase(progress)
+            const view=guided(a,base,{...frame,view:'gut',progress},ratio)
+            if(prior&&phase>.61){
+              assert.ok(view.span/prior.span<1.58,id+' excessive intestinal zoom')
+              const step=view.center.distanceTo(prior.center)/view.span
+              assert.ok(step<.36,id+' skipped venous segment at '+progress+' by '+step)
+            }
+            prior=view
+          }
+        }
 
         assert.deepEqual(steps.map(s=>s.branch.to),['liver','hepatic','ivc','ra','rv','trunk','rLung',
           'rAlveoli','la','lv','root','arch','archL','lCarotid','lBrain'])

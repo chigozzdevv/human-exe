@@ -128,7 +128,7 @@ export function parenchyma(buffer:ArrayBuffer){
   const field=section(scan,false),sample=section(scan,true)
   function show(parent:OrthographicCamera,site:Site,pose:RespiratoryPose,weight:number){
     const span=parent.top-parent.bottom
-    const intensity=weight*(1-ease(span,.006,.028))
+    const intensity=weight*(1-ease(span,.011,.039))
     field.mesh.visible=intensity>.001
     if(!field.mesh.visible)return
     const {camera,distance}=lens.align(parent,site,pose)

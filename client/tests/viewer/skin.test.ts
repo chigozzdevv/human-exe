@@ -2,15 +2,18 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { Mesh,OrthographicCamera, Vector3 } from 'three'
+import { OrthographicCamera, Vector3 } from 'three'
 import { surface,triangles,outerShell } from '../../scripts/alignment/surface.ts'
-import { taper } from '../../src/viewer/flow/taper.ts'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { frameCamera } from '../../src/viewer/atlas/journey.ts'
 import { microscope } from '../../src/viewer/microscope.ts'
 import { surfaceFit,skinPose } from '../../src/viewer/skin/fit.ts'
 import { dermalLoop } from '../../src/viewer/skin/plexus.ts'
+import { dermalTransport } from '../../src/viewer/skin/transport.ts'
 import { cutaneous } from '../../src/viewer/skin/index.ts'
+import { gland } from '../../src/viewer/skin/gland.ts'
+import { slide } from '../../src/viewer/micro/slide.ts'
+import { fraction,scatter } from '../../src/viewer/flow/particles.ts'
 import { readings } from '../../src/simulation/physiology.ts'
 import { library,find,resolve } from '#events'
 import { transports } from '#data'
@@ -18,6 +21,75 @@ import { interpret,reply } from '#assistant'
 import { session } from '#player'
 
 const len=(a:Vector3,b:Vector3)=>assert.ok(a.distanceTo(b)<1e-7)
+test('skin flow splits around the gland and carries patch and depot uptake into one return',()=>{
+  const network=dermalLoop(),transport=dermalTransport(network)
+  const {graph,routes,paths}=transport
+  const balance=graph.nodes.map(()=>0)
+  assert.equal(routes.length,network.bed.length+network.coil.length+network.branches.length)
+  for(const edge of graph.channels){
+    assert.ok(edge.flow>0&&graph.pressure[edge.start]>graph.pressure[edge.end])
+    balance[edge.start]-=edge.flow
+    balance[edge.end]+=edge.flow
+  }
+  for(const [i,v] of balance.entries())assert.ok(Math.abs(v-(i===0?-1:i===1?1:0))<1e-8)
+  const p=new Vector3(),q=new Vector3()
+  const visited=new Set<number>()
+  for(const route of routes){
+    assert.ok(route.fraction>0)
+    route.at(0,p)
+    len(network.origin,p)
+    for(let j=1;j<=1500;j++){
+      const {channel,radius}=route.at(j/1500,q)
+      assert.ok(radius>=5.19&&q.distanceTo(p)<30)
+      visited.add(channel)
+      p.copy(q)
+    }
+    len(network.exit,p)
+  }
+  assert.equal(visited.size,paths.length)
+  for(const patch of [false,true])for(let i=0;i<561;i++){
+    const port=transport.access(patch,i)
+    const entry=paths[port.at(0,p).channel-2].path
+    assert.ok(patch?network.bed.some(b=>entry===b.path):network.branches.includes(entry))
+    len(p,port.point)
+    port.at(1,p)
+    len(p,network.exit)
+  }
+  const blood=(clock:number)=>{
+    const cells:number[][]=[]
+    transport.perfuse(clock,p,(point,r,id)=>cells.push([...point.toArray(),r,id]))
+    assert.ok(cells.length>0&&cells.length<=2000)
+    return cells
+  }
+  const first=blood(1)
+  assert.notDeepEqual(blood(2),first)
+  assert.deepEqual(blood(1),first)
+})
+
+test('sweat follows the coiled duct, stops at zero secretion and retraces after a seek',()=>{
+  const slideView=slide(0x341b21),duct=gland(slideView)
+  const centers=duct.tube.path.getSpacedPoints(455),center=new Vector3()
+  function frame(released:number){
+    const packet:number[][]=[]
+    duct.carried({sweat:1230,released},(p,d,w)=>{
+      const t=fraction(scatter(packet.length)+released*.031)*455,i=Math.floor(t)
+      center.lerpVectors(centers[i],centers[i+1],t-i)
+      assert.ok(center.distanceTo(p)+d*.5<20)
+      assert.ok(w>0&&w<=1)
+      packet.push(p.toArray())
+    })
+    assert.equal(packet.length,207)
+    return packet
+  }
+  try{
+    duct.carried({sweat:0,released:40},()=>assert.fail('Stationary sweat is moving'))
+    duct.carried({},()=>assert.fail('No sweat record'))
+    const states=Array.from({length:11},(_,i)=>frame(i*231))
+    assert.notDeepEqual(states[0],states[1])
+    for(let i=10;i>=0;i--)assert.deepEqual(states[i],frame(i*231))
+  }finally{duct.dispose();slideView.dispose()}
+})
+
 for(const sex of ['female','male'])test(sex+' skin surface, gland supply, dermal loops and vein share a frame',async()=>{
   const lens=microscope(),camera=new OrthographicCamera()
   const base={center:new Vector3(),span:1.85,yaw:0,pitch:0,shift:0}
@@ -38,14 +110,21 @@ for(const sex of ['female','male'])test(sex+' skin surface, gland supply, dermal
         const {arterial,venous,frame}=site
         assert.ok(Math.abs(site.outline(0))<.01)
         for(let y=-32000;y<=32000;y+=31)assert.ok(Math.abs(site.outline(y))<5000)
-        const walls=[taper(site.inlet,t=>38e-6+.00064*(1-t)**1.54,128,13,2.6),
-          taper(site.outlet,t=>38e-6+.00069*t**1.54,128,13,-2.6)]
-        for(const shell of walls){
-          const faces=triangles(new Mesh(shell))
+        for(const {mesh,link,end,enter,sides} of tissue.seams){
+          const faces=triangles(mesh)
           assert.equal(faces.some(t=>skin.intersects(t)),false,'skin')
           for(const {name,wall}of structures)assert.equal(faces.some(t=>wall.intersects(t)),false,name)
-          shell.dispose()
+          for(const attribute of ['position','normal']){
+            const a=link.getAttribute(attribute),b=end.getAttribute(attribute)
+            const vertex=(j:number)=>new Vector3().fromBufferAttribute(a,(enter?a.count-sides:0)+j)
+            const ring=Array.from({length:sides},(_,j)=>new Vector3().fromBufferAttribute(b,(enter?0:b.count-sides)+j))
+            const start=ring.findIndex(v=>v.equals(vertex(0)))
+            assert.notEqual(start,-1)
+            for(let j=0;j<sides;j++)len(vertex(j),ring[(start+j)%sides])
+          }
         }
+        assert.ok(network.feed.getTangent(0).transformDirection(frame).dot(site.inlet.getTangent(1))>.9999)
+        assert.ok(network.drain.getTangent(1).transformDirection(frame).dot(site.outlet.getTangent(0))>.9999)
         arterial.branch.sample(arterial.t,p)
         len(p,site.inlet.getPointAt(0))
         venous.branch.sample(venous.t,p)

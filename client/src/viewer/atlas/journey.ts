@@ -6,6 +6,7 @@ import type { View } from './state.ts'
 export const stops = ['body','brain','cutaway','lumen','wall','cortical'] as const
 export type Stop = typeof stops[number]
 export const lastStop = stops.length-1
+export const corticalBlend = {enter:[.32,.56],leave:[.31,.54]} as const
 const seconds = [1.42,1.32,1.45,1.18,1.32]
 const { clamp, lerp } = MathUtils
 export function ease(t: number, start = 0, end = 1) {
@@ -103,8 +104,8 @@ export function tourDepth(frame: Pick<Frame,'view'|'progress'|'inspecting'>) {
   if (inspecting) return view === 'cell' ? 5 : view === 'brain' ? 1 : 0
   if (view === 'blood') return ease(p,headward,1)
   if (view === 'brain') return 1+3.1*ease(p,.14,1)
-  if (view === 'cell') return 4.1+.9*ease(p,0,.42)
-  if (view === 'back') return 5-ease(p)
+  if (view === 'cell') return 4.1+.9*ease(p,0,corticalBlend.enter[0])
+  if (view === 'back') return 5-ease(p,corticalBlend.leave[1],1)
   if (view === 'wide') return 4*(1-ease(p,0,.95))
   return 0
 }

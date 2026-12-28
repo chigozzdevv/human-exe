@@ -6,7 +6,8 @@ import { Vector3 } from 'three'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { locate } from '../../src/viewer/endocrine/fit.ts'
 import { endocrine } from '../../src/viewer/endocrine/index.ts'
-import { secretoryBed } from '../../src/viewer/endocrine/granules.ts'
+import { granules,secretoryBed } from '../../src/viewer/endocrine/granules.ts'
+import { fraction,seed } from '../../src/viewer/flow/particles.ts'
 import { interpret,reply } from '#assistant'
 import { session } from '#player'
 import { resolve } from '#events'
@@ -24,6 +25,29 @@ function open(id:string) {
 function close(a:number,b:number,tol=1e-6){
   assert.ok(Math.abs(a-b)<tol,a+' vs '+b)
 }
+
+for(const organ of ['adrenal','pancreas'] as const)test(organ+' release and circulating hormone use separate signals',()=>{
+  const slide=granules(organ)
+  const {curves}=secretoryBed()
+  try{
+    slide.carried(3,{organ,activity:1,concentration:0},()=>assert.fail('Release is not a blood concentration'))
+    function samples(t:number){
+      const carried:number[][]=[]
+      slide.carried(t,{organ,activity:0,concentration:1},(p,w,k)=>{
+        const u=fraction(t*.258+seed(carried.length))
+        const center=curves[k].getPointAt(u)
+        assert.ok(p.distanceTo(center)+.49<6.48)
+        assert.equal(w,1)
+        carried.push(p.toArray())
+      })
+      assert.equal(carried.length,slide.capacity)
+      return carried
+    }
+    const frame=samples(7)
+    assert.notDeepEqual(samples(8),frame)
+    assert.deepEqual(samples(7),frame)
+  }finally{slide.dispose()}
+})
 
 for(const body of ['female','male'])test(body+' adrenal and pancreatic capillaries join anatomical branches at both resolutions',async()=>{
   const network=secretoryBed()

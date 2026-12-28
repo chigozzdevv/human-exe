@@ -9,7 +9,6 @@ import { resistanceVisit } from '../muscle/resistance.ts'
 import { circuitLight,circuitPose,plasmaPose } from '../medicine/circuit.ts'
 import { clearanceAt, intestinalPhase,transitAt,plasmaInlet } from '../../player/transit.ts'
 import { passageLight,organLight,renalLight } from '../flow/course.ts'
-import { vascularFlow } from '../medicine/transport.ts'
 import { endocrine,endocrinePose,closeup } from '../endocrine/index.ts'
 import { locate } from '../endocrine/fit.ts'
 import { cutaneous } from '../skin/index.ts'
@@ -62,9 +61,8 @@ export function createAtlas(renderer: WebGLRenderer) {
   const flight = journey()
   let pocket:ReturnType<typeof receptor>|undefined
   const breathingMotion=respiratoryPose()
-  const field=tracerField(renderer,breathingMotion)
+  const field=tracerField(renderer)
   const blood = streams(render.inner)
-  const solute = vascularFlow()
   const slides=microscope(renderer)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const cache = new Map<string,Anatomy>()
@@ -600,7 +598,9 @@ export function createAtlas(renderer: WebGLRenderer) {
         (vascular?.gastric!=null||med.site==='gland'||med.site==='stomach'&&med.from==='gland')?med:undefined
       const exit=conduit?.site==='gland'?conduit.phase>.665:conduit?.from==='gland'
       const escort=conduit?exit&&conduit.site==='stomach'?1-ease(conduit.phase,.41,.952):1:0
-      const exposure=digestive?(auto&&action?tissue!.gut:reveal(digestive,camera,surface,breathingMotion,tracer,auto))*(1-isolate)*
+      const drainage=fold?.site==='absorption'&&action?.next==='portal'?ease(fold.phase,.646,.772):
+        action?.site==='portal'&&action.from==='absorption'&&!action.locked?1:0
+      const exposure=digestive?(auto&&action?tissue!.gut*(1-.92*drainage):reveal(digestive,camera,surface,breathingMotion,tracer,auto))*(1-isolate)*
         (vascular?.gastric!=null?ease(vascular.gastric,.5,.87):1)*(1-.72*escort):0
       const levels=dye?.levels,products=dye?.products
       const directed=n===0&&auto&&!auto.inspecting&&!observation&&auto.pose.zoom<=1.05
@@ -663,6 +663,12 @@ export function createAtlas(renderer: WebGLRenderer) {
           :focus==='absorption'||focus==='gut'||focus==='lacteal'||focus==='portal'||focus==='blood'?1:0
         alimentary.update(renderer,camera,surface,exposure,clock,tracer,observation?.gut,expose)
       }
+      if(digestive){
+        const fill=fed?alimentary?.distention??0:0
+        const revision=digestive.storage.offset.version
+        for(const bed of a.vessels?.arbor?.beds??[])bed.update(fill,revision)
+        if(mesh!==a)for(const bed of mesh.vessels?.arbor?.beds??[])bed.update(fill,revision)
+      }
       const atlas=surface.focus==='pituitary'&&surface.surface==='glass'&&get(1)
       if(atlas&&(cortex?.body!==mesh||cortex.brain!==atlas))cortex=cortexLayer(mesh,atlas)
       const overlays=atlas?cortex?.parts:fed?alimentary?.moving:undefined
@@ -670,15 +676,15 @@ export function createAtlas(renderer: WebGLRenderer) {
         Math.max(chest,returning,regional,escort,exposure,filtration,ventilation,aperture,tissue?.liver??0,surface.focus?.startsWith('nerve_')?.5:0),detailWall,filtration>.42,pulmonary,physiology,stance,overlays,Math.max(escort,returning,regional,tracking?chest:0),layer)
       const pelvis=localView(surface.focus)&&surface.surface==='glass'
       if (n===0 && (!surface.focus||pelvis) && surface.surface!=='slice') {
-        const foreground=Math.max(tissue?.gut??0,tissue?.urinary??0)*(1-Math.max(tracking,regional))*(1-escort)
-        const strength = pelvis?1:tracer ? Math.min(1,.22+tracer.systemic*.07) : observation ? .88-.74*foreground : surface.system==='vessels' ? .94 : surface.system==='all' && surface.surface==='glass' ? .19 : 0
-        blood.draw(renderer,camera,a.vessels!,clock,strength*(1-isolate)*(1-immersion),surface.route,levels,out,products,physiology,stance,pump&&surface.surface==='glass'?viewHeart:0,pelvis?'pelvic':undefined,route,Math.max(filtration,interior,returning,regional,hepatic,foreground,escort),follow,observation?.effort?.load)
+        const foreground=Math.max((tissue?.gut??0)*(1-drainage),tissue?.urinary??0)*(1-Math.max(tracking,regional))*(1-escort)
+        const strength = pelvis?1:tracer||observation ? .95-.54*Math.max(foreground,exposure*(1-tracking)) : surface.system==='vessels' ? .94 : surface.system==='all' && surface.surface==='glass' ? .19 : 0
+        blood.draw(renderer,camera,a.vessels!,clock,strength*(1-isolate)*(1-immersion),surface.route,dye,out,physiology,stance,pump&&surface.surface==='glass'?viewHeart:0,pelvis?'pelvic':undefined,route,Math.max(aperture,filtration,interior,returning,regional,hepatic,foreground,escort,tracking),follow,observation?.effort?.load)
       }
       if(pulmonary) respiration?.draw(renderer,camera,out,physiology,(1-isolate)*(neuralChest?.55:1)*(1-lungPass*.36)*(link?.returning?returning*(1-ease(link.renal,0,.693)):1),neuralChest?null:surface.focus,med?med.site==='lungs'&&med.route==='inhaled'&&med.effect!=='aerosol':!air&&!!observation||lung,auto,action?.site,air,sac?.field,observation?.physiology)
       if(n===0 && observation && effort && effort.weight>.001)locomotor?.draw(renderer,camera,out,observation,effort,stance)
       if(n===0&&gland&&hormonal&&tissue?.hormone)hormonal.draw(renderer,camera,out,tissue.hormone,gland,clock)
       if(n===0&&lymph&&fat!=null&&tissue?.lymph)lymph.draw(renderer,camera,out,tissue.lymph,clock,fat)
-      if(n===0&&skin&&cuticle)cuticle.draw(renderer,camera,out,skin,clock)
+      if(n===0&&skin&&cuticle)cuticle.draw(renderer,camera,out,skin,clock,dye)
       if (digestive && exposure>.001)alimentary?.draw(renderer,camera,out)
       if(n===0 && isolate<1) {
         const show=neuralView(surface,pose.span,observation)
@@ -689,11 +695,15 @@ export function createAtlas(renderer: WebGLRenderer) {
           nerves.draw(renderer,camera,out,show,physiology,observation,stance,reduced.matches?0:clock,mesh,fill)
         }
       }
-      if (filtration>.001) urine?.draw(renderer,camera,out,surface,filtration,clock,tracer,med,observation?.filtration,!!corpuscle,dye)
+      if(filtration>.001){
+        const study=observation?.exposure
+        const ratio=study?.spec.process==='urine'?study.strength.urine??undefined:undefined
+        urine?.draw(renderer,camera,out,surface,filtration,clock,tracer,med,observation?.filtration,!!corpuscle,dye,ratio)
+      }
       if(corpuscle&&tuft&&renalField)urine?.detail(renderer,out,camera,clock,tuft,renalField,false)
       const urinary=n===0 && filtration>.001 && urinaryPart(surface.focus)
       if(urinary)
-        blood.draw(renderer,camera,a.vessels!,clock,.87*filtration,null,levels,out,products,physiology,stance,0,'urinary')
+        blood.draw(renderer,camera,a.vessels!,clock,.87*filtration,null,dye,out,physiology,stance,0,'urinary')
       if(n===0&&(pelvis||urinary)){
         plexus??=localPerfusion(body,render.inner)
         plexus.draw(renderer,camera,out,physiology,urinary?'urinary':'pelvic',urinary?filtration:1-isolate,levels,products)
@@ -706,12 +716,8 @@ export function createAtlas(renderer: WebGLRenderer) {
         }else head?.draw(renderer,camera,out,depth,clock,physiology,dye)
       }
       if(viewHeart>.001 && surface.surface!=='surface' && pump) {
-        pump.draw(renderer,camera,out,physiology,viewHeart,surface.surface==='slice'?frame.cut:2)
+        pump.draw(renderer,camera,out,physiology,viewHeart,surface.surface==='slice'?frame.cut:2,dye)
       }else if(n===0&&dye)pump?.align(physiology)
-      if(dye && n===0 && !surface.focus && surface.surface!=='slice' && (surface.system==='all'||surface.system==='vessels'))
-        solute.draw(renderer,camera,out,a,dye,physiology,exposure,med,(1-isolate)*(1-immersion)*(1-.84*interior),observation?.gut,stance,pump,route)
-      if (tracer && !surface.focus && surface.surface!=='slice' && (surface.system==='all'||surface.system==='vessels'))
-        field.draw(a,camera,out,tracer,n===0?exposure*(1-corpuscle):1-isolate,n===0?alimentary?.perfusion.value:0)
     }
     function vessel() { detail!.draw(depth,clock,w,h,auto,tracer,reduced.matches?undefined:head,get(5)?.cortex) }
     function base() {
@@ -724,7 +730,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       else if (depth===5 && auto && (auto.view==='receptor'||auto.view==='adenosine')) {
         pocket??=receptor(renderer)
         const t = reduced.matches || auto.inspecting ? 1 : pocketDepth(auto)
-        crossing.mix(() => pocket!.draw(auto,t,reduced.matches),out => paint(5,out),1-ease(t,.37,.92))
+        crossing.mix(() => pocket!.draw(auto,t,reduced.matches),out => paint(5,out),1-ease(t,.16,.92))
       } else crossing.mix(vessel,out => paint(5,out),ease(depth,4.43,4.57))
     }
     try {
@@ -753,7 +759,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       } else if(skin&&cuticle&&dermal?.detail&&bodyFrame&&auto) {
         const {a,pose}=bodyFrame
         const camera=crossing.place(a,pose,0,w/h,false,pose.center,auto.pose)
-        crossing.mix(base,out=>cuticle!.detail(renderer,camera,out,skin,clock),dermal.detail,true)
+        crossing.mix(base,out=>cuticle!.detail(renderer,camera,out,skin,clock,dye),dermal.detail,true)
       } else if(lens) {
         const under=lens.under
         crossing.mix(under?()=>under(null):base,lens.render,lens.weight,true)
@@ -902,7 +908,6 @@ export function createAtlas(renderer: WebGLRenderer) {
     pocket?.dispose()
     field.dispose()
     slides.dispose()
-    solute.dispose()
     blood.dispose()
     crossing.dispose()
     render.dispose()

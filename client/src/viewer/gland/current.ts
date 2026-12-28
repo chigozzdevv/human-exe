@@ -1,7 +1,7 @@
 import { SphereGeometry,Vector3,type WebGLRenderer } from 'three'
 import { ease } from '../atlas/journey.ts'
 import { erythrocyte } from '../flow/erythrocyte.ts'
-import { fraction,particles,scatter,seed } from '../flow/particles.ts'
+import { attenuation,density,fraction,suspension,scatter,seed } from '../flow/particles.ts'
 import type { Slide } from '../micro/slide.ts'
 import type { Supply } from './join.ts'
 import { transit } from './transit.ts'
@@ -16,7 +16,7 @@ export function current(s:Slide,bed:Bed,connector:Supply){
   const red=s.membrane(0xb71027,.13,1,.57)
   const cells=s.group(parcels.length,red,erythrocyte(18))
   const distant=s.group(parcels.length,red,new SphereGeometry(1,8,5))
-  const solute=particles(parcels.length)
+  const solute=suspension(parcels.length)
   const p=new Vector3()
   s.scene.add(solute.points)
   function draw(renderer:WebGLRenderer,clock:number,span:number,level:number,bend:(v:Vector3)=>Vector3){
@@ -24,8 +24,8 @@ export function current(s:Slide,bed:Bed,connector:Supply){
     const group=wide>.64?distant:cells
     cells.reset()
     distant.reset()
-    const signal=-Math.expm1(-4.28*level)
-    solute.begin(renderer.domElement.height,renderer.getPixelRatio(),4.7+2.1*wide,18)
+    const signal=attenuation(level)
+    solute.begin(renderer.domElement.height,renderer.getPixelRatio(),0,18)
     for(let i=0;i<parcels.length;i++){
       const {path,start}=parcels[i]
       const t=fraction(start+clock/path.duration)*path.duration
@@ -41,7 +41,7 @@ export function current(s:Slide,bed:Bed,connector:Supply){
         bend(p)
         const distal=ease(r,8,16)
         const visible=1-.626*wide*(1-distal)
-        solute.add(p,2.64+3.24*distal,signal*visible*(.72+.34*seed(i*31)))
+        solute.add(p,2.64+3.24*distal,density(signal,i)*visible*(.72+.34*seed(i*31)))
       }
     }
     solute.end()

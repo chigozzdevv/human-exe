@@ -1,5 +1,5 @@
 import { Triangle,Vector3,type Mesh,type OrthographicCamera,type WebGLRenderer,type WebGLRenderTarget } from 'three'
-import { particles,seed } from './particles.ts'
+import { suspension,seed } from './particles.ts'
 
 export function columns(mesh:Mesh) {
   const {index,attributes:{position}}=mesh.geometry
@@ -38,10 +38,10 @@ export function columns(mesh:Mesh) {
 export function ventricles(mesh:Mesh) {
   const volume=columns(mesh)
   if(!volume.length)throw RangeError('Ventricular space unavailable')
-  const dye=particles(volume.length,false)
+  const dye=suspension(volume.length)
   const p=new Vector3()
   function draw(renderer:WebGLRenderer,camera:OrthographicCamera,out:WebGLRenderTarget|null,clock:number,level:number) {
-    dye.begin(renderer.domElement.height,renderer.getPixelRatio(),1.7,8.4)
+    dye.begin(renderer.domElement.height,renderer.getPixelRatio(),0,8.4)
     for(const [i,{y,z,left,right}] of volume.entries()){
       const u=.5+.406*Math.sin(2.54*clock+i*2.4+.33*Math.cos(5.3*clock+i))
       p.set(left+u*(right-left),y,z)

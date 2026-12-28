@@ -4,10 +4,12 @@ import {
   type Matrix4, type OrthographicCamera, type WebGLRenderer, type WebGLRenderTarget,
 } from 'three'
 import type { Vitals } from '../../simulation/vitals.ts'
-import { airStream,type Aerosol } from './aerosol.ts'
+import { airSites,airStream,streamCount,suspendedDroplet,type Aerosol } from './aerosol.ts'
+import { liningRadius } from './acini.ts'
 import { microscope } from '../microscope.ts'
 import { ease } from '../atlas/journey.ts'
 import { fraction, particles, scatter, seed } from '../flow/particles.ts'
+import { parcelField,sampleLumen } from '../flow/volume.ts'
 import { erythrocyte } from '../flow/erythrocyte.ts'
 import { plexus } from './plexus.ts'
 import { microscopicWall,redCells } from './passage.ts'
@@ -18,10 +20,12 @@ import { parenchyma } from './parenchyma.ts'
 export const gasColors=[[.37,.88,.99],[1,.48,.19]]
 const dark=new Color(0x831129),bright=new Color(0xec3525)
 
-function tissue(wall=false) {
+function tissue(field?:ReturnType<typeof parcelField>['uniforms']) {
+  const wall=!field
   const mat=new ShaderMaterial({
     transparent:true,depthWrite:true,side:wall?FrontSide:DoubleSide,
-    uniforms:{fill:{value:.4},oxygen:{value:1},zoom:{value:0},vascular:{value:wall?1:0}},
+    defines:wall?{}:{AIRSPACE:1},
+    uniforms:{...field,fill:{value:.4},oxygen:{value:1},zoom:{value:0},vascular:{value:wall?1:0},inhaled:{value:false},range:{value:1}},
     vertexShader:`
       attribute float station;
       varying float progress;
@@ -33,6 +37,11 @@ function tissue(wall=false) {
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:noise+lobules+`
+      #ifdef AIRSPACE
+      ${sampleLumen}
+      uniform bool inhaled;
+      uniform float range;
+      #endif
       varying vec3 pos,n;
       varying float progress;
       uniform float fill,oxygen,zoom,vascular;
@@ -71,6 +80,11 @@ function tissue(wall=false) {
           color+=.074*ridge*vec3(.79,.62,.44)+highlight(norm)*(.28+.22*zoom);
           color+=vec3(.092,.057,.054)*rim;
           alpha=.82+.11*rim+.05*grain;
+          #ifdef AIRSPACE
+          vec2 solute=suspended(range,0.);
+          vec3 tint=inhaled?vec3(.94,.47,.155):mix(vec3(.09,.72,.95),vec3(.93,.23,.056),solute.y);
+          color=mix(color,tint,solute.x*(.83-.52*rim));
+          #endif
         }
         gl_FragColor=vec4(color,alpha);
         #include <colorspace_fragment>
@@ -83,7 +97,8 @@ function tissue(wall=false) {
 export function alveolus() {
   const net=plexus().bed
   const scene=new Scene(),lens=microscope()
-  const surface=new Mesh(new BufferGeometry(),tissue())
+  const air=parcelField(airSites.length+streamCount,225)
+  const surface=new Mesh(new BufferGeometry(),tissue(air.uniforms))
   const fog=new FogExp2(0x18212c,.0016)
   scene.fog=fog
   scene.background=fog.color
@@ -94,7 +109,7 @@ export function alveolus() {
   const matrix=new Object3D(),axis=new Vector3(0,1,0)
   const color=new Color()
   const links=net.edges.map(({a,b},i)=>({a:net.joints[a],b:net.joints[b],r:4.47+scatter(i)*.42}))
-  const wall=new Mesh(new BufferGeometry(),tissue(true))
+  const wall=new Mesh(new BufferGeometry(),tissue())
   const nuclei=new InstancedMesh(new SphereGeometry(1,12,8),new MeshStandardMaterial({roughness:.53,color:0xa1637b}),Math.ceil(net.joints.length/4))
   for(let i=0;i<net.joints.length;i+=4) {
     const p=net.joints[i]
@@ -122,16 +137,16 @@ export function alveolus() {
     blood.frustumCulled=false
     scene.add(blood)
   }
-  const gases=particles(1040,false,gasColors)
-  const aerosol=particles(1040,false)
+  const gases=particles(900,true,gasColors,undefined,true)
+  gases.points.renderOrder=1.5
   surface.renderOrder=1
   wall.renderOrder=2
-  scene.add(surface,wall,nuclei,gases.points,aerosol.points)
+  scene.add(surface,wall,nuclei,gases.points)
   const field=parenchyma()
   scene.add(light,rim,new HemisphereLight(0xffebe4,0xaf8396,1.61))
   const focal=net.joints[net.front]
   const nearest=links.slice().sort((a,b)=>a.a.distanceToSquared(focal)-b.a.distanceToSquared(focal))
-  const sites=Array.from({length:900},(_,i)=>{
+  const sites=Array.from({length:airSites.length},(_,i)=>{
     const local=i%4<=1
     const {a,b}=local?nearest[Math.floor(19*scatter(i))]:links[Math.floor(scatter(i)*links.length)]
     return a.clone().lerp(b,seed(i))
@@ -143,6 +158,8 @@ export function alveolus() {
     const zoom=1-ease(span,63,292)
     const stretch=frame.getMaxScaleOnAxis()*1e6
     surface.material.uniforms.zoom.value=zoom
+    surface.material.uniforms.inhaled.value=!!inhaled
+    surface.material.uniforms.range.value=camera.far-camera.near
     surface.material.uniforms.fill.value=Math.max(0,Math.min(1,(stretch-.86)*1.96))
     const oxygen=lung.oxygen,carbon=lung.carbon
     const available=Math.max(0,Math.min(1,state.measured?(state.measured.saturation-.74)/.24:(oxygen.capillary-.125)/.072))
@@ -171,29 +188,25 @@ export function alveolus() {
     blood.count=visible
     blood.instanceMatrix.needsUpdate=true
     if(blood.instanceColor)blood.instanceColor.needsUpdate=true
-    gases.begin(renderer.domElement.height,renderer.getPixelRatio(),2.2,18)
-    aerosol.begin(renderer.domElement.height,renderer.getPixelRatio(),2.7,17)
+    gases.begin(out?.height??renderer.domElement.height,renderer.getPixelRatio(),0,18)
+    air.begin()
     if(span>344){
       const inverse=attached.frame.clone().invert()
       const visible=ease(span,344,1160)
       airStream(attached,lung,inhaled,(point,size,alpha,kind)=>{
         point.applyMatrix4(inverse)
         if(point.z<Math.min(-1360,-span*1.7))return
-        const layer=inhaled?aerosol:gases
-        layer.add(point,size*1e6,alpha*visible,kind)
+        air.add(point,size*1e6,size*1e6/.57,alpha*visible,kind,0)
       })
     }
     const face=camera.getWorldDirection(new Vector3()).negate()
-    for(const [i,q] of sites.entries()) {
+    for(const [i,q] of (inhaled?airSites:sites).entries()) {
       if(q.dot(face)<0) continue
       if(inhaled) {
         const cloud=inhaled.strength[attached.side==='left'?'air.alveoliL':'air.alveoliR']
         if(!(cloud>0))continue
-        const u=fraction(seed(i)+lung.volume*.00066)
-        v.copy(q).setLength(q.length()-5-21*(1-u)**2)
-        w.set(Math.cos(i*1.34+u*8),Math.sin(u*4+i),Math.sin(i+u*8))
-        v.addScaledVector(w,1.6)
-        aerosol.add(v,1.25+scatter(i),cloud**.61*(.46+scatter(i+48))*(i%4<=1?zoom*.81:1))
+        const drop=suspendedDroplet(q,i,lung.volume,cloud,v)
+        air.add(v,drop.diameter,drop.r,drop.opacity,0,0)
         continue
       }
       const gas=i%2?carbon:oxygen
@@ -204,10 +217,13 @@ export function alveolus() {
       v.copy(q).setLength(q.length()-14+15*u)
       w.set(Math.sin(6*phase+i),Math.cos(i*24.7+phase*8),Math.sin(i*3.2))
       v.addScaledVector(w,1+2*(1-u))
-      gases.add(v,1.24+seed(i),strength*(i%4<=1?zoom*.34:1),i%2)
+      const opacity=strength*(i%4<=1?zoom*.34:1)
+      const r=liningRadius(v)
+      if(v.length()<r)air.add(v,1.24+seed(i),r,opacity,i%2,0)
+      else gases.add(v,1.24+seed(i),opacity,i%2)
     }
     gases.end()
-    aerosol.end()
+    air.resolve(renderer,camera,out)
     renderer.setRenderTarget(out)
     try {renderer.render(scene,camera)} finally {renderer.setRenderTarget(null)}
   }
@@ -221,6 +237,6 @@ export function alveolus() {
     surface.material.dispose()
     for(const m of [wall,nuclei]) {m.geometry.dispose();m.material.dispose()}
     gases.dispose()
-    aerosol.dispose()
+    air.dispose()
   }}
 }

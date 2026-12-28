@@ -8,9 +8,11 @@ import { type WallRegion } from '../../src/viewer/flow/walls.ts'
 import { type VascularModel } from '../../src/viewer/flow/routes.ts'
 import { perfuse } from '../../src/viewer/flow/streams.ts'
 import { regionalFlow } from '../../src/simulation/perfusion.ts'
+import { edgeIndex } from '../../src/simulation/transport.ts'
 import { vitals } from '../../src/simulation/vitals.ts'
 import { topology,compatible,decimate } from '../../scripts/walls/decimate.ts'
 import { trunks } from '../../scripts/arbor/parts.ts'
+import { forest,type Reconstruction } from '../../scripts/arbor/topology.ts'
 import { circulation } from '../../scripts/walls/sampling.ts'
 import { components } from '../../scripts/walls/regions.ts'
 import { surface,triangles,vertices } from '../../scripts/alignment/surface.ts'
@@ -131,7 +133,11 @@ function timing(net:VascularModel,parts:Map<string,Mesh>){
       assert.ok(entry>=0&&entry<=1.00000001&&e.flow>0)
       const intrahepatic=e.from==='portal'&&/portal vein/i.test(r.label??'')
       assert.equal(exit,r.vein&&!intrahepatic?0:1,net.id+' '+r.id+' direction')
-      if(r.id==='FJ3597')assert.equal(e.from,'gut')
+      if(r.id==='FJ3596')assert.equal(byId[link.parent].record.id,'FJ3432')
+      if(r.id==='FJ3597'){
+        assert.equal(e.from,'gut')
+        assert.equal(byId[link.parent].record.label,'Superior mesenteric vein')
+      }
       if(r.id==='FJ3502')assert.equal(e.from,'splenic')
       if(r.id==='FJ3500'||r.id==='FJ3595'){
         assert.equal(net.arbor!.byId[link.parent].record.id,'FJ1853')
@@ -193,7 +199,7 @@ function balance(net:VascularModel){
   for(const e of net.branches)if(parents.has(-1-e.index))assert.ok(Math.abs(terms[e.index]-regionalFlow(e,tick))<1e-8,e.name)
   const levels=Float32Array.from(net.branches,(_,i)=>.001*(i+1))
   const products=levels.map(v=>v*.43)
-  perfuse(net,tick.seconds,null,levels,products,tick)
+  perfuse(net,tick.seconds,null,{levels,products},tick)
   for(const m of flows){
     const g=m.geometry,a=g.getAttribute('currentAddress')
     assert.equal(a.count,g.getAttribute('position').count)
@@ -210,7 +216,7 @@ function balance(net:VascularModel){
   const first=net.signal.array.slice()
   perfuse(net,tick.seconds+1,null)
   assert.notDeepEqual(net.signal.array,first)
-  perfuse(net,tick.seconds,null,levels,products,tick)
+  perfuse(net,tick.seconds,null,{levels,products},tick)
   assert.deepEqual(net.signal.array,first)
 }
 
@@ -235,6 +241,23 @@ for(const body of ['female','male']){
     }
   })
 }
+
+test('a nearby descendant cannot supply its own trunk, even through an unnamed branch',()=>{
+  const main=-1-edgeIndex('lSub','lHand')
+  const items=['tip','','trunk'].map((name,i)=>({
+    i,key:'arteries_arm_l',label:name,vein:false,hepatic:false,branches:[],radius:1,
+    tree:[{name,ancestors:i===0?['trunk']:[],source:'atlas'}],
+    record:{reconstructed:false,id:String(i)}
+  }))
+  const joints=[[0,main,0],[2,0,0],[1,0,0],[2,1,0],[2,main,11]].map(([from,to,gap])=>({
+    from,to,gap,start:[0,0,0],end:[gap,0,0]
+  }))
+  const network:Reconstruction={items,joints}
+  const connections=forest(network,network)
+  assert.equal(connections.length,3)
+  assert.equal(connections.find(edge=>edge.child===2)?.parent,main)
+  assert.equal(connections.find(edge=>edge.child===1)?.parent,0)
+})
 
 test('a narrow branch keeps both open rims and the same wall topology when reduced',()=>{
   const points:Vector3[]=[],faces:number[]=[]

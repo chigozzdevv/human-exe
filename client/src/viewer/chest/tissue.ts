@@ -2,12 +2,13 @@ import { DoubleSide, FrontSide, ShaderMaterial, Vector3,type Box3 } from 'three'
 import { acinarMotion } from './motion.ts'
 import { followChest } from '../heart/motion.ts'
 import { lobules, noise } from '../texture.ts'
+import {sampleLumen,type parcelField} from '../flow/volume.ts'
 
-export function finish(type:number,core:Vector3,diaphragm:Box3) {
+export function finish(type:number,core:Vector3,diaphragm:Box3,field:ReturnType<typeof parcelField>['uniforms'],channel:number,medicated:{value:boolean}) {
   const airway=type===2||type===3||type===6
   return new ShaderMaterial({
     transparent:true,side:type<2?FrontSide:DoubleSide,depthWrite:type!==0&&!airway,depthTest:true,
-    uniforms:{openings:{value:[new Vector3(),new Vector3()]},site:{value:new Vector3()},scale:{value:1},center:{value:diaphragm.getCenter(new Vector3())},extent:{value:diaphragm.getSize(new Vector3())},activation:{value:0},kind:{value:type},heart:{value:core},breath:{value:0},opacity:{value:1},span:{value:1},range:{value:1}},
+    uniforms:{...field,medicated,channel:{value:channel},openings:{value:[new Vector3(),new Vector3()]},site:{value:new Vector3()},scale:{value:1},center:{value:diaphragm.getCenter(new Vector3())},extent:{value:diaphragm.getSize(new Vector3())},activation:{value:0},kind:{value:type},heart:{value:core},breath:{value:0},opacity:{value:1},span:{value:1},range:{value:1}},
     vertexShader:`
       varying vec3 P,N;
       uniform vec3 heart,site;
@@ -20,9 +21,10 @@ export function finish(type:number,core:Vector3,diaphragm:Box3) {
         vec3 world=${type===7?'deformAirspace(P,site,heart,breath,scale)':'thorax(P,heart,breath)'};
         gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
       }`,
-    fragmentShader:noise+lobules+`
+    fragmentShader:noise+lobules+sampleLumen+`
       varying vec3 P,N;
-      uniform float kind,opacity,span,range,activation;
+      uniform float kind,opacity,span,range,activation,channel;
+      uniform bool medicated;
       uniform vec3 heart,center,extent,openings[2];
       float thread(float x,float w){
         float width=max(.19,fwidth(x));
@@ -112,6 +114,13 @@ export function finish(type:number,core:Vector3,diaphragm:Box3) {
         float diffuse=.59+.36*direct+.16*height;
         vec3 scatter=vec3(.145,.043,.034)*max(0.,.35-direct);
         vec3 color=tint*diffuse+glow+.13*rim+scatter;
+        if(channel>=0.){
+          vec2 cloud=suspended(range,channel);
+          vec3 body=medicated?vec3(.995,.724,.343):mix(vec3(.37,.88,.99),vec3(1.,.48,.19),cloud.y);
+          float weight=sqrt(cloud.x)*smoothstep(.06,.61,abs(n.z));
+          color=mix(color,body,.93*weight);
+          alpha+=min(1.,alpha*2.)*(1.-alpha)*weight;
+        }
         gl_FragColor=vec4(color,alpha);
       }`,
   })

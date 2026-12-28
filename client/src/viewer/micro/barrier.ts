@@ -3,7 +3,7 @@ import type { Anatomy } from '../atlas/assets.ts'
 import { liningMesh } from './lining.ts'
 import type { Frame } from '#player'
 import { capillary } from '../flow/cortex.ts'
-import { particles,scatter,seed } from '../flow/particles.ts'
+import { suspension,scatter,seed } from '../flow/particles.ts'
 import { corpuscles } from './corpuscle.ts'
 import { surround } from './glia.ts'
 import type { Sample } from '../flow/plexus.ts'
@@ -138,14 +138,14 @@ export function barrier(sample:Sample,a:Anatomy){
   }
   const tissueView=surround(s,sample,a,bed)
   const blood=corpuscles(s,sample)
-  const dust=particles(170,false)
+  const dust=suspension(170)
   s.scene.add(dust.points)
   function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,signal:CorticalSignal,phase:number,clock:number) {
     const {clientWidth:w,clientHeight:h}=renderer.domElement
     const base=bridgeCamera(sample,w/h,phase)
     tissueView(base.span/frame.pose.zoom)
     blood.update(clock)
-    dust.begin(renderer.domElement.height,renderer.getPixelRatio(),6,29)
+    dust.begin(renderer.domElement.height,renderer.getPixelRatio(),0,29)
     corticalFlow(sample,clock,signal,(p,d,a,k)=>dust.add(p,d*(.23+.33*ease(phase,.64,.93)),a,k))
     dust.end()
     s.parallel(renderer,out,frame,base)

@@ -1,7 +1,7 @@
 import {SphereGeometry,Vector3,type WebGLRenderer} from 'three'
 import {ease} from '../atlas/journey.ts'
 import {erythrocyte} from '../flow/erythrocyte.ts'
-import {fraction,particles,scatter,seed} from '../flow/particles.ts'
+import {fraction,sampleSolute,suspension,scatter,seed} from '../flow/particles.ts'
 import {approachTime,streamline} from '../flow/streamline.ts'
 import type {Slide} from '../micro/slide.ts'
 import {route,type Lobule,type liverSample} from './lobule.ts'
@@ -50,7 +50,7 @@ export function perfusion(s:Slide,unit:Lobule,vessels:Channels) {
   })
   const blood=s.group(packets.length,s.membrane(0xbb1529,.13,1,.8),erythrocyte(18))
   const far=s.group(packets.length,s.membrane(0x961935,.14,1,.18),new SphereGeometry(1,7,5))
-  const solute=particles(packets.length*3+372)
+  const solute=suspension(packets.length*3+372)
   s.scene.add(solute.points)
   const p=new Vector3(),q=new Vector3()
   function draw(renderer:WebGLRenderer,clock:number,sample:Field,effect:number,detail:number,enzyme:Vector3,span:number,bend?:(v:Vector3)=>Vector3){
@@ -58,8 +58,7 @@ export function perfusion(s:Slide,unit:Lobule,vessels:Channels) {
     const extended=span>170
     blood.reset()
     far.reset()
-    const wide=ease(span,260,4400)
-    solute.begin(renderer.domElement.height,renderer.getPixelRatio(),3+wide*7.7,21,1-.25*detail)
+    solute.begin(renderer.domElement.height,renderer.getPixelRatio(),0,21,1-.25*detail)
     for(const [i,{path,offset}]of packets.entries()){
       const {input,first,last,duration,offsetAt,entry,exit,lead,trail,cycle}=path
       const t=fraction(clock/cycle+offset)*cycle-lead
@@ -72,16 +71,17 @@ export function perfusion(s:Slide,unit:Lobule,vessels:Channels) {
       for(let j=0;j<3;j++){
         const u=t+.037*(j+1)
         if(u>=duration+trail)continue
-        const size=offsetAt(u,p,theta+2.4*j,.58+.38*scatter(i+173*j),.91)
+        const size=offsetAt(u,p,theta+2.4*j,Math.sqrt(scatter(i+173*j))*.78,.91)
         bend?.(p)
-        const k=(j+i)%2
-        const start=incoming[input][k],next=mixed[k]
-        const value=start+(next-start)*ease(u,entry,exit)+(outgoing[k]-next)*ease(u,exit,last)
+        const mixing=ease(u,entry,exit),conversion=ease(u,exit,last)
+        const level=(k:number)=>incoming[input][k]*(1-mixing)+mixed[k]*(mixing-conversion)+outgoing[k]*conversion
+        const {weight,violet}=sampleSolute(level(0),level(1),3*i+j)
         const near=ease(u,-lead,-lead+.17)*(1-ease(u,duration+trail-.17,duration+trail))
-        solute.add(p,Math.max(1.74,size*.4),near*(1-Math.exp(-(8.6+wide*11)*value)),k)
+        solute.add(p,Math.min(size*.64,Math.max(1.74,size*.36)),near*weight,violet)
       }
     }
-    for(const [i,line]of unit.rows.entries())for(let j=0;j<46;j++){
+    const exchange=Math.sqrt(effect)*(1-ease(span,246,540))*(1-detail)
+    if(exchange>0)for(const [i,line]of unit.rows.entries())for(let j=0;j<46;j++){
       if(!i&&j%2)continue
       const k=i*51+j
       const t=fraction(clock*.64+seed(k))
@@ -92,7 +92,8 @@ export function perfusion(s:Slide,unit:Lobule,vessels:Channels) {
       p.y+=side*(d*.58+u*8.26)
       p.z+=(1-u)*d*.62+u*11
       p.x+=.54*Math.sin(t*9+j)
-      solute.add(p,1.93,Math.sqrt(effect)*Math.sin(t*Math.PI),ease(t,.41,.63))
+      bend?.(p)
+      solute.add(p,1.93,exchange*Math.sin(t*Math.PI),ease(t,.41,.63))
     }
     if(detail>0)for(let i=0;i<42;i++){
       const t=fraction(clock*.66+seed(i))
@@ -101,6 +102,7 @@ export function perfusion(s:Slide,unit:Lobule,vessels:Channels) {
       p.x+=h*2.82
       p.y+=h*.39*Math.sin(23*h+i)+.082*Math.sin(i*2.43)
       p.z+=.035+Math.abs(h)*.27
+      bend?.(p)
       solute.add(p,.043,detail*Math.sin(t*Math.PI)*Math.sqrt(effect),ease(t,.496,.542))
     }
     solute.end()

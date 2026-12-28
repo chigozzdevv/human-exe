@@ -1,7 +1,7 @@
 import { DodecahedronGeometry, SphereGeometry,type WebGLRenderer,type WebGLRenderTarget } from 'three'
 import type { Frame } from '#player'
 import type { Exposure } from '../../simulation/exposure/index.ts'
-import { scatter,seed,fraction,particles } from '../flow/particles.ts'
+import { scatter,seed,fraction,suspension } from '../flow/particles.ts'
 import { ease } from '../atlas/journey.ts'
 import { point,slide } from './slide.ts'
 import { erythrocyte } from '../flow/erythrocyte.ts'
@@ -32,7 +32,7 @@ export function adipose(){
     const coords=Array.from({length:25},(_,j)=>point(19*(j-12),(i-1)*82+17*Math.sin(j*.74+.95*i),44+11*Math.sin(j*.86+i)))
     return s.line(coords,5.27,endo,142,12).path
   })
-  const solute=particles(370)
+  const solute=suspension(370)
   const p=point()
   s.scene.add(solute.points)
   function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,data:Exposure,phase:number,clock:number){
@@ -40,7 +40,7 @@ export function adipose(){
     const trace=data.spec.process==='immune'
     const zoom=ease(phase,0,.31)*(1-ease(phase,.73,1))
     blood.reset()
-    solute.begin(renderer.domElement.height,renderer.getPixelRatio(),1.55,14.4)
+    solute.begin(renderer.domElement.height,renderer.getPixelRatio(),0,14.4)
     for(const [j,path] of paths.entries())for(let k=0;k<47;k++){
       const t=fraction((k+scatter(j))/47+clock*.18)
       path.getPointAt(t,p)

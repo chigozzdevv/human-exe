@@ -134,7 +134,7 @@ export function circulationView(network:VascularModel) {
 
 export function passageLight(network:VascularModel,t:number) {
   const strength=ease(t,-.34,-.219)*(1-ease(t,.706,.895))
-  const entry=1-ease(t,-.04,.102)
+  const entry=1-ease(t,-.005,.215)
   const emphasis=new Float32Array(network.branches.length).fill(1-(.684+.175*entry)*strength)
   const {drainage,supply,steps}=circulationView(network)
   emphasis[supply.index]+=strength*(1-ease(t,-.14,-.037))*1.8

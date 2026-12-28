@@ -7,7 +7,7 @@ import type { Anatomy } from '../atlas/assets.ts'
 import { scatter, fraction } from '../flow/particles.ts'
 
 export type Digestive=NonNullable<Anatomy['digestive']>
-export type Marker=(p:Vector3,size:number,alpha:number)=>void
+export type Marker=(p:Vector3,size:number,alpha:number,region?:number)=>void
 
 export function lumen(tract:Digestive,t:number,u:number,angle:number,radius:number,out:Vector3,column?:Column){
   return tract.sweep?.content(u,angle,radius,t,out,column)??tract.intestine.getPoint(u,out)
@@ -49,7 +49,7 @@ export function intestinalTrace(tract:Digestive,s:Transport,add:Marker) {
   displaced(tract,distention,b.emptiedMl,(i,at)=>{
     const turn=6.28*scatter(4*i+7)+.54*s.motion
     lumen(tract,distention,at,turn,.56*Math.sqrt(scatter(7*i+3)),p,liquid)
-    add(p,.00069+.00075*scatter(2*i+17),strength*(.41+.42*scatter(i+11)))
+    add(p,.00069+.00075*scatter(2*i+17),strength*(.41+.42*scatter(i+11)),2)
   })
 }
 
@@ -74,7 +74,9 @@ export function digestiveTrace(a:Digestive,s:Transport,add:Marker) {
   for(let i=0;i<count;i++) {
     const k=scatter(i*3),phi=theta*scatter(i*3+1)
     let x=total*(i+.5)/count
+    let region=2
     if(x<b.esophagus) {
+      region=0
       let pending=x*field.serving.drinkMl/s.dose
       let fill=0
       for(const {head,tail,volume} of field.boluses) {
@@ -94,11 +96,12 @@ export function digestiveTrace(a:Digestive,s:Transport,add:Marker) {
       }
       p.addScaledVector(lateral,fill*Math.cos(phi)).addScaledVector(n,fill*.82*Math.sin(phi))
     } else if((x-=b.esophagus)<b.stomach && wet.length) {
+      region=1
       if(x<column) {
         inlet.getPoint(tail+(head-tail)*x/column,p)
         p.x+=.002*Math.cos(phi)
         p.z+=.002*Math.sin(phi)
-        add(p,.0023,strength)
+        add(p,.0023,strength,region)
         continue
       }
       const spin=phi+age*1.35+Math.sin(phi+age)*.4
@@ -109,6 +112,7 @@ export function digestiveTrace(a:Digestive,s:Transport,add:Marker) {
       const u=where(1-Math.max(0,Math.min(1,x/Math.max(1e-9,b.lumen))))
       lumen(a,distention,u,phi+.61*age,.51*Math.sqrt(scatter(i*3+2)),p,liquid)
     } else if(reach>=(station-36)/240) {
+      region=3
       const t=fraction(k+age*.7)
       if(t<.4) p.lerpVectors(center,inner,t/.4)
       else p.lerpVectors(inner,outer,(t-.4)/.6)
@@ -116,6 +120,6 @@ export function digestiveTrace(a:Digestive,s:Transport,add:Marker) {
       const u=(x-b.lumen)/Math.max(b.wall,1e-9)
       lumen(a,distention,where(u),phi,.65,p)
     }
-    add(p,.0024+.0021*k,strength*(.43+.45*k))
+    add(p,.0024+.0021*k,strength*(.43+.45*k),region)
   }
 }

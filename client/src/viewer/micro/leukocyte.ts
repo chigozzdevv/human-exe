@@ -1,6 +1,6 @@
 import { Group,SphereGeometry,type WebGLRenderer } from 'three'
 import { point,type Slide } from './slide.ts'
-import { fraction,scatter,seed,particles } from '../flow/particles.ts'
+import { fraction,scatter,seed,suspension } from '../flow/particles.ts'
 
 export function leukocyte(s:Slide){
   const cell=new Group()
@@ -40,10 +40,10 @@ export function leukocyte(s:Slide){
     const r=.086+.169*scatter(i)
     granules.add(p.x,p.y,p.z,r,r*.82,r,.1,.52,.41,i%5===0?0x9e5978:i%3===1?0xca7772:0xf2c2a3)
   }
-  const drug=particles(330)
+  const drug=suspension(330)
   cell.add(drug.points)
   function adjust(renderer:WebGLRenderer,clock:number,plasma:number,cytosol:number) {
-    drug.begin(renderer.domElement.height,renderer.getPixelRatio(),1.1,11)
+    drug.begin(renderer.domElement.height,renderer.getPixelRatio(),0,11)
     cell.rotation.set(.24*Math.sin(clock*.35),clock*.29,.37*Math.cos(clock*.46))
     for(let i=0;i<188;i++) {
       const t=clock*.72+2.39*i

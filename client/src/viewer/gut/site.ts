@@ -72,28 +72,29 @@ export function bendView(tract:Digestive,start:Framing,amounts:{gastricMl?:numbe
   return {framing,arrival:ease(front,end,end+.012)}
 }
 
-export function foldView(tap:Portal,t:number,aspect:number){
-  const along=ease(t,.518,.643)
+export function foldView(tap:Portal,t:number,aspect:number,widen=true){
+  const along=ease(t,.504,.641)
   const drainage=ease(t,.64,.781)
   const lens=new Vector3(0,257,0)
   const brush=ease(t,.306,.424)
   lens.lerp(new Vector3(0,505,13),brush)
   const cap=tap.capillary
   const apex=tap.apex
-  if(t>.505){
-    lens.lerp(cap.getPointAt(apex+(1-apex)*along),ease(t,.505,.56))
+  if(t>.486){
+    lens.lerp(cap.getPointAt(apex+(1-apex)*along),ease(t,.486,.536))
     if(drainage)lens.lerp(tap.outlet.getPointAt(drainage),ease(t,.64,.664))
   }
-  const span=684*.132**brush*6.4**(1-ease(t,.187,.312))*3.98**ease(t,.509,.66)*10.8**drainage
+  const span=684*.132**brush*6.4**(1-ease(t,.187,.312))*3.98**ease(t,.458,.606)*(widen?10.8**drainage:1)
   const turn=ease(t,.529,.711)
   const yaw=.21+.525*turn
   const pitch=-.43-.605*turn
   return {lens,span:span/Math.min(1,aspect**.29),yaw,pitch,apex,brush,along,drainage}
 }
 
-export function focusFold(base:Framing,tap:Portal,t:number,aspect:number,weight:number,lipid=false,pose?:(v:Vector3)=>Vector3) {
-  const {lens,span,yaw,pitch,along,drainage,brush}=foldView(tap,t,aspect)
-  if(lipid){
+export function focusFold(base:Framing,tap:Portal,t:number,aspect:number,weight:number,
+  route:'venule'|'lacteal'|'portal',pose?:(v:Vector3)=>Vector3) {
+  const {lens,span,yaw,pitch,along,drainage,brush}=foldView(tap,t,aspect,route!=='portal')
+  if(route==='lacteal'){
     lens.lerpVectors(point(0,257,0),point(-4,402,12),brush)
     lens.lerp(tap.lacteal.getPointAt((1-along*.29)*(1-drainage)),ease(t,.516,.558))
   }

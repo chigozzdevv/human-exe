@@ -1,6 +1,8 @@
 
 import type { WebGLRenderer,WebGLRenderTarget } from 'three'
 import type { Frame } from '#player'
+import { local } from '../../simulation/regional.ts'
+import { edgeIndex } from '../../simulation/transport.ts'
 import type { Transport } from '../../simulation/transport.ts'
 import type { Prepare } from '../atlas/prime.ts'
 import type { BindingSite } from '../../simulation/sites.ts'
@@ -246,8 +248,8 @@ export function microscope(renderer:WebGLRenderer) {
         }
         if(site==='plasma'){
           vein??=plasma()
-          const serum={strength:{plasma:axis.level},channel:'primary' as const,release:null}
-          return select(weight,out=>vein!.draw(renderer,out,frame,serum,reading.vital,site,phase))
+          const serum={strength:{plasma:axis.level},release:null}
+          return select(weight,out=>vein!.draw(renderer,out,frame,serum,reading.vital,site,phase,reading.colorant))
         }
       }
       if(d){
@@ -260,7 +262,7 @@ export function microscope(renderer:WebGLRenderer) {
         if(site==='plasma'||site==='leukocyte'||site==='infusion'){
           vein??=plasma()
           const roll=site==='plasma'&&mount?plasmaAxis(a.vessels!,mount.camera,mount.motion):0
-          return select(weight,out=>vein!.draw(renderer,out,frame,d,reading.vital,site,phase,roll))
+          return select(weight,out=>vein!.draw(renderer,out,frame,d,reading.vital,site,phase,reading.colorant,roll))
         }
         if(site==='lipoprotein'){
           lipid??=lipoprotein()
@@ -280,7 +282,8 @@ export function microscope(renderer:WebGLRenderer) {
           return select(weight,out=>wall.draw(renderer,out,frame,measure,phase,clock))
         }
         if(site==='barrier'&&cortical?.capillary) {
-          const signal={strength:v.arterial??v.plasma??0,product:v.product??0,tissue:v.brain??0,net:null}
+          const blood=reading.colorant&&local(reading.colorant,edgeIndex('lBrain','lDrain'),.5)
+          const signal={strength:blood?.parent??0,product:blood?.product??0,tissue:v.brain??0,net:null}
           return select(weight,out=>cerebral(cortical).draw(renderer,out,frame,signal,phase,clock))
         }
       }

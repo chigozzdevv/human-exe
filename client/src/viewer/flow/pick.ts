@@ -1,5 +1,6 @@
 import { Box3, Matrix4, Vector3, Vector4, type BufferGeometry, type Mesh, type Ray } from 'three'
 import { regionalFlow } from '../../simulation/perfusion.ts'
+import type { Bed } from '../arbor/bed.ts'
 import type { Vitals } from '../../simulation/vitals.ts'
 import { airPoint } from '../chest/motion.ts'
 import { cardiacOrigin, chestPoint, respiratoryRange } from '../heart/motion.ts'
@@ -55,15 +56,15 @@ export function probe(ray:Ray,network:VascularModel,parts:Map<string,Mesh>,breat
     return ray.intersectsBox(box)
   }
   const area=new Box3()
-  function cast(mesh:Mesh,nearest?:Contact){
+  function cast(mesh:Mesh,nearest?:Contact,bed?:Bed){
     const g=mesh.geometry,{position:positions,joints,relief,respiratory}=g.attributes,index=g.index!
-    if(!g.boundingBox)g.computeBoundingBox()
+    if(!g.boundingBox||bed)g.computeBoundingBox()
     area.copy(g.boundingBox!)
     if(!mesh.matrixWorld.equals(identity))area.applyMatrix4(mesh.matrixWorld)
     if(!intersects(area,!!joints))return nearest
     const wall=mesh!==network.fluid
     const key=wall?mesh.name:'vessels'
-    const cache=bounds.get(g)??partition(mesh)
+    const cache=bed?partition(mesh):bounds.get(g)??partition(mesh)
     const {mapped,seen,point:saved}=cache
     if(cache.frame===0xffffffff){cache.frame=0;seen.fill(0)}
     const frame=++cache.frame
@@ -87,7 +88,9 @@ export function probe(ray:Ray,network:VascularModel,parts:Map<string,Mesh>,breat
         if(!ray.intersectTriangle(move(i,a),move(i+1,b),move(i+2,c),false,point))continue
         const distance=point.distanceTo(ray.origin)
         if(nearest&&distance>=nearest.distance)continue
-        nearest={distance,face:i/3,wall:wall?wallAt(mesh,index.getX(i)):undefined,key}
+        const terminal=bed?.terminal(index.getX(i))
+        const region=terminal?network.arbor!.byId[terminal.patch].record:wall?wallAt(mesh,index.getX(i)):undefined
+        nearest={distance,face:i/3,wall:region,key}
       }
     }
     return nearest
@@ -95,6 +98,7 @@ export function probe(ray:Ray,network:VascularModel,parts:Map<string,Mesh>,breat
   let shell:Contact|undefined
   for(const part of parts.values())if(part.geometry.userData.regions)shell=cast(part,shell)
   if(network.arbor)for(const graft of network.arbor.grafts)shell=cast(graft,shell)
+  for(const bed of network.arbor?.beds??[])shell=cast(bed.lining,shell,bed)
   const lumen=cast(network.fluid)
   const route=lumen&&network.labels[lumen.face]
   if(lumen&&(!shell||lumen.distance<shell.distance+.00003))return {route}
@@ -120,10 +124,11 @@ export function probe(ray:Ray,network:VascularModel,parts:Map<string,Mesh>,breat
   }
 }
 
-export function reading(model:VascularModel,index:number,sample:Vitals,levels?:Float32Array){
+export function reading(model:VascularModel,index:number,sample:Vitals,source?:import('../../simulation/regional.ts').Concentrations){
   const edge=model.branches[index]
   const ml=60*regionalFlow(edge,sample)
   const value=ml.toLocaleString('en-US',{maximumFractionDigits:ml<10?2:0})
-  const level=levels?.[index]
-  return edge.name+' · '+value+' mL/min (model)'+(level!=null?' · Tracer '+level.toFixed(2)+' relative':'')
+  const level=source?.unavailable?undefined:source?.levels[index]
+  const label=source?.estimated?'Estimated tracer':'Tracer'
+  return edge.name+' · '+value+' mL/min (model)'+(level!=null?' · '+label+' '+level.toFixed(2)+' relative':'')
 }

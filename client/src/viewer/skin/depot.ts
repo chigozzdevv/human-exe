@@ -1,12 +1,13 @@
-import { Group, SphereGeometry } from 'three'
+import { Group, SphereGeometry,type Vector3 } from 'three'
 import { ParametricGeometry } from 'three/examples/jsm/geometries/ParametricGeometry.js'
 import type { Surface } from '../../simulation/surface.ts'
-import { fraction,particles,scatter,seed } from '../flow/particles.ts'
+import { attenuation,fraction,suspension,scatter,seed } from '../flow/particles.ts'
 import { point,type Slide } from '../micro/slide.ts'
-import type { dermalLoop } from './plexus.ts'
+import type { circulation } from './plexus.ts'
 import { ridge } from './layers.ts'
 
-type Plexus=ReturnType<typeof dermalLoop>
+type Plexus=ReturnType<typeof circulation>
+type Emit=(p:Vector3,diameter:number,radius:number,strength:number,channel:number)=>void
 
 export function depot(s:Slide,plexus:Plexus) {
   const patch=new Group(),liquid=new Group()
@@ -24,58 +25,67 @@ export function depot(s:Slide,plexus:Plexus) {
     patch.add(s.put(film,material),s.put(side,material))
   }
   const center=point(-2650,0,200)
-  const envelope=s.membrane(0xebb33c,.081,.23,.012,{
+  const motion={value:0}
+  const envelope=s.membrane(0xdda456,.055,.36,1.7,{
+    local:true,
     vertex:'p.xyz*=1.+.12*sin(5.*p.z+2.*p.y)*cos(3.*p.x+p.y)+.067*cos(p.z*13.23+2.*p.x);',
+    library:'uniform float motion;',
+    color:`float suspendedDose=fleck(1.58*p+vec3(a,motion,-.6*motion));
+      color=mix(color,vec3(.94,.54,.135),.16+.53*suspendedDose);
+      color+=vec3(.72,.73,.61)*(.9*gleam+.31*rim);`,
+    opacity:'opacity+.28*rim+.15*suspendedDose'
   })
+  envelope.uniforms.motion=motion
   const pool=s.put(new SphereGeometry(1,58,45),envelope)
   pool.position.copy(center)
   liquid.add(pool)
-  const dots=particles(1040,false)
+  const dots=suspension(561)
   s.scene.add(dots.points)
-  const p=point(),q=point(),dot=point()
-  function draw(value:Surface,clock:number,height:number,ratio:number){
+  const p=point(),dot=point()
+  const ports=(patch:boolean)=>Array.from({length:561},(_,i)=>plexus.transport.access(patch,i))
+  const film=ports(true),interstitial=ports(false)
+  function draw(value:Surface,clock:number,emit:Emit,height?:number,ratio=1){
     const active=patch.visible=value.kind==='patch'
     const injected=liquid.visible=value.kind==='injection'
-    dots.begin(height,ratio,active?2.5:1.7,11.4)
-    if(!active&&!injected)return dots.end()
+    if(height)dots.begin(height,ratio,0,11.4)
+    if(!active&&!injected){
+      if(height)dots.end()
+      return
+    }
     const remaining=value.released==null?1:Math.max(0,1-value.released)
     const size=Math.cbrt(remaining)
     pool.scale.set(132*size,272*size,122*size)
     pool.visible=remaining>.001
-    if(injected)for(let i=0;i<316;i++){
-      p.setFromSphericalCoords(Math.cbrt(seed(i+216)),Math.acos(1-2*scatter(i)),i*2.38+clock*.26)
-      p.multiply(pool.scale).add(center)
-      dots.add(p,16.3,.84*size)
-    }
-    const supply=active?plexus.bed:plexus.branches
-    for(let i=0;i<561;i++){
+    motion.value=clock*.37
+    const supply=active?film:interstitial
+    const transfer=attenuation(value.rate??(active?value.concentration??0:size))
+    const handoff=.51
+    for(let i=0;i<supply.length&&transfer>0;i++){
       const t=fraction(seed(i+1)+clock*(.232+.073*scatter(i+522)))
-      const k=Math.floor((active?.17+.66*scatter(i):scatter(i))*supply.length)
-      const path=active?plexus.bed[k].path:plexus.branches[k]
+      const port=supply[i]
+      if(t>=handoff){
+        const {radius,channel}=port.at((t-handoff)/(1-handoff),dot)
+        emit(dot,Math.min(radius*1.38,17),radius,transfer,channel)
+        continue
+      }
+      if(!height)continue
       if(active){
-        const location=plexus.bed[k].middle
+        const location=port.point
         const y=location.y+153*(scatter(i+13)-.5)
-        p.set(ridge(y,location.z)+49,y,location.z+167*scatter(i+93))
+        const z=location.z+167*scatter(i+93)
+        p.set(ridge(y,z)+49,y,z)
       } else {
         p.setFromSphericalCoords(.88,Math.acos(1-2*scatter(i)),i*2.39)
         p.multiply(pool.scale).add(center)
       }
-      const target=active?.5:.3+.36*scatter(i+231)
-      const handoff=.51
-      if(t<handoff){
-        path.getPoint(target,q)
-        const u=t/handoff
-        dot.lerpVectors(p,q,u)
-        const wave=Math.sin(Math.PI*u)
-        dot.y+=wave*(48*Math.sin(i+u*8))
-        dot.z+=wave*(36*Math.cos(3*i+u*7))
-      } else if(!active||t<.81)path.getPoint(target+(1-target)*(t-handoff)/(active?.3:1-handoff),dot)
-      else plexus.drain.getPointAt((t-.81)/.19,dot)
-      const transfer=active?1:Math.sqrt(value.rate??size)
-      const alpha=Math.min(1,t*12,(1-t)*12)*transfer
-      dots.add(dot,active?13.4:14.4,.94*alpha)
+      const u=t/handoff
+      dot.lerpVectors(p,port.point,u)
+      const wave=Math.sin(Math.PI*u)
+      dot.y+=wave*(48*Math.sin(i+u*8))
+      dot.z+=wave*(36*Math.cos(3*i+u*7))
+      dots.add(dot,9-2*u,(.4+.48*u)*Math.min(1,t*12)*transfer)
     }
-    dots.end()
+    if(height)dots.end()
   }
   return {draw,dispose:dots.dispose}
 }

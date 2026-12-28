@@ -10,8 +10,8 @@ import type { cerebral } from './cerebral.ts'
 import type { Descent } from './descent.ts'
 import { signals,barrierFlow } from './exchange.ts'
 import { field } from './scan.ts'
-import { converted,soluteFade,soluteDepth } from './transit.ts'
-import { particles,seed } from './particles.ts'
+import { soluteIndex,soluteFade,soluteDepth } from './transit.ts'
+import { suspension,seed,sampleSolute } from './particles.ts'
 
 type Head=ReturnType<typeof cerebral>
 type Focus=Pick<Descent,'center'|'span'|'detail'|'opening'>
@@ -78,7 +78,7 @@ export function bed(head:Head,neuron?:Specimen){
     return mesh
   }
   const front=wall(true),back=wall(false)
-  const dust=particles(stem.transit.capacity('plasma',4)+128)
+  const dust=suspension(stem.transit.capacity('plasma',4)+128)
   const cell=erythrocyte(21)
   const paint=cellPaint(new Color(0x49131b),near,range)
   const fleet=new InstancedMesh(cell,paint,stem.transit.capacity('cell',1))
@@ -130,13 +130,12 @@ export function bed(head:Head,neuron?:Specimen){
     if(fleet.instanceColor)fleet.instanceColor.needsUpdate=true
     if(close.visible)blood.update(clock)
     const reveal=1-ease(span,28,68)
-    dust.begin(renderer.domElement.height,renderer.getPixelRatio(),4.1,24)
+    dust.begin(renderer.domElement.height,renderer.getPixelRatio(),0,24)
     if(input){
       const signal=signals(input)
       stem.transit.each('plasma',clock,(v,_,r,i,measured,index,__,opacity)=>{
         if(sectioned(v))return
-        const violet=converted(i,index)
-        const strength=violet?signal.product:signal.strength
+        const {weight:strength,violet}=sampleSolute(signal.strength,signal.product,soluteIndex(i,index))
         const thin=Math.floor(i/2)%4===0
         const density=thin?1:measured?reveal:0
         const local=measured?soluteFade(soluteDepth(index,clock)):.65+.35*seed(i)

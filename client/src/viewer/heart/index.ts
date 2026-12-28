@@ -3,6 +3,7 @@ import {
   type OrthographicCamera, type WebGLRenderer, type WebGLRenderTarget,
 } from 'three'
 import type { VascularModel } from '../flow/routes.ts'
+import type { Concentrations } from '../../simulation/regional.ts'
 import type { Vitals } from '../../simulation/vitals.ts'
 import { tissue } from '../atlas/tissue.ts'
 import { fitHeart, valves } from './fit.ts'
@@ -54,13 +55,13 @@ export function cardiacScene(heart:Heart, network:VascularModel) {
   materials.push(muscle,cord)
   const blood=trace(fit,channels,network)
   blood.cells.renderOrder=3
-  scene.add(blood.cells)
+  scene.add(blood.cells,blood.solute)
   function align(state:Vitals){
     fit.pose(state)
     for(const channel of channels)channel.align()
   }
   function draw(renderer:WebGLRenderer,camera:OrthographicCamera,out:WebGLRenderTarget|null,
-    state:Vitals,alpha:number,plane:number) {
+    state:Vitals,alpha:number,plane:number,dye?:Concentrations) {
     fit.pose(state)
     for (const material of materials) {
       const u=material.uniforms
@@ -72,7 +73,8 @@ export function cardiacScene(heart:Heart, network:VascularModel) {
     }
     for (const [i,c] of channels.entries()) c.update(state.heart.opening[i]??0)
     cords.update()
-    blood.update(state,alpha,renderer.domElement.height/(camera.top-camera.bottom))
+    const height=out?.height??renderer.domElement.height
+    blood.update(state,alpha,height/(camera.top-camera.bottom),plane>1?dye:undefined,height)
     const auto=renderer.autoClear
     renderer.autoClear=false
     renderer.setRenderTarget(out)

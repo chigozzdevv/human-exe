@@ -6,7 +6,7 @@ import { type Observation } from '../../simulation/activity.ts'
 import { contract, contraction } from './contraction.ts'
 import { splitLimb } from '../../simulation/limb.ts'
 import { approach, ease, type Framing } from '../atlas/journey.ts'
-import { particles } from '../flow/particles.ts'
+import { parcelField,sampleLumen } from '../flow/volume.ts'
 import { noise } from '../texture.ts'
 import { applyPose,attach,posePoint,poseUniforms,stepShader,type Posture } from './joints.ts'
 import { articulation } from './detail.ts'
@@ -53,11 +53,12 @@ export function approachMuscle(base:Framing,aspect:number,scene:Window,tissue:Un
   return approach(patch,site,.000059*scale,inspect,.105,.19)
 }
 
-function finish(unit:Unit,kind:number) {
+function finish(unit:Unit,kind:number,field:ReturnType<typeof parcelField>,channel:number) {
   const mat=new ShaderMaterial({
     transparent:true,depthWrite:kind>0,side:DoubleSide,
     defines:unit.region==='thigh'?{LOWER_BODY:1}:{},
-    uniforms:{...poseUniforms(),axis:{value:axis(unit)},site:{value:unit.site},kind:{value:kind},
+    uniforms:{...poseUniforms(),...field.uniforms,axis:{value:axis(unit)},site:{value:unit.site},kind:{value:kind},
+      vessel:{value:channel},range:{value:1},
       zoom:{value:0},alpha:{value:1},squeeze:{value:1},energy:{value:0}},
     vertexShader:`
       ${stepShader}
@@ -72,8 +73,8 @@ function finish(unit:Unit,kind:number) {
         stepLeg(q,n);
         gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);
       }`,
-    fragmentShader:noise+`
-      uniform float energy,kind,zoom,alpha;
+    fragmentShader:noise+sampleLumen+`
+      uniform float energy,kind,zoom,alpha,vessel,range;
       uniform vec3 axis;
       varying vec3 p,n;
       void main(){
@@ -96,7 +97,12 @@ function finish(unit:Unit,kind:number) {
           color+=vec3(.29,.22,.19)*filament;
           coverage*=mix(.51+.38*rim,.095+.15*rim,zoom);
         }else if(kind==1.)color=vec3(.99,.83,.67)*(.65+.62*striae);
-        else color=mix(vec3(.93,.136,.088),vec3(.143,.267,.51),step(2.5,kind));
+        else{
+          float core=suspended(range,vessel).x*(1.-rim);
+          color=mix(vec3(.83,.126,.086),vec3(.143,.267,.51),step(2.5,kind));
+          color=mix(color,vec3(.99,.48,.34),core);
+          coverage*=.66+.21*rim+.13*core;
+        }
         color=color*(.68+.32*key)+.64*shine+.14*rim;
         gl_FragColor=vec4(color,coverage);
       }`,
@@ -112,6 +118,8 @@ export function locomotion(muscle:Muscle) {
   const joint=articulation(scene,muscle)
   const bundle=bundles()
   scene.add(bundle.mesh)
+  const field=parcelField(muscle.all.reduce((s,u)=>s+u.transit.cells.length,0))
+  const channel=(unit:Unit)=>muscle.all.indexOf(unit)*2
   const layers:{mesh:Mesh<BufferGeometry,ShaderMaterial>,unit:Unit}[]=[]
   for(const unit of muscle.all){
     const {walls,vessels:branches}=unit
@@ -119,7 +127,7 @@ export function locomotion(muscle:Muscle) {
       const kind=i>=walls.length?2+i-walls.length:Number(i>0)
       if(unit.region==='thigh')attach(muscle.id.endsWith('female')?'female':'male',g,
         ['muscle','tendon','ligament'][i]??'supply')
-      const mesh=new Mesh(g,finish(unit,kind))
+      const mesh=new Mesh(g,finish(unit,kind,field,channel(unit)+kind-2))
       mesh.frustumCulled=false
       mesh.renderOrder=kind>1?2:3
       scene.add(mesh)
@@ -127,8 +135,6 @@ export function locomotion(muscle:Muscle) {
     }
   }
   let cells:ReturnType<typeof fibre>|undefined
-  const markers=particles(muscle.all.reduce((s,u)=>s+u.transit.cells.length,0),false,[[1,.39,.25],[.35,.61,.96]])
-  scene.add(markers.points)
   const p=new Vector3()
   const select=(arm:boolean)=>arm?muscle.arms[0]:muscle.legs[0]
   function draw(renderer:WebGLRenderer,camera:OrthographicCamera,out:WebGLRenderTarget|null,m:Observation,action:Window,stance?:Posture) {
@@ -140,7 +146,7 @@ export function locomotion(muscle:Muscle) {
     const exchange=splitLimb(chosen,m.vital,m.effort?.load)
     const mount=!arm&&stance?stance.thigh(chosen.side).multiply(chosen.frame):chosen.frame
     bundle.adjust(mount,span,exchange.length)
-    markers.begin(renderer.domElement.height,renderer.getPixelRatio(),3,17,weight*ease(span,.00066,.009))
+    field.begin()
     for(const {mesh,unit} of layers) {
       const same=(unit.region==='forearm')===arm
       mesh.visible=same
@@ -149,6 +155,7 @@ export function locomotion(muscle:Muscle) {
       const u=mesh.material.uniforms
       const state=splitLimb(unit,m.vital,m.effort?.load)
       u.alpha.value=weight
+      u.range.value=camera.far-camera.near
       u.zoom.value=zoom
       u.squeeze.value=state.length
       u.energy.value=Math.min(1,state.uptake/2.5)
@@ -156,6 +163,7 @@ export function locomotion(muscle:Muscle) {
     if(span>.00066)for(const unit of arm?muscle.arms:muscle.legs){
       const state=splitLimb(unit,m.vital,m.effort?.load)
       const direction=axis(unit)
+      const inlet=channel(unit)
       const travel=unit.transit,clock=travel.clock(state)
       for(let i=0;i<travel.cells.length;i++){
         const t=travel.position(i,clock)
@@ -164,10 +172,10 @@ export function locomotion(muscle:Muscle) {
         if(!radius)continue
         contract(p,unit,state,direction)
         if(!arm)posePoint(p,stance,'supply',p)
-        markers.add(p,2*Math.abs(radius),.65,Number(radius<0))
+        field.add(p,Math.abs(radius),Math.abs(radius),.78*ease(span,.00066,.009),0,inlet+Number(radius<0))
       }
     }
-    markers.end()
+    field.resolve(renderer,camera,out)
     const was=renderer.autoClear
     renderer.autoClear=false
     renderer.setRenderTarget(out)
@@ -180,7 +188,7 @@ export function locomotion(muscle:Muscle) {
   }
   return {scene,select,muscle,draw,dispose(){
     for(const {mesh} of layers)mesh.material.dispose()
-    markers.dispose()
+    field.dispose()
     joint.dispose()
     bundle.dispose()
     cells?.dispose()

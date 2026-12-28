@@ -154,13 +154,21 @@ export function medicinePose(a:Anatomy,base:Framing,aspect:number,m:Shot,renal?:
         return at(g?lumen(g,expansion(reading?.gut?.water??0),.096,0,0,new Vector3()):organ('small_intestine'),.165,-.16,.09)
       }
       case 'lacteal':return at(g?registerVillus(g,net).collector.getPoint(0):organ('small_intestine'),.03,-.18,-.13)
-      case 'absorption':return at(g?.villus.returnSite.p,.019,.52,-.64)
+      case 'absorption':{
+        const leaving=!m.locked&&(m.next==='portal'&&m.site==='absorption'||m.site==='portal')
+        if(!leaving||!g)return at(g?.villus.returnSite.p,.019,.52,-.64)
+        const u=ease(end,.776,1)
+        const target=circulationView(net).portal(.79+.21*.21*u)
+        return at(target,.014+.019*u,.52-.602*u,-.64+.73*u)
+      }
       case 'portal':{
         if(m.locked||!g)return at(pick('portal','liver',.12+.79*end),.186,.34,-.04)
-        const u=ease(end,.076,.74)
+        const start=m.from==='absorption'?.21:0
+        const u=start+(1-start)*ease(end,0,.824)
         const cursor=circulationView(net).portal(.79+.21*u)
-        const target=cursor.lerp(pick('portal','liver',.66),ease(end,.684,.979))
-        return at(target,.048+.128*u,-.18+.56*u,.09)
+        const join=ease(end,.711,.98)
+        const target=cursor.lerp(pick('portal','liver',.66),join)
+        return at(target,.044+.041*u+.067*join,-.18+.56*u,.09)
       }
       case 'liver':return at(organ('liver'),.223,.49)
       case 'sinusoid':return m.locked?at(landmark(net),.027,.71):at(organ('liver'),.223,.49)
@@ -192,7 +200,7 @@ export function medicinePose(a:Anatomy,base:Framing,aspect:number,m:Shot,renal?:
     const lens=detail(m)!
     const hold=related(m.site,m.next)
     const weight=ease(lens.phase,.15,.26)*(hold?1:1-ease(lens.phase,.728,.793))
-    return focusFold(pose,registerVillus(g,net),lens.phase,aspect,weight,m.site==='lacteal',
+    return focusFold(pose,registerVillus(g,net),lens.phase,aspect,weight,m.site==='lacteal'?'lacteal':'venule',
       reading?p=>chestPoint(p,cardiacOrigin(net),reading.vital.lung.breath,new Vector3()):undefined)
   }
   if(!close)return pose

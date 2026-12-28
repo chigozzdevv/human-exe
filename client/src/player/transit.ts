@@ -28,7 +28,7 @@ export function passageAt(t:number) {
 
 export function intestinalPhase(t:number){
   const u=Math.min(1,Math.max(0,(t-.43)/.57))
-  return .31*t+.69*u*u*(1.84-.84*u)
+  return .31*t+.69*u*u*(3-2*u)
 }
 
 type Visit=Stage & {effect:string}

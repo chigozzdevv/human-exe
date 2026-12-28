@@ -33,12 +33,26 @@ function attachment(mesh: Mesh, facet: number, u: number, v: number) {
 // Equal fractions of transit time sweep equal volumes through tapered segments.
 export function column(stations: Station[]) {
   const cumulative = [0]
+  const distance=[0]
   for (let i=1;i<stations.length;i++) {
     const a = stations[i-1], b = stations[i]
     const r = a.radius, s = b.radius
-    cumulative.push(cumulative[i-1] + a.p.distanceTo(b.p)*(r*r+r*s+s*s))
+    const length=a.p.distanceTo(b.p)
+    distance.push(distance[i-1]+length)
+    cumulative.push(cumulative[i-1]+length*(r*r+r*s+s*s))
   }
   const volume = cumulative.at(-1)!
+  const length=distance.at(-1)!
+  const reach=(i:number)=>Math.min(.45*length,.008+6*stations[i].radius)
+  const start=reach(0),end=reach(stations.length-1)
+  const taper=distance.map(d=>{
+    const t=Math.min(1,d/start,(length-d)/end)
+    return 1-t*t*(3-2*t)
+  })
+  function lighting(station:number,base:number,entry:number,exit:number){
+    const nearby=distance[station]<length/2?entry:exit
+    return base+taper[station]*(nearby-base)
+  }
   function stationAt(t: number) {
     const wanted = volume*Math.max(0,Math.min(1,t))
     let i=0, end=stations.length-1
@@ -62,8 +76,15 @@ export function column(stations: Station[]) {
     return a.radius+(b.radius-a.radius)*(at-i)
   }
   const sample=(t:number,p:Vector3)=>sampleAt(stationAt(t),p)
-  const phaseAt=(station:number)=>cumulative[station]/volume
-  return { stations, sample, sampleAt, stationAt, phaseAt, volumeMl:volume*Math.PI*1e6/3 }
+  function phaseAt(station:number){
+    const i=Math.floor(station),f=station-i
+    if(!f)return cumulative[i]/volume
+    const r=stations[i].radius,s=stations[i+1].radius
+    const radius=r+f*(s-r)
+    const fraction=f*(r*r+r*radius+radius*radius)/(r*r+r*s+s*s)
+    return (cumulative[i]+fraction*(cumulative[i+1]-cumulative[i]))/volume
+  }
+  return { stations, sample, sampleAt, stationAt, phaseAt, lighting,volumeMl:volume*Math.PI*1e6/3 }
 }
 
 export type VascularModel = ReturnType<typeof connect>

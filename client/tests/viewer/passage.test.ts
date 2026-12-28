@@ -37,6 +37,12 @@ for(const body of ['female','male'] as const)test(body+' carries the view and tr
       const motion={vital:vitals(4.72),heart}
       heart.align(motion.vital)
       const camera=new OrthographicCamera()
+      for(const bed of [...net.muscles,...net.kidneys]){
+        for(const port of [bed.supply,bed.drain]){
+          port.branch.sample(port.t,q)
+          assert.ok(q.distanceTo(port.p)<1e-9,id+' '+port.branch.name+' opening matches its flow phase')
+        }
+      }
       const artery=circuitPath(net,'renal')
       const left=net.kidneys.find(k=>k.side==='l')!
       const handoff=circuitLight(net,{t:.699,weight:1,renal:1,returning:true})
@@ -81,16 +87,21 @@ for(const body of ['female','male'] as const)test(body+' carries the view and tr
       pancreas.point(pancreas.divide,p)
       assert.ok(p.distanceTo(gland.arterial.p)<1e-6,id+' splenic supply meets pancreatic inlet')
       const muscle=circuitPath(net,'muscle')
-      for(const branch of [pancreas,muscle]){
+      for(const [name,branch] of Object.entries({pancreas,muscle})){
         const tissue=branch.muscle??gland
+        const port=branch.muscle?.supply??gland.arterial
+        assert.ok(branch.route.at(-1)===port.branch,id+' '+name+' feeding branch')
         for(const u of [0,.5,1]){
           branch.point(branch.divide+u*(1-branch.divide),p)
           tissue.inlet.getPointAt(u,q)
           assert.ok(p.distanceTo(q)<1e-7,id+' connected tissue inlet')
         }
-        branch.route.at(-1)!.sample(branch.muscle?.supply.t??gland.arterial.t,q)
-        branch.point(branch.divide,p)
-        assert.ok(p.distanceTo(q)<1e-6,id+' branch meets tissue')
+        port.branch.sample(port.t,q)
+        for(const offset of [-1e-9,0,1e-9]){
+          branch.point(branch.divide+offset,p)
+          const gap=p.distanceTo(q)
+          assert.ok(gap<1e-6,id+' '+name+' inlet gap at '+offset+' is '+gap+' m')
+        }
       }
       for(const name of ['pancreas','liver','coronary','muscle'] as const){
         const path=circuitPath(net,name)

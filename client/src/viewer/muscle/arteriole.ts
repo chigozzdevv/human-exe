@@ -4,7 +4,8 @@ import type { Medicine } from '../../simulation/medicine/index.ts'
 import type { Vitals } from '../../simulation/vitals.ts'
 import { ease } from '../atlas/journey.ts'
 import { redCells } from '../flow/cells.ts'
-import { particles,scatter,seed } from '../flow/particles.ts'
+import { density,particles,scatter,seed,suspension } from '../flow/particles.ts'
+import { mixture } from '../flow/markers.ts'
 import { localCamera,type Mount } from '../micro/registration.ts'
 import { slide,type Slide } from '../micro/slide.ts'
 import { muscleScale,resistanceRadius,resistanceSpan } from './connection.ts'
@@ -73,7 +74,7 @@ export function arteriole(){
   const lens=localCamera(muscleScale,true)
   const shape=layers(s)
   surround(s)
-  const cells=redCells(1200,true),dye=particles(1200,true,[[1,.639,.081],[.68,.44,1]])
+  const cells=redCells(1200,true),dye=suspension(1200)
   const accent=particles(1,false)
   const cursor=new Object3D(),p=new Vector3()
   s.scene.add(cells.mesh,dye.points,accent.points)
@@ -88,10 +89,9 @@ export function arteriole(){
     const {travel,population}=channel
     const state=splitLimb(supply,vital)
     const at=travel.clock(state)
-    const input=supply.supply.branch.index
-    const parent=m.levels[input],metabolite=m.products?.[input]??0
+    const signal=mixture(m,supply.supply.branch.index,supply.supply.t)
     cells.mesh.count=0
-    dye.begin(renderer.domElement.height,renderer.getPixelRatio(),2.2,23)
+    dye.begin(renderer.domElement.height,renderer.getPixelRatio(),0,23)
     for(const {index:i,p:position,show} of population(at,delta)){
       p.copy(position)
       if(show){
@@ -103,13 +103,11 @@ export function arteriole(){
         cells.mesh.setMatrixAt(j,cursor.matrix)
         cells.set(j,resistanceRadius,0,1)
       }
-      const product=i%3===0
-      const value=product?metabolite:parent
       p.x+=4.21
       const a=6.28*seed(i)
       p.y+=1.67*Math.sin(a)
       p.z+=1.67*Math.cos(a)
-      dye.add(p,3.63,1-Math.exp(-15*value),Number(product))
+      dye.add(p,3.63,density(signal.strength,i),Number(scatter(i+571)<signal.fraction))
     }
     cells.upload()
     dye.end()
