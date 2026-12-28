@@ -151,7 +151,9 @@ export function alveolus() {
     const {a,b}=local?nearest[Math.floor(19*scatter(i))]:links[Math.floor(scatter(i)*links.length)]
     return a.clone().lerp(b,seed(i))
   })
-  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,state:Vitals,body:OrthographicCamera,frame:Matrix4,inhaled?:Aerosol) {
+  const track=(t:number)=>traffic.track(t)
+  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,state:Vitals,body:OrthographicCamera,frame:Matrix4,inhaled?:Aerosol,
+    sample?:ReturnType<typeof track>) {
     const {lung,seconds}=state
     const camera=lens.mount(body,frame,9200)
     const span=camera.top-camera.bottom
@@ -173,12 +175,14 @@ export function alveolus() {
     const clock=traffic.phase(state)*.181
     let visible=0
     for(let i=0;i<traffic.count;i++){
-      const saturation=traffic.advance(i,clock,matrix.position,v)
+      const selected=i===sample?.index
+      const saturation=traffic.advance(i,selected?sample.clock:clock,matrix.position,v)
+      if(sample&&!selected&&matrix.position.distanceToSquared(sample.position)<18)continue
       w.copy(matrix.position).project(camera)
       if(Math.abs(w.x)>1+10/(camera.right-camera.left)||Math.abs(w.y)>1+10/span)continue
       matrix.quaternion.setFromUnitVectors(axis,v)
       matrix.rotateY(.36*Math.sin(seconds+i*3))
-      matrix.rotateX(.23*Math.sin(clock*4.3+i*6.72))
+      if(!selected)matrix.rotateX(.23*Math.sin(clock*4.3+i*6.72))
       const width=traffic.width(matrix.position)/Math.max(stretch,1)
       matrix.scale.set(width,1.18/Math.max(stretch,1),width)
       matrix.updateMatrix()
@@ -227,7 +231,7 @@ export function alveolus() {
     renderer.setRenderTarget(out)
     try {renderer.render(scene,camera)} finally {renderer.setRenderTarget(null)}
   }
-  return {scene,draw,attach,focal,field,dispose(){
+  return {scene,draw,attach,focal,track,field,dispose(){
     field.dispose()
     blood?.dispose()
     nuclei.dispose()

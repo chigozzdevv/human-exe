@@ -6,14 +6,29 @@ import { local,type Concentrations } from '../../simulation/regional.ts'
 import { edgeIndex } from '../../simulation/transport.ts'
 import { plasmaStation } from '../../player/transit.ts'
 import type { Vitals } from '../../simulation/vitals.ts'
-import { capacity,suspension } from './suspension.ts'
+import { capacity,plasmaGap,suspension } from './suspension.ts'
 import { erythrocyte } from '../flow/erythrocyte.ts'
 import { attenuation,density,fraction,seed,scatter,suspension as dissolved } from '../flow/particles.ts'
 import { ease } from '../atlas/journey.ts'
 import { slide,point } from './slide.ts'
+import type { Molecular } from '../../simulation/molecular/program.ts'
+import { protein,type Scene } from '../../simulation/molecular/library.ts'
+import { proteinSpace } from '../molecular/fold.ts'
+import { magnification } from '../molecular/scale.ts'
 import { leukocyte } from './leukocyte.ts'
 
 const branch=edgeIndex('lPalm','lConfluence')
+
+const radii=new WeakMap<Scene,number>()
+
+function sampling(lens:Molecular|undefined){
+  if(!lens||lens.host!=='plasma'||lens.script.environment!=='plasma'||lens.local||lens.locked)return
+  const {script,camera,hostZoom}=lens
+  if(!radii.has(script))radii.set(script,proteinSpace(protein(script.structure)).radius)
+  const broad=radii.get(script)!*2.56
+  const {span}=magnification('plasma',camera,broad,1)
+  return {span:span/10000,weight:ease(hostZoom,1,1.92)}
+}
 
 export function plasma(){
   const s=slide(0x280d19,true,.669)
@@ -36,20 +51,32 @@ export function plasma(){
     stain.add(x+2.7*scatter(i+j),y*(r-1.31),z*(r-1.31),3.74,.58,1.37,a,.084,.013)
   }
   const stream=suspension()
+  const target={value:point()},opening={value:0}
   const RBC=s.group(capacity,s.membrane(0xc5182c,.085,1,1.73,{
     local:true,
+    common:'uniform vec3 target; uniform float opening; varying vec3 relative;',
+    vertex:'relative=(modelViewMatrix*vec4(p.xyz-target,0.)).xyz;',
+    fragment:`
+      float r=length(relative.xy);
+      float cut=smoothstep(.26,1.,opening)*smoothstep(.0,2.,relative.z);
+      if(relative.z>.0&&r<cut*(5.+.49*relative.z))discard;
+    `,
     color:`
       float face=abs(dot(n,normalize(vec3(.3,.26,.75))));
       color*=vec3(1.,.73,.69)*(.64+.32*face);
       color+=vec3(.137,.014,.025)*rim+vec3(.267,.102,.077)*gleam;
     `,
   }),erythrocyte(26))
+  Object.assign(RBC.mesh.material.uniforms,{target,opening})
   const platelets=s.group(stream.platelets.length,s.membrane(0xe7bc8b,.82,1,1.75),new SphereGeometry(1,16,12))
   const cargo=dissolved(740)
   s.scene.add(cargo.points)
   const p=point(),center=point()
   let immune:ReturnType<typeof leukocyte>|undefined
-  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,d:Pick<Exposure,'strength'|'release'>,vital:Vitals,stage:string,phase:number,field?:Concentrations,roll=0) {
+  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,d:Pick<Exposure,'strength'|'release'>,vital:Vitals,stage:string,phase:number,field?:Concentrations,roll=0,lens?:Molecular) {
+    const sample=stage==='plasma'?sampling(lens):undefined
+    const weight=sample?.weight??0
+    opening.value=weight
     const v=d.strength
     const white=stage==='leukocyte'
     const infusion=stage==='infusion'
@@ -76,10 +103,10 @@ export function plasma(){
       const x=156*(fraction(seed(i+195)+position*.33*(1-(r/24)**2))-.5)
       p.set(x,r*Math.sin(theta),r*Math.cos(theta))
       const second=scatter(i+97)*(parent+product)<product
-      if(!strength)continue
+      if(!strength||weight>=1)continue
       const r0=.52+.49*scatter(i+537)
       const opacity=stream.clearance(p.x,p.y,p.z,r0)
-      if(opacity)cargo.add(p,r0,density(strength,i)*opacity,Number(second))
+      if(opacity)cargo.add(p,r0,density(strength,i)*opacity*(1-weight),Number(second))
     }
     if(infusion&&d.release!=null&&d.release<1)for(let i=0;i<117;i++){
       const t=fraction(seed(i+191)+clock*.52)
@@ -97,7 +124,17 @@ export function plasma(){
     if(immune)immune.cell.visible=white
     const focus=white?20.4:infusion?41:31
     center.set((phase-.5)*27*(white?1-close:1),infusion?9*close:0,white?13.6*close:6.4*close)
-    s.render(renderer,out,frame,center,68-(68-focus)*close,.71*(phase-.5),-.113+.197*phase,roll)
+    let span=68-(68-focus)*close
+    if(sample&&lens){
+      plasmaGap(position,center.x,target.value)
+      center.lerp(target.value,weight)
+      const aspect=renderer.domElement.clientWidth/renderer.domElement.clientHeight
+      const width=sample.span/Math.min(1,aspect**.36)
+      const zoom=span/lens.hostZoom
+      span=zoom*(width/zoom)**weight
+      frame={...frame,pose:{...frame.pose,zoom:frame.pose.zoom/lens.hostZoom}}
+    }
+    s.render(renderer,out,frame,center,span,.71*(phase-.5),-.113+.197*phase,roll)
   }
   return {scene:s.scene,camera:s.camera,draw,dispose(){immune?.dispose();cargo.dispose();s.dispose()}}
 }

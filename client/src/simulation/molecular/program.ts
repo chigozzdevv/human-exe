@@ -7,7 +7,7 @@ import { revision } from '../revision.ts'
 import { compartment,compound,protein,residue,scene,type CorticalTarget,type Scene } from './library.ts'
 import { allocation } from './partition.ts'
 import { cortex,neuralInterval } from './cortex.ts'
-import { slowMotion,entry,departure,bindingFocus } from './timing.ts'
+import { slowMotion,entry,departure,bindingFocus,registeredWindow } from './timing.ts'
 import { term } from './terms.ts'
 import { difference,firstMolecule,fragments,presentation,sequenceSpan,splitPhase } from './changes.ts'
 
@@ -28,13 +28,18 @@ interface Anchor extends Action {
 }
 export interface Selection extends Anchor { then?:Anchor[],turnover?:string,amountLimits?:Record<string,string> }
 export interface Specimen { id:string,script:Scene }
+interface Perspective {phase:number,local:boolean}
 export interface Molecular extends Specimen {
   chapter:string
   protein:string
   sequence:Specimen[]
   phase:number
   camera:number
-  overlap?:Specimen & {phase:number,weight:number}
+  local:boolean
+  host:string
+  transit:number
+  hostZoom:number
+  overlap?:Specimen & Perspective & {weight:number}
   weight:number
   levels:(number|null)[]
   readings:string[]
@@ -116,23 +121,38 @@ function reading(run:RecordedRun,key:string):Reading {
   }
 }
 
-export function transition(stages:Specimen[],cursor:number,locked=false) {
+export function hostZoom(progress:number,{start,end,host:[a,b],stages,at}:{start:number,end:number,host:[number,number],stages:Specimen[],at:string}) {
+  const span=(end-start)/stages.length
+  const left=Math.max(a,start-.19*(b-a)),right=Math.min(b,end+.149*(b-a))
+  const arrival=ramp(progress,left,start+.128*span)
+  const departure=ramp(progress,end-.126*span,right)
+  const zoom=at==='binding'||at==='carrier'?1:at==='sinusoid'||at==='barrier'?1.56:at==='plasma'?2.1:4.8
+  return zoom**(arrival*(1-departure))
+}
+
+export function transition(stages:Specimen[],cursor:number,locked=false,host?:string) {
   const n=stages.length
   const i=Math.min(n-1,Math.floor(cursor))
   const phase=cursor-i
   const {id,script}=stages[i]
-  const weight=locked?1:ramp(cursor,0,.145)*(1-ramp(cursor,n-.138,n))
-  if(locked||n===1)return {id,script,weight,phase,camera:phase}
+  const fluid=host==='plasma'&&script.environment==='plasma'
+  const weight=locked?1:fluid?ramp(cursor,.092,.146)*(1-ramp(cursor,n-.092,n-.049)):
+    ramp(cursor,.009,.08)*(1-ramp(cursor,n-.075,n-.006))
+  if(locked||n===1)return {id,script,weight,phase,camera:phase,local:false}
   const paired=(a:number,b:number)=>stages[a]?.script.comparison!=null&&stages[a].script.comparison===stages[b]?.script.comparison
   const cameraAt=(j:number)=>{
     if(paired(j,j+1))return (cursor-j)*.5
     if(paired(j-1,j))return (1+cursor-j)*.5
-    return Math.max(j===0?0:.071,Math.min(j===n-1?1:.929,cursor-j))
+    return Math.max(j===0?0:.042,Math.min(j===n-1?1:.966,cursor-j))
+  }
+  const beside=(k:number)=>{
+    const other=stages[cursor-k<.5?k-1:k+1]
+    return stages[k].script.environment===other?.script.environment
   }
   const j=phase<.09?i-1:phase>.91?i+1:-1
   const camera=cameraAt(i)
-  const overlap=stages[j]?{...stages[j],phase:cameraAt(j),weight:.5*(1-ramp(Math.min(phase,1-phase),0,.09))}:undefined
-  return {id,script,weight,phase,camera,overlap}
+  const overlap=stages[j]?{...stages[j],phase:cameraAt(j),local:beside(j),weight:.5*(1-ramp(Math.min(phase,1-phase),0,.09))}:undefined
+  return {id,script,weight,phase,camera,local:beside(i),overlap}
 }
 
 export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots:Shot[],target?:CorticalTarget,embedded=false):Depiction {
@@ -164,8 +184,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     })
     const cortical=stages[0].script.cortical
     if(cortical&&at!=='barrier')throw Error('Missing cortical entry at '+at)
-    const window=anchor.window??(cortical?[.65,.792]:at==='sinusoid'?[.49,.585]:at==='tubule'?[.59,.694]:[.402,.795])
-    if(!(window[0]>0&&window[0]<window[1]&&window[1]<1))throw RangeError('Molecular focus outside '+at)
+    const window=registeredWindow(at,anchor.window??(cortical?[.65,.792]:at==='sinusoid'?[.49,.585]:at==='tubule'?[.59,.694]:[.402,.795]))
     const [start,end]=window.map(t=>host[0]+t*(host[1]-host[0]))
     const extra=anchor.duration??(anchors.length===1?.196:.32/anchors.length)
     const absolute=(n:number)=>start+(end-start)*n/stages.length
@@ -249,7 +268,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     const {at,start,end,chapter}=w
     const p=frame.inspecting?-1:(o.progress-start)/(end-start)
     const cursor=lock?.position??Math.min(1,Math.max(0,p))*w.stages.length
-    const movement=transition(w.stages,cursor,!!lock)
+    const movement=transition(w.stages,cursor,!!lock,at)
     const {script,weight}=movement
     const stage=w.stages[Math.min(w.stages.length-1,Math.floor(cursor))]
     const values=stage.sample.map(read=>read(frame,o))
@@ -261,7 +280,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     const progress=(movement.camera-firstMolecule)/sequenceSpan
     const free=!comparison&&script.compounds&&progress>=0&&progress<1?
       script.compounds[split?Math.max(0,slot-1):Math.floor(progress*script.compounds.length)]:undefined
-    const molecular={...movement,chapter,protein:stage.protein,sequence,free,pair:comparison?.index,change,
+    const molecular={...movement,host:at,transit:Math.min(1,Math.max(0,p)),hostZoom:frame.inspecting?1:hostZoom(o.progress,w),chapter,protein:stage.protein,sequence,free,pair:comparison?.index,change,
       readings:values.flatMap(v=>v.key?[v.key]:[]),levels:values.map(v=>v.level),locked:!!lock,nativePhase:frame.inspecting?undefined:focus?.phase?.(o.progress)}
     const islet=at==='islet'&&!o.hormone
     const hormone=islet?{organ:'pancreas' as const,activity:0,concentration:0}:o.hormone

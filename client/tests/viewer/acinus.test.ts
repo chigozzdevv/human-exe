@@ -135,6 +135,17 @@ for(const body of ['female','male'])test(body+' shares airway rims, blood channe
         assert.equal(region.transit(.27,12,q),undefined)
         assert.equal(region.transit(.74,12,q),undefined)
         const traffic=redCells(unit)
+        const first=traffic.track(0)
+        for(let i=0;i<=32;i++){
+          const cell=traffic.track(i/32)
+          assert.equal(cell.index,first.index,id)
+          assert.equal(traffic.advance(cell.index,cell.clock,p,q),cell.saturation)
+          assert.ok(cell.position.distanceTo(p)<1e-7&&cell.axis.distanceTo(q)<1e-7,id)
+          assert.ok(capillary.nearest(p,q,v)>=3.8*cell.width,id)
+          assert.ok(cell.saturation>=first.saturation,id)
+        }
+        assert.ok(traffic.track(1).position.distanceTo(first.position)>1,id)
+        assert.deepEqual(traffic.track(0),first)
         const sample=(time:number)=>{
           let sum=0
           for(let j=0;j<traffic.count;j+=13){

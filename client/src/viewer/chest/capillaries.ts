@@ -116,7 +116,7 @@ export function capillaries(detail=5) {
       direction.subVectors(joints[ids[i+1]],joints[ids[i]]).normalize()
       return (1-pressure[ids[i]])+(at-i)*(pressure[ids[i]]-pressure[ids[i+1]])
     }
-    return {ids,length,duration,point,advect}
+    return {ids,length,duration,point,advect,time}
   }
   const front=joints.reduce((i,v,j)=>v.z>joints[i].z?j:i,0)
   return {joints,edges,pressure,inlet,outlet,route,front,volume}

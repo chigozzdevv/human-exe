@@ -1,6 +1,21 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { capacity,suspension } from '../../src/viewer/micro/suspension.ts'
+import { Vector3 } from 'three'
+import { capacity,plasmaGap,suspension } from '../../src/viewer/micro/suspension.ts'
+
+test('the plasma lens samples fluid between the moving cells without entering a cell',()=>{
+  const stream=suspension(),p=new Vector3()
+  let gap=Infinity
+  for(let i=0;i<1480;i++){
+    const t=i*.25+.221,x=15*Math.sin(.41*i)
+    const cells=stream.update(t,false)
+    plasmaGap(t,x,p)
+    for(const cell of [...cells,...stream.platelets]){
+      gap=Math.min(gap,Math.hypot(p.x-cell.x,p.y-cell.y,p.z-cell.z)-cell.radius)
+    }
+  }
+  assert.ok(gap>1)
+})
 
 for(const white of [false,true])test('blood cells stay separate and clear the wall '+(white?'around a leukocyte':'in plasma'),()=>{
   const stream=suspension()

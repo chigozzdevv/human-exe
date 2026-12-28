@@ -1,4 +1,4 @@
-import { Quaternion,Vector3,type WebGLRenderer } from 'three'
+import { Quaternion,Vector3,type WebGLRenderer,type WebGLRenderTarget } from 'three'
 import type { Frame } from '#player'
 import structures from '../../../../data/parameters/receptor.json' with {type:'json'}
 import { bindingSite,receptorPose } from '../../simulation/sites.ts'
@@ -47,13 +47,13 @@ export function receptor(renderer:WebGLRenderer) {
   const caffeine=show(structures.caffeine,0xffaa20)
   const bilayer=leaflet(s,structures.caffeine.backbone,align)
   const center=point(),normal=point()
-  function draw(frame:Frame,amount:number,reduced:boolean) {
+  function draw(frame:Frame,reduced:boolean,bound:boolean,out:WebGLRenderTarget|null) {
     const {progress:p,pose}=frame
     const {clientWidth:w,clientHeight:h}=renderer.domElement
     const ratio=w/h
     const still=reduced||frame.inspecting
-    const bound=receptorPose(frame)==='adenosine'
-    const close=(still?1:ease(p,.145,.352)*(1-ease(p,.755,.897)))*ease(pose.zoom,.4,.94)
+    const approach=still?0:1-ease(p,.094,.279)*(1-ease(p,.72,.906))
+    const close=(still?1:ease(p,.249,.367)*(1-ease(p,.635,.759)))*ease(pose.zoom,.4,.94)
     const turn=still?0:.51*(p-.48)-.34*(1-close)
     const pitch=still?0:.094*Math.cos(5.68*p)-.18*(1-close)
     normal.setFromSphericalCoords(1,Math.PI/2-pitch-pose.pitch,turn+pose.yaw)
@@ -62,11 +62,11 @@ export function receptor(renderer:WebGLRenderer) {
     const item=bound?adenosine:caffeine
     item.expose.value=.368+.632*close
     item.eye.copy(normal)
-    bilayer.update(normal,close,reduced?0:p*2.2)
-    const span=63*Math.pow(16.3/63,close)*(1+.365*(1-amount))
+    const span=67*(16.3/67)**close*(6900/67)**approach
+    bilayer.update(close,reduced?0:frame.film,span)
     const wide=Math.min(1,ratio**.64)/Math.min(1,ratio**.84)
     center.set(.26*close,-10.3*(1-close)-.52,0)
-    s.render(renderer,null,frame,center,span*wide,turn,pitch)
+    s.render(renderer,out,frame,center,span*wide,turn,pitch)
   }
   return {draw,structure:(frame:Frame)=>structures[receptorPose(frame)].id,scene:s.scene,camera:s.camera,dispose(){s.dispose();adenosine.dispose();caffeine.dispose()}}
 }

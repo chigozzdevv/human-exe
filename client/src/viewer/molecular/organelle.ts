@@ -4,7 +4,7 @@ import { scatter } from '../flow/particles.ts'
 
 type Surface=(u:number,v:number)=>Vector3
 
-function patch(horizontal:number,vertical:number,sample:Surface){
+export function patch(horizontal:number,vertical:number,sample:Surface){
   const xyz:number[]=[],triangles:number[]=[]
   for(let i=0;i<=horizontal;i++)for(let j=0;j<=vertical;j++){
     const p=sample(i/horizontal,j/vertical)

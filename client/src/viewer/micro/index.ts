@@ -255,7 +255,7 @@ export function microscope(renderer:WebGLRenderer) {
         if(site==='plasma'){
           vein??=plasma()
           const serum={strength:{plasma:axis.level},release:null}
-          return select(weight,out=>vein!.draw(renderer,out,frame,serum,reading.vital,site,phase,reading.colorant))
+          return select(weight,out=>vein!.draw(renderer,out,frame,serum,reading.vital,site,phase,reading.colorant,0,reading.molecular))
         }
       }
       if(d){
@@ -268,7 +268,7 @@ export function microscope(renderer:WebGLRenderer) {
         if(site==='plasma'||site==='leukocyte'||site==='infusion'){
           vein??=plasma()
           const roll=site==='plasma'&&mount?plasmaAxis(a.vessels!,mount.camera,mount.motion):0
-          return select(weight,out=>vein!.draw(renderer,out,frame,d,reading.vital,site,phase,reading.colorant,roll))
+          return select(weight,out=>vein!.draw(renderer,out,frame,d,reading.vital,site,phase,reading.colorant,roll,reading.molecular))
         }
         if(site==='lipoprotein'){
           lipid??=lipoprotein()

@@ -4,6 +4,22 @@ import type { Timing } from '../measure.ts'
 type Pair=[number,number]
 type Intervals=Record<string,Pair>
 
+// A molecular interval must fit between the host lens settling and the start of its return.
+export function registeredWindow(site:string,requested:Pair):Pair{
+  const [start,end]=requested
+  if(!(start>0&&start<end&&end<1))throw RangeError('Molecular focus outside '+site)
+  const limits:Record<string,Pair>={
+    plasma:[.619,.752],absorption:[.364,.691],channel:[.329,.814],
+    binding:start<.45?[.433,.57]:[.478,.818],
+  }
+  const span=limits[site]
+  if(!span)return requested
+  const [left,right]=span
+  const width=Math.min(end-start,right-left)
+  const from=Math.max(left,Math.min(start,right-width))
+  return [from,from+width]
+}
+
 export const entry=.293,departure=.154
 type Window={start:number,end:number,extra:number}
 type Span={start:number,end:number,extra:number,host:Pair,cortical?:string}

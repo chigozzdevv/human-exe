@@ -1,3 +1,5 @@
+import { Euler } from 'three'
+import type { CellFrame } from './compartment.ts'
 import type { WebGLRenderer,WebGLRenderTarget } from 'three'
 import type { Frame } from '#player'
 import { bindingSite,directedSites,type BindingSite } from '../../simulation/sites.ts'
@@ -10,39 +12,35 @@ import { specimens } from './comparison.ts'
 import { leafletField } from './boundary.ts'
 import { sampleLens } from './solution.ts'
 import { waterColumn } from './water.ts'
+import { magnification } from './scale.ts'
 import { fluid } from './field.ts'
 import { fold,proteinSpace } from './fold.ts'
 
-function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment'|'orient'|'omitLigand'|'mode'|'comparison'|'permeation'>) {
+function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment'|'vicinity'|'orient'|'omitLigand'|'mode'|'comparison'|'permeation'>) {
   const space=proteinSpace(structure,script.comparison?protein(script.comparison):undefined,script.omitLigand)
   const s=slide(0x091825,true,.87)
   const {radius,pivot,backbone,site,ligand,aim}=space
   const close=space.landmarks?Math.max(9.1,ligand*2.35):ligand*2.52
   const broad=radius*2.56
-  const landscape=script.environment==='mitochondrion'?4420:
-    script.environment==='reticulum'||script.environment==='microsome'?1190:undefined
   const front=backbone.reduce((z,p)=>Math.max(z,p.z),0)+16
-  const surroundings=fluid(s,script.environment,space,structure.membrane?.offset)
-  const boundary=structure.membrane&&leafletField(s,backbone,structure.membrane.offset)
+  const surroundings=fluid(s,script,space,structure.membrane?.offset)
+  const boundary=structure.membrane&&leafletField(s,backbone,structure.membrane.offset,script.vicinity==='brush')
   const display=fold(s,structure,space,script.omitLigand)
   const column=script.permeation&&waterColumn(s,structure,space,script.permeation)
   const compare=column?undefined:specimens(s,script,front)
   const center=point(),direction=point()
-  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,step:Pick<Molecular,'phase'>){
+  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,step:Pick<Molecular,'phase'> & {local?:boolean,cell?:CellFrame,host?:string}){
     const focusAtoms=frame.pose.atomic
     const free=!!script.compounds?.length
     const t=focusAtoms?(free?.39:.55):step.phase
-    const detail=ease(t,landscape?.216:.163,.354)*(1-ease(t,script.compounds?.length ? .851:.749,.943))
-    const approach=ease(t,.03,.169)*(1-ease(t,.899,1))
+    const aspect=renderer.domElement.clientWidth/renderer.domElement.clientHeight
+    const {span:wide,away:entering,contact}=magnification(script.environment,t,broad,aspect,step.local)
+    const detail=free?ease(t,.204,.364)*(1-ease(t,.83,.938)):contact
     const focus=ease(t,.292,.375)*(1-ease(t,.49,.655))
     const near=frame.inspecting&&!focusAtoms?0:free?ease(t,.281,.362)*(1-ease(t,.412,.50)):
       ease(t,.34,.49)*(1-ease(t,.624,.749))
     const distance=close+(1-focus)*Math.min(12,close*.56)
     center.copy(pivot).lerp(site,detail).lerp(aim.center,near)
-    const aspect=renderer.domElement.clientWidth/renderer.domElement.clientHeight
-    const cover=script.environment==='mitochondrion'?Math.max(1,1.57/Math.max(aspect,1/aspect)):1
-    const entering=landscape?1-ease(t,.089,.237):0
-    const wide=landscape?broad*(landscape*cover/broad)**entering:broad*(1.46**(1-approach))
     const presenting=script.compounds?.length?ease(t,.383,.554)*(1-ease(t,.81,.93)):0
     const stream=column?.move(t)??0
     const steady=(1-(script.mode==='conversion'||script.mode==='cleavage'?1:.86)*presenting)*(1-near)
@@ -54,9 +52,10 @@ function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment
     const width=compare?compare(t,center,extent,frame.film,aspect):extent*(window/extent)**stream
     const span=width/Math.min(1,aspect**.36)
     direction.setFromSphericalCoords(1,Math.PI/2-pitch-frame.pose.pitch,yaw+frame.pose.yaw)
-    boundary?.(span)
+    boundary?.(span,frame.film)
     display(direction,detail,near,stream,center)
-    surroundings(frame.film,center,direction,span,aspect)
+    const cell=step.cell&&{...step.cell,axis:step.cell.axis.clone().applyEuler(new Euler(-pitch,yaw,0,'YXZ'))}
+    surroundings(frame.film,center,direction,span,aspect,cell,step.host)
     s.render(renderer,out,frame,center,span,yaw,pitch)
   }
   return {scene:s.scene,camera:s.camera,draw,dispose:s.dispose}
@@ -65,9 +64,10 @@ function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment
 export function pocket(site:BindingSite) {
   const environment=site.environment??(site.membrane?'membrane':'cytosol')
   const structure:Protein={...site,contacts:site.polar,coordination:site.metal,membrane:site.plane,axis:site.plane?.normal}
-  const view=microscope(structure,{environment,mode:'binding'})
+  const vicinity=site.cortical==='excitatory'||site.cortical==='inhibitory'?'synapse':undefined
+  const view=microscope(structure,{environment,vicinity,mode:'binding'})
   function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,phase:number){
-    view.draw(renderer,out,frame,{phase:frame.inspecting?.394:phase})
+    view.draw(renderer,out,frame,{phase:frame.inspecting?.394:phase,local:true})
   }
   return {...view,site,draw}
 }

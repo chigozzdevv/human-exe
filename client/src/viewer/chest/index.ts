@@ -117,6 +117,12 @@ export function chestPose(a:Anatomy,base:Framing,aspect:number,m:Observation,che
       const zoom=ease(u,.184,.5)*(1-ease(u,.68,.898))
       const focus=focal.clone().applyMatrix4(mount)
       pose=approach(pose,focus,.000055*mx,zoom,pose.yaw-.59,pose.pitch+.24)
+      const lens=m.molecular
+      if(lens?.host==='alveolus'){
+        const approachCell=ease(lens.hostZoom,1,3.35)
+        const span=13.2*mount.getMaxScaleOnAxis()*lens.hostZoom/Math.min(1,aspect)
+        pose=approach(pose,focus,span,approachCell)
+      }
     }
   }
   if(entry)return pose

@@ -48,6 +48,7 @@ export interface Scene {
   title:string
   mode:'conversion'|'cleavage'|'carrier'|'binding'|'exchange'|'channel'|'reference'
   environment:'cytosol'|'membrane'|'plasma'|'nucleus'|'erythrocyte'|'extracellular'|'mitochondrion'|'reticulum'|'microsome'
+  vicinity?:'brush'|'lumen'|'endplate'|'synapse'|'muscle'|'internal'|'redCell'
   structure:string
   comparison?:string
   comparisons?:string[][]

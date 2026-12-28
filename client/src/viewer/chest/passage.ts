@@ -100,5 +100,25 @@ export function redCells(unit:Unit,count=384){
   function phase(state:Vitals){
     return passed(unit.bed,state)*60/unit.bed.flow
   }
-  return {advance,count:cells.length,width,phase}
+  // Select a perfused segment facing the lens and use its transit times for the slow close-up.
+  const focus=bed.joints[bed.front]
+  let distance=Infinity,index=-1,enter=0,exit=0
+  for(const [i,{path,shift,total}] of cells.entries()){
+    for(let j=1;j<path.ids.length;j++){
+      const start=bed.joints[path.ids[j-1]],end=bed.joints[path.ids[j]]
+      const d=start.distanceToSquared(focus)+end.distanceToSquared(focus)
+      if(d>=distance)continue
+      distance=d
+      index=i
+      enter=left.total+path.time[j-1]-shift*total
+      exit=left.total+path.time[j]-shift*total
+    }
+  }
+  function track(progress:number){
+    const position=new Vector3(),axis=new Vector3()
+    const clock=enter+(exit-enter)*(.23+.54*progress)
+    const saturation=advance(index,clock,position,axis)
+    return {index,clock,position,axis,saturation,width:width(position)}
+  }
+  return {advance,count:cells.length,width,phase,track}
 }

@@ -3,6 +3,7 @@ import type { Body, Frame } from '#player'
 import type { Transport } from '../../simulation/transport.ts'
 import type { Observation } from '../../simulation/activity.ts'
 import { liverSection } from '../liver/reticulum.ts'
+import type { CellFrame } from '../molecular/compartment.ts'
 import { molecularView } from '../molecular/index.ts'
 import { microscope } from '../micro/index.ts'
 import { cranial, detail as magnification, medicinePose, neuralPose, weights } from '../medicine/camera.ts'
@@ -22,6 +23,7 @@ import { aerosolSample } from '../chest/aerosol.ts'
 import { breathing, chestPose, airWindow } from '../chest/index.ts'
 import { decodeChest, installChest, pulmonaryFrame, pulmonaryPart } from '../chest/fit.ts'
 import { alveolus } from '../chest/alveolus.ts'
+import { receptorPose } from '../../simulation/sites.ts'
 import { receptor } from '../flow/receptor.ts'
 import { tracerField } from '../flow/tracer.ts'
 import { gestures, type Point } from '../gestures.ts'
@@ -429,7 +431,9 @@ export function createAtlas(renderer: WebGLRenderer) {
     const dt = last ? Math.min(.12,(time-last)/1000) : 1/60
     last = time
     const state = view()
-    const auto = film
+    const molecular=observation?.molecular
+    const zoom=reduced.matches?1:molecular?.hostZoom??1
+    const auto=film&&zoom>1&&(!molecular||molecular.weight<1)?{...film,pose:{...film.pose,zoom:film.pose.zoom*zoom}}:film
     const med=observation?.medicine
     const skin=observation?.surface
     const dermal=skin&&windowAtSkin(skin)
@@ -524,6 +528,7 @@ export function createAtlas(renderer: WebGLRenderer) {
     if(auto&&(auto.view==='blood'||vascular)&&!auto.inspecting&&get(0)&&chambers){
       heart(get(0)!).align(physiology)
     }
+    let tracked:ReturnType<ReturnType<typeof alveolus>['track']>|undefined
     function sample(n: ScaleIndex) {
       const a = get(n)!
       const control = cameras[n]
@@ -547,11 +552,13 @@ export function createAtlas(renderer: WebGLRenderer) {
         sac??=alveolus()
         sac.attach(respiration.chest.sides[1])
       }
+      if(n===0&&sac&&molecular?.host==='alveolus'&&zoom>1)tracked=sac.track(molecular.transit)
+      const focus=tracked&&sac?sac.focal.clone().lerp(tracked.position,ease(zoom,1,3.35)):sac?.focal
       const delivery=tracer
       const hepatic=n===0&&delivery&&auto?.view==='liver'&&!auto.inspecting?
         (base:typeof frame.framing)=>slides.hepatic(a).guided(base,auto,delivery,w/h,transfer?.hepatic):undefined
-      let pose = auto && action && n===0 ? medicinePose(a,frame.framing,w/h,action,urine?.renal,locomotor?.select(false).site,respiration?.chest,observation,sac?.focal,hormonal?.region.site,lymph?.node,skin?cuticle?.site.venous.p:undefined)
-        : auto && observation && n===0 ? chestPose(a,frame.framing,w/h,observation,respiration?.chest,sac?.focal)
+      let pose = auto && action && n===0 ? medicinePose(a,frame.framing,w/h,action,urine?.renal,locomotor?.select(false).site,respiration?.chest,observation,focus,hormonal?.region.site,lymph?.node,skin?cuticle?.site.venous.p:undefined)
+        : auto && observation && n===0 ? chestPose(a,frame.framing,w/h,observation,respiration?.chest,focus)
         : auto ? guided(a,frame.framing,auto,w/h,urine?.renal,{vital:physiology,heart:pump},!!tuft,hepatic) : frame.framing
       if(n===0 && auto && !observation && pose!==frame.framing)pose={...pose,center:breathingMotion.point(pose.center)}
       if(n===0&&vascular)pose=circuitPose(a.vessels!,pose,w/h,vascular,{vital:physiology,heart:pump},skin?cuticle?.site.venous.t:undefined)
@@ -754,7 +761,10 @@ export function createAtlas(renderer: WebGLRenderer) {
       else if (depth===5 && auto && (auto.view==='receptor'||auto.view==='adenosine')) {
         pocket??=receptor(renderer)
         const t = reduced.matches || auto.inspecting ? 1 : pocketDepth(auto)
-        crossing.mix(() => pocket!.draw(auto,t,reduced.matches),out => paint(5,out),1-ease(t,.16,.92))
+        const ligand=auto.inspecting||reduced.matches?Number(receptorPose(auto)==='adenosine'):1-ease(auto.progress,.448,.532)
+        const inspect=()=>crossing.mix(()=>pocket!.draw(auto,reduced.matches,false,null),
+          out=>pocket!.draw(auto,reduced.matches,true,out),ligand,true)
+        crossing.mix(inspect,out => paint(5,out),1-ease(t,.241,.759))
       } else crossing.mix(vessel,out => paint(5,out),ease(depth,4.43,4.57))
     }
     try {
@@ -792,20 +802,30 @@ export function createAtlas(renderer: WebGLRenderer) {
           const {a,pose}=bodyFrame
           const camera=crossing.place(a,pose,0,w/h,false,pose.center,auto.pose)
           const frame=pulmonaryFrame(respiration.chest.sides[1],cardiacOrigin(a.vessels!),physiology)
-          crossing.mix(base,out=>sac!.draw(renderer,out,physiology,camera,frame,air),exchangePhase.weight,true)
+          crossing.mix(base,out=>sac!.draw(renderer,out,physiology,camera,frame,air,tracked),exchangePhase.weight,true)
         } else base()
       }
-      const molecular=observation?.molecular
-      const atoms=auto&&molecules.detail(auto,med?.binding??observation?.binding)
-      if(auto&&atoms)atoms.draw(renderer,null,auto,.55)
-      else if(auto&&molecular?.weight){
+      const atoms=film&&molecules.detail(film,med?.binding??observation?.binding)
+      if(film&&atoms)atoms.draw(renderer,null,film,.55)
+      else if(film&&molecular?.weight){
+        const recording=film
         const specimen=molecules.prepare(molecular)
-        const {overlap,camera}=molecular
-        const paint=(out:WebGLRenderTarget|null)=>specimen.draw(renderer,out,auto,{phase:camera})
+        const {overlap,camera,local}=molecular
+        let cell:CellFrame|undefined
+        if(tracked&&respiration&&bodyFrame){
+          const {a,pose}=bodyFrame
+          const frame=pulmonaryFrame(respiration.chest.sides[1],cardiacOrigin(a.vessels!),physiology)
+          const eye=crossing.place(a,pose,0,w/h,false,pose.center)
+          const axis=tracked.axis.clone().transformDirection(frame).transformDirection(eye.matrixWorldInverse)
+          const stretch=Math.max(1,frame.getMaxScaleOnAxis()*1e6)
+          cell={axis,width:tracked.width/stretch,length:1.18/stretch}
+        }
+        const step={phase:camera,local,cell,host:molecular.host}
+        const paint=(out:WebGLRenderTarget|null)=>specimen.draw(renderer,out,recording,step)
         if(overlap){
           const other=molecules.prepare(overlap)
-          crossing.mix(()=>paint(null),out=>other.draw(renderer,out,auto,overlap),overlap.weight,true)
-        }else crossing.mix(tissuePass,paint,molecular.weight,true)
+          crossing.mix(()=>paint(null),out=>other.draw(renderer,out,recording,{...overlap,cell,host:molecular.host}),overlap.weight,true)
+        }else crossing.mix(tissuePass,paint,molecular.weight,true,!reduced.matches)
       }else tissuePass()
       const structural=lens&&lens.weight>.5&&lens.structure
       const bound=auto&&depth===5&&(auto.view==='receptor'||auto.view==='adenosine')&&

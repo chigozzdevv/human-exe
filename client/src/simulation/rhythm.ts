@@ -37,13 +37,13 @@ function route(ovarian:boolean) {
   return path
 }
 
-function serumRoute() {
+function serumRoute([inlet,outlet]:[number,number]) {
   const path=itinerary()
   path.step('body',.041)
   path.step('pituitary',.16)
   path.step('vein',.29)
-  path.step('heart',.524)
-  path.step('plasma',.736)
+  path.step('heart',inlet)
+  path.step('plasma',outlet)
   path.step('binding',.916)
   path.step('body',1)
   return path
@@ -67,7 +67,7 @@ function context(site:Site,axis:Axis) {
 
 export function rhythm(run:RecordedRun,kind:Rhythm,key?:string,poses:Record<string,string>={}):Depiction {
   const cycle=kind==='cycle'
-  const organ=route(cycle),serum=serumRoute()
+  const organ=route(cycle),serum=serumRoute(organ.sections.plasma)
   const binding=bindingSite(key)
   if(!binding || run.clock!==(cycle?'days':'hours') || run.start!==(cycle?0:8) || run.horizon!==(cycle?29:16))
     throw RangeError('Invalid endocrine reference')
@@ -125,5 +125,5 @@ export function rhythm(run:RecordedRun,kind:Rhythm,key?:string,poses:Record<stri
       cue,detail:[tissue,summary+'.',qualifier+caveat].filter(Boolean).join(' ')}
   }
   return {sample,bindingSignals:structures,places:{...serum.places,...organ.places},sections:{...serum.sections,...organ.sections},
-    guide:body=>body===(cycle?'female':'male')?organ:serum,source:'rhythm.1'}
+    guide:body=>body===(cycle?'female':'male')?organ:serum,source:'rhythm.2'}
 }

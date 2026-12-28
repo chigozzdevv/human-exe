@@ -1,3 +1,4 @@
+import type { Vector3 } from 'three'
 import { fraction,scatter } from '../flow/particles.ts'
 
 const tau=Math.PI*2
@@ -24,6 +25,17 @@ const attributes=Array.from({length:capacity},(_,i)=>({
   spin:1.77*scatter(510+i)-.7,axis:tau*scatter(914+i),tilt:tau*scatter(383+i),
 }))
 
+function rotation(time:number,x:number){
+  return .091*Math.sin(time*.619)+.061*Math.sin(time*.371)+.035*Math.sin(.043*x+.73*time)
+}
+
+export function plasmaGap(time:number,x:number,out:Vector3){
+  const left=streams[1],right=streams[2]
+  const angle=(left.azimuth+right.azimuth)*.5+rotation(time,x)
+  const radius=left.radius/(2*Math.cos((right.azimuth-left.azimuth)*.5))
+  return out.set(x,radius*Math.cos(angle),radius*Math.sin(angle))
+}
+
 export function suspension(){
   const cells=attributes.map(()=>({x:0,y:0,z:0,radius:0,turn:0,yaw:0,roll:0}))
   const platelets=Array.from({length:60},(_,i)=>{
@@ -37,8 +49,7 @@ export function suspension(){
   function update(time:number,white:boolean) {
     immune=white
     let k=0
-    const twist=.091*Math.sin(time*.619)+.061*Math.sin(time*.371)
-    const drift=(x:number)=>(twist+.035*Math.sin(.043*x+.73*time))*(white?.097:1)
+    const drift=(x:number)=>rotation(time,x)*(white?.097:1)
     for(const {radius,azimuth,count,start,speed,adjacent} of streams){
       for(let n=0;n<count;n++){
         const {bias,size,axis,spin,tilt}=attributes[k]
