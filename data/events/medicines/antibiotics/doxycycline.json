@@ -22,13 +22,22 @@
     "primary": "Plasma concentration",
     "molecular": {
       "at": "plasma",
-      "scene": "albumin",
+      "scene": "albuminCargo",
       "readings": [
         "0-0"
       ],
       "window": [
-        0.527,
-        0.739
+        0.483,
+        0.768
+      ],
+      "duration": 0.267,
+      "next": [
+        {
+          "scene": "albumin",
+          "readings": [
+            "0-0"
+          ]
+        }
       ]
     },
     "pathway": {

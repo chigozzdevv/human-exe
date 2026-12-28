@@ -5,6 +5,7 @@ import { cleavage } from '../../scripts/molecules/cleavage.ts'
 import { matchAtoms } from '../../scripts/molecules/mapping.ts'
 import { bindingSite } from '../../src/simulation/sites.ts'
 import sites from '../../../data/parameters/sites.json' with {type:'json'}
+import { contact,separation } from '../../src/simulation/molecular/contacts.ts'
 import { proteinSpace } from '../../src/viewer/molecular/fold.ts'
 import { compound,correspondence,protein,residue,scene } from '../../src/simulation/molecular/library.ts'
 import { difference,firstMolecule,fragments,presentation,sequenceSpan } from '../../src/simulation/molecular/changes.ts'
@@ -63,6 +64,33 @@ test('contact framing keeps each selected atom and its bonded neighbours inside 
   }
 })
 
+test('protonation preserves the macrocycle and gives each amine a fourth bond and one positive charge',()=>{
+  const parent=compound('azithromycin'),ion=compound('azithromycin-ion')
+  const change=difference('azithromycin','azithromycin-ion')
+  assert.equal(change.first.size,2)
+  assert.equal(change.second.size,4)
+  assert.match(change.description,/N–H added/)
+  assert.deepEqual(ion.atoms.slice(0,parent.atoms.length),parent.atoms)
+  assert.deepEqual(ion.bonds.slice(0,parent.bonds.length),parent.bonds)
+  assert.deepEqual(ion.charges,Array.from(change.first,i=>[i,1]))
+  for(const index of change.first){
+    assert.equal(ion.atoms[index][0],'N')
+    const links=ion.bonds.filter(([a,b])=>a===index||b===index)
+    assert.equal(links.length,4)
+    const h=links.at(-1)![1],p=coordinates(ion)
+    assert.equal(ion.atoms[h][0],'H')
+    assert.ok(Math.abs(p[h].distanceTo(p[index])-1.02)<.001)
+  }
+})
+
+test('the azole contact resolves to the recorded heme coordination in the occupied enzyme',()=>{
+  const site=protein('6MA7'),pair=contact(site)!
+  assert.equal(pair.kind,'metal')
+  assert.deepEqual([site.names[pair.a],site.names[pair.b]],['B.HEM601.FE','C.TPF602.N5'])
+  assert.ok(Math.abs(pair.distance-2.198)<.001)
+  assert.match(separation(site)!,/2\.20 Å/)
+})
+
 test('each conversion aligns the shared atoms with a rigid rotation, without distorting the free structures',()=>{
   for(const [key,script] of Object.entries(scripts)){
     if(script.mode!=='conversion'||!('compounds'in script))continue
@@ -74,8 +102,12 @@ test('each conversion aligns the shared atoms with a rigid rotation, without dis
       const change=difference(a,b)
       assert.equal(change.preserved,pairs.length)
       assert.ok(change.first.size&&change.second.size,key)
-      for(const i of change.first)assert.notEqual(source.atoms[i][0],'H',key)
-      for(const i of change.second)assert.notEqual(target.atoms[i][0],'H',key)
+      for(const [model,set] of [[source,change.first],[target,change.second]] as const){
+        for(const i of set)if(model.atoms[i][0]==='H'){
+          assert.ok('protonate'in model&&model.protonate?.length,key)
+          assert.ok(model.bonds.some(([j,k])=>k===i&&set.has(j)&&model.atoms[j][0]==='N'),key)
+        }
+      }
       if(a==='ethanol')assert.match(change.description,/C–O becomes C=O/)
       if(b==='sulfate')assert.match(change.description,/O–S added/)
       assert.deepEqual(pairs,matchAtoms(source,target),key)

@@ -36,6 +36,21 @@
       "window": [
         0.477,
         0.79
+      ],
+      "duration": 0.181,
+      "then": [
+        {
+          "scene": "nitroOxidation",
+          "readings": [
+            "0-0"
+          ],
+          "at": "sinusoid",
+          "after": "barrier",
+          "via": [
+            "liver"
+          ],
+          "duration": 0.211
+        }
       ]
     },
     "pathway": {

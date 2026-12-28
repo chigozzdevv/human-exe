@@ -21,8 +21,8 @@
     "recording": "medicines/antibiotics/ciprofloxacin.json",
     "primary": "Unbound plasma concentration",
     "molecular": {
-      "at": "tubule",
-      "scene": "secretion",
+      "at": "glomerulus",
+      "scene": "freeCipro",
       "readings": [
         "0-0"
       ],
@@ -30,9 +30,27 @@
       "via": [
         "kidney"
       ],
+      "onward": [
+        "tubule"
+      ],
       "window": [
-        0.51,
-        0.724
+        0.454,
+        0.623
+      ],
+      "duration": 0.179,
+      "then": [
+        {
+          "scene": "secretion",
+          "readings": [
+            "0-0"
+          ],
+          "at": "tubule",
+          "window": [
+            0.51,
+            0.724
+          ],
+          "duration": 0.193
+        }
       ]
     },
     "pathway": {

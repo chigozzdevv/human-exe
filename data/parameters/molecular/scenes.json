@@ -410,7 +410,8 @@
     "compounds": ["amoxicillin"],
     "explanation": "The proton-coupled carrier PEPT1 can transport small peptides and interact with amoxicillin at the intestinal brush border.",
     "evidence": "PDB 7PMW provides the human carrier. The dipeptide from the structure is omitted. The separate antibiotic molecule has no assigned pose. The central concentration cannot quantify the share absorbed by PEPT1.",
-    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1817799/"
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1817799/",
+    "omitLigand": true
   },
   "lysosome": {
     "title": "Lysosomal proton pump",
@@ -1939,5 +1940,179 @@
     "explanation": "Histamine can activate H₁ receptors on the vessel lining. Signaling through Gq can raise intracellular calcium and increase permeability. H₁ antihistamines can damp this response.",
     "evidence": "PDB 7DFL shows the human receptor bound to histamine. The drug concentration cannot determine tissue histamine, leakage or symptom relief.",
     "source": "https://www.rcsb.org/structure/7DFL"
+  },
+  "peptideReference": {
+    "title": "Peptide recognition",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "7PMW",
+    "section": "Intestinal brush border",
+    "aliases": ["Ala-Phe", "natural dipeptide", "peptide site"],
+    "explanation": "PEPT1 surrounds the small peptide alanine–phenylalanine in its outward-facing, occluded state. This pocket provides a reference for uptake of peptide-like molecules.",
+    "evidence": "PDB 7PMW shows the human transporter and its dipeptide. The peptide is a structural comparison. It was not administered in this run.",
+    "source": "https://www.rcsb.org/structure/7PMW"
+  },
+  "renalPeptide": {
+    "title": "Renal peptide recovery",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "9BIS",
+    "section": "Proximal tubule",
+    "aliases": ["PEPT2", "kidney reabsorption", "amoxicillin site"],
+    "explanation": "The peptide transporter PEPT2 on the urine-facing side of a proximal tubule cell can take up amoxicillin from the filtrate. Follow the drug into the recognition pocket.",
+    "evidence": "PDB 9BIS shows amoxicillin bound to rat PEPT2. Uptake by the human carrier is supported by separate cell studies. The central series gives no renal reabsorption rate.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/16434549/"
+  },
+  "pumpEnergy": {
+    "title": "Energy for acidification",
+    "mode": "conversion",
+    "environment": "membrane",
+    "structure": "6WM3-ADP",
+    "section": "White blood cell",
+    "compounds": ["atp", "adp"],
+    "aliases": ["ADP site", "ATP hydrolysis", "pump energy"],
+    "explanation": "The cytosolic head of V-ATPase uses ATP hydrolysis to drive proton transport into the organelle. Compare ATP with ADP after removal of the terminal phosphate.",
+    "evidence": "PDB 6WM3 shows ADP in a human pump preparation with an experimental stabilizer. The free nucleotide comparison omits water and released phosphate. The run supplies no ATP turnover or pH.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4338836/"
+  },
+  "ionTrapping": {
+    "title": "Lysosomal ion trapping",
+    "mode": "conversion",
+    "environment": "membrane",
+    "structure": "6WM3",
+    "section": "Lysosome",
+    "compounds": ["azithromycin", "azithromycin-ion"],
+    "aliases": ["protonation", "protons", "amine groups", "ion trapping"],
+    "explanation": "An acidic interior favors protonation of the two basic amines. The highlights show where the extra hydrogens attach. The resulting positive charges make it harder for azithromycin to diffuse back out.",
+    "evidence": "The comparison shows two limiting charge states with modeled N–H positions. Intermediate states also occur. The pump supplies context. Only the cytosolic and plasma concentrations are plotted.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4061966/"
+  },
+  "macrolideSite": {
+    "title": "Macrolide recognition",
+    "mode": "binding",
+    "environment": "microsome",
+    "structure": "2J0D",
+    "section": "Hepatocyte endoplasmic reticulum",
+    "aliases": ["erythromycin comparison", "macrolide pocket"],
+    "explanation": "The CYP3A4 cavity can accommodate large macrolides. Compare the ring of erythromycin with the related clarithromycin molecule in the next step.",
+    "evidence": "PDB 2J0D captures erythromycin in a human CYP3A4 crystal. It is a structural comparison, with no erythromycin exposure or inferred clarithromycin pose.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/16954191/"
+  },
+  "freeCipro": {
+    "title": "Free drug in the glomerulus",
+    "mode": "carrier",
+    "environment": "plasma",
+    "structure": "1AO6",
+    "section": "Glomerular capillary",
+    "compounds": ["ciprofloxacin"],
+    "aliases": ["free ciprofloxacin", "ciprofloxacin filtration"],
+    "explanation": "Ciprofloxacin in blood can associate with plasma proteins. The unbound fraction is available for filtration. Albumin is largely retained on the blood side.",
+    "evidence": "PDB 1AO6 supplies human serum albumin. The antibiotic is shown separately. This infusion series measures unbound plasma concentrations. It cannot resolve binding or the filtered amount.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/16497464/"
+  },
+  "albuminCargo": {
+    "title": "Albumin carrying a fatty acid",
+    "mode": "binding",
+    "environment": "plasma",
+    "structure": "1E7H",
+    "section": "Plasma",
+    "aliases": ["bound palmitate", "albumin cargo", "fatty acid binding"],
+    "explanation": "Albumin can carry several fatty acids in different pockets. This view isolates one palmitate chain as an example of a cargo held by the protein.",
+    "evidence": "PDB 1E7H shows a C16 fatty acid bound to human albumin. This is a reference for protein transport. No shared drug site, displacement or patient fatty-acid level is implied.",
+    "source": "https://www.rcsb.org/structure/1E7H"
+  },
+  "nitroOxidation": {
+    "title": "Oxidation at the methyl group",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "1Z10",
+    "section": "Hepatocyte endoplasmic reticulum",
+    "compounds": ["metronidazole", "hydroxymetronidazole"],
+    "aliases": ["metronidazole oxidation", "CYP2A6", "hydroxymetronidazole"],
+    "explanation": "Hepatic CYP2A6 can add oxygen at the methyl group of metronidazole, forming a hydroxymethyl group. Compare that end of the ring before and after oxidation.",
+    "evidence": "PDB 1Z10 supplies human CYP2A6 and heme with coumarin omitted. The free metabolite illustrates a parallel clearance route. The plasma series covers only the parent drug.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/23813797/"
+  },
+  "freeCef": {
+    "title": "Cefuroxime at the filter",
+    "mode": "carrier",
+    "environment": "plasma",
+    "structure": "1AO6",
+    "section": "Glomerular capillary",
+    "compounds": ["cefuroxime"],
+    "aliases": ["cefuroxime filtration", "free cefuroxime"],
+    "explanation": "Cefuroxime circulates in free and protein-associated forms. Unbound cefuroxime can enter the glomerular filtrate. The kidney also secretes some drug through the tubule.",
+    "evidence": "Human albumin from PDB 1AO6 and cefuroxime are separate structures. Plasma values give neither the amount bound to albumin nor the split between filtration and secretion.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/9212783/"
+  },
+  "nuclearSensor": {
+    "title": "Nuclear recognition of rifampicin",
+    "mode": "binding",
+    "environment": "nucleus",
+    "structure": "1SKX",
+    "section": "Hepatocyte nucleus",
+    "aliases": ["PXR", "nuclear receptor", "pregnane X receptor", "rifampicin binding"],
+    "explanation": "Rifampicin binds the pregnane X receptor. Activation of this nuclear receptor can change the expression of enzymes involved in drug metabolism over time.",
+    "evidence": "PDB 1SKX shows the human ligand-binding domain. The flexible methylpiperazine ring and disordered protein loops were unresolved and are omitted here. No change in gene expression is quantified.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/15705662/"
+  },
+  "azoleIron": {
+    "title": "Triazole nitrogen meets heme iron",
+    "mode": "binding",
+    "environment": "microsome",
+    "structure": "6MA7",
+    "section": "Hepatocyte endoplasmic reticulum",
+    "aliases": ["iron contact", "triazole", "fluconazole binding", "CYP3A4"],
+    "explanation": "One nitrogen of the triazole ring coordinates the heme iron of CYP3A4. This interaction can interfere with oxidation of other substrates.",
+    "evidence": "PDB 6MA7 records fluconazole bound to human CYP3A4. It shows a possible interaction with a human enzyme. It gives no measure of inhibition in this run.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/30676743/"
+  },
+  "efaCarrier": {
+    "title": "Efavirenz in plasma",
+    "mode": "carrier",
+    "environment": "plasma",
+    "structure": "1AO6",
+    "section": "Blood plasma",
+    "compounds": ["efavirenz"],
+    "aliases": ["efavirenz binding", "albumin carriage"],
+    "explanation": "Much of the circulating efavirenz associates with plasma proteins, particularly albumin. Molecules can dissociate and rejoin the free pool.",
+    "evidence": "The albumin chain in PDB 1AO6 and free efavirenz are independent structures. This plasma series cannot identify occupied sites or the instantaneous unbound concentration.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5eedb5d-4cab-4056-a14a-ffdf67701355"
+  },
+  "epoxideFormation": {
+    "title": "Bridging carbons 10 and 11",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "1TQN",
+    "section": "Hepatocyte endoplasmic reticulum",
+    "compounds": ["carbamazepine", "cbz-epoxide"],
+    "aliases": ["epoxidation", "carbamazepine epoxide", "epoxide"],
+    "explanation": "One route through CYP3A4 replaces the double bond between carbons 10 and 11 with a single bond and an oxygen bridge. Compare the new three-membered ring with the parent structure.",
+    "evidence": "Human CYP3A4 from PDB 1TQN supplies the heme site. Both plasma curves are available. The independent conformers show the chemical change without assigning a bound pose or enzyme-specific rate.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/25545162/"
+  },
+  "aromaticTwo": {
+    "title": "Hydroxyl group at carbon 2",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "3E4E",
+    "section": "Hepatocyte endoplasmic reticulum",
+    "compounds": ["carbamazepine", "cbz-2oh"],
+    "aliases": ["2-hydroxylation", "2-hydroxy route"],
+    "explanation": "Several enzymes including CYP2E1 can add a hydroxyl group at carbon 2 of the parent drug. This route runs in parallel with epoxide formation.",
+    "evidence": "PDB 3E4E supplies human CYP2E1 and heme with the experimental inhibitor omitted. Both plasma concentrations are modeled. The separate structures cannot assign a fraction to this enzyme.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/12386121/"
+  },
+  "aromaticThree": {
+    "title": "Hydroxyl group at carbon 3",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "5WBG",
+    "section": "Hepatocyte endoplasmic reticulum",
+    "compounds": ["carbamazepine", "cbz-3oh"],
+    "aliases": ["3-hydroxylation", "3-hydroxy route"],
+    "explanation": "Another branch from the parent drug forms a hydroxyl group one carbon farther along the ring. CYP2B6 and CYP3A4 can contribute to this route.",
+    "evidence": "PDB 5WBG supplies a human CYP2B6 variant with its experimental ligand omitted. The curves compare modeled parent and product concentrations, without quantifying the share from this enzyme.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/12386121/"
   }
 }

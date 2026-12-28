@@ -135,6 +135,7 @@ export function describe(label:string,spec:Pathway,visit:Visit & {effect:string}
         '. Net movement is '+direction+'. The direction follows modeled tissue amounts. Individual crossings and speeds are illustrative.'
     }
   }
+  if(site==='glomerulus')description='Blood enters the glomerular capillaries. Unbound small molecules can enter the filtrate while blood cells stay in the vessels. This view has no compound-specific filtration rate.'
   const limits=spec.amountLimits?.[site==='barrier'?'brain':site]
   if(limits)description+=' '+limits
   if(site==='barrier'&&spec.process==='relative')description+=' Each series uses its own maximum.'
@@ -144,7 +145,6 @@ export function describe(label:string,spec:Pathway,visit:Visit & {effect:string}
     if(site==='sinusoid')description='The parent compound and newly formed products share the same circulation. '+central
     if(site==='plasma')description='Violet follows products returning from the liver. Each color uses its own scale. '+central
     if(site==='kidney')description='The renal artery delivers parent and products to the kidney. '+central+' These are systemic estimates, with no measured kidney concentration.'
-    if(site==='glomerulus')description='Blood enters the glomerular capillaries. Some small solutes can pass into the filtrate while blood cells stay in the vessels. The reference model gives no filtration rate for individual compounds.'
     if(site==='tubule')description='Proximal tubule cells can secrete conjugates from nearby blood into the tubular fluid. Violet follows relative product elimination. '+p.limits
     if(site==='ureter'||site==='bladder')description=(site==='ureter'?'The renal pelvis drains into the ureter. Muscle contractions propel fluid toward the bladder. ':'The bladder receives fluid through both ureters. ')+
       'Violet indicates a possible urinary pathway. '+p.limits

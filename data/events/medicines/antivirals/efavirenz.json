@@ -27,7 +27,22 @@
       "readings": [
         "0-0"
       ],
-      "after": "liver"
+      "after": "liver",
+      "duration": 0.215,
+      "then": [
+        {
+          "scene": "efaCarrier",
+          "readings": [
+            "0-0"
+          ],
+          "at": "plasma",
+          "duration": 0.173,
+          "window": [
+            0.49,
+            0.765
+          ]
+        }
+      ]
     },
     "pathway": {
       "route": "tablet",

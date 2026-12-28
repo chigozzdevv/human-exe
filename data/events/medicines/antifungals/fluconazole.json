@@ -22,11 +22,26 @@
     "recording": "medicines/antifungals/fluconazole.json",
     "primary": "Plasma concentration",
     "molecular": {
-      "at": "csf",
-      "scene": "fluid",
+      "at": "sinusoid",
+      "scene": "azoleIron",
       "readings": [
-        "0-0",
-        "1-0"
+        "0-0"
+      ],
+      "after": "portal",
+      "via": [
+        "liver"
+      ],
+      "duration": 0.191,
+      "then": [
+        {
+          "scene": "fluid",
+          "readings": [
+            "0-0",
+            "1-0"
+          ],
+          "at": "csf",
+          "duration": 0.18
+        }
       ]
     },
     "pathway": {

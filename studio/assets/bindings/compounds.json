@@ -879,5 +879,41 @@
     "aliases": ["2-oxo-clopidogrel","oxoclopidogrel"],
     "conformer": "036371FD0000000A",
     "sha256": "f18f9c6dea868edf99fc0b9d5384872ae60c09137f9814d00b01380ba0e66e79"
+  },
+  "azithromycin-ion": {
+    "name": "Doubly protonated azithromycin",
+    "template": "ZIT",
+    "cid": 90657842,
+    "protonate": [
+      "N10",
+      "N3A"
+    ],
+    "aliases": ["azithromycin dication","ion trapping","protonated azithromycin"],
+    "sha256": "a2b54ad4d8f08b3357fdf2f20038ef520f6985da7599d81710098f15b007f6c8"
+  },
+  "hydroxymetronidazole": {
+    "cid": 121858,
+    "name": "2-Hydroxymetronidazole",
+    "sha256": "b9c381ae8aabad9b24df2995d0008abf1dde1ba8becfbd65be79fe45c517cf7e"
+  },
+  "carbamazepine": {
+    "cid": 2554,
+    "name": "Carbamazepine",
+    "sha256": "913b57dd8d16ee9f2ab8c80a7444e3484f354d06a3c0a5e7491bbe87f0246253"
+  },
+  "cbz-epoxide": {
+    "cid": 2555,
+    "name": "Carbamazepine 10,11-epoxide",
+    "sha256": "50c38185d44dcc533b7cbda6382d2c8f4f4ea3c7e044cd0bf4724dfe2f1f2294"
+  },
+  "cbz-2oh": {
+    "cid": 129274,
+    "name": "2-Hydroxycarbamazepine",
+    "sha256": "b5d98b0d1421c012f622df31b16ebe2c62d8d55b19318c81f2849858a846fe94"
+  },
+  "cbz-3oh": {
+    "cid": 135290,
+    "name": "3-Hydroxycarbamazepine",
+    "sha256": "52ae3a0f402e23bcb040583774342d790dc9a2643b745b7c18da7e2af50b2bc6"
   }
 }

@@ -189,7 +189,11 @@ test('named molecules and reactions keep the current body, preparation and sourc
     ['rice',0,'SGLT1','stage2','sglt'],
     ['ethanol',0,'mitochondria','organelle','aldehyde'],
     ['paracetamol',0,'endoplasmic reticulum','organelle','glucuronidation'],
-    ['clarithromycin',0,'smooth ER','organelle','macrolide'],
+    ['clarithromycin',0,'smooth ER','organelle','macrolideSite'],
+    ['clarithromycin',0,'PDB 1TQN','protein2','macrolide'],
+    ['amoxicillin',0,'PDB 9BIS','protein3','renalPeptide'],
+    ['azithromycin',0,'protonation','stage3','ionTrapping'],
+    ['carbamazepine',0,'3-hydroxylation','stage3','aromaticThree'],
   ] as const){
     for(const body of references){
       const {p,d}=open(id,body,selection)

@@ -13,7 +13,7 @@ export interface Structure {
   charges?:number[][]
   sha256:string
 }
-export type Compound=Structure&{aliases?:string[],hydration?:{distance:number,count?:number,source:string}}&({cid:number,template?:string,conformer?:string,trans?:number[]}|{pdb:string,range?:number[]}|{ccd:string})
+export type Compound=Structure&{aliases?:string[],hydration?:{distance:number,count?:number,source:string}}&({cid:number,template?:string,protonate?:string[],conformer?:string,trans?:number[]}|{pdb:string,range?:number[]}|{ccd:string})
 export interface Protein extends Structure {
   reference:Reference
   id:string

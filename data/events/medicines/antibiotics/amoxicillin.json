@@ -22,13 +22,37 @@
     "primary": "Central concentration",
     "molecular": {
       "at": "absorption",
-      "scene": "peptide",
+      "scene": "peptideReference",
       "readings": [
         "0-0"
       ],
       "window": [
         0.367,
         0.642
+      ],
+      "duration": 0.258,
+      "next": [
+        {
+          "scene": "peptide",
+          "readings": [
+            "0-0"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "scene": "renalPeptide",
+          "readings": [
+            "0-0"
+          ],
+          "at": "tubule",
+          "after": "plasma",
+          "via": [
+            "kidney",
+            "glomerulus"
+          ],
+          "duration": 0.184
+        }
       ]
     },
     "pathway": {

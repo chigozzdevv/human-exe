@@ -82,7 +82,22 @@ export function difference(before:string,after:string):Difference {
       details.add(group(b,j,y,n)+' added')
     }
   }
-  if(!details.size)throw Error('No change in heavy-atom connectivity for '+key)
+  if(!details.size){
+    const charge=(m:Compound,index:number)=>m.charges?.find(([i])=>i===index)?.[1]??0
+    const protons=(m:Compound,edges:Map<number,number>)=>[...edges.keys()].filter(i=>m.atoms[i][0]==='H')
+    for(const [i,j] of pairs){
+      const delta=charge(b,j)-charge(a,i)
+      if(!delta)continue
+      const left=protons(a,start[i]),right=protons(b,end[j])
+      if(right.length-left.length!==delta||left.length&&right.length)throw Error('Ambiguous proton change for '+key)
+      first.add(i)
+      second.add(j)
+      for(const x of left)first.add(x)
+      for(const y of right)second.add(y)
+      details.add(a.atoms[i][0]+'–H '+(delta>0?'added':'lost'))
+    }
+  }
+  if(!details.size)throw Error('No bond change for '+key)
   const description='The highlights mark bond changes at the shared part of the two structures ('+[...details].join(', ')+').'
   const result={first,second,preserved:pairs.length,description}
   measurements.set(key,result)

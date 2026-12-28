@@ -22,15 +22,43 @@
     "recording": "medicines/neurology/carbamazepine.json",
     "primary": "Carbamazepine",
     "molecular": {
-      "at": "barrier",
-      "scene": "sodium",
+      "at": "sinusoid",
+      "scene": "epoxideFormation",
       "readings": [
         "0-0",
         "1-0"
       ],
-      "after": "plasma",
-      "via": [
-        "brain"
+      "duration": 0.346,
+      "next": [
+        {
+          "scene": "aromaticTwo",
+          "readings": [
+            "0-0",
+            "2-0"
+          ]
+        },
+        {
+          "scene": "aromaticThree",
+          "readings": [
+            "0-0",
+            "3-0"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "scene": "sodium",
+          "readings": [
+            "0-0",
+            "1-0"
+          ],
+          "at": "barrier",
+          "after": "plasma",
+          "via": [
+            "brain"
+          ],
+          "duration": 0.164
+        }
       ]
     },
     "pathway": {

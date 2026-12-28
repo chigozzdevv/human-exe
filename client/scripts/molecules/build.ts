@@ -11,7 +11,7 @@ import { matchAtoms } from './mapping.ts'
 import { conformer,digest as structuresDigest } from './compound.ts'
 import { hydroxyl,type Hydroxyl } from './hydroxyl.ts'
 import { structure,type Selection } from './structure.ts'
-import { dictionary,polymer,type Component,type Chain } from './residue.ts'
+import { dictionary,polymer,protonated,type Protonated,type Component,type Chain } from './residue.ts'
 
 const folder=process.argv[2]
 if(!folder)throw Error('Supply a source directory, optionally followed by --fetch')
@@ -29,7 +29,7 @@ async function source(name:string,url:string) {
 }
 
 const molecules:Record<string,Compound>={},structures:Record<string,unknown>={}
-type Reference=(Component|Chain|Hydroxyl|{cid:number,name:string,sha256:string,conformer?:string,trans?:number[]})&{aliases?:string[],hydration?:{distance:number,count?:number,source:string}}
+type Reference=(Component|Chain|Hydroxyl|Protonated|{cid:number,name:string,sha256:string,conformer?:string,trans?:number[]})&{aliases?:string[],hydration?:{distance:number,count?:number,source:string}}
 const archive=(id:string)=>source(id+'.cif','https://files.rcsb.org/download/'+id+'.cif')
 
 async function prediction(id:string,ref:NonNullable<Selection['prediction']>){
@@ -50,7 +50,10 @@ async function prediction(id:string,ref:NonNullable<Selection['prediction']>){
 
 async function reference(ref:Reference) {
   if('pdb'in ref)return polymer(ref,await archive(ref.pdb))
-  if('template'in ref)return hydroxyl(ref,await source(ref.template+'.cif','https://files.rcsb.org/ligands/download/'+ref.template+'.cif'))
+  if('template'in ref){
+    const raw=await source(ref.template+'.cif','https://files.rcsb.org/ligands/download/'+ref.template+'.cif')
+    return 'protonate'in ref?protonated(ref,raw):hydroxyl(ref,raw)
+  }
   if('ccd'in ref)return dictionary(ref.ccd,await source(ref.ccd+'.cif','https://files.rcsb.org/ligands/download/'+ref.ccd+'.cif'))
   const prepare=(text:string)=>{
     const base=conformer(ref.cid,text,ref.conformer)

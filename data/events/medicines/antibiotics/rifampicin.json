@@ -28,7 +28,16 @@
       "readings": [
         "0-0"
       ],
-      "after": "liver"
+      "after": "liver",
+      "duration": 0.327,
+      "next": [
+        {
+          "scene": "nuclearSensor",
+          "readings": [
+            "0-0"
+          ]
+        }
+      ]
     },
     "pathway": {
       "route": "tablet",

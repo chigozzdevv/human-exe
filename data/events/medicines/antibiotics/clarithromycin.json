@@ -23,10 +23,20 @@
     "primary": "Plasma concentration",
     "molecular": {
       "at": "sinusoid",
-      "scene": "macrolide",
+      "scene": "macrolideSite",
       "readings": [
         "0-0",
         "1-0"
+      ],
+      "duration": 0.304,
+      "next": [
+        {
+          "scene": "macrolide",
+          "readings": [
+            "0-0",
+            "1-0"
+          ]
+        }
       ]
     },
     "pathway": {

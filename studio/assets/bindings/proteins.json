@@ -793,7 +793,10 @@
     "chains": [
       "A"
     ],
-    "components": [],
+    "components": [
+      "B.ALA1",
+      "B.PHE2"
+    ],
     "center": "A.GLU595.OE1",
     "membrane": {
       "source": "P46059",
@@ -850,8 +853,9 @@
       ],
       "cytosolicStart": true
     },
-    "radius": 8.1,
-    "sha256": "f2416606d788e0ca7b00dcbfaa855ac39748a66b294aabd25db0f2b1854f6d88"
+    "radius": 5.9,
+    "sha256": "f2416606d788e0ca7b00dcbfaa855ac39748a66b294aabd25db0f2b1854f6d88",
+    "landmark": "A.GLU595.OE1"
   },
   "6WM3": {
     "name": "Human vacuolar proton ATPase",
@@ -4134,5 +4138,196 @@
     "center": "C.HEM502.FE",
     "radius": 5.4,
     "sha256": "8eb44fcb87791848e7e0722e79d795f9ca42667ee3781cedb4b71a48487f9caa"
+  },
+  "9BIS": {
+    "name": "Rat PEPT2 with amoxicillin",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "C.AXL"
+    ],
+    "radius": 5.7,
+    "membrane": {
+      "source": "Q63424",
+      "chain": "A",
+      "spans": [
+        [
+          58,
+          78
+        ],
+        [
+          88,
+          108
+        ],
+        [
+          114,
+          134
+        ],
+        [
+          140,
+          160
+        ],
+        [
+          184,
+          204
+        ],
+        [
+          218,
+          238
+        ],
+        [
+          296,
+          316
+        ],
+        [
+          344,
+          364
+        ],
+        [
+          381,
+          401
+        ],
+        [
+          612,
+          632
+        ],
+        [
+          644,
+          664
+        ],
+        [
+          675,
+          695
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "c5ab540cc6fb88a7c2c92443b9646d2744850367bc18fbb2db5220316e20a1fa"
+  },
+  "6WM3-ADP": {
+    "pdb": "6WM3",
+    "name": "Human V-ATPase nucleotide site",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "L",
+      "M",
+      "N",
+      "O",
+      "P",
+      "Q",
+      "R",
+      "S",
+      "T",
+      "U",
+      "V",
+      "W",
+      "X",
+      "Y",
+      "Z",
+      "AA",
+      "BA",
+      "CA",
+      "GA",
+      "HA",
+      "IA"
+    ],
+    "components": [
+      "RA.ADP"
+    ],
+    "radius": 5.6,
+    "membrane": {
+      "source": "P27449",
+      "chain": "N",
+      "spans": [
+        [
+          11,
+          33
+        ],
+        [
+          56,
+          76
+        ],
+        [
+          93,
+          114
+        ],
+        [
+          132,
+          152
+        ]
+      ]
+    },
+    "sha256": "314db54c4800fa8567e0fd8563347c8ef16593da23ad79e2d50833683a7897f4"
+  },
+  "2J0D": {
+    "name": "Human CYP3A4 with erythromycin",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "D.ERY"
+    ],
+    "context": [
+      "C.HEM"
+    ],
+    "radius": 5.6,
+    "sha256": "7d3edb0185294410619982408938720835f9a255a6d1289fc1958b30871cfc8a"
+  },
+  "1E7H": {
+    "name": "Human albumin with palmitate",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "G.PLM"
+    ],
+    "radius": 5.8,
+    "sha256": "f5eede91b6a85ec1456d71bd63ca19d3461ef99e83d47251f8bc1665ae1ad632"
+  },
+  "1Z10": {
+    "name": "Human cytochrome P450 2A6",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "E.HEM"
+    ],
+    "center": "E.HEM500.FE",
+    "radius": 5.4,
+    "sha256": "70419d36b87983e8c228f76b6c4fc1be91b04c2dd28fe753a387622dbac31627"
+  },
+  "1SKX": {
+    "name": "Human pregnane X receptor with rifampicin",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "B.RFP"
+    ],
+    "radius": 5.6,
+    "sha256": "b390c56012492442ac04b95412e8b50cdeb31c34c558974ed75bc0dbe6bed75c"
+  },
+  "6MA7": {
+    "name": "Human CYP3A4 with fluconazole",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "C.TPF",
+      "B.HEM"
+    ],
+    "radius": 5.55,
+    "sha256": "585155577fd2eb253c97a014d7485cf95a5ade279813d46b63f28ea65d19843b"
   }
 }

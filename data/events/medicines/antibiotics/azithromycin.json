@@ -27,14 +27,31 @@
     },
     "molecular": {
       "at": "leukocyte",
-      "scene": "lysosome",
+      "scene": "pumpEnergy",
       "readings": [
         "3-0",
         "0-0"
       ],
       "window": [
-        0.453,
+        0.421,
         0.804
+      ],
+      "duration": 0.398,
+      "next": [
+        {
+          "scene": "lysosome",
+          "readings": [
+            "3-0",
+            "0-0"
+          ]
+        },
+        {
+          "scene": "ionTrapping",
+          "readings": [
+            "3-0",
+            "0-0"
+          ]
+        }
       ]
     },
     "pathway": {

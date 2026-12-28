@@ -61,7 +61,7 @@ export function filtrationFlow(reading?:Observation){
   const strength:Record<string,number>={}
   if(products)strength.conjugate=productFlow('l',reading.colorant,products.elimination).conjugate
   else if(reading.filtration)strength.filtration=reading.filtration.filtered/170
-  else return
+  else if(!reading.exposure?.spec.areas.includes('glomerulus'))return
   return {...reading.colorant,strength}
 }
 

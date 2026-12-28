@@ -1,3 +1,4 @@
+import { Vector3 } from 'three'
 import { digest,rounded } from './compound.ts'
 import { records,table } from './structure.ts'
 
@@ -27,6 +28,32 @@ export function dictionary(tag:string,text:string){
   if(!atoms.length||bonds.length<atoms.length-1)throw Error('Incomplete component '+tag)
   const charges=table(text,'chem_comp_atom',['charge']).flatMap(([charge],i)=>+charge?[[i,+charge]]:[])
   return {ccd:tag,sha256:digest(text),experimental,atoms,bonds,charges:charges.length?charges:undefined}
+}
+
+export type Protonated={name:string,cid:number,template:string,protonate:string[],sha256:string}
+
+export function protonated(ref:Protonated,text:string){
+  const {atoms,bonds,charges=[],sha256}=dictionary(ref.template,text)
+  const names=table(text,'chem_comp_atom',['atom_id']).map(row=>row[0])
+  if(!ref.protonate.length)throw Error('Missing protonation sites')
+  const point=(i:number)=>new Vector3(...atoms[i].slice(1).map(Number))
+  for(const name of ref.protonate){
+    const i=names.indexOf(name)
+    const links=bonds.filter(([a,b])=>a===i||b===i)
+    const others=links.map(([a,b])=>a===i?b:a)
+    if(atoms[i]?.[0]!=='N'||charges.some(([j])=>j===i)||links.length!==3||
+      links.some(([,,order])=>order!==1)||others.some(j=>atoms[j][0]!=='C'))throw Error('Expected a neutral tertiary amine at '+name)
+    const nitrogen=point(i),out=new Vector3()
+    for(const j of others)out.sub(point(j).sub(nitrogen).normalize())
+    if(out.lengthSq()<.12)throw Error('Ambiguous proton direction at '+name)
+    const site=nitrogen.addScaledVector(out.normalize(),1.02)
+    if(atoms.some((_,j)=>i!==j&&point(j).distanceTo(site)<1.28))throw Error('Hydrogen clash at '+name)
+    charges.push([i,1])
+    bonds.push([i,atoms.length,1])
+    atoms.push(['H',...site.toArray().map(rounded)])
+  }
+  const {cid,template,protonate}=ref
+  return {cid,template,protonate,sha256,atoms,bonds,charges}
 }
 
 function peptide(chain:ReturnType<typeof records>,range:number[]){

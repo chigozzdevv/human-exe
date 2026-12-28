@@ -30,6 +30,28 @@
       "window": [
         0.367,
         0.642
+      ],
+      "duration": 0.198,
+      "then": [
+        {
+          "scene": "freeCef",
+          "readings": [
+            "0-0"
+          ],
+          "at": "glomerulus",
+          "after": "plasma",
+          "via": [
+            "kidney"
+          ],
+          "onward": [
+            "tubule"
+          ],
+          "window": [
+            0.454,
+            0.623
+          ],
+          "duration": 0.178
+        }
       ]
     },
     "pathway": {
