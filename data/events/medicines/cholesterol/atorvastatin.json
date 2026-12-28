@@ -24,6 +24,18 @@
     "recording": "medicines/cholesterol/atorvastatin.json",
     "primary": "LDL cholesterol",
     "binding": "8PKN",
+    "molecular": {
+      "at": "binding",
+      "scene": "mevalonate",
+      "readings": [
+        "pool.lipid"
+      ],
+      "window": [
+        0.133,
+        0.382
+      ],
+      "duration": 0.214
+    },
     "pathway": {
       "route": "study",
       "areas": [

@@ -163,14 +163,15 @@ test('a rigid fit can undo arbitrary movement without reflecting a stereocentre'
 })
 
 test('hydration keeps the appropriate ends of rigid water molecules closest to each ion',()=>{
-  for(const id of ['sodium','chloride']){
+  for(const id of ['sodium','chloride','calcium','potassium']){
     const ion=compound(id),sample=shell(ion)
+    assert.equal(sample.waters.length,id==='calcium'?8:6)
     const water=coordinates(sample.structure)
     for(const t of [0,.25,1,16])for(const i of sample.waters.keys()){
       const {turn,center}=sample.at(i,t)
       const [o,h,k]=water.map(p=>p.clone().sub(water[0]).applyQuaternion(turn).add(center))
       assert.ok(Math.abs(o.distanceTo(h)-water[0].distanceTo(water[1]))<1e-9)
-      if(id==='sodium')assert.ok(o.length()<Math.min(h.length(),k.length())&&Math.abs(o.length()-2.39)<.04)
+      if(id!=='chloride')assert.ok(o.length()<Math.min(h.length(),k.length())&&Math.abs(o.length()-ion.hydration!.distance)<.04)
       else assert.ok(h.length()<o.length()&&Math.abs(h.length()-2.25)<.06)
     }
   }
@@ -249,12 +250,13 @@ test('hydrolysis preserves every parent heavy atom and supplies one new oxygen f
     assert.equal(atoms.size,parent.atoms.filter(([e])=>e!=='H').length+1)
     assert.equal(products.size,atoms.size)
     const {marked:[site,first,second]}=fragments(ids)
-    assert.deepEqual(Array.from(site,j=>parent.atoms[j][0]),['C','O'])
+    const leaving=key==='angiotensin'?'N':'O'
+    assert.deepEqual(Array.from(site,j=>parent.atoms[j][0]),['C',leaving])
     assert.deepEqual(Array.from(first,j=>a.atoms[j][0]),['C','O'])
-    assert.deepEqual(Array.from(second,j=>b.atoms[j][0]),['O'])
+    assert.deepEqual(Array.from(second,j=>b.atoms[j][0]),[leaving])
     reactions.add(key)
   }
-  assert.deepEqual([...reactions].sort(),['lactase','maltase','sucrase'])
+  assert.deepEqual([...reactions].sort(),['angiotensin','lactase','maltase','sucrase'])
   assert.throws(()=>cleavage(compound('lactose'),compound('alpha-glucose'),compound('glucose')))
 })
 

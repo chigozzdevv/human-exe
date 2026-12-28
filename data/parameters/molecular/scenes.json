@@ -1384,5 +1384,108 @@
     "explanation": "An activated incretin receptor can signal through Gs to adenylyl cyclase. This enzyme makes cyclic AMP from ATP and releases pyrophosphate. Cyclic AMP binds protein kinase A and can amplify glucose-dependent insulin secretion.",
     "evidence": "PDB 5KJX shows cyclic AMP in a human protein kinase A regulatory domain. The free molecules compare the upstream reaction. The recording gives no beta cell cyclic AMP concentration.",
     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3556522/"
+  },
+  "amlodipineOxidation": {
+    "title": "Amlodipine oxidation",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "1TQN",
+    "section": "Hepatocyte",
+    "compounds": ["amlodipine", "dehydroamlodipine"],
+    "aliases": ["CYP3A4", "amlodipine metabolism", "dehydrogenation", "pyridine ring"],
+    "explanation": "Hepatic CYP3A4 contributes to conversion of the dihydropyridine ring in amlodipine into a pyridine ring. This example follows the S form.",
+    "evidence": "PDB 1TQN shows human CYP3A4 and its heme. The two molecules are separate references. The plasma series has no separate enantiomer or metabolite concentrations.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/24301608"
+  },
+  "vascularCalcium": {
+    "title": "Arterial calcium channel",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "8WE8",
+    "section": "Smooth muscle",
+    "compounds": ["calcium"],
+    "aliases": ["human calcium channel", "CaV1.2", "vascular smooth muscle", "arterial relaxation", "calcium entry"],
+    "explanation": "The L-type calcium channel CaV1.2 helps control calcium entry into arterial smooth muscle. Amlodipine can reduce this entry and favor relaxation. The free calcium ion appears with a representative shell of water.",
+    "evidence": "PDB 8WE8 supplies the human pore with amlodipine. Other blockers were present in this preparation. The plasma profile cannot specify channel opening, vessel diameter or blood pressure.",
+    "source": "https://www.rcsb.org/structure/8WE8"
+  },
+  "angiotensin": {
+    "title": "Angiotensin cleavage",
+    "mode": "cleavage",
+    "environment": "extracellular",
+    "structure": "4APH",
+    "section": "Vascular endothelium",
+    "compounds": ["angiotensin-i", "angiotensin-ii", "his-leu"],
+    "aliases": [
+      "ACE reaction",
+      "ACE cleavage",
+      "angiotensin conversion",
+      "angiotensin converting enzyme reaction",
+      "angiotensin pathway",
+      "angiotensin production"
+    ],
+    "explanation": "Angiotensin-converting enzyme normally releases the last two residues of angiotensin I as His-Leu, leaving angiotensin II. Inhibition of ACE can reduce this reaction.",
+    "evidence": "PDB 4APH resolves six residues of the peptide in human ACE. The free structures use residues from human angiotensinogen in PDB 6I3F with modeled terminal oxygen atoms. The recording cannot determine peptide levels or blood pressure.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7102827/"
+  },
+  "cardiacSodium": {
+    "title": "Sodium in the pump",
+    "mode": "channel",
+    "environment": "membrane",
+    "structure": "7E21",
+    "section": "Heart muscle membrane",
+    "comparison": "7E21",
+    "aliases": ["sodium pump", "sodium site", "sodium potassium pump", "Na K ATPase"],
+    "explanation": "The sodium-potassium pump in a heart muscle cell uses ATP to exchange three sodium ions inside the cell for two potassium ions outside it. Here three sodium ions occupy the pump.",
+    "evidence": "PDB 7E21 shows one human sodium-bound state. The model estimates digoxin in heart tissue. It cannot determine an individual pump state.",
+    "source": "https://www.rcsb.org/structure/7E21"
+  },
+  "cardiacPotassium": {
+    "title": "Potassium in the pump",
+    "mode": "channel",
+    "environment": "membrane",
+    "structure": "7E20",
+    "section": "Heart muscle membrane",
+    "comparison": "7E21",
+    "aliases": ["potassium pump", "potassium binding", "potassium site"],
+    "explanation": "After sodium release, the pump can bind extracellular potassium. The sodium gradient sustained by this pump helps the sodium-calcium exchanger remove calcium during relaxation.",
+    "evidence": "PDB 7E20 is a separate human potassium-bound state. The aligned views illustrate two structures from the cycle. The transition is illustrative.",
+    "source": "https://www.rcsb.org/structure/7E20"
+  },
+  "exchanger": {
+    "title": "Cardiac calcium exchange",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "8SGT",
+    "section": "Cardiac muscle",
+    "compounds": ["sodium", "calcium"],
+    "aliases": ["NCX1", "sodium calcium exchanger", "calcium extrusion", "calcium exchange"],
+    "explanation": "Digoxin inhibits the sodium-potassium pump. A rise in intracellular sodium can reduce calcium extrusion through NCX1, which can increase the calcium available for contraction.",
+    "evidence": "PDB 8SGT supplies human NCX1. The highlighted calcium ions occupy a regulatory domain away from the transport site. The hydrated ions are separate. The recording gives no calcium trace or contraction strength.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12710698/"
+  },
+  "saltRecovery": {
+    "title": "Salt recovery in the distal tubule",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "7Y6I",
+    "section": "Distal convoluted tubule",
+    "compounds": ["sodium", "chloride"],
+    "aliases": ["chloride uptake", "NCC transport", "sodium chloride transport", "distal tubule", "salt recovery"],
+    "explanation": "NCC uses the sodium gradient to carry sodium and chloride together from tubular fluid into a cell of the distal convoluted tubule. Hydrochlorothiazide can inhibit this transport.",
+    "evidence": "PDB 7Y6I shows the membrane region of a human NCC construct. One sodium and one chloride site are in focus. The free ions have illustrative water shells. Plasma exposure cannot determine urine output.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9645730/"
+  },
+  "mevalonate": {
+    "title": "Mevalonate formation",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "1DQ9",
+    "section": "Liver cell",
+    "compounds": ["hmg-coa", "mevalonate"],
+    "aliases": ["HMG CoA reduction", "mevalonate pathway", "cholesterol production", "cholesterol synthesis", "statin mechanism"],
+    "explanation": "HMG-CoA reductase uses reducing power from NADPH to convert HMG-CoA into mevalonate and release coenzyme A. Statins inhibit this step of cholesterol synthesis.",
+    "evidence": "PDB 1DQ9 shows the catalytic part of human HMG-CoA reductase with substrate. The free structures compare the portion retained in mevalonate. Cellular cholesterol synthesis and plaque volume are unmeasured.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC545772/"
   }
 }

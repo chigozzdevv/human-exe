@@ -3057,5 +3057,278 @@
     ],
     "radius": 5.2,
     "sha256": "b6d9e85efae25e642ec82788523ed937ade4ae45c7b2cf3a6ccc9d8b9c15d251"
+  },
+  "4APH": {
+    "name": "Human ACE with an angiotensin II fragment",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "B.ASP1",
+      "B.ARG2",
+      "B.VAL3",
+      "B.TYR4",
+      "B.ILE5",
+      "B.HIS6"
+    ],
+    "context": [
+      "E.ZN"
+    ],
+    "radius": 5.1,
+    "sha256": "52162dbbf75c8cdc54c3821a0691f8f362b13a38d8dcec81287e2273f1e52767"
+  },
+  "1DQ9": {
+    "name": "Human HMG-CoA reductase with its substrate",
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [
+      "E.HMG"
+    ],
+    "radius": 4.5,
+    "sha256": "5f25f3e966252f29877767937fb93ec9f67480ccfcb2326f951ef6f595cbf6b7"
+  },
+  "8WE8": {
+    "name": "Human CaV1.2 with amlodipine",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "R.6UB"
+    ],
+    "radius": 5.4,
+    "membrane": {
+      "source": "Q13936",
+      "chain": "A",
+      "spans": [
+        [
+          125,
+          143
+        ],
+        [
+          159,
+          179
+        ],
+        [
+          189,
+          209
+        ],
+        [
+          233,
+          251
+        ],
+        [
+          269,
+          290
+        ],
+        [
+          381,
+          401
+        ],
+        [
+          525,
+          543
+        ],
+        [
+          555,
+          575
+        ],
+        [
+          587,
+          606
+        ],
+        [
+          616,
+          634
+        ],
+        [
+          654,
+          673
+        ],
+        [
+          726,
+          745
+        ],
+        [
+          901,
+          919
+        ],
+        [
+          932,
+          952
+        ],
+        [
+          968,
+          986
+        ],
+        [
+          994,
+          1012
+        ],
+        [
+          1032,
+          1051
+        ],
+        [
+          1140,
+          1161
+        ],
+        [
+          1220,
+          1241
+        ],
+        [
+          1250,
+          1271
+        ],
+        [
+          1282,
+          1301
+        ],
+        [
+          1353,
+          1371
+        ],
+        [
+          1390,
+          1410
+        ],
+        [
+          1480,
+          1504
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "701ccbf9ed5c0654538fdcdf54f76cc51bd6fad956b298368eabf573bb3e41f7"
+  },
+  "8SGT": {
+    "name": "Human cardiac sodium-calcium exchanger",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "D.CA",
+      "E.CA",
+      "F.CA",
+      "G.CA"
+    ],
+    "radius": 6.1,
+    "membrane": {
+      "source": "P32418",
+      "chain": "A",
+      "spans": [
+        [
+          75,
+          95
+        ],
+        [
+          137,
+          157
+        ],
+        [
+          171,
+          191
+        ],
+        [
+          205,
+          225
+        ],
+        [
+          232,
+          252
+        ],
+        [
+          776,
+          796
+        ],
+        [
+          800,
+          820
+        ],
+        [
+          850,
+          870
+        ],
+        [
+          882,
+          902
+        ],
+        [
+          920,
+          940
+        ]
+      ]
+    },
+    "sha256": "ea52d503e71f1b4ea55e34cdddc0c5877e493a2cbc5881ad3b12c76809a270f9"
+  },
+  "7Y6I": {
+    "name": "Human NCC with sodium and chloride",
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [
+      "F.NA",
+      "E.CL"
+    ],
+    "radius": 6.4,
+    "membrane": {
+      "source": "P55017",
+      "chain": "A",
+      "spans": [
+        [
+          137,
+          166
+        ],
+        [
+          167,
+          188
+        ],
+        [
+          220,
+          242
+        ],
+        [
+          255,
+          279
+        ],
+        [
+          280,
+          302
+        ],
+        [
+          338,
+          359
+        ],
+        [
+          371,
+          392
+        ],
+        [
+          453,
+          476
+        ],
+        [
+          507,
+          521
+        ],
+        [
+          527,
+          543
+        ],
+        [
+          567,
+          586
+        ],
+        [
+          587,
+          598
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "f911a0c1615fa43626a95ee14fa9cb9ae76de80eca3e209c2ac8e3a10baa1e80"
   }
 }

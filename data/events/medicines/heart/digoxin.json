@@ -23,6 +23,43 @@
     "recording": "medicines/heart/digoxin.json",
     "primary": "Venous plasma",
     "binding": "4RET",
+    "molecular": {
+      "at": "heart",
+      "scene": "cardiacSodium",
+      "readings": [
+        "pool.heart",
+        "27-0"
+      ],
+      "duration": 0.202,
+      "window": [
+        0.596,
+        0.786
+      ],
+      "next": [
+        {
+          "scene": "cardiacPotassium",
+          "readings": [
+            "pool.heart",
+            "27-0"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "at": "binding",
+          "scene": "exchanger",
+          "window": [
+            0.571,
+            0.856
+          ],
+          "duration": 0.206,
+          "readings": [
+            "pool.heart",
+            "27-0"
+          ]
+        }
+      ]
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

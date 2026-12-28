@@ -3,7 +3,18 @@ import { compound,type Compound } from '../../simulation/molecular/library.ts'
 import type { Slide } from '../micro/slide.ts'
 import { atoms,coordinates } from './atoms.ts'
 
-const axes=[[.96,.15,.23],[.12,.87,-.46],[-.27,.46,.88]]
+function shellDirections(count:number) {
+  if(!Number.isInteger(count)||count<6||count%2)throw RangeError('Invalid shell size')
+  const half=count/2
+  const step=Math.PI/half
+  const height=Math.sqrt(Math.sin(step)**2-Math.sin(step/2)**2)
+  const tilt=new Quaternion().setFromAxisAngle(new Vector3(.61,.3,.23).normalize(),.63)
+  return Array.from({length:count},(_,i)=>{
+    const angle=i*step
+    return new Vector3(Math.cos(angle),i%2?height:-height,Math.sin(angle)).normalize().applyQuaternion(tilt)
+  })
+}
+
 export function shell(solute:Compound){
   const structure=compound('water')
   const charge=solute.charges?.[0]?.[1]
@@ -11,7 +22,7 @@ export function shell(solute:Compound){
   const {distance}=solute.hydration
   const [o,h,k]=coordinates(structure)
   const axis=charge<0?h.clone().sub(o):h.clone().add(k).multiplyScalar(.5).sub(o)
-  const waters=axes.flatMap(v=>[1,-1].map(sign=>new Vector3(...v).normalize().multiplyScalar(sign)))
+  const waters=shellDirections(solute.hydration.count??6)
   const poses=waters.map(p=>new Quaternion().setFromUnitVectors(axis.clone().normalize(),p.clone().multiplyScalar(Math.sign(charge))))
   function at(i:number,t:number){
     const radial=waters[i]

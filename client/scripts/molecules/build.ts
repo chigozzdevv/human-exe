@@ -28,7 +28,7 @@ async function source(name:string,url:string) {
 }
 
 const molecules:Record<string,Compound>={},structures:Record<string,unknown>={}
-type Reference=(Component|Chain|Hydroxyl|{cid:number,name:string,sha256:string,conformer?:string})&{aliases?:string[],hydration?:{distance:number,source:string}}
+type Reference=(Component|Chain|Hydroxyl|{cid:number,name:string,sha256:string,conformer?:string})&{aliases?:string[],hydration?:{distance:number,count?:number,source:string}}
 const archive=(id:string)=>source(id+'.cif','https://files.rcsb.org/download/'+id+'.cif')
 
 async function prediction(id:string,ref:NonNullable<Selection['prediction']>){

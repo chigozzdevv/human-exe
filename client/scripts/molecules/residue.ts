@@ -2,7 +2,7 @@ import { digest,rounded } from './compound.ts'
 import { records,table } from './structure.ts'
 
 export type Component={name:string,ccd:string,sha256:string}
-export type Chain={name:string,pdb:string,chains:string[],sha256:string}
+export type Chain={name:string,pdb:string,chains:string[],range?:number[],sha256:string}
 
 function order(value:string){
   value=value.toLowerCase()
@@ -29,8 +29,26 @@ export function dictionary(tag:string,text:string){
   return {ccd:tag,sha256:digest(text),experimental,atoms,bonds,charges:charges.length?charges:undefined}
 }
 
-export function polymer(ref:Pick<Chain,'chains'|'pdb'>,text:string){
-  const data=records(ref.pdb,text).filter(r=>ref.chains.includes(r.chain))
+function peptide(chain:ReturnType<typeof records>,range:number[]){
+  const [first,last]=range
+  if(range.length!==2||!range.every(Number.isInteger)||first<1||last<first)throw RangeError('Invalid peptide span')
+  const data=chain.filter(x=>x.seq>=first&&x.seq<=last)
+  const ends=data.filter(x=>x.atom==='CA')
+  if(ends.length!==last-first+1||!ends.length||new Set(ends.map(x=>x.chain)).size!==1)
+    throw Error('Incomplete peptide sequence')
+  if(data.some(x=>x.seq===last&&x.atom==='OXT'))return data
+  const carbon=data.find(x=>x.seq===last&&x.atom==='C')
+  const nitrogen=chain.find(x=>x.seq===last+1&&x.atom==='N')
+  if(!carbon||!nitrogen||nitrogen.p.distanceTo(carbon.p)>1.6)throw Error('Missing peptide bond at the cleavage site')
+  // The modeled terminal oxygen follows the cleaved C–N direction.
+  const p=nitrogen.p.clone().sub(carbon.p).setLength(1.31).add(carbon.p)
+  data.push({...carbon,p,atom:'OXT',el:'O',key:carbon.residue+'.OXT'})
+  return data
+}
+
+export function polymer(ref:Pick<Chain,'chains'|'pdb'|'range'>,text:string){
+  const chain=records(ref.pdb,text).filter(r=>ref.chains.includes(r.chain))
+  const data=ref.range?peptide(chain,ref.range):chain
   const origin=data.reduce((v,x)=>v.add(x.p),data[0].p.clone().setScalar(0)).divideScalar(data.length)
   const index=new Map(data.map((a,i)=>[a.key,i]))
   const atoms=data.map(x=>[x.el,...x.p.clone().sub(origin).toArray().map(rounded)])
@@ -63,5 +81,5 @@ export function polymer(ref:Pick<Chain,'chains'|'pdb'>,text:string){
   const seen=new Set([0])
   for(const k of seen)for(const [a,b]of bonds)if(k===a||k===b)seen.add(k===a?b:a)
   if(seen.size!==atoms.length)throw Error('Disconnected peptide '+ref.pdb+' '+seen.size+' of '+atoms.length)
-  return {pdb:ref.pdb,sha256:digest(text),atoms,bonds}
+  return {pdb:ref.pdb,range:ref.range,sha256:digest(text),atoms,bonds}
 }

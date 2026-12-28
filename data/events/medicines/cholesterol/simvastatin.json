@@ -40,7 +40,21 @@
           "1-0"
         ],
         "after": "liver",
-        "duration": 0.233
+        "duration": 0.212,
+        "then": [
+          {
+            "at": "binding",
+            "scene": "mevalonate",
+            "readings": [
+              "pool.product"
+            ],
+            "window": [
+              0.133,
+              0.382
+            ],
+            "duration": 0.214
+          }
+        ]
       },
       {
         "at": "liver",
@@ -48,7 +62,21 @@
         "readings": [
           "0-0"
         ],
-        "duration": 0.201
+        "duration": 0.18,
+        "then": [
+          {
+            "at": "binding",
+            "scene": "mevalonate",
+            "readings": [
+              "pool.lipid"
+            ],
+            "window": [
+              0.133,
+              0.382
+            ],
+            "duration": 0.214
+          }
+        ]
       }
     ],
     "pathway": [

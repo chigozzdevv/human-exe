@@ -96,11 +96,11 @@ export function fragments(keys:string[]){
   const bond=compound(parent).bonds.find(([i,j])=>maps[0].has(i)!==maps[0].has(j))
   if(!bond||!maps[0].has(-1))throw Error('Missing cleavage at '+parent)
   const carbon=bond.find(i=>maps[0].has(i))!
-  const oxygen=bond.find(i=>maps[1].has(i))!
+  const bridge=bond.find(i=>maps[1].has(i))!
   const links=maps.map(map=>Array.from(map).filter(([i])=>i>=0))
   const atom=maps[0].get(-1)!
-  const marked=[new Set([carbon,oxygen]),new Set([maps[0].get(carbon)!,atom]),new Set([maps[1].get(oxygen)!])]
-  return {links,marked}
+  const marked=[new Set([carbon,bridge]),new Set([maps[0].get(carbon)!,atom]),new Set([maps[1].get(bridge)!])]
+  return {links,marked,element:compound(parent).atoms[bridge][0]}
 }
 
 export function splitPhase(phase:number){

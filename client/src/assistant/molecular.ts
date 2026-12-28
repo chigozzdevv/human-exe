@@ -82,7 +82,7 @@ export function molecularAnswer(text:string,frame:Frame,state?:Observation){
     }
     const molecule=free&&compound(free)
     const detail=molecule?molecule.name+' · '+('cid'in molecule?'PubChem CID '+molecule.cid:
-      'pdb'in molecule?'PDB '+molecule.pdb:'PDB chemical component '+molecule.ccd)+'. ':''
+      'pdb'in molecule?'PDB '+molecule.pdb+(molecule.range?' residues '+molecule.range.join('–')+' with a modeled terminal oxygen':''):'PDB chemical component '+molecule.ccd)+'. ':''
     return detail+model.name+' · '+source+' '+script.evidence
   }
   const site=state?.medicine?.binding??state?.binding

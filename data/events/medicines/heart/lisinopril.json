@@ -22,6 +22,18 @@
     "recording": "medicines/heart/lisinopril.json",
     "primary": "Plasma concentration",
     "binding": "1O86",
+    "molecular": {
+      "at": "binding",
+      "scene": "angiotensin",
+      "readings": [
+        "pool.plasma"
+      ],
+      "window": [
+        0.131,
+        0.394
+      ],
+      "duration": 0.251
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

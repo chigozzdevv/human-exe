@@ -29,7 +29,21 @@
         "0-0",
         "1-0"
       ],
-      "duration": 0.24
+      "duration": 0.206,
+      "then": [
+        {
+          "at": "binding",
+          "scene": "angiotensin",
+          "readings": [
+            "pool.product"
+          ],
+          "window": [
+            0.131,
+            0.394
+          ],
+          "duration": 0.251
+        }
+      ]
     },
     "pathway": {
       "route": "tablet",

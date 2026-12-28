@@ -22,6 +22,18 @@
     "recording": "medicines/diuretics/hydrochlorothiazide.json",
     "primary": "Plasma concentration",
     "binding": "9BWT",
+    "molecular": {
+      "at": "binding",
+      "scene": "saltRecovery",
+      "readings": [
+        "pool.plasma"
+      ],
+      "window": [
+        0.109,
+        0.37
+      ],
+      "duration": 0.239
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

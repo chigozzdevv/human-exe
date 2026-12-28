@@ -604,3 +604,18 @@ test('two inhibitors share transport states without borrowing a urine signal fro
     }
   }
 })
+
+test('ACE inhibition keeps the two products of peptide hydrolysis distinct from the drug',()=>{
+  for(const id of ['lisinopril','enalapril'])for(const body of references){
+    const {p,d}=open(id,body)
+    const saved=p.snapshot()
+    assert.match(reply(p,'Show me both peptides',0),/Angiotensin II.*Histidyl-leucine.*C–N/)
+    for(const name of ['angiotensin-i','angiotensin-ii','his-leu']){
+      reply(p,'Show me '+name,0)
+      assert.equal(d.sample(p.current()).molecular?.free,name)
+      assert.match(reply(p,'Where does the structure come from?',0),/6I3F residues .*modeled terminal oxygen/)
+    }
+    p.restore()
+    assert.deepEqual(p.snapshot(),saved)
+  }
+})

@@ -9,7 +9,7 @@ import { allocation } from './partition.ts'
 import { cortex,neuralInterval } from './cortex.ts'
 import { slowMotion,entry,departure } from './timing.ts'
 import { term } from './terms.ts'
-import { difference,firstMolecule,presentation,sequenceSpan,splitPhase } from './changes.ts'
+import { difference,firstMolecule,fragments,presentation,sequenceSpan,splitPhase } from './changes.ts'
 
 interface Action {
   scene:string
@@ -191,11 +191,12 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
         const label=parent.name+' → '+first.name+' + '+second.name
         const midpoint=index+firstMolecule+1.5*period
         const tag=stop('change',label,midpoint-period,midpoint+period,midpoint)
-        const description='The highlighted C–O bond splits during hydrolysis. Water supplies the extra oxygen. The two products are separate structural references.'
+        const {element}=fragments(script.compounds!)
+        const description='The highlighted C–'+element+' bond splits during hydrolysis. Water supplies the extra oxygen. The two products illustrate the resulting fragments.'
         changes.push(tag)
         comparisons.set(tag,{index:0,description})
         indexTerms(tag,['bond change','bond changes','before and after','reaction center','reaction centre','compare molecules',
-          'both sugars','products','both products','cleavage','hydrolysis',parent.name+' products',parent.name+' cleavage'])
+          element==='O'?'both sugars':'both peptides','products','both products','cleavage','hydrolysis',parent.name+' products',parent.name+' cleavage'])
       }
       for(const [i,m] of molecules.entries()){
         const slot=split&&i?i+1:i

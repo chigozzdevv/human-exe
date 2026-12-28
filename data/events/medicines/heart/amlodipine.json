@@ -22,6 +22,32 @@
     "recording": "medicines/heart/amlodipine.json",
     "primary": "Plasma concentration",
     "binding": "7JPX",
+    "molecular": {
+      "at": "sinusoid",
+      "scene": "amlodipineOxidation",
+      "readings": [
+        "pool.plasma"
+      ],
+      "after": "portal",
+      "via": [
+        "liver"
+      ],
+      "duration": 0.198,
+      "then": [
+        {
+          "at": "binding",
+          "window": [
+            0.497,
+            0.834
+          ],
+          "scene": "vascularCalcium",
+          "readings": [
+            "pool.plasma"
+          ],
+          "duration": 0.177
+        }
+      ]
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

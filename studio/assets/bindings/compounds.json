@@ -627,5 +627,91 @@
     "cid": 3488,
     "aliases": ["glyburide"],
     "sha256": "4f1337715c4bdc3df95c99a62d197104cc302f0c1d5e5aef0be473132a85e22f"
+  },
+  "angiotensin-i": {
+    "pdb": "6I3F",
+    "chains": [
+      "A"
+    ],
+    "range": [
+      1,
+      10
+    ],
+    "name": "Angiotensin I",
+    "aliases": ["Ang I","angiotensin 1","Ang 1"],
+    "sha256": "14fa61f58487d79d24466a8ad2cac715a3912a2d15754e8782219800cf93ff50"
+  },
+  "angiotensin-ii": {
+    "pdb": "6I3F",
+    "chains": [
+      "A"
+    ],
+    "range": [
+      1,
+      8
+    ],
+    "name": "Angiotensin II",
+    "aliases": ["Ang II","angiotensin 2","Ang 2"],
+    "sha256": "14fa61f58487d79d24466a8ad2cac715a3912a2d15754e8782219800cf93ff50"
+  },
+  "his-leu": {
+    "pdb": "6I3F",
+    "chains": [
+      "A"
+    ],
+    "range": [
+      9,
+      10
+    ],
+    "name": "Histidyl-leucine",
+    "aliases": ["His Leu","HisLeu","His-Leu","dipeptide"],
+    "sha256": "14fa61f58487d79d24466a8ad2cac715a3912a2d15754e8782219800cf93ff50"
+  },
+  "amlodipine": {
+    "cid": 9822750,
+    "name": "S-amlodipine",
+    "aliases": ["levamlodipine","amlodipine"],
+    "conformer": "0095E21E00000017",
+    "sha256": "cf9ec6a03b0949a86c62f46052137db6b0143afebf021e76756fc498a8e1bda5"
+  },
+  "dehydroamlodipine": {
+    "cid": 14271877,
+    "name": "Dehydroamlodipine",
+    "conformer": "00D9C58500000028",
+    "sha256": "978479475e0cb3c0410d63e90f4d53aab960f590c5d844018627b2e0218d45b1"
+  },
+  "hmg-coa": {
+    "ccd": "HMG",
+    "name": "HMG-CoA",
+    "aliases": ["hydroxymethylglutaryl coenzyme A"],
+    "sha256": "dd02b09753708e7f5426fdb7e7cc6c79686d2e84a3984aa26b15ec28b96296be"
+  },
+  "mevalonate": {
+    "cid": 5288798,
+    "name": "R-mevalonate",
+    "aliases": ["mevalonate","mevalonic acid"],
+    "sha256": "c94e0ae9fedbcae28a315f00cddee1a5eb21dea5c546ea4050df44b9dfc60896"
+  },
+  "calcium": {
+    "ccd": "CA",
+    "name": "Calcium ion",
+    "aliases": ["Ca²⁺","Ca2+","calcium"],
+    "hydration": {
+      "distance": 2.46,
+      "count": 8,
+      "source": "https://pubmed.ncbi.nlm.nih.gov/11456545/"
+    },
+    "sha256": "0d200020be6a75085c4beea1de1faa326156edadb29db322138a14c811c64f09"
+  },
+  "potassium": {
+    "name": "Potassium ion",
+    "ccd": "K",
+    "aliases": ["K⁺","K+","potassium"],
+    "hydration": {
+      "distance": 2.82,
+      "count": 6,
+      "source": "https://pubmed.ncbi.nlm.nih.gov/35895329/"
+    },
+    "sha256": "584c4129894893ab6fc84dea2a8b4052a417184b33f82ec22a63c8eac0c3e36d"
   }
 }
