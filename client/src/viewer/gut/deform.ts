@@ -99,5 +99,5 @@ export function dilation({shape,positions,axis,groups,surfaces,reservoir}:Tract)
       a.needsUpdate=true
     }
   }
-  return {current,route,offset,update}
+  return {current,route,offset,update,rings}
 }

@@ -18,6 +18,8 @@ import type { VascularModel } from '../flow/routes.ts'
 import { villi } from './fold.ts'
 import { granules } from './granules.ts'
 import { tablet } from './tablet.ts'
+import { pylorus } from './outlet.ts'
+import { meniscusMesh } from './ripples.ts'
 import { gastric, stream } from './pour.ts'
 import { peristalsis } from './swallow.ts'
 import type { Part } from '../atlas/assets.ts'
@@ -78,13 +80,14 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
   const coated=granules(a,pose)
   scene.add(pill.group,coated.mesh)
   const throat=peristalsis(a)
-  const plane=new BufferGeometry()
+  const meniscus=meniscusMesh(a.storage)
+  const plane=meniscus.geometry
+  const column=a.sweep.surface(a.positions.count)
+  const outlet=pylorus(a,column.rim)
   const inlet=stream(a)
-  const film=new BufferAttribute(new Float32Array(3*a.groups[1].length),3)
-  plane.setAttribute('position',film)
   const meshes:{object:Mesh<BufferGeometry,ShaderMaterial>,region:number,liquid:boolean}[]=[]
-  function attach(geometry:BufferGeometry,region:number,kind:'lining'|'liquid'|'shell',free=false) {
-    const material=finish(shared,free?(geometry===plane?-1:geometry===inlet.geometry?-2:-3):region,kind)
+  function attach(geometry:BufferGeometry,region:number,kind:'lining'|'liquid'|'shell',shader=region) {
+    const material=finish(shared,shader,kind)
     const object=new Mesh(geometry,material)
     object.frustumCulled=false
     object.renderOrder=kind==='lining'?1:kind==='shell'?3:2
@@ -119,7 +122,7 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
     if(i===1||i===2){
       const fluid=layer(inner)
       if(i===2){
-        const {rim,normal}=a.sweep.surface(a.positions.count)
+        const {rim,normal}=column
         fluid.setAttribute('rim',rim)
         fluid.setAttribute('normal',normal)
       }
@@ -130,9 +133,10 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
   solids.points.renderOrder=1.5
   const p=new Vector3()
   scene.add(solids.points)
-  attach(inlet.geometry,1,'liquid',true)
-  attach(throat.slug,0,'liquid',true)
-  attach(plane,1,'liquid',true)
+  attach(inlet.geometry,1,'liquid',-2)
+  attach(throat.slug,0,'liquid',-3)
+  attach(plane,1,'liquid',-1)
+  attach(outlet.geometry,1,'liquid',-4)
   shared.focusPoint.value.copy(a.villus.outer)
   function update(renderer:WebGLRenderer,camera:OrthographicCamera,view:View,strength:number,
     time:number,s?:Transport,food?:Contents,expose=0) {
@@ -160,13 +164,7 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
     function update({level,distention,plane:triangles}:ReturnType<typeof a.storage.fill>){
       u.level.value=level
       u.distention.value=distention
-      for(const [i,p] of triangles.entries()) film.setXYZ(i,p.x,p.y,p.z)
-      if(triangles.length){
-        film.clearUpdateRanges()
-        film.addUpdateRange(0,3*triangles.length)
-        film.needsUpdate=true
-      }
-      plane.setDrawRange(0,triangles.length)
+      meniscus.update(triangles,time,u.impact.value,u.splash.value,span<.48)
     }
     if(b && s) {
       const fill=gastric(a,b,s.field)
@@ -180,6 +178,7 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
       const liquid=liquidColumn(a,fill.distention,b.emptiedMl,b.lumenMl,time)
       u.reach.value=liquid.reach
       u.contents.value=liquid.level
+      outlet.update(liquid,u.aperture.value,fill.level)
       u.mixing.value=b.freshMl/Math.max(.1,b.liquid)
       u.amount.value=Math.min(1,2*b.liquid/Math.max(1,b.gastricMl))
       u.lumen.value=1-Math.exp(-4*b.lumen/s.dose)
@@ -207,6 +206,7 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
       const liquid=liquidColumn(a,fill.distention,food.moved??0,food.chyme??0,time)
       u.reach.value=liquid.reach
       u.contents.value=liquid.level
+      outlet.update(liquid,u.aperture.value,fill.level)
       u.mixing.value=food.meal?.68:food.oral?food.oral.fresh/Math.max(.01,total):.12
       u.amount.value=1
       if(food.meal&&!food.serving?.food.portion.liquid) for(let i=0;i<184;i++){

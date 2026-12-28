@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { joined } from './rims.ts'
 import guides from '../../../data/parameters/intestine.json' with { type:'json' }
 import { displaced,liquidColumn,type Digestive } from '../../src/viewer/gut/trace.ts'
+import { meniscusMesh,rippleSurface } from '../../src/viewer/gut/ripples.ts'
+import { pylorus } from '../../src/viewer/gut/outlet.ts'
 import { depth } from '../../src/viewer/gut/liquid.ts'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
@@ -123,6 +125,87 @@ for(const body of ['female','male']) {
         near(reservoirVolume(storage.moved,storage.index,level),ml,.002)
       }
     } finally {a.dispose()}
+  })
+  test(body+' moving gastric surface closes at the rim and preserves the liquid volume',async()=>{
+    const id='anatomy-'+body
+    const a=await prepare(load(id),id,scaffold)
+    const storage=a.digestive!.storage
+    const draw=meniscusMesh(storage)
+    try{
+      for(const ml of [3,22,70,144,255,390,510,775,965,0]){
+        const {plane,level,center}=storage.fill(ml,ml/97,.5)
+        const {index,moved}=storage
+        const faces:Triangle[]=[]
+        for(let i=0;i<index.length;i+=3)faces.push(new Triangle(moved[index[i]],moved[index[i+1]],moved[index[i+2]]))
+        const enclosure=surface(faces)
+        draw.update(plane,.9,.91,center,true)
+        const {nodes,indices}=rippleSurface(storage,plane,.9,.91,center)
+        assert.equal(indices.length,draw.geometry.drawRange.count)
+        assert.ok(indices.every(j=>j<nodes.length))
+        let amplitude=0,volume=0
+        for(const v of nodes){
+          const q=v.p.clone()
+          q.y+=v.height
+          amplitude=Math.max(amplitude,Math.abs(v.height))
+          if(v.edge)near(q.y,level)
+          if(v.room>.0001)assert.ok(enclosure.inside(q),body+' '+ml+' mL')
+          near(draw.geometry.attributes.position.getY(v.id),q.y,1e-6)
+          volume+=v.height*v.area*1e6/6
+        }
+        if(ml>3)assert.ok(amplitude>1e-4)
+        near(volume,0,1e-8)
+        const previous=nodes.map(v=>v.height)
+        const sample=(t:number)=>rippleSurface(storage,plane,t,.91,center).nodes.map(v=>v.height)
+        if(ml>3)assert.notDeepEqual(sample(.1),previous)
+        assert.deepEqual(sample(.9),previous)
+      }
+    }finally{draw.geometry.dispose();a.dispose()}
+  })
+  test(body+' pyloric flow stays inside the moving wall and joins the bowel at its true depth',async()=>{
+    const id='anatomy-'+body
+    const a=await prepare(load(id),id,scaffold)
+    const tract=a.digestive!,{storage,axis,positions}=tract
+    const {rim}=tract.sweep!.surface(positions.count)
+    const {geometry,vertices,update}=pylorus(tract,rim)
+    try{
+      for(const ml of [3,38,84,220]){
+        const time=ml/29,gate=.66
+        const {level,distention}=storage.fill(ml,time,gate)
+        const {index,moved}=storage
+        const faces:Triangle[]=[]
+        for(let i=0;i<index.length;i+=3)faces.push(new Triangle(moved[index[i]],moved[index[i+1]],moved[index[i+2]]))
+        const enclosure=surface(faces)
+        for(const fill of [.12,.54,.73,1]){
+          const column={level:fill,reach:.72,time}
+          update(column,gate,level)
+          if(ml===220){
+            assert.equal(geometry.drawRange.count,0)
+            continue
+          }
+          assert.ok(geometry.drawRange.count>0)
+          const wet=fill+.14*fill*(1-fill)*Math.sin(36*.89-3*time)
+          let joined=0
+          for(const [j,v] of vertices.entries()){
+            const p=new Vector3().fromBufferAttribute(geometry.attributes.position,j)
+            if(axis.getW(v)<36){
+              if(p.y>level)assert.ok(enclosure.inside(p),body+' '+ml+'mL at '+axis.getW(v))
+              continue
+            }
+            const expected=new Vector3().fromBufferAttribute(rim,v)
+              .lerp(new Vector3().fromBufferAttribute(positions,v),Math.min(1,wet/Math.max(.00001,rim.getW(v))))
+              .lerp(new Vector3().fromBufferAttribute(axis,v),.012)
+            tract.sweep!.transform(expected,36,distention,expected)
+            assert.ok(expected.distanceTo(p)<1e-6)
+            joined++
+          }
+          assert.equal(joined,24)
+          update(column,0,level)
+          assert.equal(geometry.drawRange.count,0)
+          update({...column,reach:0},gate,level)
+          assert.equal(geometry.drawRange.count,0)
+        }
+      }
+    }finally{geometry.dispose();a.dispose()}
   })
   test(body+' stomach accommodates the full water run without piercing the skin or folding through itself',async()=>{
     const id='anatomy-'+body

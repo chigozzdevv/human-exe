@@ -102,7 +102,8 @@ export function storage(tract:Tract) {
     const n=points.push(center)-1
     for(let i=0;i<rim.length;i++) index.push(n,mapping.get(rim[(i+1)%rim.length])!,mapping.get(rim[i])!)
   }
-  const {offset,current,route,update}=dilation(tract)
+  const {offset,current,route,update,rings}=dilation(tract)
+  const outlet={current,rings:rings.filter(row=>tract.axis.getW(row[0])>=31)}
   geometry.setAttribute('expand',offset)
   const moved=points.map((p,j)=>current[loop[j]]??p)
   const pool=poolSamples(moved,index)
@@ -144,7 +145,7 @@ export function storage(tract:Tract) {
     }
     return value
   }
-  return {fill,moved,index,offset,sample:pool.sample}
+  return {fill,moved,index,offset,sample:pool.sample,outlet}
 }
 export type Storage=ReturnType<typeof storage>
 

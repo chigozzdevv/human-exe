@@ -192,6 +192,9 @@ const fluidFragment=`
   ${aperture}
   ${sampleLumen}
   uniform float release,lumen,clarity;
+  #if ORGAN == -1
+    varying float mobilityAt;
+  #endif
   uniform vec3 bolus;
   uniform float level,phase,strength,aperture,reach,contents,mixing,amount,impact;
   uniform vec3 dark,light,splash,focusPoint;
@@ -215,10 +218,12 @@ const fluidFragment=`
     float head=0.;
     vec3 p=world*1000.;
     #if ORGAN == 1
-      float outflow=smoothstep(30.,33.,station)*aperture;
-      if(world.y>level && (outflow<.01 || radial.y>0.)) discard;
-      wet=world.y>level ? outflow : 1.;
-      head=1000.*max(0.,level-world.y);
+      if(world.y>level)discard;
+      head=1000.*(level-world.y);
+    #elif ORGAN == -4
+      if(world.y<level)discard;
+      wet=smoothstep(0.,.0017,reach)*smoothstep(0.,.087,contents)*smoothstep(0.,.38,aperture);
+      if(wet<.005)discard;
     #elif ORGAN == 2
       float x=(station-36.)/240.;
       if(x>reach || contents<.001) discard;
@@ -235,11 +240,13 @@ const fluidFragment=`
     float distanceToJet=length(offset);
     float disturbance=impact*exp(-distanceToJet*.074);
     #if ORGAN == -1
-      float slope=sin(distanceToJet*1.14-phase*13.+2.4*eddy);
-      vec2 tilt=offset/max(.001,distanceToJet)*slope*disturbance;
-      tilt.x+=sin(p.x*.21-phase*2.2+eddy*2.3)*.038;
-      tilt.y+=cos(p.z*.38-phase*2.57+crema*1.1)*.045;
-      vec3 n=normalize(mat3(viewMatrix)*vec3(tilt.x,1.,tilt.y));
+      vec3 normal=normalize(cross(dFdx(p),dFdy(p)));
+      normal*=normal.y<0.?-1.:1.;
+      float carrier=sin(.72*distanceToJet-phase*13.+2.4*eddy);
+      vec2 tilt=offset/max(.001,distanceToJet)*carrier*disturbance*.21;
+      tilt+=vec2(sin(p.x*.21-phase*2.2+eddy*2.3),cos(p.z*.38-phase*2.57+crema*1.1))*.048;
+      normal.xz+=tilt+vec2(dFdx(eddy),dFdy(eddy))*.077;
+      vec3 n=normalize(mat3(viewMatrix)*normal);
     #else
       vec3 n=normalize(vN);
     #endif
@@ -251,7 +258,8 @@ const fluidFragment=`
     #if ORGAN == -1
       float bubbles=fleck(p*2.16+vec3(.23*tick,.24*tick,-tick));
       float film=smoothstep(.61,.86,crema)*smoothstep(.28,.62,eddy);
-      foam=clamp(.63*film*mixing+bubbles*disturbance,0.,.87);
+      float edge=1.-smoothstep(.0,.3,mobilityAt);
+      foam=clamp(.51*film*mixing+bubbles*disturbance+.18*edge*mixing,0.,.87);
       pool=1.;
     #elif ORGAN == 1
       pool=1.-smoothstep(.0,1.35,head);
@@ -282,7 +290,7 @@ const fluidFragment=`
       drink=mix(drink,vec3(.978,.832,.58),plume*.69+.46*suspended(lens.w,1.).x);
     #endif
     drink=mix(drink,vec3(1.,.85,.63),foam);
-    #if ORGAN <= -2
+    #if ORGAN == -2 || ORGAN == -3
       vec3 amber=drink*(.85+.16*eddy);
     #else
       vec3 amber=mix(vec3(.52,.38,.22),drink,amount);
@@ -292,6 +300,19 @@ const fluidFragment=`
     amber*=.91+.16*grain;
     float ring=pow(max(0.,dot(n,normalize(vec3(.17,.51,.87)))),58.);
     amber+=vec3(1.,.875,.627)*(highlight(n)*(.64+pool)+.136*fresnel+.41*ring+.19*pool);
+    #if ORGAN == -1
+      vec3 reflected=reflect(vec3(0.,0.,-1.),n);
+      float environment=smoothstep(.12,.86,reflected.y+.24*reflected.x);
+      float streak=smoothstep(.91,.993,dot(reflected,normalize(vec3(-.68,.51,-.73))));
+      amber*=.81+.15*crema+.084*environment;
+      amber+=vec3(.186,.218,.25)*fresnel*(.28+environment)+vec3(.365,.323,.265)*streak;
+      amber+=edge*vec3(.18,.121,.093)*(.36+.64*light.r);
+    #elif ORGAN == 1
+      float strata=1.-exp(-.036*head);
+      vec3 falloff=exp(-strata*vec3(.23,.42,.52));
+      amber*=mix(falloff,vec3(1.),.53*clarity);
+      amber+=light*exp(-2.47*head)*.27;
+    #endif
     float filmDepth=mix(.77+.2*fresnel,.32+.24*depth+.18*pool+.23*fresnel,clarity);
     gl_FragColor=vec4(amber,strength*wet*(1.-clear)*filmDepth);
   }`
@@ -305,7 +326,18 @@ export function finish(shared:ReturnType<typeof uniforms>,region:number,layer:'s
     uniforms:shared,transparent:true,defines,depthTest:true,depthWrite:layer==='lining'||liquid&&region!==2,side:liquid?DoubleSide:FrontSide,
     vertexShader:region>=0 ? wallVertex : `${projectTissue}
       varying vec3 world,vN;
-      void main(){ world=position; vN=normalMatrix*normal; gl_Position=projectTissue(position); }`,
+      #if ORGAN == -1
+        attribute float mobility;
+        varying float mobilityAt;
+      #endif
+      void main(){
+        #if ORGAN == -1
+          mobilityAt=mobility;
+        #endif
+        world=position;
+        vN=normalMatrix*normal;
+        gl_Position=projectTissue(position);
+      }`,
     fragmentShader:liquid?fluidFragment:tissueFragment,
   })
 }
