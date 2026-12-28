@@ -26,6 +26,66 @@
       "Plasma concentration"
     ],
     "binding": "3NT1",
+    "molecular": [
+      {
+        "at": "plasma",
+        "scene": "naproxenCarrier",
+        "readings": [
+          "selected"
+        ],
+        "duration": 0.116,
+        "then": [
+          {
+            "at": "binding",
+            "scene": "prostanoid",
+            "readings": [
+              "0-0",
+              "0-1"
+            ],
+            "window": [
+              0.592,
+              0.815
+            ],
+            "duration": 0.164
+          }
+        ]
+      },
+      {
+        "at": "sinusoid",
+        "scene": "naproxenOxidation",
+        "readings": [
+          "pool.plasma"
+        ],
+        "after": "liver",
+        "duration": 0.175,
+        "then": [
+          {
+            "at": "plasma",
+            "scene": "naproxenCarrier",
+            "readings": [
+              "pool.plasma"
+            ],
+            "window": [
+              0.41,
+              0.63
+            ],
+            "duration": 0.11
+          },
+          {
+            "at": "binding",
+            "scene": "prostanoid",
+            "readings": [
+              "pool.plasma"
+            ],
+            "window": [
+              0.592,
+              0.815
+            ],
+            "duration": 0.164
+          }
+        ]
+      }
+    ],
     "pathway": [
       {
         "route": "study",

@@ -22,6 +22,42 @@
   "playback": {
     "kind": "recorded",
     "primary": "Example input",
+    "molecular": {
+      "at": "sinusoid",
+      "scene": "ibuprofenOxidation",
+      "readings": [
+        "pool.plasma",
+        "pool.removed"
+      ],
+      "after": "liver",
+      "duration": 0.175,
+      "then": [
+        {
+          "at": "plasma",
+          "scene": "ibuprofenCarrier",
+          "readings": [
+            "pool.plasma"
+          ],
+          "window": [
+            0.41,
+            0.63
+          ],
+          "duration": 0.11
+        },
+        {
+          "at": "binding",
+          "scene": "prostanoid",
+          "readings": [
+            "pool.plasma"
+          ],
+          "window": [
+            0.592,
+            0.815
+          ],
+          "duration": 0.164
+        }
+      ]
+    },
     "model": "ibuprofen",
     "binding": "4PH9",
     "pathway": {

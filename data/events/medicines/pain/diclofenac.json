@@ -24,6 +24,42 @@
     "recording": "medicines/pain/diclofenac.json",
     "primary": "Plasma concentration",
     "binding": "1PXX",
+    "molecular": {
+      "at": "sinusoid",
+      "scene": "diclofenacOxidation",
+      "readings": [
+        "pool.plasma",
+        "pool.removed"
+      ],
+      "after": "liver",
+      "duration": 0.175,
+      "then": [
+        {
+          "at": "plasma",
+          "scene": "diclofenacCarrier",
+          "readings": [
+            "pool.plasma"
+          ],
+          "window": [
+            0.41,
+            0.63
+          ],
+          "duration": 0.11
+        },
+        {
+          "at": "binding",
+          "scene": "prostanoid",
+          "readings": [
+            "pool.plasma"
+          ],
+          "window": [
+            0.592,
+            0.815
+          ],
+          "duration": 0.164
+        }
+      ]
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

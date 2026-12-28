@@ -2520,5 +2520,99 @@
       "size": 31191
     },
     "sha256": "6f8c3daca99763d1af632b2df0260d5ae7082d2fbcb7d55621e9248f1f7b7ed3"
+  },
+  "1OG5": {
+    "name": "Human CYP2C9 with S-warfarin",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "D.SWF"
+    ],
+    "context": [
+      "C.HEC"
+    ],
+    "radius": 5.3,
+    "sha256": "99b5aab9cab95d7eb40a80228df3dd10f49a6dbc3af83eecaf5a8c738c5fdcee"
+  },
+  "1R9O": {
+    "name": "Human CYP2C9 substrate channel",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "context": [
+      "B.HEM"
+    ],
+    "center": "A.ARG108.NH1",
+    "radius": 8.1,
+    "sha256": "6cdc047fccf179f63375fa8f03fac24384001d9ed1f7bb6658ea1f45370aac80"
+  },
+  "2BXG": {
+    "name": "Human serum albumin with ibuprofen",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "C.IBP"
+    ],
+    "radius": 5.3,
+    "sha256": "57289c4e72194928083033cbb27aa65972a378d9d11ef81b1e313f4e41d2beab"
+  },
+  "4Z69": {
+    "name": "Human serum albumin with diclofenac",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "H.DIF"
+    ],
+    "radius": 5.4,
+    "sha256": "ea52cec328a82fe12715ceb4270f0b4761c9be2d7171a683bdc175f5dd31e521"
+  },
+  "2VDB": {
+    "name": "Human serum albumin with naproxen",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "I.NPS"
+    ],
+    "radius": 5.3,
+    "sha256": "74db2f0db41e2f8dd7e5951e6847b183f5c1c80c8af202464109e69f4060411e"
+  },
+  "4AL0": {
+    "name": "Human microsomal prostaglandin E synthase 1 with glutathione",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "B.GSH"
+    ],
+    "radius": 5.4,
+    "assembly": 1,
+    "membrane": {
+      "source": "O14684",
+      "chain": "A",
+      "spans": [
+        [
+          13,
+          41
+        ],
+        [
+          61,
+          90
+        ],
+        [
+          96,
+          119
+        ],
+        [
+          124,
+          152
+        ]
+      ]
+    },
+    "sha256": "f162ccf3b670c8c830710d1ab2cde98bc4911fd82a1fa911042e6647e1755134"
   }
 }

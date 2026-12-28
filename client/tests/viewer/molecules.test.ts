@@ -266,3 +266,14 @@ test('the paired cysteines beside the nicotine pocket retain the deposited disul
   const p=coordinates(receptor)
   assert.ok(Math.abs(p[i].distanceTo(p[j])-2.046)<.01)
 })
+
+test('equivalent aromatic drawings leave only the added oxygen highlighted in hydroxylation',()=>{
+  const oxidation=difference('warfarin','hydroxywarfarin')
+  assert.equal(oxidation.first.size,1)
+  assert.equal(oxidation.second.size,2)
+  assert.match(oxidation.description,/\(C–O added\)/)
+  const rearrangement=difference('pgh2','pge2')
+  assert.equal(rearrangement.preserved,25)
+  assert.match(rearrangement.description,/O–O lost, C–O becomes C=O/)
+  assert.match(difference('paracetamol','napqi').description,/C=C becomes C–C/)
+})

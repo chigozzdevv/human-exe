@@ -25,6 +25,23 @@ function neighborhood(model:Compound){
   return edges
 }
 
+// Two Kekulé drawings of one benzene ring can place all three double bonds on opposite edges.
+function resonance(a:Compound,start:Map<number,number>[],end:Map<number,number>[],forward:Map<number,number>,i:number,x:number){
+  function ring(node:number,order:number,seen:Set<number>):boolean {
+    for(const [q,n] of start[node]){
+      const p=forward.get(q)
+      if(n!==order||p==null||a.atoms[q][0]!=='C'||end[forward.get(node)!].get(p)!==3-order)continue
+      if(seen.size===6){
+        if(q===i)return true
+      }else if(!seen.has(q)&&ring(q,3-n,new Set([...seen,q])))return true
+    }
+    return false
+  }
+  const n=start[i].get(x)!
+  return a.atoms[i][0]==='C'&&a.atoms[x][0]==='C'&&n<=2&&
+    end[forward.get(i)!].get(forward.get(x)!)===3-n&&ring(x,3-n,new Set([i,x]))
+}
+
 export interface Difference {
   first:Set<number>
   second:Set<number>
@@ -50,7 +67,7 @@ export function difference(before:string,after:string):Difference {
         second.add(j)
         details.add(group(a,i,x,n)+' lost')
       }
-      if(y==null||x<i||n===end[j].get(y))continue
+      if(y==null||x<i||n===end[j].get(y)||resonance(a,start,end,forward,i,x))continue
       first.add(i).add(x)
       second.add(j).add(y)
       const to=end[j].get(y)

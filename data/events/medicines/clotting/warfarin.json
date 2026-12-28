@@ -22,6 +22,16 @@
     "recording": "medicines/clotting/warfarin.json",
     "primary": "S-warfarin",
     "binding": "6WV3",
+    "molecular": {
+      "at": "sinusoid",
+      "scene": "warfarinOxidation",
+      "readings": [
+        "pool.plasma",
+        "pool.inr"
+      ],
+      "after": "liver",
+      "duration": 0.233
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

@@ -1159,5 +1159,106 @@
     "explanation": "Testosterone can travel bound to sex hormone-binding globulin or albumin. A smaller fraction is free. Ser42 lies in the steroid pocket of SHBG.",
     "evidence": "PDB 1D2S contains a domain of human SHBG. The original dihydrotestosterone has been removed. Testosterone is a separate molecule. The time series reports total testosterone relative to the morning value at the selected reference age.",
     "source": "https://pubmed.ncbi.nlm.nih.gov/12065592/"
+  },
+  "ibuprofenOxidation": {
+    "title": "Ibuprofen hydroxylation",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "1R9O",
+    "section": "Hepatocyte",
+    "compounds": ["dexibuprofen", "hydroxyibuprofen"],
+    "aliases": ["CYP2C9", "ibuprofen oxidation", "ibuprofen metabolism", "hydroxylation"],
+    "explanation": "The liver can hydroxylate ibuprofen at several sites. This example follows S-ibuprofen through oxidation at position 2 of its side chain. CYP2C9 contributes to this pathway.",
+    "evidence": "Human CYP2C9 comes from PDB 1R9O. Flurbiprofen was removed. Arg108 marks the substrate channel. The molecules are separate references. The example balance combines both enantiomers and all routes of removal.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/18787056/"
+  },
+  "diclofenacOxidation": {
+    "title": "Diclofenac hydroxylation",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "1R9O",
+    "section": "Hepatocyte",
+    "compounds": ["diclofenac", "hydroxydiclofenac"],
+    "aliases": ["CYP2C9", "diclofenac metabolism", "hydroxylation"],
+    "explanation": "Hepatic CYP2C9 can convert diclofenac into 4′-hydroxydiclofenac. A hydroxyl group is added to the ring bearing both chlorine atoms.",
+    "evidence": "Human CYP2C9 comes from PDB 1R9O. Flurbiprofen was removed. Arg108 marks the substrate channel. The molecules are separate references. The cleared amount combines different elimination pathways.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/11829203/"
+  },
+  "naproxenOxidation": {
+    "title": "Naproxen demethylation",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "1R9O",
+    "section": "Hepatocyte",
+    "compounds": ["naproxen", "desmethylnaproxen"],
+    "aliases": ["CYP2C9", "naproxen metabolism", "O-demethylation", "demethylation"],
+    "explanation": "Liver enzymes including CYP2C9 and CYP1A2 can remove the methyl group attached through oxygen on naproxen. The product has a hydroxyl group in its place.",
+    "evidence": "Human CYP2C9 comes from PDB 1R9O. Flurbiprofen was removed. Arg108 marks the substrate channel. The molecules are separate references. The plasma samples describe naproxen only.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/8825200/"
+  },
+  "warfarinOxidation": {
+    "title": "Warfarin hydroxylation",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "1OG5",
+    "section": "Hepatocyte",
+    "compounds": ["warfarin", "hydroxywarfarin"],
+    "aliases": ["CYP2C9", "warfarin metabolism", "hydroxylation", "S-warfarin oxidation"],
+    "explanation": "CYP2C9 contributes to the clearance of S-warfarin, including formation of S-7-hydroxywarfarin. This liver pathway is separate from inhibition of vitamin K recycling.",
+    "evidence": "PDB 1OG5 is an engineered human CYP2C9 structure. The nearest warfarin heavy atom is about 10 Å from the heme iron, away from the catalytic position. The source gives no metabolite time series.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/19408964/"
+  },
+  "ibuprofenCarrier": {
+    "title": "Ibuprofen on albumin",
+    "mode": "binding",
+    "environment": "plasma",
+    "structure": "2BXG",
+    "section": "Serum albumin",
+    "aliases": ["albumin", "plasma protein", "ibuprofen transport"],
+    "explanation": "A portion of circulating ibuprofen binds reversibly to albumin. The free fraction can exchange with tissues.",
+    "evidence": "PDB 2BXG shows several ibuprofen sites. The view selects one on human albumin. The example reports total amounts without separating free and bound drug.",
+    "source": "https://www.rcsb.org/structure/2BXG"
+  },
+  "diclofenacCarrier": {
+    "title": "Diclofenac on albumin",
+    "mode": "binding",
+    "environment": "plasma",
+    "structure": "4Z69",
+    "section": "Serum albumin",
+    "aliases": ["albumin", "plasma protein", "diclofenac transport"],
+    "explanation": "Diclofenac can associate reversibly with albumin in blood. The view follows one binding cavity on the protein.",
+    "evidence": "PDB 4Z69 supplies a human albumin site from a crystal containing palmitic acid. Plasma concentrations do not specify the occupied fraction of this site.",
+    "source": "https://www.rcsb.org/structure/4Z69"
+  },
+  "naproxenCarrier": {
+    "title": "Naproxen on albumin",
+    "mode": "binding",
+    "environment": "plasma",
+    "structure": "2VDB",
+    "section": "Serum albumin",
+    "aliases": ["albumin", "plasma protein", "naproxen transport"],
+    "explanation": "Naproxen binds to albumin during circulation. The camera follows the drug into a pocket on a single albumin molecule.",
+    "evidence": "PDB 2VDB shows human albumin crystallized with a bacterial protein module and fatty acids. Those partners are omitted. The site illustrates a possible pose under those conditions.",
+    "source": "https://www.rcsb.org/structure/2VDB"
+  },
+  "prostanoid": {
+    "title": "Prostaglandin synthesis",
+    "mode": "conversion",
+    "environment": "membrane",
+    "structure": "4AL0",
+    "section": "Microsomal membrane",
+    "compounds": ["pgh2", "pge2"],
+    "aliases": [
+      "prostaglandin",
+      "prostaglandins",
+      "pain sensitization",
+      "mPGES-1",
+      "mPGES",
+      "PTGES",
+      "prostaglandin E synthase"
+    ],
+    "explanation": "In an inflammatory response, cyclooxygenase supplies prostaglandin H₂. A membrane enzyme can rearrange it into prostaglandin E₂, which contributes to pain sensitization. Inhibiting cyclooxygenase can reduce the supply of H₂.",
+    "evidence": "PDB 4AL0 shows human mPGES-1 with glutathione. The free prostaglandins illustrate the downstream reaction. The recording has no local prostaglandin measurements.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1174970/"
   }
 }

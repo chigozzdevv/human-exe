@@ -548,5 +548,66 @@
     "cid": 5994,
     "name": "Progesterone",
     "sha256": "18b01462331e7a9d1525b4b653c56323950b4f26832a51943d646d7aeb9c6bb9"
+  },
+  "dexibuprofen": {
+    "name": "S-ibuprofen",
+    "cid": 39912,
+    "aliases": ["dexibuprofen","ibuprofen"],
+    "sha256": "62e17fe50c41f13a2ee43f1dba3c9e7923b39c6af6c1311e5a7053e99bc730b5"
+  },
+  "hydroxyibuprofen": {
+    "name": "S-2-hydroxyibuprofen",
+    "cid": 12617415,
+    "aliases": ["2-hydroxyibuprofen","hydroxyibuprofen","2-hydroxydexibuprofen"],
+    "conformer": "00C086C700000003",
+    "sha256": "0931608bda8f185312ec2fb9d1d73fa6ebdad59cd3ace31c43099e8b4d477b28"
+  },
+  "diclofenac": {
+    "cid": 3033,
+    "name": "Diclofenac",
+    "sha256": "627fc9880d363d3050f6aa9d47e49029cadf0df556eeac11045afb031421d683"
+  },
+  "hydroxydiclofenac": {
+    "name": "4′-Hydroxydiclofenac",
+    "cid": 116545,
+    "aliases": ["hydroxydiclofenac","4 hydroxy diclofenac"],
+    "sha256": "c41a6d6c24fb73aa569837c2ef6558aca3af2c37a4e1984aba9ed16fca44934e"
+  },
+  "naproxen": {
+    "cid": 156391,
+    "name": "Naproxen",
+    "sha256": "997a319b1355cc0cdaa02f35b78e8063c50c1e41e861299a73a1730ac18d144e"
+  },
+  "desmethylnaproxen": {
+    "name": "6-O-Desmethylnaproxen",
+    "cid": 13393711,
+    "aliases": ["desmethylnaproxen","O-desmethylnaproxen","6-O-demethylnaproxen"],
+    "sha256": "f40700c95b478fa3204be09a3568769f85aa083de03472e5574a748217c96748"
+  },
+  "warfarin": {
+    "name": "S-warfarin",
+    "cid": 54688261,
+    "aliases": ["warfarin"],
+    "sha256": "6c4466d6e125fa613d568f6e57c552a31c680bb88c82f492eb2ead53c2ca40e0"
+  },
+  "hydroxywarfarin": {
+    "name": "S-7-hydroxywarfarin",
+    "cid": 54692246,
+    "aliases": ["hydroxywarfarin","7-hydroxywarfarin"],
+    "sha256": "85660e888c5dbcc751c6ba5dbd75509a24ff0055c2010a35782516b0692077ea"
+  },
+  "pgh2": {
+    "name": "Prostaglandin H₂",
+    "cid": 445049,
+    "aliases": ["PGH2"],
+    "conformer": "0006CA790000001B",
+    "sha256": "6b29dc691a64d4accf0040faf2a91f4a1ab8c316d9814e2956c25aa88587f426"
+  },
+  "pge2": {
+    "name": "Prostaglandin E₂",
+    "cid": 5280360,
+    "aliases": ["PGE2"],
+    "conformer": "0050926800000014",
+    "sha256": "d43a6fcc5877b7c8b37207ef2021d647d139b08d949e3f441ffa3316ae971ea0"
   }
 }
