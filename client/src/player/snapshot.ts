@@ -20,6 +20,7 @@ export function persistence(event: Experience, plan: Plan, run: Run, cut: Film, 
     if (!event.references.includes(body) || typeof signal !== 'string' || !Object.hasOwn(event.signals, signal) ||
         (view !== null && (typeof view !== 'string' || !Object.hasOwn(event.views, view) ||
           event.depiction?.guide && !Object.hasOwn(event.depiction.guide(body).places,view))) ||
+        (pose.atomic!==undefined&&(pose.atomic!==true||!view)) ||
         typeof chart !== 'boolean' || (!event.subject && !event.depiction && !chart) ||
         ![yaw, pitch, zoom, panX, panY, film].every(Number.isFinite) || Math.abs(pitch) > 1.18 ||
         Math.abs(panX) > 2 || Math.abs(panY) > 2 || zoom < 0.5 || zoom > 35 ||
@@ -27,7 +28,7 @@ export function persistence(event: Experience, plan: Plan, run: Run, cut: Film, 
         (comparison !== null && (event.track || ![3, 8].includes(comparison))) ||
         (clip !== null && (!range || clip.end !== range.end || film < range.start || film > range.end)))
       throw RangeError('Invalid saved position')
-    return { body, signal, pose: Object.freeze({ yaw, pitch, zoom, ...(panX || panY ? { panX, panY } : {}) }), view, chart, film, rate, run,
+    return { body, signal, pose: Object.freeze({ yaw, pitch, zoom, ...pose.atomic?{atomic:true}:{}, ...(panX || panY ? { panX, panY } : {}) }), view, chart, film, rate, run,
       clip: clip && Object.freeze({ chapter: clip.chapter, end: clip.end }),
       comparison: comparison == null || event.track ? null : event.model(comparison, horizon) }
   }

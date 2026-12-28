@@ -96,13 +96,13 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
     clock.speed(rate)
     play(now)
   }
-  function inspect(view: string) {
+  function inspect(view: string, atomic=false) {
     const local=event.depiction?.guide?.(state.body)
     if (local&&!Object.hasOwn(local.places,view)) throw RangeError('Structure unavailable on this reference')
     if (!Object.hasOwn(event.views, view)) throw RangeError('Unknown view')
     bookmark()
     state.view = view
-    state.pose = neutral
+    state.pose = atomic ? Object.freeze({...neutral,atomic:true}) : neutral
     state.chart = false
   }
   function compare(value: number | null) {
@@ -136,6 +136,7 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
     const panX = bound((pose.panX ?? 0) + x * offset - dx / next)
     const panY = bound((pose.panY ?? 0) + y * offset - dy / next)
     state.pose = Object.freeze({
+      ...pose.atomic?{atomic:true}:{},
       yaw: pose.yaw + yaw,
       pitch: Math.min(1.18, Math.max(-1.18, pose.pitch + pitch)),
       zoom: next, ...(panX || panY ? { panX, panY } : {}),

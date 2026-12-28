@@ -36,13 +36,20 @@ export function contact(model:Region){
   return pair
 }
 
+const elements:Record<string,string>={
+  C:'carbon',H:'hydrogen',N:'nitrogen',O:'oxygen',CL:'chlorine',P:'phosphorus',S:'sulfur',F:'fluorine',
+  FE:'iron',MG:'magnesium',ZN:'zinc',NA:'sodium',K:'potassium',CA:'calcium',
+}
+
 export function separation(model:Region){
   const pair=contact(model)
   if(!pair)return
   const {a,b,distance,kind}=pair
   const name=(index:number)=>{
     const [chain,residue,atom]=model.names[index].split('.')
-    return chain+' '+residue+' '+atom
+    const element=String(model.atoms[index][0])
+    const label=elements[element]??element
+    return label+' ('+chain+' '+residue+' '+atom+')'
   }
   const reason=kind==='metal'?'The metal coordination is recorded in the structure.':
     kind==='polar'?'The dotted line marks proximity. Distance alone cannot establish a hydrogen bond.':

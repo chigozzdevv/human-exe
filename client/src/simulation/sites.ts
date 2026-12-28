@@ -1,3 +1,5 @@
+import complexes from '../../../data/parameters/receptor.json' with {type:'json'}
+import { profile } from './oral.ts'
 import type { Reference } from './molecular/reference.ts'
 import { term } from './molecular/terms.ts'
 import type { Scene,Protein } from './molecular/library.ts'
@@ -36,6 +38,12 @@ export function namesSite(site:BindingSite,request:string){
   const target=site.target.replace(/^(?:(?:human|murine|porcine|rabbit|stabilized|hamster) )+/,'')
   return [site.id,'pdb '+site.id,'structure '+site.id,site.target,target,site.name+' molecule',
     site.name+' binding','bound '+site.name,site.name+' binding site',site.name+' structure'].some(s=>term(s)===name)
+}
+
+export const directedSites={
+  receptor:complexes.caffeine.id,
+  adenosine:complexes.adenosine.id,
+  cyp:profile.solutes.caffeine.enzyme,
 }
 
 export function receptorPose(frame:{view:string,progress:number,inspecting:boolean}) {

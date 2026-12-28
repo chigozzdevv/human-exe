@@ -781,7 +781,9 @@ export function createAtlas(renderer: WebGLRenderer) {
         } else base()
       }
       const molecular=observation?.molecular
-      if(auto&&molecular?.weight){
+      const atoms=auto&&molecules.detail(auto,med?.binding??observation?.binding)
+      if(auto&&atoms)atoms.draw(renderer,null,auto,.55)
+      else if(auto&&molecular?.weight){
         const specimen=molecules.prepare(molecular)
         const {overlap,camera}=molecular
         const paint=(out:WebGLRenderTarget|null)=>specimen.draw(renderer,out,auto,{phase:camera})
@@ -793,7 +795,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       const structural=lens&&lens.weight>.5&&lens.structure
       const bound=auto&&depth===5&&(auto.view==='receptor'||auto.view==='adenosine')&&
         (auto.inspecting||reduced.matches||pocketDepth(auto)>.54)&&pocket?.structure(auto)
-      canvas.dataset.molecule=molecular&&molecular.weight>.5?molecular.id:structural||bound||''
+      canvas.dataset.molecule=atoms?.site.id||(molecular&&molecular.weight>.5?molecular.id:structural||bound||'')
       canvas.dataset.depth = depth.toFixed(4)
       canvas.dataset.scale = displayed
       if(auto&&state.buffering&&!buffering()&&!state.error)setView({buffering:false})

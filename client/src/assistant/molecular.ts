@@ -1,19 +1,42 @@
 import { sourceLabel } from '../simulation/molecular/reference.ts'
 import { coffeePlace } from '../simulation/caffeine/transport.ts'
-import { profile } from '../simulation/oral.ts'
-import complexes from '../../../data/parameters/receptor.json' with {type:'json'}
-import { bindingSite,receptorPose } from '../simulation/sites.ts'
+import { bindingSite,receptorPose,directedSites } from '../simulation/sites.ts'
 import { compartment,compound,protein,residue } from '../simulation/molecular/library.ts'
 import { separation } from '../simulation/molecular/contacts.ts'
 import type { Observation } from '../simulation/activity.ts'
-import type { Frame } from '#player'
+import type { Frame,Player } from '#player'
 
 const distance=/\b(?:how (?:close|far)|distance|angstroms?|closest (?:atoms?|contact)|dotted (?:lines?|links?)|what (?:are|do) (?:these |the |those )?(?:lines|dots|contacts))\b/
 const evidence=/^(?:is (?:this|that|it) (?:real|accurate|measured|an? (?:real |measured )?(?:structure|binding pose|interaction|prediction))|what (?:is|was) (?:real|measured|observed|modeled|modelled)(?: here)?|where (?:does|did) (?:this|the) (?:structure|model) come from|which structure is this|what is bound(?: here)?|is (?:it|the drug) (?:actually )?bound)$/
-export const directedSites={
-  receptor:complexes.caffeine.id,
-  adenosine:complexes.adenosine.id,
-  cyp:profile.solutes.caffeine.enzyme,
+
+const atomic=/^(?:(?:show|find|inspect|highlight|focus on|zoom in on|zoom into|take me to)(?: me)? )?(?:the )?(?:closest atoms?|closest (?:pair|contact)|atoms|atomic contact|atomic detail|active residue|contact atoms|contact pair|interacting atoms|coordinating atoms|highlighted residue|highlighted atoms|binding contact)$/
+
+function activeReference(f:Frame){
+  if(f.run.track)return
+  const place=coffeePlace(f)
+  if(place==='cyp')return 'cyp'
+  if(place==='receptor'||place==='adenosine')return receptorPose(f)==='adenosine'?'adenosine':'receptor'
+}
+
+export function inspectAtoms(player:Player,text:string){
+  if(!atomic.test(text))return
+  const f=player.current(),event=player.event
+  const state=event.depiction?.sample(f)
+  const stage=state?.molecular
+  if(stage){
+    const target=stage.weight>.5?stage.protein:'protein'
+    player.inspect(target,true)
+    const selected=event.depiction!.sample(player.current()).molecular!
+    const model=protein(selected.script.structure)
+    const mark=residue(model,selected.script.omitLigand)
+    if(mark)return mark.label+' is highlighted as a structural landmark. No bound ligand is displayed here. '+selected.script.evidence
+    return separation(model)+' '+selected.script.evidence
+  }
+  const view=activeReference(f)??'receptor'
+  const pose=event.journey?bindingSite(directedSites[view]):state?.binding??state?.medicine?.binding
+  if(!pose)return
+  player.inspect(event.journey?view:'binding',true)
+  return pose.name+' · '+pose.target+'. '+separation(pose)
 }
 
 const reference=/^(?:is (?:this|it|that|the (?:protein|structure|receptor|model|enzyme)) (?:human|(?:a )?human (?:protein|structure|receptor|enzyme)|from a human|an? (?:animal|prediction|human model))|(?:what|which) (?:animal|species|organism|source|resolution|method|experiment|pdb(?: id)?)(?: is (?:this|it|that)(?: from)?| was used)?|(?:what(?:'s| is) the |show (?:me )?(?:the )?)?(?:species|resolution|protein source|structure source|experimental method|pdb(?: id)?))$/
@@ -25,6 +48,7 @@ export function molecularAnswer(text:string,frame:Frame,state?:Observation){
   const origin=reference.test(text)
   if(!measure&&!palette&&!origin&&!evidence.test(text))return
   const sample=state?.molecular
+  if(palette&&frame.pose.atomic)return 'The brighter atoms mark the selected contact or residue. Oxygen is red, nitrogen blue and sulfur yellow. Dots indicate proximity or metal coordination.'
   if(state?.cortical?.place){
     if(measure)return 'The contact geometry is segmented and smoothed. It cannot resolve a precise synaptic cleft width or the position of individual receptors.'
     return state.detail
@@ -61,9 +85,8 @@ export function molecularAnswer(text:string,frame:Frame,state?:Observation){
   }
   const site=state?.medicine?.binding??state?.binding
   const here=state?.visit?.site??state?.medicine?.site
-  const place=!frame.run.track?coffeePlace(frame):undefined
-  const current=here==='binding'?site:place==='cyp'?bindingSite(directedSites.cyp):
-    place==='receptor'||place==='adenosine'?bindingSite(complexes[receptorPose(frame)].id):undefined
+  const place=activeReference(frame)
+  const current=here==='binding'?site:place?bindingSite(directedSites[place]):undefined
   if(!current)return
   if(measure)return separation(current)
   if(palette)return 'The atom colours distinguish elements. Red marks oxygen and blue marks nitrogen. Colour does not measure concentration or binding strength.'

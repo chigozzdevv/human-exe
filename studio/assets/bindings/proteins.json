@@ -2141,12 +2141,12 @@
   "3E4E": {
     "name": "Human cytochrome P450 2E1",
     "chains": [
-      "A"
+      "B"
     ],
     "components": [
-      "C.HEM"
+      "E.HEM"
     ],
-    "center": "C.HEM500.FE",
+    "center": "E.HEM500.FE",
     "radius": 7.2,
     "sha256": "d88958a7c30784e2ce97f06e3d71ac57531995342f78e6fb31c7392daee99dad"
   },

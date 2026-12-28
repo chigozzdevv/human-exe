@@ -23,6 +23,7 @@ export interface Shot {
   weight: number
 }
 export interface Pose {
+  atomic?:boolean
   yaw: number
   pitch: number
   zoom: number

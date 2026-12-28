@@ -59,7 +59,7 @@
     "orient": [[10, 0, 1]],
     "partition": "conjugation",
     "explanation": "A smaller fraction of the original paracetamol is oxidized to NAPQI. CYP2E1 is one of the enzymes that can carry out this reaction. The iron at the centre of the heme helps activate oxygen.",
-    "evidence": "PDB 3E4E shows a human CYP2E1 construct with heme. The experimental inhibitor is omitted. The separate structures illustrate oxidation. The model has no free NAPQI concentration.",
+    "evidence": "Chain B of PDB 3E4E shows human CYP2E1 with iron coordinated by Cys437. The experimental inhibitor is omitted. The separate structures illustrate oxidation. The model has no free NAPQI concentration.",
     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5489132/"
   },
   "thiol": {

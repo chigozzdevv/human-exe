@@ -28,6 +28,7 @@ export interface Selection extends Anchor { then?:Anchor[],turnover?:string,amou
 export interface Specimen { id:string,script:Scene }
 export interface Molecular extends Specimen {
   chapter:string
+  protein:string
   sequence:Specimen[]
   phase:number
   camera:number
@@ -145,7 +146,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
       if(!sample.length)throw Error('No molecular readings for '+id)
       const marker=residue(structure,script.omitLigand)
       const location=marker?'The highlighted residue is '+marker.label+', a structural landmark.':undefined
-      return {id,script,sample,molecules,structure,marker,location,changes:[] as string[],digest:[structure.sha256,...molecules.map(m=>m.sha256)]}
+      return {id,script,sample,molecules,structure,marker,location,protein:'',changes:[] as string[],digest:[structure.sha256,...molecules.map(m=>m.sha256)]}
     })
     const cortical=stages[0].script.cortical
     if(cortical&&at!=='barrier')throw Error('Missing cortical entry at '+at)
@@ -170,6 +171,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
         indexTerms(tag,[context.title,script.section,...context.aliases])
       }
       const key=stop('protein',script.title,index+.16,index+.484)
+      stages[index].protein=key
       const stage=stages.length===1?chapter:stop('stage',script.title+' · Sequence',index+.045,index+.955,index+.372)
       indexTerms(stage,[script.title,...script.aliases??[]])
       indexTerms(key,[structure.id,structure.name,structure.name.replace(/^Human /,'')])
@@ -220,7 +222,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     const progress=(movement.camera-firstMolecule)/sequenceSpan
     const free=!comparison&&script.compounds&&progress>=0&&progress<1?
       script.compounds[Math.floor(progress*script.compounds.length)]:undefined
-    const molecular={...movement,chapter,sequence,free,pair:comparison?.index,change,
+    const molecular={...movement,chapter,protein:stage.protein,sequence,free,pair:comparison?.index,change,
       levels:values.map(v=>v.level),locked:!!lock}
     const islet=at==='islet'&&!o.hormone
     const hormone=islet?{organ:'pancreas' as const,activity:0,concentration:0}:o.hormone

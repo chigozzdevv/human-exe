@@ -13,14 +13,15 @@ const up=point(0,1),forward=point(0,0,1)
 export const coordinates=(model:Structure)=>model.atoms.map(([,x,y,z])=>point(+x,+y,+z))
 
 export function atoms(s:Slide,model:Structure,positions:Vector3[],carbon:number,from=0,to=positions.length,
-  detail:SurfaceDetail={},landmarks?:boolean[],changes?:{into?:Set<number>,out?:Set<number>}) {
+  detail:SurfaceDetail={},focus?:{accent:boolean[],bonded:Set<number>},changes?:{into?:Set<number>,out?:Set<number>}) {
   const root=new Group()
   s.scene.add(root)
-  const accent=from===0&&!landmarks
+  const landmarks=focus?.accent
+  const accent=from===0
   const bright=(i:number)=>accent||landmarks?.[i]
   const palette=positions.map((_,i)=>{
     const el=String(model.atoms[i][0])
-    const color=new Color(pigment[el]??(landmarks?.[i]?0x79efca:carbon))
+    const color=new Color(pigment[el]??(!accent&&landmarks?.[i]?0x79efca:carbon))
     if(!bright(i))color.lerp(new Color(carbon),.61)
     return color
   })
@@ -35,10 +36,11 @@ export function atoms(s:Slide,model:Structure,positions:Vector3[],carbon:number,
   })
   const balls=s.group(to-from,material,new SphereGeometry(1,accent?28:landmarks?19:12,accent?20:landmarks?14:8))
   function mask(count:number,geometry:BufferGeometry) {
-    if(landmarks){
-      const flags=new InstancedBufferAttribute(new Float32Array(count),1)
+    if(focus){
+      const {accent:main,bonded}=focus
+      const flags=new InstancedBufferAttribute(new Float32Array(count*2),2)
       geometry.setAttribute('focal',flags)
-      return (k:number,i:number,j=i)=>flags.setX(k,landmarks[i]&&landmarks[j]?1:0)
+      return (k:number,i:number,j=i)=>flags.setXY(k,main[i]&&main[j]?1:0,bonded.has(i)&&bonded.has(j)?1:0)
     }
     if(changes){
       const flags=new InstancedBufferAttribute(new Float32Array(2*count),2)

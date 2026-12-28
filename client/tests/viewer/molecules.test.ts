@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Quaternion,Vector3 } from 'three'
 import { matchAtoms } from '../../scripts/molecules/mapping.ts'
+import { bindingSite } from '../../src/simulation/sites.ts'
+import sites from '../../../data/parameters/sites.json' with {type:'json'}
 import { proteinSpace } from '../../src/viewer/molecular/fold.ts'
 import { compound,correspondence,protein,residue,scene } from '../../src/simulation/molecular/library.ts'
 import { difference,firstMolecule,presentation,sequenceSpan } from '../../src/simulation/molecular/changes.ts'
@@ -26,6 +28,36 @@ test('each unoccupied site highlights a bonded residue while deposited ligands r
       assert.ok(model.names[i].startsWith(marker.prefix),key)
       assert.ok(site.distanceTo(positions[i])<ligand,key)
       assert.ok(model.bonds.some(([a,b])=>a===i||b===i),key)
+    }
+  }
+})
+
+test('contact framing keeps each selected atom and its bonded neighbours inside one coordinate system',()=>{
+  function check(key:string,{aim,positions}:ReturnType<typeof proteinSpace>){
+    assert.ok(aim.look.z>0&&Math.abs(1-aim.look.length())<1e-6,key)
+    assert.ok(aim.ids.length>=2&&aim.span>0,key)
+    for(const i of aim.ids){
+      assert.ok(aim.bonded.has(i))
+      assert.ok(positions[i].distanceTo(aim.center)+.69<aim.span*.48,key)
+    }
+    if(!aim.pair)return
+    const {a,b,distance}=aim.pair
+    const axis=positions[b].clone().sub(positions[a])
+    assert.ok(Math.abs(axis.length()-distance)<1e-5,key)
+    assert.ok(Math.abs(axis.normalize().dot(aim.look))<.28,key)
+  }
+  for(const key of Object.keys(sites)){
+    const site=bindingSite(key)!
+    check(key,proteinSpace({...site,contacts:site.polar,coordination:site.metal,axis:site.plane?.normal,membrane:site.plane}))
+  }
+  for(const key of Object.keys(scripts)){
+    const script=scene(key)
+    const target=protein(script.structure)
+    const space=proteinSpace(target,script.comparison?protein(script.comparison):undefined,script.omitLigand)
+    check(key,space)
+    for(const [a,b] of target.bonds){
+      if(space.aim.ids.includes(a))assert.ok(space.aim.bonded.has(b))
+      if(space.aim.ids.includes(b))assert.ok(space.aim.bonded.has(a))
     }
   }
 })

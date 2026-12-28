@@ -150,6 +150,32 @@ test('every preparation on either body can inspect, identify, restore and replay
   t.diagnostic(library.size+' events, '+runs+' preparation and body combinations')
 })
 
+test('atom inspection uses the active structure and restores source time after rotation and reopening',t=>{
+  let count=0
+  for(const [id,entry] of library)for(const selection of entry.tracks.keys())for(const body of references){
+    const event=resolve(id,selection)
+    const plan=interpret(id,body,selection).plan!
+    const p=session(event,plan)
+    p.seek(p.cut.seconds*.23)
+    const saved=p.snapshot()
+    const answer=reply(p,'Show me the closest atoms',0)
+    const f=p.current()
+    assert.ok(f.inspecting&&f.pose.atomic,id)
+    assert.match(answer,/Å apart|structural landmark/,id)
+    assert.equal(f.source,session(event,plan,saved).current().source,id)
+    p.orbit(.4,.24,1.2)
+    const reopened=session(event,plan,p.snapshot())
+    assert.equal(reopened.current().pose.atomic,true)
+    assert.equal(reopened.current().pose.zoom,1.2)
+    assert.match(reply(reopened,'How close are they?',0),/Å apart|no bound ligand/,id)
+    reply(reopened,'Back',0)
+    assert.deepEqual(reopened.snapshot(),saved)
+    count++
+  }
+  t.diagnostic(count+' atomic views')
+  assert.equal(count,292)
+})
+
 test('named molecules and reactions keep the current body, preparation and source time on return',()=>{
   for(const [id,selection,name,view,expected] of [
     ['ethanol',0,'ADH1B','stage','oxidation'],['ethanol',0,'ALDH2','stage2','aldehyde'],
@@ -432,6 +458,8 @@ test('both paracetamol arms conserve the modeled input and only partition cleare
     assert.match(reply(p,'Product model',0),/intravenous dose/)
     assert.match(reply(p,'Show me NAPQI',0),/no free NAPQI concentration/)
     assert.equal(d.sample(p.current()).molecular?.free,'napqi')
+    assert.match(reply(p,'Focus on the closest atoms',0),/CYS437.*HEM500.*2\.00 Å.*metal coordination/)
+    assert.equal(d.sample(p.current()).molecular?.id,'bioactivation')
     assert.match(reply(p,'Show me GSTA1',0),/spontaneously/)
     const state=d.sample(p.current())
     const oxidation=state.exposure?.products?.rows.find(r=>r.route==='Oxidation')!
