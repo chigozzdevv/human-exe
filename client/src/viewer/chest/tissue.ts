@@ -4,8 +4,9 @@ import { followChest } from '../heart/motion.ts'
 import { lobules, noise } from '../texture.ts'
 
 export function finish(type:number,core:Vector3,diaphragm:Box3) {
+  const airway=type===2||type===3||type===6
   return new ShaderMaterial({
-    transparent:true,side:type<2?FrontSide:DoubleSide,depthWrite:type!==0,depthTest:true,
+    transparent:true,side:type<2?FrontSide:DoubleSide,depthWrite:type!==0&&!airway,depthTest:true,
     uniforms:{openings:{value:[new Vector3(),new Vector3()]},site:{value:new Vector3()},scale:{value:1},center:{value:diaphragm.getCenter(new Vector3())},extent:{value:diaphragm.getSize(new Vector3())},activation:{value:0},kind:{value:type},heart:{value:core},breath:{value:0},opacity:{value:1},span:{value:1},range:{value:1}},
     vertexShader:`
       varying vec3 P,N;
@@ -33,6 +34,8 @@ export function finish(type:number,core:Vector3,diaphragm:Box3) {
         float depth=abs(gl_FragCoord.z-.5)*range;
         float nearDetail=1.-smoothstep(.013,.062,span);
         float alpha=opacity;
+        if(kind==2.)alpha*=mix(.17,.75,smoothstep(.008,.091,span));
+        if(kind==6.)alpha*=.76;
         if(kind==3.){
           float distance=min(length(P-openings[0]),length(P-openings[1]));
           float branch=1.-smoothstep(.00288,.00618,distance);
@@ -93,6 +96,15 @@ export function finish(type:number,core:Vector3,diaphragm:Box3) {
         else if(kind==5.)tint=vec3(.81,.14,.12);
         else if(kind==6.)tint=mix(vec3(.61,.33,.25),vec3(.91,.58,.43),f);
         else tint=mix(vec3(.44,.18,.16),vec3(.71,.39,.29),fleck(pos*112.));
+        if((kind==3.||kind==6.)&&span<.091){
+          float detail=1.-smoothstep(.036,.091,span);
+          float pores=fleck(pos*11.9);
+          float film=fleck(pos*29.4);
+          float mottling=fleck(pos*2.4+.5*cloud);
+          tint=mix(tint,tint*(.66+.131*pores+.137*film+.21*mottling)+vec3(.062,-.037,-.026),detail);
+          height+=detail*((pores-.5)*.06+(film-.5)*.027+(mottling-.5)*.05);
+          wetness=mix(wetness,.72,detail);
+        }
         n=gradient(n,height);
         float rim=pow(1.-abs(n.z),2.);
         float direct=dot(normalize(vec3(-.37,.65,.7)),n);

@@ -1,15 +1,27 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  Mesh,OrthographicCamera,PlaneGeometry,Scene,TorusGeometry,Vector3,Vector4,WebGLRenderTarget,type WebGLRenderer,
+  Box3,Mesh,OrthographicCamera,PlaneGeometry,Scene,TorusGeometry,Vector3,Vector4,WebGLRenderTarget,type WebGLRenderer,
 } from 'three'
 import { chestMargin,chestPoint } from '../../src/viewer/heart/motion.ts'
+import { finish } from '../../src/viewer/chest/tissue.ts'
 import { visibility } from '../../src/viewer/visibility.ts'
 import { resolution } from '../../src/viewer/atlas/resolution.ts'
 import { prime } from '../../src/viewer/atlas/prime.ts'
 import { column } from '../../src/viewer/flow/routes.ts'
 import { objective } from '../../src/viewer/micro/lens.ts'
 import { dynamicNormals } from '../../src/viewer/normals.ts'
+
+test('fading airway layers respect solid tissue without occluding the next branch',()=>{
+  const bounds=new Box3(new Vector3(),new Vector3(.2,.1,.15))
+  for(const type of [0,1,2,3,6,7]){
+    const layer=finish(type,new Vector3(),bounds)
+    assert.equal(layer.transparent,true)
+    assert.equal(layer.depthTest,true)
+    assert.equal(layer.depthWrite,type===1||type===7)
+    layer.dispose()
+  }
+})
 
 test('deformed tissue matches Three.js area weighted normals, including a collapsed edge',()=>{
   const surface=new TorusGeometry(.004,.0008,28,46)
