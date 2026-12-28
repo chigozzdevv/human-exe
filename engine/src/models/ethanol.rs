@@ -231,8 +231,29 @@ fn run(time: &[f64], step: f64, output: impl Fn(&Circulation, &State) -> Vec<f64
         .collect()
 }
 
+const TIME_STEP: f64 = 1. / 40.;
+
 pub fn calculate(time: &[f64]) -> Samples {
-    run(time, 1. / 40., Circulation::sample)
+    run(time, TIME_STEP, Circulation::sample)
+}
+
+pub(super) fn inventory(time: &[f64]) -> super::Inventory {
+    let tissues: &[&str; N] = &[
+        "fat", "blood", "brain", "gut", "bowel", "heart", "kidney", "liver", "lungs", "muscle",
+        "pancreas", "skin", "spleen", "stomach",
+    ];
+    super::Inventory {
+        unit: "mmol",
+        species: &["Ethanol", "Acetaldehyde"],
+        tissues,
+        contents: &["stomach", "gut"],
+        losses: &[
+            "Gastric removal",
+            "Hepatic conversion outside tracked product",
+            "Product removal",
+        ],
+        rows: run(time, TIME_STEP, |_, state| state.to_vec()),
+    }
 }
 
 #[cfg(test)]

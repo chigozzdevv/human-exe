@@ -1,6 +1,7 @@
 import inputs from '../../../../data/parameters/delivery.json' with {type:'json'}
 import type { Frame } from '#player'
 import type { Field,RecordedRun } from '../types.ts'
+import { inventory } from './amounts.ts'
 import { productTrace } from './products.ts'
 import { budget } from './balance.ts'
 import { samplePair } from '../measure.ts'
@@ -46,6 +47,7 @@ export function trace(run:RecordedRun,s:Pathway,id:string,index:number) {
   const released=tag?inputs[tag as keyof typeof inputs]:undefined
   if(released&&(released.length!==time.length||released[0]!==0||
     released.some((n,i)=>!(n>=0&&n<=1)||i&&n<released[i-1])))throw Error('Invalid central input for '+id)
+  const amounts=inventory(id+'/'+index,run)
   const balance=budget(tag,run,released)
   const product=productTrace(s,time.length)
   if(product&&(!balance||s.signals.product||s.vessels?.product))throw RangeError('Conflicting product signal '+id)
@@ -80,7 +82,7 @@ export function trace(run:RecordedRun,s:Pathway,id:string,index:number) {
     const disposition=release==null?undefined:balance?.(row,j,u,release)
     const products=disposition&&product?.sample(row,j,u,disposition)
     const formation=conversion?.[row]??(products&&disposition?.central?disposition.rate:null)
-    return {at,strength,labels,release,absorption,formation,elapsed,model,source,clock,disposition,products}
+    return {at,strength,labels,release,absorption,formation,elapsed,model,source,clock,disposition,products,amounts:amounts?.(row,j,u)}
   }
   return {peak,sample,released,converted:product?.signal}
 }

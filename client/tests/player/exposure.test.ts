@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { library,find,resolve } from '#events'
 import { session,type Body } from '#player'
 import { interpret,reply } from '#assistant'
+import { sumAmounts } from '../../src/simulation/exposure/amounts.ts'
+import { tissueSignal } from '../../src/viewer/flow/exchange.ts'
 import { trace } from '../../src/simulation/exposure/signals.ts'
 import { arrival,circulation } from '../../src/simulation/exposure/distribution.ts'
 import { models,bloodVolume } from '../../src/simulation/circulation.ts'
@@ -75,6 +77,40 @@ test('regional blood samples constrain supply, organ exchange and return in thei
     }
     assert.throws(()=>circulation({...path,vessels:{parent:{lv:'0-0',wrong:'1-0'}}},run),/Invalid blood sample/)
     assert.throws(()=>circulation({...path,vessels:{parent:{lv:'0-0',ra:'3-0'}}},run),/Incompatible blood units/)
+  }
+})
+
+test('the paired tissue ledger reconciles every sample and reverses net exchange after brain uptake',()=>{
+  for(const body of ['female','male'] as const)for(const id of ['digoxin','ethanol']){
+    const {at,run,player}=open(id,0,body)
+    let entering=false,leaving=false,loss=0
+    for(const time of run.time){
+      const d=at(time),b=d.amounts!
+      assert.equal(b.species[0].tissues.length,14)
+      const gone=sumAmounts(b.losses)
+      assert.ok(gone>=loss-1e-7)
+      loss=gone
+      const total=gone+sumAmounts(b.contents)+b.species.reduce((n,s)=>n+s.amount,0)
+      assert.ok(Math.abs(total-b.total)<1e-6)
+      const signal=tissueSignal(d)
+      assert.ok(Math.abs(signal.net!)<=1&&bounded(signal.tissue))
+      if(signal.net!>.01)entering=true
+      if(signal.net!<-.01)leaving=true
+      if(id==='ethanol'){
+        assert.ok(Math.abs(b.species[1].amount+player.current().values['13-0']!-player.current().values['12-0']!/360)<1e-6)
+      }
+    }
+    assert.ok(entering&&leaving)
+    at(1)
+    const state=player.snapshot()
+    assert.match(reply(player,'Which organ has the most?',0),/Largest named tissue/)
+    assert.match(reply(player,'Mass balance',0),/parent equivalents/)
+    if(id==='ethanol'){
+      assert.match(reply(player,'How much acetaldehyde is in my brain?',0),/Acetaldehyde .* mmol.*limits entry/)
+      assert.match(reply(player,'How much is in the stomach?',0),/wall.*Separate contents/)
+      assert.match(reply(player,'Where is acetaldehyde now?',0),/tissue amounts of acetaldehyde/)
+    }
+    assert.deepEqual(player.snapshot(),state)
   }
 })
 

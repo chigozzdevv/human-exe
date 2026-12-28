@@ -6,8 +6,6 @@ pub fn calculate(id: &str, index: usize, time: &[f64]) -> Option<Samples> {
     }
     Some(match id {
         "spironolactone" => spironolactone(time),
-        "ethanol" => super::ethanol::calculate(time),
-        "digoxin" => super::digoxin::calculate(time),
         "montelukast" => montelukast(time),
         "fexofenadine" => fexofenadine(time),
         "fluconazole" => fluconazole(time),

@@ -3,6 +3,7 @@ import { normalize } from './normalize.ts'
 import { account } from '../simulation/exposure/balance.ts'
 import { productBreakdown,productSummary } from '../simulation/exposure/products.ts'
 import { allocation } from '../simulation/molecular/partition.ts'
+import { amountsAnswer } from './balance.ts'
 import { location } from './location.ts'
 import { requestedPlace } from '../simulation/activity.ts'
 import type { Player } from '#player'
@@ -23,6 +24,10 @@ export function answerRecording(player: Player, text: string, now: number) {
       const pose=state.medicine?.binding??state.binding
       if(pose&&(state.medicine??state.visit)?.site==='binding')return pose.name+' · '+pose.target+'. '+state.detail
       return state.detail
+    }
+    if(state.exposure?.amounts){
+      const answer=amountsAnswer(state.exposure.amounts,text)
+      if(answer)return answer
     }
     const balance=state.exposure?.disposition
     if(balance){

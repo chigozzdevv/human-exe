@@ -14,7 +14,7 @@ import type { Anatomy } from '../atlas/assets.ts'
 import { ease } from '../atlas/journey.ts'
 import type { Hepatocyte } from '../liver/reticulum.ts'
 import { demethylationView } from './reaction.ts'
-import { signals } from '../flow/exchange.ts'
+import { signals,tissueSignal } from '../flow/exchange.ts'
 import { barrier } from './barrier.ts'
 import { closeup } from '../flow/windows.ts'
 import { villusScene } from '../gut/villus.ts'
@@ -288,7 +288,7 @@ export function microscope(renderer:WebGLRenderer) {
         }
         if(site==='barrier'&&cortical?.capillary) {
           const blood=reading.colorant&&local(reading.colorant,edgeIndex('lBrain','lDrain'),.5)
-          const signal={strength:blood?.parent??0,product:blood?.product??0,tissue:v.brain??0,net:null}
+          const signal=tissueSignal(d,blood)
           return select(weight,out=>cerebral(cortical).draw(renderer,out,frame,signal,phase,clock))
         }
       }

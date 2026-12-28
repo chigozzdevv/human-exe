@@ -1,4 +1,5 @@
 import { Vector3 } from 'three'
+import type { Exposure } from '../../simulation/exposure/index.ts'
 import { edgeIndex, type Transport } from '../../simulation/transport.ts'
 import { corticalSolutes,soluteDepth,soluteRing,soluteFade } from './transit.ts'
 import { capillary } from './cortex.ts'
@@ -7,6 +8,12 @@ import { particles, seed, fraction,scatter,sampleSolute } from './particles.ts'
 
 const bed=edgeIndex('lBrain','lDrain')
 export type CorticalSignal={strength:number,product:number,tissue:number,net:number|null}
+export function tissueSignal(d:Exposure,sample?:{parent:number,product:number}):CorticalSignal{
+  const brain=d.amounts?.species[0].tissues.find(s=>s.site==='brain')
+  const net=brain?Math.sign(brain.change)*Math.sqrt(Math.abs(brain.change)):null
+  return {strength:sample?.parent??0,product:sample?.product??0,tissue:brain?.strength??d.strength.brain??0,net}
+}
+
 export function signals(s:Transport):CorticalSignal {
   const strength=s.levels[bed]
   const product=s.field?.products[bed]??0

@@ -23,7 +23,7 @@ interface Anchor extends Action {
   window?:[number,number]
   duration?:number
 }
-export interface Selection extends Anchor { then?:Anchor[],turnover?:string }
+export interface Selection extends Anchor { then?:Anchor[],turnover?:string,amountLimits?:Record<string,string> }
 export interface Specimen { id:string,script:Scene }
 export interface Molecular extends Specimen {
   chapter:string
@@ -48,7 +48,10 @@ export function extend(path:Pathway,selection:Selection):Pathway {
     if(index===-1||new Set(stops).size!==stops.length||stops.some(site=>!Object.hasOwn(names,site)||areas.includes(site)))throw RangeError('Invalid molecular stop '+at)
     areas.splice(index+1,0,...stops)
   }
-  return selection.turnover?{...path,areas,turnover:selection.turnover}:{...path,areas}
+  const result={...path,areas}
+  if(selection.turnover)result.turnover=selection.turnover
+  if(selection.amountLimits)result.amountLimits=selection.amountLimits
+  return result
 }
 
 function ramp(x:number,start:number,end:number){

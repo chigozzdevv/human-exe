@@ -11,6 +11,7 @@
   "subcategory": "Alcohol",
   "status": "model",
   "refs": {
+    "Blood–brain barrier": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4314297/",
     "Playback reference": "https://doi.org/10.1371/journal.pcbi.1009110",
     "ethanol pbpk model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zhu_2021_ethanol_pbpk.R",
     "MATLAB driver": "https://github.com/LMSE/HH-PBPK-Ethanol/blob/b14305aedf548f341dec41100c418010b0e16cce/main.m",
@@ -29,6 +30,9 @@
       "at": "sinusoid",
       "scene": "oxidation",
       "readings": ["2-0", "4-0", "12-0"],
+      "amountLimits": {
+        "brain": "This model simplifies brain exchange. The blood–brain barrier limits entry of circulating acetaldehyde and the model omits local production in the brain."
+      },
       "duration": 0.301,
       "next": [
         { "scene": "aldehyde", "readings": ["4-0", "13-0"] }

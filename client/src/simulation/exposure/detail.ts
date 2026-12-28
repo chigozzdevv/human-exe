@@ -122,6 +122,17 @@ export function describe(label:string,spec:Pathway,visit:Visit & {effect:string}
   if(site==='brain'&&d.labels.csf&&!d.labels.brain)description='This reference brain contains the ventricular spaces. The recorded signal is in cerebrospinal fluid.'
   if(site==='portal'&&!d.labels.portal)description+=' The recording gives no local portal measurement.'
   if(site==='barrier'&&!d.labels.brain)description='The view approaches a brain capillary. Blood measurements give no individual brain-tissue concentration or crossing rate.'
+  if(site==='barrier'&&d.amounts){
+    const {unit,species:[parent]}=d.amounts
+    const brain=parent.tissues.find(s=>s.site==='brain')
+    if(brain){
+      const direction=brain.rate>0?'toward brain tissue':brain.rate<0?'back toward blood':'balanced'
+      description=parent.name+' in the brain compartment is '+number(brain.amount)+' '+unit+
+        '. Net movement is '+direction+'. The direction follows modeled tissue amounts. Individual crossings and speeds are illustrative.'
+    }
+  }
+  const limits=spec.amountLimits?.[site==='barrier'?'brain':site]
+  if(limits)description+=' '+limits
   if(site==='barrier'&&spec.process==='relative')description+=' Each series uses its own maximum.'
   if(d.products){
     const p=d.products

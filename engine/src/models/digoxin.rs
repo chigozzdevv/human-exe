@@ -70,11 +70,55 @@ fn circuit() -> Model {
     m
 }
 
-pub fn calculate(time: &[f64]) -> Samples {
+fn amounts(time: &[f64]) -> Samples {
     let minutes: Vec<_> = time.iter().map(|t| t * 60.).collect();
+    circuit().run(&minutes, &[pulse(0., 0, 250.)], None)
+}
+
+pub(super) fn inventory(time: &[f64]) -> super::Inventory {
+    let rows = amounts(time)
+        .into_iter()
+        .map(|a| {
+            vec![
+                a[ARTERY] + a[VEIN],
+                a[LUNG],
+                a[LIVER],
+                a[KIDNEY],
+                a[HEART],
+                a[BRAIN],
+                a[MUSCLE],
+                a[SKIN],
+                a[FAT],
+                a[OTHER],
+                a[SPLEEN],
+                a[6],
+                a[7..10].iter().sum(),
+                a[10] + a[11],
+                a[0],
+                a[1..4].iter().sum(),
+                a[4] + a[5],
+                a[FECES],
+                a[URINE],
+                a[HEPATIC_LOSS],
+            ]
+        })
+        .collect();
+    super::Inventory {
+        unit: "µg",
+        species: &["Digoxin"],
+        tissues: &[
+            "blood", "lungs", "liver", "kidney", "heart", "brain", "muscle", "skin", "fat",
+            "other", "spleen", "stomach", "gut", "bowel",
+        ],
+        contents: &["stomach", "gut", "bowel"],
+        losses: &["Faecal loss", "Urinary loss", "Hepatic removal"],
+        rows,
+    }
+}
+
+pub fn calculate(time: &[f64]) -> Samples {
     let gut_flow: f64 = WALLS.iter().map(|(_, q, _)| q).sum();
-    circuit()
-        .run(&minutes, &[pulse(0., 0, 250.)], None)
+    amounts(time)
         .iter()
         .map(|a| {
             // The portal sample mixes splenic and gut outflows before hepatic arterial blood enters.

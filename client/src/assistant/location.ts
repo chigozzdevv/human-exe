@@ -4,6 +4,7 @@ import type { Observation } from '../simulation/activity.ts'
 import type { Role } from '../simulation/exposure/path.ts'
 import type { Exposure } from '../simulation/exposure/index.ts'
 import type { Medicine } from '../simulation/medicine/index.ts'
+import { tissueAmounts } from './balance.ts'
 import { normalize } from './normalize.ts'
 
 const decimal=(n:number)=>Number(n.toPrecision(4)).toString()
@@ -13,7 +14,7 @@ const sites:Record<string,Role[]>={
   brain:['brain','csf'],csf:['csf'],heart:['heart'],lungs:['lungs'],liver:['liver','productLiver'],kidney:['kidney'],
   portal:['portal'],stomach:['stomach','ph'],gut:['gut','jejunum','ileum','wall'],muscle:['muscle'],skin:['skin'],
   blood:['plasma','arterial','glucose','insulin','lipid','amino','second','product'],fat:['fat'],leukocyte:['cell'],
-  bowel:['colon'],spleen:['spleen'],
+  bowel:['colon'],spleen:['spleen'],pancreas:[],
 }
 const alias:Record<string,string>={
   'cerebrospinal fluid':'csf','white blood cells':'leukocyte','portal vein':'portal',intestine:'gut','small intestine':'gut',
@@ -86,7 +87,9 @@ export function location(event:RecordedEvent,text:string,frame:Frame,o:Observati
   const amount=request.replace(/^how much (?:is |remains )?in /,'how much it is in ').match(/^how much(?: of)? (?:the )?(.+?) (?:is |remains |is left )?in (?:the |my )?(.+)$/)
   const subject=where?.[1]??amount?.[1]
   if(!subject)return
-  if(!currentSubject(event,subject))return
+  const inventory=o.exposure?.amounts
+  const product=inventory?.species.slice(1).find(s=>s.name.toLowerCase()===subject)
+  if(!product&&!currentSubject(event,subject))return
   const area=amount?.[2]
   const place=area&&Object.hasOwn(alias,area)?alias[area]:area
   const site=place==='body'?undefined:place
@@ -99,7 +102,17 @@ export function location(event:RecordedEvent,text:string,frame:Frame,o:Observati
   }
   if(site&&!Object.hasOwn(sites,site))return missing
   if(o.medicine)return medicine(o.medicine,site)
-  if(o.exposure)return readings(o.exposure,frame,site)
+  if(o.exposure){
+    const result=readings(o.exposure,frame,site)
+    if(!inventory||!site)return product?missing:result
+    if(!product&&inventory.species.length===1&&!result.startsWith(missing)&&!inventory.contents.some(a=>a.site===site))return result
+    const local=tissueAmounts(inventory,site,product&&subject)
+    if(!local)return product?missing:result
+    const measured=sites[site].some(role=>o.exposure!.labels[role]?.unit.includes('/'))
+    const lead=product||!measured?'Model at '+decimal(frame.sampled)+' '+frame.run.unit+' · ':result+' '
+    const note=o.exposure.spec.amountLimits?.[site]
+    return lead+local+(note?' '+note:'')
+  }
   const serving=o.gut?.serving
   if(serving&&!site) {
     const {carb,protein,fat}=serving

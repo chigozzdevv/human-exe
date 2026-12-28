@@ -227,7 +227,64 @@ fn turnover(entries: &Value) -> Result<Value> {
     ensure!(!output.as_object().unwrap().is_empty());
     Ok(output)
 }
+fn inventories(entries: &Value) -> Result<Value> {
+    let mut result = json!({});
+    for (id, tracks) in entries.as_object().context("protocols")? {
+        for (index, track) in array(tracks)?.iter().enumerate() {
+            let time = array(&track["time"])?
+                .iter()
+                .map(number)
+                .collect::<Result<Vec<_>>>()?;
+            let Some(model) = human_engine::models::inventory(id, index, &time) else {
+                continue;
+            };
+            let width = model.species.len() * model.tissues.len()
+                + model.contents.len()
+                + model.losses.len();
+            let total = model
+                .rows
+                .first()
+                .context("missing inventory")?
+                .iter()
+                .sum::<f64>();
+            ensure!(total > 0. && model.rows.len() == time.len());
+            for row in &model.rows {
+                ensure!(row.len() == width && row.iter().all(|v| v.is_finite() && *v >= -1e-9));
+                ensure!(
+                    (row.iter().sum::<f64>() - total).abs() < 1e-6,
+                    "unbalanced inventory {id}"
+                );
+            }
+            for pair in model.rows.windows(2) {
+                ensure!(
+                    (width - model.losses.len()..width).all(|i| pair[0][i] <= pair[1][i] + 1e-9)
+                );
+            }
+            let rows: Vec<_> = model
+                .rows
+                .into_iter()
+                .map(|row| {
+                    row.into_iter()
+                        .map(|v| (v.max(0.) * 1e10).round() / 1e10)
+                        .collect::<Vec<_>>()
+                })
+                .collect();
+            result[format!("{id}/{index}")] = json!({
+                "clock":track["clock"],"time":time,"species":model.species,"unit":model.unit,"tissues":model.tissues,
+                "contents":model.contents,"losses":model.losses,"rows":rows
+            });
+        }
+    }
+    ensure!(!result.as_object().unwrap().is_empty());
+    Ok(result)
+}
 fn verify(entries: &Value) -> Result<()> {
+    compare(
+        &inventories(entries)?,
+        &read(root().join("data/parameters/amounts.json"))?,
+        1e-8,
+        1e-9,
+    )?;
     compare(
         &turnover(entries)?,
         &read(root().join("data/parameters/turnover.json"))?,
@@ -282,6 +339,10 @@ fn main() -> Result<()> {
             fs::File::create_new(dest)?,
             &inputs(&entries, distribution)?,
         )?;
+    } else if output.as_deref() == Some(std::ffi::OsStr::new("--amounts")) {
+        let dest = args.next().context("Provide an unused output filename")?;
+        ensure!(args.next().is_none(), "Unexpected inventory options");
+        serde_json::to_writer(fs::File::create_new(dest)?, &inventories(&entries)?)?;
     } else if output.as_deref() == Some(std::ffi::OsStr::new("--turnover")) {
         let dest = args.next().context("Provide an unused output filename")?;
         ensure!(args.next().is_none(), "Unexpected product options");
