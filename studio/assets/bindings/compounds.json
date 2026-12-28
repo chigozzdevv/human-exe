@@ -48,11 +48,19 @@
     "sha256": "c33c9ddf5e0ea65865782c8595793bfcb0900e01b31310b8b8ed156694741ebd"
   },
   "sodium": {
+    "hydration": {
+      "distance": 2.39,
+      "source": "https://pubmed.ncbi.nlm.nih.gov/28249415/"
+    },
     "name": "Sodium ion",
     "ccd": "NA",
     "sha256": "20217f27f1a323c0fca9496de452bff6823168bd91029c69525e61e90785048c"
   },
   "chloride": {
+    "hydration": {
+      "distance": 3.22,
+      "source": "https://pubs.rsc.org/en/content/articlelanding/1988/dc/dc9888500137"
+    },
     "name": "Chloride ion",
     "ccd": "CL",
     "sha256": "0ebfed36965cba75818c63b979fe2ff85160fb45d0d8e6b5096ccba917cd452d"

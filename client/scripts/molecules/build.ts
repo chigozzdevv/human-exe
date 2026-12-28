@@ -3,6 +3,9 @@ import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import compounds from '../../../studio/assets/bindings/compounds.json' with {type:'json'}
 import proteins from '../../../studio/assets/bindings/proteins.json' with {type:'json'}
+import scenes from '../../../data/parameters/molecular/scenes.json' with {type:'json'}
+import type { Compound } from '../../src/simulation/molecular/library.ts'
+import { matchAtoms } from './mapping.ts'
 import { conformer,digest as structuresDigest } from './compound.ts'
 import { hydroxyl,type Hydroxyl } from './hydroxyl.ts'
 import { structure,type Selection } from './structure.ts'
@@ -23,8 +26,8 @@ async function source(name:string,url:string) {
   return readFileSync(file,'utf8')
 }
 
-const molecules:Record<string,unknown>={},structures:Record<string,unknown>={}
-type Reference=Component|Chain|Hydroxyl|{cid:number,name:string,sha256:string}
+const molecules:Record<string,Compound>={},structures:Record<string,unknown>={}
+type Reference=(Component|Chain|Hydroxyl|{cid:number,name:string,sha256:string})&{hydration?:{distance:number,source:string}}
 const archive=(id:string)=>source(id+'.cif','https://files.rcsb.org/download/'+id+'.cif')
 
 async function prediction(id:string,ref:NonNullable<Selection['prediction']>){
@@ -54,7 +57,7 @@ async function reference(ref:Reference) {
 for(const [id,ref] of Object.entries<Reference>(compounds)){
   const model=await reference(ref)
   if(model.sha256!==ref.sha256)throw Error('Recheck compound coordinates for '+ref.name)
-  molecules[id]={name:ref.name,...model}
+  molecules[id]={name:ref.name,hydration:ref.hydration,...model}
 }
 for(const [id,ref] of Object.entries(proteins) as [string,Selection][]){
   const entry=ref.pdb??id
@@ -66,7 +69,16 @@ for(const [id,ref] of Object.entries(proteins) as [string,Selection][]){
   if(model.sha256!==ref.sha256)throw Error('Recheck PDB revision '+id)
   structures[id]=model
 }
-for(const [name,data] of [['compounds',molecules],['proteins',structures]] as const){
+const matches:Record<string,number[][]>={}
+for(const script of Object.values(scenes)){
+  if(script.mode!=='conversion'||!('compounds'in script))continue
+  const ids=script.compounds
+  for(let i=1;i<ids.length;i++){
+    const a=ids[i-1],b=ids[i]
+    matches[a+'/'+b]=matchAtoms(molecules[a],molecules[b])
+  }
+}
+for(const [name,data] of [['compounds',molecules],['proteins',structures],['matches',matches]] as const){
   writeFileSync(new URL(name+'.json',output),JSON.stringify(data)+'\n')
   console.log('Prepared',Object.keys(data).length,name)
 }

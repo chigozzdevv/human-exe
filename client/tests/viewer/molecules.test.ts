@@ -1,0 +1,58 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Quaternion,Vector3 } from 'three'
+import { matchAtoms } from '../../scripts/molecules/mapping.ts'
+import { compound,correspondence } from '../../src/simulation/molecular/library.ts'
+import { register } from '../../src/viewer/molecular/align.ts'
+import { coordinates } from '../../src/viewer/molecular/atoms.ts'
+import { shell } from '../../src/viewer/molecular/hydration.ts'
+import scripts from '../../../data/parameters/molecular/scenes.json' with {type:'json'}
+
+test('each conversion aligns the shared atoms with a rigid rotation, without distorting the free structures',()=>{
+  for(const [key,script] of Object.entries(scripts)){
+    if(script.mode!=='conversion'||!('compounds'in script))continue
+    for(let i=1;i<script.compounds.length;i++){
+      const a=script.compounds[i-1],b=script.compounds[i]
+      const source=compound(a),target=compound(b)
+      const before=coordinates(source),after=coordinates(target),original=coordinates(target)
+      const pairs=correspondence(a,b)
+      assert.deepEqual(pairs,matchAtoms(source,target),key)
+      for(const [j,k] of pairs)assert.equal(source.atoms[j][0],target.atoms[k][0])
+      const rotation=register(before,after,pairs)
+      assert.ok(Math.abs(rotation.length()-1)<1e-9,key)
+      for(const [j,k] of target.bonds){
+        const error=after[j].distanceTo(after[k])-original[j].distanceTo(original[k])
+        assert.ok(Math.abs(error)<1e-9,key)
+      }
+      const residual=Math.sqrt(pairs.reduce((sum,[j,k])=>sum+before[j].distanceToSquared(after[k]),0)/pairs.length)
+      assert.ok(residual<2,key)
+      if(a==='paracetamol'){
+        assert.ok(residual<.01)
+        assert.deepEqual(pairs[0],[0,1])
+        assert.equal(target.bonds.filter(([x,y])=>x===1||y===1).length,2)
+      }
+    }
+  }
+})
+
+test('a rigid fit can undo arbitrary movement without reflecting a stereocentre',()=>{
+  const a=[[1,0,0],[0,1,0],[0,0,1],[0,0,0]].map(p=>new Vector3(...p))
+  const q=new Quaternion().setFromAxisAngle(new Vector3(.4,.2,-1).normalize(),2.58)
+  const b=a.map(p=>p.clone().applyQuaternion(q).addScalar(17))
+  register(a,b,a.map((_,i)=>[i,i]))
+  for(let i=0;i<a.length;i++)assert.ok(a[i].distanceTo(b[i])<1e-8)
+})
+
+test('hydration keeps the appropriate ends of rigid water molecules closest to each ion',()=>{
+  for(const id of ['sodium','chloride']){
+    const ion=compound(id),sample=shell(ion)
+    const water=coordinates(sample.structure)
+    for(const t of [0,.25,1,16])for(const i of sample.waters.keys()){
+      const {turn,center}=sample.at(i,t)
+      const [o,h,k]=water.map(p=>p.clone().sub(water[0]).applyQuaternion(turn).add(center))
+      assert.ok(Math.abs(o.distanceTo(h)-water[0].distanceTo(water[1]))<1e-9)
+      if(id==='sodium')assert.ok(o.length()<Math.min(h.length(),k.length())&&Math.abs(o.length()-2.39)<.04)
+      else assert.ok(h.length()<o.length()&&Math.abs(h.length()-2.25)<.06)
+    }
+  }
+})

@@ -1,4 +1,4 @@
-import { Quaternion,SphereGeometry,Vector3 } from 'three'
+import { InstancedBufferAttribute,Quaternion,SphereGeometry,Vector3 } from 'three'
 import { ribbon } from './ribbon.ts'
 import type { Protein } from '../../simulation/molecular/library.ts'
 import { point, type Slide } from '../micro/slide.ts'
@@ -42,7 +42,7 @@ export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>
     float projected=dot(anchor,eye);
     float d=length(anchor-eye*projected);
     float gate=aperture*(${Math.min(27,reach*1.12).toFixed(3)}+max(0.,projected)*.48);
-    float cut=.19+1.53*smoothstep(2.,6.,d)-.28*aperture;
+    float cut=.435+1.53*smoothstep(2.,6.,d)-.28*aperture;
     if(projected>cut&&d<gate)discard;
   `
   const uniforms={eye,aperture}
@@ -62,15 +62,29 @@ export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>
   const bound=model.count+(model.context??0)
   const wall=atoms(s,model,positions,0x467b8b,bound,positions.length,{common,vertex,fragment:clip})
   Object.assign(wall.material.uniforms,uniforms)
-  if(bound&&!omitLigand)atoms(s,model,positions,0xe7a452,0,bound)
+  if(model.count&&!omitLigand)atoms(s,model,positions,0xe7a452,0,model.count)
+  if(model.context&&!omitLigand){
+    const context=atoms(s,model,positions,0x9a6650,model.count,bound,{
+      common,vertex,fragment:'if(dot(anchor,eye)>0. && aperture>.15)discard;',
+    })
+    Object.assign(context.material.uniforms,uniforms)
+  }
   const coordination=model.coordination??[]
   const links=model.contacts.filter(([a,b])=>!coordination.some(([i,j])=>i===a&&j===b||i===b&&j===a))
   function markers(pairs:number[][],tint:number,n:number,r:number){
     if(!pairs.length||omitLigand)return
-    const marker=s.group(n*pairs.length,s.membrane(tint,.056,1,.65,{
+    const geometry=new SphereGeometry(1,9,6)
+    const tips=new InstancedBufferAttribute(new Float32Array(n*pairs.length*3),3)
+    geometry.setAttribute('partner',tips)
+    const ink=s.membrane(tint,.056,1,.65,{
+      common,attributes:'attribute vec3 partner;',vertex:'anchor=partner;',fragment:clip,
       color:'color+=vec3(.21,.21,.19);',
-    }),new SphereGeometry(1,9,6))
+    })
+    Object.assign(ink.uniforms,uniforms)
+    const marker=s.group(n*pairs.length,ink,geometry)
     for(const [a,b] of pairs)for(let i=0;i<n;i++){
+      const tip=a>=bound?positions[a]:b>=bound?positions[b]:point()
+      tips.setXYZ(marker.mesh.count,tip.x,tip.y,tip.z)
       const p=point().lerpVectors(positions[a],positions[b],.25+.5*i/(n-1))
       marker.add(p.x,p.y,p.z,r)
     }

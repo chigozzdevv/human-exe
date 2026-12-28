@@ -2,17 +2,18 @@ import { predictions } from './prediction.ts'
 import type { Selection } from './program.ts'
 import branches from '../../../../data/parameters/molecular/branches.json' with {type:'json'}
 import compounds from '../../../../data/parameters/molecular/compounds.json' with {type:'json'}
+import matches from '../../../../data/parameters/molecular/matches.json' with {type:'json'}
 import proteins from '../../../../data/parameters/molecular/proteins.json' with {type:'json'}
 import scenes from '../../../../data/parameters/molecular/scenes.json' with {type:'json'}
 
 export interface Structure {
   name:string
-  atoms:(number|string)[][]
+  atoms:(readonly (number|string)[])[]
   bonds:number[][]
   charges?:number[][]
   sha256:string
 }
-export type Compound=Structure&({cid:number,template?:string}|{pdb:string}|{ccd:string})
+export type Compound=Structure&{hydration?:{distance:number,source:string}}&({cid:number,template?:string}|{pdb:string}|{ccd:string})
 export interface Protein extends Structure {
   id:string
   link?:string
@@ -43,6 +44,7 @@ function lookup<T>(collection:Record<string,T>,key:string):T {
   if(!Object.hasOwn(collection,key))throw RangeError('Unknown molecular asset '+key)
   return collection[key]
 }
+export function correspondence(a:string,b:string){return lookup<number[][]>(matches,a+'/'+b)}
 export function compound(key:string){return lookup<Compound>(compounds,key)}
 export function protein(id:string){return Object.hasOwn(predictions,id)?predictions[id]:lookup<Protein>(proteins,id)}
 export function scene(name:string){return lookup<Scene>(scenes as Record<string,Scene>,name)}
@@ -60,6 +62,10 @@ export function credits(items:Selection|Selection[]){
     if(script.partition)links['Clearance reference']=lookup(branches,script.partition).source
     for(const name of script.compounds??[]){
       const c=compound(name)
+      if(c.hydration){
+        links[c.name+' · Hydration']=c.hydration.source
+        links['PubChem · Water']='https://pubchem.ncbi.nlm.nih.gov/compound/962'
+      }
       if('pdb'in c)links[c.name+' · '+c.pdb]='https://www.rcsb.org/structure/'+c.pdb
       else if('ccd'in c)links[c.name+' · '+c.ccd]='https://www.rcsb.org/ligand/'+c.ccd
       else {
