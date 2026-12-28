@@ -1,4 +1,5 @@
 import { routeClips } from '../../player/transit.ts'
+import intervals from '../../../../data/parameters/intervals.json' with {type:'json'}
 import { profile } from '../oral.ts'
 import { serving as meal } from '../food/composition.ts'
 import { itinerary,names,type Site } from '../itinerary.ts'
@@ -7,6 +8,7 @@ import type { RecordedRun } from '../types.ts'
 
 const entries={
   tablet:['swallow','stomach','gut'],capsule:['swallow','stomach','gut'],enteric:['swallow','stomach','gut'],
+  granules:['swallow','stomach','gut'],
   liquid:['swallow','stomach','gut'],meal:['swallow','stomach','gut'],chewable:['swallow','stomach','gut'],
   injection:['skin'],patch:['skin'],buccal:['mouth'],infusion:['infusion'],inhaled:['mouth','trachea','airway','alveolus'],
   study:[],
@@ -22,6 +24,7 @@ export interface Pathway {
   route:Route
   areas:Site[]
   signals:Partial<Record<Role,string>>
+  vessels?:{parent:Record<string,string>,product?:Record<string,string>}
   arms?:Partial<Record<Role,string>>[]
   coated?:boolean
   binding?:string
@@ -30,8 +33,16 @@ export interface Pathway {
   process?:Process
 }
 export const ingested=(route:Route)=>entries[route].some(p=>p==='swallow')
-export const scale={seconds:1,minutes:60,hours:3600,days:86400,percent:0}
+const scale={seconds:1,minutes:60,hours:3600,days:86400}
 export const serving=(route:Route)=>route==='meal'?meal:profile.carrier
+
+export function secondsPerUnit(run:RecordedRun) {
+  if(run.clock!=='percent')return scale[run.clock]
+  const name=run.track.case
+  if(!name||run.track.version!==intervals.version||!Object.hasOwn(intervals.minutes,name))
+    throw Error('Missing reference duration for '+run.track.title)
+  return intervals.minutes[name as keyof typeof intervals.minutes]*60/100
+}
 
 const weight:Partial<Record<Site,number>>={
   swallow:1.43,stomach:1.51,gut:1.03,absorption:1.8,portal:.92,artery:.88,lacteal:1.72,
@@ -51,10 +62,10 @@ export function journey(run:RecordedRun,spec:Pathway,peak:number) {
   }
   step('body',1)
   delete sections.body
-  const {start,horizon,clock}=run
+  const {start,horizon}=run
   const end=horizon-start
   const beginning=ingested(route)
-  const unit=scale[clock]
+  const unit=secondsPerUnit(run)
   const points:[number,number][]=[[0,start]]
   if(beginning&&unit) {
     const seconds=(v:number)=>v/unit

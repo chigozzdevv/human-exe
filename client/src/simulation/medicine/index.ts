@@ -69,11 +69,11 @@ export function describe(m:Medicine):[string,string]{
         (route==='reversal'?'This run also includes earlier fentanyl. ':'')+'The archived intervention starts at '+m.before+' s. The vena cava reads '+value('venous')+'.']
       return [route==='infusion'?'Infusion · Vena cava':'Injection · Vena cava','The recorded venous concentration is '+value('venous')+'. This view starts at the central vein. The archive does not locate a needle in a limb.']
     case 'artery':
-      if(effect==='pressure'&&!m.locked&&m.phase>.421)
+      if(effect==='pressure'&&v.arterial!=null&&!m.locked&&m.phase>.421)
         return [m.phase>.79?'Forearm arteriole':'Left arm · Arterial supply',
           'The branch carries the modeled arterial signal into forearm muscle. The arterial sample is '+value('arterial')+'. No separate arm concentration was measured.']
-      return v.arterial!=null?['Aorta · '+value('arterial'),'The arterial sample is '+value('arterial')+'. Gold shows relative concentration in each connected vascular region.']:
-        ['Plasma · '+value(plasma),'The archive supplies a systemic plasma measurement and a venous sample only.']
+      return v.arterial!=null?['Aorta · '+value('arterial'),'The arterial sample is '+value('arterial')+'. The color inside each vessel follows the recorded regions and estimated transit between them.']:
+        ['Plasma · '+value(plasma),'The archive supplies plasma and venous measurements only. Flow from the venous sample estimates the downstream signal.']
     case 'heart':{
       const path=transitAt(m)
       const section=path&&path.weight>.36?passageAt(path.t):null
@@ -150,7 +150,7 @@ export function pharmacology(run:RecordedRun,file:string,id:string,label:string,
   let last:Frame|undefined,prior:Observation
   function sample(frame:Frame):Observation{
     if(last===frame)return prior
-    const values=p.sample(frame.source)
+    const values=p.sample(frame.source,frame.body)
     const progress=fractionAt(frame.source,timing)
     const inspection=frame.inspecting?frame.view:undefined
     const i=frame.row,j=Math.min(run.time.length-1,i+1)

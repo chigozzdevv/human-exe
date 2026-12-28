@@ -1,4 +1,5 @@
 import { meals } from '../simulation/food/kernel.ts'
+import { pairedTracks } from '../simulation/recording.ts'
 import { checkTrack, ibuprofen, type Track } from '#simulation'
 import type { Definition, Entry, EventFile, Playback } from './experience.ts'
 
@@ -10,11 +11,13 @@ function dataFor(id: string, file: string | undefined, recordings: Recordings): 
   const record = file && Object.hasOwn(recordings, file) ? recordings[file] as { id: string, tracks: Track[] } : null
   if (!record || record.id !== id || !Array.isArray(record.tracks) || !record.tracks.length)
     throw Error('Missing or mismatched recording for ' + id)
-  return record.tracks
+  return pairedTracks(record.tracks)
 }
 
 function validate(id: string, options: Playback, tracks: Track[]) {
   const { primary, scene, chapter, preparations, signals } = options
+  if (options.defaultRun !== undefined && (!Number.isInteger(options.defaultRun) || !tracks[options.defaultRun]))
+    throw Error('Invalid default preparation for ' + id)
   if (Array.isArray(primary) && primary.length !== tracks.length)
     throw Error('Missing primary readings for ' + id)
   if(options.pathway&&(options.transport||scene||Array.isArray(options.pathway)&&options.pathway.length!==tracks.length))

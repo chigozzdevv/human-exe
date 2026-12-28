@@ -16,6 +16,31 @@ export function checkTrack(track: Track) {
   }
 }
 
+export function pairedTracks(tracks:Track[]) {
+  if(!tracks.some(track=>track.paired!=null))return tracks
+  return tracks.map((track,index)=>{
+    if(track.paired==null)return track
+    const partner=tracks[track.paired]
+    if(!partner||track.paired===index||!track.study||track.study!==partner.study||
+      !track.origin||track.origin!==partner.origin||track.clock!==partner.clock)
+      throw RangeError('Unmatched study timelines for '+track.title)
+    checkTrack(partner)
+    const samples=new Map(partner.time.map((t,i)=>[t,i]))
+    const rows=track.time.map(t=>{
+      const row=samples.get(t)
+      if(row==null)throw RangeError('Missing paired timestamp for '+track.title)
+      return row
+    })
+    const arms=track.groups[0].series.map(s=>s.name)
+    const groups=partner.groups.map(g=>({...g,series:arms.map(name=>{
+      const lines=g.series.filter(s=>s.name===name)
+      if(!name||lines.length!==1)throw RangeError('Unmatched study arm for '+track.title)
+      return {name,values:rows.map(i=>lines[0].values[i])}
+    })}))
+    return {...track,groups:track.groups.concat(groups),credit:[track.credit,partner.credit].filter(Boolean).join(' · ')}
+  })
+}
+
 export function recording(track: Track) {
   checkTrack(track)
   const { time, groups, clock } = track

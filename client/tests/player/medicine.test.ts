@@ -5,6 +5,7 @@ import { transports } from '#data'
 import { interpret, reply } from '#assistant'
 import { session, type Body } from '#player'
 import { edgeIndex } from '../../src/simulation/transport.ts'
+import { models } from '../../src/simulation/circulation.ts'
 import { profile } from '../../src/simulation/medicine/traces.ts'
 import { output } from '../../src/viewer/renal/urine.ts'
 
@@ -56,7 +57,13 @@ test('each archived exposure drives the same connected circulation on both bodie
     for(const t of [0,...a.scene.timing!.map(k=>k[1])]){
       const one=a.at(t),two=b.at(t)
       assert.deepEqual(one.at,two.at)
-      assert.deepEqual(one.levels,two.levels)
+      for(const inlet of ['ra','lv','portal','hepatic']){
+        if(inlet!=='ra'&&one.at[inlet==='lv'?'arterial':inlet]==null)continue
+        const index=models.female.find(e=>e.from===inlet)!.index
+        assert.equal(one.levels[index],two.levels[index])
+        assert.equal(one.products?.[index],two.products?.[index])
+        assert.equal(one.gradient![index],0)
+      }
       assert.ok(Math.abs(one.stamp-t)<1e-6)
     }
   }
@@ -116,9 +123,27 @@ test('Pulse injection timing, renal rates and integrals remain distinct',()=>{
   assert.equal(player.current().clip?.chapter,'tubule')
   assert.equal(player.current().rate,.5)
   assert.equal(open('naloxone').at(329).at.venous,0)
-  const limited=open('phenylephrine').at(180)
-  assert.equal(limited.at.arterial,undefined)
-  assert.equal(limited.levels[root],0)
+  for(const body of ['female','male']as const){
+    const sample=open('phenylephrine',body).at
+    const limited=sample(180)
+    assert.equal(limited.at.arterial,undefined)
+    assert.equal(limited.estimated,true)
+    const blood=models[body]
+    const delay=(from:string,to:string)=>blood[edgeIndex(from,to)].transit
+    const common=delay('ra','rv')+delay('rv','trunk')+delay('la','lv')
+    const lungs=['l','r'].map(side=>{
+      const to=side+'Lung',bed=side+'Alveoli'
+      const seconds=common+delay('trunk',to)+delay(to,bed)+delay(bed,'la')
+      const flow=blood[edgeIndex('trunk',to)].flow
+      const concentration=(.5*(sample(180-seconds-.25*blood[root].transit).levels[vena]+
+        sample(180-seconds-.75*blood[root].transit).levels[vena]))
+      return {flow,concentration}
+    })
+    const mixed=lungs.reduce((v,k)=>v+k.flow*k.concentration,0)/(lungs[0].flow+lungs[1].flow)
+    assert.ok(mixed>0&&Math.abs(limited.levels[root]-mixed)<1e-6)
+    assert.ok(limited.before!=null)
+    assert.equal(sample(limited.before+.1).levels[root],0)
+  }
 })
 
 test('drainage follows supplied urine rates or the change in cumulative excretion',()=>{

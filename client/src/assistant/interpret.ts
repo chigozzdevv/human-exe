@@ -64,7 +64,7 @@ const verbs:Record<string,(entry:Entry)=>boolean>={
 }
 const actions:Record<string,string>={drinking:'drink',eating:'eat',taking:'take',inhaling:'inhale',injecting:'inject',applying:'apply',using:'use'}
 
-export function interpret(raw: string, body: string, selection = 0): Interpretation {
+export function interpret(raw: string, body: string, selection?: number): Interpretation {
   if (typeof raw !== 'string' || raw.length > 480 || (body !== 'female' && body !== 'male'))
     return { error: 'Choose a body and describe one event in up to 480 characters.' }
   const text = normalize(raw)
@@ -94,7 +94,7 @@ export function interpret(raw: string, body: string, selection = 0): Interpretat
     return { entry, error: 'Choose 10–120 whole seconds of film.' }
   const { preparations, signals } = definition
   const specified = matchTerm(preparations, term)
-  if (specified != null) selection = specified
+  selection = specified ?? selection ?? definition.defaultRun ?? 0
   if(accepts&&options?.portions&&verb==='drink'&&!options.portions[selection]?.liquid)
     return {entry,error:'Choose a liquid preparation for this request.'}
   const track = entry.tracks[selection]

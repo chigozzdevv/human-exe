@@ -14,6 +14,7 @@ export interface Swallowed extends ReturnType<typeof swallow>{
   serving:ReturnType<typeof portion>
   outflow:number
   liquid:boolean
+  granules?:number
   capsule:boolean
   coating?:{pellets:number,dissolved:number}
   position:number
@@ -56,7 +57,8 @@ export function delivery(spec:Form,read:Delivery,solid?:number):Contents|undefin
   const received=drinking?unit(1-movement.cup-movement.throat):0
   const transit=seconds-serving.transitSeconds-.5
   const position=unit((seconds-.5)/serving.transitSeconds)
-  const liquid=route==='liquid'||route==='chewable'||meal
+  const granules=route==='granules'
+  const liquid=route==='liquid'||route==='chewable'||granules||meal
   const capsule=route==='capsule'
   const lag=route==='enteric'||spec.coated?carrier.coatingSeconds:0
   const solidity=liquid?0:solid??Math.exp(-Math.max(0,transit-lag)/carrier.fragmentSeconds)
@@ -68,10 +70,12 @@ export function delivery(spec:Form,read:Delivery,solid?:number):Contents|undefin
   const chyme=Math.min(moved,state.lumen*serving.drinkMl)
   const released=read.release!=null?1-read.release:v.pending
   const remaining=v.gut??released
-  const lumen=unit(v.gut??(remaining??unit(chyme/5))*(1-solidity))
+  const release=granules?1-Math.exp(-Math.max(0,transit)/carrier.fragmentSeconds):1-solidity
+  const lumen=unit(v.gut??(remaining??unit(chyme/5))*release)
   const oral:Swallowed|undefined=drinking?{...movement,seconds,serving,liquid,capsule,solidity,position,
     transit,moved,gate:solid==null?unit(transit/carrier.outletSeconds):0,
     intestinal:unit((transit-carrier.outletSeconds)/(carrier.intestinalHours*3600)),outflow:state.outflow,fresh:water.fresh*serving.drinkMl,lumen}:undefined
+  if(oral&&granules)oral.granules=held
   const uptake=read.absorption??v.wall??food?.appearance??lumen
   return {
     meal,water:held*serving.drinkMl+carrier.initialMl,chyme:drinking?chyme:null,moved,oral,

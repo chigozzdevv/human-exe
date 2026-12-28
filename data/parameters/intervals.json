@@ -1,0 +1,14 @@
+{
+  "source": "https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/blob/36ed2f4e3e207cf401680c77691b485c69fbe206/Nicotine-Cotinine-PBPK-Model.pksim5",
+  "version": "36ed2f4e3e207cf401680c77691b485c69fbe206",
+  "sha256": "578bd9fcc9aeedda53996106359ce7ed54df13e76aeab8ed506c6b0389ea92d6",
+  "unitReference": "https://docs.open-systems-pharmacology.org/appendix/appendix",
+  "minutes": {
+    "Brain concentration simulation cigarettes": 2340,
+    "Rose et al. 2010 - Nicotine - inhalation - comb. cig. - 0.135 mg, 1 Puff": 90,
+    "Brain concentration simulation gums 2 mg": 2340,
+    "Brain concentration simulation gums 4 mg": 2340,
+    "Hansson et al. 2017 - Nicotine - gum - 4 mg, SD": 1440,
+    "Brain concentration simulation TTS 52.5 mg": 2400
+  }
+}

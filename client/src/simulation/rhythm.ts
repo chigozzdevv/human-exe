@@ -1,6 +1,6 @@
 import type { Frame } from '#player'
 import type { Depiction, Observation } from './activity.ts'
-import { models } from './circulation.ts'
+import { distribute,field as vascularField,series } from './regional.ts'
 import { itinerary, names, type Site } from './itinerary.ts'
 import { bindingSite, describeSite } from './sites.ts'
 import type { RecordedRun } from './types.ts'
@@ -82,6 +82,8 @@ export function rhythm(run:RecordedRun,kind:Rhythm,key?:string,poses:Record<stri
     return [field.key,peak] as const
   })
   const maximum=new Map(peaks)
+  const times=run.time.map(t=>(t-run.start)*(cycle?86400:3600))
+  const curves=new Map(run.fields.map(f=>[f.key,series(times,f.values.map(v=>v!/maximum.get(f.key)!))]))
   const subphase=run.time.map(day=>{
     if(!cycle)return -1
     const index=references.cycle.range.findIndex(([a,b])=>day>=a&&day<=b)
@@ -116,7 +118,8 @@ export function rhythm(run:RecordedRun,kind:Rhythm,key?:string,poses:Record<stri
     const tissue=site==='binding'?(incoming?'This comparison shows estradiol, not LH. ':'')+description:context(site,axis)
     const title=site==='binding'?label:site==='body'?phase:site==='steroid'&&cycle?(axis.luteal?'Luteal cells':'Follicle wall'):path.places[site]??names[site]
     const cue=site==='binding'?(incoming?pose.name+' · '+pose.id:label):(site==='body'?'':title+' · ')+(cycle?phase+' · '+(incoming?'LH':field.name):phase)+' '+value+' '+field.unit
-    const colorant={levels:new Float32Array(models[body].length).fill(.6*level)}
+    const origin=!matched?'ra':incoming?['lDrain','rDrain']:['lGonadVein','rGonadVein']
+    const colorant=vascularField(distribute(body,origin,curves.get(signal)!,times[row]))
     last=frame
     return previous={mode:'rhythm',axis,visit,inspection,progress,colorant,binding:pose,vital:vitals(30*progress),
       cue,detail:[tissue,summary+'.',qualifier+caveat].filter(Boolean).join(' ')}

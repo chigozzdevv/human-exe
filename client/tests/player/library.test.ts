@@ -34,8 +34,8 @@ test('all 117 events resolve by ID and alias with a body experience for each run
       fields+=Object.keys(run.signals).length
     }
   }
-  assert.equal(runs,142)
-  assert.equal(fields,862)
+  assert.equal(runs,146)
+  assert.equal(fields,892)
   for (const term of ['water with coffee', 'IV ibuprofen', '200 mg losartan', 'exercise and coffee',
     'exercise 3 times', 'deep breathing plus exercise', 'show me aspirin and alcohol', 'smoking with subtitles'])
     assert.ok(!interpret(term, 'male').plan, term)
@@ -227,10 +227,11 @@ test('each recording enters and leaves the vascular camera on the same branch',(
     }
     assert.ok(!previous?.weight,id)
   }
-  assert.equal(arms.size,55)
-  assert.equal(runs.size,62)
-  assert.equal(onward.size,28)
-  assert.equal(returns.size,33)
+  assert.equal(arms.size,59)
+  assert.equal(runs.size,67)
+  assert.equal(onward.size,29)
+  assert.ok(returns.has('vitamin-c/1'))
+  assert.equal(returns.size,34)
   assert.deepEqual([...destinations].sort(),['brain','heart','kidney','liver','lungs','muscle','pancreas'])
   for(const id of ['ondansetron','ciprofloxacin','pralidoxime','losartan','furosemide'])assert.ok(routed.has(id))
 })
@@ -251,5 +252,5 @@ test('binding views use recorded structures across preparations',()=>{
   }
   assert.equal(structures.size,43)
   assert.equal(events.size,53)
-  assert.equal(runs,64)
+  assert.equal(runs,67)
 })

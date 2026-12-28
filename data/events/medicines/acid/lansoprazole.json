@@ -8,27 +8,52 @@
   "subcategory": "Stomach acid",
   "status": "study",
   "refs": {
-    "Paper": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/"
+    "Paper": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/",
+    "Plasma · Table 33, MEAN3": "https://www.accessdata.fda.gov/drugsatfda_docs/anda/2010/078730Orig1s000.pdf#page=154",
+    "Dosage form": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c9a43df0-efab-4486-860f-92afdb258c8b"
   },
-  "focus": "Compare first-six-hour stomach pH across the three study treatments.",
-  "limit": "The published hourly summaries cannot reconstruct continuous readings.",
-  "evidence": "Ohkuma et al. (2018), Fig. 2 · CC BY 3.0. Ten healthy men, three crossover visits. Famotidine 20 mg, lansoprazole 30 mg or vonoprazan 20 mg. Each time marks the end of a one-hour interval. No instantaneous pH or baseline. Estimated means from figure markers. Error bars omitted.",
+  "focus": "Follow a single oral dose into the blood. Compare first-six-hour stomach pH across the three study treatments.",
+  "limit": "The plasma and gastric pH studies are independent. The published hourly summaries cannot reconstruct continuous readings.",
+  "evidence": "Ohkuma et al. (2018), Fig. 2 · CC BY 3.0. Ten healthy men, three crossover visits. Famotidine 20 mg, lansoprazole 30 mg or vonoprazan 20 mg. Each time marks the end of a one-hour interval. No instantaneous pH or baseline. Estimated means from figure markers. Error bars omitted. Separate plasma run from FDA ANDA 78-730, Table 33, MEAN3. 30 mg delayed-release orally disintegrating tablet, fed study, third arm. The first post-dose times follow the rounded values in the table. The blood route illustrates distribution. Plasma samples give no individual vessel or tissue measurements.",
   "related": [],
-  "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
+  "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced. Published group means transcribed from FDA ANDA 78-730, Table 33, MEAN3. No figure or participant records reproduced.",
   "playback": {
     "kind": "recorded",
     "recording": "medicines/acid/lansoprazole.json",
-    "primary": "Previous hour · mean gastric pH",
-    "pathway": {
-      "route": "study",
-      "areas": [
-        "stomach",
-        "gland"
-      ],
-      "signals": {
-        "ph": "0-0"
+    "primary": [
+      "Previous hour · mean gastric pH",
+      "Plasma concentration"
+    ],
+    "pathway": [
+      {
+        "route": "study",
+        "areas": [
+          "stomach",
+          "gland"
+        ],
+        "signals": {
+          "ph": "0-0"
+        },
+        "process": "acid"
       },
-      "process": "acid"
+      {
+        "route": "granules",
+        "areas": [
+          "absorption",
+          "portal",
+          "liver",
+          "heart",
+          "plasma"
+        ],
+        "signals": {
+          "plasma": "0-0"
+        }
+      }
+    ],
+    "defaultRun": 1,
+    "preparations": {
+      "Lansoprazole plasma": 1,
+      "Lansoprazole pH study": 0
     }
   }
 }

@@ -3,10 +3,14 @@ import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { find, resolve, library } from '#events'
 import { recordings } from '#data'
+import { pairedTracks } from '../src/simulation/recording.ts'
+import type { Track } from '../src/simulation/types.ts'
 import { isDeepStrictEqual } from 'node:util'
 import sourceJson from '../../data/sources/studies.json' with { type: 'json' }
+import protocols from '../../data/parameters/protocols.json' with { type: 'json' }
 
 const sources: Record<string, { files: { file: string, sha256: string }[] }> = sourceJson
+const recordingsById:Record<string,{clock:string,kind:string}[]>=protocols
 const reviewed = [...library.values()].filter(e => e.status === 'model' || e.status === 'study')
 const data = Object.fromEntries(reviewed.map(entry => [entry.id, entry]))
 const ids = reviewed.map(entry => entry.id)
@@ -25,7 +29,8 @@ for (const id of ids) {
     assert.ok(entry.tracks.every(t => t.kind === 'Nutrient model' && t.time.at(-1) === 480))
   } else if (entry.tracks.length) {
     assert.ok(playback.kind === 'recorded' && playback.recording)
-    assert.ok(isDeepStrictEqual(recordings[playback.recording], { id, tracks: entry.tracks }), id)
+    const raw=recordings[playback.recording] as {id:string,tracks:Track[]}
+    assert.ok(isDeepStrictEqual({...raw,tracks:pairedTracks(raw.tracks)}, { id, tracks: entry.tracks }), id)
   } else assert.equal(playback.kind, 'evidence')
   for (const file of sources[id].files) {
     assert.match(file.sha256, /^[0-9a-f]{64}$/)
@@ -66,7 +71,8 @@ for (const id of ids) {
     assert.ok(citation && Object.values(entry.refs).includes(citation))
     if (citation.endsWith('.R'))
       assert.ok(sources[id].files.some(f => citation.endsWith('/' + f.file)))
-    assert.equal(track.clock, entry.status === 'model' ? 'hours' : 'minutes')
+    assert.equal(track.clock, recordingsById[id][i].clock)
+    assert.equal(track.kind, recordingsById[id][i].kind)
     const event = resolve(id, i)
     assert.ok(event.track)
     const run = event.model()

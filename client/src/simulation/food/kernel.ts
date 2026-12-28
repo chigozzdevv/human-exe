@@ -1,5 +1,6 @@
 import { engine } from '../engine.ts'
 import { interval } from '../measure.ts'
+import { series } from '../regional.ts'
 import { swallow } from '../oral.ts'
 import type { Track } from '../types.ts'
 import { composition,serving,credit,type Portion,type Serving } from './composition.ts'
@@ -22,10 +23,18 @@ const schedule=()=>{
     return (col:number)=>scale?data[a+col]+scale*(data[a+width+col]-data[a+col]):data[a+col]
   }
   const peak=(col:number)=>times.reduce((value,_,i)=>Math.max(data[i*width+col],value),0)
-  return {read,peak:{carb:peak(6),protein:peak(10),lipid:peak(17),plasma:peak(15)}}
+  const plasma=peak(15)
+  const circulation=series(times,times.map((_,i)=>data[i*width+15]/plasma))
+  const supplied=series(times,times.map((_,i)=>(data[i*width+15]+data[i*width+16])/plasma))
+  return {read,circulation,supplied,peak:{carb:peak(6),protein:peak(10),lipid:peak(17),plasma}}
 }
 let cache:ReturnType<typeof schedule>|undefined
 const current=()=>cache??=schedule()
+
+export function lipidTransfer() {
+  const {circulation,supplied}=current()
+  return {circulation,supplied}
+}
 
 export function mealTransit(seconds:number,component:'carbohydrate'|'protein'|'fat') {
   if(seconds>time.at(-1)!*60)return {gastric:0,lumen:0,outflow:0}

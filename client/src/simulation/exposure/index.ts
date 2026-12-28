@@ -19,7 +19,7 @@ export function exposure(run:RecordedRun,spec:Pathway,id:string,index:number,nam
   const binding=bindingSite(spec.binding??key)
   if(binding?.membrane?.source==='P31639')places.binding='SGLT2'
   if(!!binding!==!!sections.binding)throw RangeError('Invalid molecular reference for '+id)
-  const color=circulation(spec,data.sample({row:0,signal:'',source:run.start}))
+  const color=circulation(spec,run,data.released)
   const skin=spec.route==='injection'||spec.route==='patch'?spec.route:undefined
   const source='route1-'+revision([spec,binding?.id])
   let previous:Frame|undefined,result:Observation
@@ -39,12 +39,8 @@ export function exposure(run:RecordedRun,spec:Pathway,id:string,index:number,nam
       kind:skin,phase:inspection?.5:progress<sections.skin[0]?.28*(progress/sections.skin[0]-1):(progress-sections.skin[0])/(sections.skin[1]-sections.skin[0]),
       inspect:!!inspection,concentration:s.plasma??undefined,released:read.release??undefined,rate:read.absorption??undefined,
     }:undefined
-    const colorant=color(frame.body,read)
-    const second=read.labels.second?.key===frame.signal||read.labels.secondary?.key===frame.signal&&s.second!=null
-    if(second&&s.second!=null) {
-      colorant.levels.fill(s.second)
-      colorant.products?.fill(s.secondary??0)
-    }
+    const second=read.labels.second!=null&&(read.labels.second.key===frame.signal||read.labels.secondary?.key===frame.signal)
+    const colorant=color(frame.body,read,second,frame.signal)
     const exposure:Exposure={...read,spec,phase:progress,channel:second?'second':'primary'}
     previous=frame
     return result={mode:'exposure',exposure,visit,surface,binding,colorant,gut,hormone,vital:vitals(30*progress),

@@ -71,6 +71,79 @@
       "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Boucher_2018_naproxen_mbma.R",
       "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
       "missing": "No missing samples on selected grid. No extrapolation."
+    },
+    {
+      "title": "Naproxen · plasma · 500 mg",
+      "kind": "Table mean",
+      "clock": "hours",
+      "time": [
+        0,
+        0.5,
+        1,
+        1.5,
+        2,
+        2.5,
+        3,
+        3.5,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        18,
+        24,
+        36,
+        48,
+        72
+      ],
+      "origin": "Single oral dose",
+      "credit": "FDA ANDA 75-390, Table 3, MEAN2",
+      "note": "500 mg delayed-release tablet, fasting reference arm, 24 participants. The blood route illustrates distribution. Plasma samples give no individual vessel or tissue measurements.",
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "µg/mL",
+          "series": [
+            {
+              "name": "Naproxen",
+              "n": 24,
+              "values": [
+                0,
+                0.49,
+                4.01,
+                8.56,
+                21.71,
+                32.19,
+                38.7,
+                47.44,
+                51.12,
+                55.95,
+                49.86,
+                44.22,
+                40.31,
+                37.01,
+                34.08,
+                31.66,
+                29.04,
+                22.67,
+                18.49,
+                11.01,
+                6.57,
+                2.66
+              ]
+            }
+          ],
+          "statistic": "Mean",
+          "digits": 2
+        }
+      ],
+      "citation": "https://www.accessdata.fda.gov/drugsatfda_docs/anda/2001/75-390_Naproxen_bioeqr.pdf#page=25",
+      "terms": "Published group means transcribed from FDA ANDA 75-390, Table 3, MEAN2. No figure or participant records reproduced.",
+      "missing": "Reference series at published sampling times. No extrapolation."
     }
   ]
 }

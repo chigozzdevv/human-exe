@@ -3,8 +3,13 @@ use super::{linear::Samples, response::advance};
 const BLOOD: usize = 1;
 const BRAIN: usize = 2;
 const SMALL: usize = 3;
+const LARGE: usize = 4;
+const HEART: usize = 5;
+const KIDNEY: usize = 6;
 const LIVER: usize = 7;
 const LUNG: usize = 8;
+const PANCREAS: usize = 10;
+const SPLEEN: usize = 12;
 const STOMACH: usize = 13;
 const N: usize = 14;
 const MEAL: usize = 2 * N;
@@ -121,11 +126,7 @@ impl Circulation {
         }
         change[BLOOD] += out[LUNG];
         change[LIVER] += portal_sum(&out);
-        change[LUNG] = [0, BRAIN, 5, 6, LIVER, 9, 11]
-            .iter()
-            .map(|&i| out[i])
-            .sum::<f64>()
-            - out[LUNG];
+        change[LUNG] = venous_sum(&out) - out[LUNG];
     }
 
     fn rates(&self, y: &State) -> State {
@@ -159,14 +160,16 @@ impl Circulation {
     }
 
     fn sample(&self, y: &State) -> Vec<f64> {
-        let portal = std::array::from_fn(|i| self.returns[0][i] * y[i]);
-        vec![
+        let out = |k: usize| std::array::from_fn(|i| self.returns[k][i] * y[k * N + i]);
+        let parent = out(0);
+        let product = out(1);
+        let mut row = vec![
             y[BLOOD] / self.volume[BLOOD],
             y[BRAIN] / self.volume[BRAIN],
             y[LIVER] / self.volume[LIVER],
             1000. * y[N + BLOOD] / self.volume[BLOOD],
             1000. * y[N + LIVER] / self.volume[LIVER],
-            portal_sum(&portal) / portal_sum(&self.flow),
+            portal_sum(&parent) / portal_sum(&self.flow),
             y[MEAL],
             y[INTESTINE],
             y[STOMACH],
@@ -175,12 +178,42 @@ impl Circulation {
             y[GASTRIC_LOSS],
             y[HEPATIC_LOSS] * 360. / 359.,
             y[ALDEHYDE_LOSS],
-        ]
+        ];
+        // Divide each returning solute flux by the same blood flow used by the solver.
+        for (flux, scale) in [(&parent, 1.), (&product, 1000.)] {
+            let concentration = |sites: &[usize]| {
+                let amount: f64 = sites.iter().map(|&i| flux[i]).sum();
+                let flow: f64 = sites.iter().map(|&i| self.flow[i]).sum();
+                scale * amount / flow
+            };
+            row.extend([
+                scale * venous_sum(flux) / self.flow[LUNG],
+                concentration(&[STOMACH, SMALL, LARGE]),
+                concentration(&[SPLEEN, PANCREAS]),
+                scale * flux[LIVER] / (self.flow[LIVER] + portal_sum(&self.flow)),
+                concentration(&[BRAIN]),
+                concentration(&[KIDNEY]),
+                concentration(&[HEART]),
+                concentration(&[LUNG]),
+            ]);
+        }
+        row.push(1000. * portal_sum(&product) / portal_sum(&self.flow));
+        row
     }
 }
 
 fn portal_sum(values: &Tissue) -> f64 {
-    [SMALL, 4, 10, 12, STOMACH].iter().map(|i| values[*i]).sum()
+    [SMALL, LARGE, PANCREAS, SPLEEN, STOMACH]
+        .iter()
+        .map(|i| values[*i])
+        .sum()
+}
+
+fn venous_sum(values: &Tissue) -> f64 {
+    [0, BRAIN, HEART, KIDNEY, LIVER, 9, 11]
+        .iter()
+        .map(|&i| values[i])
+        .sum()
 }
 
 fn run(time: &[f64], step: f64, output: impl Fn(&Circulation, &State) -> Vec<f64>) -> Samples {
@@ -213,7 +246,17 @@ mod tests {
         let check = |p: &Circulation, y: &State| {
             assert!(y.iter().all(|v| v.is_finite() && *v >= -1e-10));
             assert!((y.iter().sum::<f64>() - POOL).abs() < 1e-8);
-            p.sample(y)
+            let row = p.sample(y);
+            let gi = p.flow[STOMACH] + p.flow[SMALL] + p.flow[LARGE];
+            let splenic = p.flow[SPLEEN] + p.flow[PANCREAS];
+            let rate = p.rates(y);
+            for (base, portal, offset, scale) in [(14, 5, 0, 1.), (22, 30, N, 1000.)] {
+                let influx = gi * row[base + 1] + splenic * row[base + 2];
+                assert!((influx - (gi + splenic) * row[portal]).abs() < 1e-10);
+                let lung = p.flow[LUNG] * (row[base] - row[base + 7]);
+                assert!((lung - scale * rate[offset + LUNG]).abs() < 1e-10);
+            }
+            row
         };
         let coarse = run(&time, 1. / 40., check);
         let fine = run(&time, 1. / 80., check);

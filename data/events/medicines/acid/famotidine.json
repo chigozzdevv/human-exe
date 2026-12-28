@@ -9,29 +9,54 @@
   "status": "study",
   "refs": {
     "Paper": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/",
-    "PDB 7UL3 · Famotidine": "https://www.rcsb.org/structure/7UL3"
+    "PDB 7UL3 · Famotidine": "https://www.rcsb.org/structure/7UL3",
+    "Plasma · Table 2, MEAN2": "https://www.accessdata.fda.gov/drugsatfda_docs/anda/2001/75-311_Famotidine_Bioeqr.pdf#page=15"
   },
-  "focus": "Compare first-six-hour stomach pH across the three study treatments.",
-  "limit": "The published hourly summaries cannot reconstruct continuous readings.",
-  "evidence": "Ohkuma et al. (2018), Fig. 2 · CC BY 3.0. Ten healthy men, three crossover visits. Famotidine 20 mg, lansoprazole 30 mg or vonoprazan 20 mg. Each time marks the end of a one-hour interval. No instantaneous pH or baseline. Estimated means from figure markers. Error bars omitted.",
+  "focus": "Follow a single oral dose into the blood. Compare first-six-hour stomach pH across the three study treatments.",
+  "limit": "The plasma and gastric pH studies are independent. The published hourly summaries cannot reconstruct continuous readings.",
+  "evidence": "Ohkuma et al. (2018), Fig. 2 · CC BY 3.0. Ten healthy men, three crossover visits. Famotidine 20 mg, lansoprazole 30 mg or vonoprazan 20 mg. Each time marks the end of a one-hour interval. No instantaneous pH or baseline. Estimated means from figure markers. Error bars omitted. Separate plasma run from FDA ANDA 75-311, Table 2, MEAN2. 40 mg tablet, fasting reference arm, 30 participants. This dose differs from the pH study. The blood route illustrates distribution. Plasma samples give no individual vessel or tissue measurements.",
   "related": [],
-  "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
+  "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced. Published group means transcribed from FDA ANDA 75-311, Table 2, MEAN2. No figure or participant records reproduced.",
   "playback": {
     "kind": "recorded",
     "recording": "medicines/acid/famotidine.json",
-    "primary": "Previous hour · mean gastric pH",
+    "primary": [
+      "Previous hour · mean gastric pH",
+      "Plasma concentration"
+    ],
     "binding": "7UL3",
-    "pathway": {
-      "route": "study",
-      "areas": [
-        "stomach",
-        "gland",
-        "binding"
-      ],
-      "signals": {
-        "ph": "0-0"
+    "pathway": [
+      {
+        "route": "study",
+        "areas": [
+          "stomach",
+          "gland",
+          "binding"
+        ],
+        "signals": {
+          "ph": "0-0"
+        },
+        "process": "acid"
       },
-      "process": "acid"
+      {
+        "route": "tablet",
+        "areas": [
+          "absorption",
+          "portal",
+          "liver",
+          "heart",
+          "plasma",
+          "binding"
+        ],
+        "signals": {
+          "plasma": "0-0"
+        }
+      }
+    ],
+    "defaultRun": 1,
+    "preparations": {
+      "Famotidine plasma": 1,
+      "Famotidine pH study": 0
     }
   }
 }

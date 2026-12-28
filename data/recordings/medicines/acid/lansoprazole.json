@@ -63,6 +63,78 @@
       "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/",
       "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
       "missing": "No missing samples on selected grid. No extrapolation."
+    },
+    {
+      "title": "Lansoprazole · plasma · 30 mg",
+      "kind": "Table mean",
+      "clock": "hours",
+      "time": [
+        0,
+        0.33,
+        0.67,
+        1,
+        1.5,
+        2,
+        2.5,
+        3,
+        3.5,
+        4,
+        4.5,
+        5,
+        5.5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        16,
+        24
+      ],
+      "origin": "Single oral dose",
+      "credit": "FDA ANDA 78-730, Table 33, MEAN3",
+      "note": "30 mg delayed-release orally disintegrating tablet, fed study, third arm. The first post-dose times follow the rounded values in the table. The blood route illustrates distribution. Plasma samples give no individual vessel or tissue measurements.",
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "ng/mL",
+          "series": [
+            {
+              "name": "Lansoprazole",
+              "values": [
+                0,
+                13.67,
+                36.06,
+                91.65,
+                187.15,
+                243.56,
+                285.39,
+                295.38,
+                303.04,
+                300.94,
+                321.46,
+                272.9,
+                246.41,
+                220.38,
+                176.46,
+                144.4,
+                120.67,
+                95.87,
+                62.37,
+                43.9,
+                31.92,
+                11.33
+              ]
+            }
+          ],
+          "statistic": "Mean",
+          "digits": 2
+        }
+      ],
+      "citation": "https://www.accessdata.fda.gov/drugsatfda_docs/anda/2010/078730Orig1s000.pdf#page=154",
+      "terms": "Published group means transcribed from FDA ANDA 78-730, Table 33, MEAN3. No figure or participant records reproduced.",
+      "missing": "Reference series at published sampling times. No extrapolation."
     }
   ]
 }

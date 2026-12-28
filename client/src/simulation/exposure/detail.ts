@@ -41,7 +41,7 @@ const narrative:Partial<Record<Site,string>>={
   lymph:'Lymph passes through a representative mesenteric node. The measurements cover blood only.',
   duct:'The thoracic duct returns lymph to the venous circulation.',
   adipose:'This sample illustrates fat tissue. The individual cells have no measured size or composition.',
-  bladder:'The study reports the urinary ratio to creatinine. It does not give the volume in the bladder.',
+  bladder:'Color follows the recorded change in the urinary ratio to creatinine. The study gives no bladder volume.',
   joint:'The knee illustrates a joint. The pain score is an average over a trial arm, with no local inflammation measurement.',
 }
 const supply:Record<NonNullable<Handoff['supply']>['organ'],[string,string]>={
@@ -106,6 +106,11 @@ export function describe(label:string,spec:Pathway,visit:Visit & {effect:string}
   if(site==='mouth')description=spec.route==='buccal'?'Nicotine can enter through the lining of the mouth. A swallowed fraction also reaches the gut. The split is unknown here.':
     'An inhaled aerosol passes from the mouth to the airways. Its visible droplets illustrate the route.'
   if(site==='stomach'&&spec.process==='acid')description=narrative.gland!
+  if(spec.route==='granules'){
+    if(site==='swallow')description='The tablet disperses in the mouth. The swallow carries small coated granules.'
+    if(site==='stomach')description='The granules remain coated in the stomach. Their spread and emptying illustrate a possible route.'
+    if(site==='gut')description='The coating allows release in the small intestine. The study measured plasma concentrations only.'
+  }
   if(site==='stomach'&&spec.route==='buccal')description='The swallowed portion can reach the stomach. The recording only quantifies brain and peripheral blood.'
   if(site==='plasma'&&spec.process==='pain')description='The circulation here is a reference. The trial provides a pain score only.'
   if(site==='plasma'&&spec.process==='coagulation')description='The S form and change in INR use different units. No individual clotting event can be inferred.'

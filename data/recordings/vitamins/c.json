@@ -3,6 +3,7 @@
   "tracks": [
     {
       "title": "Plasma ascorbate",
+      "study": "10.3390/nu5114451",
       "kind": "Figure estimate",
       "clock": "minutes",
       "time": [
@@ -76,6 +77,8 @@
     },
     {
       "title": "Urinary ascorbate",
+      "study": "10.3390/nu5114451",
+      "paired": 0,
       "kind": "Figure estimate",
       "clock": "minutes",
       "time": [

@@ -9,29 +9,54 @@
   "status": "study",
   "refs": {
     "Paper": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/",
-    "PDB 5YLU · Vonoprazan": "https://www.rcsb.org/structure/5YLU"
+    "PDB 5YLU · Vonoprazan": "https://www.rcsb.org/structure/5YLU",
+    "Plasma · Figure 1": "https://doi.org/10.1002/cpdd.1009"
   },
-  "focus": "Compare first-six-hour stomach pH across the three study treatments.",
-  "limit": "The published hourly summaries cannot reconstruct continuous readings.",
-  "evidence": "Ohkuma et al. (2018), Fig. 2 · CC BY 3.0. Ten healthy men, three crossover visits. Famotidine 20 mg, lansoprazole 30 mg or vonoprazan 20 mg. Each time marks the end of a one-hour interval. No instantaneous pH or baseline. Estimated means from figure markers. Error bars omitted.",
+  "focus": "Follow a single oral dose into the blood. Compare first-six-hour stomach pH across the three study treatments.",
+  "limit": "The plasma and gastric pH studies are independent. The published hourly summaries cannot reconstruct continuous readings.",
+  "evidence": "Ohkuma et al. (2018), Fig. 2 · CC BY 3.0. Ten healthy men, three crossover visits. Famotidine 20 mg, lansoprazole 30 mg or vonoprazan 20 mg. Each time marks the end of a one-hour interval. No instantaneous pH or baseline. Estimated means from figure markers. Error bars omitted. Separate plasma run from Mulford et al. (2022), Figure 1A, fed arm. 20 mg tablet, fed arm, 24 participants. Estimates from the plotted mean, rounded to 0.1 ng/mL. The closely spaced 5, 15 and 30 minute markers are omitted. The blood route illustrates distribution. Plasma samples give no individual vessel or tissue measurements.",
   "related": [],
-  "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
+  "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced. Adapted from Figure 1A. © 2021 Phathom pharmaceuticals. CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/",
   "playback": {
     "kind": "recorded",
     "recording": "medicines/acid/vonoprazan.json",
-    "primary": "Previous hour · mean gastric pH",
+    "primary": [
+      "Previous hour · mean gastric pH",
+      "Plasma concentration"
+    ],
     "binding": "5YLU",
-    "pathway": {
-      "route": "study",
-      "areas": [
-        "stomach",
-        "gland",
-        "binding"
-      ],
-      "signals": {
-        "ph": "0-0"
+    "pathway": [
+      {
+        "route": "study",
+        "areas": [
+          "stomach",
+          "gland",
+          "binding"
+        ],
+        "signals": {
+          "ph": "0-0"
+        },
+        "process": "acid"
       },
-      "process": "acid"
+      {
+        "route": "tablet",
+        "areas": [
+          "absorption",
+          "portal",
+          "liver",
+          "heart",
+          "plasma",
+          "binding"
+        ],
+        "signals": {
+          "plasma": "0-0"
+        }
+      }
+    ],
+    "defaultRun": 1,
+    "preparations": {
+      "Vonoprazan plasma": 1,
+      "Vonoprazan pH study": 0
     }
   }
 }

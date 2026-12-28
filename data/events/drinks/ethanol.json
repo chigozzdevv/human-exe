@@ -49,7 +49,39 @@
         "lungs": "10-0",
         "hepatic": "12-0"
       },
-      "process": "oxidation"
+      "process": "oxidation",
+      "vessels": {
+        "parent": {
+          "lv": "0-0",
+          "ra": "14-0",
+          "portal": "5-0",
+          "gut": "15-0",
+          "splenic": "16-0",
+          "hepatic": "17-0",
+          "lDrain": "18-0",
+          "rDrain": "18-0",
+          "lHilum": "19-0",
+          "rHilum": "19-0",
+          "sinus": "20-0",
+          "lAlveoli": "21-0",
+          "rAlveoli": "21-0"
+        },
+        "product": {
+          "lv": "3-0",
+          "ra": "22-0",
+          "portal": "30-0",
+          "gut": "23-0",
+          "splenic": "24-0",
+          "hepatic": "25-0",
+          "lDrain": "26-0",
+          "rDrain": "26-0",
+          "lHilum": "27-0",
+          "rHilum": "27-0",
+          "sinus": "28-0",
+          "lAlveoli": "29-0",
+          "rAlveoli": "29-0"
+        }
+      }
     }
   }
 }

@@ -1,15 +1,28 @@
 import type { Body } from '#player'
 import { models } from '../circulation.ts'
-import type { Pathway,Route } from './path.ts'
+import { boundaries,distribute,field,series,type Concentrations } from '../regional.ts'
+import type { Field,RecordedRun } from '../types.ts'
+import { secondsPerUnit,type Pathway,type Route } from './path.ts'
 import type { Readout } from './signals.ts'
 
 const starts:Partial<Record<Route,string[]>>={
-  injection:['lAnkle'],patch:['lPalm'],infusion:['lPalm'],inhaled:['lAlveoli','rAlveoli'],buccal:['lDrain','portal'],
+  injection:['lAnkle'],patch:['lPalm'],infusion:['lPalm'],inhaled:['lAlveoli','rAlveoli'],buccal:['lDrain'],
+}
+
+function inlet(spec:Pathway){
+  if(spec.areas.includes('duct'))return ['lConfluence']
+  if(spec.route==='study'){
+    if(spec.areas[0]==='lungs')return starts.inhaled!
+    if(spec.areas[0]==='portal')return ['gut']
+    if(spec.process==='ldl')return ['hepatic']
+    return ['ra']
+  }
+  return starts[spec.route]??['gut']
 }
 
 export function arrival(body:Body,spec:Pathway){
   const circuit=models[body]
-  const entry=spec.areas.includes('duct')?['lConfluence']:starts[spec.route]??['gut']
+  const entry=inlet(spec)
   const first=new Map(entry.map(id=>[id,0]))
   for(let i=0;i<circuit.length;i++){
     let moved=false
@@ -28,26 +41,67 @@ export function arrival(body:Body,spec:Pathway){
   })
 }
 
-export function circulation(spec:Pathway,initial:Readout) {
-  const delays={female:arrival('female',spec),male:arrival('male',spec)}
-  const after=spec.route==='study'||spec.process==='relative'||spec.process==='sugar'||spec.process==='ldl'||
-    !!(initial.strength.plasma||initial.strength.lipid||initial.strength.amino)
-  return (body:Body,d:Readout)=>{
-    const v=d.strength
-    const a=v.arterial??v.plasma??v.glucose??v.lipid??v.amino
-    const metabolite=v.product??v.insulin??v.other
-    const second=metabolite!=null?new Float32Array(models[body].length):undefined
-    const levels=new Float32Array(models[body].length)
-    for(const e of models[body]){
-      const {from,pool,index}=e
-      const {t,transit}=delays[body][index]
-      const reached=after?1:Math.min(1,Math.max(0,(d.elapsed-t)/transit))
-      let level=a
-      if((from==='gut'||from==='portal')&&v.portal!=null)level=v.portal
-      else if(pool==='vein'||from==='ra'||from==='rv')level=v.plasma??a
-      levels[index]=(level??0)*reached
-      if(second)second[index]=(metabolite??0)*reached
+export function circulation(spec:Pathway,run:RecordedRun,released?:number[]) {
+  const unit=secondsPerUnit(run),time=run.time.map(t=>(t-run.start)*unit)
+  const route=inlet(spec)
+  const cache=new Map<Field,ReturnType<typeof series>>()
+  function signal(line:Field){
+    if(!cache.has(line)){
+      const low=line.values.reduce<number>((a,b)=>Math.min(a,b??0),0)
+      const high=line.values.reduce<number>((a,b)=>Math.max(a,b??-Infinity),-Infinity)
+      const range=high-low
+      cache.set(line,series(time,line.values.map(v=>v==null?null:range>0?(v-low)/range:0)))
     }
-    return {levels,products:second}
+    return cache.get(line)!
+  }
+  const releasedInput=released?series(time,released):undefined
+  const inputs=new Map<Field,ReturnType<typeof series>>()
+  function delivery(labels:Readout['labels'],second:boolean){
+    if(!second&&releasedInput)return releasedInput
+    const input=second?labels.otherInput:labels.input??labels.pending
+    if(!input)return
+    if(!inputs.has(input)) {
+      const inputSignal=signal(input)
+      inputs.set(input,input===labels.pending?
+        series(time,inputSignal.samples.map(v=>v==null?null:1-v)):inputSignal)
+    }
+    return inputs.get(input)
+  }
+  function observed(sites?:Record<string,string>){
+    if(!sites)return
+    const rows=Object.entries(sites).map(([site,key])=>{
+      const line=run.channels[key]
+      if(!Object.hasOwn(run.channels,key)||!models.female.some(e=>e.from===site))
+        throw Error('Invalid blood sample at '+site+' in '+run.track.title)
+      return {site,line}
+    })
+    if(!rows.length||rows.some(r=>r.line.unit!==rows[0].line.unit))throw Error('Incompatible blood units')
+    const max=Math.max(...rows.map(({line})=>line.values.reduce<number>((a,b)=>Math.max(a,b??0),0)))
+    const data=new Map<Field,ReturnType<typeof series>>()
+    const sources=new Map(rows.map(({site,line})=>{
+      if(!data.has(line))data.set(line,series(time,line.values.map(v=>v==null?null:max?v/max:0)))
+      return [site,data.get(line)!]
+    }))
+    const recorded=new Map<Body,ReturnType<typeof boundaries>>()
+    return (body:Body,t:number)=>{
+      if(!recorded.has(body))recorded.set(body,boundaries(body,e=>sources.get(e.from)))
+      return recorded.get(body)!(t)
+    }
+  }
+  const measured=observed(spec.vessels?.parent)
+  const converted=observed(spec.vessels?.product)
+  return (body:Body,d:Readout,second:boolean,selected:string):Concentrations=>{
+    const v=d.labels
+    const main=second?v.second:v.plasma??v.arterial??v.glucose??v.lipid??v.amino
+    if(!main)return {levels:new Float32Array(models[body].length),unavailable:true}
+    const alternate=!v.second?[v.secondary,v.tertiary].find(f=>f?.key===selected):undefined
+    const product=second?v.secondary:alternate??v.product??v.insulin??v.other
+    const t=d.model?(d.source-run.start)*unit:time[run.index(d.source)]
+    const parent=measured?.(body,t)??distribute(body,route,signal(main),t,d.model?delivery(v,second):undefined)
+    const origin=product===v.insulin?'splenic':product===v.other?route:'hepatic'
+    const byproduct=converted?.(body,t)??(product?distribute(body,origin,signal(product),t):undefined)
+    const state=field(parent,byproduct)
+    if(signal(main).at(t)==null)state.unavailable=true
+    return state
   }
 }

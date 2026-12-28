@@ -172,6 +172,79 @@
       "citation": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Boucher_2018_naproxen_mbma.R",
       "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
       "missing": "No missing samples on selected grid. No extrapolation."
+    },
+    {
+      "title": "Naproxen · plasma · 500 mg",
+      "kind": "Table mean",
+      "clock": "hours",
+      "time": [
+        0,
+        0.5,
+        1,
+        1.5,
+        2,
+        2.5,
+        3,
+        3.5,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        18,
+        24,
+        36,
+        48,
+        72
+      ],
+      "origin": "Single oral dose",
+      "credit": "FDA ANDA 75-390, Table 3, MEAN2",
+      "note": "500 mg delayed-release tablet, fasting reference arm, 24 participants. The blood route illustrates distribution. Plasma samples give no individual vessel or tissue measurements.",
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "µg/mL",
+          "series": [
+            {
+              "name": "Naproxen",
+              "n": 24,
+              "values": [
+                0,
+                0.49,
+                4.01,
+                8.56,
+                21.71,
+                32.19,
+                38.7,
+                47.44,
+                51.12,
+                55.95,
+                49.86,
+                44.22,
+                40.31,
+                37.01,
+                34.08,
+                31.66,
+                29.04,
+                22.67,
+                18.49,
+                11.01,
+                6.57,
+                2.66
+              ]
+            }
+          ],
+          "statistic": "Mean",
+          "digits": 2
+        }
+      ],
+      "citation": "https://www.accessdata.fda.gov/drugsatfda_docs/anda/2001/75-390_Naproxen_bioeqr.pdf#page=25",
+      "terms": "Published group means transcribed from FDA ANDA 75-390, Table 3, MEAN2. No figure or participant records reproduced.",
+      "missing": "Reference series at published sampling times. No extrapolation."
     }
   ],
   "metformin": [
@@ -898,6 +971,71 @@
       "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/",
       "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
       "missing": "No missing samples on selected grid. No extrapolation."
+    },
+    {
+      "title": "Famotidine · plasma · 40 mg",
+      "kind": "Table mean",
+      "clock": "hours",
+      "time": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1,
+        1.5,
+        2,
+        2.5,
+        3,
+        3.5,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16
+      ],
+      "origin": "Single oral dose",
+      "credit": "FDA ANDA 75-311, Table 2, MEAN2",
+      "note": "40 mg tablet, fasting reference arm, 30 participants. This dose differs from the pH study. The blood route illustrates distribution. Plasma samples give no individual vessel or tissue measurements.",
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "ng/mL",
+          "series": [
+            {
+              "name": "Famotidine",
+              "n": 30,
+              "values": [
+                0,
+                0.26,
+                16.62,
+                40.61,
+                64.65,
+                84.92,
+                92.03,
+                93.78,
+                91.09,
+                86.01,
+                83.01,
+                70.35,
+                52.56,
+                31.26,
+                18.75,
+                11.13,
+                7.27,
+                3.73
+              ]
+            }
+          ],
+          "statistic": "Mean",
+          "digits": 2
+        }
+      ],
+      "citation": "https://www.accessdata.fda.gov/drugsatfda_docs/anda/2001/75-311_Famotidine_Bioeqr.pdf#page=15",
+      "terms": "Published group means transcribed from FDA ANDA 75-311, Table 2, MEAN2. No figure or participant records reproduced.",
+      "missing": "Reference series at published sampling times. No extrapolation."
     }
   ],
   "lansoprazole": [
@@ -967,6 +1105,78 @@
       "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/",
       "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
       "missing": "No missing samples on selected grid. No extrapolation."
+    },
+    {
+      "title": "Lansoprazole · plasma · 30 mg",
+      "kind": "Table mean",
+      "clock": "hours",
+      "time": [
+        0,
+        0.33,
+        0.67,
+        1,
+        1.5,
+        2,
+        2.5,
+        3,
+        3.5,
+        4,
+        4.5,
+        5,
+        5.5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        16,
+        24
+      ],
+      "origin": "Single oral dose",
+      "credit": "FDA ANDA 78-730, Table 33, MEAN3",
+      "note": "30 mg delayed-release orally disintegrating tablet, fed study, third arm. The first post-dose times follow the rounded values in the table. The blood route illustrates distribution. Plasma samples give no individual vessel or tissue measurements.",
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "ng/mL",
+          "series": [
+            {
+              "name": "Lansoprazole",
+              "values": [
+                0,
+                13.67,
+                36.06,
+                91.65,
+                187.15,
+                243.56,
+                285.39,
+                295.38,
+                303.04,
+                300.94,
+                321.46,
+                272.9,
+                246.41,
+                220.38,
+                176.46,
+                144.4,
+                120.67,
+                95.87,
+                62.37,
+                43.9,
+                31.92,
+                11.33
+              ]
+            }
+          ],
+          "statistic": "Mean",
+          "digits": 2
+        }
+      ],
+      "citation": "https://www.accessdata.fda.gov/drugsatfda_docs/anda/2010/078730Orig1s000.pdf#page=154",
+      "terms": "Published group means transcribed from FDA ANDA 78-730, Table 33, MEAN3. No figure or participant records reproduced.",
+      "missing": "Reference series at published sampling times. No extrapolation."
     }
   ],
   "vonoprazan": [
@@ -1036,6 +1246,70 @@
       "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6064815/",
       "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
       "missing": "No missing samples on selected grid. No extrapolation."
+    },
+    {
+      "title": "Vonoprazan · plasma · 20 mg",
+      "kind": "Figure estimate",
+      "clock": "hours",
+      "time": [
+        0,
+        0.75,
+        1,
+        1.5,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        16,
+        24,
+        30,
+        36,
+        48
+      ],
+      "origin": "Single oral dose",
+      "credit": "Mulford et al. (2022), Figure 1A, fed arm",
+      "note": "20 mg tablet, fed arm, 24 participants. Estimates from the plotted mean, rounded to 0.1 ng/mL. The closely spaced 5, 15 and 30 minute markers are omitted. The blood route illustrates distribution. Plasma samples give no individual vessel or tissue measurements.",
+      "groups": [
+        {
+          "name": "Plasma concentration",
+          "unit": "ng/mL",
+          "series": [
+            {
+              "name": "Vonoprazan",
+              "n": 24,
+              "markers": [
+                1191,
+                1149.35,
+                1094.16,
+                854.15,
+                725.5,
+                489.43,
+                531.98,
+                700.31,
+                828.22,
+                898.52,
+                1006.77,
+                1095.91,
+                1138.6,
+                1162.5,
+                1178.5
+              ]
+            }
+          ],
+          "statistic": "Approximate mean",
+          "digits": 1,
+          "rounding": 0.1,
+          "axis": {
+            "zero": 1191,
+            "scale": 41.55
+          }
+        }
+      ],
+      "citation": "https://doi.org/10.1002/cpdd.1009",
+      "terms": "Adapted from Figure 1A. © 2021 Phathom pharmaceuticals. CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/",
+      "missing": "Only independently readable markers are included. No extrapolation."
     }
   ],
   "ondansetron": [
@@ -1511,7 +1785,8 @@
       ],
       "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3847741/",
       "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
-      "missing": "No missing samples on selected grid. No extrapolation."
+      "missing": "No missing samples on selected grid. No extrapolation.",
+      "study": "10.3390/nu5114451"
     },
     {
       "title": "Urinary ascorbate",
@@ -1576,7 +1851,9 @@
       ],
       "citation": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3847741/",
       "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
-      "missing": "No missing samples on selected grid. No extrapolation."
+      "missing": "No missing samples on selected grid. No extrapolation.",
+      "paired": 0,
+      "study": "10.3390/nu5114451"
     }
   ],
   "vitamin-d3": [
@@ -2824,6 +3101,83 @@
               "name": "Unabsorbed loss"
             }
           ]
+        },
+        {
+          "name": "Gastrointestinal venous digoxin",
+          "unit": "ng/mL",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Gastrointestinal venous digoxin"
+            }
+          ]
+        },
+        {
+          "name": "Splenic venous digoxin",
+          "unit": "ng/mL",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Splenic venous digoxin"
+            }
+          ]
+        },
+        {
+          "name": "Hepatic venous digoxin",
+          "unit": "ng/mL",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Hepatic venous digoxin"
+            }
+          ]
+        },
+        {
+          "name": "Cerebral venous digoxin",
+          "unit": "ng/mL",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Cerebral venous digoxin"
+            }
+          ]
+        },
+        {
+          "name": "Renal venous digoxin",
+          "unit": "ng/mL",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Renal venous digoxin"
+            }
+          ]
+        },
+        {
+          "name": "Coronary sinus digoxin",
+          "unit": "ng/mL",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Coronary sinus digoxin"
+            }
+          ]
+        },
+        {
+          "name": "Pulmonary venous digoxin",
+          "unit": "ng/mL",
+          "digits": 6,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Pulmonary venous digoxin"
+            }
+          ]
         }
       ],
       "credit": "Gu, Shao and Jiang 2025, Supplement Tables S1–S4",
@@ -2996,6 +3350,193 @@
           "series": [
             {
               "name": "Acetaldehyde removal"
+            }
+          ]
+        },
+        {
+          "name": "Mixed venous ethanol",
+          "unit": "mmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Mixed venous ethanol"
+            }
+          ]
+        },
+        {
+          "name": "Gastrointestinal venous ethanol",
+          "unit": "mmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Gastrointestinal venous ethanol"
+            }
+          ]
+        },
+        {
+          "name": "Splenic and pancreatic venous ethanol",
+          "unit": "mmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Splenic and pancreatic venous ethanol"
+            }
+          ]
+        },
+        {
+          "name": "Hepatic venous ethanol",
+          "unit": "mmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Hepatic venous ethanol"
+            }
+          ]
+        },
+        {
+          "name": "Cerebral venous ethanol",
+          "unit": "mmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Cerebral venous ethanol"
+            }
+          ]
+        },
+        {
+          "name": "Renal venous ethanol",
+          "unit": "mmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Renal venous ethanol"
+            }
+          ]
+        },
+        {
+          "name": "Coronary sinus ethanol",
+          "unit": "mmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Coronary sinus ethanol"
+            }
+          ]
+        },
+        {
+          "name": "Pulmonary venous ethanol",
+          "unit": "mmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Pulmonary venous ethanol"
+            }
+          ]
+        },
+        {
+          "name": "Mixed venous acetaldehyde",
+          "unit": "µmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Mixed venous acetaldehyde"
+            }
+          ]
+        },
+        {
+          "name": "Gastrointestinal venous acetaldehyde",
+          "unit": "µmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Gastrointestinal venous acetaldehyde"
+            }
+          ]
+        },
+        {
+          "name": "Splenic and pancreatic venous acetaldehyde",
+          "unit": "µmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Splenic and pancreatic venous acetaldehyde"
+            }
+          ]
+        },
+        {
+          "name": "Hepatic venous acetaldehyde",
+          "unit": "µmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Hepatic venous acetaldehyde"
+            }
+          ]
+        },
+        {
+          "name": "Cerebral venous acetaldehyde",
+          "unit": "µmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Cerebral venous acetaldehyde"
+            }
+          ]
+        },
+        {
+          "name": "Renal venous acetaldehyde",
+          "unit": "µmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Renal venous acetaldehyde"
+            }
+          ]
+        },
+        {
+          "name": "Coronary sinus acetaldehyde",
+          "unit": "µmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Coronary sinus acetaldehyde"
+            }
+          ]
+        },
+        {
+          "name": "Pulmonary venous acetaldehyde",
+          "unit": "µmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Pulmonary venous acetaldehyde"
+            }
+          ]
+        },
+        {
+          "name": "Portal acetaldehyde",
+          "unit": "µmol/L",
+          "digits": 4,
+          "statistic": "Model estimate",
+          "series": [
+            {
+              "name": "Portal acetaldehyde"
             }
           ]
         }

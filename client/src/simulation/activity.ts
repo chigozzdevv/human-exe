@@ -2,6 +2,7 @@ import type { Contents,Filtration } from './nutrition.ts'
 import type { Visit } from './itinerary.ts'
 import type { BindingSite } from './sites.ts'
 import type { Medicine } from './medicine/index.ts'
+import type { Concentrations } from './regional.ts'
 import { fractionAt,type Timing } from './measure.ts'
 import { stepping } from './movement.ts'
 import { stress } from './stress.ts'
@@ -20,7 +21,7 @@ export interface Observation {
   filtration?:Filtration
   medicine?:Medicine
   visit?:Visit & {effect:string}
-  colorant?:{levels:Float32Array,products?:Float32Array}
+  colorant?:Concentrations
   binding?:BindingSite
   hormone?:{organ:'adrenal'|'pancreas',activity:number,concentration:number,glucose?:number}
   physiology?:Physiology
@@ -59,7 +60,7 @@ export function thoracic(run:RecordedRun,file:string,id:string,index:number,key?
   const volume=profile.series.volume??field('Lung volume'),work=field('Work rate level')
   const mode=active?'effort':volume?'breathing':field('Breathing rate')?'ventilation':'pulse'
   const altitude=!!profile.series.ambient
-  const challenge=profile.series.adrenaline?stress(key):undefined
+  const challenge=profile.series.adrenaline?stress(profile,key):undefined
   const places:Depiction['places']={...organs,...active?exercise:{}}
   const sections:Depiction['sections']={}
   if(active) Object.assign(sections,{heart:[.07,.16],lungs:[.16,.449],alveolus:[.18,.42],joint:[.505,.602],muscle:[.599,.887],fibre:[.693,.806]})
@@ -87,7 +88,7 @@ export function thoracic(run:RecordedRun,file:string,id:string,index:number,key?
     const inspection=f.inspecting?f.view:undefined
     if(challenge) {
       last=f
-      return previous=challenge.sample(physiology,progress,inspection,vital)
+      return previous=challenge.sample(f.body,physiology,progress,inspection,vital)
     }
     const {lung,heart}=vital
     const air=Math.abs(lung.airflow)<1?'Holding':lung.airflow>0?'Inhaling':'Exhaling'

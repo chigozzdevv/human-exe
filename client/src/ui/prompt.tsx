@@ -44,7 +44,7 @@ export function useInterpretation() {
   return useMemo(() => interpret(prompt, body, selection), [prompt, body, selection])
 }
 
-function setPrompt(prompt: string) { update({ prompt, selection: 0 }) }
+function setPrompt(prompt: string) { update({ prompt, selection: undefined }) }
 function select(id: string) {
   const entry = library.get(id)
   if (!entry) return

@@ -158,6 +158,7 @@ export interface Playback {
   transport?: import('../simulation/medicine/traces.ts').Binding
   chapter?: Cue
   preparations?: Record<string, number>
+  defaultRun?: number
   signals?: Record<string, string>
   drinkable?: boolean
 }

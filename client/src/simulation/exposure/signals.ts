@@ -2,7 +2,7 @@ import inputs from '../../../../data/parameters/delivery.json' with {type:'json'
 import type { Frame } from '#player'
 import type { Field,RecordedRun } from '../types.ts'
 import { samplePair } from '../measure.ts'
-import { scale,type Pathway,type Role } from './path.ts'
+import { secondsPerUnit,type Pathway,type Role } from './path.ts'
 
 const clamp=(v:number)=>Math.min(1,Math.max(0,v))
 export type Values=Partial<Record<Role,number|null>>
@@ -38,6 +38,7 @@ function firstPeak(values:(number|null)[]) {
 
 export function trace(run:RecordedRun,s:Pathway,id:string,index:number) {
   const {time,start,clock,track}=run
+  const unit=secondsPerUnit(run)
   const tag=s.release
   if(tag&&(!Object.hasOwn(inputs,tag)||tag!==id+'/'+index||clock!=='hours'))throw Error('Delivery mismatch '+id)
   const released=tag?inputs[tag as keyof typeof inputs]:undefined
@@ -71,7 +72,7 @@ export function trace(run:RecordedRun,s:Pathway,id:string,index:number) {
     const release=released?samplePair(released[row],released[j],u):null
     const formation=conversion?.[row]??null
     const absorption=rate?.[row]??null
-    const elapsed=(source-start)*scale[clock]
+    const elapsed=(source-start)*unit
     return {at,strength,labels,release,absorption,formation,elapsed,model,source,clock}
   }
   return {peak,sample,released}

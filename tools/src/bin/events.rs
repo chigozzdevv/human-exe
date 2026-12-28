@@ -85,6 +85,21 @@ fn generate() -> Result<Value> {
         {
             if t["kind"] == "Fixed model run" {
                 model(id, i, t).with_context(|| id.clone())?;
+            } else if t["kind"] == "Table mean" {
+                let time = array(&t["time"])?;
+                ensure!(time.len() >= 2 && time[0] == 0);
+                for pair in time.windows(2) {
+                    ensure!(number(&pair[0])? < number(&pair[1])?);
+                }
+                for g in array(&t["groups"])? {
+                    for s in array(&g["series"])? {
+                        let values = array(&s["values"])?;
+                        ensure!(values.len() == time.len());
+                        for v in values {
+                            ensure!(number(v)? >= 0.);
+                        }
+                    }
+                }
             } else {
                 for g in t["groups"].as_array_mut().context("groups")? {
                     figure(g)?;

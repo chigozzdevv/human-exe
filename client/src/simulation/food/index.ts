@@ -1,5 +1,6 @@
 import { composition,type Portion } from './composition.ts'
-import { nutrientAt,type Nutrients } from './kernel.ts'
+import { lipidTransfer,nutrientAt,type Nutrients } from './kernel.ts'
+import { distribute } from '../regional.ts'
 import type { Depiction,Observation } from '../activity.ts'
 import { fractionAt,type Timing } from '../measure.ts'
 import { itinerary } from '../itinerary.ts'
@@ -66,13 +67,14 @@ export function digest(portion:Portion):Depiction {
     const [cue,detail]=focus(visit.site,d)
     const circuit=models[frame.body]
     const levels=new Float32Array(circuit.length)
-    const products=new Float32Array(circuit.length).fill(d.fat.circulating)
+    const {circulation,supplied}=lipidTransfer()
+    const lipids=d.fat.dose>0?distribute(frame.body,'lConfluence',circulation,d.seconds,supplied):undefined
     const vein=circuit.find(v=>v.from==='gut')!
     const portal=circuit.find(v=>v.from===vein.to)!
     const uptake=(s:Nutrients)=>(s.carb.rate+s.protein.rate)*60/(item.carb+item.protein)
     levels[vein.index]=uptake(d)
     levels[portal.index]=uptake(nutrientAt(item,Math.max(0,d.seconds-vein.transit)))*vein.flow/portal.flow
     return {vital:vitals(30*progress),progress,inspection,cue,detail,visit,mode:'nutrition',gut:content(d),
-      colorant:{levels,products}}
+      colorant:{levels,products:lipids?.mean,productGradient:lipids?.slope,estimated:true}}
   }}
 }

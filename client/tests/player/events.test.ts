@@ -46,7 +46,7 @@ test('one event definition owns every catalog row and preserves the catalog orde
     }
   }
   assert.deepEqual(coverage, { directed: 2, animated: 115, static: 0, chart: 0, evidence: 0 })
-  assert.equal(runs, 142)
+  assert.equal(runs, 146)
   assert.deepEqual(used, new Set(Object.keys(recordings)))
 })
 

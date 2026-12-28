@@ -17,7 +17,7 @@
   },
   "focus": "Plasma ascorbate and urinary excretion in a nine-person crossover study.",
   "limit": "No immune protection claim or extrapolation to other vitamins.",
-  "evidence": "Carr et al. (2013), Fig. 2 · CC BY 3.0. Nine men, crossover. Change from baseline after 200 mg vitamin C as chewable tablets or 1.5 Sungold kiwifruit. Estimated means from figure markers. Error bars omitted.",
+  "evidence": "Carr et al. (2013), Figs. 2 and 3 · CC BY 3.0. Nine men, crossover. Change from baseline after 200 mg vitamin C as chewable tablets or 1.5 Sungold kiwifruit. The urinary view pairs the plasma and urinary changes at shared hourly samples for each study arm. Estimated means from figure markers. Error bars omitted.",
   "related": [],
   "terms": "CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ Figure marker estimates, rounded. No artwork reproduced.",
   "playback": {
@@ -44,18 +44,30 @@
         ],
         "signals": {
           "plasma": "0-0"
-        }
+        },
+        "arms": [
+          { "plasma": "0-0" },
+          { "plasma": "0-1" }
+        ]
       },
       {
         "route": "study",
         "areas": [
+          "portal",
+          "heart",
+          "plasma",
           "kidney",
           "binding",
           "bladder"
         ],
         "signals": {
-          "urine": "0-0"
+          "urine": "0-0",
+          "plasma": "1-0"
         },
+        "arms": [
+          { "urine": "0-0", "plasma": "1-0" },
+          { "urine": "0-1", "plasma": "1-1" }
+        ],
         "process": "urine"
       }
     ]

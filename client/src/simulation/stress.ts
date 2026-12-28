@@ -1,10 +1,11 @@
-import { circuit } from './circulation.ts'
+import { boundaries,field,series } from './regional.ts'
+import type { Body } from '#player'
 import { itinerary } from './itinerary.ts'
 import { bindingSite,describeSite } from './sites.ts'
-import type { Physiology } from './physiology.ts'
+import type { Physiology,readings } from './physiology.ts'
 import type { Observation } from './activity.ts'
 
-export function stress(key?:string) {
+export function stress(profile:ReturnType<typeof readings>['profile'],key?:string) {
   const binding=bindingSite(key)
   if(!binding||binding.name!=='Epinephrine')throw Error('Expected an epinephrine complex')
   const {step,select,places,sections}=itinerary()
@@ -18,13 +19,19 @@ export function stress(key?:string) {
   step('heart',.936)
   step('body',1)
   sections.heart=[.33,.442]
-  function sample(f:Physiology,progress:number,inspection:string|undefined,vital:Observation['vital']):Observation {
+  const {time,series:signals}=profile
+  const high=Math.max(...['aorta','adrenaline'].flatMap(k=>signals[k].values.map(v=>v??0)))
+  const reference=(k:string)=>series(time,signals[k].values.map(v=>v==null?null:v/high))
+  const aortic=reference('aorta'),systemic=reference('adrenaline')
+  const project=(body:Body)=>boundaries(body,e=>e.from==='lv'?aortic:e.from==='ra'?systemic:undefined)
+  const supply={female:project('female'),male:project('male')}
+  function sample(body:Body,f:Physiology,progress:number,inspection:string|undefined,vital:Observation['vital']):Observation {
     const visit={...select(progress,inspection),effect:'pulse'}
     const {at,maximum,t}=f
     const drive=f.actions.findLastIndex(v=>t>v)
     const strength=[.3,0,.6,0,.9,0][drive]??0
     const peak=Math.max(maximum.aorta,maximum.adrenaline)
-    const levels=Float32Array.from(circuit,edge=>(edge.pool==='artery'?at.aorta!:at.adrenaline!)/peak)
+    const colorant=field(supply[body](t))
     const hormone={organ:'adrenal' as const,activity:strength,concentration:at.adrenaline!/peak}
     const pulse=Math.round(at.rate!)+' bpm'
     const pressure=Math.round(at.systolic!)+'/'+Math.round(at.diastolic!)+' mmHg'
@@ -54,7 +61,7 @@ export function stress(key?:string) {
         cue='Aorta · '+aorta
         detail='The aortic epinephrine concentration is '+aorta+' while the overall blood concentration is '+reading+'.'
     }
-    return {mode:'pulse',cue,detail,visit,hormone,physiology:f,binding,colorant:{levels},progress,vital,inspection}
+    return {mode:'pulse',cue,detail,visit,hormone,physiology:f,binding,colorant,progress,vital,inspection}
   }
   return {places,sections,sample}
 }

@@ -10,30 +10,55 @@
   "refs": {
     "Paper": "https://doi.org/10.1002/psp4.12299",
     "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Boucher_2018_naproxen_mbma.R",
-    "PDB 3NT1 · Naproxen": "https://www.rcsb.org/structure/3NT1"
+    "PDB 3NT1 · Naproxen": "https://www.rcsb.org/structure/3NT1",
+    "Plasma · Table 3, MEAN2": "https://www.accessdata.fda.gov/drugsatfda_docs/anda/2001/75-390_Naproxen_bioeqr.pdf#page=25"
   },
-  "focus": "Study-average osteoarthritis pain scores over weeks.",
-  "limit": "Summary-level evidence only. No acute or individual pain trajectory.",
-  "evidence": "Boucher 2018, Table 2 · fixed effects from nlmixr2lib, independent calculation. Non-flare trial design. Modeled weekly arm means over 12 weeks. No dose variable or acute pain prediction. Population model example. No individual prediction or measurement.",
+  "focus": "Follow a single oral dose into the blood. Study-average osteoarthritis pain scores over weeks.",
+  "limit": "The plasma and pain studies are independent. Summary-level evidence only. No acute or individual pain trajectory.",
+  "evidence": "Boucher 2018, Table 2 · fixed effects from nlmixr2lib, independent calculation. Non-flare trial design. Modeled weekly arm means over 12 weeks. No dose variable or acute pain prediction. Population model example. No individual prediction or measurement. Separate plasma run from FDA ANDA 75-390, Table 3, MEAN2. 500 mg delayed-release tablet, fasting reference arm, 24 participants. The blood route illustrates distribution. Plasma samples give no individual vessel or tissue measurements.",
   "related": [],
-  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
+  "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed. Published group means transcribed from FDA ANDA 75-390, Table 3, MEAN2. No figure or participant records reproduced.",
   "playback": {
     "kind": "recorded",
     "recording": "medicines/pain/naproxen.json",
-    "primary": "WOMAC pain",
+    "primary": [
+      "WOMAC pain",
+      "Plasma concentration"
+    ],
     "binding": "3NT1",
-    "pathway": {
-      "route": "study",
-      "areas": [
-        "plasma",
-        "binding",
-        "joint"
-      ],
-      "signals": {
-        "score": "0-1"
+    "pathway": [
+      {
+        "route": "study",
+        "areas": [
+          "plasma",
+          "binding",
+          "joint"
+        ],
+        "signals": {
+          "score": "0-1"
+        },
+        "primary": "0-1",
+        "process": "pain"
       },
-      "primary": "0-1",
-      "process": "pain"
+      {
+        "route": "enteric",
+        "areas": [
+          "absorption",
+          "portal",
+          "liver",
+          "heart",
+          "plasma",
+          "binding"
+        ],
+        "signals": {
+          "plasma": "0-0"
+        }
+      }
+    ],
+    "defaultRun": 1,
+    "preparations": {
+      "Naproxen plasma": 1,
+      "Naproxen pain study": 0
     }
   }
 }

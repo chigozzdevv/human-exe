@@ -15,6 +15,13 @@ const SPLEEN: usize = 23;
 const FECES: usize = 24;
 const URINE: usize = 25;
 const HEPATIC_LOSS: usize = 26;
+const SPLENIC: f64 = 0.19 * 2.36;
+const RENAL: f64 = 0.28 * 3.73;
+const HEPATIC: f64 = 1.69 * 10.83;
+const PULMONARY: f64 = 1.17 * 4.83;
+const CARDIAC: f64 = 0.31 * 3.42;
+const CEREBRAL: f64 = 1.45 * 7.11;
+const SPLENIC_FLOW: f64 = 0.08;
 const WALLS: [(f64, f64, f64); 6] = [
     (0.16, 0.038, 2.55),
     (0.07, 0.118, 7.88),
@@ -38,39 +45,40 @@ fn circuit() -> Model {
         m.transfer(i + 1, i + 7, 2. * 0.0282 / radius);
     }
 
-    let mut supply = |site, volume: f64, flow: f64, partition: f64, return_to| {
+    let mut supply = |site, flow: f64, distribution: f64, return_to| {
         m.transfer(ARTERY, site, flow / 1.73);
-        m.transfer(site, return_to, flow / (volume * partition));
+        m.transfer(site, return_to, flow / distribution);
     };
     for (i, (v, q, k)) in WALLS.into_iter().enumerate() {
-        supply(i + 6, v, q, k, LIVER);
+        supply(i + 6, q, v * k, LIVER);
     }
-    supply(SPLEEN, 0.19, 0.08, 2.36, LIVER);
-    supply(KIDNEY, 0.28, 1.24, 3.73, VEIN);
-    supply(HEART, 0.31, 0.24, 3.42, VEIN);
-    supply(BRAIN, 1.45, 0.7, 7.11, VEIN);
-    supply(MUSCLE, 35., 0.75, 7.35, VEIN);
-    supply(SKIN, 7.8, 0.3, 10.64, VEIN);
-    supply(FAT, 10., 0.26, 142.15, VEIN);
-    supply(OTHER, 5.1, 0.592, 0.01, VEIN);
+    supply(SPLEEN, SPLENIC_FLOW, SPLENIC, LIVER);
+    supply(KIDNEY, 1.24, RENAL, VEIN);
+    supply(HEART, 0.24, CARDIAC, VEIN);
+    supply(BRAIN, 0.7, CEREBRAL, VEIN);
+    supply(MUSCLE, 0.75, 35. * 7.35, VEIN);
+    supply(SKIN, 0.3, 7.8 * 10.64, VEIN);
+    supply(FAT, 0.26, 10. * 142.15, VEIN);
+    supply(OTHER, 0.592, 5.1 * 0.01, VEIN);
     m.transfer(ARTERY, LIVER, 0.3 / 1.73);
-    m.transfer(LIVER, VEIN, 1.518 / (1.69 * 10.83));
+    m.transfer(LIVER, VEIN, 1.518 / HEPATIC);
     m.transfer(VEIN, LUNG, 5.6 / 3.47);
-    m.transfer(LUNG, ARTERY, 5.6 / (1.17 * 4.83));
+    m.transfer(LUNG, ARTERY, 5.6 / PULMONARY);
     let loss = |q: f64, cl: f64| q * cl / (q - cl);
-    m.transfer(KIDNEY, URINE, loss(1.24, 0.0984) / (0.28 * 3.73));
-    m.transfer(LIVER, HEPATIC_LOSS, loss(1.518, 0.0416) / (1.69 * 10.83));
+    m.transfer(KIDNEY, URINE, loss(1.24, 0.0984) / RENAL);
+    m.transfer(LIVER, HEPATIC_LOSS, loss(1.518, 0.0416) / HEPATIC);
     m
 }
 
 pub fn calculate(time: &[f64]) -> Samples {
     let minutes: Vec<_> = time.iter().map(|t| t * 60.).collect();
+    let gut_flow: f64 = WALLS.iter().map(|(_, q, _)| q).sum();
     circuit()
         .run(&minutes, &[pulse(0., 0, 250.)], None)
         .iter()
         .map(|a| {
             // The portal sample mixes splenic and gut outflows before hepatic arterial blood enters.
-            let spleen = 0.08 * a[SPLEEN] / (0.19 * 2.36);
+            let spleen = SPLENIC_FLOW * a[SPLEEN] / SPLENIC;
             let gi = WALLS
                 .iter()
                 .enumerate()
@@ -79,7 +87,7 @@ pub fn calculate(time: &[f64]) -> Samples {
             vec![
                 a[VEIN] / 3.47,
                 a[ARTERY] / 1.73,
-                (spleen + gi) / 1.218,
+                (spleen + gi) / (gut_flow + SPLENIC_FLOW),
                 a[0],
                 a[1],
                 a[2],
@@ -99,6 +107,13 @@ pub fn calculate(time: &[f64]) -> Samples {
                 a[URINE],
                 a[HEPATIC_LOSS],
                 a[FECES],
+                gi / gut_flow,
+                a[SPLEEN] / SPLENIC,
+                a[LIVER] / HEPATIC,
+                a[BRAIN] / CEREBRAL,
+                a[KIDNEY] / RENAL,
+                a[HEART] / CARDIAC,
+                a[LUNG] / PULMONARY,
             ]
         })
         .collect()
@@ -110,8 +125,11 @@ fn portal_and_systemic_loops_close() {
     let rows = calculate(&times);
     for a in &rows {
         assert!(a.iter().all(|&x| x >= -1e-10 && x.is_finite()));
-        let total = a[0] * 3.47 + a[1] * 1.73 + a[3..].iter().sum::<f64>();
+        let total = a[0] * 3.47 + a[1] * 1.73 + a[3..22].iter().sum::<f64>();
         assert!((total - 250.).abs() < 1e-7, "mass {total}");
+        let portal = (1.138 * a[22] + SPLENIC_FLOW * a[23]) / 1.218;
+        assert!((portal - a[2]).abs() < 1e-9);
+        assert!((a[24] * HEPATIC - a[9]).abs() < 1e-9);
     }
     let maximum = rows.iter().map(|a| a[0]).fold(0., f64::max);
     let auc: f64 = rows.windows(2).map(|r| (r[0][0] + r[1][0]) / 120.).sum();

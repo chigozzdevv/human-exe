@@ -1,8 +1,10 @@
 import { interval,fractionAt,type Timing } from '../measure.ts'
 export { fractionAt,type Timing } from '../measure.ts'
 import { transports } from '#data'
+import type { Body } from '#player'
 import { excursion } from '../respiration.ts'
 import { circuit } from '../circulation.ts'
+import { boundaries,field,series as history,type Concentrations } from '../regional.ts'
 import type { RecordedRun } from '../types.ts'
 import { delivery } from '../delivery.ts'
 import { baseline, ventilationAt, vitals } from '../vitals.ts'
@@ -23,11 +25,9 @@ type Input={
 }
 
 export type Quantities=Record<string,number>
-export interface Samples {
+export interface Samples extends Concentrations {
   at:Quantities
   strength:Quantities
-  levels:Float32Array
-  products?:Float32Array
   total?:number
   product?:string
   urinaryFlux?:number
@@ -36,23 +36,20 @@ export interface Samples {
   unit:'µmol/L'|'µg/L'
 }
 
-export function bed(a:string,b:string,pool:string,oral:boolean) {
-  if(a==='ra'||a==='rv'||a==='trunk') return 'venous'
-  if(a==='la'||a==='lv') return 'arterial'
-  if(pool==='pulmonary') return oral?'lung':a[0]==='r'?'lungR':'lungL'
-  if(pool==='artery') return 'arterial'
-  if(a==='liver'||a==='hepatic') return a==='hepatic' && oral?'hepatic':'liver'
-  if(a==='bowel'||a==='gut') return 'gut'
-  if(a==='portal') return oral?'portal':'gut'
-  if(a==='spleen'||a==='splenic') return oral?'other':'spleen'
-  if(/^[lr](Kidney|Hilum)$/.test(a)) return oral?'kidney':a[0]==='r'?'kidneyR':'kidneyL'
-  if(pool==='bed'||b.endsWith('Confluence')||a.endsWith('Ankle')) {
-    if(oral)return 'other'
-    if(a.endsWith('Brain')||a.endsWith('Drain'))return 'brain'
-    if(a==='coronary')return 'heart'
-    return 'muscle'
-  }
-  return 'venous'
+function region({from,pool}:typeof circuit[number],oral:boolean) {
+  if(from==='ra'||from==='ivc'&&!oral)return 'venous'
+  if(from==='lv')return 'arterial'
+  if(from.endsWith('Lung'))return oral?'lung':from[0]==='r'?'lungR':'lungL'
+  if(from==='portal'||from==='hepatic')return oral?from:undefined
+  if(pool!=='bed')return
+  if(from==='liver')return 'liver'
+  if(from==='bowel')return 'gut'
+  if(from.endsWith('Kidney'))return oral?'kidney':from[0]==='r'?'kidneyR':'kidneyL'
+  if(oral)return 'other'
+  if(from==='spleen')return 'spleen'
+  if(from.endsWith('Brain'))return 'brain'
+  if(from==='coronary')return 'heart'
+  if(from.endsWith('Hand')||from.endsWith('Foot'))return 'muscle'
 }
 
 export function profile(run:RecordedRun,file:string,id:string,spec:Binding) {
@@ -97,11 +94,26 @@ export function profile(run:RecordedRun,file:string,id:string,spec:Binding) {
     Math.max(0,value-series.urine.values[i])/(time[i+1]-time[i]))
   const maxFlux=urinaryFlux?Math.max(...urinaryFlux):0
   const names=Object.keys(series)
-  const mapping=circuit.map(e=>bed(e.from,e.to,e.pool,oral))
-  const peak=Math.max(...mapping.map(k=>maximum[k]??0))
-  const metabolite=Math.max(...mapping.map(k=>maximum['met.'+k]??0))
+  const mapping=circuit.map(e=>region(e,oral))
+  const channels=new Set(mapping.filter(k=>k!=null))
+  const peak=Math.max(...Array.from(channels,k=>maximum[k]??0))
+  const metabolite=Math.max(...Array.from(channels,k=>maximum['met.'+k]??0))
   if(peak<=0||oral&&metabolite<=0)throw RangeError('Missing concentration profile for '+id)
-  function sample(t:number):Samples {
+  const reference=Math.max(peak,metabolite)
+  const histories=new Map<string,ReturnType<typeof history>>()
+  function transfer(body:Body,prefix=''){
+    return boundaries(body,edge=>{
+      const k=mapping[edge.index]
+      if(!k)return
+      const name=prefix+k,line=series[name]
+      if(!line)return
+      if(line.unit!==unit)throw RangeError('Incompatible blood channel '+name+' for '+id)
+      if(!histories.has(name))histories.set(name,history(time,line.values.map(v=>v/reference)))
+      return histories.get(name)
+    })
+  }
+  const routing=new Map<Body,{parent:ReturnType<typeof transfer>,product?:ReturnType<typeof transfer>}>()
+  function sample(t:number,body:Body):Samples {
     if(!Number.isFinite(t)||t<0||t>run.horizon)throw RangeError('Outside exposure range')
     const i=interval(time,t),j=Math.min(i+1,time.length-1)
     const mix=i===j?0:(t-time[i])/(time[j]-time[i])
@@ -112,10 +124,11 @@ export function profile(run:RecordedRun,file:string,id:string,spec:Binding) {
       at[name]=value
       strength[name]=maximum[name]?value/maximum[name]:0
     }
-    const levels=Float32Array.from(mapping,key=>(at[key]??0)/peak)
-    const products=metabolite?Float32Array.from(mapping,key=>at['met.'+key]/metabolite):undefined
+    if(!routing.has(body))routing.set(body,{parent:transfer(body),product:metabolite?transfer(body,'met.'):undefined})
+    const routes=routing.get(body)!
+    const blood=field(routes.parent(t),routes.product?.(t))
     const flux=urinaryFlux?maxFlux?urinaryFlux[Math.min(i,urinaryFlux.length-1)]/maxFlux:0:undefined
-    return {at,strength,levels,products,total,product,stamp:t,sampled:time[i],unit,urinaryFlux:flux}
+    return {at,strength,...blood,total,product,stamp:t,sampled:time[i],unit,urinaryFlux:flux}
   }
   return {sample,time,series,maximum,start:raw.start??0,oral,source:raw.source}
 }

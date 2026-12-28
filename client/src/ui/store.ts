@@ -15,7 +15,7 @@ type State = {
   details: boolean
   submitted: string
   prompt: string
-  selection: number
+  selection?: number
   player: Player
   frame: Frame
   asking: boolean
@@ -29,7 +29,7 @@ const initial = initialRun()
 const player = session(initial.event,initial.plan)
 export const useHuman = create<State>(() => ({
   submitted:'', details: false, player, frame: player.current(), mode: 'choose', exploring: false, asking: false, answer: '', graphics: false,
-  assistant: false, sync: false, selection: 0, prompt: '',
+  assistant: false, sync: false, prompt: '',
 }))
 export function cinematic(s: State) {
   return s.mode === 'readings' && s.graphics && !s.frame.chart && !!(s.player.event.subject || s.player.event.depiction)

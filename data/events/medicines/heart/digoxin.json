@@ -56,6 +56,23 @@
         "renal": "19-0",
         "hepatic": "20-0",
         "removed": "21-0"
+      },
+      "vessels": {
+        "parent": {
+          "lv": "1-0",
+          "ra": "0-0",
+          "portal": "2-0",
+          "gut": "22-0",
+          "splenic": "23-0",
+          "hepatic": "24-0",
+          "lDrain": "25-0",
+          "rDrain": "25-0",
+          "lHilum": "26-0",
+          "rHilum": "26-0",
+          "sinus": "27-0",
+          "lAlveoli": "28-0",
+          "rAlveoli": "28-0"
+        }
       }
     }
   }

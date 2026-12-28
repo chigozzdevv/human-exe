@@ -1,5 +1,5 @@
 import type { Frame } from '#player'
-import { circuit } from './circulation.ts'
+import { boundaries,distribute,field,series } from './regional.ts'
 import type { Depiction,Observation } from './activity.ts'
 import { itinerary } from './itinerary.ts'
 import { fractionAt,type Timing } from './measure.ts'
@@ -124,6 +124,14 @@ export function nutrition(run:RecordedRun,file:string,id:string,index:number):De
     [[0,0],[.215,632],[.42,1080],[.78,2460],[1,run.horizon]]
   const drive=response(run,true,profile,timing)
   if(!drive)throw Error('Missing physiology for '+id)
+  const channel=(name:string,scale:number)=>series(profile.time,profile.series[name].values.map(v=>v==null?null:v/scale))
+  const peak=(key:string)=>Math.max(...profile.series[key].values.map(v=>v??0))
+  const glucose=meal?Math.max(peak('glucose'),peak('intestinal')):0
+  const systemic=meal?channel('glucose',glucose):channel('sodium',peak('sodium'))
+  const local=meal?channel('intestinal',glucose):undefined
+  const insulin=meal?channel('insulin',peak('insulin')):undefined
+  const gutReturn=(body:Frame['body'])=>boundaries(body,e=>e.from==='gut'?local:e.from==='lv'?systemic:undefined)
+  const blood=meal?{female:gutReturn('female'),male:gutReturn('male')}:undefined
   function sample(frame:Frame):Observation {
     const vital=drive!(frame.source)
     const f=read(frame.source)
@@ -133,14 +141,13 @@ export function nutrition(run:RecordedRun,file:string,id:string,index:number):De
     const visit={...select(progress,inspection),effect:meal?'meal':'fluid'}
     const [cue,detail]=meal?mealReading(visit.site,f):fluidReading(visit.site,f)
     const gut=contents(f)
-    const levels=Float32Array.from(circuit,e=>meal?
-      (e.from==='gut'?at.intestinal!/maximum.intestinal:gut.glucose!):at.sodium!/11)
-    const products=meal?new Float32Array(circuit.length).fill(gut.insulin!):undefined
+    const colorant=field(blood?blood[frame.body](f.t):distribute(frame.body,'gut',systemic,f.t),
+      insulin?distribute(frame.body,'splenic',insulin,f.t):undefined)
     const hormone=meal?{organ:'pancreas' as const,activity:at.synthesis!/maximum.synthesis,
       concentration:gut.insulin!,glucose:gut.glucose}:undefined
     vital.measured={saturation:at.saturation!}
     return {vital,progress,inspection,cue,detail,visit,hormone,mode:'nutrition',gut,
-      filtration:meal?undefined:filtration(f),physiology:f,colorant:{levels,products}}
+      filtration:meal?undefined:filtration(f),physiology:f,colorant}
   }
   return {sample,timing,places,sections,source}
 }

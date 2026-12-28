@@ -4,9 +4,13 @@ import { library,find,resolve } from '#events'
 import { session,type Body } from '#player'
 import { interpret,reply } from '#assistant'
 import { trace } from '../../src/simulation/exposure/signals.ts'
-import { arrival } from '../../src/simulation/exposure/distribution.ts'
-import { models } from '../../src/simulation/circulation.ts'
-import { ingested } from '../../src/simulation/exposure/path.ts'
+import { arrival,circulation } from '../../src/simulation/exposure/distribution.ts'
+import { models,bloodVolume } from '../../src/simulation/circulation.ts'
+import { ingested,secondsPerUnit } from '../../src/simulation/exposure/path.ts'
+import { local } from '../../src/simulation/regional.ts'
+import { pairedTracks } from '../../src/simulation/recording.ts'
+import { recordings } from '#data'
+import type { Track } from '../../src/simulation/types.ts'
 
 function open(id:string,index=0,body:Body='female'){
   const def=find(id)
@@ -33,6 +37,74 @@ const routes=[...library.values()].filter(e=>{
 })
 const bounded=(n:number)=>n>=0&&n<=1
 
+test('percent displays preserve the source project duration for transport',()=>{
+  const durations:number[]=[]
+  for(const {id,tracks} of routes)for(const [index,track] of tracks.entries()){
+    if(track.clock!=='percent')continue
+    const {run,at}=open(id,index)
+    const end=at(run.horizon)
+    assert.equal(end.clock,'percent')
+    assert.equal(end.elapsed,100*secondsPerUnit(run))
+    assert.ok(Math.abs(at(50).elapsed-end.elapsed/2)<1e-9)
+    assert.throws(()=>secondsPerUnit({...run,track:{...track,version:'unverified'}}),/Missing reference duration/)
+    durations.push(end.elapsed/60)
+  }
+  assert.deepEqual(durations.sort((a,b)=>a-b),[90,1440,2340,2340,2340,2400])
+})
+
+test('regional blood samples constrain supply, organ exchange and return in their own units',()=>{
+  for(const body of ['female','male'] as const)for(const id of ['digoxin','ethanol']){
+    const {path,run,depiction,at,player}=open(id,0,body)
+    const {vessels}=path
+    assert.ok(vessels)
+    for(const [role,sites] of Object.entries(vessels)){
+      const keys=Object.values(sites)
+      const peak=Math.max(...keys.flatMap(key=>run.channels[key].values.map(x=>x??0)))
+      for(const row of [0,1,6,31,66,215,run.time.length-1]){
+        at(run.time[row])
+        const state=depiction.sample(player.current()).colorant!
+        for(const [site,key]of Object.entries(sites)){
+          const edge=models[body].find(e=>e.from===site)!
+          const expected=run.channels[key].values[row]!/peak
+          const value=(i:number,t:number)=>local(state,i,t)[role as 'parent'|'product']
+          assert.ok(Math.abs(value(edge.index,0)-expected)<1e-6,id+' '+site+' '+row)
+          const bed=models[body].find(e=>e.to===site&&e.pool==='bed')
+          if(bed)assert.ok(Math.abs(value(bed.index,1)-expected)<1e-6,id+' '+bed.name)
+        }
+      }
+    }
+    assert.throws(()=>circulation({...path,vessels:{parent:{lv:'0-0',wrong:'1-0'}}},run),/Invalid blood sample/)
+    assert.throws(()=>circulation({...path,vessels:{parent:{lv:'0-0',ra:'3-0'}}},run),/Incompatible blood units/)
+  }
+})
+
+test('paired plasma and urinary readings stay on the same study arm and keep their own units',()=>{
+  const {tracks}=recordings['vitamins/c.json'] as {tracks:Track[]}
+  const [plasma,urine]=tracks
+  const expected=structuredClone(tracks)
+  const {player,at,depiction}=open('vitamin-c',1,'male')
+  for(const j of [0,1])for(const [i,t]of urine.time.entries()){
+    player.signal('0-'+j)
+    const d=at(t)
+    assert.equal(d.at.plasma,plasma.groups[0].series[j].values[plasma.time.indexOf(t)])
+    assert.equal(d.at.urine,urine.groups[0].series[j].values[i])
+    assert.equal(d.labels.urine?.unit,'µmol/mmol creatinine')
+    assert.equal(d.labels.plasma?.unit,'µmol/L')
+    const state=depiction.sample(player.current())
+    assert.ok(Math.abs(mean('male',state.colorant!.levels)-d.strength.plasma!)<1e-6)
+    assert.equal(state.filtration,undefined)
+    player.signal('1-'+j)
+    assert.deepEqual(at(t).at,d.at)
+  }
+  assert.deepEqual(tracks,expected)
+  assert.throws(()=>pairedTracks([plasma,{...urine,clock:'hours'}]),/Unmatched/)
+  assert.throws(()=>pairedTracks([plasma,{...urine,study:'unrelated'}]),/Unmatched/)
+  assert.throws(()=>pairedTracks([plasma,{...urine,time:[0,1]}]),/Missing paired timestamp/)
+})
+function mean(body:Body,levels:Float32Array){
+  return levels.reduce((m,c,i)=>m+c*models[body][i].ml/bloodVolume,0)
+}
+
 test('every anatomical route can be taken apart, replayed and resumed at the exact saved time on either body',()=>{
   let tracks=0
   for(const {id,tracks:runs}of routes)for(let i=0;i<runs.length;i++){
@@ -54,8 +126,17 @@ test('every anatomical route can be taken apart, replayed and resumed at the exa
         assert.ok(o.exposure&&o.colorant,key)
         assert.equal(o.visit?.site,site,key)
         assert.doesNotMatch(o.detail+' '+o.cue,/undefined|NaN|Infinity|null/,key)
-        assert.ok(o.colorant.levels.every(bounded),key)
-        assert.ok(o.colorant.products?.every(bounded)??true,key)
+        const {levels,gradient,products,productGradient}=o.colorant
+        const {strength,labels}=o.exposure
+        for(const [values,slopes]of [[levels,gradient],[products,productGradient]]){
+          if(!values)continue
+          assert.equal(values.length,models[body].length,key)
+          assert.ok(values.every((v,i)=>Number.isFinite(v)&&v>=Math.abs(slopes?.[i]??0)),key)
+          assert.ok(mean(body,values)<=1.000001,key)
+        }
+        const parent=strength.plasma??strength.arterial??strength.glucose??strength.lipid??strength.amino
+        if(!(labels.arterial&&labels.portal)&&parent!=null)
+          assert.ok(Math.abs(mean(body,levels)-parent)<1e-6,key)
         assert.equal(!!o.gut?.oral,ingested(path.route),key)
         player.inspect(site)
         player.orbit(-.7,.1,2)
@@ -79,7 +160,7 @@ test('every anatomical route can be taken apart, replayed and resumed at the exa
     }
   }
   assert.equal(routes.length,69)
-  assert.equal(tracks,81)
+  assert.equal(tracks,85)
 })
 
 test('models reproduce every stored sample and measurements are held without inventing data in gaps',()=>{
@@ -126,9 +207,9 @@ test('non-zero starts and legacy linear saves keep the original source position'
     player.seek(15)
     const saved=player.snapshot()
     const legacy={...saved,source:saved.source.split('-2-')[0]}
-    const copy=session(resolve(id),legacy.plan,legacy)
+    const copy=session(resolve(id,legacy.plan.selection),legacy.plan,legacy)
     assert.ok(Math.abs(copy.current().source-(run.start+run.horizon)/2)<1e-7)
-    assert.throws(()=>session(resolve(id),saved.plan,{...saved,source:saved.source+'a'}),/changed/)
+    assert.throws(()=>session(resolve(id,saved.plan.selection),saved.plan,{...saved,source:saved.source+'a'}),/changed/)
   }
 })
 
@@ -163,6 +244,9 @@ test('the combined course keeps both measured compounds and the separate product
   const s=depiction.sample(player.current())
   assert.equal(s.exposure?.channel,'second')
   assert.deepEqual(s.exposure?.at,first.at)
-  assert.ok(s.colorant?.levels.every(v=>Math.abs(v-first.strength.second!)<1e-6))
-  assert.ok(s.colorant?.products?.every(v=>Math.abs(v-first.strength.secondary!)<1e-6))
+  assert.ok(s.colorant?.products)
+  assert.ok(Math.abs(mean('female',s.colorant.levels)-first.strength.second!)<1e-6)
+  assert.ok(Math.abs(mean('female',s.colorant.products)-first.strength.secondary!)<1e-6)
+  assert.ok(new Set(s.colorant.levels).size>1)
+  assert.notDeepEqual(s.colorant.levels,s.colorant.products)
 })

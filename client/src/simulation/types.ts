@@ -42,8 +42,10 @@ export interface Track {
   credit?: string
   detail?: string
   case?: string
+  version?: string
   terms?: string
   study?: string
+  paired?: number
   reference?: string
 }
 

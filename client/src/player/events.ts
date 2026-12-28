@@ -38,7 +38,7 @@ export function initialRun() {
     if (!entry.tracks.length || find(entry.id).kind!=='recorded') continue
     const event = resolve(entry.id)
     return { event, plan: { body:'female' as const, event:event.id, route:event.route, seconds:30,
-      horizon:entry.tracks[0].time.at(-1)! } }
+      selection:event.selection,horizon:entry.tracks[event.selection??0].time.at(-1)! } }
   }
   const event = tours.values().next().value
   if (!event) throw RangeError('No available events')
@@ -81,10 +81,12 @@ function edit(entry: Entry, run: RecordedRun, chapter: ReturnType<typeof boundar
   return { views, chapters, shots, replayThrough }
 }
 
-export function resolve(id: string, selection = 0): Experience {
+export function resolve(id: string, selection?: number): Experience {
   const entry = library.get(id)
-  if (!Number.isInteger(selection) || !entry?.tracks[selection]) throw RangeError('Unavailable run')
+  if (!entry) throw RangeError('Unavailable run')
   const definition = find(id)
+  selection ??= definition.kind==='recorded'?definition.defaultRun??0:0
+  if (!Number.isInteger(selection) || !entry.tracks[selection]) throw RangeError('Unavailable run')
   if (definition.kind === 'directed') {
     const tour=directed(id)
     const primary=definition.previousPrimary

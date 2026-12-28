@@ -3,7 +3,7 @@ import test from 'node:test'
 import { resolve } from '#events'
 import { session, type Body } from '#player'
 import { interpret, reply } from '#assistant'
-import { models } from '../../src/simulation/circulation.ts'
+import { models,bloodVolume } from '../../src/simulation/circulation.ts'
 import source from '../../../data/parameters/hormones.json' with {type:'json'}
 
 function example(text: string, body: Body) {
@@ -35,7 +35,8 @@ test('the standardised days retain seven population medians and all three origin
       assert.equal(player.event.signals[key][1],ref.unit)
       assert.equal(signal.colorant!.levels.length,models.female.length)
       const expected=ref.values[j]/Math.max(...ref.values)
-      assert.ok(signal.colorant!.levels.every(v=>Math.abs(v-.6*expected)<1e-6))
+      const weighted=signal.colorant!.levels.reduce((sum,v,k)=>sum+v*models.female[k].ml,0)
+      assert.ok(Math.abs(weighted/bloodVolume-expected)<1e-6)
       assert.equal(signal.axis!.incoming,i===1)
     }
   }
