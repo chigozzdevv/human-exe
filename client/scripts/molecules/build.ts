@@ -5,6 +5,7 @@ import compounds from '../../../studio/assets/bindings/compounds.json' with {typ
 import proteins from '../../../studio/assets/bindings/proteins.json' with {type:'json'}
 import scenes from '../../../data/parameters/molecular/scenes.json' with {type:'json'}
 import type { Compound } from '../../src/simulation/molecular/library.ts'
+import { extended,type Extension } from './extension.ts'
 import { cleavage } from './cleavage.ts'
 import { transRing } from './ring.ts'
 import { matchAtoms } from './mapping.ts'
@@ -29,7 +30,7 @@ async function source(name:string,url:string) {
 }
 
 const molecules:Record<string,Compound>={},structures:Record<string,unknown>={}
-type Reference=(Component|Chain|Hydroxyl|Protonated|{cid:number,name:string,sha256:string,conformer?:string,trans?:number[]})&{aliases?:string[],hydration?:{distance:number,count?:number,source:string}}
+type Reference=(Component|(Chain&{extension?:Extension})|Hydroxyl|Protonated|{cid:number,name:string,sha256:string,conformer?:string,trans?:number[]})&{aliases?:string[],equivalence?:Compound['equivalence'],hydration?:{distance:number,count?:number,source:string}}
 const archive=(id:string)=>source(id+'.cif','https://files.rcsb.org/download/'+id+'.cif')
 
 async function prediction(id:string,ref:NonNullable<Selection['prediction']>){
@@ -49,7 +50,11 @@ async function prediction(id:string,ref:NonNullable<Selection['prediction']>){
 }
 
 async function reference(ref:Reference) {
-  if('pdb'in ref)return polymer(ref,await archive(ref.pdb))
+  if('pdb'in ref){
+    const raw=await archive(ref.pdb)
+    const {extension}=ref
+    return extension?extended({...ref,extension},raw,await archive(extension.tail.pdb)):polymer(ref,raw)
+  }
   if('template'in ref){
     const raw=await source(ref.template+'.cif','https://files.rcsb.org/ligands/download/'+ref.template+'.cif')
     return 'protonate'in ref?protonated(ref,raw):hydroxyl(ref,raw)
@@ -71,7 +76,7 @@ async function reference(ref:Reference) {
 for(const [id,ref] of Object.entries<Reference>(compounds)){
   const model=await reference(ref)
   if(model.sha256!==ref.sha256)throw Error('Recheck compound coordinates for '+ref.name)
-  molecules[id]={name:ref.name,aliases:ref.aliases,hydration:ref.hydration,...model}
+  molecules[id]={name:ref.name,aliases:ref.aliases,equivalence:ref.equivalence,hydration:ref.hydration,...model}
 }
 for(const [id,ref] of Object.entries(proteins) as [string,Selection][]){
   const entry=ref.pdb??id

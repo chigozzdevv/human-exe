@@ -1,3 +1,4 @@
+import { molarMass } from './composition.ts'
 import type { Selection } from './program.ts'
 import { compound,scene,type Compound } from './library.ts'
 import { interval } from '../measure.ts'
@@ -40,28 +41,17 @@ function region(key:string,regional?:Regional){
   return {label,...regional.series[id],time:regional.time}
 }
 
-const weights:Record<string,number>={C:12.011,H:1.008,N:14.007,O:15.999,S:32.06,CL:35.45,F:18.998,NA:22.99,P:30.974,CA:40.078,K:39.098}
-const valence:Record<string,number>={C:4,N:3,O:2,S:2}
 const moles:Record<string,number>={'mol/L':1,'mmol/L':1e-3,'µmol/L':1e-6,'nmol/L':1e-9,'pmol/L':1e-12}
 const grams:Record<string,number>={'g/dL':10,'g/L':1,'mg/dL':.01,'mg/L':1e-3,'µg/mL':1e-3,'µg/L':1e-6,'ng/mL':1e-6,'pg/mL':1e-9}
 const particlesPerFemtolitre=6.02214076e23*1e-15
 
-export function molarMass(model:Compound){
-  const elements=model.atoms.map(a=>String(a[0]))
-  let total=elements.reduce((m,k)=>m+weights[k],0)
-  if('pdb'in model){
-    const remaining=elements.map(k=>valence[k])
-    for(const [i,j,order] of model.bonds){remaining[i]-=order;remaining[j]-=order}
-    if(!remaining.every(n=>Number.isInteger(n)&&n>=0))throw Error('Unknown peptide valence')
-    total+=weights.H*remaining.reduce((s,v)=>s+v,0)
-  }
-  if(!Number.isFinite(total)||total<=0)throw Error('Missing molar mass for '+model.name)
-  return total
-}
+export { molarMass }
 
 export function moleculesPerFl(model:Compound,unit:string){
-  const factor=Object.hasOwn(moles,unit)?moles[unit]:Object.hasOwn(grams,unit)?grams[unit]/molarMass(model):0
-  if(!(factor>0))throw RangeError('A molecular count requires an absolute concentration')
+  const equivalence=model.equivalence
+  const factor=Object.hasOwn(moles,unit)?moles[unit]:Object.hasOwn(grams,unit)?grams[unit]/molarMass(model):
+    equivalence?.unit===unit?equivalence.pmol*moles['pmol/L']:0
+  if(!Number.isFinite(factor)||factor<=0)throw RangeError('A molecular count requires an absolute concentration')
   return factor*particlesPerFemtolitre
 }
 
@@ -148,6 +138,10 @@ export function chemicalSource(molecule:Compound) {
   if('cid'in molecule)return 'PubChem CID '+molecule.cid+
     (molecule.trans?' with the trans cyclohexane geometry modeled':
       molecule.protonate?' with modeled proton positions on the amines':molecule.template?' with a modeled hydroxyl group':'')
+  if('pdb'in molecule&&molecule.modeled){
+    const {template,cid}=molecule.modeled
+    return 'PDB '+molecule.pdb+' with a modeled lipid extension and a modeled terminus based on '+template+' · PubChem CID '+cid
+  }
   if('pdb'in molecule)return 'PDB '+molecule.pdb+(molecule.range?' residues '+molecule.range.join('–')+' with a modeled terminal oxygen':
     molecule.termini?' with '+molecule.termini.length+' modeled terminal oxygens':'')
   return 'PDB chemical component '+molecule.ccd
@@ -167,7 +161,9 @@ export function sampleText(v:Volume){
   const size=fl<.001?amount(fl*1e6)+' zL':fl<1?amount(fl*1e3)+' aL':amount(fl)+' fL'
   const number=count+' '+noun+(count===1?'':'s')
   const caption='The '+size+' sample rounds to '+number+'. '
-  const reference='Representative shape · '+model.name+'.'
+  const note=model.equivalence?.unit===unit?' The model uses '+model.equivalence.pmol+' pmol/L per '+unit+'.':''
+  const reference='Representative shape · '+model.name+'.'+note+
+    ('pdb'in model&&model.modeled?' The terminal residues and lipid extension are modeled.':'')
   if(!count)return measure+average+caption+'Ask “Show a single '+noun+'” to inspect '+model.name+' separately.'
   return measure+average+caption+reference+' Size and motion are illustrative.'
 }

@@ -34,6 +34,84 @@
     "name": "Paracetamol sulfate",
     "sha256": "2ed5a090e8d1734c7161d9403abc633ed11b83d02ffdc48c85d2f9bb1b685870"
   },
+  "semaglutide": {
+    "name": "Semaglutide",
+    "pdb": "7KI0",
+    "chains": [
+      "E"
+    ],
+    "extension": {
+      "tail": {
+        "pdb": "9Z2G",
+        "chain": "A",
+        "sequence": [
+          "GLY"
+        ],
+        "end": "acid"
+      },
+      "link": {
+        "residue": 20,
+        "spacers": 2,
+        "diacid": 18
+      },
+      "cid": 155557169,
+      "formula": "C187H291N45O59",
+      "inchiKey": "DLSWIYLPEUIQAV-CIIFZSTISA-N",
+      "citation": "https://cdn.who.int/media/docs/default-source/international-nonproprietary-names-%28inn%29/pl101.pdf#page=36"
+    },
+    "sha256": "273ecb6ce2163b5b2454b30cba9d679776306de3dbc6b16d642398a4e5da13cb"
+  },
+  "tirzepatide": {
+    "name": "Tirzepatide",
+    "pdb": "7RBT",
+    "chains": [
+      "F"
+    ],
+    "extension": {
+      "tail": {
+        "pdb": "1JRJ",
+        "chain": "A",
+        "sequence": [
+          "SER",
+          "GLY",
+          "ALA",
+          "PRO",
+          "PRO",
+          "PRO",
+          "SER"
+        ],
+        "end": "amide"
+      },
+      "link": {
+        "residue": 20,
+        "spacers": 2,
+        "diacid": 20
+      },
+      "cid": 166567236,
+      "formula": "C225H348N48O68",
+      "inchiKey": "BTSOGEDATSQOAF-MCNPHUAVSA-N",
+      "citation": "https://www.ema.europa.eu/en/documents/assessment-report/mounjaro-epar-public-assessment-report_en.pdf#page=12"
+    },
+    "sha256": "bc63b4596619bf404eb4bf0d22424373e523a5038a5470103e1301c063b5fe73"
+  },
+  "insulin": {
+    "name": "Human insulin",
+    "aliases": [
+      "insulin",
+      "regular human insulin"
+    ],
+    "pdb": "6SOF",
+    "chains": [
+      "G",
+      "H"
+    ],
+    "sha256": "fd44370e3300b2c5f82c1467887005ad8f086a51ad2a12fc95b85c7097707ec0",
+    "equivalence": {
+      "unit": "mU/L",
+      "pmol": 6,
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6501531/"
+    }
+  },
   "liraglutide": {
     "name": "Liraglutide",
     "pdb": "9Z2G",

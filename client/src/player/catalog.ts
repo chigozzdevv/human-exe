@@ -1,5 +1,5 @@
 import { bindingSite } from '../simulation/sites.ts'
-import { compound,credits } from '../simulation/molecular/library.ts'
+import { compoundCredits,credits } from '../simulation/molecular/library.ts'
 import { meals } from '../simulation/food/kernel.ts'
 import { pairedTracks } from '../simulation/recording.ts'
 import { checkTrack, ibuprofen, type Track } from '#simulation'
@@ -79,11 +79,7 @@ function bind(file: EventFile, recordings: Recordings): Entry {
   for (const track of tracks) checkTrack(track)
   if (playback.kind === 'recorded') validate(id, playback, tracks)
   const sources=playback.kind==='recorded'&&playback.molecular?credits(playback.molecular):{}
-  for(const solutes of [playback.solutes].flat())for(const k of Object.values(solutes??{})){
-    const model=compound(k)
-    if('cid'in model)sources['PubChem · '+model.name]='https://pubchem.ncbi.nlm.nih.gov/compound/'+model.cid
-    if('ccd'in model)sources[model.name+' · '+model.ccd]='https://www.rcsb.org/ligand/'+model.ccd
-  }
+  for(const solutes of [playback.solutes].flat())for(const k of Object.values(solutes??{}))compoundCredits(sources,k)
   if(playback.kind==='recorded'){
     const paths=[playback.pathway].flat()
     for(const key of [playback.binding,...Object.values(playback.poses??{}),...paths.map(p=>p?.binding)]){

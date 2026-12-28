@@ -20,6 +20,7 @@
   "terms": "nlmixr2lib 0.3.2.9000, GPL-2.0-or-later. Independently computed values. No R code redistributed.",
   "playback": {
     "kind": "recorded",
+    "solutes": {"2-0": "tirzepatide"},
     "recording": "medicines/diabetes/tirzepatide.json",
     "primary": "Fat mass",
     "binding": "7FIM",

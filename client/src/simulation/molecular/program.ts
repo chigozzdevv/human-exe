@@ -37,6 +37,7 @@ export interface Molecular extends Specimen {
   overlap?:Specimen & {phase:number,weight:number}
   weight:number
   levels:(number|null)[]
+  readings:string[]
   locked:boolean
   nativePhase?:number
   free?:string
@@ -64,7 +65,7 @@ function ramp(x:number,start:number,end:number){
   const t=Math.max(0,Math.min(1,(x-start)/(end-start)))
   return t*t*(3-2*t)
 }
-type Reading=(frame:Frame,state:Observation)=>{text:string,level:number|null}
+type Reading=(frame:Frame,state:Observation)=>{text:string,level:number|null,key?:string}
 function reading(run:RecordedRun,key:string):Reading {
   if(key.startsWith('circulating.')||key.startsWith('branch.')){
     const route=key.slice(key.indexOf('.')+1)
@@ -91,7 +92,7 @@ function reading(run:RecordedRun,key:string):Reading {
       if(!blood||product&&!blood.product||value==null||!Number.isFinite(blood.strength[channel]))throw RangeError('Missing vascular measurement '+region)
       const label=site===region?names[site as Site]+' vessels':names[site as Site]
       const text=label+' · '+(product?blood.product:blood.label)+' '+Number(value.toPrecision(4))+' '+blood.unit
-      return {level:blood.strength[channel],text}
+      return {level:blood.strength[channel],text,key:'region.'+channel}
     }
   }
   if(key==='selected'||key.startsWith('pool.')){
@@ -111,7 +112,7 @@ function reading(run:RecordedRun,key:string):Reading {
     const value=f.values[key]
     const level=value==null?null:high>low?(value-low)/(high-low):0
     const text=field.label+' '+(value==null?'unavailable':Number(value.toPrecision(4))+' '+field.unit)
-    return {level,text}
+    return {level,text,key}
   }
 }
 
@@ -261,7 +262,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     const free=!comparison&&script.compounds&&progress>=0&&progress<1?
       script.compounds[split?Math.max(0,slot-1):Math.floor(progress*script.compounds.length)]:undefined
     const molecular={...movement,chapter,protein:stage.protein,sequence,free,pair:comparison?.index,change,
-      levels:values.map(v=>v.level),locked:!!lock,nativePhase:frame.inspecting?undefined:focus?.phase?.(o.progress)}
+      readings:values.flatMap(v=>v.key?[v.key]:[]),levels:values.map(v=>v.level),locked:!!lock,nativePhase:frame.inspecting?undefined:focus?.phase?.(o.progress)}
     const islet=at==='islet'&&!o.hormone
     const hormone=islet?{organ:'pancreas' as const,activity:0,concentration:0}:o.hormone
     const focused=weight>.5

@@ -13,7 +13,15 @@ export interface Structure {
   charges?:number[][]
   sha256:string
 }
-export type Compound=Structure&{aliases?:string[],hydration?:{distance:number,count?:number,source:string}}&({cid:number,template?:string,protonate?:string[],conformer?:string,trans?:number[]}|{pdb:string,range?:number[],termini?:string[]}|{ccd:string})
+export type Compound=Structure&{
+  aliases?:string[]
+  hydration?:{distance:number,count?:number,source:string}
+  equivalence?:{unit:string,pmol:number,source:string}
+}&(
+  {cid:number,template?:string,protonate?:string[],conformer?:string,trans?:number[]}|
+  {pdb:string,range?:number[],termini?:string[],modeled?:{from:number,template:string,cid:number,citation:string}}|
+  {ccd:string}
+)
 export interface Protein extends Structure {
   reference:Reference
   id:string
@@ -79,6 +87,29 @@ export function compartment({environment}:Scene){
   }
 }
 
+export function compoundCredits(links:Record<string,string>,name:string){
+  const c=compound(name)
+  if(c.hydration){
+    links[c.name+' · Hydration']=c.hydration.source
+    links['PubChem · Water']='https://pubchem.ncbi.nlm.nih.gov/compound/962'
+  }
+  if(c.equivalence)links[c.name+' · Activity units']=c.equivalence.source
+  if('pdb'in c){
+    links[c.name+' · '+c.pdb]='https://www.rcsb.org/structure/'+c.pdb
+    if(c.modeled){
+      const {cid,template,citation}=c.modeled
+      links['Terminal template · '+template]='https://www.rcsb.org/structure/'+template
+      links[c.name+' · Composition']=citation
+      links[c.name+' · Chemical structure']='https://pubchem.ncbi.nlm.nih.gov/compound/'+cid
+    }
+  }else if('ccd'in c)links[c.name+' · '+c.ccd]='https://www.rcsb.org/ligand/'+c.ccd
+  else{
+    links['PubChem · '+c.name]='https://pubchem.ncbi.nlm.nih.gov/compound/'+c.cid
+    if(c.conformer)links['Conformer · '+c.name]='https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/'+c.conformer+'/SDF'
+    if(c.template)links['Template · '+c.template]='https://www.rcsb.org/ligand/'+c.template
+  }
+}
+
 export function credits(items:Selection|Selection[]){
   const links:Record<string,string>={}
   const selections=Array.isArray(items)?items:[items]
@@ -95,20 +126,7 @@ export function credits(items:Selection|Selection[]){
     else links['PDB '+model.id]='https://www.rcsb.org/structure/'+model.id
     if(model.membrane)links['UniProt · '+model.membrane.source]='https://www.uniprot.org/uniprotkb/'+model.membrane.source
     if(script.partition)links['Clearance reference']=lookup(branches,script.partition).source
-    for(const name of [...script.compounds??[],...script.isolates??[]]){
-      const c=compound(name)
-      if(c.hydration){
-        links[c.name+' · Hydration']=c.hydration.source
-        links['PubChem · Water']='https://pubchem.ncbi.nlm.nih.gov/compound/962'
-      }
-      if('pdb'in c)links[c.name+' · '+c.pdb]='https://www.rcsb.org/structure/'+c.pdb
-      else if('ccd'in c)links[c.name+' · '+c.ccd]='https://www.rcsb.org/ligand/'+c.ccd
-      else {
-        links['PubChem · '+c.name]='https://pubchem.ncbi.nlm.nih.gov/compound/'+c.cid
-        if(c.conformer)links['Conformer · '+c.name]='https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/'+c.conformer+'/SDF'
-        if(c.template)links['Template · '+c.template]='https://www.rcsb.org/ligand/'+c.template
-      }
-    }
+    for(const name of [...script.compounds??[],...script.isolates??[]])compoundCredits(links,name)
   }
   return links
 }

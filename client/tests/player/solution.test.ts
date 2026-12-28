@@ -4,6 +4,7 @@ import { reply,interpret } from '#assistant'
 import { library,resolve } from '#events'
 import { session,type Body } from '#player'
 import { compound } from '../../src/simulation/molecular/library.ts'
+import { chemicalFormula } from '../../src/simulation/molecular/composition.ts'
 import { chemicalSource,molarMass,moleculesPerFl,sampleText,volumeSampler } from '../../src/simulation/molecular/solution.ts'
 import { specimenLayout } from '../../src/viewer/molecular/solution.ts'
 import type { Vector3 } from 'three'
@@ -74,7 +75,7 @@ test('a fixed volume per signal survives time travel, body selection and saved s
       assert.equal(p.current().volume,undefined,label)
     }
   }
-  assert.ok(events.size>=83&&preparations.size>=86&&fields>=998&&regional>690)
+  assert.ok(events.size>=86&&preparations.size>=89&&fields>=1004&&regional>690)
   t.diagnostic(JSON.stringify({events:events.size,preparations:preparations.size,fields,regional,empty}))
 })
 
@@ -187,5 +188,85 @@ test('a metabolic product at a named enzyme follows its own measured field',()=>
     reply(p,'Show me a sample of D3G in the liver',0)
     assert.equal(p.current().volume?.value,view.medicine!.at['met.liver'])
     assert.notEqual(p.current().volume?.value,view.medicine!.at.liver)
+  }
+})
+test('modeled peptide extensions retain the molecular formula and every atom is linked',()=>{
+  for(const [key,formula,atoms,kept] of [
+    ['semaglutide','C187H291N45O59',291,236],
+    ['tirzepatide','C225H348N48O68',341,246],
+    ['insulin','C257H383N65O77S6',405,405],
+  ] as const){
+    const p=compound(key)
+    assert.ok('pdb'in p)
+    assert.equal(chemicalFormula(p),formula)
+    assert.equal(p.atoms.length,atoms)
+    assert.equal(p.modeled?.from??p.atoms.length,kept)
+    const graph=p.atoms.map(()=>new Set<number>())
+    const distance=(i:number,j:number)=>Math.hypot(...[1,2,3].map(k=>+p.atoms[i][k]-+p.atoms[j][k]))
+    for(const [i,j]of p.bonds){
+      assert.ok(distance(i,j)>.9&&distance(i,j)<2.2)
+      graph[i].add(j)
+      graph[j].add(i)
+    }
+    const found=new Set([0])
+    for(const i of found)for(const j of graph[i])found.add(j)
+    assert.equal(found.size,p.atoms.length)
+    for(let i=kept;i<atoms;i++)for(let j=0;j<i;j++){
+      if(graph[i].has(j)||[...graph[i]].some(n=>graph[n].has(j)))continue
+      assert.ok(distance(i,j)>2.399,'Extension collision in '+key)
+    }
+    for(const body of ['female','male']as const){
+      const player=open(key==='insulin'?'regular-human-insulin':key,body)
+      player.seek(7)
+      const before=player.snapshot()
+      reply(player,'Show me a molecular sample',0)
+      assert.equal(player.current().volume?.name,key)
+      if(key==='insulin')assert.match(reply(player,'How was this calculated?',0),/6 pmol\/L/)
+      reply(player,'Show me one molecule',0)
+      assert.equal(player.current().solute?.name,key)
+      assert.ok(reply(player,'What is the chemical formula?',0).includes(formula))
+      if(p.modeled)assert.match(reply(player,'Where does the structure come from?',0),/modeled lipid extension/)
+      reply(player,'Go back',0)
+      assert.deepEqual(player.snapshot(),before)
+    }
+  }
+  assert.equal(chemicalFormula(compound('sodium')),'Na+')
+  assert.equal(moleculesPerFl(compound('insulin'),'mU/L'),6*moleculesPerFl(compound('insulin'),'pmol/L'))
+  assert.throws(()=>moleculesPerFl(compound('semaglutide'),'mU/L'))
+})
+
+test('a contextual sample stays on its linked substance and compartment',()=>{
+  for(const body of ['female','male']as const){
+    const p=open('ethanol',body)
+    p.seek(9)
+    const original=p.snapshot()
+    for(const [chapter,key] of [['ALDH2','4-0'],['NMDA receptor','1-0'],['alcohol dehydrogenase','2-0']]){
+      reply(p,'Show me '+chapter,0)
+      const value=p.current().values[key]
+      reply(p,'Show me a molecular sample here',0)
+      assert.equal(p.current().volume?.key,key)
+      assert.equal(p.current().volume?.value,value)
+      reply(p,'Go back',0)
+      assert.deepEqual(p.snapshot(),original)
+    }
+    reply(p,'Show me alcohol dehydrogenase',0)
+    assert.match(reply(p,'How many molecules of acetaldehyde are here?',0),/Liver acetaldehyde/)
+    assert.equal(p.current().volume,undefined)
+    reply(p,'Replay the acetaldehyde sample here at half speed',0)
+    assert.equal(p.current().volume?.key,'4-0')
+    assert.equal(p.current().rate,.5)
+    const d=open('dapagliflozin',body)
+    d.seek(12)
+    reply(d,'Show me UGT1A9',0)
+    reply(d,'Show a sample of D3G here',0)
+    assert.equal(d.current().volume?.key,'region.met.liver')
+    const a=open('paracetamol',body)
+    a.seek(5)
+    reply(a,'Show me NAPQI',0)
+    assert.match(reply(a,'Show me a sample here',0),/no concentration for NAPQI/)
+    assert.equal(a.current().volume,undefined)
+    reply(a,'Show me this molecule',0)
+    assert.equal(a.current().solute?.name,'napqi')
+    assert.match(reply(a,'What is the formula?',0),/C8H7NO2/)
   }
 })
