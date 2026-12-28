@@ -41,6 +41,13 @@ export function arrival(body:Body,spec:Pathway){
   })
 }
 
+export function tracerChannels(v:Readout['labels'],second:boolean,selected:string){
+  const main=second?v.second:v.plasma??v.arterial??v.glucose??v.lipid??v.amino
+  const alternate=!v.second?[v.secondary,v.tertiary].find(f=>f?.key===selected):undefined
+  const product=second?v.secondary:alternate??v.product??v.insulin??v.other
+  return {main,product}
+}
+
 export function circulation(spec:Pathway,run:RecordedRun,released?:number[],products?:number[]) {
   const unit=secondsPerUnit(run),time=run.time.map(t=>(t-run.start)*unit)
   const route=inlet(spec)
@@ -93,10 +100,8 @@ export function circulation(spec:Pathway,run:RecordedRun,released?:number[],prod
   const converted=observed(spec.vessels?.product)
   return (body:Body,d:Readout,second:boolean,selected:string):Concentrations=>{
     const v=d.labels
-    const main=second?v.second:v.plasma??v.arterial??v.glucose??v.lipid??v.amino
+    const {main,product}=tracerChannels(v,second,selected)
     if(!main)return {levels:new Float32Array(models[body].length),unavailable:true}
-    const alternate=!v.second?[v.secondary,v.tertiary].find(f=>f?.key===selected):undefined
-    const product=second?v.secondary:alternate??v.product??v.insulin??v.other
     const t=d.model?(d.source-run.start)*unit:time[run.index(d.source)]
     const parent=measured?.(body,t)??distribute(body,route,signal(main),t,d.model?delivery(v,second):undefined)
     const origin=product===v.insulin?'splenic':product===v.other?route:'hepatic'

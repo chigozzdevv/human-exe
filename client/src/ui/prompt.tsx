@@ -1,6 +1,7 @@
 import { tourHelp } from '../assistant/tour.ts'
 import { recordingHelp } from '../assistant/recording.ts'
 import { directedView,returning } from '../assistant/reply.ts'
+import { asksWhere } from '../assistant/orientation.ts'
 import { sampleRequest } from '../assistant/solution.ts'
 import { requestedPlace } from '../simulation/activity.ts'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -165,7 +166,8 @@ export function Prompt() {
     } else if (info) {
       const {mode,frame,player} = state()
       if (mode !== 'readings') respond(identify(view()))
-      else if (frame.volume||frame.solute) respond(reply(player,command,performance.now()))
+      else if (frame.volume||frame.solute||asksWhere(command))
+        respond(reply(player,command,performance.now()))
       else if (player.event.depiction) {
         respond(player.event.depiction.sample(frame).detail)
       } else if (player.event.journey) {

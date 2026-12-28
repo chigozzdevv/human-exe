@@ -1,4 +1,5 @@
 import { directedSites } from '../simulation/sites.ts'
+import { orientation } from './orientation.ts'
 import { sampleAnswer } from './solution.ts'
 import { inspectAtoms,molecularAnswer } from './molecular.ts'
 import { identifyStructure,molecularRequest } from '../simulation/molecular/terms.ts'
@@ -87,8 +88,11 @@ export function reply(player: Player, raw: string, now: number): string {
     player.clock.speed(rate, now)
     return 'Film speed is ' + rate + '×. Press Play to continue.'
   }
-  const response=sampleAnswer(player,text,now)??inspectAtoms(player,text)??molecularAnswer(text,frame,event.depiction?.sample(frame))
+  const response=sampleAnswer(player,text,now)??inspectAtoms(player,text)
   if(response)return response
+  const state=event.depiction?.sample(frame)
+  const explanation=molecularAnswer(text,frame,state)??orientation(text,event,frame,state)
+  if(explanation)return explanation
   const route=passage(player,text,now)
   if(route)return route
   if (event.track) return answerRecording(player, text, now)
