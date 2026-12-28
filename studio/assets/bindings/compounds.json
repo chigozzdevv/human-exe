@@ -354,6 +354,143 @@
     "name": "β-D-Fructofuranose",
     "sha256": "5531d98245591c91b5c5a49fe49b5067247c3a9849b9a5875fbd169a91eec40e"
   },
+  "acarbose": {
+    "name": "α-Acarbose",
+    "aliases": [
+      "acarbose",
+      "alpha acarbose"
+    ],
+    "pdb": "2QMJ",
+    "chains": [
+      "C"
+    ],
+    "sha256": "def57b010d2a41128036464c402d2a7852965cde9d225c337b74bf90a1ccf4db"
+  },
+  "nad": {
+    "name": "NAD (oxidized)",
+    "aliases": [
+      "nad+",
+      "nicotinamide adenine dinucleotide"
+    ],
+    "ccd": "NAD",
+    "sha256": "f202c206d06c8aafa01516df17e91d21a6c60ed1a02f815e60bca00d12a62439"
+  },
+  "magnesium": {
+    "name": "Magnesium ion",
+    "aliases": [
+      "Mg²⁺",
+      "Mg2+"
+    ],
+    "ccd": "MG",
+    "sha256": "c1c3698e836037db70f9997dcc24c7bdafafd82826229efd65c1704894387ed9",
+    "hydration": {
+      "distance": 2.07,
+      "source": "https://www.mdpi.com/2673-8015/2/3/14"
+    }
+  },
+  "zinc": {
+    "name": "Zinc ion",
+    "aliases": [
+      "Zn²⁺",
+      "Zn2+"
+    ],
+    "ccd": "ZN",
+    "sha256": "4262fbb5660bbf47f8f84df413f17f0fd4450883ab7e0ace57ee50250f70a579",
+    "hydration": {
+      "distance": 2.09,
+      "source": "https://www.mdpi.com/2673-8015/2/3/14"
+    }
+  },
+  "pap": {
+    "name": "3′-Phosphoadenosine 5′-phosphate",
+    "aliases": [
+      "PAP",
+      "adenosine 3 5 diphosphate"
+    ],
+    "ccd": "A3P",
+    "sha256": "42d755b1b9c3c1e0e01a5b3680e1de8107567de0e7d80682c7fd57de3dcc96ab"
+  },
+  "nadp": {
+    "name": "NADP (oxidized)",
+    "aliases": [
+      "NADP+",
+      "nicotinamide adenine dinucleotide phosphate"
+    ],
+    "ccd": "NAP",
+    "sha256": "6a1240250770b1d2159caf10db477454f2c4d654d77a25346d6a7a68ff8fbbc4"
+  },
+  "gsh": {
+    "name": "Glutathione",
+    "aliases": [
+      "reduced glutathione"
+    ],
+    "ccd": "GSH",
+    "sha256": "963f3449d2cea32474908415f666e05e0943aa3712ef56a1417e4a6d94b926f1"
+  },
+  "histamine": {
+    "name": "Histamine",
+    "ccd": "HSM",
+    "sha256": "d1f195edc1274f06d19d86230f09d5330cbdadcc7aa444fb48e08473154b946b"
+  },
+  "mes-adp": {
+    "name": "2-Methylthio-ADP",
+    "aliases": [
+      "2MeSADP",
+      "2 methylthio adp"
+    ],
+    "ccd": "6AD",
+    "sha256": "890e1e1a3dff78786877fb66f13ed0843232e277daf7df40552fb81797bae2c8"
+  },
+  "lte4": {
+    "name": "Leukotriene E₄",
+    "aliases": [
+      "leukotriene e4"
+    ],
+    "ccd": "A1D7P",
+    "sha256": "9cd1fabab1d7b506a8f93f8f188cf384bc3063bb3b5fa94e6b3891a3abf3c23a"
+  },
+  "erythromycin": {
+    "name": "Erythromycin A",
+    "aliases": [
+      "erythromycin"
+    ],
+    "ccd": "ERY",
+    "sha256": "e6ce27641736ed7dbede6d175dbc1c90a0552593f611b698862fd471be105904"
+  },
+  "ip3": {
+    "name": "Inositol 1,4,5-trisphosphate",
+    "aliases": [
+      "inositol trisphosphate"
+    ],
+    "ccd": "I3P",
+    "sha256": "b3cd3a87994352aac5a9b78b8e8563d1e8cf5511f3cde5ee54f131d35123c82c"
+  },
+  "fluoroglucose": {
+    "name": "Fluorinated glucose analogue",
+    "aliases": [
+      "fluoroglucose"
+    ],
+    "ccd": "A1EFW",
+    "sha256": "cd4dfb7fb8565c635ac0e5be7a2ddf2a6d70966b5d6ea934e374f02be2fb60ca"
+  },
+  "glutamic-acid": {
+    "name": "L-Glutamic acid",
+    "aliases": [
+      "glutamic acid"
+    ],
+    "ccd": "GLU",
+    "sha256": "99fa19054d31b07e7101b33ad9cc847cc6a209da60de279aed5e6a9236bb6da4"
+  },
+  "adenosine": {
+    "name": "Adenosine",
+    "cid": 60961,
+    "sha256": "5e19471c0f2e26f62e39346309f331f28c7eea5edd5ee5c069bf226f003265f3"
+  },
+  "atorvastatin": {
+    "name": "Atorvastatin",
+    "cid": 60823,
+    "sha256": "ce6a2da254e9ebd2a5a5b91217acfedde4331d56e29386eb08ff118dbcfc4ae5"
+  },
   "maltose": {
     "cid": 6255,
     "name": "Maltose",

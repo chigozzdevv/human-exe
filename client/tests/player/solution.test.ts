@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { reply,interpret } from '#assistant'
 import { library,resolve } from '#events'
 import { session,type Body } from '#player'
-import { compound } from '../../src/simulation/molecular/library.ts'
+import { protein,compound } from '../../src/simulation/molecular/library.ts'
 import { chemicalFormula } from '../../src/simulation/molecular/composition.ts'
 import { chemicalSource,molarMass,moleculesPerFl,sampleText,volumeSampler } from '../../src/simulation/molecular/solution.ts'
 import { specimenLayout } from '../../src/viewer/molecular/solution.ts'
@@ -268,5 +268,89 @@ test('a contextual sample stays on its linked substance and compartment',()=>{
     reply(a,'Show me this molecule',0)
     assert.equal(a.current().solute?.name,'napqi')
     assert.match(reply(a,'What is the formula?',0),/C8H7NO2/)
+  }
+})
+test('a deposited component keeps its coordinates and cannot be used to infer a chemical formula or a count',()=>{
+  const unique=new Set<string>()
+  const linked=new Set<string>()
+  for(const [id,entry]of library)for(const i of entry.tracks.keys())for(const body of ['female','male']as const){
+    const p=open(id,body,i)
+    const list=p.event.specimens!
+    const available=new Set(list.filter(s=>s.model.deposit).map(s=>s.name))
+    const signals=p.event.depiction?.bindingSignals
+    const views=Object.keys(p.event.views).filter(key=>/^(protein\d*|binding|receptor|adenosine|cyp)$/.test(key))
+    for(const view of views)for(const key of view==='binding'&&signals?.size?new Set([p.current().signal,...signals.keys()]):[p.current().signal]){
+      p.signal(key)
+      const guide=p.event.depiction?.guide?.(body)
+      if(guide&&!Object.hasOwn(guide.places,view))continue
+      p.inspect(view)
+      const answer=reply(p,'Isolate the bound ligand',0)
+      const pose=p.current().solute
+      if(!pose){p.restore();continue}
+      const {model,name}=pose,deposit=model.deposit!
+      assert.ok(answer.includes('PDB '+deposit.source))
+      assert.ok(available.has(name)||unique.has(name))
+      available.delete(name)
+      if(name.startsWith('component-')){
+        const ref=protein(name.slice(10))
+        assert.deepEqual(model.atoms,ref.atoms.slice(0,ref.count))
+      }
+      assert.ok(model.bonds.every(([a,b])=>a<model.atoms.length&&b<model.atoms.length))
+      assert.throws(()=>chemicalFormula(model))
+      assert.throws(()=>moleculesPerFl(model,'mol/L'))
+      assert.match(reply(p,'What is the molecular formula?',0),/may omit atoms/)
+      unique.add(name)
+      const response=reply(p,'Show me the free molecule',0)
+      if(deposit.chemical){
+        linked.add(name)
+        assert.equal(p.current().solute?.name,deposit.chemical)
+        assert.equal(p.current().clip?.deposit,name)
+        reply(p,'Show me the deposited atoms',0)
+        assert.equal(p.current().solute?.name,name)
+      }else{
+        assert.match(response,/no matching/)
+        assert.equal(p.current().solute?.name,name)
+      }
+      p.restore()
+    }
+    assert.deepEqual([...available],[],id+' '+i+' '+body)
+  }
+  assert.ok(unique.size>=132)
+  assert.ok(linked.size>=119)
+})
+
+test('the selected enzyme stays paired with its cofactor after saving and reopening',()=>{
+  for(const body of ['female','male']as const){
+    const p=open('ethanol',body)
+    p.seek(5)
+    const before=p.snapshot()
+    reply(p,'Show me ALDH2',0)
+    assert.match(reply(p,'Isolate the cofactor',0),/Magnesium and NAD⁺.*coordination/)
+    reply(p,'Show me the free molecule',0)
+    const snap=p.snapshot()
+    const restored=session(p.event,snap.plan,snap)
+    assert.equal(restored.current().solute?.name,'nad')
+    assert.match(reply(restored,'Isolate the bound ligand',0),/PDB 1O00/)
+    restored.restore()
+    assert.deepEqual(restored.snapshot(),before)
+    const bad=structuredClone(snap)
+    bad.position.clip!.deposit='component-2QMJ'
+    assert.throws(()=>session(p.event,snap.plan,bad))
+  }
+})
+
+test('an intact inhibitor, rearranged oligosaccharide and empty enzyme stay distinct',()=>{
+  for(const body of ['female','male']as const){
+    const p=open('acarbose',body)
+    p.inspect('binding')
+    assert.match(reply(p,'Isolate the bound ligand',0),/Acarbose-derived oligosaccharide.*1B2Y/)
+    assert.match(reply(p,'Show me the free molecule',0),/no matching/)
+    p.inspect('protein')
+    assert.match(reply(p,'Isolate the bound ligand',0),/α-Acarbose.*2QMJ/)
+    assert.match(reply(p,'Show me the free molecule',0),/α-Acarbose · PDB 2QMJ/)
+    assert.equal(p.current().solute?.name,'acarbose')
+    p.inspect('protein2')
+    assert.match(reply(p,'Isolate the bound ligand',0),/No deposited/)
+    assert.equal(p.current().solute,undefined)
   }
 })

@@ -36,7 +36,7 @@ interface Position {
   pose: Pose
   view: string | null
   chart: boolean
-  clip: { chapter: string, end: number } | null
+  clip: { chapter: string, end: number, deposit?:string } | null
 }
 export interface Playback extends Position {
   run: Run

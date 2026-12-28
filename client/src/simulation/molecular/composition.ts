@@ -1,9 +1,10 @@
 import type { Compound } from './library.ts'
 
-const weights:Record<string,number>={C:12.011,H:1.008,N:14.007,O:15.999,S:32.06,CL:35.45,F:18.998,NA:22.99,P:30.974,CA:40.078,K:39.098}
+const weights:Record<string,number>={C:12.011,H:1.008,N:14.007,O:15.999,S:32.06,CL:35.45,F:18.998,NA:22.99,P:30.974,CA:40.078,K:39.098,MG:24.305,ZN:65.38}
 const valence:Record<string,number>={C:4,N:3,O:2,S:2}
 
 function composition(model:Compound){
+  if(model.deposit)throw Error('A deposited selection can omit atoms')
   const elements=model.atoms.map(a=>String(a[0]))
   const counts:Record<string,number>={}
   for(const e of elements){

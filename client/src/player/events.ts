@@ -133,7 +133,7 @@ function recorded(entry:Entry,selection:number,definition:import('./experience.t
   return {
     previous:molecular||brain?()=>recorded(entry,selection,{...definition,molecular:undefined},!molecular):undefined,
     ...anatomy(run, scene), depiction, id, selection, regions: definition.regions, track, entry, route: entry.route, references: ['female', 'male'],
-    specimens:structures(solutes,molecular),
+    specimens:structures(solutes,molecular,[site?.id,...Object.values(definition.poses??{})]),
     name: entry.name, signals, solutes, initialSignal, model: () => run,
     views, chapters, replayThrough,
     direct({ seconds }) {

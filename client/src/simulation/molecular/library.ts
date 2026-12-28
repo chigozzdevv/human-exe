@@ -15,6 +15,7 @@ export interface Structure {
 }
 export type Compound=Structure&{
   aliases?:string[]
+  deposit?:{source:string,reference:Reference,target:string,chemical?:string,coordination?:number[][]}
   hydration?:{distance:number,count?:number,source:string}
   equivalence?:{unit:string,pmol:number,source:string}
 }&(
@@ -23,6 +24,7 @@ export type Compound=Structure&{
   {ccd:string}
 )
 export interface Protein extends Structure {
+  group?:{name:string,chemical?:string,others?:string[]}
   reference:Reference
   id:string
   link?:string
@@ -125,6 +127,10 @@ export function credits(items:Selection|Selection[]){
     if(model.link)links[model.id]=model.link
     else links['PDB '+model.id]='https://www.rcsb.org/structure/'+model.id
     if(model.membrane)links['UniProt · '+model.membrane.source]='https://www.uniprot.org/uniprotkb/'+model.membrane.source
+    if(model.group&&!script.omitLigand){
+      if(model.group.chemical)compoundCredits(links,model.group.chemical)
+      for(const other of model.group.others??[])compoundCredits(links,other)
+    }
     if(script.partition)links['Clearance reference']=lookup(branches,script.partition).source
     for(const name of [...script.compounds??[],...script.isolates??[]])compoundCredits(links,name)
   }

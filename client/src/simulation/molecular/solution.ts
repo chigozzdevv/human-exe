@@ -1,6 +1,8 @@
 import { molarMass } from './composition.ts'
 import type { Selection } from './program.ts'
-import { compound,scene,type Compound } from './library.ts'
+import { bindingSite,type BindingSite } from '../sites.ts'
+import { sourceLabel } from './reference.ts'
+import { compound,scene,protein,type Protein,type Compound } from './library.ts'
 import { interval } from '../measure.ts'
 import type { Readings,Run,Signals } from '../types.ts'
 
@@ -48,6 +50,7 @@ const particlesPerFemtolitre=6.02214076e23*1e-15
 export { molarMass }
 
 export function moleculesPerFl(model:Compound,unit:string){
+  if(model.deposit)throw RangeError('A deposited selection cannot stand in for a complete chemical structure')
   const equivalence=model.equivalence
   const factor=Object.hasOwn(moles,unit)?moles[unit]:Object.hasOwn(grams,unit)?grams[unit]/molarMass(model):
     equivalence?.unit===unit?equivalence.pmol*moles['pmol/L']:0
@@ -55,20 +58,57 @@ export function moleculesPerFl(model:Compound,unit:string){
   return factor*particlesPerFemtolitre
 }
 
-export function structures(solutes?:Solutes,program?:Selection){
-  const names=new Set(Object.values(solutes??{}))
-  if(program)for(const anchor of [program,...program.then??[]]){
-    for(const step of [anchor,...anchor.next??[]]){
-      const {compounds=[],isolates=[]}=scene(step.scene)
-      for(const key of [...compounds,...isolates])names.add(key)
-    }
-  }
-  return [...names].map(name=>({name,model:compound(name)}))
+type Specimen={name:string,model:Compound}
+
+function coordinateSet(name:string,model:Protein|BindingSite):Specimen{
+  const {id,sha256,count,reference}=model
+  if(!count||count>model.atoms.length)throw Error('Missing deposited atoms for '+id)
+  const atoms=model.atoms.slice(0,count)
+  const bonds=model.bonds.filter(([a,b])=>a<count&&b<count)
+  const coordination=('target'in model?model.metal:model.coordination)?.filter(([a,b])=>a<count&&b<count)
+  const group='target'in model?model:model.group
+  if(!group)throw Error('Unnamed deposit '+id)
+  const target='target'in model?model.target:model.name
+  const chemical='target'in model?model.compound:model.group?.chemical
+  const deposit={source:id,reference,target,chemical,coordination}
+  return {name,model:{name:group.name,pdb:id,sha256,atoms,bonds,deposit}}
 }
 
-type Specimen=ReturnType<typeof structures>[number]
+export function structures(solutes?:Solutes,program?:Selection,binding:(string|undefined)[]=[]):Specimen[]{
+  const names=new Set(Object.values(solutes??{}))
+  const coordinates=new Map<string,Specimen>()
+  const comparisons=new Set<string>()
+  for(const id of binding){
+    const site=bindingSite(id)
+    if(!site)continue
+    if(site.compound)comparisons.add(site.compound)
+    const name='bound-'+site.id
+    coordinates.set(name,coordinateSet(name,site))
+  }
+  if(program)for(const anchor of [program,...program.then??[]]){
+    for(const step of [anchor,...anchor.next??[]]){
+      const {compounds=[],isolates=[],structure,omitLigand}=scene(step.scene)
+      for(const key of [...isolates,...compounds])names.add(key)
+      const model=protein(structure)
+      if(!model.count||omitLigand)continue
+      if(model.group?.chemical)comparisons.add(model.group.chemical)
+      for(const other of model.group?.others??[])comparisons.add(other)
+      const name='component-'+structure
+      coordinates.set(name,coordinateSet(name,model))
+    }
+  }
+  for(const key of comparisons)names.add(key)
+  return [...[...names].map(name=>({name,model:compound(name)})),...coordinates.values()]
+}
+
 export function isolated(chapter?:string,list?:Specimen[]){
   if(chapter?.startsWith('solute-'))return list?.find(x=>x.name===chapter.slice(7))
+}
+
+export function comparison(chapter:string,deposit:string,list?:Specimen[]){
+  const model=isolated(chapter,list)
+  const source=list?.find(item=>item.name===deposit)
+  return !!model&&!!source&&source.model.deposit?.chemical===model.name
 }
 
 export function sampleKey(chapter:string|undefined,solutes?:Solutes){
@@ -148,6 +188,15 @@ export function chemicalSource(molecule:Compound) {
 }
 
 export function singleText({model}:Specimen){
+  if(model.deposit){
+    const {source,reference,target,chemical,coordination}=model.deposit
+    const n=model.atoms.length
+    return model.name+' · '+target+' · PDB '+source+'. '+
+      (n===1?'One deposited atom is shown. ':n+' deposited atoms retain their relative positions. ')+
+      (coordination?.length?'Cyan dots show metal coordination. ':'')+
+      'Unresolved atoms are omitted. '+sourceLabel(reference)+
+      (chemical?' Ask for the free molecule to compare with '+compound(chemical).name+'.':'')
+  }
   return model.name+' · '+chemicalSource(model)+'. One representative structure is magnified here. '+
     (model.hydration?'The surrounding water molecules illustrate hydration. ':'')+'This view is independent of concentration.'
 }

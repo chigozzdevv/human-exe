@@ -12,7 +12,7 @@ const evidence=/^(?:is (?:this|that|it) (?:real|accurate|measured|an? (?:real |m
 
 const atomic=/^(?:(?:show|find|inspect|highlight|focus on|zoom in on|zoom into|take me to)(?: me)? )?(?:the )?(?:closest atoms?|closest (?:pair|contact)|atoms|atomic contact|atomic detail|active residue|contact atoms|contact pair|interacting atoms|coordinating atoms|highlighted residue|highlighted atoms|binding contact)$/
 
-function activeReference(f:Frame){
+export function activeReference(f:Frame){
   if(f.run.track)return
   const place=coffeePlace(f)
   if(place==='cyp')return 'cyp'

@@ -1,3 +1,4 @@
+import { comparison as paired } from '../simulation/molecular/solution.ts'
 import { replayRange } from './replay.ts'
 import type { Experience } from '#events'
 import type { Run } from '#simulation'
@@ -26,10 +27,11 @@ export function persistence(event: Experience, plan: Plan, run: Run, cut: Film, 
         Math.abs(panX) > 2 || Math.abs(panY) > 2 || zoom < 0.5 || zoom > 35 ||
         film < 0 || film > cut.seconds || ![0.5, 1, 2].includes(rate) ||
         (comparison !== null && (event.track || ![3, 8].includes(comparison))) ||
+        (clip?.deposit!==undefined&&(typeof clip.chapter!=='string'||!paired(clip.chapter,clip.deposit,event.specimens))) ||
         (clip !== null && (!range || clip.end !== range.end || film < range.start || film > range.end)))
       throw RangeError('Invalid saved position')
     return { body, signal, pose: Object.freeze({ yaw, pitch, zoom, ...pose.atomic?{atomic:true}:{}, ...(panX || panY ? { panX, panY } : {}) }), view, chart, film, rate, run,
-      clip: clip && Object.freeze({ chapter: clip.chapter, end: clip.end }),
+      clip: clip && Object.freeze({ chapter: clip.chapter, end: clip.end, ...clip.deposit?{deposit:clip.deposit}:{} }),
       comparison: comparison == null || event.track ? null : event.model(comparison, horizon) }
   }
   function upgrade(saved:Snapshot,prior:Experience) {
@@ -42,7 +44,7 @@ export function persistence(event: Experience, plan: Plan, run: Run, cut: Film, 
       const range=replayRange(event,cut,clip.chapter,body)
       if(!range)throw RangeError('Recording no longer includes this chapter')
       film=Math.max(range.start,Math.min(range.end,film))
-      return {...position,film,clip:Object.freeze({chapter:clip.chapter,end:range.end})}
+      return {...position,film,clip:Object.freeze({...clip,end:range.end})}
     }
     return {position:convert(old.position),mark:old.mark&&convert(old.mark)}
   }

@@ -720,7 +720,7 @@
     "explanation": "The Na⁺/K⁺ pump maintains the sodium gradient needed for tubular reabsorption. This inward-facing state shows three sodium ions at the transport sites.",
     "evidence": "PDB 7E21 supplies the human pump with a nucleotide analogue omitted. Local site occupancy is independent of the blood sodium curve. This extreme sodium challenge is a simulation only. Do not reproduce it.",
     "source": "https://www.rcsb.org/structure/7E21",
-    "isolates": ["sodium"]
+    "isolates": ["sodium", "water"]
   },
   "potassiumPump": {
     "title": "Potassium-bound pump",
@@ -1350,6 +1350,7 @@
     "mode": "binding",
     "environment": "extracellular",
     "structure": "2QMJ",
+    "isolates": ["acarbose"],
     "section": "Intestinal surface",
     "aliases": ["acarbose", "brush border enzyme", "alpha glucosidase", "maltase inhibition", "acarbose inhibition"],
     "explanation": "Acarbose fits into the carbohydrate-binding site of maltase-glucoamylase at the intestinal surface. Inhibiting this and other digestive enzymes can delay glucose release from starch.",

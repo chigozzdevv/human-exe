@@ -1,4 +1,4 @@
-import { bindingSite } from '../simulation/sites.ts'
+import { bindingSite,directedSites } from '../simulation/sites.ts'
 import { compoundCredits,credits } from '../simulation/molecular/library.ts'
 import { meals } from '../simulation/food/kernel.ts'
 import { pairedTracks } from '../simulation/recording.ts'
@@ -80,13 +80,14 @@ function bind(file: EventFile, recordings: Recordings): Entry {
   if (playback.kind === 'recorded') validate(id, playback, tracks)
   const sources=playback.kind==='recorded'&&playback.molecular?credits(playback.molecular):{}
   for(const solutes of [playback.solutes].flat())for(const k of Object.values(solutes??{}))compoundCredits(sources,k)
-  if(playback.kind==='recorded'){
-    const paths=[playback.pathway].flat()
-    for(const key of [playback.binding,...Object.values(playback.poses??{}),...paths.map(p=>p?.binding)]){
-      const site=bindingSite(key)
-      const source=site?.plane?.source??site?.membrane?.source
-      if(source)sources['UniProt · '+source]='https://www.uniprot.org/uniprotkb/'+source
-    }
+  const bindings=playback.kind==='recorded'?
+    [playback.binding,...Object.values(playback.poses??{}),...[playback.pathway].flat().map(p=>p?.binding)]:
+    Object.values(directedSites)
+  for(const key of bindings){
+    const site=bindingSite(key)
+    if(site?.compound)compoundCredits(sources,site.compound)
+    const source=site?.plane?.source??site?.membrane?.source
+    if(source)sources['UniProt · '+source]='https://www.uniprot.org/uniprotkb/'+source
   }
   return { ...entry,refs:{...entry.refs,...sources},tracks }
 }

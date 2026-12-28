@@ -1,5 +1,12 @@
 {
   "1HSZ": {
+    "group": {
+      "name": "Zinc and NAD⁺",
+      "chemical": "nad",
+      "others": [
+        "zinc"
+      ]
+    },
     "name": "Human alcohol dehydrogenase 1B",
     "chains": [
       "A",
@@ -13,6 +20,13 @@
     "sha256": "26dd4b68cdb8a7662b7ff8e42599c0d0b7f5a8c846541cf1bcba2118970daeb2"
   },
   "1O00": {
+    "group": {
+      "name": "Magnesium and NAD⁺",
+      "chemical": "nad",
+      "others": [
+        "magnesium"
+      ]
+    },
     "name": "Mitochondrial aldehyde dehydrogenase 2",
     "chains": [
       "A"
@@ -36,6 +50,10 @@
     "sha256": "423176de082be2ddabd86d81d16e4d56554efa2923ca896b894fbf52927bc411"
   },
   "1LS6": {
+    "group": {
+      "name": "3′-Phosphoadenosine 5′-phosphate",
+      "chemical": "pap"
+    },
     "name": "Human cytosolic sulfotransferase 1A1",
     "chains": [
       "A"
@@ -118,6 +136,10 @@
     "sha256": "6f1e1d579d51da5eed31cf7f219522c0468306fc52fcf0653b71849e3186ccc9"
   },
   "7BU6": {
+    "group": {
+      "name": "Norepinephrine",
+      "chemical": "norepinephrine"
+    },
     "name": "Human β₁ receptor",
     "chains": [
       "A"
@@ -378,6 +400,10 @@
     "sha256": "45c00cc78e08ba0d7768f87c24ba42494914c9bfae16f5535d4a800f5915de8d"
   },
   "3PDJ": {
+    "group": {
+      "name": "NADP (oxidized)",
+      "chemical": "nadp"
+    },
     "name": "Human 11β-hydroxysteroid dehydrogenase 1",
     "chains": [
       "A"
@@ -390,6 +416,10 @@
     "sha256": "ccd95d04a44d58bafa7bdebcf8e6030218b876a7b08573c275842e489dcce66c"
   },
   "8S9C": {
+    "group": {
+      "name": "Carbamazepine",
+      "chemical": "carbamazepine"
+    },
     "name": "Human NaV1.7 with carbamazepine",
     "chains": [
       "A"
@@ -504,6 +534,10 @@
     "sha256": "6981c03ad4dab7b445b38afc441c1f3e9ceff0e62cc5da68cd04de476806daa9"
   },
   "7YMH": {
+    "group": {
+      "name": "Norepinephrine",
+      "chemical": "norepinephrine"
+    },
     "name": "Human α1A adrenoceptor with noradrenaline",
     "landmark": "A.ASP106.OD1",
     "chains": [
@@ -630,6 +664,10 @@
     "sha256": "bb8dcfee6ca994b9a389ae49ba1508755d638210bdd3d126b0d436e013c86845"
   },
   "7EU7": {
+    "group": {
+      "name": "S-Ketamine",
+      "chemical": "esketamine"
+    },
     "name": "Human NMDA receptor with S-ketamine",
     "chains": [
       "A",
@@ -662,6 +700,10 @@
     "sha256": "7bbee15dff41f25e3f753d85fe9b3b4979d03870e6664f229887dad2ae241aab"
   },
   "8ESK": {
+    "group": {
+      "name": "Rocuronium",
+      "chemical": "rocuronium"
+    },
     "name": "Electric ray muscle receptor with rocuronium",
     "chains": [
       "A",
@@ -702,6 +744,10 @@
     ]
   },
   "8F6Z": {
+    "group": {
+      "name": "Succinylcholine",
+      "chemical": "succinylcholine"
+    },
     "name": "Electric ray muscle receptor with succinylcholine",
     "chains": [
       "A",
@@ -789,6 +835,9 @@
     "sha256": "bb8dcfee6ca994b9a389ae49ba1508755d638210bdd3d126b0d436e013c86845"
   },
   "7PMW": {
+    "group": {
+      "name": "Alanylphenylalanine"
+    },
     "name": "Human peptide transporter 1",
     "chains": [
       "A"
@@ -1037,6 +1086,9 @@
     "sha256": "fa73a3f52eba743d59d3f75098a17470be3cf670d0f8bd800765486a0413ec8d"
   },
   "1TQN": {
+    "group": {
+      "name": "Heme"
+    },
     "name": "Human cytochrome P450 3A4",
     "chains": [
       "A"
@@ -1049,6 +1101,9 @@
     "sha256": "dafd0deba86b127e78d8f4714e366b70530da4eec91bd75b23f3263fa5be24d6"
   },
   "5WBG": {
+    "group": {
+      "name": "Heme"
+    },
     "name": "Human cytochrome P450 2B6 variant",
     "chains": [
       "A"
@@ -1183,6 +1238,10 @@
     "sha256": "4bc4e5fb1fd5a5f6b05a0758ea93e37eed14a6f361d480348e9d5994436f63fb"
   },
   "8X0W": {
+    "group": {
+      "name": "L-Leucine",
+      "chemical": "leucine"
+    },
     "name": "Human LAT1 and 4F2hc with L-leucine",
     "chains": [
       "A",
@@ -1409,6 +1468,10 @@
     "sha256": "347753357db225cff87652162c6c92db59f27f9c878d93380a61e7df1479f6b8"
   },
   "3FGU": {
+    "group": {
+      "name": "β-D-Glucose",
+      "chemical": "glucose"
+    },
     "name": "Glucokinase with glucose",
     "chains": [
       "A"
@@ -1430,6 +1493,10 @@
     "sha256": "0a9c4c0d75c604ff276a7d3e97276439a0c1948e09301754769deeee1bd9835f"
   },
   "7E21": {
+    "group": {
+      "name": "Three sodium ions",
+      "chemical": "sodium"
+    },
     "name": "Human sodium–potassium pump in E1",
     "chains": [
       "A",
@@ -1492,6 +1559,10 @@
     "sha256": "0b76f301b12f3bb6e9cbbc88037f323e46437b35f198f985e07b06dc53900d02"
   },
   "7E20": {
+    "group": {
+      "name": "Two potassium ions",
+      "chemical": "potassium"
+    },
     "name": "Human sodium–potassium pump in E2",
     "chains": [
       "A",
@@ -1647,6 +1718,9 @@
     "sha256": "28ae3f205d8a32f404bf8ef05e06d398757e7ba07febdec822e177f674d0bba0"
   },
   "5W0C": {
+    "group": {
+      "name": "Heme"
+    },
     "name": "Human cytochrome P450 2C9 variant",
     "chains": [
       "A"
@@ -1741,6 +1815,10 @@
     "sha256": "5f35189599778335961508c2ddd1a5ec5660ba1106a55842c425eef855982732"
   },
   "2DN1": {
+    "group": {
+      "name": "Oxygen-bound heme",
+      "chemical": "oxygen"
+    },
     "name": "Oxygenated adult human hemoglobin",
     "chains": [
       "A",
@@ -1764,6 +1842,9 @@
     "sha256": "cd114c21d276ad69d7e0b667e0edae1161e089c25c04bcfe7468e4102e484bc9"
   },
   "2DN2": {
+    "group": {
+      "name": "Heme"
+    },
     "name": "Deoxygenated adult human hemoglobin",
     "chains": [
       "A",
@@ -1799,6 +1880,10 @@
     "sha256": "62692f0aebda1180ee45087b73d3e87641574459c0fcb53b79208babd59059cf"
   },
   "9DMH": {
+    "group": {
+      "name": "Acetylcholine",
+      "chemical": "acetylcholine"
+    },
     "name": "Human muscle nicotinic acetylcholine receptor",
     "chains": [
       "A",
@@ -2025,6 +2110,10 @@
     "sha256": "57942813956ed99e85c4d34b42cd339d6f0bf7dddb30aa1962f9f537367fe17b"
   },
   "5TE8": {
+    "group": {
+      "name": "Midazolam",
+      "chemical": "midazolam"
+    },
     "name": "Human cytochrome P450 3A4 with midazolam",
     "chains": [
       "A"
@@ -2039,6 +2128,10 @@
     "sha256": "ddcff927812a5f00ef1c891ef24281a184d04b46212d5e48949b75934dde5ae4"
   },
   "6W9K": {
+    "group": {
+      "name": "Prednisolone",
+      "chemical": "prednisolone"
+    },
     "name": "Reconstructed ancestral glucocorticoid receptor domain with prednisolone",
     "chains": [
       "A",
@@ -2146,6 +2239,9 @@
     "sha256": "5dd43dcb84146a527f8dc4a3bfe0e8bc4aa369a18901a410e77bcd1586978412"
   },
   "3E4E": {
+    "group": {
+      "name": "Heme"
+    },
     "name": "Human cytochrome P450 2E1",
     "chains": [
       "B"
@@ -2158,6 +2254,10 @@
     "sha256": "d88958a7c30784e2ce97f06e3d71ac57531995342f78e6fb31c7392daee99dad"
   },
   "6ATO": {
+    "group": {
+      "name": "Glutathione",
+      "chemical": "gsh"
+    },
     "name": "Human glutathione S-transferase A1",
     "chains": [
       "A",
@@ -2174,6 +2274,10 @@
     "sha256": "6f04f0d349ef5ce10c73d099f229f0377f44529e8eb614f7a579bbd3cdc77dd7"
   },
   "6XPC": {
+    "group": {
+      "name": "Glutathione",
+      "chemical": "gsh"
+    },
     "name": "Human gamma-glutamyltransferase 1",
     "chains": [
       "A",
@@ -2197,6 +2301,10 @@
     "sha256": "9d5c766467cd2cb8bb5170367463eb9b97b01a789d90ad382b7640465fff7e21"
   },
   "5XXI": {
+    "group": {
+      "name": "Losartan",
+      "chemical": "losartan"
+    },
     "name": "Human cytochrome P450 2C9 with losartan",
     "chains": [
       "A"
@@ -2301,6 +2409,10 @@
     "sha256": "9cadec8f711d3a3f8fa729b0ad239b32c661d0cdb3e7bbabc84db9793f90ffca"
   },
   "3C6G": {
+    "group": {
+      "name": "Cholecalciferol",
+      "chemical": "cholecalciferol"
+    },
     "name": "Human vitamin D 25-hydroxylase with vitamin D₃",
     "chains": [
       "A"
@@ -2315,6 +2427,10 @@
     "sha256": "127cadf66fde57688ac3cfc586a18d9606883163a4acf11440482785fb4594cb"
   },
   "6C3O": {
+    "group": {
+      "name": "ATP",
+      "chemical": "atp"
+    },
     "name": "Human Kir6.2 pore with ATP",
     "chains": [
       "A",
@@ -2409,6 +2525,10 @@
     "sha256": "2214507af5007bdd7c6aa80e6437a400ab4d2761bf2f55a646509ff5659b4afd"
   },
   "3HCD": {
+    "group": {
+      "name": "Norepinephrine",
+      "chemical": "norepinephrine"
+    },
     "name": "Human phenylethanolamine N-methyltransferase with norepinephrine",
     "chains": [
       "A"
@@ -2423,6 +2543,10 @@
     "sha256": "9aa1d5830963b963e24d356e6e9b668a9f2b6ebb511c12435b9caf62d8648dae"
   },
   "4EJJ": {
+    "group": {
+      "name": "Nicotine",
+      "chemical": "nicotine"
+    },
     "name": "Human CYP2A6 with nicotine",
     "chains": [
       "A"
@@ -2437,6 +2561,10 @@
     "sha256": "ae2fd6ab07ebc89b4cf5233d7eec38fabda0697acf55924c38932d3133002dfd"
   },
   "5KXI": {
+    "group": {
+      "name": "Nicotine",
+      "chemical": "nicotine"
+    },
     "name": "Human α4β2 nicotinic receptor with nicotine",
     "chains": [
       "A",
@@ -2474,6 +2602,10 @@
     "sha256": "104863b9a01fadf941be0225e062d90a828a71c49698b1feb6c03bea0df17a83"
   },
   "1LHU": {
+    "group": {
+      "name": "Estradiol",
+      "chemical": "estradiol"
+    },
     "name": "Human sex hormone-binding globulin with estradiol",
     "chains": [
       "A"
@@ -2495,6 +2627,10 @@
     "sha256": "aa992ae860af1727e266d72b72fb245a1c6c9b145d68ab5e281bcdeafa32f7c4"
   },
   "4BB2": {
+    "group": {
+      "name": "Progesterone",
+      "chemical": "progesterone"
+    },
     "name": "Human cleaved corticosteroid-binding globulin with progesterone",
     "chains": [
       "A",
@@ -2529,6 +2665,10 @@
     "sha256": "6f8c3daca99763d1af632b2df0260d5ae7082d2fbcb7d55621e9248f1f7b7ed3"
   },
   "1OG5": {
+    "group": {
+      "name": "S-warfarin",
+      "chemical": "warfarin"
+    },
     "name": "Human CYP2C9 with S-warfarin",
     "chains": [
       "A"
@@ -2556,6 +2696,10 @@
     "sha256": "6cdc047fccf179f63375fa8f03fac24384001d9ed1f7bb6658ea1f45370aac80"
   },
   "2BXG": {
+    "group": {
+      "name": "Ibuprofen",
+      "chemical": "dexibuprofen"
+    },
     "name": "Human serum albumin with ibuprofen",
     "chains": [
       "A"
@@ -2567,6 +2711,10 @@
     "sha256": "57289c4e72194928083033cbb27aa65972a378d9d11ef81b1e313f4e41d2beab"
   },
   "4Z69": {
+    "group": {
+      "name": "Diclofenac",
+      "chemical": "diclofenac"
+    },
     "name": "Human serum albumin with diclofenac",
     "chains": [
       "A"
@@ -2578,6 +2726,10 @@
     "sha256": "ea52cec328a82fe12715ceb4270f0b4761c9be2d7171a683bdc175f5dd31e521"
   },
   "2VDB": {
+    "group": {
+      "name": "Naproxen",
+      "chemical": "naproxen"
+    },
     "name": "Human serum albumin with naproxen",
     "chains": [
       "A"
@@ -2589,6 +2741,10 @@
     "sha256": "74db2f0db41e2f8dd7e5951e6847b183f5c1c80c8af202464109e69f4060411e"
   },
   "4AL0": {
+    "group": {
+      "name": "Glutathione",
+      "chemical": "gsh"
+    },
     "name": "Human microsomal prostaglandin E synthase 1 with glutathione",
     "chains": [
       "A"
@@ -2688,6 +2844,10 @@
     "sha256": "4bb0b504858654ab27bca4e53b0ba27c1c13e270f3cd8024c25638c70dc61fb9"
   },
   "2NZT": {
+    "group": {
+      "name": "α-D-Glucose",
+      "chemical": "alpha-glucose"
+    },
     "name": "Human hexokinase II with glucose and glucose 6-phosphate",
     "chains": [
       "A"
@@ -2702,6 +2862,10 @@
     "sha256": "bcc3796a68f85e8df0a3af82e20b3c40fc422d7dfb36551152baace23c007956"
   },
   "8SC4": {
+    "group": {
+      "name": "Metformin",
+      "chemical": "metformin"
+    },
     "name": "Human OCT1 with metformin, inward-open",
     "chains": [
       "A"
@@ -2768,6 +2932,10 @@
     "sha256": "aa2bec2bb307ab1fb2157d2dd7c7c033a9a1361be19b54b9bce083cbd66e7f9d"
   },
   "9R1F": {
+    "group": {
+      "name": "Metformin",
+      "chemical": "metformin"
+    },
     "name": "Human MATE1 with metformin",
     "chains": [
       "A"
@@ -2838,6 +3006,10 @@
     "sha256": "f39ca71782f115d3a9a5fc6c6b654f6f7a8673583278df34a3d3f326a57de1dd"
   },
   "2QMJ": {
+    "group": {
+      "name": "α-Acarbose",
+      "chemical": "acarbose"
+    },
     "name": "Human maltase-glucoamylase with acarbose",
     "chains": [
       "A"
@@ -2850,6 +3022,10 @@
     "sha256": "def57b010d2a41128036464c402d2a7852965cde9d225c337b74bf90a1ccf4db"
   },
   "9KKQ": {
+    "group": {
+      "name": "Fluorinated glucose analogue",
+      "chemical": "fluoroglucose"
+    },
     "name": "Human SGLT2 and MAP17, occluded",
     "chains": [
       "A",
@@ -2927,6 +3103,10 @@
     "sha256": "2ac57c33b1c792373f0e7cba5babaf6a201c27fbdaf64309b34d9f34131c4f92"
   },
   "9KMN": {
+    "group": {
+      "name": "Fluorinated glucose analogue",
+      "chemical": "fluoroglucose"
+    },
     "name": "Human SGLT2 and MAP17, inward-facing",
     "chains": [
       "A",
@@ -3001,6 +3181,10 @@
     "sha256": "e0ccac9e3e0c1132ae0da3bf289742358bdcaea7729d7392df59708382f61aef"
   },
   "7RBT": {
+    "group": {
+      "name": "Tirzepatide residues 1–10",
+      "chemical": "tirzepatide"
+    },
     "name": "Human GIP receptor with the start of tirzepatide",
     "chains": [
       "G"
@@ -3055,6 +3239,10 @@
     "sha256": "b9b95914a6c9c3dfcc8027bda01c63792f9f5151da0777aa0fddd8df4cb499bd"
   },
   "5KJX": {
+    "group": {
+      "name": "Cyclic AMP",
+      "chemical": "camp"
+    },
     "name": "Human protein kinase A regulatory domain with cAMP",
     "chains": [
       "A"
@@ -3066,6 +3254,10 @@
     "sha256": "b6d9e85efae25e642ec82788523ed937ade4ae45c7b2cf3a6ccc9d8b9c15d251"
   },
   "4APH": {
+    "group": {
+      "name": "Angiotensin II residues 1–6",
+      "chemical": "angiotensin-ii"
+    },
     "name": "Human ACE with an angiotensin II fragment",
     "chains": [
       "A"
@@ -3085,6 +3277,10 @@
     "sha256": "52162dbbf75c8cdc54c3821a0691f8f362b13a38d8dcec81287e2273f1e52767"
   },
   "1DQ9": {
+    "group": {
+      "name": "HMG-CoA",
+      "chemical": "hmg-coa"
+    },
     "name": "Human HMG-CoA reductase with its substrate",
     "chains": [
       "A",
@@ -3097,6 +3293,10 @@
     "sha256": "5f25f3e966252f29877767937fb93ec9f67480ccfcb2326f951ef6f595cbf6b7"
   },
   "8WE8": {
+    "group": {
+      "name": "S-amlodipine",
+      "chemical": "amlodipine"
+    },
     "name": "Human CaV1.2 with amlodipine",
     "chains": [
       "A"
@@ -3211,6 +3411,10 @@
     "sha256": "701ccbf9ed5c0654538fdcdf54f76cc51bd6fad956b298368eabf573bb3e41f7"
   },
   "8SGT": {
+    "group": {
+      "name": "Four calcium ions",
+      "chemical": "calcium"
+    },
     "name": "Human cardiac sodium-calcium exchanger",
     "chains": [
       "A"
@@ -3271,6 +3475,13 @@
     "sha256": "ea52d503e71f1b4ea55e34cdddc0c5877e493a2cbc5881ad3b12c76809a270f9"
   },
   "7Y6I": {
+    "group": {
+      "name": "Sodium and chloride ions",
+      "chemical": "sodium",
+      "others": [
+        "chloride"
+      ]
+    },
     "name": "Human NCC with sodium and chloride",
     "chains": [
       "A",
@@ -3339,6 +3550,10 @@
     "sha256": "f911a0c1615fa43626a95ee14fa9cb9ae76de80eca3e209c2ac8e3a10baa1e80"
   },
   "6JXH": {
+    "group": {
+      "name": "Potassium ion",
+      "chemical": "potassium"
+    },
     "name": "Gastric potassium site in a porcine proton pump",
     "chains": [
       "A",
@@ -3398,6 +3613,10 @@
     "sha256": "9b1f8ff852587a26404bdec785239cde714d4b21a296ce05c180e3cf03b69f65"
   },
   "8POK": {
+    "group": {
+      "name": "Histamine",
+      "chemical": "histamine"
+    },
     "name": "Human H₂ receptor with histamine",
     "chains": [
       "A"
@@ -3443,6 +3662,10 @@
     "sha256": "4d7d3fdbf4091a1acb9a3ba09365687815748f0f422c19ef410b7fcb435a4c54"
   },
   "8THL": {
+    "group": {
+      "name": "Epinephrine",
+      "chemical": "epinephrine"
+    },
     "name": "Human α₁A receptor with epinephrine",
     "chains": [
       "E"
@@ -3488,6 +3711,10 @@
     "sha256": "47b54066920385f385d8db1ae8bc5c4bdd8e7d3e6055cd7c1bc1e50819c6f2a0"
   },
   "6DG7": {
+    "group": {
+      "name": "Serotonin",
+      "chemical": "serotonin"
+    },
     "name": "Mouse 5-HT₃A receptor with serotonin",
     "chains": [
       "A",
@@ -3561,6 +3788,10 @@
     "sha256": "afe70d05c146bbb87828b7cf4f24cfe9eb041035d89fc73f73ea0580c3f5a39d"
   },
   "7LIA": {
+    "group": {
+      "name": "Serotonin",
+      "chemical": "serotonin"
+    },
     "name": "Outward-facing human serotonin transporter",
     "chains": [
       "A"
@@ -3632,6 +3863,10 @@
     "sha256": "37f8c6661b73507ccb264953f5ac735c0cda0c6a7570a81f46318f202092eb96"
   },
   "7MGW": {
+    "group": {
+      "name": "Serotonin",
+      "chemical": "serotonin"
+    },
     "name": "Human serotonin transporter with serotonin enclosed",
     "chains": [
       "A"
@@ -3701,6 +3936,9 @@
     "sha256": "b9cf38a3495f8a340ad6cf587579e6ffa46f5c6555fd0245c4c61d9b0d6cf9e0"
   },
   "4GQS": {
+    "group": {
+      "name": "Heme"
+    },
     "name": "Human cytochrome P450 2C19",
     "chains": [
       "A"
@@ -3779,6 +4017,9 @@
     "sha256": "5f5813b3e36eaedc43724ce72c900940e18b0bbcc9487d2b7c3d3bfdba3812c9"
   },
   "8F7Q": {
+    "group": {
+      "name": "β-Endorphin residues 1–5"
+    },
     "name": "Human μ-opioid receptor with the tip of β-endorphin",
     "chains": [
       "A"
@@ -3828,6 +4069,10 @@
     "sha256": "dfc4f956acf50f6f8bca70c2eb7f671ac8f04ae287fb474949fc6f19c67483f4"
   },
   "6X3Z": {
+    "group": {
+      "name": "GABA",
+      "chemical": "gaba"
+    },
     "name": "Human GABA-A receptor with GABA",
     "chains": [
       "A",
@@ -3917,6 +4162,10 @@
     "sha256": "421d6895b89717a0847c955837b824406ce43de1c60403f74a75004557c30ce2"
   },
   "9C0E": {
+    "group": {
+      "name": "Furosemide",
+      "chemical": "furosemide"
+    },
     "name": "Engineered human NKCC1 with furosemide",
     "chains": [
       "A"
@@ -3988,6 +4237,10 @@
     "sha256": "ef1186eb17bbaa0b295f4db7d52a5e2c1b062335f1d26d69c65a6f8b2a5e1443"
   },
   "4PXZ": {
+    "group": {
+      "name": "2-Methylthio-ADP",
+      "chemical": "mes-adp"
+    },
     "name": "Human P2Y₁₂ receptor with an ADP analogue",
     "chains": [
       "A"
@@ -4039,6 +4292,10 @@
     "sha256": "8dd46d9dfed46db556f02b7ce9f8ace76ca7dcbd3f9d30084afa3e64704834ca"
   },
   "7DFL": {
+    "group": {
+      "name": "Histamine",
+      "chemical": "histamine"
+    },
     "name": "Human H₁ histamine receptor with histamine",
     "chains": [
       "A"
@@ -4084,6 +4341,10 @@
     "sha256": "b77e9b51e13fcb102418116a978d548a71f627a5a2fa284503fdf1628a27fe48"
   },
   "45DG": {
+    "group": {
+      "name": "Leukotriene E₄",
+      "chemical": "lte4"
+    },
     "name": "Human CysLT₁ receptor with leukotriene E₄",
     "chains": [
       "A"
@@ -4129,6 +4390,9 @@
     "sha256": "6be732a984198ae19afe79550c1bd83e333c9a825a993cad3dbc901e4ae0b9fb"
   },
   "3QM4": {
+    "group": {
+      "name": "Heme"
+    },
     "name": "Human cytochrome P450 2D6",
     "chains": [
       "A"
@@ -4141,6 +4405,10 @@
     "sha256": "8eb44fcb87791848e7e0722e79d795f9ca42667ee3781cedb4b71a48487f9caa"
   },
   "9BIS": {
+    "group": {
+      "name": "Bound amoxicillin component (AXL)",
+      "chemical": "amoxicillin"
+    },
     "name": "Rat PEPT2 with amoxicillin",
     "chains": [
       "A"
@@ -4207,6 +4475,10 @@
     "sha256": "c5ab540cc6fb88a7c2c92443b9646d2744850367bc18fbb2db5220316e20a1fa"
   },
   "6WM3-ADP": {
+    "group": {
+      "name": "ADP",
+      "chemical": "adp"
+    },
     "pdb": "6WM3",
     "name": "Human V-ATPase nucleotide site",
     "chains": [
@@ -4272,6 +4544,10 @@
     "sha256": "314db54c4800fa8567e0fd8563347c8ef16593da23ad79e2d50833683a7897f4"
   },
   "2J0D": {
+    "group": {
+      "name": "Erythromycin A",
+      "chemical": "erythromycin"
+    },
     "name": "Human CYP3A4 with erythromycin",
     "chains": [
       "A"
@@ -4286,6 +4562,10 @@
     "sha256": "7d3edb0185294410619982408938720835f9a255a6d1289fc1958b30871cfc8a"
   },
   "1E7H": {
+    "group": {
+      "name": "Palmitic acid",
+      "chemical": "palmitate"
+    },
     "name": "Human albumin with palmitate",
     "chains": [
       "A"
@@ -4297,6 +4577,9 @@
     "sha256": "f5eede91b6a85ec1456d71bd63ca19d3461ef99e83d47251f8bc1665ae1ad632"
   },
   "1Z10": {
+    "group": {
+      "name": "Heme"
+    },
     "name": "Human cytochrome P450 2A6",
     "chains": [
       "A"
@@ -4309,6 +4592,10 @@
     "sha256": "70419d36b87983e8c228f76b6c4fc1be91b04c2dd28fe753a387622dbac31627"
   },
   "1SKX": {
+    "group": {
+      "name": "Rifampicin",
+      "chemical": "rifampicin"
+    },
     "name": "Human pregnane X receptor with rifampicin",
     "chains": [
       "A"
@@ -4320,6 +4607,10 @@
     "sha256": "b390c56012492442ac04b95412e8b50cdeb31c34c558974ed75bc0dbe6bed75c"
   },
   "6MA7": {
+    "group": {
+      "name": "Fluconazole and heme",
+      "chemical": "fluconazole"
+    },
     "name": "Human CYP3A4 with fluconazole",
     "chains": [
       "A"
@@ -4332,6 +4623,10 @@
     "sha256": "585155577fd2eb253c97a014d7485cf95a5ade279813d46b63f28ea65d19843b"
   },
   "6DQS": {
+    "group": {
+      "name": "Inositol 1,4,5-trisphosphate",
+      "chemical": "ip3"
+    },
     "name": "Human type 3 inositol trisphosphate receptor",
     "chains": [
       "A",
@@ -4377,6 +4672,10 @@
     "sha256": "23de882fb42d4d7ff148eaf743bef89898dcd3916be5fd8fb848b4b4bb6f8422"
   },
   "1CLL": {
+    "group": {
+      "name": "Calcium ion",
+      "chemical": "calcium"
+    },
     "name": "Calcium-loaded human calmodulin",
     "chains": [
       "A"
@@ -4393,6 +4692,10 @@
     "sha256": "a8be375d00d2d5d47ffacae491f775167d1c0488ab8485cabd269410e596d3aa"
   },
   "7R0C": {
+    "group": {
+      "name": "Vasopressin",
+      "chemical": "vasopressin"
+    },
     "name": "Human V₂ receptor with vasopressin",
     "chains": [
       "A"
@@ -4482,6 +4785,10 @@
     "sha256": "c5644ff57e70049cddfc9144bd6c4ba096d9ab02d841353315596f37b3b6ea7f"
   },
   "1P0M": {
+    "group": {
+      "name": "Choline",
+      "chemical": "choline"
+    },
     "name": "Human butyrylcholinesterase with choline",
     "chains": [
       "A"
@@ -4493,6 +4800,10 @@
     "sha256": "bbc3c793046b88dd7cd47ecaa58677ad4965bd044c21bb7a4982fec926cc3cbd"
   },
   "7EU7-GLU": {
+    "group": {
+      "name": "Glutamate",
+      "chemical": "glutamic-acid"
+    },
     "pdb": "7EU7",
     "name": "Human NMDA receptor with glutamate",
     "chains": [
@@ -4526,6 +4837,9 @@
     "sha256": "7bbee15dff41f25e3f753d85fe9b3b4979d03870e6664f229887dad2ae241aab"
   },
   "2HI4": {
+    "group": {
+      "name": "Heme"
+    },
     "name": "Human cytochrome P450 1A2",
     "chains": [
       "A"
@@ -4538,6 +4852,10 @@
     "sha256": "7a45a3e2e36d74b4a2e90d798105ba005efdff52cb259eb127aec62ad04bdc8f"
   },
   "4FYQ": {
+    "group": {
+      "name": "Zinc ion",
+      "chemical": "zinc"
+    },
     "name": "Human aminopeptidase N",
     "chains": [
       "A"
@@ -4594,6 +4912,10 @@
     "aquaporin": true
   },
   "3D9S": {
+    "group": {
+      "name": "Water oxygen",
+      "chemical": "water"
+    },
     "name": "Human aquaporin-5 with a water oxygen",
     "chains": [
       "A",
@@ -4640,6 +4962,10 @@
     "aquaporin": true
   },
   "6WTH": {
+    "group": {
+      "name": "Sodium ion",
+      "chemical": "sodium"
+    },
     "name": "Human epithelial sodium channel · extracellular domains",
     "chains": [
       "A",
@@ -4806,6 +5132,10 @@
     "sha256": "50bf769d580b1a00a59fcdd5817c2efc5bb56b269f450bb62257e6446f798123"
   },
   "7UZE": {
+    "group": {
+      "name": "Water oxygen",
+      "chemical": "water"
+    },
     "name": "Human aquaporin-1 with a water oxygen",
     "chains": [
       "A",
@@ -4852,6 +5182,10 @@
     "sha256": "60d296b54951c11264db4d3e939ffeddb249fac5e9fbfe318f93690eb987635a"
   },
   "3D92": {
+    "group": {
+      "name": "Carbon dioxide",
+      "chemical": "carbon-dioxide"
+    },
     "name": "Human carbonic anhydrase II with carbon dioxide",
     "chains": [
       "A"
@@ -4867,6 +5201,10 @@
     "sha256": "44bf21531bd98b137104c496eefd2fed8063efaca5c52473b315af3c889e5667"
   },
   "7TY7": {
+    "group": {
+      "name": "Bicarbonate",
+      "chemical": "bicarbonate"
+    },
     "name": "Human erythrocyte anion exchanger 1 with bicarbonate",
     "chains": [
       "A",

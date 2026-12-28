@@ -1,5 +1,6 @@
 {
   "9ZXC": {
+    "compound": "losartan",
     "ligand": "LSN",
     "copy": "F",
     "chains": "A",
@@ -11,6 +12,7 @@
     "url": "https://www.rcsb.org/structure/9ZXC"
   },
   "8HEZ": {
+    "compound": "dapagliflozin",
     "ligand": "LE6",
     "copy": "D",
     "chains": "A",
@@ -22,6 +24,7 @@
     "url": "https://www.rcsb.org/structure/8HEZ"
   },
   "7BTS": {
+    "compound": "epinephrine",
     "ligand": "ALE",
     "copy": "C",
     "chains": "A",
@@ -51,6 +54,7 @@
     }
   },
   "8EF6": {
+    "compound": "morphine",
     "cortical": "neuron",
     "ligand": "MOI",
     "copy": "H",
@@ -78,6 +82,7 @@
     }
   },
   "8EF5": {
+    "compound": "fentanyl",
     "cortical": "neuron",
     "ligand": "7V7",
     "copy": "H",
@@ -105,6 +110,7 @@
     }
   },
   "9PXU": {
+    "compound": "naloxone",
     "cortical": "neuron",
     "ligand": "A1APV",
     "copy": "F",
@@ -135,6 +141,7 @@
     }
   },
   "9FG9": {
+    "compound": "etomidate",
     "cortical": "inhibitory",
     "ligand": "V8D",
     "copy": "T",
@@ -159,6 +166,7 @@
     }
   },
   "6X3T": {
+    "compound": "propofol",
     "cortical": "inhibitory",
     "ligand": "PFL",
     "copy": "Q",
@@ -183,6 +191,7 @@
     }
   },
   "7DHI": {
+    "compound": "salbutamol",
     "ligand": "68H",
     "copy": "F",
     "chains": "E",
@@ -209,6 +218,7 @@
     }
   },
   "9LH9": {
+    "compound": "nicotine",
     "cortical": "neuron",
     "ligand": "NCT",
     "copy": "K",
@@ -233,6 +243,7 @@
     }
   },
   "5MZP": {
+    "compound": "caffeine",
     "ligand": "CFF",
     "copy": "C",
     "chains": "A",
@@ -243,6 +254,7 @@
     "url": "https://www.rcsb.org/structure/5MZP"
   },
   "2YDO": {
+    "compound": "adenosine",
     "ligand": "ADN",
     "copy": "B",
     "chains": "A",
@@ -253,6 +265,7 @@
     "url": "https://www.rcsb.org/structure/2YDO"
   },
   "4PH9": {
+    "compound": "dexibuprofen",
     "ligand": "IBP",
     "copy": "F",
     "chains": "A",
@@ -266,6 +279,7 @@
     }
   },
   "5F1A": {
+    "compound": "salicylate",
     "ligand": "SAL",
     "copy": "E",
     "chains": "A",
@@ -279,6 +293,7 @@
     }
   },
   "1PXX": {
+    "compound": "diclofenac",
     "ligand": "DIF",
     "copy": "M",
     "chains": "A",
@@ -292,6 +307,7 @@
     }
   },
   "8JTS": {
+    "compound": "metformin",
     "ligand": "MF8",
     "copy": "B",
     "chains": "A",
@@ -324,6 +340,7 @@
     }
   },
   "7VSI": {
+    "compound": "empagliflozin",
     "ligand": "7R3",
     "copy": "E",
     "chains": "A",
@@ -335,6 +352,7 @@
     "url": "https://www.rcsb.org/structure/7VSI"
   },
   "5YKF": {
+    "compound": "glibenclamide",
     "ligand": "GBM",
     "copy": "K",
     "chains": "B",
@@ -370,6 +388,7 @@
     }
   },
   "9QAV": {
+    "compound": "enalaprilat",
     "ligand": "EAL",
     "copy": "O",
     "chains": "A",
@@ -383,6 +402,7 @@
     }
   },
   "1O86": {
+    "compound": "lisinopril",
     "ligand": "LPR",
     "copy": "D",
     "chains": "A",
@@ -396,6 +416,7 @@
     }
   },
   "4RET": {
+    "compound": "digoxin",
     "ligand": "DGX",
     "copy": "N",
     "chains": "AB",
@@ -427,6 +448,7 @@
     }
   },
   "9BWT": {
+    "compound": "hydrochlorothiazide",
     "ligand": "HCZ",
     "copy": "D",
     "chains": "A",
@@ -458,6 +480,7 @@
     }
   },
   "8PKN": {
+    "compound": "atorvastatin",
     "ligand": "117",
     "copy": "B",
     "chains": "A",
@@ -471,6 +494,7 @@
     }
   },
   "1HW9": {
+    "compound": "simvastatin-acid",
     "ligand": "SIM",
     "copy": "F",
     "chains": "AB",
@@ -484,6 +508,7 @@
     }
   },
   "6WV3": {
+    "compound": "warfarin",
     "ligand": "SWF",
     "copy": "E",
     "chains": "A",
@@ -512,6 +537,7 @@
     }
   },
   "7UL3": {
+    "compound": "famotidine",
     "ligand": "FO9",
     "copy": "E",
     "chains": "A",
@@ -542,6 +568,7 @@
     }
   },
   "5YLU": {
+    "compound": "vonoprazan",
     "ligand": "HKT",
     "copy": "C",
     "chains": "A",
@@ -573,6 +600,7 @@
     }
   },
   "6W1M": {
+    "compound": "ondansetron",
     "ligand": "S87",
     "copy": "U",
     "chains": "AE",
@@ -597,6 +625,7 @@
     }
   },
   "5I71": {
+    "compound": "escitalopram",
     "cortical": "neuron",
     "ligand": "68P",
     "copy": "D",
@@ -630,6 +659,7 @@
     }
   },
   "8FD7": {
+    "compound": "gabapentin",
     "cortical": "neuron",
     "ligand": "GBN",
     "copy": "F",
@@ -675,6 +705,7 @@
     }
   },
   "8JEW": {
+    "compound": "ascorbate",
     "ligand": "ASC",
     "copy": "B",
     "chains": "A",
@@ -707,6 +738,7 @@
     }
   },
   "1J78": {
+    "compound": "calcifediol",
     "ligand": "VDY",
     "copy": "F",
     "chains": "B",
@@ -720,6 +752,7 @@
     }
   },
   "9KRH": {
+    "compound": "creatine",
     "ligand": "CRN",
     "copy": "B",
     "chains": "A",
@@ -752,6 +785,7 @@
     }
   },
   "1A52": {
+    "compound": "estradiol",
     "ligand": "EST",
     "copy": "C",
     "chains": "A",
@@ -765,6 +799,7 @@
     }
   },
   "4ZW9": {
+    "compound": "alpha-glucose",
     "cortical": "neuron",
     "ligand": "GLC",
     "copy": "E",
@@ -798,6 +833,7 @@
     }
   },
   "7KI0": {
+    "compound": "semaglutide",
     "ligand": "peptide",
     "copy": "E",
     "chains": "F",
@@ -824,6 +860,7 @@
     }
   },
   "7FIM": {
+    "compound": "tirzepatide",
     "ligand": "peptide",
     "copy": "F",
     "chains": "D",
@@ -854,6 +891,7 @@
     }
   },
   "6SOF": {
+    "compound": "insulin",
     "ligand": "peptide",
     "copy": "GH",
     "chains": "AC",
@@ -881,6 +919,7 @@
     }
   },
   "7JPX": {
+    "compound": "amlodipine",
     "ligand": "6UB",
     "copy": "P",
     "chains": "A",
@@ -925,6 +964,7 @@
     }
   },
   "3VHU": {
+    "compound": "spironolactone",
     "ligand": "SNL",
     "copy": "B",
     "chains": "A",
@@ -938,6 +978,7 @@
     }
   },
   "3NT1": {
+    "compound": "naproxen",
     "ligand": "NPS",
     "copy": "H",
     "chains": "A",
@@ -951,6 +992,7 @@
     }
   },
   "3FGU": {
+    "compound": "glucose",
     "ligand": "BGC",
     "copy": "B",
     "chains": "A",
@@ -964,6 +1006,7 @@
     }
   },
   "5DJ4": {
+    "compound": "leucine",
     "ligand": "LEU",
     "copy": "F",
     "chains": "A",
@@ -987,6 +1030,7 @@
     "url": "https://www.rcsb.org/structure/2HI4"
   },
   "2AM9": {
+    "compound": "testosterone",
     "ligand": "TES",
     "copy": "C",
     "chains": "A",
@@ -1000,6 +1044,7 @@
     }
   },
   "1A28": {
+    "compound": "progesterone",
     "ligand": "STR",
     "copy": "C",
     "chains": "A",

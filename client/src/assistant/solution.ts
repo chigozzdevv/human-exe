@@ -1,4 +1,6 @@
 import type { Frame,Player } from '#player'
+import { activeReference } from './molecular.ts'
+import { directedSites } from '../simulation/sites.ts'
 import { coffeePlace } from '../simulation/caffeine/transport.ts'
 import type { Role } from '../simulation/exposure/path.ts'
 import type { Observation } from '../simulation/activity.ts'
@@ -9,6 +11,8 @@ import { sampleText,singleText } from '../simulation/molecular/solution.ts'
 const single=/^(?:show|inspect|open|magnify|zoom into)(?: me)? (?:a |an |1 |1 single )?(?:single )?(?:(.+?) )?(?:molecule|ion)(?: of (.+?))?$/
 const count=/^(?:how many (?:molecules|ions|particles)(?: (?:of|in|are in) (.+?))?(?: (?:are there|are here|are in (?:the |this )?(?:blood|plasma|sample)|per cubic micromet(?:er|re)|are present|is that|right now|now))?|(?:show (?:me )?)?(?:the )?(?:number of (?:molecules|ions)|(?:molecule|particle|ion) count))$/
 const show=/^(show|inspect|open|replay|follow)(?: me)? (?:the |a |an )?(?:(.*?) )??(?:molecular |molecule |concentration |solute |blood |plasma )?sample(?: (?:of|in|from) (.+?))?(?: (?:at )?half speed)?$/
+const deposited=/^(?:isolate|extract|inspect|show|magnify|zoom into)(?: me)? (?:only |just )?(?:the |this |these )?(?:(?:bound|deposited|resolved|experimental) (?:molecule|drug|atoms?|ligand|components?|pose|structure)|ligand|cofactor)(?: alone| only)?$/
+const independent=/^(?:show|compare|inspect|open|switch to)(?: me)? (?:the |a )?(?:free|unbound|complete) (?:drug|molecule|structure|form)$/
 const details=/^(?:what (?:is this|molecule is this|am i (?:seeing|looking at)|does this mean|is happening(?: here)?|is going on)|what's (?:this|going on|happening(?: here)?)|explain (?:this|the sample)|where am i|identify|show readings|is (?:this|it) (?:real|accurate|measured))$/
 
 function parse(text:string){
@@ -19,8 +23,9 @@ function parse(text:string){
 }
 
 export function sampleRequest(text:string){
-  const {action,question,close}=parse(normalize(text.replace(/0\.5[×x]/gi,'half speed')))
-  return !!(action||question||close)
+  const normal=normalize(text.replace(/0\.5[×x]/gi,'half speed'))
+  const {action,question,close}=parse(normal)
+  return !!(action||question||close||deposited.test(normal)||independent.test(normal))
 }
 
 function isolated(text:string){
@@ -31,6 +36,7 @@ function isolated(text:string){
 function palette(elements:Set<string>){
   const colors:Record<string,string>={
     C:'gold carbon',H:'white hydrogen',O:'red oxygen',N:'blue nitrogen',S:'yellow sulfur',F:'green fluorine',
+    ZN:'blue zinc',FE:'rust red iron',MG:'green magnesium',BR:'brown bromine',I:'violet iodine',
     CL:'green chlorine',NA:'violet sodium',P:'orange phosphorus',CA:'cyan calcium',K:'purple potassium',
   }
   return [...elements].map(e=>colors[e]).filter(Boolean).join(', ')+'.'
@@ -48,11 +54,24 @@ function links(frame:Frame,state?:Observation){
   return [...(key?[key]:[]),'region.'+site,'region.met.'+site,site]
 }
 
+function selectedPose(frame:Frame,state?:Observation){
+  if(frame.volume||frame.solute||state?.cortical?.place)return
+  const stage=state?.molecular
+  if(stage&&stage.weight>.5)return stage.script.omitLigand?undefined:'component-'+stage.script.structure
+  const place=activeReference(frame)
+  if(place)return 'bound-'+directedSites[place]
+  if((state?.visit??state?.medicine)?.site==='binding'){
+    const site=state?.medicine?.binding??state?.binding
+    if(site)return 'bound-'+site.id
+  }
+}
+
 export function sampleAnswer(player:Player,text:string,now:number){
   const frame=player.current()
   if(/^(?:replay|show(?: me)?|follow) (?:the )?(?:blood|plasma) sample(?: (?:at )?half speed)?$/.test(text))return
   const {local,action,question,close}=parse(text)
-  if(!action&&!question&&!close){
+  const bound=deposited.test(text),separate=independent.test(text)
+  if(!action&&!question&&!close&&!bound&&!separate){
     const v=frame.solute??frame.volume
     if(!v)return
     if(details.test(text))return frame.volume?sampleText(frame.volume):singleText(v)
@@ -62,6 +81,8 @@ export function sampleAnswer(player:Player,text:string,now:number){
       return v.model.name+' · '+palette(elements)
     }
     if(/\b(formula|mol(?:ar|ecular) (?:weight|mass)|atomic composition)\b/.test(text)){
+      if(v.model.deposit)return 'These coordinates may omit atoms. A full formula or molar mass cannot be calculated from the selection.'+
+        (v.model.deposit.chemical?' Ask to see the free molecule.':'')
       return v.model.name+' · '+chemicalFormula(v.model)+' · '+molarMass(v.model).toFixed(2)+' g/mol for the represented chemical form.'
     }
     if(/\b(source|structure|what is bound|resolution|pdb|species)\b/.test(text))return singleText(v)
@@ -78,10 +99,21 @@ export function sampleAnswer(player:Player,text:string,now:number){
   const raw=[action?.[2],action?.[3]].filter(Boolean).join(' ')||question?.[1]||close?.[2]||close?.[1]
   const sought=raw?.replace(/^(?:the |a |an )/,'').replace(/^(?:blood|plasma|sample|this sample)$/,'')
   const all=player.sampler?.fields??[]
-  const {specimens=[],depiction}=player.event
-  const state=local||frame.inspecting?depiction?.sample(frame):undefined
+  const {specimens:library=[],depiction}=player.event
+  const specimens=library.filter(s=>!s.model.deposit)
+  const state=bound||separate||local||frame.inspecting?depiction?.sample(frame):undefined
   const stage=state?.molecular&&state.molecular.weight>.5?state.molecular:undefined
-  const related=links(frame,state).flatMap(k=>all.filter(f=>f.key===k))
+  const pose=frame.clip?.deposit??selectedPose(frame,state)
+  const resolved=frame.solute?.model.deposit?frame.solute:library.find(s=>s.name===pose)
+  const free=specimens.find(s=>s.name===resolved?.model.deposit?.chemical)
+  if(bound||separate){
+    const selected=bound?resolved:free
+    if(!selected)return bound?'No deposited ligand is available in this view. Inspect a binding site first.':
+      'This view has no matching independent chemical structure.'
+    if(frame.solute!==selected)player.sample(selected.name,true,separate?resolved?.name:undefined)
+    return singleText(selected)
+  }
+  const related=local||frame.inspecting||frame.volume?links(frame,state).flatMap(k=>all.filter(f=>f.key===k)):[]
   const fields=local?related:[...related,...all.filter(f=>!related.includes(f))]
   const shown=frame.solute??frame.volume??specimens.find(s=>s.name===stage?.free)
   const aliases=(f:typeof specimens[number])=>[f.name,f.model.name,...f.model.aliases??[]].map(normalize)
@@ -98,9 +130,11 @@ export function sampleAnswer(player:Player,text:string,now:number){
   if(close&&specimens.length){
     const ion=text.includes(' ion')
     if(local&&!sought&&!shown&&stage?.pair!=null)return 'Choose a molecule by name. The comparison shows more than one.'
-    const visible=shown??(local?related[0]:undefined)
+    const visible=shown??(local?resolved:free)
+    const sameKind=(s:typeof specimens[number])=>(s.model.atoms.length===1)===ion
+    const primary=specimens.find(s=>s.name===player.event.id&&sameKind(s))
     const selected=specimens.find(matches)??match??(!sought?(visible??
-      (!local?specimens.find(s=>(s.model.atoms.length===1)===ion)??specimens[0]:undefined)):undefined)
+      (!local?primary??specimens.find(sameKind)??specimens[0]:undefined)):undefined)
     if(!selected)return 'Available structures include '+list(specimens)
     player.sample(selected.name,true)
     return singleText(selected)

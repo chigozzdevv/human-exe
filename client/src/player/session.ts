@@ -1,4 +1,4 @@
-import { isolated,sampleKey,volumeSampler } from '../simulation/molecular/solution.ts'
+import { comparison,isolated,sampleKey,volumeSampler } from '../simulation/molecular/solution.ts'
 import type { Experience } from '#events'
 import type { Readings } from '#simulation'
 import type { Bookmark, Plan, Playback, Snapshot } from './types.ts'
@@ -103,13 +103,14 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
     clock.speed(rate)
     play(now)
   }
-  function sample(key:string,single=false) {
+  function sample(key:string,single=false,deposit?:string) {
     const chapter=(single?'solute-':'sample-')+key
+    if(deposit!==undefined&&!comparison(chapter,deposit,event.specimens))throw RangeError('Mismatched molecular comparison')
     if(!sampleKey(chapter,event.solutes)&&!isolated(chapter,event.specimens))throw RangeError('No sample for this signal')
     bookmark()
     state.view=null
     state.chart=false
-    state.clip=Object.freeze({chapter,end:cut.seconds})
+    state.clip=Object.freeze({chapter,end:cut.seconds,...deposit?{deposit}:{}})
     state.pose=neutral
   }
   function inspect(view: string, atomic=false) {

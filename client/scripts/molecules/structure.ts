@@ -1,4 +1,5 @@
 import { Matrix4,Vector3 } from 'three'
+import type { Protein } from '../../src/simulation/molecular/library.ts'
 import { waterPath } from './water.ts'
 import { category,origin } from './origin.ts'
 import { digest,rounded } from './compound.ts'
@@ -8,6 +9,7 @@ export interface Selection {
   prediction?:{source:string,checksum:string,offset:number,size:number}
   name:string
   chains:string[]
+  group?:Protein['group']
   components:string[]
   context?:string[]
   assembly?:number
@@ -199,7 +201,7 @@ export function structure(id:string,ref:Selection,text:string,templates=text) {
   }
   const link=ref.prediction?'https://alphafold.ebi.ac.uk/entry/'+ref.prediction.source:undefined
   if(usable&&(!selected.some(a=>a.key===ref.center)||!bonds.length))throw Error('Check prediction confidence for '+id)
-  return {id,sha256,reference,name:ref.name,link,axis,membrane,pore,landmark,modification,context:context.length||undefined,
+  return {id,sha256,reference,name:ref.name,group:ref.group,link,axis,membrane,pore,landmark,modification,context:context.length||undefined,
     coordination:coordination.length?coordination:undefined,trace:trace.filter(row=>row.length>2),count:component.length,
     atoms:selected.map(a=>[a.el,...local(a.p)]),names:selected.map(a=>a.key),bonds,contacts}
 }

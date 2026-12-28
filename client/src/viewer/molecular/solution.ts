@@ -58,25 +58,34 @@ function solute(model:Compound){
   return {shape:{...model,atoms,bonds},positions}
 }
 
-function suspension(s:Slide,model:Compound){
+function suspension(s:Slide,model:Compound,copies:number){
   const {shape,positions}=solute(model)
   const heavy=positions.filter((_,i)=>shape.atoms[i][0]!=='H')
   const projection=orientation(heavy.length>1?heavy:positions)
   for(const p of positions)p.applyQuaternion(projection)
   const mid=new Box3().setFromPoints(positions).getCenter(point())
-  const radius=Math.max(...positions.map(p=>p.sub(mid).length()))+.56
+  const radius=Math.max(...positions.map(p=>p.sub(mid).length()))+(positions.length===1?1.38:.65)
   const size=point(1,1,1).multiplyScalar(packing/radius)
   const {root,material}=atoms(s,shape,positions,0xf2b671,0,positions.length,{
     color:'color*=.83+.17*smoothstep(-14.,6.,P.z);',
   })
+  const pairs=model.deposit?.coordination
+  if(pairs?.length){
+    const marks=s.group(pairs.length*7,material)
+    for(const [i,j]of pairs)for(let k=1;k<=7;k++){
+      const p=positions[i].clone().lerp(positions[j],k/8)
+      marks.add(p.x,p.y,p.z,.09,.09,.09,0,0,0,0x64c9de)
+    }
+    root.add(marks.mesh)
+  }
   root.visible=false
-  const detail=positions.length>80?10:16
-  const batches=root.children.map(child=>{
+  const detail=copies===1?24:positions.length>80?10:16
+  const batches=root.children.filter(child=>!(child instanceof InstancedMesh)||child.count>0).map(child=>{
     if(!(child instanceof InstancedMesh)||!child.instanceColor)throw Error('Missing solute geometry')
-    const geometry=child.geometry instanceof SphereGeometry?new SphereGeometry(1,detail,detail-3):new CylinderGeometry(1,1,1,7)
-    const mesh=s.group(capacity*child.count,material,geometry).mesh
+    const geometry=child.geometry instanceof SphereGeometry?new SphereGeometry(1,detail,detail-3):new CylinderGeometry(1,1,1,copies===1?14:7)
+    const mesh=s.group(copies*child.count,material,geometry).mesh
     const colors=child.instanceColor.array.subarray(0,child.count*3)
-    for(let i=0;i<capacity;i++)mesh.instanceColor!.array.set(colors,i*colors.length)
+    for(let i=0;i<copies;i++)mesh.instanceColor!.array.set(colors,i*colors.length)
     mesh.instanceColor!.needsUpdate=true
     const transforms=Array.from({length:child.count},(_,i)=>{
       const matrix=new Matrix4()
@@ -101,9 +110,9 @@ function suspension(s:Slide,model:Compound){
   }
 }
 
-function solution(model:Compound){
+function solution(model:Compound,individual:boolean){
   const s=slide(0x071926,true,.93)
-  const cloud=suspension(s,model)
+  const cloud=suspension(s,model,individual?1:capacity)
   const center=point()
   const surface=s.membrane(0x406377,.02,1,1,{
     common:'uniform float film;',
@@ -133,7 +142,7 @@ function solution(model:Compound){
     medium.scale.setScalar(Math.max(107,span*3.5/Math.min(1,aspect**.64)))
     s.render(renderer,null,frame,center,span,.138*Math.sin(time*.54),.1*Math.sin(time*.23))
   }
-  return {model,draw,dispose:s.dispose}
+  return {model,individual,draw,dispose:s.dispose}
 }
 
 export function sampleLens(){
@@ -142,9 +151,9 @@ export function sampleLens(){
   function show(renderer:WebGLRenderer,frame:Frame){
     const sample=frame.solute??frame.volume
     if(!sample)return
-    if(sample.model!==view?.model){
+    if(sample.model!==view?.model||!!frame.solute!==view.individual){
       release()
-      view=solution(sample.model)
+      view=solution(sample.model,!!frame.solute)
     }
     view.draw(renderer,frame)
   }

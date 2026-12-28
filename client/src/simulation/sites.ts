@@ -12,6 +12,7 @@ export interface BindingSite {
   target:string
   count:number
   ligand:string
+  compound?:string
   url:string
   sha256:string
   atoms:(number|string)[][]

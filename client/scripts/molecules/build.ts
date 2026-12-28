@@ -86,6 +86,11 @@ for(const [id,ref] of Object.entries(proteins) as [string,Selection][]){
   if(ref.prediction&&proteins['1TQN'].sha256!==structuresDigest(templates))throw Error('Check residue bond definitions')
   const model=structure(entry,ref,raw,templates)
   if(model.sha256!==ref.sha256)throw Error('Recheck PDB revision '+id)
+  const group=ref.group
+  if(!!model.count!==!!group?.name)throw Error('Missing or misplaced component description in '+id)
+  if(group)for(const key of [group.chemical,...group.others??[]]){
+    if(key&&!Object.hasOwn(molecules,key))throw Error('Unknown compound '+key+' in '+id)
+  }
   structures[id]=model
 }
 const matches:Record<string,number[][]>={}
