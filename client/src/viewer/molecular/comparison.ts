@@ -4,7 +4,7 @@ import { ease } from '../atlas/journey.ts'
 import { point,type Slide } from '../micro/slide.ts'
 import { atoms,coordinates,orientation } from './atoms.ts'
 
-export function specimens(s:Slide,script:Scene,z:number) {
+export function specimens(s:Slide,script:Pick<Scene,'compounds'|'orient'>,z:number) {
   const row=new Group()
   s.scene.add(row)
   const samples=(script.compounds??[]).map((key,i)=>{

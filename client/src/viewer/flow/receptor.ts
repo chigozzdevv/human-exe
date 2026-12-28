@@ -68,5 +68,5 @@ export function receptor(renderer:WebGLRenderer) {
     center.set(.26*close,-10.3*(1-close)-.52,0)
     s.render(renderer,null,frame,center,span*wide,turn,pitch)
   }
-  return {draw,scene:s.scene,camera:s.camera,dispose(){s.dispose();adenosine.dispose();caffeine.dispose()}}
+  return {draw,structure:(frame:Frame)=>structures[receptorPose(frame)].id,scene:s.scene,camera:s.camera,dispose(){s.dispose();adenosine.dispose();caffeine.dispose()}}
 }

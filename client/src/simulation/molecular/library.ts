@@ -28,7 +28,7 @@ export interface Protein extends Structure {
 export interface Scene {
   title:string
   mode:'conversion'|'carrier'|'binding'|'exchange'|'channel'|'reference'
-  environment:'cytosol'|'membrane'|'plasma'|'nucleus'|'erythrocyte'|'mitochondrion'|'reticulum'
+  environment:'cytosol'|'membrane'|'plasma'|'nucleus'|'erythrocyte'|'extracellular'|'mitochondrion'|'reticulum'
   structure:string
   omitLigand?:boolean
   compounds?:string[]

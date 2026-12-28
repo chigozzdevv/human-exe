@@ -1,3 +1,4 @@
+import type { Scene,Protein } from './molecular/library.ts'
 import sites from '../../../data/parameters/sites.json' with {type:'json'}
 
 export interface BindingSite {
@@ -15,13 +16,15 @@ export interface BindingSite {
   metal:number[][]
   bonds:number[][]
   trace:number[][][]
+  plane?:Protein['membrane']
+  environment?:Scene['environment']
   membrane?:{source:string,spans:number[][],helices:number[][]}
 }
 
 export function bindingSite(key?:string):BindingSite|undefined {
   if(!key)return
   if(!Object.hasOwn(sites,key)) throw RangeError('Unsupported binding site '+key)
-  return sites[key as keyof typeof sites]
+  return sites[key as keyof typeof sites] as BindingSite
 }
 
 export function receptorPose(frame:{view:string,progress:number,inspecting:boolean}) {

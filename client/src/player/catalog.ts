@@ -1,3 +1,4 @@
+import { bindingSite } from '../simulation/sites.ts'
 import { credits } from '../simulation/molecular/library.ts'
 import { meals } from '../simulation/food/kernel.ts'
 import { pairedTracks } from '../simulation/recording.ts'
@@ -76,6 +77,14 @@ function bind(file: EventFile, recordings: Recordings): Entry {
   for (const track of tracks) checkTrack(track)
   if (playback.kind === 'recorded') validate(id, playback, tracks)
   const sources=playback.kind==='recorded'&&playback.molecular?credits(playback.molecular):{}
+  if(playback.kind==='recorded'){
+    const paths=[playback.pathway].flat()
+    for(const key of [playback.binding,...Object.values(playback.poses??{}),...paths.map(p=>p?.binding)]){
+      const site=bindingSite(key)
+      const source=site?.plane?.source??site?.membrane?.source
+      if(source)sources['UniProt · '+source]='https://www.uniprot.org/uniprotkb/'+source
+    }
+  }
   return { ...entry,refs:{...entry.refs,...sources},tracks }
 }
 

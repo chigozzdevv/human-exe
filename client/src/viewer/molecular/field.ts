@@ -4,6 +4,7 @@ import { point,type Slide } from '../micro/slide.ts'
 import type { Scene } from '../../simulation/molecular/library.ts'
 
 const colors={
+  extracellular:[0x42677b,0x276a77,0x84575b],
   cytosol:[0x453d58,0xa15751,0x2f7082],plasma:[0x994038,0xad6855,0x6b3345],
   membrane:[0x8b4d42,0xc27d62,0x35586b],erythrocyte:[0x982837,0xba4a3c,0x5f2431],
   reticulum:[0x3d6272,0x177682,0x3b677b],mitochondrion:[0x773d4b,0x553b6c,0x774f72],nucleus:[0x503b65,0x6b7388,0x8a6291],

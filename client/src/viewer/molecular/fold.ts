@@ -19,9 +19,12 @@ export function proteinSpace(model:Protein) {
   const pivot=centroid.applyQuaternion(rotate)
   const positions=coordinates(model).map(p=>p.applyQuaternion(rotate))
   for(const p of backbone)p.applyQuaternion(rotate)
-  const reach=Math.max(5,...positions.slice(0,model.count).map(p=>p.length()+1.5))
+  const primary=positions.slice(0,model.count)
+  const site=primary.length?primary.reduce((v,p)=>v.add(p),point()).divideScalar(primary.length):point()
+  const reach=Math.max(5,...primary.map(p=>p.length()+1.5))
+  const ligand=Math.max(3.86,...primary.map(p=>p.distanceTo(site)+.97))
   const radius=backbone.reduce((d,p)=>Math.max(d,p.distanceTo(pivot)),0)
-  return {positions,pivot,chain,backbone,radius,reach}
+  return {positions,pivot,chain,backbone,radius,reach,site,ligand}
 }
 
 export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>,omitLigand=false) {
@@ -38,8 +41,9 @@ export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>
   const clip=`
     float projected=dot(anchor,eye);
     float d=length(anchor-eye*projected);
-    float gate=aperture*(${Math.min(10,reach*.85).toFixed(3)}+max(0.,projected)*.48);
-    if(projected>.26+1.3*smoothstep(2.,6.,d)&&d<gate)discard;
+    float gate=aperture*(${Math.min(27,reach*1.12).toFixed(3)}+max(0.,projected)*.48);
+    float cut=.19+1.53*smoothstep(2.,6.,d)-.28*aperture;
+    if(projected>cut&&d<gate)discard;
   `
   const uniforms={eye,aperture}
   const hues=[0x4184aa,0x34a392,0x8e90cd,0x6685b2,0x58a09f]

@@ -12,7 +12,7 @@ export interface Selection {
   center?:string
   axis?:[string,string]
   exclude?:[number,number][]
-  membrane?:{source:string,chain:string,spans:number[][]}
+  membrane?:{source:string,chain:string,spans:number[][],cytosolicStart?:boolean}
   radius?:number
   sha256:string
 }
@@ -53,15 +53,15 @@ export function records(id:string,text:string) {
     })
 }
 
-function plane(region:ReturnType<typeof records>,center:Vector3,ref:NonNullable<Selection['membrane']>) {
+export function plane(region:{chain:string,atom:string,seq:number,p:Vector3}[],center:Vector3,ref:NonNullable<Selection['membrane']>) {
   const backbone=region.filter(v=>v.chain===ref.chain&&v.atom==='CA')
   const average=(items:typeof backbone)=>items.reduce((p,a)=>p.add(a.p),new Vector3()).divideScalar(items.length)
-  const paths=ref.spans.map(([start,end])=>{
+  const paths=ref.spans.map(([start,end],index)=>{
     const atoms=backbone.filter(a=>a.seq>=start&&a.seq<=end)
     if(atoms.length<10)return
     const first=average(atoms.slice(0,4)),last=average(atoms.slice(-4))
     if(first.distanceTo(last)<12)return
-    return {mid:first.clone().lerp(last,.5).sub(center),direction:first.sub(last).normalize()}
+    return {index,mid:first.clone().lerp(last,.5).sub(center),direction:first.sub(last).normalize()}
   }).filter(v=>v!=null)
   if(paths.length<2)throw RangeError('Insufficient membrane spans for '+ref.source)
   const normal=paths[0].direction.clone()
@@ -70,6 +70,7 @@ function plane(region:ReturnType<typeof records>,center:Vector3,ref:NonNullable<
     for(const {direction}of paths)sum.addScaledVector(direction,direction.dot(normal))
     normal.copy(sum.normalize())
   }
+  if(Boolean(paths[0].index%2)!==!!ref.cytosolicStart)normal.negate()
   const coordinates=paths.map(p=>p.mid.dot(normal)).sort((a,b)=>a-b)
   const offset=(coordinates[Math.floor(paths.length/2)]+coordinates[Math.floor((paths.length-1)/2)])/2
   return {source:ref.source,offset:rounded(offset),normal:normal.toArray().map(rounded),segments:paths.length}

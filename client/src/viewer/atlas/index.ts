@@ -784,7 +784,10 @@ export function createAtlas(renderer: WebGLRenderer) {
         const specimen=molecules.prepare(molecular)
         crossing.mix(tissuePass,out=>specimen.draw(renderer,out,auto,molecular),molecular.weight,true)
       }else tissuePass()
-      canvas.dataset.molecule=molecular&&molecular.weight>.5?molecular.id:''
+      const structural=lens&&lens.weight>.5&&lens.structure
+      const bound=auto&&depth===5&&(auto.view==='receptor'||auto.view==='adenosine')&&
+        (auto.inspecting||reduced.matches||pocketDepth(auto)>.54)&&pocket?.structure(auto)
+      canvas.dataset.molecule=molecular&&molecular.weight>.5?molecular.id:structural||bound||''
       canvas.dataset.depth = depth.toFixed(4)
       canvas.dataset.scale = displayed
       if(auto&&state.buffering&&!buffering()&&!state.error)setView({buffering:false})

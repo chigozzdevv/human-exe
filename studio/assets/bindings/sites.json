@@ -29,7 +29,26 @@
     "target": "β₁ receptor",
     "name": "Epinephrine",
     "sha256": "bc096828c34eb09fb0182a7351ab5283139d81dbae365bd9c05677a10326665a",
-    "url": "https://www.rcsb.org/structure/7BTS"
+    "url": "https://www.rcsb.org/structure/7BTS",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "P08588",
+        "chain": "A",
+        "spans": [
+          [175, 198],
+          [213, 238],
+          [246, 271],
+          [294, 316],
+          [339, 362],
+          [387, 412],
+          [421, 440]
+        ]
+      },
+      "omit": [
+        [1, 170]
+      ]
+    }
   },
   "8EF6": {
     "ligand": "MOI",
@@ -39,7 +58,23 @@
     "target": "μ-opioid receptor",
     "name": "Morphine",
     "sha256": "d2e3021936e1545053153a883174e0d2628979e209ce1eb276edc6f029939d4e",
-    "url": "https://www.rcsb.org/structure/8EF6"
+    "url": "https://www.rcsb.org/structure/8EF6",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "P35372",
+        "chain": "A",
+        "spans": [
+          [68, 92],
+          [106, 130],
+          [142, 164],
+          [185, 206],
+          [230, 254],
+          [279, 305],
+          [314, 337]
+        ]
+      }
+    }
   },
   "8EF5": {
     "ligand": "7V7",
@@ -49,7 +84,23 @@
     "target": "μ-opioid receptor",
     "name": "Fentanyl",
     "sha256": "881deaa1122d38e33b1378fa7cb246d88824d11da9207eed0d48b404b710161c",
-    "url": "https://www.rcsb.org/structure/8EF5"
+    "url": "https://www.rcsb.org/structure/8EF5",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "P35372",
+        "chain": "A",
+        "spans": [
+          [68, 92],
+          [106, 130],
+          [142, 164],
+          [185, 206],
+          [230, 254],
+          [279, 305],
+          [314, 337]
+        ]
+      }
+    }
   },
   "9PXU": {
     "ligand": "A1APV",
@@ -59,7 +110,26 @@
     "target": "μ-opioid receptor",
     "name": "Naloxone",
     "sha256": "a6efb7b0e1ca873c822413e2d3f395d8699c302a8fe0a31f5f256cbd776ffd3e",
-    "url": "https://www.rcsb.org/structure/9PXU"
+    "url": "https://www.rcsb.org/structure/9PXU",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "P35372",
+        "chain": "A",
+        "spans": [
+          [239, 263],
+          [277, 301],
+          [313, 335],
+          [356, 377],
+          [401, 425],
+          [450, 476],
+          [485, 508]
+        ]
+      },
+      "omit": [
+        [1, 171]
+      ]
+    }
   },
   "9FG9": {
     "ligand": "V8D",
@@ -69,7 +139,20 @@
     "target": "GABAᴀ receptor",
     "name": "Etomidate",
     "sha256": "18c7e27b76445dadc3b51bb69d7d144a3c84c9e2a2b137768c1df5a83c22529b",
-    "url": "https://www.rcsb.org/structure/9FG9"
+    "url": "https://www.rcsb.org/structure/9FG9",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "P14867",
+        "chain": "A",
+        "spans": [
+          [262, 282],
+          [288, 309],
+          [320, 341],
+          [430, 449]
+        ]
+      }
+    }
   },
   "6X3T": {
     "ligand": "PFL",
@@ -79,7 +162,20 @@
     "target": "GABAᴀ receptor",
     "name": "Propofol",
     "sha256": "f015c728957b15642d8f741106df3ac477fac83cfe7874358d44fe17073fdfeb",
-    "url": "https://www.rcsb.org/structure/6X3T"
+    "url": "https://www.rcsb.org/structure/6X3T",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "P47870",
+        "chain": "A",
+        "spans": [
+          [218, 238],
+          [249, 268],
+          [287, 307],
+          [320, 340]
+        ]
+      }
+    }
   },
   "7DHI": {
     "ligand": "68H",
@@ -89,7 +185,23 @@
     "target": "β₂ receptor",
     "name": "Salbutamol",
     "sha256": "44a802a9b9f2a50475f4e4d1f2c1bb758547bf083b9daa6fe33ced9969f9d3fc",
-    "url": "https://www.rcsb.org/structure/7DHI"
+    "url": "https://www.rcsb.org/structure/7DHI",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "P07550",
+        "chain": "E",
+        "spans": [
+          [54, 80],
+          [95, 120],
+          [128, 153],
+          [174, 195],
+          [222, 244],
+          [284, 307],
+          [314, 335]
+        ]
+      }
+    }
   },
   "9LH9": {
     "ligand": "NCT",
@@ -99,7 +211,20 @@
     "target": "α7 nicotinic receptor",
     "name": "Nicotine",
     "sha256": "daec1dc4dbb033117abd8c343218795f7119cfa22fae62f5be09a0e1358b2996",
-    "url": "https://www.rcsb.org/structure/9LH9"
+    "url": "https://www.rcsb.org/structure/9LH9",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "P36544",
+        "chain": "A",
+        "spans": [
+          [234, 254],
+          [259, 279],
+          [292, 315],
+          [467, 489]
+        ]
+      }
+    }
   },
   "5MZP": {
     "ligand": "CFF",
@@ -129,7 +254,10 @@
     "target": "murine cyclooxygenase-2",
     "name": "Ibuprofen",
     "sha256": "07ed04f5f0fb7248131c2158deb53afdbc091d7ed9db9ba696b858b35be48d34",
-    "url": "https://www.rcsb.org/structure/4PH9"
+    "url": "https://www.rcsb.org/structure/4PH9",
+    "fold": {
+      "environment": "reticulum"
+    }
   },
   "5F1A": {
     "ligand": "SAL",
@@ -139,7 +267,10 @@
     "target": "human cyclooxygenase-2",
     "name": "Salicylate",
     "sha256": "093160269c4fe90474b85aa7f362dce9650ed8790dd31df82f90302ce2a93454",
-    "url": "https://www.rcsb.org/structure/5F1A"
+    "url": "https://www.rcsb.org/structure/5F1A",
+    "fold": {
+      "environment": "reticulum"
+    }
   },
   "1PXX": {
     "ligand": "DIF",
@@ -149,7 +280,10 @@
     "target": "murine cyclooxygenase-2",
     "name": "Diclofenac",
     "sha256": "200e170f17dde9cbc415dd55d008e6f33b78db82b522cee77a6558b54bc575ff",
-    "url": "https://www.rcsb.org/structure/1PXX"
+    "url": "https://www.rcsb.org/structure/1PXX",
+    "fold": {
+      "environment": "reticulum"
+    }
   },
   "8JTS": {
     "ligand": "MF8",
@@ -159,7 +293,29 @@
     "target": "human OCT1 transporter",
     "name": "Metformin",
     "sha256": "1fa1292e92ef39a75b7240db197975e14fff0d5e8536e43a19dcbcd248be2382",
-    "url": "https://www.rcsb.org/structure/8JTS"
+    "url": "https://www.rcsb.org/structure/8JTS",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "O15245",
+        "chain": "A",
+        "spans": [
+          [22, 42],
+          [150, 170],
+          [177, 197],
+          [207, 229],
+          [236, 256],
+          [263, 283],
+          [348, 368],
+          [377, 397],
+          [403, 423],
+          [432, 452],
+          [465, 485],
+          [493, 513]
+        ],
+        "cytosolicStart": true
+      }
+    }
   },
   "7VSI": {
     "ligand": "7R3",
@@ -180,7 +336,32 @@
     "target": "hamster SUR1 subunit of a pancreatic potassium channel",
     "name": "Glibenclamide",
     "sha256": "88c7925fab89a0f047f37806cfc424176320c72792e7ea195bee46cdf8b3c83a",
-    "url": "https://www.rcsb.org/structure/5YKF"
+    "url": "https://www.rcsb.org/structure/5YKF",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "A0A1U7R319",
+        "chain": "B",
+        "spans": [
+          [33, 52],
+          [73, 94],
+          [106, 124],
+          [136, 155],
+          [161, 185],
+          [307, 324],
+          [351, 368],
+          [430, 454],
+          [460, 478],
+          [536, 563],
+          [575, 593],
+          [1004, 1022],
+          [1063, 1089],
+          [1156, 1178],
+          [1254, 1272],
+          [1278, 1297]
+        ]
+      }
+    }
   },
   "9QAV": {
     "ligand": "EAL",
@@ -190,7 +371,10 @@
     "target": "N-domain of human angiotensin-converting enzyme",
     "name": "Enalaprilat",
     "sha256": "0e7f9f8ccddec30ab9be814b8d31ddefe1673aa9c6438556bb9e6cfdf00a69b4",
-    "url": "https://www.rcsb.org/structure/9QAV"
+    "url": "https://www.rcsb.org/structure/9QAV",
+    "fold": {
+      "environment": "extracellular"
+    }
   },
   "1O86": {
     "ligand": "LPR",
@@ -200,7 +384,10 @@
     "target": "human angiotensin-converting enzyme",
     "name": "Lisinopril",
     "sha256": "eec86ff371762581a8ca50bed238b9d2400503f38855f2bfd436562cd6010525",
-    "url": "https://www.rcsb.org/structure/1O86"
+    "url": "https://www.rcsb.org/structure/1O86",
+    "fold": {
+      "environment": "extracellular"
+    }
   },
   "4RET": {
     "ligand": "DGX",
@@ -210,7 +397,28 @@
     "target": "porcine sodium-potassium pump",
     "name": "Digoxin",
     "sha256": "d75b0a9f6c63065c0ba9eb0b840391fa28965ec5041bde75e3718b51d54135c6",
-    "url": "https://www.rcsb.org/structure/4RET"
+    "url": "https://www.rcsb.org/structure/4RET",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "P05024",
+        "chain": "A",
+        "spans": [
+          [94, 116],
+          [128, 148],
+          [291, 312],
+          [319, 342],
+          [773, 795],
+          [804, 822],
+          [845, 870],
+          [918, 938],
+          [952, 970],
+          [985, 1008]
+        ],
+        "cytosolicStart": true
+      },
+      "support": "C"
+    }
   },
   "9BWT": {
     "ligand": "HCZ",
@@ -220,7 +428,28 @@
     "target": "human sodium-chloride cotransporter S344E",
     "name": "Hydrochlorothiazide",
     "sha256": "22b2fd7c310e3f98c5e0b8b4977df2bd16042243e399e17d6c96a92ed66ded39",
-    "url": "https://www.rcsb.org/structure/9BWT"
+    "url": "https://www.rcsb.org/structure/9BWT",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "J3QSS1",
+        "chain": "A",
+        "spans": [
+          [137, 156],
+          [168, 193],
+          [214, 238],
+          [258, 277],
+          [286, 305],
+          [339, 361],
+          [373, 392],
+          [452, 473],
+          [505, 524],
+          [530, 551],
+          [563, 579]
+        ],
+        "cytosolicStart": true
+      }
+    }
   },
   "8PKN": {
     "ligand": "117",
@@ -230,7 +459,10 @@
     "target": "human HMG-CoA reductase",
     "name": "Atorvastatin",
     "sha256": "d57484051f8ff84e81765c633f2ee8504b13b1d6abb19848bfa9baf9944c6c3c",
-    "url": "https://www.rcsb.org/structure/8PKN"
+    "url": "https://www.rcsb.org/structure/8PKN",
+    "fold": {
+      "environment": "cytosol"
+    }
   },
   "1HW9": {
     "ligand": "SIM",
@@ -240,7 +472,10 @@
     "target": "human HMG-CoA reductase",
     "name": "Simvastatin acid",
     "sha256": "d86a5c13b84151e53063a16856a3cce15e518eec1d128e879e15c7376e4f16c4",
-    "url": "https://www.rcsb.org/structure/1HW9"
+    "url": "https://www.rcsb.org/structure/1HW9",
+    "fold": {
+      "environment": "cytosol"
+    }
   },
   "6WV3": {
     "ligand": "SWF",
@@ -250,7 +485,25 @@
     "target": "human vitamin K epoxide reductase",
     "name": "S-warfarin",
     "sha256": "8cd2e1c2650e42451c93d8d9a9ffa398786757e0982302176927fe5497f39245",
-    "url": "https://www.rcsb.org/structure/6WV3"
+    "url": "https://www.rcsb.org/structure/6WV3",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "Q9BQB6",
+        "chain": "A",
+        "spans": [
+          [150, 169],
+          [221, 235],
+          [241, 268],
+          [272, 293]
+        ],
+        "cytosolicStart": true
+      },
+      "omit": [
+        [1, 142],
+        [296, 381]
+      ]
+    }
   },
   "7UL3": {
     "ligand": "FO9",
@@ -260,7 +513,27 @@
     "target": "human histamine H₂ receptor",
     "name": "Famotidine",
     "sha256": "9eb673876fbf20eed2610ed2836cbf2a1744452886eb6297fecb15599e79beec",
-    "url": "https://www.rcsb.org/structure/7UL3"
+    "url": "https://www.rcsb.org/structure/7UL3",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "P25021",
+        "chain": "A",
+        "spans": [
+          [60, 83],
+          [93, 114],
+          [131, 153],
+          [173, 195],
+          [214, 241],
+          [268, 294],
+          [304, 326]
+        ]
+      },
+      "omit": [
+        [1, 39],
+        [239, 280]
+      ]
+    }
   },
   "5YLU": {
     "ligand": "HKT",
@@ -270,7 +543,28 @@
     "target": "porcine gastric proton pump",
     "name": "Vonoprazan",
     "sha256": "f1ad93a8c0f84798404e17df548815b639c2667419ac528044f203f89f458486",
-    "url": "https://www.rcsb.org/structure/5YLU"
+    "url": "https://www.rcsb.org/structure/5YLU",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "P19156",
+        "chain": "A",
+        "spans": [
+          [98, 118],
+          [142, 162],
+          [299, 318],
+          [331, 348],
+          [783, 802],
+          [813, 833],
+          [854, 876],
+          [929, 948],
+          [963, 981],
+          [997, 1017]
+        ],
+        "cytosolicStart": true
+      },
+      "support": "B"
+    }
   },
   "6W1M": {
     "ligand": "S87",
@@ -280,7 +574,21 @@
     "target": "murine 5-HT₃A receptor",
     "name": "Ondansetron",
     "sha256": "cdc899ec4540b57946d695f22bef635d2cd5b26ce589ae02d41179af119d8267",
-    "url": "https://www.rcsb.org/structure/6W1M"
+    "url": "https://www.rcsb.org/structure/6W1M",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "Q8K1F4",
+        "chain": "A",
+        "spans": [
+          [215, 238],
+          [250, 271],
+          [277, 299],
+          [424, 447]
+        ]
+      },
+      "support": "BCD"
+    }
   },
   "5I71": {
     "ligand": "68P",
@@ -290,7 +598,29 @@
     "target": "stabilized human serotonin transporter",
     "name": "Escitalopram",
     "sha256": "3b8701be9ec4aa861846a86f3e30afdde31e701ad280730d7479a25194bf7b42",
-    "url": "https://www.rcsb.org/structure/5I71"
+    "url": "https://www.rcsb.org/structure/5I71",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "P31645",
+        "chain": "A",
+        "spans": [
+          [15, 39],
+          [43, 62],
+          [88, 113],
+          [180, 198],
+          [205, 224],
+          [252, 274],
+          [288, 307],
+          [349, 370],
+          [391, 410],
+          [422, 443],
+          [466, 485],
+          [502, 522]
+        ],
+        "cytosolicStart": true
+      }
+    }
   },
   "8FD7": {
     "ligand": "GBN",
@@ -300,7 +630,41 @@
     "target": "α₂δ subunit of human CaV1.2",
     "name": "Gabapentin",
     "sha256": "48631cfa5065d8677da0bd393a3e3f8472504435ea6d38fd2eb6f6593649ad79",
-    "url": "https://www.rcsb.org/structure/8FD7"
+    "url": "https://www.rcsb.org/structure/8FD7",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "Q13936",
+        "chain": "B",
+        "spans": [
+          [125, 143],
+          [159, 179],
+          [189, 209],
+          [233, 251],
+          [269, 290],
+          [381, 401],
+          [525, 543],
+          [555, 575],
+          [587, 606],
+          [616, 634],
+          [654, 673],
+          [726, 745],
+          [901, 919],
+          [932, 952],
+          [968, 986],
+          [994, 1012],
+          [1032, 1051],
+          [1140, 1161],
+          [1220, 1241],
+          [1250, 1271],
+          [1325, 1343],
+          [1362, 1382],
+          [1452, 1476]
+        ],
+        "cytosolicStart": true
+      },
+      "support": "B"
+    }
   },
   "8JEW": {
     "ligand": "ASC",
@@ -310,7 +674,29 @@
     "target": "human SVCT1 transporter",
     "name": "Ascorbate",
     "sha256": "f0c597393619cb475a06e51041951f8112eae5034caa53439987d9a694d0f33b",
-    "url": "https://www.rcsb.org/structure/8JEW"
+    "url": "https://www.rcsb.org/structure/8JEW",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "Q9UHI7",
+        "chain": "A",
+        "spans": [
+          [53, 73],
+          [82, 102],
+          [104, 124],
+          [160, 180],
+          [208, 225],
+          [251, 271],
+          [313, 333],
+          [359, 379],
+          [403, 423],
+          [427, 447],
+          [458, 478],
+          [491, 511]
+        ],
+        "cytosolicStart": true
+      }
+    }
   },
   "1J78": {
     "ligand": "VDY",
@@ -320,7 +706,10 @@
     "target": "human vitamin D binding protein",
     "name": "25-hydroxyvitamin D₃",
     "sha256": "f0a5e4312b13a6895db0d8244ed8e11a96039a4640faa660c5658c44796eb0d2",
-    "url": "https://www.rcsb.org/structure/1J78"
+    "url": "https://www.rcsb.org/structure/1J78",
+    "fold": {
+      "environment": "plasma"
+    }
   },
   "9KRH": {
     "ligand": "CRN",
@@ -330,7 +719,29 @@
     "target": "human creatine transporter",
     "name": "Creatine",
     "sha256": "3fb7769a5ca268092891bfe87943c21abf68a3834cc173d7387cba5f4cb4bf8c",
-    "url": "https://www.rcsb.org/structure/9KRH"
+    "url": "https://www.rcsb.org/structure/9KRH",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "P48029",
+        "chain": "A",
+        "spans": [
+          [61, 81],
+          [88, 108],
+          [139, 159],
+          [231, 251],
+          [270, 290],
+          [305, 325],
+          [342, 362],
+          [395, 415],
+          [445, 465],
+          [480, 500],
+          [521, 541],
+          [561, 581]
+        ],
+        "cytosolicStart": true
+      }
+    }
   },
   "1A52": {
     "ligand": "EST",
@@ -340,7 +751,10 @@
     "target": "human estrogen receptor alpha",
     "name": "Estradiol",
     "sha256": "0b49ec9bf9119762aedf5409f426e9f878be2f6c1b6c564ea033854bddde6098",
-    "url": "https://www.rcsb.org/structure/1A52"
+    "url": "https://www.rcsb.org/structure/1A52",
+    "fold": {
+      "environment": "nucleus"
+    }
   },
   "4ZW9": {
     "ligand": "GLC",
@@ -350,7 +764,29 @@
     "target": "human GLUT3 transporter",
     "name": "Glucose",
     "sha256": "6cab65b142c52f3ee1263a7550b33f8f265c230901b4885c9dc492511037b398",
-    "url": "https://www.rcsb.org/structure/4ZW9"
+    "url": "https://www.rcsb.org/structure/4ZW9",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "P11169",
+        "chain": "A",
+        "spans": [
+          [33, 54],
+          [87, 107],
+          [113, 133],
+          [141, 164],
+          [176, 196],
+          [206, 226],
+          [292, 312],
+          [327, 347],
+          [354, 374],
+          [386, 411],
+          [422, 442],
+          [452, 472]
+        ],
+        "cytosolicStart": true
+      }
+    }
   },
   "7KI0": {
     "ligand": "peptide",
@@ -360,7 +796,23 @@
     "target": "human GLP-1 receptor",
     "name": "Semaglutide (resolved segment)",
     "sha256": "6f1e1d579d51da5eed31cf7f219522c0468306fc52fcf0653b71849e3186ccc9",
-    "url": "https://www.rcsb.org/structure/7KI0"
+    "url": "https://www.rcsb.org/structure/7KI0",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "P43220",
+        "chain": "F",
+        "spans": [
+          [149, 173],
+          [185, 210],
+          [237, 260],
+          [275, 299],
+          [315, 337],
+          [358, 379],
+          [393, 413]
+        ]
+      }
+    }
   },
   "7FIM": {
     "ligand": "peptide",
@@ -371,7 +823,26 @@
     "name": "Tirzepatide (resolved segment)",
     "sha256": "31041ac022e46732b82422084876e6d8bbd24cd17eb3b5da31d916e515ee19eb",
     "url": "https://www.rcsb.org/structure/7FIM",
-    "dictionary": "7KI0"
+    "dictionary": "7KI0",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "P43220",
+        "chain": "D",
+        "spans": [
+          [117, 141],
+          [153, 178],
+          [205, 228],
+          [243, 267],
+          [283, 305],
+          [326, 347],
+          [361, 381]
+        ]
+      },
+      "omit": [
+        [441, 597]
+      ]
+    }
   },
   "6SOF": {
     "ligand": "peptide",
@@ -381,7 +852,11 @@
     "target": "human insulin receptor ectodomain",
     "name": "Insulin",
     "sha256": "fd44370e3300b2c5f82c1467887005ad8f086a51ad2a12fc95b85c7097707ec0",
-    "url": "https://www.rcsb.org/structure/6SOF"
+    "url": "https://www.rcsb.org/structure/6SOF",
+    "fold": {
+      "environment": "extracellular",
+      "support": "BD"
+    }
   },
   "1B2Y": {
     "ligand": "glycan",
@@ -391,7 +866,10 @@
     "target": "human pancreatic α-amylase",
     "name": "Acarbose-derived oligosaccharide",
     "sha256": "9a910d09842db3148cc569708ce3e8e58d45d63b8fabc312cff444e2592480d2",
-    "url": "https://www.rcsb.org/structure/1B2Y"
+    "url": "https://www.rcsb.org/structure/1B2Y",
+    "fold": {
+      "environment": "extracellular"
+    }
   },
   "7JPX": {
     "ligand": "6UB",
@@ -401,7 +879,41 @@
     "target": "rabbit CaV1.1 channel",
     "name": "Amlodipine",
     "sha256": "6d2eadd6248548c68d0d21667ade1aab06a71cb964dc0d4371e225f11758ee20",
-    "url": "https://www.rcsb.org/structure/7JPX"
+    "url": "https://www.rcsb.org/structure/7JPX",
+    "fold": {
+      "environment": "membrane",
+      "layer": {
+        "source": "P07293",
+        "chain": "A",
+        "spans": [
+          [52, 70],
+          [86, 106],
+          [116, 136],
+          [161, 179],
+          [197, 218],
+          [310, 330],
+          [433, 451],
+          [463, 483],
+          [495, 514],
+          [524, 542],
+          [562, 581],
+          [634, 653],
+          [800, 818],
+          [831, 850],
+          [867, 885],
+          [893, 911],
+          [931, 950],
+          [1039, 1060],
+          [1119, 1140],
+          [1149, 1170],
+          [1181, 1200],
+          [1232, 1250],
+          [1269, 1289],
+          [1357, 1381]
+        ],
+        "cytosolicStart": true
+      }
+    }
   },
   "3VHU": {
     "ligand": "SNL",
@@ -411,7 +923,10 @@
     "target": "engineered human mineralocorticoid receptor C808S/S810L",
     "name": "Spironolactone",
     "sha256": "bf60ef833b0a16c92deee23a73e553ee59a1b88922a97afe8b1ed94279eb6f94",
-    "url": "https://www.rcsb.org/structure/3VHU"
+    "url": "https://www.rcsb.org/structure/3VHU",
+    "fold": {
+      "environment": "nucleus"
+    }
   },
   "3NT1": {
     "ligand": "NPS",
@@ -421,7 +936,10 @@
     "target": "murine cyclooxygenase-2",
     "name": "Naproxen",
     "sha256": "d3aca32ea35cd7eddf2c966b0c6f4c96d841eb7cbd89818febaa172365ab0c54",
-    "url": "https://www.rcsb.org/structure/3NT1"
+    "url": "https://www.rcsb.org/structure/3NT1",
+    "fold": {
+      "environment": "reticulum"
+    }
   },
   "3FGU": {
     "ligand": "BGC",
@@ -431,7 +949,10 @@
     "target": "human glucokinase",
     "name": "Glucose",
     "sha256": "d7db2fd8074158512019b8b4371b56565faacafe31d8d237379598383380935d",
-    "url": "https://www.rcsb.org/structure/3FGU"
+    "url": "https://www.rcsb.org/structure/3FGU",
+    "fold": {
+      "environment": "cytosol"
+    }
   },
   "5DJ4": {
     "ligand": "LEU",
@@ -441,7 +962,10 @@
     "target": "human Sestrin2",
     "name": "Leucine",
     "sha256": "2b91519bf4b316202459afcdb9f348b6ab20e0525f2509891660b170a3b8f1dd",
-    "url": "https://www.rcsb.org/structure/5DJ4"
+    "url": "https://www.rcsb.org/structure/5DJ4",
+    "fold": {
+      "environment": "cytosol"
+    }
   },
   "2HI4": {
     "ligand": "HEM",
@@ -461,7 +985,10 @@
     "target": "human androgen receptor",
     "name": "Testosterone",
     "sha256": "dd5f9eece09330a3f763a51317a2f3feda5fcd2ba038b74286b1cd29d077f76f",
-    "url": "https://www.rcsb.org/structure/2AM9"
+    "url": "https://www.rcsb.org/structure/2AM9",
+    "fold": {
+      "environment": "nucleus"
+    }
   },
   "1A28": {
     "ligand": "STR",
@@ -471,6 +998,9 @@
     "target": "human progesterone receptor",
     "name": "Progesterone",
     "sha256": "a4a19f2806b86b0199c708d7c232fb81d68628cef61a6136364b8685f5b6706a",
-    "url": "https://www.rcsb.org/structure/1A28"
+    "url": "https://www.rcsb.org/structure/1A28",
+    "fold": {
+      "environment": "nucleus"
+    }
   }
 }

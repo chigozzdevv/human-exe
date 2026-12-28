@@ -2,9 +2,16 @@ import { createHash } from 'node:crypto'
 import { readFileSync,writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Vector3 } from 'three'
+import { plane,type Selection } from './molecules/structure.ts'
 import references from '../../studio/assets/bindings/sites.json' with {type:'json'}
 
-type Structure=(typeof references)[keyof typeof references] & {dictionary?:string,topology?:string}
+interface Fold {
+  environment:string
+  layer?:Selection['membrane']
+  support?:string
+  omit?:number[][]
+}
+type Structure=(typeof references)[keyof typeof references] & {dictionary?:string,topology?:string,fold?:Fold}
 
 function read(id:string,ref:Structure) {
   const input=readFileSync(join(process.argv[2],id+'.cif'))
@@ -99,8 +106,12 @@ function read(id:string,ref:Structure) {
   const xyz=(p:Vector3)=>p.clone().sub(center).toArray().map(v=>Math.round(v*1000)/1000)
   const trace:number[][][]=[]
   let prev:typeof region[number]|undefined
-  for(const a of region) {
-    if(a.name!=='CA'||a.p.distanceTo(center)>28)continue
+  const {fold,...metadata}=ref
+  const scaffold=fold?sites.filter(a=>a.group==='ATOM'&&a.chain.length===1&&a.name==='CA'&&
+    (fold.support?.includes(a.chain)||ref.chains.includes(a.chain)&&!fold.omit?.some(([start,end])=>a.seq>=start&&a.seq<=end))):region
+  const planeData=fold?.layer&&plane(scaffold.map(a=>({...a,atom:a.name})),center,fold.layer)
+  for(const a of scaffold) {
+    if(a.name!=='CA'||!fold&&a.p.distanceTo(center)>28)continue
     if(!prev||a.chain!==prev.chain||a.seq!==prev.seq+1||a.p.distanceTo(prev.p)>4.55)trace.push([])
     trace.at(-1)!.push(xyz(a.p))
     prev=a
@@ -132,7 +143,9 @@ function read(id:string,ref:Structure) {
     }))
     membrane={source:ref.topology,spans,helices}
   }
-  return {id,...ref,shell,metal,membrane,atoms:points.map(a=>[a.element,...xyz(a.p)]),names,polar,bonds,trace:trace.filter(c=>c.length>2)}
+  if(shell!==!!fold)throw Error('Missing scaffold or conflicting membrane for '+id)
+  return {id,...metadata,shell,metal,membrane,environment:fold?.environment,plane:planeData,
+    atoms:points.map(a=>[a.element,...xyz(a.p)]),names,polar,bonds,trace:trace.filter(c=>c.length>2)}
 }
 const data=Object.fromEntries(Object.entries(references).map(([id,ref])=>[id,read(id,ref)]))
 writeFileSync(new URL('../../data/parameters/sites.json',import.meta.url),JSON.stringify(data)+'\n')

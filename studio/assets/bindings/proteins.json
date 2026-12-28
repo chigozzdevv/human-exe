@@ -67,7 +67,8 @@
           143,
           171
         ]
-      ]
+      ],
+      "cytosolicStart": true
     },
     "radius": 8.1,
     "sha256": "88c7925fab89a0f047f37806cfc424176320c72792e7ea195bee46cdf8b3c83a"
@@ -368,7 +369,8 @@
           950,
           970
         ]
-      ]
+      ],
+      "cytosolicStart": true
     },
     "radius": 8.1,
     "sha256": "45c00cc78e08ba0d7768f87c24ba42494914c9bfae16f5535d4a800f5915de8d"
@@ -493,7 +495,8 @@
           1734,
           1759
         ]
-      ]
+      ],
+      "cytosolicStart": true
     },
     "radius": 5.3,
     "sha256": "6981c03ad4dab7b445b38afc441c1f3e9ceff0e62cc5da68cd04de476806daa9"
@@ -841,7 +844,8 @@
           646,
           666
         ]
-      ]
+      ],
+      "cytosolicStart": true
     },
     "radius": 8.1,
     "sha256": "f2416606d788e0ca7b00dcbfaa855ac39748a66b294aabd25db0f2b1854f6d88"
@@ -978,7 +982,8 @@
           630,
           647
         ]
-      ]
+      ],
+      "cytosolicStart": true
     },
     "radius": 8.1,
     "sha256": "a67cc9b8db74964076dded08da146076cc80e995740a0924d15492204efa8d47"
@@ -1018,7 +1023,8 @@
           230,
           247
         ]
-      ]
+      ],
+      "cytosolicStart": true
     },
     "radius": 8.1,
     "sha256": "fa73a3f52eba743d59d3f75098a17470be3cf670d0f8bd800765486a0413ec8d"
@@ -1074,7 +1080,8 @@
           160,
           180
         ]
-      ]
+      ],
+      "cytosolicStart": true
     },
     "radius": 8.1,
     "prediction": {
@@ -1156,7 +1163,8 @@
           472,
           492
         ]
-      ]
+      ],
+      "cytosolicStart": true
     },
     "radius": 8.1,
     "prediction": {
@@ -1228,7 +1236,8 @@
           415,
           435
         ]
-      ]
+      ],
+      "cytosolicStart": true
     },
     "radius": 5.3,
     "sha256": "7d1f57207d17da925a2f59d149eab92a33ca180ef5fdb767ee3729f8a2d14631"
@@ -1292,7 +1301,8 @@
           576,
           596
         ]
-      ]
+      ],
+      "cytosolicStart": true
     },
     "radius": 8.1,
     "sha256": "0387d03eb6ee087a0241570560ddaf062ce5a4a951fd4dd7f7349204163ddac9"
@@ -1467,7 +1477,8 @@
           985,
           1008
         ]
-      ]
+      ],
+      "cytosolicStart": true
     },
     "radius": 5.3,
     "sha256": "0b76f301b12f3bb6e9cbbc88037f323e46437b35f198f985e07b06dc53900d02"
@@ -1527,7 +1538,8 @@
           985,
           1008
         ]
-      ]
+      ],
+      "cytosolicStart": true
     },
     "radius": 5.3,
     "sha256": "fd661fc4721cd247959896ccf867603020bc893245117800aa032c40dd803f10"
@@ -1697,7 +1709,8 @@
           440,
           460
         ]
-      ]
+      ],
+      "cytosolicStart": true
     },
     "radius": 8.1,
     "prediction": {
@@ -1855,7 +1868,8 @@
           956,
           984
         ]
-      ]
+      ],
+      "cytosolicStart": true
     },
     "radius": 8.1,
     "sha256": "fa73c6d05f616b0d37f68353294932804171ef37500c261806fad107bee5d92f"
@@ -1919,7 +1933,8 @@
           1131,
           1151
         ]
-      ]
+      ],
+      "cytosolicStart": true
     },
     "radius": 8.1,
     "sha256": "9df8db7f71796a6b66254012d0f64711725bce57f6d21f1b62c2563cd6afea23"

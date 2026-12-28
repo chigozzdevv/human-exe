@@ -1,8 +1,6 @@
-import { Color, CylinderGeometry, Group, Matrix4, InstancedMesh, Object3D, Quaternion, SphereGeometry, Vector3,
-  type WebGLRenderer,type WebGLRenderTarget } from 'three'
+import { Color, CylinderGeometry, Group, Matrix4, InstancedMesh, Object3D, Quaternion, SphereGeometry, Vector3 } from 'three'
 import type { BindingSite } from '../../simulation/sites.ts'
-import type { Frame } from '#player'
-import { slide,point,type Slide } from './slide.ts'
+import { point,type Slide } from './slide.ts'
 
 const elements:Record<string,number>={N:0x7199f8,O:0xd83843,CL:0x91bf63,S:0xebe398,F:0x82bf9a,FE:0xd94b25}
 
@@ -143,16 +141,4 @@ export function complex(s:Slide,site:Pick<BindingSite,'atoms'|'count'|'bonds'|'t
   shellGroup.add(bonds.mesh)
   const span=Math.max(15.4,...points.slice(0,site.count).map(p=>p.length()*2.6))
   return {group:shellGroup,span,eye,walls,expose,points,dispose(){cylinder.dispose()}}
-}
-
-export function pocket(site:BindingSite) {
-  const s=slide(0x06121b,true)
-  const {eye,span,dispose}=complex(s,site)
-  const center=point()
-  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,phase:number){
-    const swing=phase-.5,yaw=swing*.83,pitch=.126*Math.sin(phase*6.28)
-    eye.setFromSphericalCoords(1,Math.PI/2-pitch-frame.pose.pitch,yaw+frame.pose.yaw)
-    s.render(renderer,out,frame,center,span*(1+2.95*swing*swing),yaw,pitch)
-  }
-  return {site,draw,scene:s.scene,camera:s.camera,dispose(){s.dispose();dispose()}}
 }

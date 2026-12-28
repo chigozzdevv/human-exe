@@ -64,6 +64,28 @@ test('the bound structures retain ligand connectivity and a local contact with t
   assert.throws(()=>bindingSite('__proto__'))
 })
 
+test('complete protein scaffolds retain the reference chains, ligand centre and membrane registration',()=>{
+  for(const [key,ref] of Object.entries(sources)){
+    const site=bindingSite(key)!
+    if(!('fold' in ref))continue
+    const n=site.trace.flat().length
+    assert.ok(n>135,key)
+    assert.equal(site.environment,ref.fold.environment)
+    const center=new Vector3()
+    for(const atom of site.atoms.slice(0,site.count))center.add(new Vector3(...atom.slice(1).map(Number)))
+    assert.ok(center.divideScalar(site.count).length()<.002,key)
+    if('layer' in ref.fold){
+      const plane=site.plane
+      assert.ok(plane,key)
+      assert.equal(plane.source,ref.fold.layer.source)
+      assert.ok(plane.segments>=2&&plane.segments<=ref.fold.layer.spans.length,key)
+      assert.ok(Math.abs(new Vector3(...plane.normal).length()-1)<.001,key)
+      const heights=site.trace.flat().map(p=>new Vector3(...p).dot(new Vector3(...plane.normal))-plane.offset)
+      assert.ok(Math.min(...heights)<-12&&Math.max(...heights)>12,key)
+    }else assert.equal(site.plane,undefined)
+  }
+})
+
 test('the paired A₂A view preserves each archived heavy-atom distance',()=>{
   for(const reference of [comparison.caffeine,comparison.adenosine]) {
     const site=bindingSite(reference.id)!

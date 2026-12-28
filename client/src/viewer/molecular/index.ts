@@ -1,6 +1,7 @@
 import type { WebGLRenderer,WebGLRenderTarget } from 'three'
 import type { Frame } from '#player'
-import { protein } from '../../simulation/molecular/library.ts'
+import type { BindingSite } from '../../simulation/sites.ts'
+import { protein,type Scene,type Protein } from '../../simulation/molecular/library.ts'
 import type { Prepare } from '../atlas/prime.ts'
 import type { Molecular,Specimen } from '../../simulation/molecular/program.ts'
 import { ease } from '../atlas/journey.ts'
@@ -10,36 +11,51 @@ import { leafletField } from './boundary.ts'
 import { fluid } from './field.ts'
 import { fold,proteinSpace } from './fold.ts'
 
-function specimen(step:Specimen) {
-  const {id,script}=step
-  const structure=protein(script.structure)
+function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment'|'orient'|'omitLigand'>) {
   const space=proteinSpace(structure)
   const s=slide(0x091825,true,.87)
-  const {radius,pivot,reach,backbone}=space
+  const {radius,pivot,backbone,site,ligand}=space
+  const bound=structure.count>0&&!script.omitLigand
+  const close=bound?ligand*2.52:15
+  const broad=radius*2.56
   const front=backbone.reduce((z,p)=>Math.max(z,p.z),0)+16
   const surroundings=fluid(s,script.environment,radius+pivot.length())
   const boundary=structure.membrane&&leafletField(s,backbone,structure.membrane.offset)
   const display=fold(s,structure,space,script.omitLigand)
   const compare=specimens(s,script,front)
   const center=point(),direction=point()
-  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,step:Molecular){
+  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,step:Pick<Molecular,'phase'|'levels'>){
     const {phase:t,levels}=step
-    const detail=ease(t,.174,.354)*(1-ease(t,script.compounds?.length ? .857 : .709,.97))
-    const approach=ease(t,.01,.206)*(1-ease(t,.889,1))
-    const broad=radius*2.39*(4.7**(1-approach))
-    const close=Math.max(12,Math.min(26,reach*1.67))
-    center.copy(pivot).multiplyScalar(1-detail)
-    const focus=ease(t,.293,.364)*(1-ease(t,.397,.476))*(structure.count&&!script.omitLigand ? .52 : .15)
+    const detail=ease(t,.163,.354)*(1-ease(t,script.compounds?.length ? .851:.749,.943))
+    const approach=ease(t,.03,.169)*(1-ease(t,.899,1))
+    const focus=ease(t,.292,.375)*(1-ease(t,.49,.655))
+    const distance=close+(1-focus)*Math.min(12,close*.56)
+    center.copy(pivot).lerp(bound?site:point(),detail)
     const aspect=renderer.domElement.clientWidth/renderer.domElement.clientHeight
-    const span=compare(t,center,broad*(close/broad)**detail*(1-focus))/Math.min(1,aspect**.36)
-    const yaw=.39*Math.sin(6.28*t-.82),pitch=.145*Math.cos(t*8)
+    const wide=broad*(1.46**(1-approach))
+    const span=compare(t,center,wide*(distance/wide)**detail)/Math.min(1,aspect**.36)
+    const yaw=.52*Math.sin(6.28*t-2.17),pitch=.242*Math.cos(t*8)
     direction.setFromSphericalCoords(1,Math.PI/2-pitch-frame.pose.pitch,yaw+frame.pose.yaw)
     boundary?.(span)
     display(direction,detail)
     surroundings(frame.film,center,span,front,levels[0]??0)
     s.render(renderer,out,frame,center,span,yaw,pitch)
   }
-  return {id,scene:s.scene,camera:s.camera,draw,dispose:s.dispose}
+  return {scene:s.scene,camera:s.camera,draw,dispose:s.dispose}
+}
+
+export function pocket(site:BindingSite) {
+  if(!site.environment)throw Error('Missing molecular environment for '+site.id)
+  const structure:Protein={...site,contacts:site.polar,coordination:site.metal,membrane:site.plane,axis:site.plane?.normal}
+  const view=microscope(structure,{environment:site.environment})
+  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,phase:number){
+    view.draw(renderer,out,frame,{phase,levels:[]})
+  }
+  return {...view,site,draw}
+}
+
+function specimen({id,script}:Specimen){
+  return {id,...microscope(protein(script.structure),script)}
 }
 
 export function molecularView(){

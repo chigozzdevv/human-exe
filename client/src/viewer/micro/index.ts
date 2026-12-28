@@ -27,7 +27,7 @@ import { channel } from './channel.ts'
 import { arteriole } from '../muscle/arteriole.ts'
 import { transmembrane } from './transmembrane.ts'
 import { artery } from './artery.ts'
-import { pocket } from './site.ts'
+import { pocket } from '../molecular/index.ts'
 import { plasmaAxis } from '../medicine/circuit.ts'
 import { plasma } from './plasma.ts'
 import { lipoprotein } from './lipoprotein.ts'
@@ -172,8 +172,8 @@ export function microscope(renderer:WebGLRenderer) {
     if(binding)stage(()=>binding.membrane?molecule(binding):ligand(binding))
     return plan
   }
-  function focus(frame:Frame,a:Anatomy,clock:number,tuft?:Tuft,sample?:Transport,reading?:Observation,cortical?:Anatomy,mount?:Mount):{weight:number,render:Render,under?:Render}|undefined {
-    const select=(weight:number,render:Render,under?:Render)=>({weight,render,under})
+  function focus(frame:Frame,a:Anatomy,clock:number,tuft?:Tuft,sample?:Transport,reading?:Observation,cortical?:Anatomy,mount?:Mount):{weight:number,render:Render,under?:Render,structure?:string}|undefined {
+    const select=(weight:number,render:Render,under?:Render,structure?:string)=>({weight,render,under,structure})
     const m=reading?.medicine
     const micro=detail(m??reading?.visit)
     const filtration=reading?.filtration&&reading.colorant?{...reading.colorant,strength:{filtration:reading.filtration.filtered/170}}:m
@@ -185,7 +185,7 @@ export function microscope(renderer:WebGLRenderer) {
       const target=vessel.molecular
       if(target?.weight&&m.binding){
         const embedded=molecule(m.binding)
-        return select(target.weight,out=>embedded.draw(renderer,out,mount,target),blood)
+        return select(target.weight,out=>embedded.draw(renderer,out,mount,target),blood,m.binding.id)
       }
       return select(vessel.weight,blood)
     }
@@ -218,14 +218,14 @@ export function microscope(renderer:WebGLRenderer) {
         if(carrier?.weight){
           if(carrier.binding){
             const embedded=molecule(carrier.binding)
-            return select(carrier.weight,out=>embedded.draw(renderer,out,mount,carrier),render)
+            return select(carrier.weight,out=>embedded.draw(renderer,out,mount,carrier),render,carrier.binding.id)
           }
           salt??=cotransporter()
           return select(carrier.weight,out=>salt!.draw(renderer,out,mount,carrier,clock),render)
         }
         if(micro?.site==='binding'&&m?.binding&&!m.binding.membrane){
           const complex=ligand(m.binding)
-          return select(micro.weight,out=>complex.draw(renderer,out,frame,micro.phase),weight===1?render:undefined)
+          return select(micro.weight,out=>complex.draw(renderer,out,frame,micro.phase),weight===1?render:undefined,m.binding.id)
         }
         return select(weight,render)
       }
@@ -307,7 +307,7 @@ export function microscope(renderer:WebGLRenderer) {
       }
       if(binding&&site==='binding') {
         const complex=ligand(binding)
-        return select(weight,out=>complex.draw(renderer,out,frame,phase),previous)
+        return select(weight,out=>complex.draw(renderer,out,frame,phase),previous,binding.id)
       }
       if(site==='pressure'&&reading.colorant&&reading.physiology) {
         const {systolic,diastolic}=reading.physiology.at
