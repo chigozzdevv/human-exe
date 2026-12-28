@@ -26,6 +26,7 @@ export interface Protein extends Structure {
   trace:number[][][]
   names:string[]
   axis?:number[]
+  pore?:{points:number[][],npa:string[],filter:string}
   membrane?:{source:string,offset:number,normal:number[],segments:number}
   contacts:number[][]
 }
@@ -38,6 +39,7 @@ export interface Scene {
   structure:string
   comparison?:string
   comparisons?:string[][]
+  permeation?:'inward'|'outward'
   omitLigand?:boolean
   compounds?:string[]
   aliases?:string[]

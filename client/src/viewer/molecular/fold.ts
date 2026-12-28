@@ -42,13 +42,13 @@ export function proteinSpace(model:Protein,reference?:Protein,omitLigand=false) 
   const ligand=Math.max(3.86,...primary.map(p=>p.distanceTo(site)+.97))
   const radius=backbone.reduce((d,p)=>Math.max(d,p.distanceTo(pivot)),0)
   const aim=atomFrame(model,positions,landmarks)
-  return {positions,pivot,chain,backbone,radius,reach,site,ligand,landmarks,aim}
+  return {positions,rotate,pivot,chain,backbone,radius,reach,site,ligand,landmarks,aim}
 }
 
 export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>,omitLigand=false) {
   const {positions,chain,reach,landmarks,aim}=space
   const eye={value:forward.clone()},aperture={value:0},proximity={value:0}
-  const common='uniform vec3 site; uniform vec3 eye; uniform float aperture,proximity; varying vec3 anchor;'
+  const common='uniform vec3 site; uniform vec3 eye; uniform float aperture,proximity,permeation; varying vec3 anchor;'
   const vertex=`
     #ifdef USE_INSTANCING
       anchor=instanceMatrix[3].xyz;
@@ -64,7 +64,7 @@ export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>
     float cut=.435+1.53*smoothstep(2.,6.,d)-.28*aperture;
     if(projected>cut&&d<gate)discard;
   `
-  const uniforms={eye,aperture,proximity,site:{value:space.site.clone()}}
+  const uniforms={eye,aperture,proximity,permeation:{value:0},site:{value:space.site.clone()}}
   const hues=[0x4184aa,0x34a392,0x8e90cd,0x6685b2,0x58a09f]
   const material=hues.map(tint=>{
     const silk=s.membrane(tint,.062,1,.24,{
@@ -72,7 +72,7 @@ export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>
         if(length(local)<aperture*${Math.min(23,space.ligand+2.85).toFixed(3)})discard;
       `,
       color:`
-        color*=.54+.76*light;
+        color*=(.54+.76*light)*(1.-.51*permeation);
         color+=vec3(.084,.14,.18)*rim;
       `,
     })
@@ -99,6 +99,7 @@ export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>
         ${landmarks?'color*=mix(1.-aperture*.44,1.+aperture*.29,focus);':''}
         color*=mix(1.-proximity*(.55-.31*attached),1.+proximity*.32,focus);
         color+=vec3(.16,.81,.73)*rim*rim*proximity*focus;
+        color*=1.-permeation*(.21+.36*smoothstep(1.9,6.,length(anchor-site)));
       `,
     }
     const group=atoms(s,model,positions,tint,from,to,surface,{accent,bonded:aim.bonded})
@@ -106,7 +107,7 @@ export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>
     return group
   }
   const wall=layer(bound,positions.length,0x467b8b,clip)
-  if(model.count&&!omitLigand)layer(0,model.count,0xe7a452,'')
+  const ligand=model.count&&!omitLigand?layer(0,model.count,0xe7a452,'').root:undefined
   if(model.context&&!omitLigand)layer(model.count,bound,0x9a6650,'if(dot(anchor,eye)>0. && aperture>.15)discard;')
   const coordination=model.coordination??[]
   const links=model.contacts.filter(([a,b])=>!coordination.some(([i,j])=>i===a&&j===b||i===b&&j===a))
@@ -132,12 +133,16 @@ export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>
   if(aim.pair?.kind==='nearest')links.push([aim.pair.a,aim.pair.b])
   const contacts=markers(links,0xeac786,5,.071)
   const metal=markers(coordination,0x64c9de,8,.098)
-  return (direction:Vector3,cut:number,near:number)=>{
+  return (direction:Vector3,cut:number,near:number,permeation=0,center?:Vector3)=>{
     eye.value.copy(direction)
     proximity.value=near
     uniforms.site.value.copy(space.site).lerp(aim.center,near)
+    const channel=permeation>.01
+    uniforms.permeation.value=permeation
+    if(channel&&center)uniforms.site.value.copy(center)
     aperture.value=cut
-    if(contacts)contacts.visible=cut>.47
+    if(ligand)ligand.visible=!channel
+    if(contacts)contacts.visible=cut>.47&&!channel
     if(metal)metal.visible=cut>.28
     wall.root.visible=cut>.008
   }

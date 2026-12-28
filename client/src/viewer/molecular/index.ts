@@ -8,10 +8,11 @@ import { ease } from '../atlas/journey.ts'
 import { point,slide } from '../micro/slide.ts'
 import { specimens } from './comparison.ts'
 import { leafletField } from './boundary.ts'
+import { waterColumn } from './water.ts'
 import { fluid } from './field.ts'
 import { fold,proteinSpace } from './fold.ts'
 
-function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment'|'orient'|'omitLigand'|'mode'|'comparison'>) {
+function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment'|'orient'|'omitLigand'|'mode'|'comparison'|'permeation'>) {
   const space=proteinSpace(structure,script.comparison?protein(script.comparison):undefined,script.omitLigand)
   const s=slide(0x091825,true,.87)
   const {radius,pivot,backbone,site,ligand,aim}=space
@@ -23,7 +24,8 @@ function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment
   const surroundings=fluid(s,script.environment,space,structure.membrane?.offset)
   const boundary=structure.membrane&&leafletField(s,backbone,structure.membrane.offset)
   const display=fold(s,structure,space,script.omitLigand)
-  const compare=specimens(s,script,front)
+  const column=script.permeation&&waterColumn(s,structure,space,script.permeation)
+  const compare=column?undefined:specimens(s,script,front)
   const center=point(),direction=point()
   function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,step:Pick<Molecular,'phase'>){
     const focusAtoms=frame.pose.atomic
@@ -41,14 +43,18 @@ function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment
     const entering=landscape?1-ease(t,.089,.237):0
     const wide=landscape?broad*(landscape*cover/broad)**entering:broad*(1.46**(1-approach))
     const presenting=script.compounds?.length?ease(t,.383,.554)*(1-ease(t,.81,.93)):0
+    const stream=column?.move(t)??0
     const steady=(1-(script.mode==='conversion'||script.mode==='cleavage'?1:.86)*presenting)*(1-near)
-    const yaw=(.52-.38*entering)*Math.sin(6.28*t-2.17)*steady+near*aim.yaw
+    const yaw=(column?.angle??0)*stream+(.52-.38*entering)*Math.sin(6.28*t-2.17)*steady+near*aim.yaw
     const pitch=(structure.axis&&!structure.membrane ? .36+.17*Math.cos(t*8):.193*Math.cos(t*8))*steady+near*aim.pitch
     const extent=wide*(distance/wide)**detail*(aim.span/distance)**near
-    const span=compare(t,center,extent,frame.film,aspect)/Math.min(1,aspect**.36)
+    if(column)center.lerp(column.center,stream)
+    const window=17.6-6*ease(t,.5,.64)*(1-ease(t,.68,.821))
+    const width=compare?compare(t,center,extent,frame.film,aspect):extent*(window/extent)**stream
+    const span=width/Math.min(1,aspect**.36)
     direction.setFromSphericalCoords(1,Math.PI/2-pitch-frame.pose.pitch,yaw+frame.pose.yaw)
     boundary?.(span)
-    display(direction,detail,near)
+    display(direction,detail,near,stream,center)
     surroundings(frame.film,center,direction,span,aspect)
     s.render(renderer,out,frame,center,span,yaw,pitch)
   }

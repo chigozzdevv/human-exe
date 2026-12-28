@@ -677,15 +677,24 @@
   },
   "water": {
     "title": "Aquaporin-1",
-    "aliases": ["AQP1", "water channel"],
+    "aliases": [
+      "AQP1",
+      "water channel",
+      "water pore",
+      "proximal pore",
+      "water passage"
+    ],
     "mode": "channel",
     "environment": "membrane",
-    "structure": "4CSK",
+    "structure": "7UZE",
     "section": "Kidney proximal tubule",
-    "compounds": ["water"],
+    "compounds": [
+      "water"
+    ],
     "explanation": "Water can move through aquaporin-1 down an osmotic gradient as the proximal tubule reabsorbs filtered fluid.",
-    "evidence": "PDB 4CSK shows one human channel subunit. The water molecule is a separate example. Whole-body fluid measurements give no per-channel water count.",
-    "source": "https://pubmed.ncbi.nlm.nih.gov/14514735/"
+    "evidence": "PDB 7UZE supplies human AQP1 from a red-cell membrane and a resolved water oxygen. The single-file path follows the pore geometry. Motion illustrates reabsorption. The recording gives no rate for an individual channel.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/14514735/",
+    "permeation": "inward"
   },
   "sodiumPump": {
     "title": "Sodium-bound pump",
@@ -2298,11 +2307,20 @@
     "environment": "membrane",
     "structure": "4NEF",
     "section": "Collecting duct principal cell",
-    "compounds": ["water"],
-    "aliases": ["AQP2", "collecting duct", "aquaporin 2"],
+    "compounds": [
+      "water"
+    ],
+    "aliases": [
+      "AQP2",
+      "collecting duct",
+      "aquaporin 2",
+      "collecting duct pore",
+      "AQP2 pore"
+    ],
     "explanation": "A rise in aquaporin-2 at the membrane facing the urine increases water permeability. The osmotic gradient determines the direction of net movement.",
-    "evidence": "PDB 4NEF supplies the human channel. Water is shown separately. The model measures bulk filtration and urine production without assigning a flux to this pore.",
-    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4035913/"
+    "evidence": "The path follows the pore in subunit D of human AQP2 from PDB 4NEF. Inward motion illustrates a possible reabsorption gradient. Bulk blood measurements do not specify the direction or rate of flow through one channel.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4035913/",
+    "permeation": "inward"
   },
   "melatoninOxidation": {
     "title": "Melatonin hydroxylation",
@@ -2358,11 +2376,20 @@
     "environment": "membrane",
     "structure": "3D9S",
     "section": "Eccrine sweat gland",
-    "compounds": ["water"],
-    "aliases": ["AQP5", "sweat water", "secretory coil", "sweat gland"],
+    "compounds": [
+      "water"
+    ],
+    "aliases": [
+      "AQP5",
+      "sweat water",
+      "secretory coil",
+      "sweat pore",
+      "AQP5 pore"
+    ],
     "explanation": "Secretory cells produce the primary fluid in a sweat gland. Aquaporin-5 is present at their surface. A water oxygen lies near the conserved asparagine in this channel structure.",
-    "evidence": "PDB 3D9S shows the human channel and a resolved water oxygen. The separate molecule includes hydrogens. The sweat rate does not determine the fraction carried by aquaporin-5.",
-    "source": "https://pubmed.ncbi.nlm.nih.gov/21950762/"
+    "evidence": "PDB 3D9S shows human AQP5 with a resolved water oxygen. The moving molecules illustrate a possible path through subunit C toward gland fluid. The sweat rate does not determine the fraction carried by this channel.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/21950762/",
+    "permeation": "outward"
   },
   "ductSodium": {
     "title": "Sodium recovery in the duct",

@@ -4557,10 +4557,10 @@
       "D"
     ],
     "components": [],
-    "center": "A.ASN68.ND2",
+    "center": "D.ASN68.ND2",
     "membrane": {
       "source": "P41181",
-      "chain": "A",
+      "chain": "D",
       "spans": [
         [
           12,
@@ -4590,7 +4590,8 @@
       "cytosolicStart": true
     },
     "radius": 8.2,
-    "sha256": "f818448d8ac5494f05bde2295691dfdde2b539cfdd460b1755e014b485e5e85e"
+    "sha256": "f818448d8ac5494f05bde2295691dfdde2b539cfdd460b1755e014b485e5e85e",
+    "aquaporin": true
   },
   "3D9S": {
     "name": "Human aquaporin-5 with a water oxygen",
@@ -4601,12 +4602,12 @@
       "D"
     ],
     "components": [
-      "F.HOH268"
+      "H.HOH269"
     ],
     "radius": 6.6,
     "membrane": {
       "source": "P55064",
-      "chain": "A",
+      "chain": "C",
       "spans": [
         [
           14,
@@ -4635,7 +4636,8 @@
       ],
       "cytosolicStart": true
     },
-    "sha256": "c5424e36b4ace00e62ed64394e67b8b5b495fc3b2ba2cd0ab3bec04e35521abc"
+    "sha256": "c5424e36b4ace00e62ed64394e67b8b5b495fc3b2ba2cd0ab3bec04e35521abc",
+    "aquaporin": true
   },
   "6WTH": {
     "name": "Human epithelial sodium channel · extracellular domains",
@@ -4802,5 +4804,51 @@
       "cytosolicStart": true
     },
     "sha256": "50bf769d580b1a00a59fcdd5817c2efc5bb56b269f450bb62257e6446f798123"
+  },
+  "7UZE": {
+    "name": "Human aquaporin-1 with a water oxygen",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "components": [
+      "I.HOH427"
+    ],
+    "radius": 7,
+    "membrane": {
+      "source": "P29972",
+      "chain": "A",
+      "spans": [
+        [
+          12,
+          29
+        ],
+        [
+          47,
+          65
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          134,
+          153
+        ],
+        [
+          164,
+          181
+        ],
+        [
+          207,
+          224
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "aquaporin": true,
+    "sha256": "60d296b54951c11264db4d3e939ffeddb249fac5e9fbfe318f93690eb987635a"
   }
 }

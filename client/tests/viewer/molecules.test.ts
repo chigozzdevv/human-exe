@@ -10,6 +10,7 @@ import { detail } from '../../src/viewer/medicine/camera.ts'
 import { bindingSite } from '../../src/simulation/sites.ts'
 import sites from '../../../data/parameters/sites.json' with {type:'json'}
 import { contact,separation } from '../../src/simulation/molecular/contacts.ts'
+import { solventPath } from '../../src/viewer/molecular/water.ts'
 import { proteinSpace } from '../../src/viewer/molecular/fold.ts'
 import { compound,correspondence,protein,residue,scene } from '../../src/simulation/molecular/library.ts'
 import { difference,firstMolecule,fragments,presentation,sequenceSpan } from '../../src/simulation/molecular/changes.ts'
@@ -17,6 +18,46 @@ import { faceChanges,register } from '../../src/viewer/molecular/align.ts'
 import { coordinates,orientation } from '../../src/viewer/molecular/atoms.ts'
 import { shell } from '../../src/viewer/molecular/hydration.ts'
 import scripts from '../../../data/parameters/molecular/scenes.json' with {type:'json'}
+
+test('water crosses each channel through its selectivity filter and NPA motifs without crossing another molecule',()=>{
+  const channels=new Set<string>()
+  for(const id of Object.keys(scripts)){
+    const sceneData=scene(id)
+    if(!sceneData.permeation)continue
+    const model=protein(sceneData.structure)
+    assert.ok(model.pore&&model.membrane,id)
+    assert.deepEqual(sceneData.compounds,['water'])
+    const space=proteinSpace(model),wall=space.positions.slice(model.count)
+    const {sample,total,path,offsets,spacing}=solventPath(model,space)
+    assert.ok(total>27&&total<34)
+    for(const [i,p]of path.entries())if(i)assert.ok(p.y>path[i-1].y,id)
+    for(const name of [...model.pore.npa,model.pore.filter]){
+      const atom=space.positions[model.names.indexOf(name)]
+      assert.ok(atom&&path.some(p=>p.distanceTo(atom)<3.7),name)
+    }
+    if(model.count)assert.ok(path.some(p=>p.distanceTo(space.positions[0])<1),id)
+    function water(d:number){
+      const p=new Vector3(),q=new Quaternion()
+      sample(d,p,q)
+      return offsets.map(v=>v.clone().applyQuaternion(q).add(p))
+    }
+    for(let i=0;i<=300;i++){
+      const d=total*i/300
+      const [o,h,k]=water(d)
+      for(const a of wall){
+        assert.ok(o.distanceTo(a)>2.44,id)
+        assert.ok(Math.min(h.distanceTo(a),k.distanceTo(a))>1.56,id)
+      }
+      if(d+spacing>total)continue
+      const next=water(d+spacing)
+      assert.ok(o.distanceTo(next[0])>2.78,id)
+      for(const a of next)assert.ok(Math.min(h.distanceTo(a),k.distanceTo(a),o.distanceTo(a))>1.57,id)
+    }
+    channels.add(model.id)
+  }
+  assert.equal(channels.size,3)
+  assert.equal(scene('fluid').permeation,undefined)
+})
 
 test('each binding pocket gets an uninterrupted close-up during normal playback on both models',t=>{
   let visits=0

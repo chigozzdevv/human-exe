@@ -60,6 +60,11 @@ export function molecularAnswer(text:string,frame:Frame,state?:Observation){
     if(organelle)return organelle.text+' '+script.explanation
     const model=protein(script.structure)
     const source=(model.link?'AlphaFold ':'PDB ')+model.id+'. '+sourceLabel(model.reference)
+    if(free&&script.permeation){
+      if(palette)return 'Red oxygen and white hydrogen atoms move together as water molecules. The surrounding atoms form the channel wall.'
+      if(measure)return 'The path was fitted to the protein coordinates. Spacing and movement are illustrative. '+script.evidence
+      return model.name+' · '+source+' '+script.evidence
+    }
     if(origin){
       if(free||sample.pair!=null)return 'The free molecules are chemical structures. The protein reference for this step is '+source
       return model.name+' · '+source

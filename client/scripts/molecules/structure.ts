@@ -1,4 +1,5 @@
 import { Matrix4,Vector3 } from 'three'
+import { waterPath } from './water.ts'
 import { category,origin } from './origin.ts'
 import { digest,rounded } from './compound.ts'
 
@@ -15,6 +16,7 @@ export interface Selection {
   axis?:[string,string]
   exclude?:[number,number][]
   membrane?:{source:string,chain:string,spans:number[][],cytosolicStart?:boolean}
+  aquaporin?:boolean
   radius?:number
   sha256:string
 }
@@ -144,6 +146,10 @@ export function structure(id:string,ref:Selection,text:string,templates=text) {
   const radius=ref.radius??6.2
   const near=new Set(region.filter(a=>component.length?component.some(b=>a.p.distanceToSquared(b.p)<radius**2):
     a.p.distanceTo(center)<radius).map(a=>a.residue))
+  const channel=ref.aquaporin&&membrane&&ref.membrane&&waterPath(region,ref.membrane.chain,membrane.normal)
+  if(ref.aquaporin&&!channel)throw Error('Missing pore frame in '+id)
+  if(channel)for(const atom of region)if(channel.points.some(p=>atom.p.distanceToSquared(p)<5.4**2))near.add(atom.residue)
+  const pore=channel?{...channel,points:channel.points.map(local)}:undefined
   const pocket=region.filter(a=>near.has(a.residue))
   const reference=origin(text,id,region.filter(a=>!a.chain.includes('/')),pocket.map(a=>({seq:a.seq,chain:a.chain.split('/').at(-1)!})))
   const selected=[...component,...context,...pocket]
@@ -193,7 +199,7 @@ export function structure(id:string,ref:Selection,text:string,templates=text) {
   }
   const link=ref.prediction?'https://alphafold.ebi.ac.uk/entry/'+ref.prediction.source:undefined
   if(usable&&(!selected.some(a=>a.key===ref.center)||!bonds.length))throw Error('Check prediction confidence for '+id)
-  return {id,sha256,reference,name:ref.name,link,axis,membrane,landmark,modification,context:context.length||undefined,
+  return {id,sha256,reference,name:ref.name,link,axis,membrane,pore,landmark,modification,context:context.length||undefined,
     coordination:coordination.length?coordination:undefined,trace:trace.filter(row=>row.length>2),count:component.length,
     atoms:selected.map(a=>[a.el,...local(a.p)]),names:selected.map(a=>a.key),bonds,contacts}
 }
