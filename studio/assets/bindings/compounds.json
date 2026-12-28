@@ -12,7 +12,7 @@
   "acetate": {
     "cid": 175,
     "name": "Acetate",
-    "sha256": "0893e1a6704782b04af7ef08baf54c2c2ada508afe2e1697fda93999f201171f"
+    "sha256": "a74d52a4a7ddd36f6d8e9f760e0a9acc169793446bfa3a78b417f04f250892b8"
   },
   "paracetamol": {
     "cid": 1983,
@@ -140,7 +140,7 @@
   "pralidoxime": {
     "cid": 135398747,
     "name": "Pralidoxime",
-    "sha256": "b358b6ae57969668a9fe429d4c2aacf8bcd4c10f9332ec13edccc8af210a1226"
+    "sha256": "8d7416399120b169d97edc1e5f8f439100292fbdf38f8768c8d9459ca62051a0"
   },
   "midazolam": {
     "cid": 4192,
@@ -156,5 +156,82 @@
     "cid": 42113,
     "name": "Desflurane",
     "sha256": "200b76d789731268054a76ecc7678509c21baf88a2fe5d00890dfa0761135ac3"
+  },
+  "amoxicillin": {
+    "cid": 33613,
+    "name": "Amoxicillin",
+    "sha256": "55ce0851bf60e0bf038de3dbcfe6110a47c11cf06aca9f8c5caffb0e4dd1963c"
+  },
+  "ciprofloxacin": {
+    "cid": 2764,
+    "name": "Ciprofloxacin",
+    "sha256": "4624814100e23fb63f1ed2ada903c5eaf55e7f967812f77c2e8082683af5d60d"
+  },
+  "doxycycline": {
+    "cid": 54671203,
+    "name": "Doxycycline",
+    "sha256": "890ae773e6584acbbd5459a0d22ecf614f51662e8509a3df62ba5b0097b0869c"
+  },
+  "metronidazole": {
+    "cid": 4173,
+    "name": "Metronidazole",
+    "sha256": "f386cba4cb5a8e9578549876433e478fcdd45e7833d94aab849fa406430792f9"
+  },
+  "cefuroxime": {
+    "cid": 5479529,
+    "name": "Cefuroxime",
+    "sha256": "1c5cc3316cb300c6bd22b58c98d4f6d0892d4e266d51eb093b77f6450af78df6"
+  },
+  "axetil": {
+    "cid": 6321416,
+    "name": "Cefuroxime axetil",
+    "sha256": "8c36ad700d58577456d45e77ac56232f916839a3472f56cb5754c1d05f11caa4"
+  },
+  "artemether": {
+    "cid": 68911,
+    "name": "Artemether",
+    "sha256": "2ffa5ade98c38de92ce8a6c742b24fe59c6399a06e0f04216c9482372063d8c8"
+  },
+  "dihydroartemisinin": {
+    "cid": 3000518,
+    "name": "Dihydroartemisinin",
+    "sha256": "51ed6c68ccc5720f00867b8627c6b367400cc7d391833f7186245e8c25eff264"
+  },
+  "lumefantrine": {
+    "cid": 6437380,
+    "name": "Lumefantrine",
+    "sha256": "2d00316d6f82cfa6de83ec42efe4e1a4de07dede5e4137ef9964c9b315b08576"
+  },
+  "desbutyl": {
+    "cid": 9934522,
+    "name": "Desbutyl-lumefantrine",
+    "sha256": "3996121f3b363f89314585b38dd2e3043c32c626f8b0ee77ec7bca0647024649"
+  },
+  "fluconazole": {
+    "cid": 3365,
+    "name": "Fluconazole",
+    "sha256": "d3a0d8247782f28e654ad179d4852e4136907476803880ddf2a81ce05f4e143d"
+  },
+  "efavirenz": {
+    "cid": 64139,
+    "name": "Efavirenz",
+    "sha256": "b5254dcdfeb817482f2cb0030194753b7e4aa92a94d5952ef7ed30c76a1aa7ec"
+  },
+  "hydroxyefavirenz": {
+    "cid": 487643,
+    "name": "8-Hydroxyefavirenz",
+    "sha256": "dcbeadcdb577cf6fb62150f77ad42e16e7640cc9337bf6c11da43896ee2c4fca"
+  },
+  "hydroxyclarithromycin": {
+    "name": "(14R)-14-Hydroxyclarithromycin",
+    "cid": 13921565,
+    "template": "CTY",
+    "methylene": "C36",
+    "neighbors": [
+      "C13",
+      "C37"
+    ],
+    "stereo": "R",
+    "sha256": "6a9ea4a0717b771395c3b9cb7081174574c17516b13843d9fce59b648b14a1c3"
   }
 }

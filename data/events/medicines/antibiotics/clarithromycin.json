@@ -21,6 +21,14 @@
     "kind": "recorded",
     "recording": "medicines/antibiotics/clarithromycin.json",
     "primary": "Plasma concentration",
+    "molecular": {
+      "at": "sinusoid",
+      "scene": "macrolide",
+      "readings": [
+        "0-0",
+        "1-0"
+      ]
+    },
     "pathway": {
       "route": "liquid",
       "areas": [

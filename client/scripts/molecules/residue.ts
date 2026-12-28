@@ -25,7 +25,8 @@ export function dictionary(tag:string,text:string){
     return [index.get(from)!,index.get(to)!,order(n)]
   })
   if(!atoms.length||bonds.length<atoms.length-1)throw Error('Incomplete component '+tag)
-  return {ccd:tag,sha256:digest(text),experimental,atoms,bonds}
+  const charges=table(text,'chem_comp_atom',['charge']).flatMap(([charge],i)=>+charge?[[i,+charge]]:[])
+  return {ccd:tag,sha256:digest(text),experimental,atoms,bonds,charges:charges.length?charges:undefined}
 }
 
 export function polymer(ref:Pick<Chain,'chains'|'pdb'>,text:string){

@@ -25,6 +25,18 @@
       "Unbound plasma": "vessels",
       "Muscle interstitial fluid": "muscles"
     },
+    "molecular": {
+      "at": "leukocyte",
+      "scene": "lysosome",
+      "readings": [
+        "3-0",
+        "0-0"
+      ],
+      "window": [
+        0.453,
+        0.804
+      ]
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

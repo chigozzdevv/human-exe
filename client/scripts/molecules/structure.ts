@@ -3,6 +3,7 @@ import { digest,rounded } from './compound.ts'
 
 export interface Selection {
   pdb?:string
+  prediction?:{source:string,checksum:string,offset:number,size:number}
   name:string
   chains:string[]
   components:string[]
@@ -67,10 +68,20 @@ function plane(region:ReturnType<typeof records>,center:Vector3,ref:NonNullable<
   return {source:ref.source,offset:rounded(offset),normal:normal.toArray().map(rounded),segments:paths.length}
 }
 
-export function structure(id:string,ref:Selection,text:string) {
+function reliable(text:string,key:NonNullable<Selection['prediction']>){
+  const {checksum,source}=key
+  const entry=text.match(/^_entry.id\s+(\S+)/m)?.[1]
+  const digest=text.match(/^_ma_target_ref_db_details.seq_db_sequence_checksum\s+(\w+)/m)?.[1]
+  if(entry!=='AF-'+source+'-F1'||digest!==checksum)throw Error('Check the UniProt mapping for '+source)
+  const scores=table(text,'atom_site',['label_atom_id','label_seq_id','B_iso_or_equiv'])
+  return new Set(scores.filter(([name,,value])=>name==='CA'&&+value>=70).map(([,position])=>+position))
+}
+
+export function structure(id:string,ref:Selection,text:string,templates=text) {
   const sha256=digest(text)
+  const usable=ref.prediction&&reliable(text,ref.prediction)
   const all=records(id,text)
-  const region=all.filter(a=>a.group==='ATOM'&&ref.chains.includes(a.chain)&&
+  const region=all.filter(a=>a.group==='ATOM'&&ref.chains.includes(a.chain)&&(!usable||usable.has(a.seq))&&
     !ref.exclude?.some(([from,to])=>a.seq>=from&&a.seq<=to))
   const component=all.filter(a=>ref.components.includes(a.chain+'.'+a.type)||ref.components.includes(a.residue))
   for(const c of ref.components)if(!component.some(a=>a.chain+'.'+a.type===c||a.residue===c))throw Error('Missing '+id+' '+c)
@@ -97,7 +108,7 @@ export function structure(id:string,ref:Selection,text:string) {
     a.p.distanceTo(center)<radius).map(a=>a.residue))
   const selected=[...component,...region.filter(a=>near.has(a.residue))]
   if(!trace.length||!near.size||new Set(selected.map(a=>a.key)).size!==selected.length)throw Error('Check '+id+' pocket')
-  const pairs=table(text,'chem_comp_bond',['comp_id','atom_id_1','atom_id_2','value_order'])
+  const pairs=table(templates,'chem_comp_bond',['comp_id','atom_id_1','atom_id_2','value_order'])
   const lookup=new Map(selected.map((a,i)=>[a.key,i]))
   const bonds:number[][]=[]
   const contacts:number[][]=[]
@@ -121,6 +132,8 @@ export function structure(id:string,ref:Selection,text:string) {
       if(distance<=3.35)contacts.push([i,j,rounded(distance)])
     }
   }
-  return {id,sha256,name:ref.name,axis,membrane,trace:trace.filter(row=>row.length>2),count:component.length,
+  const link=ref.prediction?'https://alphafold.ebi.ac.uk/entry/'+ref.prediction.source:undefined
+  if(usable&&(!selected.some(a=>a.key===ref.center)||!bonds.length))throw Error('Check prediction confidence for '+id)
+  return {id,sha256,name:ref.name,link,axis,membrane,trace:trace.filter(row=>row.length>2),count:component.length,
     atoms:selected.map(a=>[a.el,...local(a.p)]),names:selected.map(a=>a.key),bonds,contacts}
 }

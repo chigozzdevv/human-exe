@@ -9,9 +9,10 @@ export interface Structure {
   name:string
   atoms:(number|string)[][]
   bonds:number[][]
+  charges?:number[][]
   sha256:string
 }
-export type Compound=Structure&({cid:number}|{pdb:string}|{ccd:string})
+export type Compound=Structure&({cid:number,template?:string}|{pdb:string}|{ccd:string})
 export interface Protein extends Structure {
   id:string
   link?:string
@@ -58,7 +59,10 @@ export function credits(items:Selection|Selection[]){
       const c=compound(name)
       if('pdb'in c)links[c.name+' · '+c.pdb]='https://www.rcsb.org/structure/'+c.pdb
       else if('ccd'in c)links[c.name+' · '+c.ccd]='https://www.rcsb.org/ligand/'+c.ccd
-      else links['PubChem · '+c.name]='https://pubchem.ncbi.nlm.nih.gov/compound/'+c.cid
+      else {
+        links['PubChem · '+c.name]='https://pubchem.ncbi.nlm.nih.gov/compound/'+c.cid
+        if(c.template)links['Template · '+c.template]='https://www.rcsb.org/ligand/'+c.template
+      }
     }
   }
   return links

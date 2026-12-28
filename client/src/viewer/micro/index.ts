@@ -47,6 +47,7 @@ function renalSegment(reading:Observation) {
   const effect=reading.medicine?.effect
   if(effect==='glucose'||effect==='diuresis'||effect==='conversion')return effect
   if(reading.filtration?.reabsorption!=null)return 'recovery'
+  if(reading.exposure?.spec.areas.includes('tubule'))return 'proximal'
 }
 
 export function microscope(renderer:WebGLRenderer) {
@@ -277,6 +278,10 @@ export function microscope(renderer:WebGLRenderer) {
           const wall=lining('gastric')
           const measure=d.at.ph==null?undefined:{acid:Math.min(1,10**((1-d.at.ph)/2))}
           return select(weight,out=>wall.draw(renderer,out,frame,measure,phase,clock))
+        }
+        if(site==='tubule'){
+          const wall=lining('proximal')
+          return select(weight,out=>wall.draw(renderer,out,frame,undefined,phase,clock))
         }
         if(site==='barrier'&&cortical?.capillary) {
           const blood=reading.colorant&&local(reading.colorant,edgeIndex('lBrain','lDrain'),.5)

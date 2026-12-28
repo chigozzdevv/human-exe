@@ -7,7 +7,7 @@ import { contour } from './contour.ts'
 import { envelope } from './cell.ts'
 import { point,type Slide } from './slide.ts'
 
-export type Segment='recovery'|'gastric'|'diuresis'|'glucose'|'conversion'
+export type Segment='proximal'|'recovery'|'gastric'|'diuresis'|'glucose'|'conversion'
 
 export function epithelialSheet(s:Slide,kind:Segment,frame?:TissueFrame){
   const gland=kind==='gastric',ascending=kind==='diuresis'

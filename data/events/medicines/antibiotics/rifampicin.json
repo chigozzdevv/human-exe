@@ -22,6 +22,14 @@
     "kind": "recorded",
     "recording": "medicines/antibiotics/rifampicin.json",
     "primary": "Plasma concentration",
+    "molecular": {
+      "at": "sinusoid",
+      "scene": "uptake",
+      "readings": [
+        "0-0"
+      ],
+      "after": "liver"
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

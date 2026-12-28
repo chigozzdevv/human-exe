@@ -77,6 +77,29 @@ test('every molecular sequence uses a real host, a pinned structure and its own 
   t.diagnostic(runs+' reference and preparation combinations')
 })
 
+test('charged compounds retain their formal charges and the hydroxylated metabolite preserves its stereochemistry',()=>{
+  for(const [id,total] of [['acetate',-1],['sodium',1],['chloride',-1],['pralidoxime',1],['metronidazole',0]] as const){
+    const {atoms,charges}=compound(id)
+    assert.ok(charges?.length)
+    assert.equal(charges.reduce((sum,[i,n])=>{assert.ok(atoms[i]);return sum+n},0),total)
+  }
+  const parent=compound('clarithromycin'),product=compound('hydroxyclarithromycin')
+  assert.ok('cid'in product&&product.cid===13921565)
+  const n=parent.atoms.length
+  assert.equal(product.atoms.length,n+1)
+  assert.equal(product.atoms[n][0],'O')
+  function adjacent(i:number){return product.bonds.flatMap(([a,b])=>a===i?[b]:b===i?[a]:[])}
+  const symbol=(i:number)=>product.atoms[i][0]
+  const carbon=adjacent(n).find(i=>symbol(i)==='C')!
+  const neighbors=adjacent(carbon)
+  const h=neighbors.find(i=>symbol(i)==='H')!
+  const [methyl,ring]=neighbors.filter(i=>symbol(i)==='C').sort((a,b)=>adjacent(b).filter(i=>symbol(i)==='H').length-adjacent(a).filter(i=>symbol(i)==='H').length)
+  assert.equal(adjacent(methyl).filter(i=>symbol(i)==='H').length,3)
+  function axis(i:number){return product.atoms[i].slice(1).map((x,k)=>Number(x)-Number(product.atoms[h][k+1]))}
+  const [x,y,z]=axis(n),[a,b,c]=axis(ring),[u,v,w]=axis(methyl)
+  assert.ok(x*(b*w-c*v)+y*(c*u-a*w)+z*(a*v-b*u)<0)
+})
+
 test('alcohol keeps the aldehyde and acetate steps distinct across replay and inspection',()=>{
   for(const body of references){
     const {p,d}=open('ethanol',body)

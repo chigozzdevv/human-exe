@@ -25,6 +25,19 @@
       "Brain extracellular fluid": "brain",
       "Cerebrospinal fluid": "brain"
     },
+    "molecular": {
+      "at": "barrier",
+      "scene": "junction",
+      "readings": [
+        "0-0",
+        "1-0",
+        "2-0"
+      ],
+      "window": [
+        0.477,
+        0.79
+      ]
+    },
     "pathway": {
       "route": "infusion",
       "areas": [

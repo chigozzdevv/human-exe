@@ -20,6 +20,17 @@
     "kind": "recorded",
     "recording": "medicines/antibiotics/amoxicillin.json",
     "primary": "Central concentration",
+    "molecular": {
+      "at": "absorption",
+      "scene": "peptide",
+      "readings": [
+        "0-0"
+      ],
+      "window": [
+        0.367,
+        0.642
+      ]
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

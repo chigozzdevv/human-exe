@@ -775,5 +775,390 @@
     },
     "radius": 8.1,
     "sha256": "bb8dcfee6ca994b9a389ae49ba1508755d638210bdd3d126b0d436e013c86845"
+  },
+  "7PMW": {
+    "name": "Human peptide transporter 1",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.GLU595.OE1",
+    "membrane": {
+      "source": "P46059",
+      "chain": "A",
+      "spans": [
+        [
+          1,
+          21
+        ],
+        [
+          54,
+          74
+        ],
+        [
+          83,
+          103
+        ],
+        [
+          119,
+          139
+        ],
+        [
+          162,
+          182
+        ],
+        [
+          199,
+          219
+        ],
+        [
+          277,
+          297
+        ],
+        [
+          328,
+          348
+        ],
+        [
+          362,
+          382
+        ],
+        [
+          585,
+          605
+        ],
+        [
+          620,
+          640
+        ],
+        [
+          646,
+          666
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "f2416606d788e0ca7b00dcbfaa855ac39748a66b294aabd25db0f2b1854f6d88"
+  },
+  "6WM3": {
+    "name": "Human vacuolar proton ATPase",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "L",
+      "M",
+      "N",
+      "O",
+      "P",
+      "Q",
+      "R",
+      "S",
+      "T",
+      "U",
+      "V",
+      "W",
+      "X",
+      "Y",
+      "Z",
+      "AA",
+      "BA",
+      "CA",
+      "GA",
+      "HA",
+      "IA"
+    ],
+    "components": [],
+    "center": "N.GLU139.OE1",
+    "membrane": {
+      "source": "P27449",
+      "chain": "N",
+      "spans": [
+        [
+          11,
+          33
+        ],
+        [
+          56,
+          76
+        ],
+        [
+          93,
+          114
+        ],
+        [
+          132,
+          152
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "314db54c4800fa8567e0fd8563347c8ef16593da23ad79e2d50833683a7897f4"
+  },
+  "1AO6": {
+    "name": "Human serum albumin",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.TRP214.NE1",
+    "radius": 8.1,
+    "sha256": "d45995f381aa8d35a639c1e1eb218effee057ef3559df5266f81793bc432220e"
+  },
+  "8PHW": {
+    "name": "Human OATP1B1",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.PHE356.CZ",
+    "membrane": {
+      "source": "Q9Y6L6",
+      "chain": "A",
+      "spans": [
+        [
+          29,
+          48
+        ],
+        [
+          68,
+          88
+        ],
+        [
+          95,
+          119
+        ],
+        [
+          169,
+          197
+        ],
+        [
+          217,
+          237
+        ],
+        [
+          256,
+          280
+        ],
+        [
+          332,
+          353
+        ],
+        [
+          374,
+          397
+        ],
+        [
+          402,
+          425
+        ],
+        [
+          538,
+          560
+        ],
+        [
+          570,
+          595
+        ],
+        [
+          630,
+          647
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "a67cc9b8db74964076dded08da146076cc80e995740a0924d15492204efa8d47"
+  },
+  "4CSK": {
+    "name": "Human aquaporin-1",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.ASN76.ND2",
+    "membrane": {
+      "source": "P29972",
+      "chain": "A",
+      "spans": [
+        [
+          35,
+          52
+        ],
+        [
+          70,
+          88
+        ],
+        [
+          114,
+          132
+        ],
+        [
+          157,
+          176
+        ],
+        [
+          187,
+          204
+        ],
+        [
+          230,
+          247
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "fa73a3f52eba743d59d3f75098a17470be3cf670d0f8bd800765486a0413ec8d"
+  },
+  "1TQN": {
+    "name": "Human cytochrome P450 3A4",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "B.HEM"
+    ],
+    "center": "B.HEM508.FE",
+    "radius": 5.3,
+    "sha256": "dafd0deba86b127e78d8f4714e366b70530da4eec91bd75b23f3263fa5be24d6"
+  },
+  "5WBG": {
+    "name": "Human cytochrome P450 2B6 variant",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "G.HEM"
+    ],
+    "center": "G.HEM501.FE",
+    "radius": 5.3,
+    "sha256": "b65a026557a2bcbf70b7d77cac52dd22d15324693b05ad22a57ad4165f224c42"
+  },
+  "AF-O00501-F1-model_v6": {
+    "name": "Human claudin-5",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.GLY49.CA",
+    "membrane": {
+      "source": "O00501",
+      "chain": "A",
+      "spans": [
+        [
+          8,
+          28
+        ],
+        [
+          82,
+          102
+        ],
+        [
+          123,
+          143
+        ],
+        [
+          160,
+          180
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "prediction": {
+      "source": "O00501",
+      "checksum": "9F7F9E194D25425F",
+      "offset": 238142464,
+      "size": 44620
+    },
+    "sha256": "4b89232ae733eb79a9331cdd1a58a015b7b4f2ae09f16986cd418ecd8d07784a"
+  },
+  "AF-O00748-F1-model_v6": {
+    "name": "Human carboxylesterase 2",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.SER228.OG",
+    "radius": 8.1,
+    "prediction": {
+      "source": "O00748",
+      "checksum": "E2EBCABA2995339A",
+      "offset": 246769152,
+      "size": 110312
+    },
+    "sha256": "079f28f20b7b5f591eaa801e55623160a6e10ec3a799855a71321a351c64ae03"
+  },
+  "AF-Q8TCC7-F1-model_v6": {
+    "name": "Human organic anion transporter 3",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.GLN408.OE1",
+    "membrane": {
+      "source": "Q8TCC7",
+      "chain": "A",
+      "spans": [
+        [
+          10,
+          30
+        ],
+        [
+          124,
+          144
+        ],
+        [
+          155,
+          175
+        ],
+        [
+          177,
+          197
+        ],
+        [
+          213,
+          233
+        ],
+        [
+          237,
+          257
+        ],
+        [
+          328,
+          348
+        ],
+        [
+          355,
+          375
+        ],
+        [
+          387,
+          407
+        ],
+        [
+          412,
+          432
+        ],
+        [
+          472,
+          492
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "prediction": {
+      "source": "Q8TCC7",
+      "checksum": "22799360D91B4CCF",
+      "offset": 3386285568,
+      "size": 107354
+    },
+    "sha256": "4bc4e5fb1fd5a5f6b05a0758ea93e37eed14a6f361d480348e9d5994436f63fb"
   }
 }

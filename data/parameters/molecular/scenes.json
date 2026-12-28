@@ -298,5 +298,137 @@
     "explanation": "Succinylcholine activates muscle nicotinic receptors. Persistent depolarization can prevent further activation of the muscle fibre. Compare the preceding human acetylcholine complex with this drug-bound structure.",
     "evidence": "PDB 8F6Z is an electric ray receptor with succinylcholine. It illustrates one binding site without predicting the human receptor state or local force.",
     "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7d0f0431-e616-49c2-80d8-0752a45428db"
+  },
+  "peptide": {
+    "title": "Intestinal peptide transporter",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "7PMW",
+    "section": "Enterocyte brush border",
+    "compounds": ["amoxicillin"],
+    "explanation": "The proton-coupled carrier PEPT1 can transport small peptides and interact with amoxicillin at the intestinal brush border.",
+    "evidence": "PDB 7PMW provides the human carrier. The dipeptide from the structure is omitted. The separate antibiotic molecule has no assigned pose. The central concentration cannot quantify the share absorbed by PEPT1.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1817799/"
+  },
+  "lysosome": {
+    "title": "Lysosomal proton pump",
+    "mode": "channel",
+    "environment": "membrane",
+    "structure": "6WM3",
+    "section": "White blood cell",
+    "compounds": ["azithromycin"],
+    "explanation": "Vacuolar ATPase acidifies intracellular compartments. Protonation of azithromycin can favor its accumulation in acidic compartments of white blood cells.",
+    "evidence": "The human ATPase architecture comes from PDB 6WM3. It illustrates the pH gradient, without assigning the antibiotic a pump-binding site. The recorded white-cell reading is cytosolic. Lysosomal levels are unknown.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/7558665/"
+  },
+  "macrolide": {
+    "title": "Clarithromycin oxidation",
+    "mode": "conversion",
+    "environment": "reticulum",
+    "structure": "1TQN",
+    "section": "Hepatocyte endoplasmic reticulum",
+    "compounds": ["clarithromycin", "hydroxyclarithromycin"],
+    "explanation": "Members of the CYP3A family convert clarithromycin into 14-hydroxyclarithromycin. Compare the ethyl side chain before and after addition of a hydroxyl group.",
+    "evidence": "PDB 1TQN supplies the heme enzyme without a docked drug. The 14R product geometry is constructed from the parent using the PubChem 13921565 stereoisomer. The model reports both plasma profiles.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/9152603/"
+  },
+  "secretion": {
+    "title": "Renal organic anion transporter",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "AF-Q8TCC7-F1-model_v6",
+    "section": "Proximal tubule",
+    "compounds": ["ciprofloxacin"],
+    "explanation": "The kidney eliminates ciprofloxacin through filtration and tubular secretion. Human OAT3 illustrates an organic anion transporter facing blood in the proximal tubule.",
+    "evidence": "The protein is an AlphaFold prediction. Direct transport evidence in the cited comparison concerns mouse Oat3. This infusion run gives unbound plasma concentration without a measured human transporter contribution.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/18381565/"
+  },
+  "albumin": {
+    "title": "Plasma albumin",
+    "mode": "carrier",
+    "environment": "plasma",
+    "structure": "1AO6",
+    "section": "Blood plasma",
+    "compounds": ["doxycycline"],
+    "explanation": "Doxycycline can associate reversibly with albumin in blood. The circulating pool can contain both free and protein-associated drug.",
+    "evidence": "PDB 1AO6 provides a human albumin chain. The separate conformer illustrates doxycycline without specifying an occupied site. Plasma concentration cannot resolve individual binding events.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/25095435/"
+  },
+  "junction": {
+    "title": "Endothelial tight junction",
+    "mode": "exchange",
+    "environment": "membrane",
+    "structure": "AF-O00501-F1-model_v6",
+    "section": "Blood–brain barrier",
+    "compounds": ["metronidazole"],
+    "explanation": "Claudin-5 helps seal the space between brain endothelial cells. Compare metronidazole in plasma and brain extracellular fluid as it distributes across this barrier.",
+    "evidence": "Human claudin-5 is a predicted structural landmark. The view does not imply that the drug binds claudin or passes through a junction. The fluid measurements come from a neurocritical care cohort.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/24277041/"
+  },
+  "hydrolysis": {
+    "title": "Intestinal ester hydrolysis",
+    "mode": "conversion",
+    "environment": "reticulum",
+    "structure": "AF-O00748-F1-model_v6",
+    "section": "Small intestinal epithelium",
+    "compounds": ["axetil", "cefuroxime"],
+    "explanation": "Esterases in the intestinal lining and blood convert cefuroxime axetil to cefuroxime. Compare the ester-bearing prodrug with the parent antibiotic.",
+    "evidence": "Predicted human CES2 illustrates an intestinal esterase. The study identifies neither the responsible isoform nor its local rate. The measurement follows cefuroxime after an oral suspension.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=8dce5b09-9b27-457b-994e-0f7cad674a3c&type=display"
+  },
+  "uptake": {
+    "title": "Hepatic uptake transporter",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "8PHW",
+    "section": "Sinusoidal hepatocyte membrane",
+    "compounds": ["rifampicin"],
+    "explanation": "Hepatocytes take up circulating compounds across the membrane facing a liver sinusoid. Rifampicin can interact with OATP1B1 at this interface.",
+    "evidence": "PDB 8PHW provides human OATP1B1 with estrone sulfate omitted. Rifampicin is a separate structure. The plasma data give no local uptake fraction or occupied pose.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/16847425/"
+  },
+  "demethylation": {
+    "title": "Artemether demethylation",
+    "mode": "conversion",
+    "environment": "reticulum",
+    "structure": "1TQN",
+    "section": "Hepatocyte endoplasmic reticulum",
+    "compounds": ["artemether", "dihydroartemisinin"],
+    "explanation": "Hepatic CYP3A enzymes contribute to conversion of artemether into dihydroartemisinin. The companion drug has a parallel metabolic route.",
+    "evidence": "PDB 1TQN supplies a human CYP3A4 heme site. Separate conformers show the first parent and product. Both plasma profiles are population estimates.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7866ec19-dfac-47d4-a53f-511a12643cbf"
+  },
+  "dealkylation": {
+    "title": "Lumefantrine dealkylation",
+    "mode": "conversion",
+    "environment": "reticulum",
+    "structure": "1TQN",
+    "section": "Hepatocyte endoplasmic reticulum",
+    "compounds": ["lumefantrine", "desbutyl"],
+    "explanation": "In a separate branch, CYP3A4 can remove a butyl group from lumefantrine. The model tracks desbutyl-lumefantrine independently of dihydroartemisinin.",
+    "evidence": "PDB 1TQN supplies the same human CYP3A4 reference. The two comparisons illustrate concurrent pathways. Their presentation order is independent of reaction timing.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7866ec19-dfac-47d4-a53f-511a12643cbf"
+  },
+  "fluid": {
+    "title": "Choroid plexus water channel",
+    "mode": "exchange",
+    "environment": "membrane",
+    "structure": "4CSK",
+    "section": "Cerebrospinal fluid",
+    "compounds": ["fluconazole"],
+    "explanation": "Aquaporin-1 is a water channel in choroid plexus epithelium. The surrounding fluid provides context for the recorded fluconazole concentration in cerebrospinal fluid.",
+    "evidence": "Human AQP1 from PDB 4CSK is an anatomical landmark. Fluconazole is shown separately. No drug transit through the water pore or regional brain concentration is inferred.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9821203/"
+  },
+  "hydroxylation": {
+    "title": "Hepatic CYP2B6",
+    "mode": "conversion",
+    "environment": "reticulum",
+    "structure": "5WBG",
+    "section": "Hepatocyte endoplasmic reticulum",
+    "compounds": ["efavirenz", "hydroxyefavirenz"],
+    "explanation": "CYP2B6 contributes to the formation of 8-hydroxyefavirenz. The two structures illustrate the addition of oxygen to the parent drug.",
+    "evidence": "PDB 5WBG provides a human CYP2B6 variant with its bound analogue omitted. The free compounds are comparisons. Plasma data and total model clearance cannot resolve this product concentration.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/12676886/"
   }
 }

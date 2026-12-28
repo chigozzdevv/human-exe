@@ -21,6 +21,14 @@
     "kind": "recorded",
     "recording": "medicines/antivirals/efavirenz.json",
     "primary": "Plasma concentration",
+    "molecular": {
+      "at": "sinusoid",
+      "scene": "hydroxylation",
+      "readings": [
+        "0-0"
+      ],
+      "after": "liver"
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

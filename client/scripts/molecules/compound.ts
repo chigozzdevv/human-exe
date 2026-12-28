@@ -25,7 +25,17 @@ export function conformer(cid:number,source:string) {
   const reach=new Set([0])
   for(const i of reach)for(const j of graph[i])reach.add(j)
   if(reach.size!==atoms.length)throw Error('Disconnected fragments in '+cid)
+  const charges:number[][]=[]
+  for(const line of lines.slice(4+n+m))if(line.startsWith('M  CHG')){
+    const [count,...pairs]=line.slice(6).trim().split(/\s+/).map(Number)
+    if(count*2!==pairs.length)throw Error('Invalid charge count in '+cid)
+    for(let i=0;i<pairs.length;i+=2){
+      const index=pairs[i]-1,charge=pairs[i+1]
+      if(!atoms[index]||!Number.isInteger(charge)||charges.some(([a])=>a===index))throw Error('Invalid charge in '+cid)
+      charges.push([index,charge])
+    }
+  }
   // The SDF header contains the export time, so pin the ordered atoms and bonds instead.
-  const sha256=digest(JSON.stringify([atoms,bonds]))
-  return {cid,sha256,atoms,bonds}
+  const sha256=digest(JSON.stringify(charges.length?[atoms,bonds,charges]:[atoms,bonds]))
+  return {cid,sha256,atoms,bonds,charges:charges.length?charges:undefined}
 }

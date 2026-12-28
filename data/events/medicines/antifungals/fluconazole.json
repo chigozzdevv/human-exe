@@ -21,6 +21,14 @@
     "kind": "recorded",
     "recording": "medicines/antifungals/fluconazole.json",
     "primary": "Plasma concentration",
+    "molecular": {
+      "at": "csf",
+      "scene": "fluid",
+      "readings": [
+        "0-0",
+        "1-0"
+      ]
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

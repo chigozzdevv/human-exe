@@ -20,6 +20,21 @@
     "kind": "recorded",
     "recording": "medicines/antibiotics/ciprofloxacin.json",
     "primary": "Unbound plasma concentration",
+    "molecular": {
+      "at": "tubule",
+      "scene": "secretion",
+      "readings": [
+        "0-0"
+      ],
+      "after": "plasma",
+      "via": [
+        "kidney"
+      ],
+      "window": [
+        0.51,
+        0.724
+      ]
+    },
     "pathway": {
       "route": "infusion",
       "areas": [

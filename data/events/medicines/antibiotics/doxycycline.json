@@ -20,6 +20,17 @@
     "kind": "recorded",
     "recording": "medicines/antibiotics/doxycycline.json",
     "primary": "Plasma concentration",
+    "molecular": {
+      "at": "plasma",
+      "scene": "albumin",
+      "readings": [
+        "0-0"
+      ],
+      "window": [
+        0.527,
+        0.739
+      ]
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

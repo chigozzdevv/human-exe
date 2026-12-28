@@ -26,6 +26,24 @@
     "kind": "recorded",
     "recording": "medicines/malaria/artemether-lumefantrine.json",
     "primary": "Artemether",
+    "molecular": {
+      "at": "sinusoid",
+      "scene": "demethylation",
+      "readings": [
+        "0-0",
+        "1-0"
+      ],
+      "next": [
+        {
+          "scene": "dealkylation",
+          "readings": [
+            "2-0",
+            "3-0"
+          ]
+        }
+      ],
+      "duration": 0.336
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

@@ -20,6 +20,17 @@
     "kind": "recorded",
     "recording": "medicines/antibiotics/cefuroxime-axetil.json",
     "primary": "Cefuroxime",
+    "molecular": {
+      "at": "absorption",
+      "scene": "hydrolysis",
+      "readings": [
+        "0-0"
+      ],
+      "window": [
+        0.367,
+        0.642
+      ]
+    },
     "pathway": {
       "route": "liquid",
       "areas": [

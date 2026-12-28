@@ -26,6 +26,7 @@ const narrative:Partial<Record<Site,string>>={
   heart:'The reference heart moves blood from its right side to the lungs and from its left side to the body.',
   lipoprotein:'ApoB100 wraps around an LDL particle. Its path follows the human structure 9EA7. The lipid shell and core are representative. Blood LDL does not determine the size of a single particle.',
   plasma:'The vessel shows a representative field of blood cells moving through plasma. Marker intensity follows each recorded signal relative to its own range.',
+  tubule:'The proximal tubule lies beside the peritubular circulation. The blood-facing membrane is a reference for renal secretion. The plasma study does not measure the transfer rate across it.',
   artery:'The aorta distributes blood from the left ventricle.',
   infusion:'An infusion enters the venous circulation. The location on the arm is representative.',
   leukocyte:'The white-cell reading covers the uncharged fraction in the cytosol. These measurements cannot establish infection clearance.',
@@ -120,6 +121,7 @@ export function describe(label:string,spec:Pathway,visit:Visit & {effect:string}
   if(site==='plasma'&&spec.process==='clamp')description='The second reading is the glucose infusion used in the clamp study. It is a rate, separate from blood glucose concentration.'
   if(site==='brain'&&d.labels.csf&&!d.labels.brain)description='This reference brain contains the ventricular spaces. The recorded signal is in cerebrospinal fluid.'
   if(site==='portal'&&!d.labels.portal)description+=' The recording gives no local portal measurement.'
+  if(site==='barrier'&&!d.labels.brain)description='The view approaches a brain capillary. Blood measurements give no individual brain-tissue concentration or crossing rate.'
   if(site==='barrier'&&spec.process==='relative')description+=' Each series uses its own maximum.'
   const field=values[0]
   const value=field&&frame.values[field.key]
