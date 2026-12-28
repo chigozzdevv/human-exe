@@ -20,6 +20,13 @@ const el = <K extends keyof Elements>(id: K): Elements[K] => {
 }
 const next = () => new Promise<number>(resolve => requestAnimationFrame(resolve))
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+function checkGraphics(stage:string) {
+  const canvas=el('scene')
+  if(canvas.hidden)return
+  const gl=canvas.getContext('webgl2')
+  const error=gl?.getError()
+  assert(gl && error===gl.NO_ERROR,stage+' graphics error '+error)
+}
 function set(id: InputId, value: number | string, action = 'input') {
   el(id).value = String(value)
   el(id).dispatchEvent(new Event(action, { bubbles: true }))
@@ -145,6 +152,7 @@ async function play(request: string, chart: boolean) {
     previous = now
   }
   const duration = previous - start
+  if(!chart)checkGraphics(request)
   assert(el('play').textContent === 'Restart', 'playback stopped')
   assert(el('chart').hidden !== chart, request + ' unexpected presentation ' + el('scale').textContent)
   if (!chart) await checkPlaybackChat()
@@ -175,6 +183,7 @@ async function play(request: string, chart: boolean) {
   el('restore').click()
   await next()
   assert(el('time').textContent === time && el('value').textContent === value, 'bookmark')
+  if(!chart)checkGraphics(request+' seeking')
   if(request==='Coffee')report(JSON.stringify({views:[...sections.entries()].map(([name,v])=>[name,summarize(v)])}))
   report(JSON.stringify({ request, setupMs, duration, fps: +(intervals.length * 1000 / duration).toFixed(2),
     frameMs: summarize(intervals), cadenceMs: cadence.length?summarize(cadence):null, seekMs: summarize(seeks), scale: el('scale').textContent }))
@@ -184,6 +193,7 @@ async function frames() {
     await ready()
     await wait(480)
     await next()
+    checkGraphics(key)
     report(await window.webkit.messageHandlers.frame!.postMessage(key))
   }
   assert(!el('scene').hidden,'Frame test requires WebGL 2')
@@ -291,11 +301,15 @@ async function verify() {
         assert(el('value').textContent && el('time').textContent === time, 'signal ' + id)
         signals++
       }
+      if(gpu)checkGraphics(id+' option '+(i+1))
       runs++
     }
   }
   assert(runs===142,'All 142 runs')
-  if(gpu)await passageCheck()
+  if(gpu){
+    await passageCheck()
+    checkGraphics('Chat replay')
+  }
   report(JSON.stringify({ catalog: eventIds.length, runs, signals }))
   report('complete')
 }

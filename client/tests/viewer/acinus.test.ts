@@ -59,6 +59,7 @@ test('the open acinar duct has one rim and its lining clears the perfused capill
 
 for(const body of ['female','male'])test(body+' shares airway rims, blood channels and tissue positions across magnification',async()=>{
   const p=new Vector3(),q=new Vector3(),v=new Vector3()
+  const overview=new Map<string,ReturnType<typeof microscopicWall>>()
   for(const level of ['overview','anatomy']){
     const id=level+'-'+body
     const a=await prepare(bytes(id),id)
@@ -73,7 +74,18 @@ for(const body of ['female','male'])test(body+' shares airway rims, blood channe
         assert.equal(open.length,1)
         const cut=open[0].map(i=>input.points[i].toArray().join('/'))
         assert.equal(ports.filter(row=>row.size===cut.length&&cut.every(k=>row.has(k))).length,1)
-        const local=microscopicWall(region,net.fluid.geometry)
+        const local=microscopicWall(unit)
+        const count=local.attributes.position.count
+        assert.equal(unit.bloodWall,net.fluid.geometry)
+        assert.ok(local.index!.array.every(i=>i<count))
+        for(const attr of Object.values(local.attributes))assert.equal(attr.count,count)
+        if(level==='overview')overview.set(unit.side,local)
+        else{
+          const coarse=overview.get(unit.side)!
+          assert.deepEqual(local.index!.array,coarse.index!.array)
+          for(const key of ['position','normal','station'])
+            assert.deepEqual(local.attributes[key].array,coarse.attributes[key].array)
+        }
         const blood=meshData(local)
         local.dispose()
         assert.deepEqual(rings(blood).map(r=>r.length),[4,4])

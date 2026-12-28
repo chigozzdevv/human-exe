@@ -109,12 +109,12 @@ export function alveolus() {
   const cellMaterial=new MeshStandardMaterial({roughness:.33,side:DoubleSide,emissive:0x26040a})
   let blood:InstancedMesh
   let traffic:ReturnType<typeof redCells>,attached:Chest['sides'][number]
-  function attach(unit:Chest['sides'][number],fluid:BufferGeometry) {
+  function attach(unit:Chest['sides'][number]) {
     if(surface.geometry===unit.duct.local)return
     if(!traffic)surface.geometry.dispose()
     surface.geometry=unit.duct.local
     wall.geometry.dispose()
-    wall.geometry=microscopicWall(unit.region,fluid)
+    wall.geometry=microscopicWall(unit)
     traffic=redCells(unit)
     attached=unit
     if(blood){scene.remove(blood);blood.dispose()}

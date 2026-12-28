@@ -1,4 +1,4 @@
-import { Float32BufferAttribute,Vector3,type BufferGeometry } from 'three'
+import { Float32BufferAttribute,Vector3 } from 'three'
 import type { Vitals } from '../../simulation/vitals.ts'
 import { passed } from '../../simulation/perfusion.ts'
 import { geometry } from '../flow/collar.ts'
@@ -9,7 +9,7 @@ import { plexus } from './plexus.ts'
 
 type Unit=Chest['sides'][number]
 
-export function microscopicWall(unit:AcinarConnection,source:BufferGeometry){
+export function microscopicWall({region:unit,bloodWall:source}:Unit){
   const inverse=unit.tap.frame.clone().invert()
   const points:Vector3[]=[],index:number[]=[],levels:number[]=[]
   const {capillaries:first,initial,last,rows,phase}=unit
@@ -24,7 +24,9 @@ export function microscopicWall(unit:AcinarConnection,source:BufferGeometry){
   }
   for(let i=unit.first;i<unit.limit;i++){
     const j=source.index!.getX(i)
-    index.push(j>=first?j-first:mouths.get(j)!)
+    const vertex=j>=first&&j<last?j-first:mouths.get(j)
+    if(vertex===undefined)throw Error('Pulmonary wall lies outside its registered vessel')
+    index.push(vertex)
   }
   const wall=geometry({points,index})
   wall.setAttribute('station',new Float32BufferAttribute(levels,1))

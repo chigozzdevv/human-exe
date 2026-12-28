@@ -156,7 +156,7 @@ export function createAtlas(renderer: WebGLRenderer) {
           ['display',()=>{
             if(!air||!respiration)return
             sac??=alveolus()
-            sac.attach(respiration.chest.sides[1],a.vessels!.fluid.geometry)
+            sac.attach(respiration.chest.sides[1])
             return sac
           }],
           ['display',()=>chambers&&(reading.medicine||reading.visit)?heart(a):undefined],
@@ -527,7 +527,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       const magnify=auto && airWindow(observation)
       if(magnify && magnify.phase>-.45 && respiration){
         sac??=alveolus()
-        sac.attach(respiration.chest.sides[1],a.vessels!.fluid.geometry)
+        sac.attach(respiration.chest.sides[1])
       }
       const delivery=tracer
       const hepatic=n===0&&delivery&&auto?.view==='liver'&&!auto.inspecting?
@@ -823,6 +823,8 @@ export function createAtlas(renderer: WebGLRenderer) {
       hormonal=undefined
       respiration?.dispose()
       respiration=undefined
+      sac?.dispose()
+      sac=undefined
       head?.dispose()
       head=undefined
       cortex=undefined

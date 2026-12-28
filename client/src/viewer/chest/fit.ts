@@ -13,8 +13,9 @@ import type { Anatomy } from '../atlas/assets.ts'
 export type Airway={name:string,side:string,path:CatmullRomCurve3,markers:Vector3[],radius:number[]}
 
 function alveolus(a:Anatomy,code:'r'|'l',airways:Airway[],segments:Mesh[],wall:BufferGeometry) {
-  const bed=a.vessels!.branches.find(b=>b.from===code+'Lung')!
-  const region=a.vessels!.acini.get(bed.index)
+  const {branches:circulation,acini,fluid}=a.vessels!
+  const bed=circulation.find(b=>b.from===code+'Lung')!
+  const region=acini.get(bed.index)
   if(!region)throw Error('Missing respiratory unit on '+code)
   const {feeder,returnPath,tap}=region
   const {side,route,site,frame}=tap
@@ -26,7 +27,8 @@ function alveolus(a:Anatomy,code:'r'|'l',airways:Airway[],segments:Mesh[],wall:B
   const branches=bronchioles(airways,walls[0].geometry.userData.branches,side,route,tap.radiusRatio)
   const root=branches.find(b=>b.root===airway && b.parent<0)!
   const duct=respiratoryDuct(tap,wall,root.a,root.control)
-  return {side,volume:volume(walls[0].geometry),bed,region,feeder,returnPath,airway,distal:duct.distal,duct,site,frame,lungs,branches}
+  // The capillary indices belong to this exact vessel mesh even when the body changes resolution.
+  return {side,volume:volume(walls[0].geometry),bed,region,bloodWall:fluid.geometry,feeder,returnPath,airway,distal:duct.distal,duct,site,frame,lungs,branches}
 }
 
 export function pulmonaryPart(key:string|null) {
