@@ -50,6 +50,10 @@ export function territory({key,vein,label,hepatic}:Territory) {
   if(key==='pulmonary_vessels')return vein?take('pulmonary'):name==='pulmonary trunk'?group('rv>trunk'):take('lung')
   if(key==='coronary_arteries'||/interventricular|ventricle/.test(name)||key==='veins_thorax'&&/marginal vein/.test(name))return vein?group('sinus>ra'):group('root>coronary')
   if(key==='arteries_head'){
+    if(/(anterior choroidal|posterior communicating) artery$/.test(name))
+      return group(side==='left'?'archL>lCarotid':side==='right'?'brachio>rCarotid':'archL>lCarotid brachio>rCarotid')
+    if(/communicating part of .*posterior cerebral artery$/.test(name))
+      return group('rSub>basilar lSub>basilar '+(side==='left'?'basilar>lBrain':'basilar>rBrain'))
     if(/basilar|pontine/.test(name)&&!side)return group('rSub>basilar basilar>rBrain lSub>basilar basilar>lBrain')
     if(/vertebral/.test(name))return side==='right'?group('rSub>basilar'):group('lSub>basilar')
     return take('head')
@@ -79,6 +83,7 @@ export function territory({key,vein,label,hepatic}:Territory) {
   }
   if(/\brenal\b/.test(name))return take(vein?'hilum':'renal')
   if(key==='arteries_abdomen'){
+    if(/(subcostal|middle suprarenal) artery$/.test(name))return group('distal>abdomen abdomen>renal')
     if(/celiac artery|left gastric artery/.test(name))return group('abdomen>liver abdomen>spleen')
     if(/splenic|gastric|pancreatic|gastro|celiac/.test(name))return group('abdomen>spleen abdomen>liver abdomen>bowel')
     if(hepatic||/hepatic/.test(name))return group('abdomen>liver')

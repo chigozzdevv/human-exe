@@ -20,10 +20,16 @@ function match(a:Patch,b:Patch){
     const direct=child.ancestors.indexOf(root.name)
     if(direct>=0)return {cost:direct===0?0:Math.min(.58,.16*direct),source:direct===0&&child.source&&root.source?child.source:undefined}
     if(child.name===root.name)return {cost:.18}
-    if(root.ancestors.includes(child.name))return {cost:4}
   }
   if(a.label&&b.label&&a.label===b.label)return {cost:.21}
   return {cost:1.13}
+}
+
+function downstream(child:Patch,upstream:Patch){
+  // The table traces intrahepatic portal branches back from the venous outlet.
+  if(child.vein&&/portal vein/i.test(child.label))return false
+  return upstream.tree.some(branch=>child.tree.some(source=>source.name&&source.name!==branch.name&&
+    branch.ancestors.includes(source.name)&&!source.ancestors.includes(branch.name)))
 }
 
 function hepaticSide(name:string) {
@@ -42,8 +48,20 @@ function drainsInto(child:string,parent:string){
 
 function compatibility(a:Patch,b:Patch) {
   const child=a.label.toLowerCase(),parent=b.label.toLowerCase()
+  if(/^(left|right) (anterior choroidal|posterior communicating) artery$/.test(child)&&!/internal carotid artery/.test(parent))return Infinity
+  if(/^precommunicating part of .*posterior cerebral artery$/.test(child)&&parent!=='basilar artery')return Infinity
+  if(/^postcommunicating part of .*posterior cerebral artery$/.test(child)&&
+    parent!==child.replace('postcommunicating','precommunicating'))return Infinity
+  if(/^(left|right) lateral circumflex femoral artery$/.test(child)&&/perforating arteries/.test(parent))return Infinity
+  if(/^(left|right) inferior epigastric artery$/.test(child)&&!parent.endsWith('external iliac artery'))return Infinity
+  if(/(subcostal|middle suprarenal) artery$/.test(child)&&!/aorta/.test(parent))return Infinity
+  if(/\brenal artery$/.test(child)&&/suprarenal/.test(parent))return Infinity
   if(child==='celiac artery'&&!/aorta/.test(parent))return Infinity
   if(child==='left gastric artery'&&!/celiac artery/.test(parent))return Infinity
+  if(/^right gastro-?epiploic artery$/.test(child)&&!parent.endsWith('gastroduodenal artery'))return Infinity
+  if(/^right gastro-?epiploic vein$/.test(child)&&parent!=='superior mesenteric vein')return Infinity
+  if(/^left gastro-?epiploic vein$/.test(child)&&parent!=='splenic vein')return Infinity
+  if(child==='middle colic artery'&&parent!=='superior mesenteric artery')return Infinity
   if(/^(left gastric vein|right gastric vein|hepatic portal vein)$/.test(child)&&parent!=='hepatic portal vein')return Infinity
   if(/hepatic artery/.test(child)&&!/hepatic artery|celiac/.test(parent))return Infinity
   if(/portal vein/.test(child)&&!/portal vein/.test(parent))return Infinity
@@ -95,7 +113,7 @@ export function forest(full:Reconstruction,light:Reconstruction) {
     const d=Math.max(a.gap,b.gap)
     let cost=0,ref:string|undefined
     if(parent<0){
-      if(/tributary of (left|right|middle) hepatic vein$/i.test(source.label))return
+      if(/tributary of (left|right|middle) hepatic vein$|^right gastro-?epiploic artery$/i.test(source.label))return
       const anchor=source.branches.includes(route)||light.items[child].branches.includes(route)
       const enclosed=anchor&&source.record.reconstructed
       cost=enclosed?0:(anchor?.13:.87)+d
@@ -104,6 +122,7 @@ export function forest(full:Reconstruction,light:Reconstruction) {
       const host=items[parent]
       const penalty=compatibility(source,host)
       if(!Number.isFinite(penalty))return
+      for(let i=parent;i>=0;i=selected.get(i)!.parent)if(downstream(source,items[i]))return
       const relation=match(source,host)
       const taper=Math.max(0,Math.min(4,source.radius/host.radius-1.28))
       const across=source.key===host.key||relation.cost===0?0:.53

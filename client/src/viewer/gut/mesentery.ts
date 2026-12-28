@@ -45,9 +45,9 @@ export function intestinalBed(supply:Channel,index:number) {
     }
     const a='arteriole'+k,b='venule'+k
     const low=.246+.094*scatter(k+5),high=.66+.091*scatter(k+31)
-    const left=point(low,.071),right=point(high,.078)
-    const trunk=link(upstream.to,a,[point(0,.51),point(.148,.083),left])
-    const returnPath=link(b,supply.to,[right,point(.852,.084),point(1,.53)])
+    const left=point(low,.039),right=point(high,.043)
+    const trunk=link(upstream.to,a,[point(0,.51),point(.148,.071),point(.074+low*.5,.053),left])
+    const returnPath=link(b,supply.to,[right,point(.426+high*.5,.057),point(.852,.076),point(1,.53)])
     const route=(lane:number)=>{
       const ring=.177*lane
       const tilt=1.64*scatter(k+713)-.82

@@ -35,6 +35,21 @@ export type Channel = { from: string, to: string, stations: Station[], native: n
 type Port = { branch: number, start: boolean, dir: Vector3, span: number, r: number }
 const x = new Vector3(1,0,0), y = new Vector3(0,1,0)
 
+// A shared setback places each rim behind the planes of the other openings.
+function junction(links:Port[]){
+  const angles=links.map(p=>Math.min(...links.filter(q=>q!==p).map(q=>p.dir.angleTo(q.dir))))
+  const slope=angles.map(a=>Math.tan(Math.min(1.16,.463*a)))
+  // Keep an unbranched bend inside the sphere shared by its two fitted cross sections.
+  if(links.length===2){
+    const bend=Math.min(...links.map(p=>Math.min(p.r,.64*p.span)))
+    const offset=bend/Math.hypot(1,slope[0])
+    return slope.map(s=>({offset,width:s*offset}))
+  }
+  const reach=Math.max(...links.map((p,i)=>p.r/slope[i]))
+  const offset=Math.min(reach,...links.map(p=>.52*p.span))
+  return links.map((p,i)=>({offset,width:Math.min(p.r,offset*slope[i])}))
+}
+
 type LimbData={body:Parameters<typeof attachMuscles>[0],bounds:Parameters<typeof attachMuscles>[1],branches:Parameters<typeof attachMuscles>[2]['branches']}
 
 export function walls(parts: Map<string, Mesh>, main: Channel[],beds=new Map<number,PulmonaryRoutes>(),mesentery?:IntestinalBed,lungs:AcinarSite[]=[],limbs?:LimbData) {
@@ -107,6 +122,7 @@ export function walls(parts: Map<string, Mesh>, main: Channel[],beds=new Map<num
     const points = new Map<Vector3,number>()
     const opening = new Map<number,number>()
     const intestinal=!!mesentery&&links.some(p=>p.branch>=firstLobule)
+    const endsAt=links.every(p=>p.branch<main.length)?junction(links):undefined
     const limits = links.map((port,k) => {
       const { dir,start,branch } = port
       const other = links.filter(p=>p!==port)
@@ -114,8 +130,10 @@ export function walls(parts: Map<string, Mesh>, main: Channel[],beds=new Map<num
       if (separation<.001 || radius<1e-7) throw Error('Degenerate junction ' + name)
       const collecting=branch<main.length||start&&channels[branch].to==='gut'||!start&&channels[branch].from==='intestinal'
       const angle=collecting&&intestinal?Math.min(1.483,separation-.37):Math.min(.99,separation*.43)
-      const end = center.clone().addScaledVector(dir,radius*Math.cos(angle))
-      const rim = ring(end,dir,radius*Math.sin(angle),resolution[branch])
+      const setback=endsAt?.[k].offset??radius*Math.cos(angle)
+      const width=endsAt?.[k].width??radius*Math.sin(angle)
+      const end = center.clone().addScaledVector(dir,setback)
+      const rim = ring(end,dir,width,resolution[branch])
       for (const i of rim) {
         points.set(vertices[i],i)
         opening.set(i,k)
@@ -123,7 +141,7 @@ export function walls(parts: Map<string, Mesh>, main: Channel[],beds=new Map<num
       sections[branch][start ? 0 : sections[branch].length-1].push(...rim)
       if (start) starts[branch] = rim
       else ends[branch] = rim.reverse()
-      return Math.cos(angle)
+      return setback/radius
     })
     const grid=intestinal?links.some(p=>p.branch<main.length)?5:2:1
     for (let a=-grid;a<=grid;a++) for(let b=-grid;b<=grid;b++) for(let c=-grid;c<=grid;c++) {
@@ -131,12 +149,19 @@ export function walls(parts: Map<string, Mesh>, main: Channel[],beds=new Map<num
       const d = new Vector3(a,b,c).normalize()
       if (links.some((p,k)=>p.dir.dot(d) >= limits[k]-.04)) continue
       const v = center.clone().addScaledVector(d,radius)
-      points.set(v,vertices.push(v)-1)
-      sections[first.branch][first.start ? 0 : sections[first.branch].length-1].push(vertices.length-1)
+      points.set(v,-1)
     }
     const hull = new ConvexHull().setFromPoints([...points.keys()])
+    function vertex(p:Vector3) {
+      const i=points.get(p)!
+      if(i>=0)return i
+      const index=vertices.push(p)-1
+      points.set(p,index)
+      sections[first.branch][first.start ? 0 : sections[first.branch].length-1].push(index)
+      return index
+    }
     for (const f of hull.faces) {
-      const [a,b,c] = [0,1,2].map(k=>points.get(f.getEdge(k).head().point)!)
+      const [a,b,c] = [0,1,2].map(k=>vertex(f.getEdge(k).head().point))
       const owner = opening.get(a)
       if (owner != null && owner===opening.get(b) && owner===opening.get(c)) continue
       face(a,b,c,links[owner ?? opening.get(b) ?? opening.get(c) ?? 0].branch,true)
