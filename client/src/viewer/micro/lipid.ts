@@ -29,10 +29,10 @@ export function leaflet(s:Slide,backbone:number[][],align:Quaternion) {
   patch.position.copy(center)
   patch.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(x,y,z))
   s.scene.add(patch)
-  const surround=compartment(s,{environment:'membrane'},center,0,patch)
+  const surround=compartment(s,{environment:'membrane'},center,{plane:0,parent:patch})
   const inverse=patch.quaternion.clone().invert()
   const trace=Array.from(positions.values(),p=>p.sub(center).applyQuaternion(inverse))
-  const layer=leafletField(s,trace,0,false,patch)
+  const layer=leafletField(s,trace,0,0,patch)
   function update(cut:number,t:number,span:number){
     patch.visible=cut<.96
     surround(t,span)

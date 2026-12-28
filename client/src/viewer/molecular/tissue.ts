@@ -3,7 +3,7 @@ import { scatter } from '../flow/particles.ts'
 import { point,type Slide } from '../micro/slide.ts'
 import { bilayerSurface,midplane } from './boundary.ts'
 
-export function brush(s:Slide,root:Group,embedded:boolean){
+export function brush(s:Slide,root:Group,embedded:boolean,radius:number){
   const envelope=s.membrane(0xb7584a,.17,1,.0075,{
     common:'varying vec3 local;',
     vertex:'local=position;',
@@ -23,7 +23,7 @@ export function brush(s:Slide,root:Group,embedded:boolean){
     const k=19*j+i+9
     const x=(i+(j%2)*.5)*1250
     const z=-1120*j
-    const edge=embedded?0:-166
+    const edge=embedded?0:-radius-14
     const y=edge+(i||j?287*(scatter(k+92)-.5):0)
     projections.add(x,y-4875,z,1,1,1,0,0,0,k%3?0xffdfd0:0xffb6a7)
     if(!i&&!j&&embedded)for(let n=-4;n<=4;n++){
@@ -32,7 +32,8 @@ export function brush(s:Slide,root:Group,embedded:boolean){
   }
 }
 
-export function junction(s:Slide,root:Group,motor:boolean,embedded:boolean){
+export function junction(s:Slide,root:Group,motor:boolean,embedded:boolean,presynaptic=false){
+  if(presynaptic)root.rotation.z=Math.PI
   const lower=embedded?0:-304
   const upper=lower+(motor?608:268)
   function membrane(y:number,color:number){

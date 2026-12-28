@@ -166,7 +166,7 @@ export function fluid(s:Slide,script:Pick<Scene,'environment'|'vicinity'>,space:
   const {environment}=script
   const wall=environment==='mitochondrion'?mitochondrion(s,space.pivot):
     environment==='reticulum'||environment==='microsome'&&plane==null?reticularMembrane(s,space.pivot,space.radius,environment==='reticulum'):undefined
-  const context=compartment(s,script,space.pivot,plane)
+  const context=compartment(s,script,space.pivot,{plane,radius:space.radius})
   const particles=suspension(s,environment,space,plane)
   const background=medium(s,environment,space,plane)
   const water=solvent(s,space,plane)

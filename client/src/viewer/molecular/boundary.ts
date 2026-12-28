@@ -1,19 +1,24 @@
 import { Group,SphereGeometry,type Vector3 } from 'three'
+import type { Scene } from '../../simulation/molecular/library.ts'
 import { scatter } from '../flow/particles.ts'
 import { patch } from './organelle.ts'
 import { point,type Slide } from '../micro/slide.ts'
 
-export function midplane(x:number,z:number,tip=false){
+export function curvature(site:Scene['vicinity']){
+  return site==='brush'?500:site==='vesicle'?-2300:0
+}
+
+export function midplane(x:number,z:number,radius=0){
   const near=1.3*Math.sin(.074*x+.113*z)+.87*Math.sin(.114*x-.049*z)
   const r=Math.hypot(x,z)
   const bend=124*Math.sin(.00146*x+.00113*z)+74*Math.sin(.0021*x-.00166*z)
     +.046*z+14*Math.cos(x*.0098+z*.007)
-  if(tip)return near+Math.sqrt(Math.max(1,500**2-r*r))-500
+  if(radius)return near+Math.sign(radius)*(Math.sqrt(Math.max(1,radius*radius-r*r))-Math.abs(radius))
   return near+bend*r*r/(r*r+460**2)
 }
 
-export function bilayerSurface(s:Slide,group:Group,core:number,tint:number,tip=false){
-  const clip='if(dot(P.xz,P.xz)<'+(core*core).toFixed(1)+')discard;'+(tip?'if(dot(P.xz,P.xz)>165000.)discard;':'')
+export function bilayerSurface(s:Slide,group:Group,core:number,tint:number,radius=0){
+  const clip='if(dot(P.xz,P.xz)<'+(core*core).toFixed(1)+')discard;'+(radius?'if(dot(P.xz,P.xz)>'+((.81*radius)**2).toFixed(1)+')discard;':'')
   const surface=s.membrane(tint,.142,1,.013,{
     fragment:clip,
     color:`
@@ -38,21 +43,21 @@ export function bilayerSurface(s:Slide,group:Group,core:number,tint:number,tip=f
       color+=vec3(.53,.23,.07)*mix(smoothstep(.31,.56,d),head,detail)+.12*rim;
     `,
   })
-  const width=(x:number)=>tip?x*445:x*(710+16490*x*x)
+  const width=(x:number)=>radius?Math.abs(radius)*x*(.41+.48*x*x):x*(710+16490*x*x)
   const edge=(x:number)=>-7+.16*Math.min(470,Math.abs(x))
   for(const sign of [-1,1]){
     group.add(s.put(patch(160,42,(u,v)=>{
       const x=width(2*u-1),z=edge(x)-width(v)
-      return point(x,midplane(x,z,tip)+20.8*sign,z)
+      return point(x,midplane(x,z,radius)+20.8*sign,z)
     }),surface))
   }
   group.add(s.put(patch(160,4,(u,v)=>{
     const x=width(2*u-1),z=edge(x)
-    return point(x,midplane(x,z,tip)+(v-.5)*41.6,z)
+    return point(x,midplane(x,z,radius)+(v-.5)*41.6,z)
   }),rim))
 }
 
-export function leafletField(s:Slide,trace:Vector3[],offset:number,tip=false,parent:Group|typeof s.scene=s.scene){
+export function leafletField(s:Slide,trace:Vector3[],offset:number,radius=0,parent:Group|typeof s.scene=s.scene){
   const group=new Group()
   group.position.y=offset
   parent.add(group)
@@ -97,13 +102,13 @@ export function leafletField(s:Slide,trace:Vector3[],offset:number,tip=false,par
     if(near?.some(p=>(p.x-x)**2+(p.z-z)**2<54))continue
     for(const face of [-1,1]){
       const wobble=scatter(k+271)*.17-.086
-      const y=midplane(x,z,tip)+face*(18.7+wobble*8)
+      const y=midplane(x,z,radius)+face*(18.7+wobble*8)
       const color=face>0?0xf3b17b:0xcd7f60
       heads.add(x,y,z,3.59,3.22,3.53,.16,k,wobble,color)
       for(const side of [-1,1])tails.add(x+side*1.78,y-face*10.07,z,1.72,8.81,1.76,wobble,.06,.064*side)
     }
   }
-  bilayerSurface(s,group,core,0xcd7655,tip)
+  bilayerSurface(s,group,core,0xcd7655,radius)
   return (span:number,time:number)=>{
     clock.value=time
     group.visible=span>18||Math.abs(offset)<26

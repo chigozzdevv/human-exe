@@ -4,6 +4,7 @@ import type { Transport } from '../../simulation/transport.ts'
 import type { Observation } from '../../simulation/activity.ts'
 import { liverSection } from '../liver/reticulum.ts'
 import type { CellFrame } from '../molecular/compartment.ts'
+import { inspection } from '../molecular/inspection.ts'
 import { molecularView } from '../molecular/index.ts'
 import { microscope } from '../micro/index.ts'
 import { cranial, detail as magnification, medicinePose, neuralPose, weights } from '../medicine/camera.ts'
@@ -68,6 +69,7 @@ export function createAtlas(renderer: WebGLRenderer) {
   const blood = streams(render.inner)
   const slides=microscope(renderer)
   const molecules=molecularView()
+  const travel=inspection()
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const cache = new Map<string,Anatomy>()
   const required=new Set<string>()
@@ -426,6 +428,38 @@ export function createAtlas(renderer: WebGLRenderer) {
 
   function draw(time: number) {
     raf = 0
+    const path=travel.sample(time,reduced.matches)
+    if(!path){
+      delete canvas.dataset.magnifying
+      return renderFrame(time,film,tracer,observation)
+    }
+    if(!active||document.hidden||!get(0)||!canvas.clientWidth||!canvas.clientHeight)return
+    const {base,target,entering,progress,weight}=path
+    const {stage,shot}=target
+    const {frame}=shot
+    const drawBase=()=>renderFrame(time,base.frame,base.tracer,base.observation,true)
+    function drawDetail(out:WebGLRenderTarget|null){
+      if(stage){
+        const model=molecules.prepare(stage)
+        model.draw(renderer,out,frame,{phase:stage.camera,approach:progress})
+      }else{
+        const zoom=frame.pose.zoom*.093**(1-ease(progress,.09,1))
+        molecules.solution.show(renderer,{...frame,pose:{...frame.pose,zoom}},out)
+      }
+    }
+    try{
+      crossing.mix(drawBase,drawDetail,weight,true,true)
+      canvas.dataset.magnifying=entering?'in':'out'
+      if(entering)canvas.dataset.molecule=target.name
+      schedule()
+    }catch(error){
+      travel.cancel()
+      console.warn('Unable to animate inspection',error)
+      schedule()
+    }
+  }
+
+  function renderFrame(time:number,film?:Frame,tracer?:Transport,observation?:Observation,transitioning=false) {
     const w = canvas.clientWidth, h = canvas.clientHeight
     if (!active || !w || !h || document.hidden || !get(0)) return
     const dt = last ? Math.min(.12,(time-last)/1000) : 1/60
@@ -520,7 +554,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       }
       return
     }
-    molecules.solution.release()
+    if(!transitioning)molecules.solution.release()
     if(pump && pump.network!==get(0)?.vessels){
       pump.dispose()
       pump=undefined
@@ -868,6 +902,7 @@ export function createAtlas(renderer: WebGLRenderer) {
     const previous = film
     if (!playback || changed || playback.playing || previous && playback.film!==previous.film) returning=false
     else if (!previous && active) returning = true
+    travel.select(previous&&{frame:previous,tracer,observation},playback&&{frame:playback,tracer:exposure,observation:reading})
     film = playback
     tracer = exposure
     observation=reading
@@ -930,6 +965,8 @@ export function createAtlas(renderer: WebGLRenderer) {
     if (!active) return false
     cancelReturn()
     active=false
+    travel.cancel()
+    delete canvas.dataset.magnifying
     if(view().buffering)setView({buffering:false})
     returning=false
     film=undefined

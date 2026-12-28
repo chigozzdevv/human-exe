@@ -7,7 +7,7 @@ import { protein,scene,type Scene } from '../../src/simulation/molecular/library
 import { proteinSpace } from '../../src/viewer/molecular/fold.ts'
 import { detail } from '../../src/viewer/medicine/camera.ts'
 import { magnification } from '../../src/viewer/molecular/scale.ts'
-import { midplane } from '../../src/viewer/molecular/boundary.ts'
+import { curvature,midplane } from '../../src/viewer/molecular/boundary.ts'
 import { transition } from '../../src/simulation/molecular/program.ts'
 import scripts from '../../../data/parameters/molecular/scenes.json' with {type:'json'}
 
@@ -104,7 +104,7 @@ test('the registered host, focus and sample clock survive reverse seeks across b
 })
 
 test('the curved bilayer meets the brush border continuously at the active tip',()=>{
-  for(const tip of [true,false]){
+  for(const tip of [curvature('brush'),curvature('vesicle'),0]){
     assert.ok(Math.abs(midplane(0,0,tip))<1e-6)
     for(let i=-400;i<=400;i++){
       const height=midplane(i,0,tip)

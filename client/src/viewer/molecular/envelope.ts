@@ -3,7 +3,7 @@ import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { protein,scene } from '../../simulation/molecular/library.ts'
 import { proteinSpace } from './fold.ts'
 
-type Carrier='albumin'|'unloaded'|'oxygenated'
+type Carrier='albumin'|'unloaded'
 const forms=new Map<Carrier,Vector3[]>()
 
 // Fit a smooth low-resolution envelope to the deposited backbone, in angstroms.

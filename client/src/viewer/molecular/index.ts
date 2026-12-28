@@ -1,4 +1,4 @@
-import { Euler } from 'three'
+import { Color, Euler } from 'three'
 import type { CellFrame } from './compartment.ts'
 import type { WebGLRenderer,WebGLRenderTarget } from 'three'
 import type { Frame } from '#player'
@@ -9,7 +9,7 @@ import type { Molecular,Specimen } from '../../simulation/molecular/program.ts'
 import { ease } from '../atlas/journey.ts'
 import { point,slide } from '../micro/slide.ts'
 import { specimens } from './comparison.ts'
-import { leafletField } from './boundary.ts'
+import { curvature,leafletField } from './boundary.ts'
 import { sampleLens } from './solution.ts'
 import { waterColumn } from './water.ts'
 import { magnification } from './scale.ts'
@@ -24,12 +24,16 @@ function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment
   const broad=radius*2.56
   const front=backbone.reduce((z,p)=>Math.max(z,p.z),0)+16
   const surroundings=fluid(s,script,space,structure.membrane?.offset)
-  const boundary=structure.membrane&&leafletField(s,backbone,structure.membrane.offset,script.vicinity==='brush')
+  const boundary=structure.membrane&&leafletField(s,backbone,structure.membrane.offset,curvature(script.vicinity))
   const display=fold(s,structure,space,script.omitLigand)
   const column=script.permeation&&waterColumn(s,structure,space,script.permeation)
   const compare=column?undefined:specimens(s,script,front)
   const center=point(),direction=point()
-  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,step:Pick<Molecular,'phase'> & {local?:boolean,cell?:CellFrame,host?:string}){
+  const siteColor=new Color(script.environment==='plasma'?0x321320:script.environment==='erythrocyte'?0x390e18:
+    script.vicinity==='brush'||script.vicinity==='lumen'||script.vicinity==='emulsion'?0x2e171c:
+    script.environment==='nucleus'||script.vicinity==='secretory'?0x20182b:0x09222a)
+  const medium=new Color(0x091825)
+  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,step:Pick<Molecular,'phase'> & {local?:boolean,cell?:CellFrame,host?:string,approach?:number}){
     const focusAtoms=frame.pose.atomic
     const free=!!script.compounds?.length
     const t=focusAtoms?(free?.39:.55):step.phase
@@ -41,6 +45,13 @@ function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment
       ease(t,.34,.49)*(1-ease(t,.624,.749))
     const distance=close+(1-focus)*Math.min(12,close*.56)
     center.copy(pivot).lerp(site,detail).lerp(aim.center,near)
+    const opening=step.local?0:ease(entering,.46,1)
+    if(script.vicinity==='vesicle')center.y+=1840*opening
+    if(script.vicinity==='brush')center.y-=1190*opening
+    if(script.vicinity==='emulsion')center.y-=547*opening
+    if(script.vicinity==='secretory'&&structure.membrane)center.y-=978*opening
+    const background=s.scene.background as Color
+    background.copy(medium).lerp(siteColor,ease(wide,109,1240))
     const presenting=script.compounds?.length?ease(t,.383,.554)*(1-ease(t,.81,.93)):0
     const stream=column?.move(t)??0
     const steady=(1-(script.mode==='conversion'||script.mode==='cleavage'?1:.86)*presenting)*(1-near)
@@ -50,7 +61,15 @@ function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment
     if(column)center.lerp(column.center,stream)
     const window=17.6-6*ease(t,.5,.64)*(1-ease(t,.68,.821))
     const width=compare?compare(t,center,extent,frame.film,aspect):extent*(window/extent)**stream
-    const span=width/Math.min(1,aspect**.36)
+    let span=width/Math.min(1,aspect**.36)
+    if(step.approach!=null){
+      const progress=ease(step.approach,.108,.978)
+      const outer=magnification(script.environment,0,broad,aspect,false).span
+      const travel=magnification(script.environment,progress*.218,broad,aspect,false)
+      const extent=Math.max(span,Math.min(outer,travel.span)/Math.min(1,aspect**.36))
+      span=extent*(span/extent)**ease(progress,.69,1)
+      center.lerp(pivot,1-ease(progress,.33,1))
+    }
     direction.setFromSphericalCoords(1,Math.PI/2-pitch-frame.pose.pitch,yaw+frame.pose.yaw)
     boundary?.(span,frame.film)
     display(direction,detail,near,stream,center)

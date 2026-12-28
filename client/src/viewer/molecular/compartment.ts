@@ -4,8 +4,9 @@ import { ease } from '../atlas/journey.ts'
 import { scatter } from '../flow/particles.ts'
 import { erythrocyte } from '../flow/erythrocyte.ts'
 import { point,type Slide } from '../micro/slide.ts'
-import { midplane } from './boundary.ts'
+import { bilayerSurface,midplane } from './boundary.ts'
 import { brush,contractile,junction,organelle } from './tissue.ts'
+import { lysosome,lipidInterface,membraneSkeleton,secretoryGranules } from './cellular.ts'
 import { patch } from './organelle.ts'
 
 const micron=10000
@@ -149,7 +150,7 @@ function coat(s:Slide,root:Group){
   }
 }
 
-export function compartment(s:Slide,{environment,vicinity}:Pick<Scene,'environment'|'vicinity'>,pivot:Vector3,plane?:number,parent:Group|typeof s.scene=s.scene){
+export function compartment(s:Slide,{environment,vicinity}:Pick<Scene,'environment'|'vicinity'>,pivot:Vector3,{plane,radius=0,parent=s.scene}:{plane?:number,radius?:number,parent?:Group|typeof s.scene}){
   const root=new Group()
   root.position.copy(pivot)
   if(plane!=null)root.position.set(0,plane,0)
@@ -157,10 +158,31 @@ export function compartment(s:Slide,{environment,vicinity}:Pick<Scene,'environme
   const update=blood?corpuscles(s,root,environment==='erythrocyte'):undefined
   if(environment==='nucleus')chromatin(s,root)
   const embedded=plane!=null
-  if(vicinity==='brush')brush(s,root,embedded)
+  if(vicinity==='brush')brush(s,root,embedded,radius)
   if(vicinity==='muscle')contractile(s,root)
   if(vicinity==='endplate'||vicinity==='synapse')junction(s,root,vicinity==='endplate',embedded)
+  if(vicinity==='presynaptic')junction(s,root,false,true,true)
   if(vicinity==='internal')organelle(s,root)
+  if(vicinity==='redCell')membraneSkeleton(s,root)
+  if(vicinity==='vesicle')lysosome(s,root)
+  if(vicinity==='secretory'){
+    secretoryGranules(s,root,embedded)
+    if(!embedded)filaments(s,root,false)
+  }
+  if(vicinity==='emulsion')lipidInterface(s,root,radius+12)
+  if(vicinity==='endothelium'||vicinity==='junction'){
+    if(!embedded){
+      root.position.y-=radius+39
+      bilayerSurface(s,root,0,0xc8755d)
+    }
+    filaments(s,root,true)
+    if(vicinity==='junction'){
+      const facing=new Group()
+      facing.position.y=86
+      root.add(facing)
+      bilayerSurface(s,facing,0,0xaa646f)
+    }else coat(s,root)
+  }
   if(!vicinity&&(environment==='membrane'||environment==='cytosol'))filaments(s,root,embedded)
   if(environment==='membrane'&&!vicinity)coat(s,root)
   if(environment==='extracellular'&&(!vicinity||vicinity==='lumen')){

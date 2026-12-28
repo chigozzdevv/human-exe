@@ -1,4 +1,4 @@
-import { BackSide,Box3,CylinderGeometry,InstancedMesh,Matrix4,Quaternion,SphereGeometry,type Vector3,type WebGLRenderer } from 'three'
+import { BackSide,Box3,CylinderGeometry,InstancedMesh,Matrix4,Quaternion,SphereGeometry,type Vector3,type WebGLRenderTarget,type WebGLRenderer } from 'three'
 import type { Frame } from '#player'
 import type { Compound } from '../../simulation/molecular/library.ts'
 import { scatter } from '../flow/particles.ts'
@@ -131,7 +131,7 @@ function solution(model:Compound,individual:boolean){
   surface.side=BackSide
   surface.uniforms.film={value:0}
   const medium=s.put(new SphereGeometry(1,40,28),surface)
-  function draw(renderer:WebGLRenderer,frame:Frame){
+  function draw(renderer:WebGLRenderer,frame:Frame,out:WebGLRenderTarget|null){
     const time=frame.film
     const single=frame.solute
     const count=single?1:frame.volume?.count??0
@@ -140,7 +140,7 @@ function solution(model:Compound,individual:boolean){
     const aspect=renderer.domElement.clientWidth/renderer.domElement.clientHeight
     const span=(single?11.1:85)/Math.min(1,aspect**.36)
     medium.scale.setScalar(Math.max(107,span*3.5/Math.min(1,aspect**.64)))
-    s.render(renderer,null,frame,center,span,.138*Math.sin(time*.54),.1*Math.sin(time*.23))
+    s.render(renderer,out,frame,center,span,.138*Math.sin(time*.54),.1*Math.sin(time*.23))
   }
   return {model,individual,draw,dispose:s.dispose}
 }
@@ -148,14 +148,14 @@ function solution(model:Compound,individual:boolean){
 export function sampleLens(){
   let view:ReturnType<typeof solution>|undefined
   function release(){view?.dispose();view=undefined}
-  function show(renderer:WebGLRenderer,frame:Frame){
+  function show(renderer:WebGLRenderer,frame:Frame,out:WebGLRenderTarget|null=null){
     const sample=frame.solute??frame.volume
     if(!sample)return
     if(sample.model!==view?.model||!!frame.solute!==view.individual){
       release()
       view=solution(sample.model,!!frame.solute)
     }
-    view.draw(renderer,frame)
+    view.draw(renderer,frame,out)
   }
   return {show,release}
 }

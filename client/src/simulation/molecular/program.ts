@@ -147,7 +147,7 @@ export function transition(stages:Specimen[],cursor:number,locked=false,host?:st
   }
   const beside=(k:number)=>{
     const other=stages[cursor-k<.5?k-1:k+1]
-    return stages[k].script.environment===other?.script.environment
+    return stages[k].script.environment===other?.script.environment&&stages[k].script.vicinity===other?.script.vicinity
   }
   const j=phase<.09?i-1:phase>.91?i+1:-1
   const camera=cameraAt(i)
