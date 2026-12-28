@@ -1,8 +1,39 @@
 import {
-  CylinderGeometry, Mesh, OrthographicCamera, Scene, ShaderMaterial, Vector3,
+  CylinderGeometry, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector3,
   WebGLRenderer, WebGLRenderTarget,
 } from 'three'
 import { parcelField, sampleLumen } from '../src/viewer/flow/volume.ts'
+import { foregroundLens } from '../src/viewer/atlas/focus.ts'
+
+function checkFocus(renderer:WebGLRenderer,camera:OrthographicCamera,output:WebGLRenderTarget){
+  const lens=foregroundLens()
+  const sheet=new Mesh(new PlaneGeometry(2,2),new ShaderMaterial({
+    vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:`
+      void main(){
+        float x=floor(gl_FragCoord.x);
+        float line=x==32.||x==96.?1.:0.;
+        gl_FragColor=vec4(vec3(line),x==96.?1.:0.);
+      }`,
+  }))
+  sheet.frustumCulled=false
+  try{
+    lens.field.setSize(128,128)
+    renderer.setRenderTarget(lens.field)
+    renderer.render(sheet,camera)
+    lens.resolve(renderer,camera,output)
+    const row=new Uint8Array(4*128)
+    renderer.readRenderTargetPixels(output,0,64,128,1,row)
+    if(row[32*4]!==255||row[31*4]||row[33*4])throw Error('Focal plane lost detail')
+    let total=0
+    for(let i=84;i<=108;i++)total+=row[i*4]
+    if(row[96*4]>=236||row[95*4]===0||Math.abs(255-total)>12)throw Error('Incorrect foreground coverage')
+  }finally{
+    sheet.geometry.dispose()
+    sheet.material.dispose()
+    lens.dispose()
+  }
+}
 
 export function checkLumen(){
   const renderer=new WebGLRenderer({antialias:false})
@@ -48,6 +79,7 @@ export function checkLumen(){
       const radius=Math.abs((i+.5)/64-1-.44)
       if(radius>.18&&row[i*4]||radius<.07&&!row[i*4])throw Error('Tracer escaped the vessel silhouette')
     }
+    checkFocus(renderer,camera,output)
   }finally{
     renderer.setRenderTarget(null)
     wall.geometry.dispose()

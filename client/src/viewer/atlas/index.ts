@@ -672,7 +672,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       const atlas=surface.focus==='pituitary'&&surface.surface==='glass'&&get(1)
       if(atlas&&(cortex?.body!==mesh||cortex.brain!==atlas))cortex=cortexLayer(mesh,atlas)
       const overlays=atlas?cortex?.parts:fed?alimentary?.moving:undefined
-      render.paint(mesh,surface,camera,clock,frame.cut,frame.unsettled || between || !!auto?.playing,Math.max(isolate,immersion),out,!!tracer||!!med,
+      render.paint(mesh,surface,camera,clock,frame.cut,frame.unsettled || between || !!auto?.playing,Math.max(isolate,immersion),out,!!dye&&!auto?.inspecting,
         Math.max(chest,returning,regional,escort,exposure,filtration,ventilation,aperture,tissue?.liver??0,surface.focus?.startsWith('nerve_')?.5:0),detailWall,filtration>.42,pulmonary,physiology,stance,overlays,Math.max(escort,returning,regional,tracking?chest:0),layer)
       const pelvis=localView(surface.focus)&&surface.surface==='glass'
       if (n===0 && (!surface.focus||pelvis) && surface.surface!=='slice') {

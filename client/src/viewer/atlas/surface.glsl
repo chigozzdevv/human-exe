@@ -1,5 +1,5 @@
 varying vec2 vUv;
-uniform float reveal,cranium;
+uniform float reveal,cranium,aperture;
 uniform sampler2D organMap,organDepth;
 uniform sampler2D outlineMap,solidMap,outlineDepth,solidDepth;
 uniform vec2 pixel;
@@ -243,5 +243,7 @@ void main(){
      color=mix(color,glaze,cranium*beneath*(density+.25*edge));
    }
  }
- gl_FragColor=vec4(color+noise*(.013+min(1.,o+m)*.008),1.);
+ float front=smoothstep(.012+.068*span,.034+.241*span,(.5-md)*range);
+ float diffusion=aperture*front*(m==19.||m==20.?1.:.41)*(1.-reveal);
+ gl_FragColor=vec4(color+noise*(.013+min(1.,o+m)*.008),aperture>0.?diffusion:1.);
 }

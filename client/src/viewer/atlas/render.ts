@@ -14,6 +14,7 @@ import { pulmonaryPart } from '../chest/fit.ts'
 import { applyPose,type Posture } from '../muscle/joints.ts'
 import { motion } from './tissue.ts'
 import surface from './surface.glsl?raw'
+import { foregroundLens } from './focus.ts'
 
 function target(stencil = false) {
   const t = new WebGLRenderTarget(2, 2, {
@@ -30,12 +31,14 @@ export function compositor(renderer: WebGLRenderer) {
   const shell = target()
   const inner = target(true)
   const organ = target()
+  const lens=foregroundLens()
   const screen = new OrthographicCamera(-1, 1, 1, -1, 0, 2)
   const uniforms = {
     outlineMap: { value: shell.texture }, solidMap: { value: inner.texture },
     organMap:{value:organ.texture},organDepth:{value:organ.depthTexture},reveal:{value:0},cranium:{value:0},
     outlineDepth: { value: shell.depthTexture }, solidDepth: { value: inner.depthTexture },
     pixel: { value: new Vector2() }, sceneSize: { value: new Vector2() },
+    aperture:{value:0},
     cut: { value: 110 }, opacity: { value: .27 }, cell: { value: 0 }, range: { value: 1 },
     temperature:{value:0},expose:{value:0},chest:{value:0}, tracing: {value:0}, isolate: { value: 0 }, quality: { value: 1 }, stageHeight: { value: .7 }, shift: { value: 0 }, span: { value: 1 }, unit: { value: 1 },
   }
@@ -151,8 +154,13 @@ export function compositor(renderer: WebGLRenderer) {
           renderer.render(model.root,camera)
         }else if(selected)renderer.render(selected,camera)
       }
-      renderer.setRenderTarget(out)
+      const aperture=tracing&&model.scale==='body'&&!state.focus&&!slice&&state.surface==='glass'
+        ?exposure*Math.max(0,Math.min(1,(.39-span)/.22)):0
+      u.aperture.value=aperture
+      if(aperture>0)lens.field.setSize(width,height)
+      renderer.setRenderTarget(aperture>0?lens.field:out)
       renderer.render(panel, screen)
+      if(aperture>0)lens.resolve(renderer,screen,out)
     } finally {
       region.restore()
       if(epicardium) epicardium.removeFromParent()
@@ -165,6 +173,7 @@ export function compositor(renderer: WebGLRenderer) {
     shell.dispose()
     inner.dispose()
     organ.dispose()
+    lens.dispose()
     screenQuad.dispose()
     panel.material.dispose()
     cap.material.dispose()
