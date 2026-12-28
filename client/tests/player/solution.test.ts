@@ -145,3 +145,47 @@ test('magnified solutes stay separate and their motion is deterministic on scrub
   assert.deepEqual(positions(13),prior)
   assert.throws(()=>specimenLayout(97,0,()=>{}))
 })
+
+test('every preparation has an explorable chemical structure even without a concentration curve',()=>{
+  for(const [id,entry]of library)for(const selection of entry.tracks.keys())for(const body of ['female','male'] as const){
+    const p=open(id,body,selection),before=p.snapshot(),list=p.event.specimens
+    assert.ok(list?.length,id)
+    for(const {name}of list){
+      p.sample(name,true)
+      assert.equal(p.current().solute?.name,name)
+      assert.equal(p.current().volume,undefined)
+      p.restore()
+    }
+    assert.deepEqual(p.snapshot(),before)
+  }
+})
+
+test('breathing preserves bound oxygen, chloride exchange and the enzyme that releases carbon dioxide',()=>{
+  for(const id of ['breath','altitude'])for(const body of ['female','male'] as const){
+    const p=open(id,body),original=p.snapshot()
+    for(const [key,code] of [['oxygen loading','2DN1'],['reverse chloride shift','7TY7'],['carbonic anhydrase','3D92']]){
+      reply(p,'Show me '+key,0)
+      const scene=p.event.depiction!.sample(p.current()).molecular
+      assert.equal(scene?.script.structure,code)
+      assert.ok(!p.current().solute)
+      if(code==='2DN1')assert.equal(scene.script.compounds,undefined)
+      p.restore()
+    }
+    assert.match(reply(p,'Show me one molecule of oxygen',0),/PubChem CID 977/)
+    p.restore()
+    assert.deepEqual(p.snapshot(),original)
+  }
+})
+
+test('a metabolic product at a named enzyme follows its own measured field',()=>{
+  for(const body of ['female','male'] as const){
+    const p=open('dapagliflozin',body)
+    p.seek(12)
+    reply(p,'Show me UGT1A9',0)
+    const view=p.event.depiction!.sample(p.current())
+    assert.match(view.detail,/Liver vessels · Dapagliflozin .*Liver vessels · D3G/)
+    reply(p,'Show me a sample of D3G in the liver',0)
+    assert.equal(p.current().volume?.value,view.medicine!.at['met.liver'])
+    assert.notEqual(p.current().volume?.value,view.medicine!.at.liver)
+  }
+})

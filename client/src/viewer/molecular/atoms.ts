@@ -93,7 +93,15 @@ export function orientation(positions:Vector3[],landmarks?:number[]) {
   const x=positions[b].clone().sub(positions[a]).normalize()
   const roll=new Quaternion().setFromUnitVectors(x,point(1))
   const projected=positions.map(p=>p.clone().sub(positions[a]).applyQuaternion(roll))
-  const upper=landmarks?.[2]!=null?projected[landmarks[2]]:
-    projected.reduce((best,p)=>p.y*p.y+p.z*p.z>best.y*best.y+best.z*best.z?p:best)
-  return roll.premultiply(new Quaternion().setFromAxisAngle(point(1),-Math.atan2(upper.z,upper.y)))
+  const fixed=landmarks?.[2]!=null?projected[landmarks[2]]:undefined
+  const mean=projected.reduce((p,q)=>p.add(q),point()).divideScalar(projected.length)
+  let yz=0,gap=0
+  for(const p of projected){
+    const y=p.y-mean.y,z=p.z-mean.z
+    yz+=y*z
+    gap+=y*y-z*z
+  }
+  // Maximise the projected spread around the long axis unless the structure specifies an orientation.
+  const angle=fixed?Math.atan2(fixed.z,fixed.y):.5*Math.atan2(2*yz,gap)
+  return roll.premultiply(new Quaternion().setFromAxisAngle(point(1),-angle))
 }

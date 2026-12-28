@@ -80,16 +80,18 @@ function reading(run:RecordedRun,key:string):Reading {
     }
   }
   if(key.startsWith('vascular.')){
-    const region=key.slice(9)
+    const channel=key.slice(9)
+    const product=channel.startsWith('met.')
+    const region=channel.replace(/^met\./,'')
     const site=region==='venous'?'vein':region==='arterial'?'artery':region
     if(!Object.hasOwn(names,site))throw RangeError('Unknown circulation region '+region)
     return (_,state)=>{
       const blood=state.medicine
-      const value=blood?.at[region]
-      if(!blood||value==null||!Number.isFinite(blood.strength[region]))throw RangeError('Missing vascular measurement '+region)
+      const value=blood?.at[channel]
+      if(!blood||product&&!blood.product||value==null||!Number.isFinite(blood.strength[channel]))throw RangeError('Missing vascular measurement '+region)
       const label=site===region?names[site as Site]+' vessels':names[site as Site]
-      const text=label+' · '+blood.label+' '+Number(value.toPrecision(4))+' '+blood.unit
-      return {level:blood.strength[region],text}
+      const text=label+' · '+(product?blood.product:blood.label)+' '+Number(value.toPrecision(4))+' '+blood.unit
+      return {level:blood.strength[channel],text}
     }
   }
   if(key==='selected'||key.startsWith('pool.')){

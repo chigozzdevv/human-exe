@@ -1044,5 +1044,23 @@
     "name": "Dapagliflozin 3-O-glucuronide",
     "aliases": ["D3G","D3OG","dapagliflozin glucuronide"],
     "sha256": "54032ff6def232e9c23797623798350ecc1fb61e3e742bd50332297004ffe3df"
+  },
+  "oxygen": {
+    "cid": 977,
+    "name": "Oxygen",
+    "aliases": ["O2","O₂","molecular oxygen"],
+    "sha256": "bc5d70f1384e8d7c293c887b942af5b51c3ccaa1494bc30b165c4130c5bb017d"
+  },
+  "carbon-dioxide": {
+    "cid": 280,
+    "name": "Carbon dioxide",
+    "aliases": ["CO2","CO₂"],
+    "sha256": "7a4d470eb6bdb63ce898cf16ca92a15aec0f573f2fe73adb191d223d2d16c181"
+  },
+  "bicarbonate": {
+    "cid": 769,
+    "name": "Bicarbonate",
+    "aliases": ["hydrogen carbonate","HCO3","HCO3-"],
+    "sha256": "cdeb21b08bbd6b5d5bbb4a19f215c6e7bacd0fca2af5c1f06fbf27668bbfb148"
   }
 }

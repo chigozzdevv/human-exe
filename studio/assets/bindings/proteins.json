@@ -4850,5 +4850,90 @@
     },
     "aquaporin": true,
     "sha256": "60d296b54951c11264db4d3e939ffeddb249fac5e9fbfe318f93690eb987635a"
+  },
+  "3D92": {
+    "name": "Human carbonic anhydrase II with carbon dioxide",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "C.CO2"
+    ],
+    "context": [
+      "B.ZN"
+    ],
+    "center": "C.CO2301.C",
+    "radius": 5.4,
+    "sha256": "44bf21531bd98b137104c496eefd2fed8063efaca5c52473b315af3c889e5667"
+  },
+  "7TY7": {
+    "name": "Human erythrocyte anion exchanger 1 with bicarbonate",
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [
+      "E.BCT"
+    ],
+    "context": [
+      "K.BCT"
+    ],
+    "membrane": {
+      "source": "P02730",
+      "chain": "A",
+      "spans": [
+        [
+          404,
+          427
+        ],
+        [
+          436,
+          456
+        ],
+        [
+          460,
+          476
+        ],
+        [
+          486,
+          506
+        ],
+        [
+          519,
+          541
+        ],
+        [
+          571,
+          591
+        ],
+        [
+          603,
+          623
+        ],
+        [
+          664,
+          684
+        ],
+        [
+          701,
+          719
+        ],
+        [
+          720,
+          737
+        ],
+        [
+          761,
+          781
+        ],
+        [
+          782,
+          800
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "radius": 5.7,
+    "sha256": "f523c1740694c6a3b8f5943fecd5a932b8b12b6280d0b8ab3fe0adbf7ff6b3b5"
   }
 }

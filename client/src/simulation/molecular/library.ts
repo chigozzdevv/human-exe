@@ -42,6 +42,7 @@ export interface Scene {
   permeation?:'inward'|'outward'
   omitLigand?:boolean
   compounds?:string[]
+  isolates?:string[]
   aliases?:string[]
   orient?:number[][]
   section:string
@@ -94,7 +95,7 @@ export function credits(items:Selection|Selection[]){
     else links['PDB '+model.id]='https://www.rcsb.org/structure/'+model.id
     if(model.membrane)links['UniProt · '+model.membrane.source]='https://www.uniprot.org/uniprotkb/'+model.membrane.source
     if(script.partition)links['Clearance reference']=lookup(branches,script.partition).source
-    for(const name of script.compounds??[]){
+    for(const name of [...script.compounds??[],...script.isolates??[]]){
       const c=compound(name)
       if(c.hydration){
         links[c.name+' · Hydration']=c.hydration.source

@@ -385,14 +385,18 @@
   },
   "competition": {
     "title": "Rocuronium at a muscle receptor",
-    "aliases": ["nAChR", "muscle receptor"],
+    "aliases": [
+      "nAChR",
+      "muscle receptor"
+    ],
     "mode": "binding",
     "environment": "membrane",
     "structure": "8ESK",
     "section": "Motor end plate",
     "explanation": "Rocuronium competes with acetylcholine at the motor end plate. The preceding human receptor shows the natural transmitter. The comparison shows how a blocker occupies a transmitter site.",
     "evidence": "PDB 8ESK is an electric ray receptor with rocuronium. This nonhuman comparison cannot establish a human pose. The block index belongs to the whole-body model.",
-    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ad34ecc7-ff1f-4ee5-a235-e453873d0313"
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ad34ecc7-ff1f-4ee5-a235-e453873d0313",
+    "isolates": ["acetylcholine"]
   },
   "depolarization": {
     "title": "Succinylcholine at a muscle receptor",
@@ -703,7 +707,11 @@
   },
   "sodiumPump": {
     "title": "Sodium-bound pump",
-    "aliases": ["sodium binding", "sodium pump", "sodium potassium pump"],
+    "aliases": [
+      "sodium binding",
+      "sodium pump",
+      "sodium potassium pump"
+    ],
     "mode": "channel",
     "environment": "membrane",
     "structure": "7E21",
@@ -711,11 +719,15 @@
     "section": "Proximal tubule, blood-facing membrane",
     "explanation": "The Na⁺/K⁺ pump maintains the sodium gradient needed for tubular reabsorption. This inward-facing state shows three sodium ions at the transport sites.",
     "evidence": "PDB 7E21 supplies the human pump with a nucleotide analogue omitted. Local site occupancy is independent of the blood sodium curve. This extreme sodium challenge is a simulation only. Do not reproduce it.",
-    "source": "https://www.rcsb.org/structure/7E21"
+    "source": "https://www.rcsb.org/structure/7E21",
+    "isolates": ["sodium"]
   },
   "potassiumPump": {
     "title": "Potassium-bound pump",
-    "aliases": ["potassium binding", "potassium pump"],
+    "aliases": [
+      "potassium binding",
+      "potassium pump"
+    ],
     "mode": "channel",
     "environment": "membrane",
     "structure": "7E20",
@@ -723,7 +735,8 @@
     "section": "Proximal tubule, blood-facing membrane",
     "explanation": "The pump exchanges three sodium ions for two potassium ions per ATP cycle. This second structure shows the two potassium ions.",
     "evidence": "PDB 7E20 is a separate human pump structure. The two snapshots do not establish the speed of molecular motion. This extreme sodium challenge is a simulation only. Do not reproduce it.",
-    "source": "https://www.rcsb.org/structure/7E20"
+    "source": "https://www.rcsb.org/structure/7E20",
+    "isolates": ["potassium","atp"]
   },
   "clock": {
     "title": "Melatonin receptor MT1",
@@ -766,7 +779,13 @@
   },
   "oxygenated": {
     "title": "Oxygenated hemoglobin",
-    "aliases": ["oxygen binding", "oxygen loading", "oxyhaemoglobin", "oxyhemoglobin", "oxygenated haemoglobin"],
+    "aliases": [
+      "oxygen binding",
+      "oxygen loading",
+      "oxyhaemoglobin",
+      "oxyhemoglobin",
+      "oxygenated haemoglobin"
+    ],
     "mode": "binding",
     "environment": "erythrocyte",
     "structure": "2DN1",
@@ -774,7 +793,8 @@
     "section": "Pulmonary capillary",
     "explanation": "In red cells, oxygen can bind reversibly to iron in each of hemoglobin’s four hemes. Here the oxygen pair sits above the iron.",
     "evidence": "PDB 2DN1 is an oxygenated human tetramer. The blood sample illustrates the loaded state. Individual binding rates were not measured.",
-    "source": "https://pubmed.ncbi.nlm.nih.gov/16765986/"
+    "source": "https://pubmed.ncbi.nlm.nih.gov/16765986/",
+    "isolates": ["oxygen"]
   },
   "unloaded": {
     "title": "Deoxygenated hemoglobin",
@@ -1343,10 +1363,16 @@
     "structure": "9KKQ",
     "section": "Proximal tubule brush border",
     "comparison": "9KKQ",
-    "aliases": ["occluded state", "SGLT2 closed", "renal glucose recovery", "SGLT2 occluded"],
+    "aliases": [
+      "occluded state",
+      "SGLT2 closed",
+      "renal glucose recovery",
+      "SGLT2 occluded"
+    ],
     "explanation": "SGLT2 normally couples sodium entry to the return of filtered glucose from tubular fluid. In this closed state, the sugar analogue is enclosed and a sodium ion is visible.",
     "evidence": "PDB 9KKQ shows human SGLT2 with MAP17 and a fluorinated glucose analogue. The transporter state is a reference for glucose recovery before considering the effect of an inhibitor.",
-    "source": "https://www.nature.com/articles/s41467-025-62421-6"
+    "source": "https://www.nature.com/articles/s41467-025-62421-6",
+    "isolates": ["sodium","glucose"]
   },
   "glucoseInward": {
     "title": "Transport pocket facing inward",
@@ -1452,10 +1478,16 @@
     "structure": "7E21",
     "section": "Heart muscle membrane",
     "comparison": "7E21",
-    "aliases": ["sodium pump", "sodium site", "sodium potassium pump", "Na K ATPase"],
+    "aliases": [
+      "sodium pump",
+      "sodium site",
+      "sodium potassium pump",
+      "Na K ATPase"
+    ],
     "explanation": "The sodium-potassium pump in a heart muscle cell uses ATP to exchange three sodium ions inside the cell for two potassium ions outside it. Here three sodium ions occupy the pump.",
     "evidence": "PDB 7E21 shows one human sodium-bound state. The model estimates digoxin in heart tissue. It cannot determine an individual pump state.",
-    "source": "https://www.rcsb.org/structure/7E21"
+    "source": "https://www.rcsb.org/structure/7E21",
+    "isolates": ["sodium","atp"]
   },
   "cardiacPotassium": {
     "title": "Potassium in the pump",
@@ -1464,10 +1496,15 @@
     "structure": "7E20",
     "section": "Heart muscle membrane",
     "comparison": "7E21",
-    "aliases": ["potassium pump", "potassium binding", "potassium site"],
+    "aliases": [
+      "potassium pump",
+      "potassium binding",
+      "potassium site"
+    ],
     "explanation": "After sodium release, the pump can bind extracellular potassium. The sodium gradient sustained by this pump helps the sodium-calcium exchanger remove calcium during relaxation.",
     "evidence": "PDB 7E20 is a separate human potassium-bound state. The aligned views illustrate two structures from the cycle. The transition is illustrative.",
-    "source": "https://www.rcsb.org/structure/7E20"
+    "source": "https://www.rcsb.org/structure/7E20",
+    "isolates": ["potassium"]
   },
   "exchanger": {
     "title": "Cardiac calcium exchange",
@@ -1640,10 +1677,17 @@
     "structure": "7LIA",
     "section": "Presynaptic membrane",
     "comparison": "7LIA",
-    "aliases": ["outward facing transporter", "serotonin transport", "serotonin capture", "serotonin uptake", "serotonin reuptake"],
+    "aliases": [
+      "outward facing transporter",
+      "serotonin transport",
+      "serotonin capture",
+      "serotonin uptake",
+      "serotonin reuptake"
+    ],
     "explanation": "The serotonin transporter normally helps clear serotonin from the space between neurons. This outward-facing structure shows serotonin at the central site with nearby sodium and chloride ions.",
     "evidence": "PDB 7LIA shows human SERT with serotonin. Only the central serotonin is highlighted. The recording tracks plasma escitalopram, leaving synaptic levels unknown.",
-    "source": "https://pubmed.ncbi.nlm.nih.gov/34851672/"
+    "source": "https://pubmed.ncbi.nlm.nih.gov/34851672/",
+    "isolates": ["serotonin"]
   },
   "serotoninEnclosed": {
     "title": "Serotonin enclosed by SERT",
@@ -1663,10 +1707,16 @@
     "environment": "membrane",
     "structure": "8X0W",
     "section": "Brain capillary endothelium",
-    "aliases": ["leucine", "LAT1 substrate", "large neutral amino acids", "leucine site"],
+    "aliases": [
+      "leucine",
+      "LAT1 substrate",
+      "large neutral amino acids",
+      "leucine site"
+    ],
     "explanation": "The LAT1 transporter exchanges large neutral amino acids across cell membranes. Leucine in the binding pocket illustrates one of its normal substrates.",
     "evidence": "PDB 8X0W shows human LAT1 with its partner 4F2hc and leucine. This structure comes from a separate experiment. The recording has no measurement of leucine uptake.",
-    "source": "https://www.rcsb.org/structure/8X0W"
+    "source": "https://www.rcsb.org/structure/8X0W",
+    "isolates": ["leucine"]
   },
   "gabapentinTransport": {
     "title": "Gabapentin and the LAT1 carrier",
@@ -2301,10 +2351,16 @@
     "environment": "membrane",
     "structure": "7R0C",
     "section": "Collecting duct principal cell",
-    "aliases": ["vasopressin", "V2 receptor", "water balance", "water regulation"],
+    "aliases": [
+      "vasopressin",
+      "V2 receptor",
+      "water balance",
+      "water regulation"
+    ],
     "explanation": "Vasopressin at the V₂ receptor can promote delivery of aquaporin-2 to the collecting duct surface. After drinking, vasopressin release can fall and the kidney can conserve less water.",
     "evidence": "The human receptor and its peptide are from the arrestin complex in PDB 7R0C. This regulatory example is independent of the recorded blood volume. Neither vasopressin concentration nor receptor occupancy was measured.",
-    "source": "https://pubmed.ncbi.nlm.nih.gov/2529782/"
+    "source": "https://pubmed.ncbi.nlm.nih.gov/2529782/",
+    "isolates": ["water","vasopressin"]
   },
   "collectingWater": {
     "title": "Water through aquaporin-2",
@@ -2431,5 +2487,81 @@
     "explanation": "An intestinal cell can return some compounds to the gut through the ATP-driven transporter P-glycoprotein. Animal studies suggest a role for this pathway in azithromycin disposition.",
     "evidence": "PDB 7A65 supplies human ABCB1 without a drug. Experiments on intestinal excretion used rats. The plasma curve gives no human efflux fraction and the free molecule has no assigned pose.",
     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC353093/"
+  },
+  "anionExchange": {
+    "title": "Bicarbonate exchange",
+    "aliases": [
+      "band 3",
+      "AE1",
+      "SLC4A1",
+      "anion exchanger",
+      "chloride shift",
+      "reverse chloride shift"
+    ],
+    "mode": "exchange",
+    "environment": "membrane",
+    "structure": "7TY7",
+    "section": "Red cell membrane",
+    "compounds": [
+      "bicarbonate",
+      "chloride"
+    ],
+    "explanation": "In the lungs, bicarbonate can return from plasma into a red cell in exchange for chloride. This supplies the cell with material for releasing carbon dioxide.",
+    "evidence": "PDB 7TY7 contains bicarbonate in human AE1. The free chloride ion illustrates the counterion. The exchange rate and the relative timing of oxygen binding are unspecified.",
+    "source": "https://www.ncbi.nlm.nih.gov/books/NBK532988/"
+  },
+  "carbonRelease": {
+    "title": "Carbonic anhydrase II",
+    "aliases": [
+      "carbon dioxide release",
+      "CA II",
+      "CA2",
+      "carbonic anhydrase",
+      "CO2 release",
+      "carbon dioxide unloading"
+    ],
+    "mode": "conversion",
+    "environment": "erythrocyte",
+    "structure": "3D92",
+    "section": "Red cell cytosol",
+    "compounds": [
+      "bicarbonate",
+      "carbon-dioxide"
+    ],
+    "comparisons": [
+      [
+        "bicarbonate conversion",
+        "compare bicarbonate and carbon dioxide"
+      ]
+    ],
+    "explanation": "Carbonic anhydrase accelerates a reversible reaction. In the lungs, bicarbonate and a proton can yield carbon dioxide and water. Carbon dioxide can then diffuse into an alveolus for exhalation.",
+    "evidence": "PDB 3D92 traps carbon dioxide beside the zinc site in human carbonic anhydrase II. The comparison follows the carbon-containing molecules only. The proton and product water are outside this view.",
+    "source": "https://www.ncbi.nlm.nih.gov/books/NBK532988/"
+  },
+  "dapagliflozinTransfer": {
+    "title": "Dapagliflozin glucuronidation",
+    "mode": "conversion",
+    "environment": "reticulum",
+    "structure": "AF-O60656-F1-model_v6",
+    "section": "Hepatocyte",
+    "aliases": [
+      "glucuronidation",
+      "UGT1A9",
+      "D3G formation",
+      "liver metabolism"
+    ],
+    "compounds": [
+      "dapagliflozin",
+      "d3g"
+    ],
+    "comparisons": [
+      [
+        "D3G comparison",
+        "dapagliflozin conversion"
+      ]
+    ],
+    "explanation": "In the liver and kidneys, UGT1A9 transfers a glucuronyl group to dapagliflozin. The liver view compares the parent with its 3-O-glucuronide, D3G. D3G has little effect on SGLT2 at clinical exposures.",
+    "evidence": "The histidine marks a residue in an AlphaFold prediction of human UGT1A9. The structures are shown separately. The two concentrations apply to liver plasma. They cannot establish local binding or enzyme activity.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/24105299/"
   }
 }

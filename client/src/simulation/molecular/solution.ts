@@ -69,7 +69,8 @@ export function structures(solutes?:Solutes,program?:Selection){
   const names=new Set(Object.values(solutes??{}))
   if(program)for(const anchor of [program,...program.then??[]]){
     for(const step of [anchor,...anchor.next??[]]){
-      for(const key of scene(step.scene).compounds??[])names.add(key)
+      const {compounds=[],isolates=[]}=scene(step.scene)
+      for(const key of [...compounds,...isolates])names.add(key)
     }
   }
   return [...names].map(name=>({name,model:compound(name)}))
