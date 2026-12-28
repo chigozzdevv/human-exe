@@ -1,6 +1,7 @@
 {
   "oxidation": {
     "title": "Alcohol dehydrogenase",
+    "aliases": ["ADH", "ADH1B", "ethanol oxidation", "alcohol oxidation", "first reaction"],
     "mode": "conversion",
     "environment": "cytosol",
     "structure": "1HSZ",
@@ -16,6 +17,7 @@
   },
   "aldehyde": {
     "title": "Aldehyde dehydrogenase 2",
+    "aliases": ["ALDH2", "acetaldehyde oxidation", "second reaction", "acetate formation"],
     "mode": "conversion",
     "environment": "mitochondrion",
     "structure": "1O00",
@@ -31,6 +33,7 @@
   },
   "glucuronidation": {
     "title": "UGT2B15 cofactor domain",
+    "aliases": ["UGT2B15", "UGT", "glucuronidation", "glucuronide formation"],
     "mode": "conversion",
     "environment": "reticulum",
     "structure": "6IPB",
@@ -47,6 +50,7 @@
   },
   "sulfation": {
     "title": "Sulfotransferase 1A1",
+    "aliases": ["sulfation", "sulphation", "SULT1A1", "sulfate formation"],
     "mode": "conversion",
     "environment": "cytosol",
     "structure": "1LS6",
@@ -63,6 +67,7 @@
   },
   "reduction": {
     "title": "11β-hydroxysteroid dehydrogenase 1",
+    "aliases": ["11β-HSD1", "11 beta HSD1", "steroid activation", "prednisone activation"],
     "mode": "conversion",
     "environment": "reticulum",
     "structure": "3PDJ",
@@ -74,6 +79,7 @@
   },
   "sulfonylurea": {
     "title": "ATP-sensitive potassium channel",
+    "aliases": ["KATP", "potassium channel"],
     "mode": "channel",
     "environment": "membrane",
     "structure": "5YKF",
@@ -85,6 +91,7 @@
   },
   "incretin": {
     "title": "GLP-1 receptor",
+    "aliases": ["GLP1R", "GLP-1R"],
     "mode": "reference",
     "environment": "membrane",
     "structure": "7KI0",
@@ -96,6 +103,7 @@
   },
   "cardiac": {
     "title": "Cardiac β1 receptor",
+    "aliases": ["beta 1 receptor", "adrenergic receptor", "β1 adrenoceptor"],
     "mode": "reference",
     "environment": "membrane",
     "structure": "7BU6",
@@ -107,6 +115,7 @@
   },
   "salt": {
     "title": "Sodium–potassium–chloride cotransporter",
+    "aliases": ["NKCC2", "sodium uptake"],
     "mode": "carrier",
     "environment": "membrane",
     "structure": "AF-Q13621-F1-model_v6",
@@ -118,6 +127,7 @@
   },
   "platelet": {
     "title": "Platelet P2Y12 receptor",
+    "aliases": ["P2Y12", "platelet receptor"],
     "mode": "conversion",
     "environment": "membrane",
     "structure": "4NTJ",
@@ -129,6 +139,7 @@
   },
   "acid": {
     "title": "Gastric proton pump",
+    "aliases": ["H+/K+ ATPase", "gastric ATPase"],
     "mode": "reference",
     "environment": "membrane",
     "structure": "6JXK",
@@ -140,6 +151,7 @@
   },
   "acidification": {
     "title": "Gastric proton pump",
+    "aliases": ["H+/K+ ATPase", "gastric ATPase"],
     "mode": "reference",
     "environment": "membrane",
     "structure": "6JXK",
@@ -151,6 +163,7 @@
   },
   "leukotriene": {
     "title": "Cysteinyl leukotriene receptor 1",
+    "aliases": ["CysLT1", "leukotriene receptor"],
     "mode": "reference",
     "environment": "membrane",
     "structure": "6RZ5",
@@ -162,6 +175,7 @@
   },
   "histamine": {
     "title": "Histamine H1 receptor",
+    "aliases": ["H1", "histamine receptor"],
     "mode": "reference",
     "environment": "membrane",
     "structure": "8X63",
@@ -173,6 +187,7 @@
   },
   "antihistamine": {
     "title": "Histamine H1 receptor",
+    "aliases": ["H1", "histamine receptor"],
     "mode": "reference",
     "environment": "membrane",
     "structure": "8X63",
@@ -184,6 +199,7 @@
   },
   "sodium": {
     "title": "Carbamazepine at NaV1.7",
+    "aliases": ["NaV1.7", "sodium channel"],
     "mode": "binding",
     "environment": "membrane",
     "structure": "8S9C",
@@ -194,6 +210,7 @@
   },
   "adrenergic": {
     "title": "Noradrenaline at α1A",
+    "aliases": ["α1A", "alpha 1a receptor"],
     "mode": "binding",
     "environment": "membrane",
     "structure": "7YMH",
@@ -204,6 +221,7 @@
   },
   "alpha": {
     "title": "Vascular α1A receptor",
+    "aliases": ["α1A", "alpha 1a receptor"],
     "mode": "reference",
     "environment": "membrane",
     "structure": "7YMH",
@@ -216,6 +234,7 @@
   },
   "vasomotor": {
     "title": "Vasopressin V1a receptor",
+    "aliases": ["V1A", "AVPR1A"],
     "mode": "reference",
     "environment": "membrane",
     "structure": "9XB1",
@@ -227,6 +246,7 @@
   },
   "cholinesterase": {
     "title": "Acetylcholinesterase",
+    "aliases": ["AChE"],
     "mode": "reference",
     "environment": "plasma",
     "structure": "4EY4",
@@ -238,6 +258,7 @@
   },
   "sedation": {
     "title": "GABA-A receptor",
+    "aliases": ["GABA", "GABA-A", "GABA receptor", "GABAA", "benzodiazepine site"],
     "mode": "reference",
     "environment": "membrane",
     "structure": "6D6U",
@@ -249,6 +270,7 @@
   },
   "inhibition": {
     "title": "Benzodiazepine site",
+    "aliases": ["GABA", "GABA-A", "GABA receptor", "GABAA"],
     "mode": "reference",
     "environment": "membrane",
     "structure": "6D6U",
@@ -260,6 +282,7 @@
   },
   "nmda": {
     "title": "S-ketamine in the NMDA channel",
+    "aliases": ["NMDA", "NMDA receptor"],
     "mode": "binding",
     "environment": "membrane",
     "structure": "7EU7",
@@ -270,6 +293,7 @@
   },
   "volatile": {
     "title": "GABA-A transmembrane helix",
+    "aliases": ["GABA", "GABA-A", "GABA receptor", "GABAA"],
     "mode": "reference",
     "environment": "membrane",
     "structure": "6D6U-TM",
@@ -281,6 +305,7 @@
   },
   "competition": {
     "title": "Rocuronium at a muscle receptor",
+    "aliases": ["nAChR", "muscle receptor"],
     "mode": "binding",
     "environment": "membrane",
     "structure": "8ESK",
@@ -291,6 +316,7 @@
   },
   "depolarization": {
     "title": "Succinylcholine at a muscle receptor",
+    "aliases": ["nAChR", "muscle receptor"],
     "mode": "binding",
     "environment": "membrane",
     "structure": "8F6Z",
@@ -301,6 +327,7 @@
   },
   "peptide": {
     "title": "Intestinal peptide transporter",
+    "aliases": ["PEPT1", "peptide uptake"],
     "mode": "carrier",
     "environment": "membrane",
     "structure": "7PMW",
@@ -312,6 +339,7 @@
   },
   "lysosome": {
     "title": "Lysosomal proton pump",
+    "aliases": ["V-ATPase", "lysosome"],
     "mode": "channel",
     "environment": "membrane",
     "structure": "6WM3",
@@ -323,6 +351,7 @@
   },
   "macrolide": {
     "title": "Clarithromycin oxidation",
+    "aliases": ["CYP3A4", "hydroxylation"],
     "mode": "conversion",
     "environment": "reticulum",
     "structure": "1TQN",
@@ -334,6 +363,7 @@
   },
   "secretion": {
     "title": "Renal organic anion transporter",
+    "aliases": ["OAT3", "organic anion transporter"],
     "mode": "carrier",
     "environment": "membrane",
     "structure": "AF-Q8TCC7-F1-model_v6",
@@ -345,6 +375,7 @@
   },
   "albumin": {
     "title": "Plasma albumin",
+    "aliases": ["albumin", "HSA"],
     "mode": "carrier",
     "environment": "plasma",
     "structure": "1AO6",
@@ -356,6 +387,7 @@
   },
   "junction": {
     "title": "Endothelial tight junction",
+    "aliases": ["claudin-5", "tight junction"],
     "mode": "exchange",
     "environment": "membrane",
     "structure": "AF-O00501-F1-model_v6",
@@ -367,6 +399,7 @@
   },
   "hydrolysis": {
     "title": "Intestinal ester hydrolysis",
+    "aliases": ["CES2", "hydrolysis", "esterase"],
     "mode": "conversion",
     "environment": "reticulum",
     "structure": "AF-O00748-F1-model_v6",
@@ -378,6 +411,7 @@
   },
   "uptake": {
     "title": "Hepatic uptake transporter",
+    "aliases": ["OATP1B1"],
     "mode": "carrier",
     "environment": "membrane",
     "structure": "8PHW",
@@ -389,6 +423,7 @@
   },
   "demethylation": {
     "title": "Artemether demethylation",
+    "aliases": ["CYP3A4", "demethylation"],
     "mode": "conversion",
     "environment": "reticulum",
     "structure": "1TQN",
@@ -400,6 +435,7 @@
   },
   "dealkylation": {
     "title": "Lumefantrine dealkylation",
+    "aliases": ["dealkylation"],
     "mode": "conversion",
     "environment": "reticulum",
     "structure": "1TQN",
@@ -411,6 +447,7 @@
   },
   "fluid": {
     "title": "Choroid plexus water channel",
+    "aliases": ["AQP1", "water channel"],
     "mode": "exchange",
     "environment": "membrane",
     "structure": "4CSK",
@@ -422,6 +459,7 @@
   },
   "hydroxylation": {
     "title": "Hepatic CYP2B6",
+    "aliases": ["CYP2B6", "hydroxylation"],
     "mode": "conversion",
     "environment": "reticulum",
     "structure": "5WBG",
@@ -433,6 +471,7 @@
   },
   "starch": {
     "title": "Pancreatic α-amylase",
+    "aliases": ["amylase", "starch breakdown", "starch digestion"],
     "mode": "reference",
     "environment": "cytosol",
     "structure": "1HNY",
@@ -444,6 +483,7 @@
   },
   "maltase": {
     "title": "Brush-border maltase",
+    "aliases": ["maltase", "glucoamylase", "maltose breakdown"],
     "mode": "conversion",
     "environment": "cytosol",
     "structure": "2QLY",
@@ -455,6 +495,7 @@
   },
   "sglt": {
     "title": "Sodium–glucose cotransporter",
+    "aliases": ["SGLT1", "glucose uptake"],
     "mode": "carrier",
     "environment": "membrane",
     "structure": "7SLA",
@@ -466,6 +507,7 @@
   },
   "fructose": {
     "title": "Fructose transporter GLUT5",
+    "aliases": ["GLUT5", "fructose uptake"],
     "mode": "carrier",
     "environment": "membrane",
     "structure": "AF-P22732-F1-model_v6",
@@ -477,6 +519,7 @@
   },
   "legume": {
     "title": "Neutral amino acid uptake",
+    "aliases": ["B0AT1", "amino acid uptake"],
     "mode": "carrier",
     "environment": "membrane",
     "structure": "9KXX",
@@ -488,6 +531,7 @@
   },
   "muscle": {
     "title": "Leucine at LAT1",
+    "aliases": ["LAT1", "leucine transport"],
     "mode": "binding",
     "environment": "membrane",
     "structure": "8X0W",
@@ -498,6 +542,7 @@
   },
   "neutral": {
     "title": "Intestinal B⁰AT1",
+    "aliases": ["B0AT1", "amino acid uptake"],
     "mode": "carrier",
     "environment": "membrane",
     "structure": "9KXX",
@@ -509,6 +554,7 @@
   },
   "lipase": {
     "title": "Pancreatic lipase",
+    "aliases": ["lipase", "fat digestion"],
     "mode": "reference",
     "environment": "cytosol",
     "structure": "1N8S",
@@ -519,6 +565,7 @@
   },
   "saturated": {
     "title": "Lipoprotein lipase",
+    "aliases": ["LPL", "palmitate release"],
     "mode": "reference",
     "environment": "plasma",
     "structure": "6E7K",
@@ -530,6 +577,7 @@
   },
   "unsaturated": {
     "title": "Lipoprotein lipase",
+    "aliases": ["LPL", "oleate release"],
     "mode": "reference",
     "environment": "plasma",
     "structure": "6E7K",
@@ -541,6 +589,7 @@
   },
   "sensor": {
     "title": "Glucose at glucokinase",
+    "aliases": ["glucokinase", "glucose sensing"],
     "mode": "binding",
     "environment": "cytosol",
     "structure": "3FGU",
@@ -551,6 +600,7 @@
   },
   "water": {
     "title": "Aquaporin-1",
+    "aliases": ["AQP1", "water channel"],
     "mode": "channel",
     "environment": "membrane",
     "structure": "4CSK",
@@ -562,6 +612,7 @@
   },
   "sodiumPump": {
     "title": "Sodium-bound pump",
+    "aliases": ["sodium binding", "sodium pump", "sodium potassium pump"],
     "mode": "channel",
     "environment": "membrane",
     "structure": "7E21",
@@ -573,6 +624,7 @@
   },
   "potassiumPump": {
     "title": "Potassium-bound pump",
+    "aliases": ["potassium binding", "potassium pump"],
     "mode": "channel",
     "environment": "membrane",
     "structure": "7E20",
@@ -584,6 +636,7 @@
   },
   "clock": {
     "title": "Melatonin receptor MT1",
+    "aliases": ["MT1", "melatonin receptor"],
     "mode": "reference",
     "environment": "membrane",
     "structure": "6ME4",
@@ -595,6 +648,7 @@
   },
   "cannabinoid": {
     "title": "Cannabinoid receptor CB1",
+    "aliases": ["CB1", "cannabinoid receptor"],
     "mode": "reference",
     "environment": "membrane",
     "structure": "7WV9",
@@ -606,6 +660,7 @@
   },
   "oxidative": {
     "title": "Hepatic THC metabolism",
+    "aliases": ["CYP2C9", "THC oxidation", "THC metabolism"],
     "mode": "conversion",
     "environment": "reticulum",
     "structure": "5W0C",
@@ -617,6 +672,7 @@
   },
   "oxygenated": {
     "title": "Oxygenated hemoglobin",
+    "aliases": ["oxygen binding", "oxygen loading", "oxyhaemoglobin", "oxyhemoglobin", "oxygenated haemoglobin"],
     "mode": "binding",
     "environment": "erythrocyte",
     "structure": "2DN1",
@@ -628,6 +684,7 @@
   },
   "unloaded": {
     "title": "Deoxygenated hemoglobin",
+    "aliases": ["oxygen release", "oxygen unloading", "deoxyhemoglobin", "deoxyhaemoglobin", "deoxygenated haemoglobin"],
     "mode": "binding",
     "environment": "erythrocyte",
     "structure": "2DN2",
@@ -639,6 +696,7 @@
   },
   "phosphagen": {
     "title": "Creatine kinase",
+    "aliases": ["phosphate donation", "phosphocreatine breakdown"],
     "mode": "conversion",
     "environment": "cytosol",
     "structure": "1I0E",
@@ -650,6 +708,7 @@
   },
   "phosphorylation": {
     "title": "ATP replenishment",
+    "aliases": ["ATP regeneration", "ATP formation", "phosphorylation"],
     "mode": "conversion",
     "environment": "cytosol",
     "structure": "1I0E",
@@ -661,6 +720,7 @@
   },
   "cool": {
     "title": "TRPM8 cold sensor",
+    "aliases": ["TRPM8", "cold sensor"],
     "mode": "channel",
     "environment": "membrane",
     "structure": "8BDC",
@@ -672,6 +732,7 @@
   },
   "motor": {
     "title": "Muscle acetylcholine receptor",
+    "aliases": ["nAChR", "motor receptor"],
     "mode": "binding",
     "environment": "membrane",
     "structure": "9DMH",
@@ -682,6 +743,7 @@
   },
   "sweat": {
     "title": "CFTR chloride channel",
+    "aliases": ["CFTR", "sweat duct channel"],
     "mode": "channel",
     "environment": "membrane",
     "structure": "5UAK",
@@ -693,6 +755,7 @@
   },
   "hepaticOxidation": {
     "title": "Midazolam at CYP3A4",
+    "aliases": ["CYP3A4", "hydroxylation", "midazolam oxidation", "liver metabolism"],
     "mode": "conversion",
     "environment": "reticulum",
     "structure": "5TE8",
@@ -704,6 +767,7 @@
   },
   "corticoid": {
     "title": "Prednisolone at an ancestral receptor",
+    "aliases": ["glucocorticoid receptor", "steroid receptor", "receptor comparison"],
     "mode": "binding",
     "environment": "nucleus",
     "structure": "6W9K",

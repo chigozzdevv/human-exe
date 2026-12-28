@@ -78,7 +78,9 @@ export function Prompt() {
   const graphics = useHuman(s => s.graphics)
   const assistant = useHuman(s => s.assistant)
   const result = useInterpretation()
-  const { entry, plan } = result
+  const local=playback&&/^(?:show|follow|replay) /i.test(prompt.trim())&&requestedPlace(player.event.depiction,
+    prompt.trim().replace(/^replay /i,'').replace(/ (?:at )?half speed[!?.]*$/i,''))
+  const { entry, plan } = local ? {entry:undefined,plan:undefined} : result
   const [status, setStatus] = useState('')
   const [idle, setIdle] = useState(false)
   const input = useRef<HTMLTextAreaElement>(null)

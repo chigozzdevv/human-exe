@@ -34,6 +34,7 @@ export interface Scene {
   comparison?:string
   omitLigand?:boolean
   compounds?:string[]
+  aliases?:string[]
   orient?:number[][]
   section:string
   partition?:string

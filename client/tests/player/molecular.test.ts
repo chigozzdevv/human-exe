@@ -61,6 +61,12 @@ test('every molecular sequence uses a real host, a pinned structure and its own 
         assert.equal(p.current().source,f.source,key)
         const marker=residue(model,script.omitLigand)
         if(marker)assert.ok(reply(p,'Which residue is highlighted?',0).includes(marker.label),key)
+        const separation=reply(p,'How close are they?',0)
+        if(marker){
+          assert.ok(separation.includes(marker.label),key)
+          assert.doesNotMatch(separation,/ Å/,key)
+        }else assert.match(separation,/ Å apart/,key)
+        assert.ok(reply(p,'Is this measured?',0).includes(model.id),key)
         p.restore()
         assert.deepEqual(p.snapshot(),saved,key)
       }
@@ -107,10 +113,12 @@ test('every preparation on either body can inspect, identify, restore and replay
       const site=state?.medicine?.binding??state?.binding
       if(state?.molecular){
         assert.equal(state.molecular.weight,1,key)
+        assert.match(reply(player,'Where does the structure come from?',0),/PDB |AlphaFold prediction /,key)
         assert.ok(detail.includes(state.molecular.script.evidence),key)
       }else if(site){
         assert.ok(detail.includes(site.name),key+' '+detail)
       }else assert.match(detail,/A₂A|Caffeine|5MZP/i,key)
+      assert.match(reply(player,'How close are they?',0),/ Å apart|no bound ligand/,key)
       const fresh=session(event,plan,player.snapshot())
       assert.equal(fresh.current().view,target,key)
       reply(fresh,'Back',0)
@@ -122,6 +130,41 @@ test('every preparation on either body can inspect, identify, restore and replay
     }
   }
   t.diagnostic(library.size+' events, '+runs+' preparation and body combinations')
+})
+
+test('named molecules and reactions keep the current body, preparation and source time on return',()=>{
+  for(const [id,selection,name,view,expected] of [
+    ['ethanol',0,'ADH1B','stage','oxidation'],['ethanol',0,'ALDH2','stage2','aldehyde'],
+    ['paracetamol',1,'Thr374','protein','glucuronidation'],['paracetamol',1,'sulfation','stage2','sulfation'],
+    ['midazolam',0,'CYP3A4','molecule2','hepaticOxidation'],['midazolam',0,'PDB 5TE8','protein2','hepaticOxidation'],
+    ['rice',0,'SGLT1','stage2','sglt'],
+  ] as const){
+    for(const body of references){
+      const {p,d}=open(id,body,selection)
+      p.seek(8)
+      const saved=p.snapshot()
+      reply(p,'Show me '+name,0)
+      assert.equal(p.current().view,view,name)
+      assert.equal(d.sample(p.current()).molecular?.id,expected,name)
+      if(name==='CYP3A4')assert.match(reply(p,'How close are they?',0),/SER119.+2\.64 Å/)
+      reply(p,'Go back',0)
+      assert.deepEqual(p.snapshot(),saved)
+      assert.match(reply(p,'Replay '+name+' at half speed',0),/^Replaying/,name)
+      assert.equal(p.current().clip?.chapter,view,name)
+      assert.equal(p.current().rate,.5,name)
+      reply(p,'Go back',0)
+      assert.deepEqual(p.snapshot(),saved)
+    }
+  }
+})
+
+test('free molecules cannot be queried as though their distance to an enzyme had been measured',()=>{
+  for(const [event,name] of [['ethanol','acetaldehyde'],['paracetamol','paracetamol glucuronide'],['rice','glucose']]){
+    const {p}=open(event,'female')
+    reply(p,'Show me '+name,0)
+    assert.match(reply(p,'How far apart are they?',0),/shown separately/)
+    assert.match(reply(p,'Is this a measured structure?',0),/PubChem CID/)
+  }
 })
 
 test('a continuous molecular chapter preserves its scale through the handover between structures',()=>{

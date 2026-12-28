@@ -1,3 +1,4 @@
+import { molecularAnswer } from './molecular.ts'
 import { identifyStructure,molecularRequest } from '../simulation/molecular/terms.ts'
 import type { Player } from '#player'
 import { replayChapters,replayRange } from '../player/replay.ts'
@@ -76,6 +77,8 @@ export function reply(player: Player, raw: string, now: number): string {
     player.clock.speed(rate, now)
     return 'Film speed is ' + rate + '×. Press Play to continue.'
   }
+  const response=molecularAnswer(text,frame,event.depiction?.sample(frame))
+  if(response)return response
   const route=passage(player,text,now)
   if(route)return route
   if (event.track) return answerRecording(player, text, now)

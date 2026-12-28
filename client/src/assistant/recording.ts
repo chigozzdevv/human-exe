@@ -71,7 +71,8 @@ export function answerRecording(player: Player, text: string, now: number) {
     const target=requestedPlace(guide,text)
     if(target) {
       player.inspect(target)
-      return experience.sample(player.current()).detail
+      const result=experience.sample(player.current())
+      return result.molecular?.locked?result.cue+'. '+result.detail:result.detail
     }
     if(/^(explain this|what is this|what(?:'s| is) (?:going on|happening)(?: here| now)?|how does this work|what changed here|why is this organ highlighted)$/.test(text))
       return state.detail

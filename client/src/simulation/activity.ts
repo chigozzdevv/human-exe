@@ -1,4 +1,4 @@
-import { molecularRequest } from './molecular/terms.ts'
+import { molecularRequest,term } from './molecular/terms.ts'
 import type { Contents,Filtration } from './nutrition.ts'
 import type { Visit } from './itinerary.ts'
 import type { BindingSite } from './sites.ts'
@@ -37,6 +37,7 @@ export interface Observation {
 }
 
 export interface Places {
+  terms?:Record<string,string>
   places:Record<string,string>
   sections:Record<string,[number,number]>
 }
@@ -183,12 +184,12 @@ export function thoracic(run:RecordedRun,file:string,id:string,index:number,key?
 export function requestedPlace(depiction:Places|undefined,text:string) {
   if(!depiction) return
   const target=text.trim().toLowerCase().replace(/[!?.]+$/,'').replace(/(?<=[a-z])[-‐‑‒–—](?=[a-z])/g,' ')
-    .replace(/^(?:(?:show|follow|see|focus on|go to|zoom into|inspect|take me to)(?: me)? )?(?:the )?/,'')
+    .replace(/^(?:(?:show|follow|see|focus on|go to|zoom into|zoom in on|highlight|inspect|take me to)(?: me)? )?(?:the )?/,'')
   if(molecularRequest(target)){
     if(depiction.places.molecule)return 'molecule'
     if(depiction.places.binding)return 'binding'
   }
-  if(['enzyme','protein structure','molecular target'].includes(target)){
+  if(['enzyme','protein','protein structure','molecular target','active site','structural landmark'].includes(target)){
     if(depiction.places.protein)return 'protein'
     if(depiction.places.binding)return 'binding'
   }
@@ -213,5 +214,7 @@ export function requestedPlace(depiction:Places|undefined,text:string) {
   const id=Object.hasOwn(aliases,target)?aliases[target]:target
   if(Object.hasOwn(depiction.places,id)) return id
   if(['villi','villus','intestinal villi','intestinal wall'].includes(target)&&depiction.places.villus)return 'villus'
+  const key=term(target)
+  if(depiction.terms&&Object.hasOwn(depiction.terms,key))return depiction.terms[key]
   return Object.keys(depiction.places).find(key=>depiction.places[key].toLowerCase().replace(/[–-]/g,' ')===target)
 }

@@ -43,7 +43,7 @@ test('each archived exposure drives the same connected circulation on both bodie
         const m=observation.medicine!
         const target:Selection|undefined=Array.isArray(e.molecular)?e.molecular[p.player.event.selection??0]:e.molecular
         const interval=p.scene.clips?.[k]
-        const host=target&&[target,...target.then??[]].find(anchor=>{
+        const host:Selection|undefined=target&&[target,...target.then??[]].find(anchor=>{
           const [a,b]=p.scene.sections[anchor.at]
           return interval&&interval[0]>a&&interval[1]<b
         })
