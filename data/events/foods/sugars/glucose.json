@@ -52,7 +52,7 @@
           0.31,
           0.61
         ],
-        "duration": 0.165,
+        "duration": 0.246,
         "then": [
           {
             "at": "islet",
@@ -72,6 +72,15 @@
               }
             ]
           }
+        ],
+        "next": [
+          {
+            "scene": "sugarPocket",
+            "readings": [
+              "pool.glucose",
+              "pool.insulin"
+            ]
+          }
         ]
       },
       {
@@ -85,7 +94,7 @@
           0.31,
           0.61
         ],
-        "duration": 0.165,
+        "duration": 0.246,
         "before": "plasma",
         "onward": [
           "portal"
@@ -104,6 +113,15 @@
             ],
             "duration": 0.123
           }
+        ],
+        "next": [
+          {
+            "scene": "sugarPocket",
+            "readings": [
+              "pool.glucose",
+              "pool.insulin"
+            ]
+          }
         ]
       },
       {
@@ -117,7 +135,7 @@
           0.31,
           0.61
         ],
-        "duration": 0.165,
+        "duration": 0.246,
         "then": [
           {
             "at": "binding",
@@ -131,6 +149,15 @@
               0.842
             ],
             "duration": 0.123
+          }
+        ],
+        "next": [
+          {
+            "scene": "sugarPocket",
+            "readings": [
+              "pool.glucose",
+              "pool.insulin"
+            ]
           }
         ]
       }

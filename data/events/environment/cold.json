@@ -28,7 +28,7 @@
       "readings": [
         "0-0"
       ],
-      "duration": 0.347,
+      "duration": 0.428,
       "window": [
         0.458,
         0.672
@@ -42,6 +42,12 @@
         },
         {
           "scene": "conductingPore",
+          "readings": [
+            "0-0"
+          ]
+        },
+        {
+          "scene": "coldCalcium",
           "readings": [
             "0-0"
           ]

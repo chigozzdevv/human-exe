@@ -2564,5 +2564,60 @@
     "explanation": "In the liver and kidneys, UGT1A9 transfers a glucuronyl group to dapagliflozin. The liver view compares the parent with its 3-O-glucuronide, D3G. D3G has little effect on SGLT2 at clinical exposures.",
     "evidence": "The histidine marks a residue in an AlphaFold prediction of human UGT1A9. The structures are shown separately. The two concentrations apply to liver plasma. They cannot establish local binding or enzyme activity.",
     "source": "https://pubmed.ncbi.nlm.nih.gov/24105299/"
+  },
+  "sugarPocket": {
+    "title": "Sugar enclosed by the intestinal transporter",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "7YNI",
+    "section": "Enterocyte brush border",
+    "aliases": ["occluded SGLT1", "sugar pocket", "closed sugar pocket", "4D4FDG"],
+    "explanation": "As SGLT1 changes shape, the sugar pocket can close to both sides of the intestinal cell membrane. Look for the sugar ring between the surrounding helices.",
+    "evidence": "PDB 7YNI shows a fluorinated glucose analogue in human SGLT1 with MAP17. The analogue was used to resolve this structure. It is separate from the sugars in the meal. The reference supplies no single-transporter rate.",
+    "source": "https://www.nature.com/articles/s41467-023-38720-1"
+  },
+  "palmitateBinding": {
+    "title": "Palmitate in albumin",
+    "mode": "binding",
+    "environment": "plasma",
+    "structure": "1E7H",
+    "section": "Plasma",
+    "aliases": ["palmitate carrier", "palmitate binding", "palmitate pocket", "fatty acid spillover", "albumin"],
+    "explanation": "After lipoprotein lipase releases fatty acids, some escape immediate tissue uptake and enter the circulating fatty acid pool. Albumin can shelter the long carbon chain inside a pocket.",
+    "evidence": "PDB 1E7H shows a palmitate site on human albumin. This chain illustrates transport. The lipid measurements do not specify how much of this meal’s palmitate reached albumin.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/29099975/"
+  },
+  "oleateBinding": {
+    "title": "Oleate in albumin",
+    "mode": "binding",
+    "environment": "plasma",
+    "structure": "1GNI",
+    "section": "Plasma",
+    "aliases": ["oleate carrier", "oleate pocket", "fatty acid spillover", "oleate binding", "albumin"],
+    "explanation": "Some fatty acids released by lipoprotein lipase enter plasma before tissue uptake. In this albumin pocket the polar end of oleate faces two arginines, while its bent chain extends into the protein.",
+    "evidence": "PDB 1GNI supplies one of several oleate sites on human albumin. The trial groups lipids together. Neither the fraction of oleate bound here nor the rate of release is measured.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/29099975/"
+  },
+  "dicarboxylate": {
+    "title": "The gradient behind tubular secretion",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "8UVC",
+    "section": "Proximal tubule",
+    "aliases": ["NaDC3", "SLC13A3", "alpha ketoglutarate", "dicarboxylate transport", "secretory gradient"],
+    "explanation": "On the blood side of the proximal tubule, NaDC3 uses a sodium gradient to bring α-ketoglutarate into the cell. Organic anion transporters can exchange this stored molecule for anionic solutes in blood.",
+    "evidence": "PDB 8UVC shows human NaDC3 with α-ketoglutarate in two alternative orientations. This view uses orientation A. The antibiotic is absent from this structure. Its plasma level cannot establish a flux through this pathway.",
+    "source": "https://www.nature.com/articles/s41594-024-01433-0"
+  },
+  "coldCalcium": {
+    "title": "A calcium site beside the cold sensor pore",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "8E4L-CA",
+    "section": "Sensory nerve ending",
+    "aliases": ["TRPM8 calcium", "calcium pocket", "calcium site", "sensor calcium"],
+    "explanation": "Move sideways from the central pore to one of four equivalent sites. The deposited calcium ion lies beside oxygen atoms on glutamate and glutamine side chains within one subunit.",
+    "evidence": "PDB 8E4L is an experimentally activated mouse channel. This close-up preserves one calcium position from the same structure. It gives no measure of current through the pore or calcium concentration in a human nerve ending.",
+    "source": "https://www.rcsb.org/structure/8E4L"
   }
 }

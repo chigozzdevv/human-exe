@@ -50,7 +50,15 @@
             0.51,
             0.724
           ],
-          "duration": 0.193
+          "duration": 0.255,
+          "next": [
+            {
+              "scene": "dicarboxylate",
+              "readings": [
+                "0-0"
+              ]
+            }
+          ]
         }
       ]
     },

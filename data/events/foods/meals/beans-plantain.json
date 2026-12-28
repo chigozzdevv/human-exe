@@ -41,10 +41,16 @@
             0.277,
             0.64
           ],
-          "duration": 0.204,
+          "duration": 0.285,
           "next": [
             {
               "scene": "sglt",
+              "readings": [
+                "pool.glucose"
+              ]
+            },
+            {
+              "scene": "sugarPocket",
               "readings": [
                 "pool.glucose"
               ]

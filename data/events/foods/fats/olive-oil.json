@@ -42,7 +42,16 @@
             0.529,
             0.747
           ],
-          "duration": 0.204
+          "duration": 0.285,
+          "next": [
+            {
+              "scene": "oleateBinding",
+              "readings": [
+                "0-1",
+                "1-1"
+              ]
+            }
+          ]
         }
       ]
     },

@@ -41,7 +41,16 @@
             0.529,
             0.747
           ],
-          "duration": 0.204
+          "duration": 0.285,
+          "next": [
+            {
+              "scene": "palmitateBinding",
+              "readings": [
+                "0-0",
+                "1-0"
+              ]
+            }
+          ]
         }
       ]
     },

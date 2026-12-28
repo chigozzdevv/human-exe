@@ -32,7 +32,7 @@
         "0-2",
         "3-0"
       ],
-      "duration": 0.265,
+      "duration": 0.346,
       "window": [
         0.341,
         0.657
@@ -40,6 +40,13 @@
       "next": [
         {
           "scene": "sglt",
+          "readings": [
+            "0-3",
+            "3-0"
+          ]
+        },
+        {
+          "scene": "sugarPocket",
           "readings": [
             "0-3",
             "3-0"

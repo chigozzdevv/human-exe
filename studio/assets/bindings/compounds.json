@@ -1277,5 +1277,28 @@
     "name": "Bicarbonate",
     "aliases": ["hydrogen carbonate","HCO3","HCO3-"],
     "sha256": "cdeb21b08bbd6b5d5bbb4a19f215c6e7bacd0fca2af5c1f06fbf27668bbfb148"
+  },
+  "beta-fluoroglucose": {
+    "name": "4-Deoxy-4-fluoro-β-D-glucose",
+    "aliases": [
+      "4D4FDG",
+      "4 fluoro glucose",
+      "fluorinated glucose analogue",
+      "fluoroglucose"
+    ],
+    "ccd": "KQC",
+    "sha256": "5db612ae59de3973edc5bd9d6ab7d98fcdc172306ad4695b12ee4647a160b23a"
+  },
+  "ketoglutarate": {
+    "name": "2-Oxoglutaric acid",
+    "aliases": [
+      "alpha ketoglutarate",
+      "α-ketoglutarate",
+      "2 oxoglutarate",
+      "alpha ketoglutaric acid",
+      "AKG"
+    ],
+    "ccd": "AKG",
+    "sha256": "82b8924b478f8f9efa0b5c907a65c58b8153f7af0afb137d02a4bfb363874cc6"
   }
 }

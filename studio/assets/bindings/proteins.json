@@ -5273,5 +5273,218 @@
     },
     "radius": 5.7,
     "sha256": "f523c1740694c6a3b8f5943fecd5a932b8b12b6280d0b8ab3fe0adbf7ff6b3b5"
+  },
+  "7YNI": {
+    "name": "Human SGLT1 and MAP17 with a fluorinated glucose analogue",
+    "group": {
+      "name": "4-Deoxy-4-fluoro-β-D-glucose",
+      "chemical": "beta-fluoroglucose"
+    },
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [
+      "C.KQC"
+    ],
+    "membrane": {
+      "source": "P13866",
+      "chain": "A",
+      "spans": [
+        [
+          25,
+          47
+        ],
+        [
+          67,
+          90
+        ],
+        [
+          96,
+          117
+        ],
+        [
+          140,
+          169
+        ],
+        [
+          177,
+          193
+        ],
+        [
+          203,
+          221
+        ],
+        [
+          276,
+          295
+        ],
+        [
+          310,
+          331
+        ],
+        [
+          376,
+          406
+        ],
+        [
+          423,
+          444
+        ],
+        [
+          452,
+          477
+        ],
+        [
+          482,
+          504
+        ],
+        [
+          526,
+          547
+        ],
+        [
+          645,
+          662
+        ]
+      ]
+    },
+    "radius": 5.8,
+    "sha256": "6850c111f545f48987189f67271d14e4c5e76a0daa73d9925d1ca75bf7f607e8"
+  },
+  "1GNI": {
+    "name": "Human albumin with oleate",
+    "group": {
+      "name": "Oleic acid",
+      "chemical": "oleate"
+    },
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "D.OLA"
+    ],
+    "radius": 5.8,
+    "sha256": "f1cadf6c52b1a819b56ca33323ae502cb9aed3b10c07ff19cabdf44ad2f19a2c"
+  },
+  "8UVC": {
+    "name": "Human sodium-dependent dicarboxylate transporter 3",
+    "group": {
+      "name": "α-Ketoglutarate, orientation A",
+      "chemical": "ketoglutarate"
+    },
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [
+      "D.AKG"
+    ],
+    "context": [
+      "C.NA"
+    ],
+    "membrane": {
+      "source": "Q8WWT9",
+      "chain": "A",
+      "spans": [
+        [
+          15,
+          33
+        ],
+        [
+          36,
+          54
+        ],
+        [
+          59,
+          72
+        ],
+        [
+          78,
+          120
+        ],
+        [
+          219,
+          266
+        ],
+        [
+          275,
+          334
+        ],
+        [
+          340,
+          357
+        ],
+        [
+          378,
+          390
+        ],
+        [
+          418,
+          459
+        ],
+        [
+          506,
+          536
+        ],
+        [
+          541,
+          571
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "radius": 6.7,
+    "sha256": "7e12519a6296c592f02735851ffac65def598c9783a16ac924ba75133ceaa681"
+  },
+  "8E4L-CA": {
+    "pdb": "8E4L",
+    "name": "Mouse TRPM8 calcium site",
+    "group": {
+      "name": "Calcium ion",
+      "chemical": "calcium"
+    },
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "components": [
+      "E.CA"
+    ],
+    "membrane": {
+      "source": "Q8R4D5",
+      "chain": "A",
+      "spans": [
+        [
+          735,
+          759
+        ],
+        [
+          767,
+          790
+        ],
+        [
+          798,
+          818
+        ],
+        [
+          824,
+          849
+        ],
+        [
+          855,
+          891
+        ],
+        [
+          955,
+          985
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "radius": 6.7,
+    "sha256": "3479c87f18e37c9a96a5e555d7c76f1e671ba543a35389a23a074830cb867ae3"
   }
 }

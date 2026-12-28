@@ -277,6 +277,7 @@ test('a deposited component keeps its coordinates and cannot be used to infer a 
     const p=open(id,body,i)
     const list=p.event.specimens!
     const available=new Set(list.filter(s=>s.model.deposit).map(s=>s.name))
+    assert.ok(available.size,id+' '+i+' '+body)
     const signals=p.event.depiction?.bindingSignals
     const views=Object.keys(p.event.views).filter(key=>/^(protein\d*|binding|receptor|adenosine|cyp)$/.test(key))
     for(const view of views)for(const key of view==='binding'&&signals?.size?new Set([p.current().signal,...signals.keys()]):[p.current().signal]){
@@ -315,8 +316,8 @@ test('a deposited component keeps its coordinates and cannot be used to infer a 
     }
     assert.deepEqual([...available],[],id+' '+i+' '+body)
   }
-  assert.ok(unique.size>=132)
-  assert.ok(linked.size>=119)
+  assert.ok(unique.size>=136)
+  assert.ok(linked.size>=123)
 })
 
 test('the selected enzyme stays paired with its cofactor after saving and reopening',()=>{
@@ -352,5 +353,21 @@ test('an intact inhibitor, rearranged oligosaccharide and empty enzyme stay dist
     p.inspect('protein2')
     assert.match(reply(p,'Isolate the bound ligand',0),/No deposited/)
     assert.equal(p.current().solute,undefined)
+  }
+})
+test('carrier and channel structures distinguish the resolved chemical from the event input',()=>{
+  for(const body of ['female','male']as const){
+    for(const [id,request,key] of [
+      ['rice','occluded SGLT1','beta-fluoroglucose'],['olive-oil','oleate binding','oleate'],
+      ['butter','palmitate binding','palmitate'],['cold-water','TRPM8 calcium','calcium'],
+      ['ciprofloxacin','NaDC3','ketoglutarate'],['cefuroxime-axetil','secretory gradient','ketoglutarate'],
+    ]){
+      const p=open(id,body)
+      reply(p,'Show me '+request,0)
+      reply(p,'Isolate the bound ligand',0)
+      assert.equal(p.current().solute?.model.deposit?.chemical,key,request+' '+body)
+      reply(p,'Show the free molecule',0)
+      assert.equal(p.current().solute?.name,key)
+    }
   }
 })

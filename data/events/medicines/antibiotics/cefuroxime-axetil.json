@@ -52,6 +52,18 @@
             0.623
           ],
           "duration": 0.178
+        },
+        {
+          "at": "tubule",
+          "scene": "dicarboxylate",
+          "readings": [
+            "0-0"
+          ],
+          "window": [
+            0.51,
+            0.724
+          ],
+          "duration": 0.132
         }
       ]
     },
