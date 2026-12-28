@@ -15,6 +15,36 @@ function open(name:string,i=0,body:Body='female'){
   return player
 }
 
+test('a named structure opens the correct subunit and preserves the original run and signal on return',()=>{
+  const seen=new Set<string>()
+  for(const [id,entry] of library)for(const i of entry.tracks.keys())for(const body of ['female','male'] as const){
+    const p=open(id,i,body)
+    const d=p.event.depiction
+    const state=d?.sample(p.current())
+    const site=state?.medicine?.binding??state?.binding
+    const sites=p.event.journey?['2YDO','5MZP','2HI4']:[site?.id,...Array.from(d?.bindingSignals?.values()??[],v=>v.id)]
+    const saved=p.snapshot()
+    for(const key of new Set(sites)){
+      if(!key)continue
+      seen.add(key)
+      reply(p,'Show me PDB '+key,0)
+      const source=reply(p,'Is this human?',0)
+      assert.ok(source.includes('PDB '+key),id+' · '+source)
+      assert.match(source,/Å by (?:electron microscopy|X-ray diffraction)/)
+      if(key==='8FD7')assert.match(source,/rabbit.*human/)
+      if(key==='4PH9')assert.match(source,/mouse/)
+      if(key==='5MZP')assert.match(source,/human.*Escherichia coli/)
+      reply(p,'Go back',0)
+      assert.deepEqual(p.snapshot(),saved)
+      assert.match(reply(p,'Replay PDB '+key+' at half speed',0),/^Replaying/)
+      assert.equal(p.current().rate,.5)
+      reply(p,'Go back',0)
+      assert.deepEqual(p.snapshot(),saved)
+    }
+  }
+  assert.equal(seen.size,47)
+})
+
 test('the offline assistant locates material only in tracked compartments, with the original units',()=>{
   for(const [id,question,pattern]of [
     ['fluconazole','How much fluconazole is in the brain now?',/Cerebrospinal fluid [\d.]+ mg\/L.*separate from brain tissue/],

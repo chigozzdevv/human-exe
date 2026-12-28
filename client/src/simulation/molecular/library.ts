@@ -1,3 +1,4 @@
+import type { Reference } from './reference.ts'
 import type { Selection } from './program.ts'
 import branches from '../../../../data/parameters/molecular/branches.json' with {type:'json'}
 import compounds from '../../../../data/parameters/molecular/compounds.json' with {type:'json'}
@@ -14,6 +15,7 @@ export interface Structure {
 }
 export type Compound=Structure&{aliases?:string[],hydration?:{distance:number,source:string}}&({cid:number,template?:string}|{pdb:string}|{ccd:string})
 export interface Protein extends Structure {
+  reference:Reference
   id:string
   link?:string
   count:number

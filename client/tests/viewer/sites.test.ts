@@ -3,9 +3,39 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Vector3 } from 'three'
 import { library,find } from '#events'
+import { origin } from '../../scripts/molecules/origin.ts'
 import { bindingSite } from '../../src/simulation/sites.ts'
 import sources from '../../../studio/assets/bindings/sites.json' with {type:'json'}
 import comparison from '../../../data/parameters/receptor.json' with {type:'json'}
+
+test('source attribution distinguishes the binding region from fusion partners and expression hosts',()=>{
+  const text=`
+_struct_asym.id A
+_struct_asym.entity_id 1
+#
+loop_
+_entity_src_gen.entity_id
+_entity_src_gen.pdbx_beg_seq_num
+_entity_src_gen.pdbx_end_seq_num
+_entity_src_gen.pdbx_gene_src_scientific_name
+_entity_src_gen.pdbx_host_org_scientific_name
+1 1 79 'Homo sapiens' 'Trichoplusia ni'
+1 80 132 'Escherichia coli' 'Trichoplusia ni'
+1 133 201 'Homo sapiens' 'Trichoplusia ni'
+#
+_exptl.method 'X-RAY DIFFRACTION'
+#
+_refine.ls_d_res_high 2.10
+#
+`
+  const chain=[19,80,132,149].map(seq=>({chain:'A',seq}))
+  const selected=[chain[0],chain[3]]
+  assert.deepEqual(origin(text,'example',chain,selected),{
+    method:'X-ray diffraction',organisms:['Homo sapiens'],additional:['Escherichia coli'],resolution:2.1,
+  })
+  assert.throws(()=>origin(text,'example',chain,[{chain:'A',seq:230}]),/No protein source/)
+  assert.throws(()=>origin(text.replace('2.10','?'),'example',chain,selected),/Missing reference/)
+})
 
 test('the bound structures retain ligand connectivity and a local contact with the selected protein',()=>{
   const expected:Record<string,string>={

@@ -124,6 +124,6 @@ export function rhythm(run:RecordedRun,kind:Rhythm,key?:string,poses:Record<stri
     return previous={mode:'rhythm',axis,visit,inspection,progress,colorant,binding:pose,vital:vitals(30*progress),
       cue,detail:[tissue,summary+'.',qualifier+caveat].filter(Boolean).join(' ')}
   }
-  return {sample,places:{...serum.places,...organ.places},sections:{...serum.sections,...organ.sections},
+  return {sample,bindingSignals:structures,places:{...serum.places,...organ.places},sections:{...serum.sections,...organ.sections},
     guide:body=>body===(cycle?'female':'male')?organ:serum,source:'rhythm.1'}
 }

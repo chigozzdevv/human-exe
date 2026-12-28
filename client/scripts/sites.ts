@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync,writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Vector3 } from 'three'
+import { origin } from './molecules/origin.ts'
 import { plane,type Selection } from './molecules/structure.ts'
 import references from '../../studio/assets/bindings/sites.json' with {type:'json'}
 
@@ -144,7 +145,8 @@ function read(id:string,ref:Structure) {
     membrane={source:ref.topology,spans,helices}
   }
   if(shell!==!!fold)throw Error('Missing scaffold or conflicting membrane for '+id)
-  return {id,...metadata,shell,metal,membrane,environment:fold?.environment,plane:planeData,
+  const reference=origin(raw,id,scaffold,region.filter(a=>near.has(codes(a))))
+  return {id,...metadata,reference,shell,metal,membrane,environment:fold?.environment,plane:planeData,
     atoms:points.map(a=>[a.element,...xyz(a.p)]),names,polar,bonds,trace:trace.filter(c=>c.length>2)}
 }
 const data=Object.fromEntries(Object.entries(references).map(([id,ref])=>[id,read(id,ref)]))

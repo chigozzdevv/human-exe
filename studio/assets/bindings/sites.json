@@ -635,7 +635,7 @@
     "copy": "F",
     "chains": "A",
     "count": 12,
-    "target": "α₂δ subunit of human CaV1.2",
+    "target": "rabbit α₂δ-1 subunit of a CaV1.2 complex with a human pore",
     "name": "Gabapentin",
     "sha256": "48631cfa5065d8677da0bd393a3e3f8472504435ea6d38fd2eb6f6593649ad79",
     "url": "https://www.rcsb.org/structure/8FD7",

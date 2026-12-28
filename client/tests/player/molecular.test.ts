@@ -81,6 +81,10 @@ test('every molecular sequence uses a real host, a pinned structure and its own 
           assert.doesNotMatch(separation,/ Å/,key)
         }else assert.match(separation,/ Å apart/,key)
         assert.ok(reply(p,'Is this measured?',0).includes(model.id),key)
+        const source=reply(p,'What species is this from?',0)
+        assert.ok(source.includes(model.id),key)
+        if(model.link)assert.match(source,/prediction.*no experimental resolution/)
+        else assert.match(source,/Å by (?:electron microscopy|X-ray diffraction)/)
         p.restore()
         assert.deepEqual(p.snapshot(),saved,key)
       }

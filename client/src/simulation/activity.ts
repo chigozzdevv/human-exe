@@ -44,6 +44,7 @@ export interface Places {
 }
 
 export interface Depiction extends Places {
+  bindingSignals?:Map<string,BindingSite>
   nativeSections?:Places['sections']
   clips?:Record<string,[number,number]>
   guide?:(body:Frame['body'])=>Places

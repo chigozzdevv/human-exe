@@ -1,3 +1,4 @@
+import { namesSite } from '../simulation/sites.ts'
 import { identifyStructure } from '../simulation/molecular/terms.ts'
 import { normalize } from './normalize.ts'
 import { account } from '../simulation/exposure/balance.ts'
@@ -73,7 +74,16 @@ export function answerRecording(player: Player, text: string, now: number) {
       }
     }
     const guide=experience.guide?.(frame.body)??experience
+    let selected:string|undefined
     function resolve(target:string){
+      if(guide.places.binding){
+        const site=state.medicine?.binding??state.binding
+        if(site&&namesSite(site,target))return 'binding'
+        for(const [key,model] of experience?.bindingSignals??[])if(namesSite(model,target)){
+          selected=key
+          return 'binding'
+        }
+      }
       const match=requestedPlace(guide,target.replace(/^(?:show me )?what(?:['’]s| is) happening at (?:the )?cellular level$/,'cellular level'))
       if(match==='change'&&state.molecular&&state.molecular.weight>.5&&state.molecular.change&&
         /^(?:(?:show|inspect)(?: me)? )?(?:the )?(?:bond changes?|reaction cent(?:er|re)|compare molecules|before and after)$/.test(target))
@@ -85,12 +95,14 @@ export function answerRecording(player: Player, text: string, now: number) {
       const wanted=resolve(at.place)
       if(wanted && (Object.hasOwn(guide.sections,wanted)||Object.hasOwn(experience.clips??{},wanted))) {
         player.replay(wanted,at.rate,now)
+        if(selected)player.signal(selected)
         return 'Replaying '+guide.places[wanted].toLowerCase()+' at '+at.rate+'×.'
       }
     }
     const target=resolve(text)
     if(target) {
       player.inspect(target)
+      if(selected)player.signal(selected)
       const result=experience.sample(player.current())
       return result.molecular?.locked||result.cortical?.place?result.cue+'. '+result.detail:result.detail
     }

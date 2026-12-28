@@ -1,4 +1,4 @@
-import { molecularAnswer } from './molecular.ts'
+import { directedSites,molecularAnswer } from './molecular.ts'
 import { identifyStructure,molecularRequest } from '../simulation/molecular/terms.ts'
 import type { Player } from '#player'
 import { replayChapters,replayRange } from '../player/replay.ts'
@@ -52,6 +52,13 @@ const processes = new Map(Object.entries({
   cyp1a2:'transformation',heme:'transformation',hepatocyte:'transformation','liver cell':'transformation',
   metabolism:'liver', 'caffeine breakdown':'liver', clearance:'liver', 'paraxanthine':'transformation',
 }))
+
+for(const [view,id] of Object.entries(directedSites)){
+  for(const name of [id,'PDB '+id,'structure '+id]){
+    views.set(normalize(name),view)
+    processes.set(normalize(name),processes.get(view)??(view==='cyp'?'transformation':'binding'))
+  }
+}
 
 export function directedView(player:Player,request:string) {
   if(!player.event.journey)return
