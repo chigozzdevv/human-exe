@@ -21,7 +21,7 @@ export type Compound=Structure&{
   hydration?:{distance:number,count?:number,source:string}
   equivalence?:{unit:string,pmol:number,source:string}
 }&(
-  {cid:number,template?:string,protonate?:string[],conformer?:string,trans?:number[]}|
+  {cid:number,ester?:{backbone:string,chains:(string|null)[]},template?:string,protonate?:string[],conformer?:string,trans?:number[]}|
   {pdb:string,range?:number[],termini?:string[],modeled?:{from:number,template:string,cid:number,citation:string}}|
   {ccd:string}
 )
@@ -109,6 +109,7 @@ export function compoundCredits(links:Record<string,string>,name:string){
   }else if('ccd'in c)links[c.name+' · '+c.ccd]='https://www.rcsb.org/ligand/'+c.ccd
   else{
     links['PubChem · '+c.name]='https://pubchem.ncbi.nlm.nih.gov/compound/'+c.cid
+    if(c.ester)for(const name of new Set([c.ester.backbone,...c.ester.chains]))if(name)compoundCredits(links,name)
     if(c.conformer)links['Conformer · '+c.name]='https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/'+c.conformer+'/SDF'
     if(c.template)links['Template · '+c.template]='https://www.rcsb.org/ligand/'+c.template
   }

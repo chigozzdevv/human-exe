@@ -5,6 +5,7 @@ import compounds from '../../../studio/assets/bindings/compounds.json' with {typ
 import proteins from '../../../studio/assets/bindings/proteins.json' with {type:'json'}
 import scenes from '../../../data/parameters/molecular/scenes.json' with {type:'json'}
 import type { Compound } from '../../src/simulation/molecular/library.ts'
+import { lipid,type Lipid } from './lipid.ts'
 import { extended,type Extension } from './extension.ts'
 import { cleavage } from './cleavage.ts'
 import { transRing } from './ring.ts'
@@ -30,7 +31,7 @@ async function source(name:string,url:string) {
 }
 
 const molecules:Record<string,Compound>={},structures:Record<string,unknown>={}
-type Reference=(Component|(Chain&{extension?:Extension})|Hydroxyl|Protonated|{cid:number,name:string,sha256:string,conformer?:string,trans?:number[]})&{aliases?:string[],equivalence?:Compound['equivalence'],hydration?:{distance:number,count?:number,source:string}}
+type Reference=(Lipid|Component|(Chain&{extension?:Extension})|Hydroxyl|Protonated|{cid:number,name:string,sha256:string,conformer?:string,trans?:number[]})&{aliases?:string[],equivalence?:Compound['equivalence'],hydration?:{distance:number,count?:number,source:string}}
 const archive=(id:string)=>source(id+'.cif','https://files.rcsb.org/download/'+id+'.cif')
 
 async function prediction(id:string,ref:NonNullable<Selection['prediction']>){
@@ -50,6 +51,7 @@ async function prediction(id:string,ref:NonNullable<Selection['prediction']>){
 }
 
 async function reference(ref:Reference) {
+  if('ester'in ref)return lipid(ref,molecules)
   if('pdb'in ref){
     const raw=await archive(ref.pdb)
     const {extension}=ref

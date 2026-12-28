@@ -25,7 +25,7 @@ export function cleavage(parent:Structure,first:Structure,second:Structure){
           return a>=0&&b>=0?[[a,b,n]]:[]
         })
         if(bonds.length!==product.model.bonds.filter(([i,j])=>product.neighbors[i].has(j)).length)break
-        const pairs=matchAtoms({...parent,atoms,bonds},product.model)
+        const pairs=matchAtoms({...parent,atoms,bonds},product.model,true)
         if(pairs.length!==ids.length)break
         const matched=new Map(pairs.map(([a,b])=>[ids[a],b]))
         const valid=Array.from(matched).every(([i,j])=>{

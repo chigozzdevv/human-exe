@@ -5498,5 +5498,64 @@
     },
     "radius": 6.7,
     "sha256": "3479c87f18e37c9a96a5e555d7c76f1e671ba543a35389a23a074830cb867ae3"
+  },
+  "6VP0": {
+    "group": {
+      "name": "Oleoyl-CoA",
+      "chemical": "oleoyl-coa"
+    },
+    "name": "Human diacylglycerol acyltransferase 1 with oleoyl-CoA",
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [
+      "G.3VV"
+    ],
+    "radius": 5.6,
+    "membrane": {
+      "source": "O75907",
+      "chain": "A",
+      "spans": [
+        [
+          84,
+          118
+        ],
+        [
+          131,
+          156
+        ],
+        [
+          162,
+          184
+        ],
+        [
+          192,
+          223
+        ],
+        [
+          274,
+          308
+        ],
+        [
+          316,
+          353
+        ],
+        [
+          400,
+          420
+        ],
+        [
+          429,
+          447
+        ],
+        [
+          450,
+          481
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "0386c34013c65b850bbd690b0ad84802776a5b4fa123d56a7333b5e4a3518d38"
   }
 }

@@ -637,16 +637,66 @@
     "evidence": "PDB 9KXX supplies an engineered human transporter. The two free molecules correspond to serum measurements, which do not isolate a single carrier’s contribution.",
     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7619124/"
   },
-  "lipase": {
+  "outerSaturated": {
     "title": "Pancreatic lipase",
-    "aliases": ["lipase", "fat digestion"],
-    "mode": "reference",
+    "aliases": ["lipase", "fat digestion", "first ester", "first fatty acid", "first outer chain"],
+    "mode": "cleavage",
     "environment": "extracellular",
     "structure": "1N8S",
     "section": "Small intestinal lumen",
-    "explanation": "Together with colipase, pancreatic lipase acts at the interface between water and dietary fat. Hydrolysis releases fatty acids and monoacylglycerols for uptake by intestinal cells.",
-    "evidence": "PDB 1N8S provides human lipase with porcine colipase. The view shows the enzyme surface, without a bound fat molecule. The study measures plasma lipids.",
-    "source": "https://www.rcsb.org/structure/1N8S"
+    "compounds": ["tripalmitin", "palmitate", "dipalmitin"],
+    "isolates": ["glycerol"],
+    "explanation": "Pancreatic lipase and colipase act at the boundary between fat and water. Follow the outer ester bond as the first palmitic acid separates from the glycerol backbone. Two chains remain.",
+    "evidence": "PDB 1N8S supplies human lipase with porcine colipase. The tripalmitin conformation is modeled separately. This example shows one possible order of cleavage. Butter contains a mixture of fats.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2692399/"
+  },
+  "innerSaturated": {
+    "title": "Release of the second fatty acid",
+    "aliases": ["second ester", "second fatty acid", "second outer chain", "monoacylglycerol formation"],
+    "mode": "cleavage",
+    "environment": "extracellular",
+    "structure": "1N8S",
+    "section": "Small intestinal lumen",
+    "compounds": ["dipalmitin", "palmitate", "monopalmitin"],
+    "explanation": "The remaining outer ester is hydrolyzed. A second molecule of palmitic acid is released. The middle chain stays on glycerol, forming a 2-monoacylglycerol that can enter an intestinal cell.",
+    "evidence": "The comparison preserves the backbone of the previous product. The three-dimensional conformations are modeled. The plasma data supply no individual rate for this hydrolysis.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2692399/"
+  },
+  "outerUnsaturated": {
+    "title": "Pancreatic lipase",
+    "aliases": ["lipase", "fat digestion", "first ester", "first fatty acid", "first outer chain"],
+    "mode": "cleavage",
+    "environment": "extracellular",
+    "structure": "1N8S",
+    "section": "Small intestinal lumen",
+    "compounds": ["triolein", "oleate", "diolein"],
+    "isolates": ["glycerol"],
+    "explanation": "Pancreatic lipase and colipase act at the boundary between fat and water. Follow the outer ester bond as the first oleic acid separates from the glycerol backbone. Two chains remain.",
+    "evidence": "PDB 1N8S supplies human lipase with porcine colipase. The triolein conformation is modeled separately. This example shows one possible order of cleavage. Olive oil contains a mixture of fats.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2692399/"
+  },
+  "innerUnsaturated": {
+    "title": "Release of the second fatty acid",
+    "aliases": ["second ester", "second fatty acid", "second outer chain", "monoacylglycerol formation"],
+    "mode": "cleavage",
+    "environment": "extracellular",
+    "structure": "1N8S",
+    "section": "Small intestinal lumen",
+    "compounds": ["diolein", "oleate", "monoolein"],
+    "explanation": "The remaining outer ester is hydrolyzed. A second molecule of oleic acid is released. The middle chain stays on glycerol, forming a 2-monoacylglycerol that can enter an intestinal cell.",
+    "evidence": "The comparison preserves the backbone of the previous product. The three-dimensional conformations are modeled. The plasma data supply no individual rate for this hydrolysis.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2692399/"
+  },
+  "fatPackaging": {
+    "title": "Triglyceride assembly in the intestinal cell",
+    "aliases": ["DGAT1", "triglyceride assembly", "fat reassembly", "fat packaging", "enterocyte reassembly"],
+    "mode": "binding",
+    "environment": "microsome",
+    "structure": "6VP0",
+    "section": "Enterocyte endoplasmic reticulum",
+    "explanation": "Inside the intestinal cell, monoacylglycerol can gain a second fatty chain. DGAT1 transfers a third chain from an acyl-CoA to diacylglycerol. The rebuilt triglycerides can leave in chylomicrons through the central lymphatic vessel of the villus.",
+    "evidence": "PDB 6VP0 supplies human DGAT1 and one example of an acyl donor, oleoyl-CoA. The view shows the donor position in the enzyme. The meal data cannot identify individual chains or track their reassembly.",
+    "source": "https://www.nature.com/articles/s41586-020-2280-2"
   },
   "saturated": {
     "title": "Lipoprotein lipase",

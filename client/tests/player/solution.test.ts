@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { reply,interpret } from '#assistant'
 import { library,resolve } from '#events'
 import { session,type Body } from '#player'
-import { protein,compound } from '../../src/simulation/molecular/library.ts'
+import { protein,compound,correspondence } from '../../src/simulation/molecular/library.ts'
 import { chemicalFormula } from '../../src/simulation/molecular/composition.ts'
 import { chemicalSource,molarMass,moleculesPerFl,sampleText,volumeSampler } from '../../src/simulation/molecular/solution.ts'
 import { specimenLayout } from '../../src/viewer/molecular/solution.ts'
@@ -388,5 +388,34 @@ test('metal coordination stays distinct from covalent bonds and an unspecified n
     assert.match(reply(p,'Isolate the cofactor',0),/Heme.*2HI4/)
     assert.match(reply(p,'Show the free molecule',0),/metal coordination/)
     assert.match(reply(p,'What is the chemical formula?',0),/net charge unspecified/)
+  }
+})
+test('fat digestion keeps the retained glyceride coordinates through two hydrolysis steps and reaches the lacteal',()=>{
+  for(const [id,acid,tri,di,mono,formulas] of [
+    ['butter','palmitate','tripalmitin','dipalmitin','monopalmitin',['C51H98O6','C35H68O5','C19H38O4']],
+    ['olive-oil','oleate','triolein','diolein','monoolein',['C57H104O6','C39H72O5','C21H40O4']],
+  ]as const){
+    assert.deepEqual([tri,di,mono].map(k=>chemicalFormula(compound(k))),formulas)
+    for(const [parent,product] of [[tri,di],[di,mono]]){
+      const map=correspondence(parent,acid+'+'+product)
+      const before=compound(parent),after=compound(product)
+      const retained=map.filter(([,side])=>side===1)
+      assert.equal(retained.length,after.atoms.filter(([k])=>k!=='H').length)
+      for(const [i,,j]of retained)assert.deepEqual(before.atoms[i],after.atoms[j])
+    }
+    for(const body of ['female','male']as const){
+      const p=open(id,body)
+      for(const [name,key] of [['lipase','1N8S'],['second ester','1N8S'],['DGAT1','6VP0'],['LPL','6E7K']]){
+        reply(p,'Show me '+name,0)
+        const current=p.event.depiction?.sample(p.current()).molecular
+        assert.equal(current?.script.structure,key,name)
+        if(key==='6VP0'){
+          reply(p,'Isolate the bound ligand',0)
+          assert.equal(p.current().solute?.model.deposit?.chemical,'oleoyl-coa')
+        }
+        p.restore()
+      }
+      assert.equal(p.sampler,undefined)
+    }
   }
 })

@@ -22,11 +22,12 @@ export function network(model:Structure){
 
 type Pair=[number,number]
 
-export function matchAtoms(first:Structure,second:Structure){
+export function matchAtoms(first:Structure,second:Structure,intact=false){
   const start=network(first),end=network(second)
   const swap=start.heavy.length>end.heavy.length
   const [small,large]=swap?[end,start]:[start,end]
-  const options=small.atoms.map(([el])=>large.heavy.filter(i=>large.atoms[i][0]===el))
+  const options=small.atoms.map(([el],j)=>large.heavy.filter(i=>large.atoms[i][0]===el&&
+    (!intact||large.neighbors[i].size===small.neighbors[j].size)))
   const placed=new Map<number,number>(),used=new Set<number>()
   let score=Infinity,steps=0,inversions=Infinity
   function flipped(){
@@ -48,7 +49,7 @@ export function matchAtoms(first:Structure,second:Structure){
     return seen.size===placed.size
   }
   function visit(cost:number,open:number,skip=-1){
-    if(cost>score||cost===score&&!inversions||open>1)return
+    if(cost>score||cost===score&&!inversions||open>(intact?0:1))return
     if(++steps>300000)throw Error('Ambiguous atom correspondence')
     if(placed.size===small.heavy.length-Number(skip>=0)){
       if(!connected())return
@@ -91,6 +92,7 @@ export function matchAtoms(first:Structure,second:Structure){
     }
   }
   visit(0,0)
+  if(intact&&!best.length)return []
   // Hydrolysis can add one terminal atom to the smaller product.
   if(!best.length&&small.heavy.length>3){
     for(const i of small.heavy)if(small.edges[i].size===1)visit(0,0,i)

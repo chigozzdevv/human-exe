@@ -1321,5 +1321,125 @@
     ],
     "cid": 96814,
     "sha256": "f8a0e8b750d96e43072515490108354746923c2002f439c0cad9cfe21df69ea3"
+  },
+  "tripalmitin": {
+    "name": "Tripalmitin",
+    "cid": 11147,
+    "ester": {
+      "backbone": "glycerol",
+      "chains": [
+        "palmitate",
+        "palmitate",
+        "palmitate"
+      ]
+    },
+    "sha256": "91ed8fbf8c0cea68d6fd664907eb2c866430d4fab94b603839bfd6cd6321ebeb",
+    "aliases": [
+      "triglyceride",
+      "triacylglycerol",
+      "tripalmitin"
+    ]
+  },
+  "dipalmitin": {
+    "name": "1,2-Dipalmitoyl-sn-glycerol",
+    "cid": 644078,
+    "ester": {
+      "backbone": "glycerol",
+      "chains": [
+        "palmitate",
+        "palmitate",
+        null
+      ]
+    },
+    "sha256": "f33438d167ce69e1ea214e52027a008cf24b868aa3d9d0f2bee7ac2c07977164",
+    "aliases": [
+      "diglyceride",
+      "diacylglycerol",
+      "dipalmitin"
+    ]
+  },
+  "monopalmitin": {
+    "name": "2-Palmitoylglycerol",
+    "cid": 123409,
+    "ester": {
+      "backbone": "glycerol",
+      "chains": [
+        null,
+        "palmitate",
+        null
+      ]
+    },
+    "sha256": "c0b0b766ca79abca9361175b87693c67b70a4eea820954fa5f8d90867bbad5e4",
+    "aliases": [
+      "monoglyceride",
+      "monoacylglycerol",
+      "monopalmitin",
+      "2 MAG",
+      "2 monoacylglycerol"
+    ]
+  },
+  "triolein": {
+    "name": "Triolein",
+    "cid": 5497163,
+    "ester": {
+      "backbone": "glycerol",
+      "chains": [
+        "oleate",
+        "oleate",
+        "oleate"
+      ]
+    },
+    "sha256": "a1e7e4c142e8761a397fd3d8d162212ae19cf73c39034e9b4ca8cc926109d9af",
+    "aliases": [
+      "triglyceride",
+      "triacylglycerol",
+      "triolein"
+    ]
+  },
+  "diolein": {
+    "name": "1,2-Dioleoyl-sn-glycerol",
+    "cid": 9543716,
+    "ester": {
+      "backbone": "glycerol",
+      "chains": [
+        "oleate",
+        "oleate",
+        null
+      ]
+    },
+    "sha256": "3dc76d8868a3b833f37ab705bc3468d88b92104a9a961f519612f3db8fab5a8d",
+    "aliases": [
+      "diglyceride",
+      "diacylglycerol",
+      "diolein"
+    ]
+  },
+  "monoolein": {
+    "name": "2-Oleoylglycerol",
+    "cid": 5319879,
+    "ester": {
+      "backbone": "glycerol",
+      "chains": [
+        null,
+        "oleate",
+        null
+      ]
+    },
+    "sha256": "325ba99c9d3f43e933ecf7f842ce503ef574ae9c0ba69ae725b5f1b34b36cc7d",
+    "aliases": [
+      "monoglyceride",
+      "monoacylglycerol",
+      "monoolein",
+      "2 MAG",
+      "2 monoacylglycerol"
+    ]
+  },
+  "oleoyl-coa": {
+    "name": "Oleoyl-CoA",
+    "aliases": [
+      "oleoyl coenzyme A"
+    ],
+    "ccd": "3VV",
+    "sha256": "7117a89f9b9f9359c9f324869a7dbf2e7677472daf092767ad9bfe333732fd6c"
   }
 }

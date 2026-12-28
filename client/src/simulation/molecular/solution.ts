@@ -176,7 +176,7 @@ function amount(x:number){
 
 export function chemicalSource(molecule:Compound) {
   if('cid'in molecule)return 'PubChem CID '+molecule.cid+
-    (molecule.trans?' with the trans cyclohexane geometry modeled':
+    (molecule.ester?' with a modeled conformation assembled from glycerol and fatty acid coordinates':molecule.trans?' with the trans cyclohexane geometry modeled':
       molecule.protonate?' with modeled proton positions on the amines':molecule.template?' with a modeled hydroxyl group':'')
   if('pdb'in molecule&&molecule.modeled){
     const {template,cid}=molecule.modeled
