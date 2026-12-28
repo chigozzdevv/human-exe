@@ -253,7 +253,7 @@ async function verify() {
   if(window.webkit.messageHandlers.frame) return frames()
   if(gpu) {
     checkLumen()
-    report('Verified vessel depth, channel isolation, attenuation, containment and foreground focus')
+    report('Verified vessel depth, channel isolation, attenuation, containment, foreground focus and scale transitions')
     const picker=document.querySelectorAll<HTMLButtonElement>('.body-picker button')
     for(const n of [1,0,1,0]) {
       picker[n].click()

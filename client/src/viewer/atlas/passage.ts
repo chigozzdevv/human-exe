@@ -1,7 +1,5 @@
-import {
-  Mesh, OrthographicCamera, PlaneGeometry, ShaderMaterial,
-  Vector3, WebGLRenderTarget, type WebGLRenderer,
-} from 'three'
+import { OrthographicCamera, Vector3, type WebGLRenderer } from 'three'
+import { blend } from './blend.ts'
 import { clearanceAt,intestinalPhase } from '../../player/transit.ts'
 import { focusFold,registerVillus,bendView } from '../gut/site.ts'
 import { leadingSip } from '../../simulation/oral.ts'
@@ -151,27 +149,7 @@ export function travelPose(model: Anatomy, base: Framing, position: number, aspe
 }
 
 export function passage(renderer: WebGLRenderer) {
-  const layers = [new WebGLRenderTarget(2,2)]
-  let active=0
-  const camera = new OrthographicCamera()
-  const uniforms = { linear:{value:false}, image: {value: layers[0].texture}, opacity: {value:1} }
-  const quad = new Mesh(new PlaneGeometry(2,2),new ShaderMaterial({
-    uniforms,transparent:true,depthTest:false,depthWrite:false,
-    vertexShader:'varying vec2 st; void main(){ st=uv; gl_Position=vec4(position.xy,0.,1.); }',
-    fragmentShader:`varying vec2 st; uniform sampler2D image; uniform float opacity; uniform bool linear;
-      void main(){
-        vec4 pixel=texture2D(image,st);
-        gl_FragColor=vec4(linear?linearToOutputTexel(pixel).rgb:pixel.rgb,opacity);
-      }`, 
-  }))
-  quad.frustumCulled = false
-  function overlay(mesh: typeof quad, target: WebGLRenderTarget | null) {
-    const was = renderer.autoClear
-    renderer.setRenderTarget(target)
-    renderer.autoClear=false
-    try { renderer.render(mesh,camera) }
-    finally { renderer.setRenderTarget(null); renderer.autoClear=was }
-  }
+  const camera=new OrthographicCamera()
   function place(model: Anatomy, pose: Framing, depth: number, aspect: number, direct: boolean, entrance:Vector3, adjustment?: Pose) {
     const base = travelPose(model,pose,depth,aspect,direct,entrance)
     const framing = adjustment ? { ...base, span:base.span/adjustment.zoom, yaw:base.yaw+adjustment.yaw,
@@ -187,34 +165,5 @@ export function passage(renderer: WebGLRenderer) {
     }
     return camera
   }
-  function mix(primary: () => void,secondary: (target: WebGLRenderTarget | null) => void,weight: number,linear=false) {
-    if (weight<=0) return primary()
-    if (weight>=1) return secondary(null)
-    // The primary view may itself blend two scales before this layer is composited.
-    const layer=layers[active]??=new WebGLRenderTarget(2,2)
-    const previous=renderer.getRenderTarget()
-    active++
-    try{
-      layer.setSize(renderer.domElement.width,renderer.domElement.height)
-      secondary(layer)
-      primary()
-      uniforms.image.value=layer.texture
-      uniforms.linear.value=linear
-      uniforms.opacity.value=weight
-      overlay(quad,null)
-    }finally{
-      active--
-      if(renderer.getRenderTarget()!==previous)renderer.setRenderTarget(previous)
-    }
-  }
-  function dispose() {
-    for(const layer of layers)layer.dispose()
-    quad.geometry.dispose()
-    quad.material.dispose()
-  }
-  function prepare() {
-    renderer.initRenderTarget(layers[0])
-    return {scene:quad,camera}
-  }
-  return {mix, place, prepare, dispose}
+  return {...blend(renderer),place}
 }

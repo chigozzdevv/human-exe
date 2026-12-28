@@ -589,7 +589,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       if(n===5&&a.cortex&&(contact||!surface.focus&&surface.surface==='glass')){
         slides.cerebral(a).mounted(renderer,out,camera,clock,contact)
         if(tracer&&!contact)field.draw(a,camera,out,tracer)
-        return
+        return 'linear' as const
       }
       const preview=auto?.playing && display.preview && pose.span>.21
       const mesh=preview && n===0 ? cache.get('overview-'+body) ?? a : a

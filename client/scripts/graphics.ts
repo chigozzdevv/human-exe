@@ -4,6 +4,44 @@ import {
 } from 'three'
 import { parcelField, sampleLumen } from '../src/viewer/flow/volume.ts'
 import { foregroundLens } from '../src/viewer/atlas/focus.ts'
+import { blend } from '../src/viewer/atlas/blend.ts'
+
+function checkBlend(renderer:WebGLRenderer,camera:OrthographicCamera){
+  const compositor=blend(renderer),gl=renderer.getContext()
+  const sheet=new Mesh(new PlaneGeometry(2,2),new ShaderMaterial({
+    vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:`
+      void main(){
+        gl_FragColor=vec4(.075,.18,.47,1.);
+        #include <colorspace_fragment>
+      }`,
+  }))
+  sheet.frustumCulled=false
+  function render(out:WebGLRenderTarget|null){
+    renderer.setRenderTarget(out)
+    renderer.render(sheet,camera)
+    renderer.setRenderTarget(null)
+    return 'linear' as const
+  }
+  function read(){
+    const pixel=new Uint8Array(4)
+    gl.readPixels(1,1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
+    return pixel
+  }
+  try{
+    render(null)
+    const direct=read()
+    if(direct[0]<70||direct[2]<165)throw Error('Missing display color conversion')
+    for(const weight of [.01,.5,.99]){
+      compositor.mix(()=>render(null),render,weight)
+      if(read().some((v,i)=>Math.abs(v-direct[i])>2))throw Error('Color changed during the scale transition')
+    }
+  }finally{
+    sheet.geometry.dispose()
+    sheet.material.dispose()
+    compositor.dispose()
+  }
+}
 
 function checkFocus(renderer:WebGLRenderer,camera:OrthographicCamera,output:WebGLRenderTarget){
   const lens=foregroundLens()
@@ -80,6 +118,7 @@ export function checkLumen(){
       if(radius>.18&&row[i*4]||radius<.07&&!row[i*4])throw Error('Tracer escaped the vessel silhouette')
     }
     checkFocus(renderer,camera,output)
+    checkBlend(renderer,camera)
   }finally{
     renderer.setRenderTarget(null)
     wall.geometry.dispose()

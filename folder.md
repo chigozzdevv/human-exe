@@ -339,6 +339,7 @@ Human.exe/
 │   │   │   │   └── graft.ts
 │   │   │   ├── atlas/
 │   │   │   │   ├── assets.ts
+│   │   │   │   ├── blend.ts
 │   │   │   │   ├── camera.ts
 │   │   │   │   ├── catalog.ts
 │   │   │   │   ├── focus.ts
