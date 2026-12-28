@@ -181,5 +181,122 @@
     "explanation": "Levocetirizine can limit the effects of histamine at peripheral H1 receptors. The molecular reference is placed at the blood vessel wall.",
     "evidence": "The human H1 receptor comes from PDB 8X63. Its experimental ligand is omitted. The separate levocetirizine conformer carries no claim about local occupancy or relief of symptoms.",
     "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=50ccc700-72cf-4d1e-92f6-6dc98c20928a"
+  },
+  "sodium": {
+    "title": "Carbamazepine at NaV1.7",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "8S9C",
+    "section": "Neuronal sodium channel",
+    "explanation": "Carbamazepine reduces repetitive firing by limiting the availability of voltage-gated sodium channels. This structural example shows one drug in NaV1.7.",
+    "evidence": "PDB 8S9C is a human channel. This subtype illustrates a binding site, without identifying the exact channel population responsible for an effect in the brain. The curves describe plasma.",
+    "source": "https://www.rcsb.org/structure/8S9C"
+  },
+  "adrenergic": {
+    "title": "Noradrenaline at α1A",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "7YMH",
+    "section": "Arteriolar smooth muscle",
+    "explanation": "Norepinephrine, also called noradrenaline, activates α1 receptors. The resulting rise in calcium in vascular smooth muscle promotes contraction.",
+    "evidence": "PDB 7YMH shows noradrenaline in the human α1A receptor. Pressure and heart rate come from the circulation model. Local calcium and occupancy are unknown.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=759807dd-61a8-4f6f-8bf5-f6ee773c81bc&type=display"
+  },
+  "alpha": {
+    "title": "Vascular α1A receptor",
+    "mode": "reference",
+    "environment": "membrane",
+    "structure": "7YMH",
+    "section": "Arteriolar smooth muscle",
+    "compounds": ["phenylephrine"],
+    "omitLigand": true,
+    "explanation": "Phenylephrine activates α1 receptors on vascular smooth muscle. Contraction can raise peripheral resistance and arterial pressure.",
+    "evidence": "PDB 7YMH provides the human receptor with noradrenaline omitted. Phenylephrine is a separate molecule. Downstream exposure is estimated from venous measurements.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=6d59ee85-08e5-452d-a09a-35fcc2a82b75"
+  },
+  "vasomotor": {
+    "title": "Vasopressin V1a receptor",
+    "mode": "reference",
+    "environment": "membrane",
+    "structure": "9XB1",
+    "section": "Arteriolar smooth muscle",
+    "compounds": ["vasopressin"],
+    "explanation": "Activation of V1a receptors by vasopressin stimulates contraction of vascular smooth muscle. The two cysteines form a disulfide ring in this peptide.",
+    "evidence": "PDB 9XB1 shows the unoccupied human V1a receptor. The isolated peptide is from a different complex, V2 in PDB 7R0C. There is no inferred V1a pose or occupancy.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=52324969-4536-2b7c-e063-6394a90a9b4d"
+  },
+  "cholinesterase": {
+    "title": "Acetylcholinesterase",
+    "mode": "reference",
+    "environment": "plasma",
+    "structure": "4EY4",
+    "section": "Motor end plate",
+    "compounds": ["pralidoxime"],
+    "explanation": "Acetylcholinesterase normally breaks down acetylcholine at a motor end plate. Pralidoxime can restore activity to certain inhibited forms of the enzyme.",
+    "evidence": "PDB 4EY4 shows the unmodified human enzyme. The separate drug structure accompanies plasma measurements. No inhibition or reactivation was measured in this run.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=2741d8fd-51c2-46be-880b-99f2b20a6137&type=pdf#page=1"
+  },
+  "sedation": {
+    "title": "GABA-A receptor",
+    "mode": "reference",
+    "environment": "membrane",
+    "structure": "6D6U",
+    "section": "Inhibitory synapse",
+    "compounds": ["midazolam"],
+    "explanation": "Midazolam enhances GABA signalling at susceptible GABA-A receptors. The view approaches the benzodiazepine site at an interface between two subunits.",
+    "evidence": "PDB 6D6U shows a human receptor with flumazenil and GABA omitted. The midazolam structure is separate. The whole-body sedation index does not measure local channel activity.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=3c2fd6ee-4ede-4ee4-8c05-34c93598f381&type=display"
+  },
+  "inhibition": {
+    "title": "Benzodiazepine site",
+    "mode": "reference",
+    "environment": "membrane",
+    "structure": "6D6U",
+    "section": "Inhibitory synapse",
+    "compounds": ["lorazepam"],
+    "explanation": "Lorazepam is a positive modulator of GABA-A receptors. In the presence of GABA it can increase the opening of the receptor’s anion channel.",
+    "evidence": "The human receptor comes from PDB 6D6U with flumazenil and GABA omitted. Lorazepam is a free conformer. The model gives plasma and a sedation index without receptor occupancy.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3504738/"
+  },
+  "nmda": {
+    "title": "S-ketamine in the NMDA channel",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "7EU7",
+    "section": "Excitatory synapse",
+    "explanation": "Ketamine can block current through open NMDA receptors. Here a molecule of S-ketamine lies inside the pore of a human GluN1–GluN2A channel.",
+    "evidence": "The structural example is the S enantiomer in PDB 7EU7. The whole-body ketamine run does not distinguish enantiomers or predict the fraction of open channels.",
+    "source": "https://www.rcsb.org/structure/7EU7"
+  },
+  "volatile": {
+    "title": "GABA-A transmembrane helix",
+    "mode": "reference",
+    "environment": "membrane",
+    "structure": "6D6U-TM",
+    "section": "Inhibitory synapse",
+    "compounds": ["desflurane"],
+    "explanation": "Desflurane can enhance responses to GABA. The view focuses on α1 Ser270, a residue implicated in this response. Other targets can also contribute to anesthesia.",
+    "evidence": "PDB 6D6U shows the human receptor. The position of the separate inhaled anesthetic is illustrative. The functional study does not establish a bound pose.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/12960553/"
+  },
+  "competition": {
+    "title": "Rocuronium at a muscle receptor",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "8ESK",
+    "section": "Motor end plate",
+    "explanation": "Rocuronium competes with acetylcholine at the motor end plate. The preceding human receptor shows the natural transmitter. The comparison shows how a blocker occupies a transmitter site.",
+    "evidence": "PDB 8ESK is an electric ray receptor with rocuronium. This nonhuman comparison cannot establish a human pose. The block index belongs to the whole-body model.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ad34ecc7-ff1f-4ee5-a235-e453873d0313"
+  },
+  "depolarization": {
+    "title": "Succinylcholine at a muscle receptor",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "8F6Z",
+    "section": "Motor end plate",
+    "explanation": "Succinylcholine activates muscle nicotinic receptors. Persistent depolarization can prevent further activation of the muscle fibre. Compare the preceding human acetylcholine complex with this drug-bound structure.",
+    "evidence": "PDB 8F6Z is an electric ray receptor with succinylcholine. It illustrates one binding site without predicting the human receptor state or local force.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7d0f0431-e616-49c2-80d8-0752a45428db"
   }
 }

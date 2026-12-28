@@ -38,8 +38,9 @@ for(const [id,ref] of Object.entries<Reference>(compounds)){
   molecules[id]={name:ref.name,...model}
 }
 for(const [id,ref] of Object.entries(proteins) as [string,Selection][]){
-  const raw=await archive(id)
-  const model=structure(id,ref,raw)
+  const entry=ref.pdb??id
+  const raw=await archive(entry)
+  const model=structure(entry,ref,raw)
   if(model.sha256!==ref.sha256)throw Error('Recheck PDB revision '+id)
   structures[id]=model
 }

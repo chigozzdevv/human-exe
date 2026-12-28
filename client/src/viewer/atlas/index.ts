@@ -313,6 +313,7 @@ export function createAtlas(renderer: WebGLRenderer) {
     if(m) {
       include('anatomy-'+body)
       if(m.effect==='diuresis')include('glomerulus')
+      if(m.target==='barrier'){include('brain');include('cortical')}
       if(m.effect==='block'||m.route==='muscular')include('muscle-'+body)
       if(m.effect==='diuresis'||m.route==='oral'||m.site==='kidney')include('renal-'+body)
     }
@@ -555,7 +556,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       const gastric=n===0&&auto&&!auto.inspecting&&action?.site==='gland'&&!action.locked&&
         (med?.effect==='gastric'||observation?.exposure)?
         slides.corpus(a).guided(pose,action.phase,w/h,breathingMotion,observation?.gut?.water??0,action.next==='binding',med?.effect==='gastric'):undefined
-      const resistance=n===0&&auto&&med&&med.effect==='pressure'?
+      const resistance=n===0&&auto&&med&&(med.effect==='pressure'||med.target==='pressure')?
         resistanceVisit(a.vessels!,pose,w/h,med,physiology,breathingMotion):undefined
       return {a,current,frame,pose:resistance?.pose??gastric?.pose??nephron?.pose??pose,nephron,gastric,resistance}
     }
@@ -566,7 +567,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       head?.dispose()
       head=cerebral(get(0)!,brainFrame.a,get(5)?.capillary,get(5)?.cortex?.volume)
     }
-    if(brainFrame&&auto&&observation?.exposure){
+    if(brainFrame&&auto&&(observation?.exposure||med?.target==='barrier')){
       brainFrame.pose=neuralPose(brainFrame.a,brainFrame.pose,w/h,observation,head?.route.tissueSite)
     }
     if (bodyFrame && brainFrame) {

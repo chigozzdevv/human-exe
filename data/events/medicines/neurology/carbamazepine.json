@@ -21,6 +21,22 @@
     "kind": "recorded",
     "recording": "medicines/neurology/carbamazepine.json",
     "primary": "Carbamazepine",
+    "molecular": {
+      "at": "barrier",
+      "scene": "sodium",
+      "readings": [
+        "0-0",
+        "1-0"
+      ],
+      "after": "plasma",
+      "via": [
+        "brain"
+      ],
+      "window": [
+        0.489,
+        0.774
+      ]
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

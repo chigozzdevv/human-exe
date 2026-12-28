@@ -23,6 +23,17 @@
     "kind": "recorded",
     "recording": "medicines/blockers/succinylcholine.json",
     "primary": "Model neuromuscular block",
+    "molecular": {
+      "at": "channel",
+      "scene": "depolarization",
+      "readings": [
+        "0-0"
+      ],
+      "window": [
+        0.552,
+        0.86
+      ]
+    },
     "transport": {
       "route": "injection",
       "effect": "block",

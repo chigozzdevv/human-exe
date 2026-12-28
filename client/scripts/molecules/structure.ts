@@ -2,6 +2,7 @@ import { Vector3 } from 'three'
 import { digest,rounded } from './compound.ts'
 
 export interface Selection {
+  pdb?:string
   name:string
   chains:string[]
   components:string[]

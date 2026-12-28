@@ -210,9 +210,10 @@ export function medicinePose(a:Anatomy,base:Framing,aspect:number,m:Shot,renal?:
 }
 
 export function cranial(reading?:Observation) {
-  const v=reading?.visit
-  const areas=reading?.exposure?.spec.areas
-  if(!areas||!v||!areas.includes('brain'))return 0
+  const medicine=reading?.medicine?.target==='barrier'?reading.medicine:undefined
+  const v=reading?.visit??medicine
+  const areas=reading?.exposure?.spec.areas??[]
+  if(!v||!medicine&&!areas.includes('brain'))return 0
   const near=(site:Site)=>site==='brain'||site==='csf'||site==='barrier'||
     site==='binding'&&['brain','barrier'].includes(areas[areas.indexOf(site)-1])
   if(v.locked)return Number(near(v.site))
@@ -222,7 +223,7 @@ export function cranial(reading?:Observation) {
 }
 
 export function neuralPose(a:Anatomy,base:Framing,aspect:number,reading?:Observation,tissue?:Vector3){
-  const m=reading?.visit
+  const m=reading?.visit??reading?.medicine
   if(!m)return base
   const mx=1/Math.min(1,aspect**.87)
   if(m.site==='csf'){

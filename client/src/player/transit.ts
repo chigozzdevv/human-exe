@@ -31,7 +31,7 @@ export function intestinalPhase(t:number){
   return .31*t+.69*u*u*(3-2*u)
 }
 
-type Visit=Stage & {effect:string}
+type Visit=Stage & {effect:string,target?:string}
 
 export type Inlet='forearm'|'thigh'|'duct'
 export interface Handoff {
@@ -111,7 +111,7 @@ export function transitAt(v:Visit,route?:string):Handoff|undefined{
   }
   const into=(a:number,b:number,weight=1)=>({t:a+(b-a)*p,weight,renal:0})
   const exit=1-smooth(.78,1)
-  const outbound=route?downstream(v):undefined
+  const outbound=route||v.target==='barrier'?downstream(v):undefined
   if(outbound)return outbound
   const sample=plasmaInlet(v)
   if(sample&&p<sample+.155){
@@ -139,8 +139,8 @@ export function transitAt(v:Visit,route?:string):Handoff|undefined{
       const start=from==='vein'?.214:from==='portal'?.059:.143
       return into(start,end,include*leave)
     }
-    if(from==='skin'||from==='duct'||from==='muscle'||from==='infusion'){
-      const region=from==='duct'?'duct':from==='muscle'||route==='injection'?'thigh':'forearm'
+    if(from==='skin'||from==='duct'||from==='muscle'||from==='junction'||from==='infusion'){
+      const region=from==='duct'?'duct':from==='muscle'||from==='junction'||route==='injection'?'thigh':'forearm'
       const arrival=next==='lungs'?.58:.376
       const t=.223+(end-.223)*Math.max(0,(p-arrival)/(1-arrival))
       return {t,weight:smooth(.002,.103)*leave,renal:0,entry:{region,progress:Math.min(1,p/arrival)}}
@@ -149,13 +149,15 @@ export function transitAt(v:Visit,route?:string):Handoff|undefined{
     if(next==='lungs'||next==='artery'||next==='kidney'||next==='plasma')return into(.223,end,include)
   }
   if(site==='lungs'&&from==='heart')return into(pulmonary,returning,next==='artery'||next==='plasma'?1:exit)
-  if(v.effect==='pressure'){
-    if(site==='artery'&&from==='heart')
-      return {t:outflow+(.699-outflow)*smooth(0,.31),weight:1,renal:0,brachial:smooth(.31,.794)}
+  if(v.effect==='pressure'||v.target==='pressure'){
+    if(site==='artery'&&(from==='heart'||from==='lungs')){
+      const start=from==='lungs'?returning:outflow
+      return {t:start+(.699-start)*smooth(0,.31),weight:1,renal:0,brachial:smooth(.31,.794)}
+    }
     if(site==='binding'||site==='pressure')return {t:.699,weight:1,renal:0,brachial:1}
-    if(site==='body'&&from==='pressure')return {t:.699,weight:1-smooth(.073,.863),renal:0,brachial:1}
+    if((site==='body'||site==='heart')&&from==='pressure')return {t:.699,weight:1-smooth(.073,.863),renal:0,brachial:1}
   }
-  if(site==='artery'&&(from==='lungs'||from==='heart'))return into(from==='heart'?outflow:returning,.699,next==='kidney'||next==='plasma'||route&&next==='brain'?1:exit)
+  if(site==='artery'&&(from==='lungs'||from==='heart'))return into(from==='heart'?outflow:returning,.699,next==='kidney'||next==='plasma'||(route||v.target==='barrier')&&next==='brain'?1:exit)
   if(site==='stomach'&&from==='heart'&&next==='gland'&&v.effect==='gastric')
     return {t:.699,weight:1-smooth(.825,1),renal:0,gastric:p}
   if(site==='kidney'&&(from==='artery'||from==='heart'))return {t:.699,weight:1-smooth(.59,.989),renal:smooth(0,.87)}

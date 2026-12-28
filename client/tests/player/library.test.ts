@@ -230,9 +230,11 @@ test('each recording enters and leaves the vascular camera on the same branch',(
   }
   assert.equal(arms.size,59)
   assert.equal(runs.size,67)
-  assert.equal(onward.size,30)
+  assert.equal(onward.size,31)
   assert.ok(returns.has('vitamin-c/1'))
-  assert.equal(returns.size,35)
+  assert.equal(returns.size,36)
+  assert.ok(returns.has('carbamazepine/0'))
+  assert.ok(returns.has('lansoprazole/1'))
   assert.deepEqual([...destinations].sort(),['artery','brain','heart','kidney','liver','lungs','muscle','pancreas'])
   for(const id of ['ondansetron','ciprofloxacin','pralidoxime','losartan','furosemide'])assert.ok(routed.has(id))
 })

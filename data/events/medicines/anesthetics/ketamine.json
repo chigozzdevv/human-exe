@@ -19,6 +19,19 @@
     "kind": "recorded",
     "recording": "medicines/anesthetics/ketamine.json",
     "primary": "Mean arterial pressure",
+    "molecular": {
+      "at": "barrier",
+      "scene": "nmda",
+      "readings": [
+        "0-0",
+        "1-0"
+      ],
+      "after": "brain",
+      "window": [
+        0.482,
+        0.791
+      ]
+    },
     "transport": {
       "route": "injection",
       "effect": "sedation"

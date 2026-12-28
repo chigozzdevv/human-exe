@@ -9,6 +9,7 @@ import type { Selection } from '../molecular/program.ts'
 import { sequence, type Visit } from './sequence.ts'
 
 export type Medicine=Samples & Visit & Binding & {
+  target?:string
   microscope?:boolean
   label:string
   binding?:BindingSite
@@ -74,7 +75,7 @@ export function describe(m:Medicine):[string,string]{
         (route==='reversal'?'This run also includes earlier fentanyl. ':'')+'The archived intervention starts at '+m.before+' s. The vena cava reads '+value('venous')+'.']
       return [route==='infusion'?'Infusion · Vena cava':'Injection · Vena cava','The recorded venous concentration is '+value('venous')+'. This view starts at the central vein. The archive does not locate a needle in a limb.']
     case 'artery':
-      if(effect==='pressure'&&v.arterial!=null&&!m.locked&&m.phase>.421)
+      if((effect==='pressure'||m.target==='pressure')&&v.arterial!=null&&!m.locked&&m.phase>.421)
         return [m.phase>.79?'Forearm arteriole':'Left arm · Arterial supply',
           'The branch carries the modeled arterial signal into forearm muscle. The arterial sample is '+value('arterial')+'. No separate arm concentration was measured.']
       return v.arterial!=null?['Aorta · '+value('arterial'),'The arterial sample is '+value('arterial')+'. The color inside each vessel follows the recorded regions and estimated transit between them.']:
@@ -95,6 +96,8 @@ export function describe(m:Medicine):[string,string]{
         (route==='inhaled'?'The input is inhaled. ':'')+(v.tidal!=null?'The recording gives '+fmt(v.tidal)+' mL per breath. ':'')+
         (v.lungL!=null?'Left and right lung vessels carry '+value('lungL')+' and '+value('lungR')+'.':'The lungs connect the two sides of the heart.')+
         (route==='reversal'?' The recording includes fentanyl before naloxone.':'')]
+    case 'barrier':
+      return ['Cerebral capillary · '+value('brain'),'The recorded value describes blood in the brain. The capillary wall, supporting cells and molecular target are structural references. The study gives no local flux, tissue concentration or receptor occupancy.']
     case 'brain':
       return ['Brain vessels · '+value('brain'),'This is a vascular concentration of '+value('brain')+'.'+
         (v.sedation!=null?' The model sedation index is '+fmt(v.sedation)+'.':'')+' The sample does not measure brain tissue or consciousness.']
@@ -128,6 +131,7 @@ export function describe(m:Medicine):[string,string]{
       return ['Acetylcholine · 9DMH','A human muscle receptor with two acetylcholine molecules bound, in an archived structure. The bound molecules are the natural transmitter. No drug occupancy is measured.']
     case 'muscle':
     case 'junction':
+      if(site==='junction'&&effect!=='block')return ['Motor end plate','A motor neuron releases acetylcholine at a muscle fibre. The recording measures muscle vessels and plasma. The synapse shows reference activity without a measured change in transmission.']
       if(effect==='block'){
         const action=m.mechanism==='depolarizing'?'Persistent depolarization impairs further activation.':'Competitive antagonism limits acetylcholine signalling.'
         return ['Motor block · '+pc(v.block),action+' The recording supplies a whole-body block index of '+fmt(v.block)+'. The cyan muscle signal illustrates transmission. Receptor counts and local force are unavailable.']
@@ -161,7 +165,7 @@ export function pharmacology(run:RecordedRun,file:string,id:string,label:string,
     const i=frame.row,j=Math.min(run.time.length-1,i+1)
     const u=i===j?0:(frame.source-run.time[i])/(run.time[j]-run.time[i])
     const control=Object.fromEntries(Object.entries(controls).map(([key,lines])=>[key,lines[i]+u*(lines[j]-lines[i])]))
-    const medicine:Medicine={...values,...spec,...select(progress,inspection),label:spec.analyte??label,binding,control,before:p.start,introduced:frame.source>=p.start}
+    const medicine:Medicine={...values,...spec,target:extension?.at,...select(progress,inspection),label:spec.analyte??label,binding,control,before:p.start,introduced:frame.source>=p.start}
     const [cue,detail]=describe(medicine)
     last=frame
     const gut=p.oral?delivery({route:values.at.pellets!=null?'capsule':'tablet'},

@@ -19,6 +19,18 @@
     "kind": "recorded",
     "recording": "medicines/antidotes/pralidoxime.json",
     "primary": "Plasma pralidoxime",
+    "molecular": {
+      "at": "junction",
+      "scene": "cholinesterase",
+      "readings": [
+        "0-0"
+      ],
+      "after": "muscle",
+      "window": [
+        0.383,
+        0.743
+      ]
+    },
     "transport": {
       "route": "muscular",
       "effect": "exposure"

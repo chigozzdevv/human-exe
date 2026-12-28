@@ -384,5 +384,396 @@
     "center": "A.TYR183.OH",
     "radius": 5.3,
     "sha256": "ccd95d04a44d58bafa7bdebcf8e6030218b876a7b08573c275842e489dcce66c"
+  },
+  "8S9C": {
+    "name": "Human NaV1.7 with carbamazepine",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "I.N6W"
+    ],
+    "membrane": {
+      "source": "Q15858",
+      "chain": "A",
+      "spans": [
+        [
+          126,
+          145
+        ],
+        [
+          151,
+          172
+        ],
+        [
+          186,
+          204
+        ],
+        [
+          211,
+          227
+        ],
+        [
+          242,
+          267
+        ],
+        [
+          377,
+          402
+        ],
+        [
+          746,
+          762
+        ],
+        [
+          772,
+          796
+        ],
+        [
+          806,
+          822
+        ],
+        [
+          832,
+          848
+        ],
+        [
+          866,
+          888
+        ],
+        [
+          941,
+          967
+        ],
+        [
+          1188,
+          1212
+        ],
+        [
+          1225,
+          1250
+        ],
+        [
+          1253,
+          1278
+        ],
+        [
+          1288,
+          1304
+        ],
+        [
+          1318,
+          1342
+        ],
+        [
+          1432,
+          1457
+        ],
+        [
+          1515,
+          1534
+        ],
+        [
+          1546,
+          1567
+        ],
+        [
+          1577,
+          1598
+        ],
+        [
+          1608,
+          1627
+        ],
+        [
+          1641,
+          1663
+        ],
+        [
+          1734,
+          1759
+        ]
+      ]
+    },
+    "radius": 5.3,
+    "sha256": "6981c03ad4dab7b445b38afc441c1f3e9ceff0e62cc5da68cd04de476806daa9"
+  },
+  "7YMH": {
+    "name": "Human α1A adrenoceptor with noradrenaline",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "D.E5E"
+    ],
+    "membrane": {
+      "source": "P35348",
+      "chain": "A",
+      "spans": [
+        [
+          52,
+          75
+        ],
+        [
+          89,
+          112
+        ],
+        [
+          124,
+          146
+        ],
+        [
+          168,
+          191
+        ],
+        [
+          206,
+          229
+        ],
+        [
+          376,
+          399
+        ],
+        [
+          408,
+          431
+        ]
+      ]
+    },
+    "radius": 5.3,
+    "sha256": "3eaf84a5a3d6fdb0841e54f20712d0d147b576e5b1e440f8483b74693534d3b3"
+  },
+  "9XB1": {
+    "name": "Human V1a vasopressin receptor",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.ASP112.OD1",
+    "membrane": {
+      "source": "P37288",
+      "chain": "A",
+      "spans": [
+        [
+          21,
+          44
+        ],
+        [
+          57,
+          78
+        ],
+        [
+          94,
+          115
+        ],
+        [
+          137,
+          158
+        ],
+        [
+          187,
+          207
+        ],
+        [
+          262,
+          281
+        ],
+        [
+          300,
+          319
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "4ca6573e6abe34f756b95ac25b95bd2a5b5b29d6895e5b538839760ff0fb813f"
+  },
+  "6D6U": {
+    "name": "Human GABA-A receptor",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "components": [],
+    "center": "D.THR207.OG1",
+    "membrane": {
+      "source": "P47870",
+      "chain": "A",
+      "spans": [
+        [
+          218,
+          238
+        ],
+        [
+          249,
+          268
+        ],
+        [
+          287,
+          307
+        ],
+        [
+          320,
+          340
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "bb8dcfee6ca994b9a389ae49ba1508755d638210bdd3d126b0d436e013c86845"
+  },
+  "7EU7": {
+    "name": "Human NMDA receptor with S-ketamine",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "components": [
+      "GA.JC9"
+    ],
+    "membrane": {
+      "source": "Q05586",
+      "chain": "A",
+      "spans": [
+        [
+          560,
+          580
+        ],
+        [
+          628,
+          648
+        ],
+        [
+          812,
+          835
+        ]
+      ]
+    },
+    "radius": 5.3,
+    "sha256": "7bbee15dff41f25e3f753d85fe9b3b4979d03870e6664f229887dad2ae241aab"
+  },
+  "8ESK": {
+    "name": "Electric ray muscle receptor with rocuronium",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "components": [
+      "K.RBR"
+    ],
+    "membrane": {
+      "source": "P02710",
+      "chain": "A",
+      "spans": [
+        [
+          211,
+          235
+        ],
+        [
+          243,
+          261
+        ],
+        [
+          277,
+          296
+        ],
+        [
+          409,
+          427
+        ]
+      ]
+    },
+    "radius": 5.3,
+    "sha256": "54fdf5860843d66ad362ac1e677f1cc9afec32a17edbc25e396747b8c10dabb2"
+  },
+  "8F6Z": {
+    "name": "Electric ray muscle receptor with succinylcholine",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "components": [
+      "L.SCK"
+    ],
+    "membrane": {
+      "source": "P02710",
+      "chain": "A",
+      "spans": [
+        [
+          211,
+          235
+        ],
+        [
+          243,
+          261
+        ],
+        [
+          277,
+          296
+        ],
+        [
+          409,
+          427
+        ]
+      ]
+    },
+    "radius": 5.3,
+    "sha256": "a7dc2434187f7f0bbf930f031b90f886e5b7eacf33192c9a76ec31cb4a9331cc"
+  },
+  "4EY4": {
+    "name": "Human acetylcholinesterase",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.SER203.OG",
+    "radius": 8.1,
+    "sha256": "9569408a4f5e398b65938fd15b5120d6bc6188e9a3ec261967b77ed882efa39f"
+  },
+  "6D6U-TM": {
+    "pdb": "6D6U",
+    "name": "Human GABA-A receptor, α1 transmembrane helix 2",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "components": [],
+    "center": "B.SER270.OG",
+    "membrane": {
+      "source": "P47870",
+      "chain": "A",
+      "spans": [
+        [
+          218,
+          238
+        ],
+        [
+          249,
+          268
+        ],
+        [
+          287,
+          307
+        ],
+        [
+          320,
+          340
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "bb8dcfee6ca994b9a389ae49ba1508755d638210bdd3d126b0d436e013c86845"
   }
 }

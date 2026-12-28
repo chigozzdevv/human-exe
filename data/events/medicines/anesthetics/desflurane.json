@@ -19,6 +19,19 @@
     "kind": "recorded",
     "recording": "medicines/anesthetics/desflurane.json",
     "primary": "Plasma desflurane",
+    "molecular": {
+      "at": "barrier",
+      "scene": "volatile",
+      "readings": [
+        "0-0",
+        "1-0"
+      ],
+      "after": "brain",
+      "window": [
+        0.482,
+        0.791
+      ]
+    },
     "transport": {
       "route": "inhaled",
       "effect": "sedation"

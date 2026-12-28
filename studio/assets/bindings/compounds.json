@@ -131,5 +131,30 @@
     "cid": 1549000,
     "name": "Levocetirizine",
     "sha256": "2874493153cd41ae0c6c0f8d0adf54fcfcfba1e0ba3546f1d22dff21771006e2"
+  },
+  "phenylephrine": {
+    "cid": 6041,
+    "name": "Phenylephrine",
+    "sha256": "26a72c9244eace46beddcd9536535a27dcd256fe33e0b057ceb51069feae9ef3"
+  },
+  "pralidoxime": {
+    "cid": 135398747,
+    "name": "Pralidoxime",
+    "sha256": "b358b6ae57969668a9fe429d4c2aacf8bcd4c10f9332ec13edccc8af210a1226"
+  },
+  "midazolam": {
+    "cid": 4192,
+    "name": "Midazolam",
+    "sha256": "f06334a26a18328a4ca9094cc76d3d4b4e60eccf53a8ef1a6ef7a40d003d52d8"
+  },
+  "lorazepam": {
+    "cid": 3958,
+    "name": "Lorazepam",
+    "sha256": "3c3477cf125c49e2d77ce559a7ee1cd0994318a0dfddd28289526d79e1aa9fce"
+  },
+  "desflurane": {
+    "cid": 42113,
+    "name": "Desflurane",
+    "sha256": "200b76d789731268054a76ecc7678509c21baf88a2fe5d00890dfa0761135ac3"
   }
 }

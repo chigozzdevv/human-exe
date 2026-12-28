@@ -19,6 +19,19 @@
     "kind": "recorded",
     "recording": "medicines/anesthetics/lorazepam.json",
     "primary": "Plasma lorazepam",
+    "molecular": {
+      "at": "barrier",
+      "scene": "inhibition",
+      "readings": [
+        "0-0",
+        "1-0"
+      ],
+      "after": "brain",
+      "window": [
+        0.482,
+        0.791
+      ]
+    },
     "transport": {
       "route": "injection",
       "effect": "sedation"

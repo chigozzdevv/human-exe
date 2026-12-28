@@ -75,7 +75,7 @@ export function junction() {
   s.scene.add(cargo.points,impulse.points)
   const target=point(),q=point()
   function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,m:Medicine,phase:number,clock:number){
-    const response=transmission(m.at.block)
+    const response=m.effect==='block'?transmission(m.at.block):1
     const travel=fraction(clock*.92)
     const h=renderer.domElement.height,d=renderer.getPixelRatio()
     const reached=m.strength.muscle

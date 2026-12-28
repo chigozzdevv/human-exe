@@ -19,6 +19,18 @@
     "kind": "recorded",
     "recording": "medicines/emergency/phenylephrine.json",
     "primary": "Heart rate",
+    "molecular": {
+      "at": "pressure",
+      "scene": "alpha",
+      "readings": [
+        "0-0",
+        "1-0"
+      ],
+      "window": [
+        0.324,
+        0.665
+      ]
+    },
     "scene": {
       "type": "thorax",
       "organs": [

@@ -19,7 +19,7 @@ function specimen(step:Specimen) {
   const front=backbone.reduce((z,p)=>Math.max(z,p.z),0)+16
   const surroundings=fluid(s,script.environment,radius+pivot.length())
   const boundary=structure.membrane&&leafletField(s,backbone,structure.membrane.offset)
-  const display=fold(s,structure,space)
+  const display=fold(s,structure,space,script.omitLigand)
   const compare=specimens(s,script,front)
   const center=point(),direction=point()
   function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,step:Molecular){
@@ -29,7 +29,7 @@ function specimen(step:Specimen) {
     const broad=radius*2.39*(4.7**(1-approach))
     const close=Math.max(12,Math.min(26,reach*1.67))
     center.copy(pivot).multiplyScalar(1-detail)
-    const focus=ease(t,.293,.364)*(1-ease(t,.397,.476))*(structure.count ? .52 : .15)
+    const focus=ease(t,.293,.364)*(1-ease(t,.397,.476))*(structure.count&&!script.omitLigand ? .52 : .15)
     const aspect=renderer.domElement.clientWidth/renderer.domElement.clientHeight
     const span=compare(t,center,broad*(close/broad)**detail*(1-focus))/Math.min(1,aspect**.36)
     const yaw=.39*Math.sin(6.28*t-.82),pitch=.145*Math.cos(t*8)

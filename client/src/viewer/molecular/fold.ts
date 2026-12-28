@@ -24,7 +24,7 @@ export function proteinSpace(model:Protein) {
   return {positions,pivot,chain,backbone,radius,reach}
 }
 
-export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>) {
+export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>,omitLigand=false) {
   const {positions,chain,reach}=space
   const eye={value:forward.clone()},aperture={value:0}
   const common='uniform vec3 eye; uniform float aperture; varying vec3 anchor;'
@@ -57,7 +57,7 @@ export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>
   for(const [i,path] of chain.entries())s.put(ribbon(path),material[i%material.length])
   const wall=atoms(s,model,positions,0x467b8b,model.count,positions.length,{common,vertex,fragment:clip})
   Object.assign(wall.material.uniforms,uniforms)
-  if(model.count)atoms(s,model,positions,0xe7a452,0,model.count)
+  if(model.count&&!omitLigand)atoms(s,model,positions,0xe7a452,0,model.count)
   const contacts=s.group(5*model.contacts.length,s.membrane(0xeac786,.056,1,.65,{
     color:'color+=vec3(.32,.28,.185);',
   }),new SphereGeometry(1,9,6))
@@ -68,7 +68,7 @@ export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>
   return (direction:Vector3,cut:number)=>{
     eye.value.copy(direction)
     aperture.value=cut
-    contacts.mesh.visible=cut>.47
+    contacts.mesh.visible=!omitLigand&&cut>.47
     wall.root.visible=cut>.008
   }
 }

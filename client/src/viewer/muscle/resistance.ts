@@ -16,10 +16,10 @@ import { muscleScale,resistanceRadius } from './connection.ts'
 export const mediaRadius=resistanceRadius+2.8
 
 export function resistanceVisit(net:VascularModel,base:Framing,aspect:number,m:Medicine,vital:Vitals,motion:RespiratoryPose){
-  if(m.effect!=='pressure')return
+  if(m.effect!=='pressure'&&m.target!=='pressure')return
   const {site,phase:t,locked}=m
   const entering=site==='artery'&&!locked
-  const leaving=site==='body'&&m.from==='pressure'&&!locked
+  const leaving=(site==='body'||site==='heart')&&m.from==='pressure'&&!locked
   if(!entering&&!leaving&&site!=='binding'&&site!=='pressure')return
   const supply=circuitPath(net,'brachial').muscle!
   const {segment}=supply.afferent
@@ -33,7 +33,8 @@ export function resistanceVisit(net:VascularModel,base:Framing,aspect:number,m:M
   const locate=approach(base,motion.point(tracker),approachSpan,arrive)
   const binding=site==='binding'
   const pressure=site==='pressure'
-  const turn=binding?(locked?1:ease(t,0,.212)):pressure?(locked?1:1-ease(t,.765,1)):0
+  const initial=m.from==='artery'&&!locked?ease(t,0,.205):1
+  const turn=binding?(locked?1:ease(t,0,.212)):pressure?(locked?1:initial*(1-ease(t,.765,1))):0
   const timing=binding?(locked?1:ease(t,.29,.703)):pressure&&!locked&&m.from==='binding'?1-ease(t,.071,.372):0
   const focus=binding?(locked?1:ease(t,.677,.861)):pressure&&!locked&&m.from==='binding'?1-ease(t,0,.103):0
   const changes=pulse(m.at.systolic,m.at.diastolic,vital.heart.pressure[6])
@@ -45,7 +46,7 @@ export function resistanceVisit(net:VascularModel,base:Framing,aspect:number,m:M
   const span=(129-29*Math.sin(phase*Math.PI))*muscleScale/Math.min(1,aspect**.83)
   const close=approach(locate,home,span,turn)
   const frame=orientation(close,segment.world,-.19+.33*phase,.087+.036*turn,ease(zoom,.033,.955))
-  const opening=locked?1:binding?ease(t,.126,.287):pressure?1-ease(t,.666,.806):0
+  const opening=locked?1:binding?ease(t,.126,.287):pressure?initial*(1-ease(t,.666,.806)):0
   const weight=Math.max(ease(turn,.88,1),1-ease(close.span*Math.max(1,aspect),.000302,.000593))
   const receptor=m.binding?.membrane?m.binding:undefined
   if(!receptor||(!timing&&(!binding||t<=.19)))return {pose:frame,supply,segment,weight,delta,opening,changes,focus,zoom}
