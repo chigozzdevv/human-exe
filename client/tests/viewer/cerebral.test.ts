@@ -242,13 +242,37 @@ test('the vessel, contact and neuron share micrometre coordinates through all re
       const [hit]=ray.intersectObject(new Mesh(g,m))
       assert.ok(hit.point.distanceTo(cellSurface)<.018)
     }
-    assert.ok(cell.contacts.some(c=>c.id==='50564751'))
     assert.ok(Math.abs(cell.pre.distanceTo(cell.post)-.088)<1e-7)
-    for(const [layer,point] of [['postsynaptic',cell.post],['bouton',cell.pre]] as const){
-      ray.ray.origin.copy(cell.contact)
-      ray.ray.direction.subVectors(point,cell.contact).normalize()
-      const [hit]=ray.intersectObject(new Mesh(cell.layers.get(layer)!,m))
-      assert.ok(hit&&hit.distance<.078)
+    for(const [type,id,kind,pre,post] of [
+      ['inhibitory','50564751',1,'bouton','postsynaptic'],
+      ['excitatory','171524737',2,'excitatoryBouton','excitatoryTarget'],
+    ] as const){
+      const pair=cell.junctions[type]
+      assert.equal(pair.id,id)
+      assert.equal(cell.contacts.find(c=>c.id===id)?.kind,kind)
+      for(const [layer,point] of [[post,pair.post],[pre,pair.pre]] as const){
+        ray.ray.origin.copy(pair.contact)
+        ray.ray.direction.subVectors(point,pair.contact).normalize()
+        const [hit]=ray.intersectObject(new Mesh(cell.layers.get(layer)!,m))
+        assert.ok(hit&&hit.distance<.078,layer)
+      }
+    }
+    for(const type of ['inhibitory','excitatory','neuron'] as const){
+      const {center,width,texture}=cell.images[type]
+      const offset=center.clone().sub(type==='neuron'?cellSurface:cell.junctions[type].contact)
+      assert.ok(Math.abs(offset.x)<.0041&&Math.abs(offset.y)<.0041&&Math.abs(offset.z)<.0166,type)
+      const {width:n,data}=texture.image
+      assert.ok(data instanceof Uint8Array)
+      assert.equal(n,640)
+      assert.equal(width/n,.004)
+      let pre=0,post=0
+      const gray=new Set<number>()
+      for(let i=0;i<data.length;i+=4){
+        gray.add(data[i])
+        if(data[i+1])pre++
+        if(data[i+2])post++
+      }
+      assert.ok(gray.size>220&&post>1200&&pre>=(type==='neuron'?0:1200),type)
     }
   } finally {cell.dispose();m.dispose()}
 })

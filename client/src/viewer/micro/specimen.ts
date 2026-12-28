@@ -1,5 +1,6 @@
 import { Box3,BufferAttribute,type BufferGeometry,Mesh,Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { micrographs } from './micrograph.ts'
 import { scan } from '../flow/scan.ts'
 import { tissuePath } from '../flow/cortex.ts'
 import { unpack } from '../geometry.ts'
@@ -15,27 +16,33 @@ export async function specimen(tissue:ArrayBuffer,encoded:(id:string)=>string|un
     geometry.computeBoundingSphere()
     return geometry
   }
-  const [full,fine,{scene}]=await Promise.all([cell('neuron'),cell('detail'),new GLTFLoader().parseAsync(tissue,'')])
+  const [full,fine,{scene,parser}]=await Promise.all([cell('neuron'),cell('detail'),new GLTFLoader().parseAsync(tissue,'')])
+  const images=await micrographs(parser,scene.userData.anchor,scene.userData.sections)
   const layers=new Map<string,BufferGeometry>()
-  const {neuron,site,contacts,routes}=scene.userData as {neuron:number,site:Contact,contacts:Contact[],routes:number[][][]}
-  if(neuron!==751294744||!contacts?.length||!site||!routes?.length)throw Error('Incomplete cortical reference')
+  const {neuron,site,excitatory,contacts,routes}=scene.userData as {neuron:number,site:Contact,excitatory:Contact,contacts:Contact[],routes:number[][][]}
+  if(neuron!==751294744||!contacts?.length||site?.kind!==1||excitatory?.kind!==2||!routes?.length)throw Error('Incomplete cortical reference')
   for(const item of scene.children)if(item instanceof Mesh) {
     if(layers.has(item.name))throw Error('Duplicate cortical surface')
     layers.set(item.name,item.geometry)
     item.geometry.computeVertexNormals()
     item.material.dispose()
   }
-  for(const layer of ['somata','foot','astrocytes','dendrites','axons','myelin','afferent','bouton','postsynaptic'])
+  for(const layer of ['somata','foot','astrocytes','dendrites','axons','myelin','afferent','bouton','postsynaptic','excitatoryAxon','excitatoryBouton','excitatoryTarget'])
     if(!layers.has(layer))throw Error('Missing cortical surface '+layer)
-  const pre=new Vector3().fromArray(site.pre),post=new Vector3().fromArray(site.post)
-  const contact=post.clone().lerp(pre,.5)
+  function pair({id,pre:a,post:b}:Contact){
+    const pre=new Vector3().fromArray(a),post=new Vector3().fromArray(b)
+    return {id,pre,post,contact:post.clone().lerp(pre,.5)}
+  }
+  const junctions={inhibitory:pair(site),excitatory:pair(excitatory)}
+  const {pre,post,contact}=junctions.inhibitory
   const box=new Box3().setFromCenterAndSize(contact,new Vector3(1.3,1.42,1.35))
   const volume=field&&scan(field)
   const dispose=()=>{
     volume?.dispose()
+    for(const {texture} of Object.values(images))texture.dispose()
     for(const g of layers.values())g.dispose()
     full.dispose()
     fine.dispose()
   }
-  return {full,fine,volume,layers,pre,post,contact,contacts,box,dispose,routes:routes.map(tissuePath)}
+  return {full,fine,volume,layers,images,junctions,pre,post,contact,contacts,box,dispose,routes:routes.map(tissuePath)}
 }

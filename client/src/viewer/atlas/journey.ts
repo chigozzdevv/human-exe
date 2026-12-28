@@ -100,7 +100,7 @@ export function registerHead(start: Framing,end: Framing,head: Vector3,cortex: V
 
 export function tourDepth(frame: Pick<Frame,'view'|'progress'|'inspecting'>) {
   const { view,progress:p,inspecting } = frame
-  if (view === 'receptor' || view === 'adenosine' || view === 'surface'|| view==='barrier'||view==='synapse') return 5
+  if (view === 'receptor' || view === 'adenosine' || view === 'surface'|| view==='barrier'||view==='synapse'||view==='micrograph') return 5
   if (inspecting) return view === 'cell' ? 5 : view === 'brain' ? 1 : 0
   if (view === 'blood') return ease(p,headward,1)
   if (view === 'brain') return 1+3.1*ease(p,.14,1)

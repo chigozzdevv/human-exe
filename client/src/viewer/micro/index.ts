@@ -240,6 +240,11 @@ export function microscope(renderer:WebGLRenderer) {
       const binding=m?.binding??reading.binding
       const d=reading.exposure
       let previous:Render|undefined
+      if(m&&micro.under==='barrier'&&cortical?.capillary){
+        const blood=local(m,edgeIndex('lBrain','lDrain'),.5)
+        const signal={strength:blood.parent,product:blood.product,tissue:0,net:null}
+        previous=out=>cerebral(cortical).draw(renderer,out,frame,signal,.65,clock,reading.cortical)
+      }
       if(reading.axis){
         const axis=reading.axis
         if(site==='steroid' && axis.matched){
@@ -289,7 +294,7 @@ export function microscope(renderer:WebGLRenderer) {
         if(site==='barrier'&&cortical?.capillary) {
           const blood=reading.colorant&&local(reading.colorant,edgeIndex('lBrain','lDrain'),.5)
           const signal=tissueSignal(d,blood)
-          return select(weight,out=>cerebral(cortical).draw(renderer,out,frame,signal,phase,clock))
+          return select(weight,out=>cerebral(cortical).draw(renderer,out,frame,signal,phase,clock,reading.cortical))
         }
       }
       if(site==='lacteal'&&a.digestive&&reading.gut){
@@ -328,7 +333,7 @@ export function microscope(renderer:WebGLRenderer) {
       if(site==='barrier'&&cortical?.capillary){
         const blood=local(m,edgeIndex('lBrain','lDrain'),.5)
         const signal={strength:blood.parent,product:blood.product,tissue:0,net:null}
-        return select(weight,out=>cerebral(cortical).draw(renderer,out,frame,signal,phase,clock))
+        return select(weight,out=>cerebral(cortical).draw(renderer,out,frame,signal,phase,clock,reading.cortical))
       }
       if(site==='junction'){
         motor??=junction()

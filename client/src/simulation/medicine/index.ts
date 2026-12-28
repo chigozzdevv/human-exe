@@ -142,11 +142,11 @@ export function describe(m:Medicine):[string,string]{
   }
 }
 
-export function pharmacology(run:RecordedRun,file:string,id:string,label:string,spec:Binding,key?:string,extension?:Selection):Depiction {
+export function pharmacology(run:RecordedRun,file:string,id:string,label:string,spec:Binding,key?:string,extension?:Selection,cortical=false):Depiction {
   const p=profile(run,file,id,spec)
   const binding=bindingSite(key)
   if(binding && binding.name!==(spec.analyte??label)) throw Error('Incorrect binding partner for '+label)
-  const {select,timing,places,sections,targets}=sequence(spec,p,binding!=null,extension)
+  const {select,timing,places,sections,targets}=sequence(spec,p,binding!=null,extension,cortical)
   if(binding?.membrane?.source==='P31639')places.binding='SGLT2'
   const body=drive(p,timing)
   const controls:Record<string,number[]>={}

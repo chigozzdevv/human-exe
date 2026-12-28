@@ -2,7 +2,9 @@ import { Euler, Matrix4,type OrthographicCamera,type Vector3,SphereGeometry, typ
 import type { Anatomy } from '../atlas/assets.ts'
 import { liningMesh } from './lining.ts'
 import type { Frame } from '#player'
-import { capillary } from '../flow/cortex.ts'
+import type { CorticalView } from '../../simulation/molecular/cortex.ts'
+import { sections } from './micrograph.ts'
+import { capillary,cellSurface } from '../flow/cortex.ts'
 import { suspension,scatter,seed } from '../flow/particles.ts'
 import { corpuscles } from './corpuscle.ts'
 import { surround } from './glia.ts'
@@ -46,6 +48,28 @@ export function bridgeCamera(sample:Sample,aspect:number,phase:number):Framing {
     yaw:Math.atan2(front.x,front.z)-.12,pitch:Math.asin(front.y)-.11}
   const zoom=approach(initial,capillary,6.38/Math.min(1,aspect**.48),ease(phase,.06,.44),initial.yaw+.13,initial.pitch+.04)
   return approach(zoom,capillary,27/Math.min(1,aspect**.46),ease(phase,.44,.82),2.635,.429)
+}
+
+export function neuronCamera(start:Framing,cortex:NonNullable<Anatomy['cortex']>,aspect:number,leg:CorticalView){
+  const {target,phase}=leg
+  const portrait=1/Math.min(1,aspect**.62)
+  const middle=capillary.clone().lerp(cellSurface,.63)
+  const wide=approach(start,middle,36.8*portrait,ease(phase,0,.373),2.72,.34)
+  const t=ease(phase,.35,.702)
+  const focus=ease(phase,.735,.973)
+  const plane=cortex.images[target==='terminal'?'inhibitory':target]
+  const micrograph=(pose:Framing,roll=0)=>{
+    const magnified=approach(pose,plane.center,.69*portrait,focus,Math.PI,0)
+    return {...magnified,roll}
+  }
+  if(target==='neuron')return micrograph(approach(wide,cellSurface,3.75*portrait,t,1.987,.71))
+  const {pre,post,contact}=cortex.junctions[target==='excitatory'?'excitatory':'inhibitory']
+  const normal=pre.clone().sub(post).normalize()
+  const center=target==='terminal'?contact.clone().addScaledVector(normal,.12):contact
+  const angle=Math.atan2(normal.y,-normal.x)+(target==='terminal'?1:-1)*Math.PI/2
+  const orbit=Math.sign(normal.x)*.64*ease(phase,.39,.59)*(1-ease(phase,.64,.887))
+  const roll=Math.atan2(Math.sin(angle),Math.cos(angle))*ease(phase,.478,.745)
+  return micrograph(approach(wide,center,(target==='terminal'?2.06:1.53)*portrait,t,Math.PI-orbit,.064),roll)
 }
 
 export function barrier(sample:Sample,a:Anatomy){
@@ -137,25 +161,29 @@ export function barrier(sample:Sample,a:Anatomy){
     }
   }
   const tissueView=surround(s,sample,a,bed)
+  const slices=a.cortex&&sections(s,a.cortex.images)
   const blood=corpuscles(s,sample)
   const dust=suspension(170)
   s.scene.add(dust.points)
-  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,signal:CorticalSignal,phase:number,clock:number) {
+  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,signal:CorticalSignal,phase:number,clock:number,leg?:CorticalView) {
     const {clientWidth:w,clientHeight:h}=renderer.domElement
-    const base=bridgeCamera(sample,w/h,phase)
-    tissueView(base.span/frame.pose.zoom)
+    const entry=bridgeCamera(sample,w/h,phase)
+    const base=leg&&a.cortex?neuronCamera(entry,a.cortex,w/h,leg):entry
+    tissueView(base.span/frame.pose.zoom,false,leg?.target,leg?.phase)
+    slices?.update(leg?.target,leg?.phase)
     blood.update(clock)
-    dust.begin(renderer.domElement.height,renderer.getPixelRatio(),0,29)
+    dust.begin(renderer.domElement.height,renderer.getPixelRatio(),0,29,1-ease(leg?.phase??0,.396,.74))
     corticalFlow(sample,clock,signal,(p,d,a,k)=>dust.add(p,d*(.23+.33*ease(phase,.64,.93)),a,k))
     dust.end()
     s.parallel(renderer,out,frame,base)
   }
-  function mounted(renderer:WebGLRenderer,out:WebGLRenderTarget|null,camera:OrthographicCamera,clock:number,contact=false) {
+  function mounted(renderer:WebGLRenderer,out:WebGLRenderTarget|null,camera:OrthographicCamera,clock:number,contact=false,phase=0) {
     const span=camera.top-camera.bottom
-    tissueView(span,contact)
+    tissueView(span,contact,phase?'neuron':undefined,phase)
+    slices?.update(phase?'neuron':undefined,phase)
     blood.update(clock)
     dust.points.visible=false
     s.mounted(renderer,out,camera,(camera.far-camera.near)*.75-.38*span,span)
   }
-  return {sample,blood,draw,mounted,scene:s.scene,camera:s.camera,dispose(){s.dispose();dust.dispose()}}
+  return {sample,blood,draw,mounted,scene:s.scene,camera:s.camera,dispose(){slices?.dispose();s.dispose();dust.dispose()}}
 }

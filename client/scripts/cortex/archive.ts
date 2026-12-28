@@ -11,7 +11,7 @@ export type Shards={
   shard_bits:number
   preshift_bits:number
   minishard_index_encoding:string
-  data_encoding:string
+  data_encoding?:string
 }
 
 type Range={start:number,end:number}
@@ -92,7 +92,7 @@ export function archive(cache:string) {
     }
   }
   async function shards(path:string,s:Shards,ids:Set<number>) {
-    if(!['identity','murmurhash3_x86_128'].includes(s.hash)||s.data_encoding!=='gzip'||s.minishard_index_encoding!=='gzip')throw Error('Unexpected H01 encoding')
+    if(!['identity','murmurhash3_x86_128'].includes(s.hash)||!['gzip','raw'].includes(s.data_encoding??'raw')||s.minishard_index_encoding!=='gzip')throw Error('Unexpected H01 encoding')
     const buckets=new Map<string,Set<number>>()
     const groups=2**s.minishard_bits,base=16*groups
     for(const id of ids) {
@@ -123,7 +123,10 @@ export function archive(cache:string) {
     await concurrent(jobs,async({file,blocks})=>{
       const offset=blocks[0].start
       const bytes=await source(file,offset,blocks.at(-1)!.end)
-      for(const {key,start,end} of blocks)data.set(key,gunzipSync(bytes.subarray(start-offset,end-offset)))
+      for(const {key,start,end} of blocks){
+        const raw=bytes.subarray(start-offset,end-offset)
+        data.set(key,s.data_encoding==='gzip'?gunzipSync(raw):raw)
+      }
     })
     return data
   }

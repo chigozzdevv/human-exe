@@ -14,6 +14,10 @@ export function molecularAnswer(text:string,frame:Frame,state?:Observation){
   const palette=glossary.test(text)
   if(!measure&&!palette&&!evidence.test(text))return
   const sample=state?.molecular
+  if(state?.cortical?.place){
+    if(measure)return 'The contact geometry is segmented and smoothed. It cannot resolve a precise synaptic cleft width or the position of individual receptors.'
+    return state.detail
+  }
   if(sample&&sample.weight>.5){
     const {script,free}=sample
     const organelle=sample.camera<.163?compartment(script):undefined

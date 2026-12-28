@@ -257,6 +257,86 @@ test('charged compounds retain their formal charges and the hydroxylated metabol
   assert.ok(x*(b*w-c*v)+y*(c*u-a*w)+z*(a*v-b*u)<0)
 })
 
+test('each directed preparation can return from microscopy without moving its peak',()=>{
+  for(const [id] of library)if(resolve(id).journey)for(const body of references){
+    const {plan}=interpret(id,body)
+    const event=resolve(id)
+    const p=session(event,plan!)
+    const cut=p.cut.intervals.find(i=>i.id==='cell')!
+    p.seek(cut.start*.04+cut.end*.96)
+    const frame=p.current()
+    assert.equal(event.journey!.place!(frame),'micrograph')
+    const mark=p.snapshot()
+    assert.match(reply(p,'Show me the electron micrograph',0),/4 nm per pixel/)
+    assert.equal(p.current().source,frame.source)
+    assert.equal(p.current().view,'micrograph')
+    p.restore()
+    assert.deepEqual(p.snapshot(),mark)
+    assert.match(reply(p,'Replay the micrograph at half speed',0),/^Replaying/)
+    assert.equal(p.current().clip!.chapter,'micrograph')
+    assert.equal(p.current().rate,.5)
+    p.restore()
+    assert.deepEqual(p.snapshot(),mark)
+  }
+})
+
+test('both atlases keep the micrograph inside its own cellular visit and restore the run',()=>{
+  const types=new Map<string,Set<string>>()
+  for(const [id,e] of library)for(const arm of e.tracks.keys()){
+    if(!resolve(id,arm).depiction?.places.micrograph)continue
+    for(const body of references) {
+      const {p,plan,d,clips,previous}=open(id,body,arm)
+      const {barrier,binding}=d.sections
+      const key=[body,id,arm].join('/')
+      assert.ok(clips.neuron[0]>barrier[0]&&clips.micrograph[1]<=barrier[1]+1e-9,key)
+      assert.ok(Math.abs(clips.micrograph[1]-(binding??clips.molecule2??clips.molecule)[0])<1e-8||
+        Math.abs(clips.micrograph[1]-clips.molecule[0])<1e-8,key)
+      p.seek(plan.seconds*.27)
+      const original=p.snapshot(),time=p.current().source
+      const surface=reply(p,'Show me the neuron',0)
+      assert.match(surface,/H01/,key)
+      assert.equal(p.current().view,'neuron',key)
+      assert.equal(p.current().source,time,key)
+      p.restore()
+      assert.ok(reply(p,'Show me the electron micrograph',0).includes('4 nm per pixel'),key)
+      assert.equal(p.current().source,time,key)
+      const o=d.sample(p.current())
+      assert.equal(o.cortical?.place,'micrograph',key)
+      assert.match(reply(p,'Is this measured?',0),/separate reference/,key)
+      const target=o.cortical!.target
+      const list=types.get(target)??new Set<string>()
+      list.add(id)
+      types.set(target,list)
+      assert.equal(!!clips.contact,target!=='neuron',key)
+      p.restore()
+      assert.deepEqual(p.snapshot(),original,key)
+      if(target!=='neuron'){
+        const value=reply(p,'Show the synapse',0)
+        assert.ok(value.includes(target==='excitatory'?'excitatory':'inhibitory'),key)
+        assert.equal(p.current().view,'contact',key)
+        p.restore()
+      }
+      assert.match(reply(p,'Replay the micrograph at half speed',0),/^Replaying/,key)
+      assert.equal(p.current().clip?.chapter,'micrograph',key)
+      assert.equal(p.current().rate,.5,key)
+      p.restore()
+      assert.deepEqual(p.snapshot(),original,key)
+      const [a,b]=clips.micrograph
+      p.seek((.1*a+.9*b)*plan.seconds)
+      const current=d.sample(p.current())
+      assert.equal(current.cortical?.place,'micrograph',key)
+      assert.equal((current.medicine??current.visit)?.site,'barrier',key)
+      const old=session(previous,plan)
+      old.seek(plan.seconds*.661)
+      const upgraded=session(p.event,plan,old.snapshot())
+      assert.ok(Math.abs(upgraded.current().source-old.current().source)<1e-6,key)
+    }
+  }
+  assert.deepEqual([...types].map(([key,ids])=>[key,ids.size]).sort(),[
+    ['excitatory',2],['inhibitory',5],['neuron',11],['terminal',2],
+  ])
+})
+
 test('alcohol keeps the aldehyde and acetate steps distinct across replay and inspection',()=>{
   for(const body of references){
     const {p,d}=open('ethanol',body)
@@ -270,6 +350,16 @@ test('alcohol keeps the aldehyde and acetate steps distinct across replay and in
       assert.equal(p.current().source,time)
       p.restore()
     }
+    const text=reply(p,'Show me Phe639',0)
+    assert.match(text,/6IRA/)
+    assert.match(text,/no bound ethanol position/)
+    assert.equal(p.current().view,'protein3')
+    const cerebral=d.sample(p.current())
+    assert.equal(cerebral.molecular?.script.structure,'6IRA')
+    assert.equal(cerebral.molecular?.script.cortical,'excitatory')
+    assert.equal(cerebral.molecular?.id,'excitation')
+    assert.equal(cerebral.visit?.site,'barrier')
+    assert.equal(protein('6IRA').count,0)
     const adh=protein('1HSZ')
     assert.equal(adh.contacts.filter(([i])=>adh.atoms[i][0]==='ZN').length,3)
     assert.equal(compound('acetaldehyde').bonds.filter(b=>b[2]===2).length,1)

@@ -26,7 +26,9 @@ export interface Protein extends Structure {
   membrane?:{source:string,offset:number,normal:number[],segments:number}
   contacts:number[][]
 }
+export type CorticalTarget='neuron'|'inhibitory'|'excitatory'|'terminal'
 export interface Scene {
+  cortical?:CorticalTarget
   title:string
   mode:'conversion'|'carrier'|'binding'|'exchange'|'channel'|'reference'
   environment:'cytosol'|'membrane'|'plasma'|'nucleus'|'erythrocyte'|'extracellular'|'mitochondrion'|'reticulum'|'microsome'

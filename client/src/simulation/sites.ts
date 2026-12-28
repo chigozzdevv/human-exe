@@ -17,6 +17,7 @@ export interface BindingSite {
   bonds:number[][]
   trace:number[][][]
   plane?:Protein['membrane']
+  cortical?:Scene['cortical']
   environment?:Scene['environment']
   membrane?:{source:string,spans:number[][],helices:number[][]}
 }

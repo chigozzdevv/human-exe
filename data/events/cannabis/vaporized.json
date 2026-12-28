@@ -44,10 +44,6 @@
           "via": [
             "brain"
           ],
-          "window": [
-            0.469,
-            0.777
-          ],
           "duration": 0.166,
           "after": "sinusoid"
         }

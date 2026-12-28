@@ -15,6 +15,7 @@ import { response } from './respiration.ts'
 import type { Vitals } from './vitals.ts'
 
 export interface Observation {
+  cortical?:import('./molecular/cortex.ts').CorticalView
   molecular?:import('./molecular/program.ts').Molecular
   mode:'breathing'|'effort'|'pulse'|'ventilation'|'medicine'|'nutrition'|'exposure'|'rhythm'
   axis?:import('./rhythm.ts').Axis

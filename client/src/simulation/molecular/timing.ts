@@ -4,10 +4,17 @@ import type { Timing } from '../measure.ts'
 type Pair=[number,number]
 type Intervals=Record<string,Pair>
 
-type Span={start:number,end:number,extra:number,host:Pair}
-function approach({start,end,host,extra}:Span){
+export const entry=.293,departure=.154
+type Window={start:number,end:number,extra:number}
+type Span={start:number,end:number,extra:number,host:Pair,cortical?:string}
+function approach({start,end,host,extra,cortical}:Span){
   const [left,right]=host
   const width=right-left
+  if(cortical)return [
+    {start:start-width*entry,end:start,extra:.097},
+    {start,end,extra:extra*.87},
+    {start:end,end:end+width*departure,extra:.044},
+  ]
   const inTime=Math.min(extra*.124,.023)*Math.min(1,(start-left)/(.22*width))
   const outTime=Math.min(extra*.094,.018)*Math.min(1,(right-end)/(.163*width))
   return [
@@ -16,8 +23,8 @@ function approach({start,end,host,extra}:Span){
     {start:end,end:Math.min(right,end+width*.206),extra:outTime},
   ]
 }
-export function slowMotion(timing:Timing,anchors:Span[]) {
-  const windows=anchors.flatMap(approach)
+export function slowMotion(timing:Timing,anchors:Span[],extra:Window[]=[]) {
+  const windows=anchors.flatMap(approach).concat(extra)
   let last=0,total=0
   for(const {start,end,extra} of windows){
     if(!(last<=start&&start<end&&end<=1&&extra>=0))throw Error('Invalid molecular interval')

@@ -5,7 +5,7 @@ import type { Selection } from '../molecular/program.ts'
 import { itinerary,names,type Site } from '../itinerary.ts'
 export type { Visit } from '../itinerary.ts'
 
-export function sequence(spec:Binding,p:Profile,site=false,extension?:Selection) {
+export function sequence(spec:Binding,p:Profile,site=false,extension?:Selection,cortical=false) {
   const {route,effect}=spec
   const horizon=p.time.at(-1)!
   const inlet=route==='muscular'?'muscle':route==='inhaled'?'lungs':'vein'
@@ -16,6 +16,7 @@ export function sequence(spec:Binding,p:Profile,site=false,extension?:Selection)
   const {places,sections,step:add,select,stops}=itinerary()
   const anchors=extension?[extension,...extension.then??[]]:[]
   const targets=anchors.map(item=>item.at)
+  if(cortical)targets.push('barrier')
   function step(id:Site,to:number){
     const start=stops.at(-1)?.to??0
     let previous=stops.at(-1)?.id
@@ -94,7 +95,8 @@ export function sequence(spec:Binding,p:Profile,site=false,extension?:Selection)
       step('heart',.9)
       step('body',1)
     } else if(effect==='sedation'||effect==='ventilation'){
-      step('brain',site?.554:.68)
+      step('brain',cortical?.501:site?.554:.68)
+      if(cortical)step('barrier',.582)
       if(site)step('binding',.685)
       step('lungs',.912)
       step('body',1)

@@ -6,7 +6,8 @@ import type { RecordedRun } from '../types.ts'
 import { revision } from '../revision.ts'
 import { compartment,compound,protein,residue,scene,type Scene } from './library.ts'
 import { allocation } from './partition.ts'
-import { slowMotion } from './timing.ts'
+import { cortex } from './cortex.ts'
+import { slowMotion,entry,departure } from './timing.ts'
 import { term } from './terms.ts'
 import { difference } from './changes.ts'
 
@@ -142,7 +143,9 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
       const location=marker?'The highlighted residue is '+marker.label+', a structural landmark.':undefined
       return {id,script,sample,molecules,structure,marker,location,changes:[] as string[],digest:[structure.sha256,...molecules.map(m=>m.sha256)]}
     })
-    const window=anchor.window??(at==='sinusoid'?[.49,.585]:at==='tubule'?[.59,.694]:[.402,.795])
+    const cortical=stages[0].script.cortical
+    if(cortical&&at!=='barrier')throw Error('Missing cortical entry at '+at)
+    const window=anchor.window??(cortical?[.65,.792]:at==='sinusoid'?[.49,.585]:at==='tubule'?[.59,.694]:[.402,.795])
     if(!(window[0]>0&&window[0]<window[1]&&window[1]<1))throw RangeError('Molecular focus outside '+at)
     const [start,end]=window.map(t=>host[0]+t*(host[1]-host[0]))
     const extra=anchor.duration??(anchors.length===1?.196:.32/anchors.length)
@@ -155,7 +158,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
       stops.set(tag,{group,position,interval:[absolute(a),absolute(b)]})
       return tag
     }
-    const chapter=stop('molecule',group?'Molecular detail · '+base.places[at]:'Molecular detail',0,stages.length,.372)
+    const chapter=stop('molecule',group?'Molecular detail · '+(cortical?stages[0].script.section:base.places[at]):'Molecular detail',0,stages.length,.372)
     for(const [index,{script,molecules,structure,marker,changes}] of stages.entries()){
       const context=compartment(script)
       if(context){
@@ -185,12 +188,12 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
         }
       }
     }
-    return {at,start,end,extra,host,chapter,stages}
+    return {at,start,end,extra,host,chapter,stages,cortical}
   })
   const stages=windows.flatMap(w=>w.stages)
   const sequence=stages.map(({id,script})=>({id,script}))
   const timing=base.timing??linear(run,shots)
-  const {intervals,points,locations}=slowMotion(timing,windows)
+  const {intervals,points,locations,retime}=slowMotion(timing,windows)
   const clips=intervals({...base.clips,...Object.fromEntries(Array.from(stops,([key,item])=>[key,item.interval]))})
   const source='mol-'+revision([base.source,selection,points,stages.map(s=>s.digest)])
   let previous:Frame|undefined,result:Observation
@@ -198,7 +201,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     if(previous===frame)return result
     const lock=frame.inspecting?stops.get(frame.view):undefined
     const o=base.sample(lock?{...frame,view:windows[lock.group].at}:frame)
-    const w=windows[lock?.group??Math.max(0,windows.findLastIndex(slot=>slot.start<=o.progress))]
+    const w=windows[lock?.group??Math.max(0,windows.findLastIndex(slot=>slot.host[0]<=o.progress))]
     const {at,start,end,chapter}=w
     const p=frame.inspecting?-1:(o.progress-start)/(end-start)
     const cursor=lock?.position??Math.min(1,Math.max(0,p))*w.stages.length
@@ -232,7 +235,12 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     return result={...o,hormone,cue,detail:description,molecular,inspection:lock?frame.view:o.inspection}
   }
   const guide=base.guide?(body:Body)=>({...locations(base.guide!(body),labels),terms}):undefined
-  return {...locations(base,labels),guide,terms,clips,timing:points,source,sample:detail,nativeSections:base.sections}
+  const depiction={...locations(base,labels),guide,terms,clips,timing:points,source,sample:detail,nativeSections:base.sections}
+  const neural=windows.find(w=>w.cortical)
+  if(!neural?.cortical)return depiction
+  const {cortical,host,start,end}=neural
+  const span=host[1]-host[0]
+  return cortex(depiction,cortical,start-span*entry,start,end,end+span*departure,retime)
 }
 
 function linear(run:RecordedRun,shots:Shot[]){

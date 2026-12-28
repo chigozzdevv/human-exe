@@ -8,6 +8,7 @@ export function sceneAt(event:Experience,frame:Frame) {
   if(!scene)return frame.view
   const o=scene.sample(frame)
   if(o.molecular&&o.molecular.weight>.5)return o.molecular.chapter
+  if(o.cortical?.place)return o.cortical.place
   if(o.medicine)return o.medicine.site
   if(o.visit)return o.visit.site
   let name=frame.view,length=Infinity

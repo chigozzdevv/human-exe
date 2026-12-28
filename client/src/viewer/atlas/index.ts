@@ -8,7 +8,7 @@ import { microscope } from '../micro/index.ts'
 import { cranial, detail as magnification, medicinePose, neuralPose, weights } from '../medicine/camera.ts'
 import { resistanceVisit } from '../muscle/resistance.ts'
 import { circuitLight,circuitPose,plasmaPose } from '../medicine/circuit.ts'
-import { clearanceAt, intestinalPhase,transitAt,plasmaInlet } from '../../player/transit.ts'
+import { clearanceAt, intestinalPhase,transitAt,plasmaInlet,cellularDepth } from '../../player/transit.ts'
 import { passageLight,organLight,renalLight } from '../flow/course.ts'
 import { endocrine,endocrinePose,closeup } from '../endocrine/index.ts'
 import { locate } from '../endocrine/fit.ts'
@@ -594,8 +594,9 @@ export function createAtlas(renderer: WebGLRenderer) {
         opacity:n===0 ? current.opacity*(1-ease(depth,.51,.784)) : n===1 ? current.opacity+(.94*100-current.opacity)*ease(depth,1,1.55) : current.opacity } : current
       const contact=surface.focus==='synapse'||auto?.view==='synapse'
       if(n===5&&a.cortex&&(contact||!surface.focus&&surface.surface==='glass')){
-        slides.cerebral(a).mounted(renderer,out,camera,clock,contact)
-        if(tracer&&!contact)field.draw(a,camera,out,tracer)
+        const phase=auto&&!observation?cellularDepth(auto):0
+        slides.cerebral(a).mounted(renderer,out,camera,clock,contact,phase)
+        if(tracer&&!contact&&phase<.716)field.draw(a,camera,out,tracer)
         return 'linear' as const
       }
       const preview=auto?.playing && display.preview && pose.span>.21

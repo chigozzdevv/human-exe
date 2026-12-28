@@ -25,6 +25,7 @@ const details = new Map<string,[string,number,string,number]>([
   ['gut-to-brain',['gut',0,'cell',.61]],
   ['heart-to-brain',['blood',inflow,'cell',.61]],
   ['barrier',['brain',.69,'cell',.61]],
+  ['micrograph',['cell',.74,'receptor',.109]],
   ['binding',['cell',.8,'receptor',.83]],
 ])
 

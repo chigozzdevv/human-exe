@@ -47,7 +47,9 @@ test('each archived exposure drives the same connected circulation on both bodie
           const [a,b]=p.scene.sections[anchor.at]
           return interval&&interval[0]>a&&interval[1]<b
         })
-        assert.equal(m.site,observation.molecular?.locked?host?.at:k,id+' / '+k)
+        const tissue=['neuron','contact','micrograph'].includes(k)
+        if(tissue)assert.equal(observation.cortical?.place,k)
+        assert.equal(m.site,tissue?'barrier':observation.molecular?.locked?host?.at:k,id+' / '+k)
         assert.deepEqual(m.at,v.at)
         assert.deepEqual(m.levels,v.levels)
         assert.ok(m.levels.every(n=>n>=0 && n<=1))

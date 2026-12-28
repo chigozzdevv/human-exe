@@ -6,7 +6,8 @@ export const neuron=751294744
 export async function synapses(input:Archive) {
   const base='c2/synapses/precomputed/'
   const meta=JSON.parse(String(await input.source(base+'info')))
-  if(meta.annotation_type!=='LINE'||meta.properties[0].type!=='uint32')throw Error('Unexpected synapse data')
+  if(meta.annotation_type!=='LINE'||meta.properties[0].type!=='uint32'||
+    meta.properties[0].enum_values.join()!=='1,2'||meta.properties[0].enum_labels.join()!=='inhibitory,excitatory')throw Error('Unexpected synapse data')
   const resolution=map3(i=>meta.dimensions['xyz'[i]][0]*1e9)
   const key='post_synaptic_cell'
   const {sharding}=meta.relationships.find((r:{key:string})=>r.key===key) as {sharding:Shards}

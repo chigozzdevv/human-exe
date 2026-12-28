@@ -19,6 +19,7 @@ const views = new Map(Object.entries({
   'whole body':'body','small intestine':'gut','intestinal lining':'enterocyte','brain cells':'cell',cells:'cell',
   body: 'body', intestine: 'gut', gut: 'gut', brain: 'brain', liver: 'liver', blood: 'blood',
   circulation: 'blood', 'blood vessels': 'blood', 'blood flow': 'blood',
+  'electron micrograph':'micrograph', 'electron microscopy':'micrograph', em:'micrograph', 'tissue section':'micrograph',
   'a synapse':'synapse', 'synaptic contact':'synapse', 'synaptic cleft':'synapse', 'cortical synapse':'synapse', neuron:'cell',
   'adenosine bound':'adenosine', 'caffeine bound':'receptor', 'caffeine receptor':'receptor',
   receptor: 'receptor', 'a2a receptor': 'receptor', cell: 'cell', 'cellular level': 'cell', 'cell surface': 'surface',

@@ -11,6 +11,8 @@
   "subcategory": "Alcohol",
   "status": "model",
   "refs": {
+    "NMDA receptor current": "https://pubmed.ncbi.nlm.nih.gov/2467382/",
+    "GluN1 sensitivity": "https://pubmed.ncbi.nlm.nih.gov/11572853/",
     "Blood–brain barrier": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4314297/",
     "Playback reference": "https://doi.org/10.1371/journal.pcbi.1009110",
     "ethanol pbpk model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Zhu_2021_ethanol_pbpk.R",
@@ -36,6 +38,9 @@
       "duration": 0.301,
       "next": [
         { "scene": "aldehyde", "readings": ["4-0", "13-0"] }
+      ],
+      "then": [
+        { "at": "barrier", "scene": "excitation", "readings": ["1-0"], "duration": 0.15 }
       ]
     },
     "pathway": {

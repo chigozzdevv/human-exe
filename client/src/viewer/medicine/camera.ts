@@ -215,7 +215,7 @@ export function cranial(reading?:Observation) {
   const areas=reading?.exposure?.spec.areas??[]
   if(!v||!medicine&&!areas.includes('brain'))return 0
   const near=(site:Site)=>site==='brain'||site==='csf'||site==='barrier'||
-    site==='binding'&&['brain','barrier'].includes(areas[areas.indexOf(site)-1])
+    site==='binding'&&(!!medicine?.binding?.cortical||['brain','barrier'].includes(areas[areas.indexOf(site)-1]))
   if(v.locked)return Number(near(v.site))
   if(v.site==='brain'&&['plasma','artery','heart'].includes(v.from))return ease(v.phase,.716,.998)
   if(near(v.site))return near(v.from)?1:ease(v.phase,.166,.724)

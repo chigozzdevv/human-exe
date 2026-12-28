@@ -5,7 +5,7 @@ import { currentSubject } from './location.ts'
 
 function recorded(clips:Record<string,unknown>,phrase:string,from?:string,to?:string){
   const key=phrase.replaceAll(' ','-')
-  if(Object.hasOwn(clips,key))return key
+  if(Object.hasOwn(clips,key)&&explainPassage(key))return key
   if(/^(?:arm (?:supply|circulation)|blood sample|blood cells|blood in (?:arm|vein)|plasma sample)$/.test(phrase))return 'blood-sample'
   if(/^(?:venous return|arm to heart|blood returning to heart|return to heart)$/.test(phrase))return 'venous-return'
   if(!to)return

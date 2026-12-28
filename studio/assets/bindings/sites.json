@@ -51,6 +51,7 @@
     }
   },
   "8EF6": {
+    "cortical": "neuron",
     "ligand": "MOI",
     "copy": "H",
     "chains": "A",
@@ -77,6 +78,7 @@
     }
   },
   "8EF5": {
+    "cortical": "neuron",
     "ligand": "7V7",
     "copy": "H",
     "chains": "A",
@@ -103,6 +105,7 @@
     }
   },
   "9PXU": {
+    "cortical": "neuron",
     "ligand": "A1APV",
     "copy": "F",
     "chains": "A",
@@ -132,6 +135,7 @@
     }
   },
   "9FG9": {
+    "cortical": "inhibitory",
     "ligand": "V8D",
     "copy": "T",
     "chains": "ABCDE",
@@ -155,6 +159,7 @@
     }
   },
   "6X3T": {
+    "cortical": "inhibitory",
     "ligand": "PFL",
     "copy": "Q",
     "chains": "ABCDE",
@@ -204,6 +209,7 @@
     }
   },
   "9LH9": {
+    "cortical": "neuron",
     "ligand": "NCT",
     "copy": "K",
     "chains": "ABCDE",
@@ -591,6 +597,7 @@
     }
   },
   "5I71": {
+    "cortical": "neuron",
     "ligand": "68P",
     "copy": "D",
     "chains": "A",
@@ -623,6 +630,7 @@
     }
   },
   "8FD7": {
+    "cortical": "neuron",
     "ligand": "GBN",
     "copy": "F",
     "chains": "A",
@@ -757,6 +765,7 @@
     }
   },
   "4ZW9": {
+    "cortical": "neuron",
     "ligand": "GLC",
     "copy": "E",
     "chains": "A",

@@ -1,16 +1,16 @@
 import { OrthographicCamera, Vector3, type WebGLRenderer } from 'three'
 import { blend } from './blend.ts'
-import { clearanceAt,intestinalPhase } from '../../player/transit.ts'
+import { clearanceAt,intestinalPhase,cellularDepth } from '../../player/transit.ts'
 import { focusFold,registerVillus,bendView } from '../gut/site.ts'
 import { leadingSip } from '../../simulation/oral.ts'
 import type { Frame, Pose } from '#player'
 import type { Renal } from '../renal/fit.ts'
 import {renalPose} from '../renal/lens.ts'
 import type { Anatomy } from './assets.ts'
-import { approach, corticalBlend, ease, frameCamera, type Framing } from './journey.ts'
+import { approach, ease, frameCamera, type Framing } from './journey.ts'
 
 import { circulationView,type Motion } from '../flow/course.ts'
-import { bridgeCamera } from '../micro/barrier.ts'
+import { bridgeCamera,neuronCamera } from '../micro/barrier.ts'
 import { landmark } from '../liver/lobule.ts'
 import { capillary, cellSurface } from '../flow/cortex.ts'
 
@@ -32,10 +32,12 @@ export function guided(a: Anatomy, base: Framing, frame: Frame, aspect=1.5, rena
     const middle=capillary.clone().lerp(cellSurface,.61)
     const span=38.6/Math.min(1,aspect**.6)
     const panorama=approach(entry,middle,span,1,2.72,.34)
+    const phase=cellularDepth(frame)
+    if(a.cortex&&phase>0)return neuronCamera(entry,a.cortex,aspect,{phase,target:'neuron'})
     if(frame.view==='synapse'&&a.cortex)return approach(base,a.cortex.contact,1.82/Math.min(1,aspect**.57),1,3.21,.07)
     if(frame.view==='surface')return approach(panorama,cellSurface,12*portrait,1,2.25,.53)
-    if(frame.view==='cell')return approach(entry,middle,span,frame.inspecting?1:ease(frame.progress,corticalBlend.enter[1],.96),2.72,.34)
-    if(frame.view==='back')return approach(entry,middle,span,1-ease(frame.progress,0,corticalBlend.leave[0]),2.72,.34)
+    if(frame.view==='cell')return frame.inspecting?panorama:entry
+    if(frame.view==='back')return entry
     if(frame.view==='receptor')return approach(panorama,cellSurface,3.1*portrait,pocketDepth(frame),2.27,.57)
   }
   if (a.scale !== 'body') return base

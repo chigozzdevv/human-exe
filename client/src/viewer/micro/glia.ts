@@ -1,4 +1,6 @@
-import { SphereGeometry } from 'three'
+import { SphereGeometry,Vector3 } from 'three'
+import type { CorticalTarget } from '../../simulation/molecular/library.ts'
+import { ease } from '../atlas/journey.ts'
 import type { Anatomy } from '../atlas/assets.ts'
 import { capillary as origin,cellSurface } from '../flow/cortex.ts'
 import type { Sample } from '../flow/plexus.ts'
@@ -46,12 +48,21 @@ export function surround(s:Slide,sample:Sample,a:Anatomy,bed:Bed) {
   endfeet(s,bed)
   const {cortex}=a
   if(!cortex)return ()=>{}
+  const center={value:new Vector3()},radius={value:0},peel={value:0}
+  const section='uniform vec3 center; uniform float radius,peel;'
+  const crop=`
+    if(radius>0.&&distance(P,center)<radius)discard;
+  `
+  function sculpt(m:ReturnType<Slide['membrane']>){
+    Object.assign(m.uniforms,{center,radius,peel})
+    return m
+  }
   const main=s.membrane(0xda8c61,.26,1,1.06,{
-    fragment:`if(dot(P,P)<246.)discard;`,color:halo,
+    common:section,fragment:crop+`if(dot(P,P)<246.)discard;`,color:halo,
   })
   const detail=s.membrane(0xda8c61,.26,1,1.06,{
-    common:'uniform vec3 site;',
-    fragment:`if(dot(P,P)>=247.)discard;`,
+    common:section+'uniform vec3 site;',
+    fragment:crop+`if(dot(P,P)>=247.)discard;`,
     color:halo+`
       float hot=1.-smoothstep(.25,2.15,length(P-site));
       float grain=fleck(P*34.14+2.4*b);
@@ -60,8 +71,8 @@ export function surround(s:Slide,sample:Sample,a:Anatomy,bed:Bed) {
     `,
   })
   detail.uniforms.site={value:cellSurface}
-  const neuron=s.put(cortex.full,main,true)
-  const soma=s.put(cortex.fine,detail,true)
+  const neuron=s.put(cortex.full,sculpt(main),true)
+  const soma=s.put(cortex.fine,sculpt(detail),true)
   const capillary=s.membrane(0x9f4046,.33,1,1.42,{
     attributes:'attribute float bed;',
     common:'varying float activeBed; uniform vec3 axis,origin;',
@@ -82,12 +93,12 @@ export function surround(s:Slide,sample:Sample,a:Anatomy,bed:Bed) {
   vessels.renderOrder=1
   const surroundings=[
     ['foot',0x588987,.79],['somata',0x735977,.48],['astrocytes',0x4c888a,.66],['dendrites',0x8c7d96,.42],
-    ['axons',0x5c788a,.43],['myelin',0x79a6c5,.48],['afferent',0x8ca7a6,.69],
+    ['axons',0x5c788a,.43],['myelin',0x79a6c5,.48],['afferent',0x8ca7a6,.69],['excitatoryAxon',0x80a6a5,.69],
   ] as const
   const context=surroundings.map(([name,tint,k])=>{
     const material=s.membrane(tint,.28,1,3.21,{
-      common:'uniform vec3 origin;',
-      fragment:`
+      common:section+'uniform vec3 origin;',
+      fragment:crop+`
         float wall=distance(P,origin);
         ${name==='astrocytes'?'if(wall<4.6)discard;':''}
         float d=(dz-near)/range;
@@ -102,19 +113,20 @@ export function surround(s:Slide,sample:Sample,a:Anatomy,bed:Bed) {
       `,
     })
     material.uniforms.origin={value:origin}
-    return s.put(cortex.layers.get(name)!,material,true)
+    return s.put(cortex.layers.get(name)!,sculpt(material),true)
   })
   const contacts=s.group(cortex.contacts.length,s.membrane(0xa38fca,.36,1,15.4),new SphereGeometry(1,10,7))
   for(const {post,kind} of cortex.contacts){
     const [x,y,z]=post
     contacts.add(x,y,z,.146,.128,.143,0,0,0,kind===1?0x96dfff:0xffedad)
   }
-  const contactParts=['bouton','postsynaptic'].map((name,i)=>{
-    const material=s.membrane(i?0xe5ad83:0x55a5a5,.29,1,26,{
-      common:'uniform vec3 site;',
+  const contactParts=['bouton','postsynaptic','excitatoryBouton','excitatoryTarget'].map((name,i)=>{
+    const material=s.membrane(i%2?0xda8c61:0x55a5a5,.29,1,26,{
+      common:section+'uniform vec3 site;',
       fragment:`
-        if((dz-near)/range<.35) discard;
+        if(peel>0.&&(dz-near)/range<.35*peel)discard;
         float span=length(P-site);
+        if(span>radius+.13)discard;
       `,
       color:halo+`
         float junction=1.-smoothstep(.101,.317,span);
@@ -122,16 +134,20 @@ export function surround(s:Slide,sample:Sample,a:Anatomy,bed:Bed) {
         color+=vec3(.042,.028,.049)*grain+vec3(.266,.155,.057)*junction*(.41+.69*grain);
       `,
     })
-    material.uniforms.site={value:cortex.contact}
-    material.uniforms.origin={value:origin}
-    return s.put(cortex.layers.get(name)!,material,true)
+    material.uniforms.site={value:i<2?cortex.contact:cortex.junctions.excitatory.contact}
+    return s.put(cortex.layers.get(name)!,sculpt(material),true)
   })
   const corridor=s.scene.children.filter(o=>o!==neuron&&o!==soma&&o!==vessels&&!contactParts.some(p=>p===o))
-  return (span:number,contact=false)=>{
-    for(const part of contactParts)part.visible=contact
+  return (span:number,contact=false,target?:CorticalTarget,phase=0)=>{
+    const excited=target==='excitatory'
+    const synaptic=target&&target!=='neuron'
+    center.value.copy(excited?cortex.junctions.excitatory.contact:cortex.contact)
+    radius.value=contact?12:synaptic?1.47*ease(phase,.626,.881):0
+    peel.value=contact?1:0
+    for(const [i,part] of contactParts.entries())part.visible=radius.value>0&&(i>=2)===excited
     for(const part of corridor)part.visible=!contact
     neuron.visible=vessels.visible=soma.visible=!contact
     for(const part of context)part.visible=!contact&&span<148
-    contacts.mesh.visible=!contact&&span<86
+    contacts.mesh.visible=!contact&&span<86&&phase<.49
   }
 }

@@ -28,10 +28,6 @@
         "1-0"
       ],
       "after": "brain",
-      "window": [
-        0.482,
-        0.791
-      ],
       "then": [
         {
           "at": "sinusoid",

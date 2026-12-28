@@ -1,4 +1,4 @@
-import { clearanceAt,passageAt,intestinalPhase } from '../../player/transit.ts'
+import { clearanceAt,passageAt,intestinalPhase,onSection } from '../../player/transit.ts'
 import type { Frame } from '#player'
 import { circuit, exposure } from '../circulation.ts'
 import { type Balance,profile } from '../oral.ts'
@@ -43,6 +43,7 @@ export function coffeeTransport(frame:Frame,liquid=parameters.liquid): Transport
 export function coffeePlace(frame:Frame) {
   const {view,progress:p,values}=frame
   if(frame.inspecting||values.brain==null)return view
+  if(onSection(frame))return 'micrograph'
   if(view==='body')return values.esophagus!>0?'swallow':values.stomach!>0?'stomach':'body'
   if(view==='gut'){
     const phase=intestinalPhase(p)
@@ -64,6 +65,7 @@ export function coffeePlace(frame:Frame) {
 
 export function coffeeCue(frame:Frame) {
   const { view, progress:p, inspecting, minutes, values } = frame
+  if(onSection(frame))return 'Electron micrograph · H01'
   const balance=values.brain!=null
   if (balance) {
     if(view==='synapse')return 'Cortical synapse · H01'
@@ -127,6 +129,7 @@ export function coffeeCue(frame:Frame) {
 }
 
 export function coffeeDetail(frame:Frame) {
+  if(onSection(frame))return 'The peach area is a neuron in an H01 electron micrograph at 4 nm per pixel. A separate structure shows the A₂A receptor. This image cannot locate it or measure caffeine.'
   if(frame.view==='synapse')return 'The teal axon meets the peach neuron at a contact classified as inhibitory in H01. This is a structural reference. It does not locate receptors or measure caffeine.'
   const {view,progress:p,inspecting,values,run}=frame
   if(values.brain!=null) {

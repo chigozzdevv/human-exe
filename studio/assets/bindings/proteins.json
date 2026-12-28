@@ -2106,5 +2106,36 @@
     },
     "radius": 7,
     "sha256": "6142a8d37834000837aadbd0cd698aa5b681649ae11d8a8091dccfef4d9daee5"
+  },
+  "6IRA": {
+    "name": "Human GluN1/GluN2A NMDA receptor",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "components": [],
+    "center": "B.PHE639.CZ",
+    "membrane": {
+      "source": "Q05586",
+      "chain": "B",
+      "spans": [
+        [
+          560,
+          580
+        ],
+        [
+          628,
+          648
+        ],
+        [
+          812,
+          835
+        ]
+      ]
+    },
+    "radius": 6.6,
+    "sha256": "5dd43dcb84146a527f8dc4a3bfe0e8bc4aa369a18901a410e77bcd1586978412"
   }
 }

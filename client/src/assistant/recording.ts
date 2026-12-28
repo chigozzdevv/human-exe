@@ -74,7 +74,7 @@ export function answerRecording(player: Player, text: string, now: number) {
     }
     const guide=experience.guide?.(frame.body)??experience
     function resolve(target:string){
-      const match=requestedPlace(guide,target)
+      const match=requestedPlace(guide,target.replace(/^(?:show me )?what(?:['’]s| is) happening at (?:the )?cellular level$/,'cellular level'))
       if(match==='change'&&state.molecular&&state.molecular.weight>.5&&state.molecular.change&&
         /^(?:(?:show|inspect)(?: me)? )?(?:the )?(?:bond changes?|reaction cent(?:er|re)|compare molecules|before and after)$/.test(target))
         return state.molecular.change
@@ -92,7 +92,7 @@ export function answerRecording(player: Player, text: string, now: number) {
     if(target) {
       player.inspect(target)
       const result=experience.sample(player.current())
-      return result.molecular?.locked?result.cue+'. '+result.detail:result.detail
+      return result.molecular?.locked||result.cortical?.place?result.cue+'. '+result.detail:result.detail
     }
     if(/^(explain this|what is this|what(?:'s| is) (?:going on|happening)(?: here| now)?|how does this work|what changed here|why is this organ highlighted)$/.test(text))
       return state.detail

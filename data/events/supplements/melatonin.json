@@ -36,10 +36,6 @@
       "after": "plasma",
       "via": [
         "brain"
-      ],
-      "window": [
-        0.481,
-        0.804
       ]
     },
     "pathway": {

@@ -282,6 +282,16 @@
         "to": "branch"
       }
     },
+    "micrograph": {
+      "label": "Electron micrograph",
+      "caption": "The neuron surface in a registered H01 electron micrograph. No measured caffeine or receptor locations.",
+      "subject": "detail",
+      "highlight": ["surface"],
+      "explanation": "cell",
+      "camera": {
+        "from": "surface"
+      }
+    },
     "synapse": {
       "label": "Cortical synapse",
       "caption": "The H01 volume identifies both sides of this contact. Its molecular targets are unknown.",

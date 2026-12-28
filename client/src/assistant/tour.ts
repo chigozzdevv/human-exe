@@ -1,4 +1,5 @@
 import type { Frame } from '#player'
+import { onSection } from '../player/transit.ts'
 import { coffeeDetail } from '../simulation/caffeine/transport.ts'
 import type { Tour } from '../player/experience.ts'
 
@@ -9,6 +10,7 @@ export function explainTour(tour: Tour) {
   return function explain(text: string, frame: Frame): string {
     const { minutes, run } = frame
     if (run.track) throw TypeError('Expected a caffeine calculation')
+    if(onSection(frame)&&/\b(micrograph|measured|electron|microscope|colors?|colours?|real|accurate)\b/.test(text))return coffeeDetail(frame)
     if(frame.view==='synapse'&&/\b(synapse|inhibitory|axon|dendrite|surfaces?)\b/.test(text))return coffeeDetail(frame)
     if(/^(?:what|why|explain).*\b(synapse|synaptic contact|synaptic cleft)\b/.test(text))
       return 'A synapse is a contact where one cell can signal to another. Say “Show a synapse” to inspect a contact from H01.'
