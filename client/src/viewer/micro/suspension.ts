@@ -1,4 +1,4 @@
-import type { Vector3 } from 'three'
+import { Vector3 } from 'three'
 import { fraction,scatter } from '../flow/particles.ts'
 
 const tau=Math.PI*2
@@ -29,11 +29,12 @@ function rotation(time:number,x:number){
   return .091*Math.sin(time*.619)+.061*Math.sin(time*.371)+.035*Math.sin(.043*x+.73*time)
 }
 
-export function plasmaGap(time:number,x:number,out:Vector3){
-  const left=streams[1],right=streams[2]
-  const angle=(left.azimuth+right.azimuth)*.5+rotation(time,x)
-  const radius=left.radius/(2*Math.cos((right.azimuth-left.azimuth)*.5))
-  return out.set(x,radius*Math.cos(angle),radius*Math.sin(angle))
+// The near-wall fluid lies outside the red cell lanes and between the adjacent platelet paths.
+const outer=streams.reduce((best,s)=>s.radius*Math.sin(s.azimuth)>best.radius*Math.sin(best.azimuth)?s:best)
+const sampleRadius=outer.radius+5
+export function plasmaGap(time:number,x:number,out:Vector3,offset=0){
+  const angle=outer.azimuth+rotation(time,x)+offset
+  return out.set(x,sampleRadius*Math.cos(angle),sampleRadius*Math.sin(angle))
 }
 
 export function suspension(){
@@ -76,6 +77,28 @@ export function suspension(){
     return cells
   }
 
+  const trial=new Vector3()
+  const particles=[...cells,...platelets]
+  function sampleWindow(time:number,x:number,out:Vector3) {
+    let best=-Infinity
+    for(let i=-7;i<=7;i++)for(let j=-2;j<=2;j++){
+      plasmaGap(time,x+.92*i,trial,.05*j)
+      let margin=20
+      for(const c of particles){
+        const dx=trial.x-c.x
+        if(!c.radius||Math.abs(dx)>12)continue
+        const dy=trial.y-c.y,dz=Math.max(0,trial.z-c.z-9)
+        margin=Math.min(margin,Math.sqrt(dx*dx+dy*dy+dz*dz)-c.radius)
+      }
+      const score=margin-.006*i*i-.035*j*j
+      if(score>best){
+        best=score
+        out.copy(trial)
+      }
+    }
+    return out
+  }
+
   function clearance(x:number,y:number,z:number,r:number) {
     let opacity=1
     function fade(dx:number,dy:number,dz:number,d:number){
@@ -97,5 +120,5 @@ export function suspension(){
     }
     return opacity*opacity*(3-2*opacity)
   }
-  return {update,clearance,platelets,leukocyte}
+  return {update,clearance,platelets,leukocyte,sampleWindow}
 }

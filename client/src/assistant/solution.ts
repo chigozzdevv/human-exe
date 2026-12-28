@@ -45,6 +45,19 @@ function palette(elements:Set<string>){
 
 const vascularSites:Record<string,string>={vein:'venous',artery:'arterial',sinusoid:'liver',lungs:'lung',barrier:'brain'}
 
+const anatomy=new Map(Object.entries({
+  veins:'venous',vein:'venous',artery:'arterial',arteries:'arterial',vessels:'vessel',
+  hepatic:'liver',splenic:'spleen',cerebral:'brain',renal:'kidney',pulmonary:'lung',gastrointestinal:'gut',
+  lungs:'lung',kidneys:'kidney',tubules:'tubule',alveoli:'alveolar',bronchi:'bronchial',
+}))
+
+function words(text:string){
+  const tokens=normalize(text).replace(/\b(?:my|the|in|of|are|at|now|and|from)\b/g,' ').split(/[\s·]+/).filter(Boolean)
+  const keys=tokens.map(t=>anatomy.get(t)??t)
+  if(keys.includes('portal')&&!keys.includes('venous'))keys.push('venous')
+  return keys
+}
+
 function links(frame:Frame,state?:Observation){
   if(frame.volume)return [frame.volume.key]
   if(state?.molecular&&state.molecular.weight>.5)return state.molecular.readings
@@ -120,14 +133,17 @@ export function sampleAnswer(player:Player,text:string,now:number){
   const shown=frame.solute??frame.volume??specimens.find(s=>s.name===stage?.free)
   const aliases=(f:typeof specimens[number])=>[f.name,f.model.name,...f.model.aliases??[]].map(normalize)
   const matches=(f:typeof specimens[number])=>aliases(f).includes(sought??'')
-  const words=(s:string)=>normalize(s).replace(/\b(?:my|the|in|of|are|at|now|and|from)\b/g,' ').split(/[\s·]+/).filter(Boolean)
   const wanted=words(sought??'')
   const available=fields.filter(f=>{
     const keys=words([...aliases(f),f.label].join(' '))
     return wanted.length&&wanted.every(k=>keys.includes(k))
   })
+  const exactSite=available.find(f=>{
+    const label=words(f.label)
+    return label.every(k=>wanted.includes(k))
+  })
   const match=sought?fields.find(f=>matches(f)||normalize(f.label)===sought)||
-    available.find(f=>f.key===frame.volume?.key)||available[0]:undefined
+    exactSite||available.find(f=>f.key===frame.volume?.key)||available[0]:undefined
   const list=(items:typeof specimens)=>[...new Set(items.map(f=>f.model.name))].join(', ')+'.'
   if(close&&specimens.length){
     const ion=text.includes(' ion')

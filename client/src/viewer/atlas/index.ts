@@ -4,14 +4,14 @@ import type { Transport } from '../../simulation/transport.ts'
 import type { Observation } from '../../simulation/activity.ts'
 import { liverSection } from '../liver/reticulum.ts'
 import type { CellFrame } from '../molecular/compartment.ts'
-import { crossingFocus,crossingPose,landing,type Crossing } from './relocate.ts'
+import { crossingFocus,crossingPose,landing,samplePose,type Crossing } from './relocate.ts'
 import { inspection,type Snapshot } from '../molecular/inspection.ts'
 import { specimenFocus } from '../molecular/solution.ts'
 import { molecularView } from '../molecular/index.ts'
 import { microscope } from '../micro/index.ts'
 import { cranial, detail as magnification, medicinePose, neuralPose, weights } from '../medicine/camera.ts'
 import { resistanceVisit } from '../muscle/resistance.ts'
-import { circuitLight,circuitPose,plasmaPose } from '../medicine/circuit.ts'
+import { circuitLight,circuitPose,plasmaAxis,plasmaPose } from '../medicine/circuit.ts'
 import { clearanceAt, intestinalPhase,transitAt,plasmaInlet,cellularDepth } from '../../player/transit.ts'
 import { passageLight,organLight,renalLight } from '../flow/course.ts'
 import { endocrine,endocrinePose,closeup } from '../endocrine/index.ts'
@@ -438,7 +438,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       return renderFrame(time,film,tracer,observation)
     }
     if(!active||document.hidden||!get(0)||!canvas.clientWidth||!canvas.clientHeight)return
-    const {base,host,arrived,target,entering,position,weight}=path
+    const {base,host,arrived,target,entering,position,weight,immersion}=path
     const {stage,shot}=target
     const {frame}=shot
     const paint=(s:Snapshot,advance?:number,arrive?:Crossing)=>renderFrame(time,s.frame,s.tracer,s.observation,true,advance,undefined,arrive)
@@ -449,7 +449,20 @@ export function createAtlas(renderer: WebGLRenderer) {
       const frame=host&&!macro.route.end&&arrived?{...s.frame,pose:{...s.frame.pose,zoom:1+1.34*arrived}}:s.frame
       crossing.move(()=>paint(base),()=>renderFrame(time,frame,s.tracer,s.observation,true,undefined,macro),macro.weight)
     }
-    const drawBase=()=>host?crossing.move(follow,()=>paint(host),arrived):follow()
+    function drawBase(){
+      if(!macro||immersion===undefined||!arrived)
+        return host?crossing.move(follow,()=>paint(host),arrived):follow()
+      const a=get(0)!,net=a.vessels!
+      const vital=shot.observation?.vital??vitals(shot.tracer?.motion??frame.minutes*60)
+      breathingMotion.update(net,vital.lung.breath)
+      const aspect=canvas.clientWidth/canvas.clientHeight
+      const pose=samplePose(a,aspect,macro.route.destination,breathingMotion)
+      if(!pose||!frame.volume)return follow()
+      const camera=crossing.place(a,pose,0,aspect,false,pose.center)
+      const roll=plasmaAxis(net,camera,breathingMotion,pose.port)
+      const {fl}=frame.volume
+      crossing.mix(follow,out=>slides.plasmaSample(out,frame,vital,roll,immersion,fl),arrived,true,true)
+    }
     function drawDetail(out:WebGLRenderTarget|null){
       if(stage){
         const model=molecules.prepare(stage)

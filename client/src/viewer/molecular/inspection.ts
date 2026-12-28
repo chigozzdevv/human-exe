@@ -59,7 +59,7 @@ export function inspection(){
       if(from.frame.pose!==to.frame.pose||from.frame.signal!==to.frame.signal)return cancel()
       return
     }
-    if(previous?.sample&&next?.sample){
+    if(previous?.sample&&next?.sample&&(!from.frame.volume||!to.frame.volume)){
       const entering=!from.frame.solute||!to.frame.volume
       const [base,target]=entering?[from,next]:[to,previous]
       const {volume}=base.frame
@@ -94,22 +94,24 @@ export function inspection(){
     const elapsed=travel.elapsed==null?0:Math.min(86,Math.max(0,now-travel.elapsed))
     travel.elapsed=now
     const flight=route?.duration??0
-    const descent=contact?620:pair==='isolate'?835:pair?385:
+    const vascular=route?.destination?.blood
+    const descent=contact?620:pair==='isolate'?835:pair?385:vascular?1550:
       (target.sample?590:target.name?920:680)+(host?490:0)
     const duration=flight+descent
     const p=travel.progress+=(entering?1:-1)*elapsed/duration
     if(entering?p>=1:p<=0)return cancel()
     const ms=duration*p
     const near=Math.max(0,(ms-flight)/descent)
-    const position=host?Math.max(0,(near-.34)/.66):near
+    const position=vascular?Math.max(0,(near-.435)/.565):host?Math.max(0,(near-.34)/.66):near
     const weight=contact?ease(position,.24,.74):pair==='isolate'?ease(position,.49,.88):pair?ease(position):ease(position,.088,.552)
-    const arrived=host?ease(near,.036,.331):0
+    const arrived=vascular?ease(near,.032,.24):host?ease(near,.036,.331):0
+    const immersion=vascular?ease(near,.196,.77):undefined
     const approach=1+1.32*ease(position,0,.58)
     const crossing=route&&crossingFrame(route,ms)
     const origin=pair||contact?base:zoom(base,crossing?1-.48*crossing.weight:host?1+.48*arrived:approach)
     const entry=route&&route.end>1?.97:.56
     const via=host&&zoom(host,(entry+(1-entry)*ease(near,.04,.38))*approach)
-    return {target,base:origin,host:via,crossing,pair,contact,weight,arrived,progress:p,position,entering}
+    return {target,base:origin,host:via,crossing,pair,contact,weight,arrived,immersion,progress:p,position,entering}
   }
   return {select,sample,cancel}
 }

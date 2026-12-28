@@ -5,7 +5,7 @@ import { gunzipSync } from 'node:zlib'
 import { Vector3 } from 'three'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { ease } from '../../src/viewer/atlas/journey.ts'
-import { crossingFocus,crossingPose,landing } from '../../src/viewer/atlas/relocate.ts'
+import { crossingFocus,crossingFrame,crossingPose,landing,samplePose } from '../../src/viewer/atlas/relocate.ts'
 import { interpret,reply } from '#assistant'
 import { library,resolve } from '#events'
 import { session,type Player } from '#player'
@@ -146,6 +146,7 @@ for(const body of ['female','male'] as const)test(body+' atlas resolves every gu
   const atlas=await prepare(Uint8Array.from(gunzipSync(readFileSync('assets/'+pack+'.bin.gz'))).buffer,pack)
   const base={center:atlas.bounds.get('skin')!.getCenter(new Vector3()),span:1.9,yaw:0,pitch:0,shift:0}
   const paths=new Set<string>()
+  let samples=0
   const runs=new Set<string>()
   try{
     for(const [id,record]of library)for(const index of record.tracks.keys()){
@@ -181,7 +182,44 @@ for(const body of ['female','male'] as const)test(body+' atlas resolves every gu
           }
         }
       }
+      for(const field of player.sampler?.fields??[]){
+        const label=[body,id,index,field.key].join(' ')
+        player.sample(field.key)
+        const target=capture(player),travel=inspection()
+        travel.select(host,target)
+        const entry=travel.sample(0,false)
+        assert.ok(entry?.crossing,label)
+        const {route}=entry.crossing
+        assert.equal(route.shot.frame.volume,undefined)
+        assert.equal(route.shot.frame.source,host.frame.source)
+        assert.equal(route.to,route.destination?.organ)
+        assert.equal(entry.immersion!=null,route.destination?.blood)
+        const {t}=crossingFrame(route,route.duration+86)
+        for(const aspect of [.47,1.6]){
+          const arrival=crossingPose(atlas,base,aspect,route,t)
+          assert.ok(Number.isFinite(arrival.center.length()+arrival.yaw+arrival.span),label)
+          assert.ok(arrival.span>0&&arrival.span<base.span,label)
+          const pose=samplePose(atlas,aspect,route.destination)
+          if(route.destination?.blood){
+            assert.ok(pose,label)
+            const center=pose.port.location(atlas.vessels!)
+            assert.ok(center.distanceTo(arrival.center)<1e-8,label)
+            assert.ok(Math.abs(arrival.span-pose.span)<1e-8,label)
+            const edge=atlas.vessels!.branches[pose.port.index]
+            assert.equal(edge.from,pose.port.from)
+            assert.equal(edge.to,pose.port.to)
+          }else assert.ok(atlas.bounds.has(route.to)||route.to==='plasma',label)
+        }
+        const side=field.key.match(/(kidney|interstitial|tubule|lung|airway|alveoli)(L|R)$/)
+        if(side)assert.equal(route.to,(/kidney|interstitial|tubule/.test(side[1])?'kidney_':'lung_')+side[2].toLowerCase())
+        player.restore()
+        const returned=player.current()
+        assert.equal(returned.source,host.frame.source)
+        assert.equal(returned.pose,host.frame.pose)
+        samples++
+      }
     }
+    assert.equal(samples,502)
     assert.ok(paths.size>40)
     assert.equal(runs.size,[...library.values()].reduce((n,r)=>n+r.tracks.length,0))
   }finally{atlas.dispose()}

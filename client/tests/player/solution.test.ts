@@ -235,6 +235,30 @@ test('modeled peptide extensions retain the molecular formula and every atom is 
   assert.throws(()=>moleculesPerFl(compound('semaglutide'),'mU/L'))
 })
 
+test('sample requests distinguish organ, vessel, side and chemical across both references',()=>{
+  for(const body of ['female','male'] as const){
+    const player=open('ethanol',body)
+    player.seek(.35*player.cut.seconds)
+    for(const [sought,key]of [
+      ['ethanol in the hepatic vein','17-0'],['ethanol in the liver','2-0'],
+      ['ethanol in the cerebral veins','18-0'],['ethanol in the brain','1-0'],
+      ['ethanol in the kidney vein','19-0'],['acetaldehyde in the pulmonary vein','29-0'],
+      ['acetaldehyde in the portal vein','30-0'],['acetaldehyde in the hepatic vein','25-0'],
+    ]){
+      reply(player,'Show me a sample of '+sought,0)
+      assert.equal(player.current().volume?.key,key,sought)
+    }
+    const renal=open('furosemide',body)
+    renal.seek(.51*renal.cut.seconds)
+    for(const [side,id] of [['left','L'],['right','R']]){
+      reply(renal,'Show me a sample of sodium in the '+side+' renal tubule',0)
+      assert.equal(renal.current().volume?.key,'region.tubule'+id)
+    }
+    assert.match(reply(renal,'Show me a sample of sodium in the brain stem',0),/available samples/i)
+    assert.equal(renal.current().volume?.key,'region.tubuleR')
+  }
+})
+
 test('a contextual sample stays on its linked substance and compartment',()=>{
   for(const body of ['female','male']as const){
     const p=open('ethanol',body)

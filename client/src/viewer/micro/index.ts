@@ -9,6 +9,7 @@ import type { Renal } from '../renal/fit.ts'
 import type { Segment } from './sheet.ts'
 import type { TissueFrame } from './window.ts'
 import type { Observation } from '../../simulation/activity.ts'
+import type { Vitals } from '../../simulation/vitals.ts'
 import type { Anatomy } from '../atlas/assets.ts'
 import { ease } from '../atlas/journey.ts'
 import type { Hepatocyte } from '../liver/reticulum.ts'
@@ -387,5 +388,12 @@ export function microscope(renderer:WebGLRenderer) {
     receptor?.dispose()
     motor?.dispose()
   }
-  return {focus,stages,villus,hepatic,corpus,install,product,cerebral,release,dispose}
+  function plasmaSample(out:WebGLRenderTarget|null,frame:Frame,vital:Vitals,angle:number,weight:number,fl:number){
+    const side=Math.cbrt(fl)
+    const span=Math.max(.045,Math.min(2.5,side*1.4))
+    vein??=plasma()
+    vein.draw(renderer,out,frame,{strength:{},release:null},vital,'plasma',.46,undefined,angle,undefined,{span,weight})
+  }
+
+  return {focus,stages,villus,hepatic,corpus,install,product,cerebral,plasmaSample,release,dispose}
 }

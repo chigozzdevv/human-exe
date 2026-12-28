@@ -19,6 +19,30 @@ test('the plasma lens samples fluid between the moving cells without entering a 
   assert.ok(gap>1)
 })
 
+test('the sampling ray stays inside clear fluid and passes through a gap between the near cells',()=>{
+  const stream=suspension(),p=new Vector3()
+  const phase=.46
+  const ray=new Vector3().setFromSphericalCoords(1,Math.PI/2+.113-.197*phase,.71*(phase-.5))
+  let margin=Infinity,ahead=Infinity
+  const delta=new Vector3()
+  for(let i=0;i<1480;i++){
+    const time=i*.25+.221
+    const cells=stream.update(time,false)
+    stream.sampleWindow(time,(phase-.5)*27,p)
+    assert.ok(Math.hypot(p.y,p.z)+1<24.8-1.02-.43)
+    for(const c of [...cells,...stream.platelets]){
+      delta.set(c.x,c.y,c.z).sub(p)
+      const depth=delta.dot(ray)
+      delta.addScaledVector(ray,-Math.max(0,depth))
+      margin=Math.min(margin,delta.length()-c.radius)
+      if(depth<0)delta.addScaledVector(ray,Math.min(5,-depth))
+      ahead=Math.min(ahead,delta.length()-c.radius)
+    }
+  }
+  assert.ok(margin>1,'camera clearance '+margin)
+  assert.ok(ahead>.2,'focus clearance '+ahead)
+})
+
 for(const white of [false,true])test('blood cells stay separate and clear the wall '+(white?'around a leukocyte':'in plasma'),()=>{
   const stream=suspension()
   const reference=structuredClone([...stream.update(4.29,white),...stream.platelets])

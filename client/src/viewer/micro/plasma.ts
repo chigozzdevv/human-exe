@@ -1,4 +1,4 @@
-import { SphereGeometry, type WebGLRenderer, type WebGLRenderTarget } from 'three'
+import { Color,SphereGeometry, type WebGLRenderer, type WebGLRenderTarget } from 'three'
 import { ParametricGeometry } from 'three/examples/jsm/geometries/ParametricGeometry.js'
 import type { Frame } from '#player'
 import type { Exposure } from '../../simulation/exposure/index.ts'
@@ -28,6 +28,8 @@ function sampling(lens:Molecular|undefined){
 
 export function plasma(){
   const s=slide(0x280d19,true,.669)
+  const mist=s.scene.background as Color
+  const blood=mist.clone(),solvent=new Color(0x244258)
   const r=24.8
   const endothelium=s.membrane(0xa55a55,.37,1,.78)
   const edge=Math.PI*1.12
@@ -48,32 +50,23 @@ export function plasma(){
   }
   const stream=suspension()
   const proteins=crowding(s,false)
-  const target={value:point()},opening={value:0}
+  const target=point()
   const RBC=s.group(capacity,s.membrane(0xc5182c,.085,1,1.73,{
     local:true,
-    common:'uniform vec3 target; uniform float opening; varying vec3 relative;',
-    vertex:'relative=(modelViewMatrix*vec4(p.xyz-target,0.)).xyz;',
-    fragment:`
-      float r=length(relative.xy);
-      float cut=smoothstep(.26,1.,opening)*smoothstep(.0,2.,relative.z);
-      if(relative.z>.0&&r<cut*(5.+.49*relative.z))discard;
-    `,
     color:`
       float face=abs(dot(n,normalize(vec3(.3,.26,.75))));
       color*=vec3(1.,.73,.69)*(.64+.32*face);
       color+=vec3(.137,.014,.025)*rim+vec3(.267,.102,.077)*gleam;
     `,
   }),erythrocyte(26))
-  Object.assign(RBC.mesh.material.uniforms,{target,opening})
   const platelets=s.group(stream.platelets.length,s.membrane(0xe7bc8b,.82,1,1.75),new SphereGeometry(1,16,12))
   const cargo=dissolved(740)
   s.scene.add(cargo.points)
   const p=point(),center=point()
   let immune:ReturnType<typeof leukocyte>|undefined
-  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,d:Pick<Exposure,'strength'|'release'>,vital:Vitals,stage:string,phase:number,site?:{parent:number,product:number},roll=0,lens?:Molecular) {
-    const sample=stage==='plasma'&&lens&&lens.hostZoom>1?sampling(lens):undefined
+  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,d:Pick<Exposure,'strength'|'release'>,vital:Vitals,stage:string,phase:number,site?:{parent:number,product:number},roll=0,lens?:Molecular,volume?:{span:number,weight:number}) {
+    const sample=volume??(stage==='plasma'&&lens&&lens.hostZoom>1?sampling(lens):undefined)
     const weight=sample?.weight??0
-    opening.value=weight
     const v=d.strength
     const white=stage==='leukocyte'
     const infusion=stage==='infusion'
@@ -121,16 +114,17 @@ export function plasma(){
     const focus=white?20.4:infusion?41:31
     center.set((phase-.5)*27*(white?1-close:1),infusion?9*close:0,white?13.6*close:6.4*close)
     let span=68-(68-focus)*close
-    if(sample&&lens){
-      plasmaGap(position,center.x,target.value)
-      center.lerp(target.value,weight)
+    if(sample){
+      if(volume)center.copy(stream.sampleWindow(position,center.x,target))
+      else center.lerp(plasmaGap(position,center.x,target),ease(weight,0,.27))
       const aspect=renderer.domElement.clientWidth/renderer.domElement.clientHeight
       const width=sample.span/Math.min(1,aspect**.36)
-      const zoom=span/lens.hostZoom
+      const zoom=span/(lens?.hostZoom??1)
       span=zoom*(width/zoom)**weight
-      frame={...frame,pose:{...frame.pose,zoom:frame.pose.zoom/lens.hostZoom}}
+      if(lens)frame={...frame,pose:{...frame.pose,zoom:frame.pose.zoom/lens.hostZoom}}
     }
-    proteins.mesh.position.copy(target.value)
+    mist.copy(blood).lerp(solvent,weight*(1-ease(span,.85,8)))
+    proteins.mesh.position.copy(target)
     proteins.update(clock,weight*ease(span,.163,.64)*(1-ease(span,3.9,12)))
     s.render(renderer,out,frame,center,span,.71*(phase-.5),-.113+.197*phase,roll)
   }

@@ -192,7 +192,7 @@ export function circuitLight(net:VascularModel,{t,weight,renal,gastric,entry,bra
   return light
 }
 
-function samplingPoint(from:string,to:string,fraction:number){
+export function samplingPoint(from:string,to:string,fraction=.5){
   const index=edgeIndex(from,to)
   return {
     from,to,fraction,index,
