@@ -23,7 +23,8 @@ export function inspectAtoms(player:Player,text:string){
   const f=player.current(),event=player.event
   const state=event.depiction?.sample(f)
   const stage=state?.molecular
-  if(stage){
+  const binding=(state?.visit??state?.medicine)?.site==='binding'
+  if(stage&&(!binding||stage.weight>.5)){
     const target=stage.weight>.5?stage.protein:'protein'
     player.inspect(target,true)
     const selected=event.depiction!.sample(player.current()).molecular!

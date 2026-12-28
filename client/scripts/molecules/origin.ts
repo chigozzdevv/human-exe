@@ -1,6 +1,6 @@
 interface Position {chain:string,seq:number}
 
-function category(text:string,name:string) {
+export function category(text:string,name:string) {
   const prefix='_'+name+'.'
   const start=text.indexOf('\n'+prefix)
   if(start<0)return []

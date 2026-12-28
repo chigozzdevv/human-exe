@@ -8,6 +8,7 @@
   "subcategory": "Antibiotics",
   "status": "model",
   "refs": {
+    "Cefuroxime axetil stereoisomers": "https://pubmed.ncbi.nlm.nih.gov/9512942/",
     "Paper": "https://doi.org/10.1128/AAC.00054-09",
     "Model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Bulitta_2009_cefuroxime_axetil.R"
   },

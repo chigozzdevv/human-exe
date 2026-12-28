@@ -3,8 +3,10 @@ import { createHash } from 'node:crypto'
 export const digest=(value:string)=>createHash('sha256').update(value).digest('hex')
 export const rounded=(x:number)=>Number(x.toFixed(4))
 
-export function conformer(cid:number,source:string) {
+export function conformer(cid:number,source:string,id?:string) {
   const lines=source.replaceAll('\r','').split('\n')
+  if(id&&lines[lines.indexOf('> <PUBCHEM_CONFORMER_ID>')+1]!==id)
+    throw Error('Unexpected conformer for '+cid)
   const columns=(line:string,count:number)=>Array.from({length:count},(_,i)=>Number(line.slice(3*i,3*i+3)))
   const [n,m]=columns(lines[3],2)
   if(Number(lines[0])!==cid||!lines[1].endsWith('3D')||!lines[3].includes('V2000')||!n||!Number.isInteger(m))
@@ -37,5 +39,5 @@ export function conformer(cid:number,source:string) {
   }
   // The SDF header contains the export time, so pin the ordered atoms and bonds instead.
   const sha256=digest(JSON.stringify(charges.length?[atoms,bonds,charges]:[atoms,bonds]))
-  return {cid,sha256,atoms,bonds,charges:charges.length?charges:undefined}
+  return {cid,...(id?{conformer:id}:{}),sha256,atoms,bonds,charges:charges.length?charges:undefined}
 }

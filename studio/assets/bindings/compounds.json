@@ -115,13 +115,15 @@
   "clopidogrel": {
     "cid": 60606,
     "name": "Clopidogrel",
-    "sha256": "dac25ed81c41838b44b340839b1dc52bdeb165ee8ce546862d7e623642664536"
+    "conformer": "0000ECBE00000005",
+    "sha256": "2174b129bedef8b5cd7d7ae075e12976cb8088b3d8676a625515feec54dcc957"
   },
   "h4": {
     "aliases": ["active thiol metabolite","H4 metabolite"],
     "cid": 71712269,
     "name": "Clopidogrel thiol metabolite H4",
-    "sha256": "3a211e367fc596adb37849ccc1a1e63591600a2fe41e16f3228f64c8dd27ab65"
+    "conformer": "04463E0D00000017",
+    "sha256": "bfd930a9a8ceab662dbd6d9d4f8c846c8548baf1314c29822ac2e09511f3cb6c"
   },
   "omeprazole": {
     "cid": 4594,
@@ -308,15 +310,15 @@
   },
   "hydroxythc": {
     "aliases": ["11 OH THC"],
-    "cid": 37482,
+    "cid": 644022,
     "name": "11-Hydroxy-THC",
-    "sha256": "f78b8951ed94967835b6ae9463fe4e77b151fd3b23c3e3ea036f073e28142137"
+    "sha256": "542577982ca1e50a9e8edced5ea4e92d29a5f0a22b2f53124aeff9d2c137c7f4"
   },
   "carboxythc": {
     "aliases": ["carboxy THC"],
-    "cid": 107885,
+    "cid": 108207,
     "name": "THC-COOH",
-    "sha256": "fc53ff384b82044d96612a00c10022288ebd03d012854b026f2c5025d37f4a1c"
+    "sha256": "98fa17390717121168f2e94976e97799fc7128b69714622cf05a00d693949a3a"
   },
   "maltotriose": {
     "cid": 92146,
@@ -326,24 +328,28 @@
   "creatine": {
     "cid": 586,
     "name": "Creatine",
-    "sha256": "b7877a694e562551a98a9d694aa1b122a44dfed2faf6b65eee79601488a38201"
+    "conformer": "0000024A00000007",
+    "sha256": "3bede7d8c4ccf8decab9d891b65d6ab2650c61df679dffffc99ffdf905cdbc1a"
   },
   "phosphocreatine": {
     "cid": 9548602,
     "name": "Phosphocreatine",
-    "sha256": "1189c90fb5f5c3a549263c3695ad004b8c51296f36fca04b466cee8be28106b3"
+    "conformer": "0091B33A0000002B",
+    "sha256": "c0961a9ac8a0316d99e594117a0f973cac1b7140267b835ee9c3e9f0ba8cf56c"
   },
   "atp": {
     "aliases": ["adenosine triphosphate"],
     "cid": 5957,
     "name": "ATP",
-    "sha256": "6b6c538b8aaf654f94dea9d439920837300df1f76dac112521bd48a1ea62f198"
+    "conformer": "0000174500000096",
+    "sha256": "7233ebad663d0e9718547e90b5623dcef6c8e7e9f655e556683428b03ee415cd"
   },
   "adp": {
     "aliases": ["adenosine diphosphate"],
     "cid": 6022,
     "name": "ADP",
-    "sha256": "25f02f0b70c185e42bacf2e5a253d1b8a49f177d730c541e2c465eec1a969bb0"
+    "conformer": "0000178600000111",
+    "sha256": "ed7c9bcf8fc772d82806c4e86720180d559a4d77119cf5a8dd3fab03fbbf3402"
   },
   "hydroxymidazolam": {
     "aliases": ["1 hydroxymidazolam","hydroxy midazolam"],
@@ -374,5 +380,81 @@
     "name": "Paracetamol mercapturate",
     "aliases": ["acetaminophen mercapturate","mercapturate","APAP NAC"],
     "sha256": "4ac2c7488a8f8a710926efaa3f7c8e940956115177db4ab6f76c55833eb3b202"
+  },
+  "aspirin": {
+    "cid": 2244,
+    "name": "Aspirin",
+    "aliases": ["ASA","acetylsalicylic acid"],
+    "sha256": "3dbbaa1b2fa2e786bc5110bbfa9c0128b23c06ce129fdff0d5a86cd1466c84a2"
+  },
+  "salicylate": {
+    "cid": 54675850,
+    "name": "Salicylate",
+    "aliases": ["salicylic acid"],
+    "sha256": "19d55de5f212af5a59aa09366582902b4416fe3cd1d5beeaf21940ac2e003bd8"
+  },
+  "enalapril": {
+    "cid": 5388962,
+    "name": "Enalapril",
+    "sha256": "87f79ac4561dac67b6c7336cf98fc8350506401f39ed9014df247cb6a4f1afce"
+  },
+  "enalaprilat": {
+    "cid": 5462501,
+    "name": "Enalaprilat",
+    "sha256": "863d7a6b7431c26b804cee6335b89abc3ecd7ee1f7fee0f25788f93e0999d1c2"
+  },
+  "simvastatin": {
+    "cid": 54454,
+    "name": "Simvastatin",
+    "aliases": ["lactone","simvastatin lactone"],
+    "conformer": "0000D4B600000030",
+    "sha256": "04ddbcabce25308e44b489ae1077a3b73516c98d879f2f4ec2070134685b127e"
+  },
+  "simvastatin-acid": {
+    "cid": 64718,
+    "name": "Simvastatin acid",
+    "aliases": ["simvastatin hydroxy acid","tenivastatin"],
+    "conformer": "0000FCCE00000018",
+    "sha256": "fe8055e3de5bbfeff55a001017466f14102cfd961bf804a72f8cc50d209a5aeb"
+  },
+  "spironolactone": {
+    "cid": 5833,
+    "name": "Spironolactone",
+    "sha256": "ec176117145c057f927d433e51c3dea3cc7a1d3bf5e7aa6a24476ecdd301915b"
+  },
+  "thiospironolactone": {
+    "cid": 119472,
+    "name": "7α-Thiospironolactone",
+    "aliases": ["TSL","deacetylspironolactone","7 alpha thio"],
+    "sha256": "dfadf40ad89f4083758beb465b9cc324e07ff1d1543f6117f714fcfd62d00ac6"
+  },
+  "tms": {
+    "cid": 162325,
+    "name": "7α-Thiomethylspironolactone",
+    "aliases": ["TMS","thiomethylspironolactone"],
+    "sha256": "8b0eb7977abf0438f487bf3d5d0b2966e812506e76276976c81819e753758cee"
+  },
+  "canrenone": {
+    "cid": 13789,
+    "name": "Canrenone",
+    "sha256": "51219f321cbf61b8a40fb6012bd2f3366cb21d01a8ade1e61e475d250b23d570"
+  },
+  "losartan": {
+    "cid": 3961,
+    "name": "Losartan",
+    "conformer": "00000F7900000015",
+    "sha256": "c3b296dde65eb12acdb42f8d5d27be0bf7b383c384a8422b9100b8f1336077a5"
+  },
+  "e3179": {
+    "cid": 9802264,
+    "name": "E3179",
+    "aliases": ["E 3179","losartan aldehyde","losartan carboxaldehyde","EXP3179","aldehyde intermediate"],
+    "sha256": "e849cf4387e25da91472353c2bffe5778bef449b133a8e7d53a0105d8944e779"
+  },
+  "e3174": {
+    "cid": 108185,
+    "name": "E3174",
+    "aliases": ["E 3174","EXP3174","losartan carboxylic acid","losartan acid"],
+    "sha256": "27a339454b309cbca4a700dfcdbc0ff7832bc6257b6af545a8b1c74f5cd5351f"
   }
 }

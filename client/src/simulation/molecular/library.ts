@@ -13,7 +13,7 @@ export interface Structure {
   charges?:number[][]
   sha256:string
 }
-export type Compound=Structure&{aliases?:string[],hydration?:{distance:number,source:string}}&({cid:number,template?:string}|{pdb:string}|{ccd:string})
+export type Compound=Structure&{aliases?:string[],hydration?:{distance:number,source:string}}&({cid:number,template?:string,conformer?:string}|{pdb:string}|{ccd:string})
 export interface Protein extends Structure {
   reference:Reference
   id:string
@@ -21,6 +21,7 @@ export interface Protein extends Structure {
   count:number
   context?:number
   landmark?:string
+  modification?:string
   coordination?:number[][]
   trace:number[][][]
   names:string[]
@@ -59,7 +60,8 @@ export function scene(name:string){return lookup<Scene>(scenes as Record<string,
 export function residue(model:Protein,omitLigand=false){
   if(!model.landmark||model.count&&!omitLigand)return
   const [chain,code]=model.landmark.split('.')
-  const label=code.slice(0,1)+code.slice(1).toLowerCase()
+  const label=model.modification?model.modification[0]+model.modification.slice(1).toLowerCase()+' '+code.slice(3):
+    code.slice(0,1)+code.slice(1).toLowerCase()
   return {prefix:chain+'.'+code+'.',label:label+' on chain '+chain}
 }
 
@@ -100,6 +102,7 @@ export function credits(items:Selection|Selection[]){
       else if('ccd'in c)links[c.name+' · '+c.ccd]='https://www.rcsb.org/ligand/'+c.ccd
       else {
         links['PubChem · '+c.name]='https://pubchem.ncbi.nlm.nih.gov/compound/'+c.cid
+        if(c.conformer)links['Conformer · '+c.name]='https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/'+c.conformer+'/SDF'
         if(c.template)links['Template · '+c.template]='https://www.rcsb.org/ligand/'+c.template
       }
     }

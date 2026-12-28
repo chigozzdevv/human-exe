@@ -4,7 +4,7 @@ import { difference,firstMolecule,presentation,sequenceSpan } from '../../simula
 import { ease } from '../atlas/journey.ts'
 import { point,type Slide } from '../micro/slide.ts'
 import { atoms,coordinates,orientation } from './atoms.ts'
-import { register } from './align.ts'
+import { faceChanges,register } from './align.ts'
 import { hydrate } from './hydration.ts'
 
 export function specimens(s:Slide,script:Pick<Scene,'compounds'|'orient'|'mode'>,z:number) {
@@ -14,8 +14,9 @@ export function specimens(s:Slide,script:Pick<Scene,'compounds'|'orient'|'mode'>
   const paired=script.mode==='conversion'&&keys.length>1
   const changes=paired?keys.slice(1).map((name,i)=>difference(keys[i],name)):[]
   const layouts:Vector3[][]=[]
-  const samples=keys.map((key,i)=>{
-    const model=compound(key)
+  const models=keys.map(compound)
+  for(const [i,model]of models.entries()){
+    const key=keys[i]
     const positions=coordinates(model)
     if(paired&&i)register(layouts[i-1],positions,correspondence(keys[i-1],key))
     else {
@@ -25,6 +26,10 @@ export function specimens(s:Slide,script:Pick<Scene,'compounds'|'orient'|'mode'>
       for(const p of positions)p.applyQuaternion(rotation)
     }
     layouts.push(positions)
+  }
+  if(paired)faceChanges(models,layouts,changes)
+  const samples=models.map((model,i)=>{
+    const positions=layouts[i]
     const center=new Box3().setFromPoints(positions).getCenter(point())
     const radius=model.hydration?model.hydration.distance+1.53:Math.max(1.48,...positions.map(p=>p.distanceTo(center)+.52))
     const span=radius*2.29
@@ -59,7 +64,8 @@ export function specimens(s:Slide,script:Pick<Scene,'compounds'|'orient'|'mode'>
     if(!row.visible)return span
     const roll=.145*Math.sin(phase*6.9-.9)
     for(const item of samples){
-      item.root.rotation.set(-.13+.104*Math.sin(phase*14),-.09+.21*Math.sin(phase*6),aspect<.75?roll+.29:roll)
+      const tilt=paired?.31:1
+      item.root.rotation.set(tilt*(-.13+.104*Math.sin(phase*14)),tilt*(-.09+.21*Math.sin(phase*6)),aspect<.75?roll+.29:roll)
       item.liquid?.(clock)
     }
     const offset=(item:typeof samples[number])=>item.center.clone().applyQuaternion(item.root.quaternion)

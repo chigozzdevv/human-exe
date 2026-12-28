@@ -7,8 +7,8 @@ import sites from '../../../data/parameters/sites.json' with {type:'json'}
 import { proteinSpace } from '../../src/viewer/molecular/fold.ts'
 import { compound,correspondence,protein,residue,scene } from '../../src/simulation/molecular/library.ts'
 import { difference,firstMolecule,presentation,sequenceSpan } from '../../src/simulation/molecular/changes.ts'
-import { register } from '../../src/viewer/molecular/align.ts'
-import { coordinates } from '../../src/viewer/molecular/atoms.ts'
+import { faceChanges,register } from '../../src/viewer/molecular/align.ts'
+import { coordinates,orientation } from '../../src/viewer/molecular/atoms.ts'
 import { shell } from '../../src/viewer/molecular/hydration.ts'
 import scripts from '../../../data/parameters/molecular/scenes.json' with {type:'json'}
 
@@ -171,6 +171,60 @@ test('hydration keeps the appropriate ends of rigid water molecules closest to e
       assert.ok(Math.abs(o.distanceTo(h)-water[0].distanceTo(water[1]))<1e-9)
       if(id==='sodium')assert.ok(o.length()<Math.min(h.length(),k.length())&&Math.abs(o.length()-2.39)<.04)
       else assert.ok(h.length()<o.length()&&Math.abs(h.length()-2.25)<.06)
+    }
+  }
+})
+
+test('polymer modifications remain bonded on both sides of the modified residue',()=>{
+  const model=protein('5F19')
+  const hasBond=(left:string,right:string,n=1)=>{
+    const a=model.names.indexOf('A.'+left),b=model.names.indexOf('A.'+right)
+    assert.ok(a!==-1&&b!==-1)
+    assert.ok(model.bonds.some(([i,j,m])=>m===n&&(a===i&&b===j||a===j&&b===i)))
+  }
+  assert.equal(residue(model)?.label,'O-acetylserine 530 on chain A')
+  hasBond('PHE529.C','OAS530.N')
+  hasBond('OAS530.OG','OAS530.C1A')
+  hasBond('OAS530.C1A','OAS530.OAC',2)
+  hasBond('OAS530.C','LEU531.N')
+})
+
+test('reaction views retain the handedness of shared centres and keep changed bonds in view',()=>{
+  for(const key of Object.keys(scripts)){
+    const step=scene(key)
+    if(step.mode!=='conversion')continue
+    const ids=step.compounds!,models=ids.map(compound),layouts=models.map(coordinates)
+    const base=orientation(layouts[0],step.orient?.[0])
+    for(const point of layouts[0])point.applyQuaternion(base)
+    const changes=ids.slice(1).map((id,i)=>difference(ids[i],id))
+    const neighbors=models.map(m=>m.atoms.map((_,k)=>m.bonds.flatMap(([a,b])=>a===k?[b]:b===k?[a]:[])))
+    for(let i=1;i<ids.length;i++){
+      const pairs=correspondence(ids[i-1],ids[i])
+      const pick=new Map(pairs.map(([a,b])=>[a,b]))
+      const [prev,next]=[layouts[i-1],layouts[i]]
+      register(prev,next,pairs)
+      const volume=(p:Vector3[],origin:number,indices:number[])=>{
+        const [a,b,c]=indices.map(n=>p[n].clone().sub(p[origin]))
+        return a.cross(b).dot(c)
+      }
+      for(const [a,b] of pairs){
+        const first=neighbors[i-1][a],last=neighbors[i][b]
+        if(models[i-1].atoms[a][0]!=='C'||first.length!==4||last.length!==4)continue
+        const shared=first.filter(n=>last.includes(pick.get(n)!))
+        if(shared.length<3)continue
+        const symbol=(k:number)=>models[i-1].atoms[k][0]
+        const terminal=shared.filter(k=>neighbors[i-1][k].every(j=>j===a||symbol(j)==='H'))
+        if(terminal.length!==new Set(terminal.map(symbol)).size)continue
+        assert.ok(volume(prev,a,shared)*volume(next,b,shared.map(n=>pick.get(n)!))>0,key)
+      }
+    }
+    faceChanges(models,layouts,changes)
+    for(const [i,m]of models.entries()){
+      const focus=new Set([...changes[i-1]?.second??[],...changes[i]?.first??[]])
+      for(const [a,b] of m.bonds)if(focus.has(a)&&focus.has(b)){
+        const d=layouts[i][a].clone().sub(layouts[i][b]).normalize()
+        assert.ok(Math.hypot(d.x,d.y)>.6,key)
+      }
     }
   }
 })

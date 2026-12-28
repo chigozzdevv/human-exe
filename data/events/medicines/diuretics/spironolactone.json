@@ -8,6 +8,7 @@
   "subcategory": "Diuretics",
   "status": "model",
   "refs": {
+    "Sulfur-containing and sulfur-free metabolites": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5488394/",
     "Playback reference": "https://doi.org/10.3390/ph17081041",
     "spironolactone qsp model": "https://github.com/nlmixr2/nlmixr2lib/blob/03be6dcc75eacefbef089b160fc37f2787119f2e/inst/modeldb/specificDrugs/Meid_2024_spironolactone_qsp.R",
     "PDB 3VHU · Spironolactone": "https://www.rcsb.org/structure/3VHU"
@@ -22,6 +23,25 @@
     "recording": "medicines/diuretics/spironolactone.json",
     "primary": "Spironolactone",
     "binding": "3VHU",
+    "molecular": {
+      "at": "sinusoid",
+      "scene": "methylation",
+      "readings": [
+        "0-0"
+      ],
+      "duration": 0.263,
+      "then": [
+        {
+          "at": "plasma",
+          "scene": "sulfurLoss",
+          "readings": [
+            "0-0",
+            "1-0"
+          ],
+          "duration": 0.176
+        }
+      ]
+    },
     "pathway": {
       "route": "tablet",
       "areas": [

@@ -1,5 +1,5 @@
 import { Matrix4,Vector3 } from 'three'
-import { origin } from './origin.ts'
+import { category,origin } from './origin.ts'
 import { digest,rounded } from './compound.ts'
 
 export interface Selection {
@@ -108,6 +108,10 @@ export function structure(id:string,ref:Selection,text:string,templates=text) {
   const sha256=digest(text)
   const usable=ref.prediction&&reliable(text,ref.prediction)
   const all=records(id,text)
+  // Modified amino acids can be deposited as nonstandard atoms within the peptide chain.
+  const modifications=category(text,'pdbx_struct_mod_residue').filter(r=>r.label_comp_id!==r.parent_comp_id)
+  for(const atom of all)if(atom.group==='HETATM'&&modifications.some(r=>r.label_asym_id===atom.chain&&
+    +r.label_seq_id===atom.seq&&r.label_comp_id===atom.type))atom.group='ATOM'
   const region=all.filter(a=>a.group==='ATOM'&&ref.chains.includes(a.chain)&&(!usable||usable.has(a.seq))&&
     !ref.exclude?.some(([from,to])=>a.seq>=from&&a.seq<=to))
   const take=(keys:string[])=>all.filter(a=>keys.includes(a.chain+'.'+a.type)||keys.includes(a.residue))
@@ -148,6 +152,8 @@ export function structure(id:string,ref:Selection,text:string,templates=text) {
   const lookup=new Map(selected.map((a,i)=>[a.key,i]))
   const landmark=ref.landmark??(component.length?undefined:ref.center)
   if(landmark&&!region.some(a=>a.key===landmark&&near.has(a.residue)))throw Error('Missing structural landmark for '+id)
+  const modified=modifications.find(r=>landmark?.startsWith(r.label_asym_id+'.'+r.label_comp_id+r.auth_seq_id+'.'))
+  const modification=modified?category(text,'chem_comp').find(r=>r.id===modified.label_comp_id)?.name:undefined
   const bonds:number[][]=[]
   const contacts:number[][]=[]
   const bond=(a:number,b:number,n:number)=>{
@@ -185,7 +191,7 @@ export function structure(id:string,ref:Selection,text:string,templates=text) {
   }
   const link=ref.prediction?'https://alphafold.ebi.ac.uk/entry/'+ref.prediction.source:undefined
   if(usable&&(!selected.some(a=>a.key===ref.center)||!bonds.length))throw Error('Check prediction confidence for '+id)
-  return {id,sha256,reference,name:ref.name,link,axis,membrane,landmark,context:context.length||undefined,
+  return {id,sha256,reference,name:ref.name,link,axis,membrane,landmark,modification,context:context.length||undefined,
     coordination:coordination.length?coordination:undefined,trace:trace.filter(row=>row.length>2),count:component.length,
     atoms:selected.map(a=>[a.el,...local(a.p)]),names:selected.map(a=>a.key),bonds,contacts}
 }

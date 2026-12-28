@@ -31,6 +31,26 @@
       "simvastatin two weeks": 1
     },
     "binding": "1HW9",
+    "molecular": [
+      {
+        "at": "sinusoid",
+        "scene": "ringOpening",
+        "readings": [
+          "0-0",
+          "1-0"
+        ],
+        "after": "liver",
+        "duration": 0.233
+      },
+      {
+        "at": "liver",
+        "scene": "ringOpening",
+        "readings": [
+          "0-0"
+        ],
+        "duration": 0.201
+      }
+    ],
     "pathway": [
       {
         "route": "tablet",

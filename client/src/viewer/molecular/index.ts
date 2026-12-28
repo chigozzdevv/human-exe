@@ -85,7 +85,8 @@ export function molecularView(){
   let embedded:ReturnType<typeof pocket>|undefined
   function detail(frame:Frame,site?:BindingSite){
     if(!frame.pose.atomic||!frame.inspecting)return
-    const model=site??(Object.hasOwn(directedSites,frame.view)?bindingSite(directedSites[frame.view as keyof typeof directedSites]):undefined)
+    const model=frame.view==='binding'?site:Object.hasOwn(directedSites,frame.view)?
+      bindingSite(directedSites[frame.view as keyof typeof directedSites]):undefined
     if(!model||model.environment)return
     if(embedded?.site!==model){embedded?.dispose();embedded=pocket(model)}
     return embedded

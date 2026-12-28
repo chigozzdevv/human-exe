@@ -21,6 +21,15 @@
     "kind": "recorded",
     "recording": "medicines/heart/losartan.json",
     "primary": "Active metabolite E3174",
+    "molecular": {
+      "at": "sinusoid",
+      "scene": "terminalOxidation",
+      "readings": [
+        "vascular.liver",
+        "0-0"
+      ],
+      "duration": 0.303
+    },
     "transport": {
       "route": "oral",
       "effect": "pressure"

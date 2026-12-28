@@ -32,6 +32,33 @@
       "enteric coated capsule": 1
     },
     "binding": "5F1A",
+    "molecular": {
+      "at": "absorption",
+      "scene": "deacetylation",
+      "readings": [
+        "0-0",
+        "1-0"
+      ],
+      "window": [
+        0.423,
+        0.62
+      ],
+      "duration": 0.208,
+      "then": [
+        {
+          "at": "binding",
+          "scene": "acetylation",
+          "readings": [
+            "0-0"
+          ],
+          "window": [
+            0.134,
+            0.347
+          ],
+          "duration": 0.116
+        }
+      ]
+    },
     "pathway": [
       {
         "route": "enteric",

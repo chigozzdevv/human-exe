@@ -2178,5 +2178,71 @@
     "center": "B.THR381.OG1",
     "radius": 7.5,
     "sha256": "986b472fb0db02df487516218df0b6a0832da931c27ca9193ff24d793cb3f074"
+  },
+  "5A7F": {
+    "name": "Human carboxylesterase 1",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.SER221.OG",
+    "radius": 7.6,
+    "sha256": "9d5c766467cd2cb8bb5170367463eb9b97b01a789d90ad382b7640465fff7e21"
+  },
+  "5XXI": {
+    "name": "Human cytochrome P450 2C9 with losartan",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "B.LSN"
+    ],
+    "context": [
+      "E.HEM"
+    ],
+    "radius": 5.3,
+    "sha256": "f054dab002bd6bd88caae96ded8c859351ab6991ed20f4cb768a875b221c74b8"
+  },
+  "5F19": {
+    "name": "Acetylated human cyclooxygenase-2",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.OAS530.C1A",
+    "radius": 7.3,
+    "sha256": "d9086d24782c178d8c4c3a1c12a8c6d4b617a4af21d2d01156a4835c3c1f51b9"
+  },
+  "AF-Q15166-F1-model_v6": {
+    "name": "Human paraoxonase 3",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.HIS114.NE2",
+    "radius": 7.7,
+    "prediction": {
+      "source": "Q15166",
+      "checksum": "1B861B35E8533921",
+      "offset": 1934604288,
+      "size": 72331
+    },
+    "sha256": "a00daaebcdf091c261ad13d188d37d9d1576ca79f44fa121015cc608abdf4081"
+  },
+  "AF-Q6UX53-F1-model_v6": {
+    "name": "Human thiol S-methyltransferase TMT1B",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.ASP98.OD1",
+    "radius": 7.9,
+    "prediction": {
+      "source": "Q6UX53",
+      "checksum": "EB43D3787C7AFA8B",
+      "offset": 2553129984,
+      "size": 51821
+    },
+    "sha256": "279fcf7cdce2562288c3c4577664e382bc8b2ae092616d5086de274260c3709f"
   }
 }

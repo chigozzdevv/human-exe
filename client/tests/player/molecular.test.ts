@@ -475,3 +475,35 @@ test('both paracetamol arms conserve the modeled input and only partition cleare
     assert.deepEqual(Object.keys(d.sections).slice(-5),['kidney','glomerulus','tubule','ureter','bladder'])
   }
 })
+
+test('a recorded binding site stays addressable alongside metabolism and transport',t=>{
+  let visits=0
+  for(const [id,entry] of library)for(const selection of entry.tracks.keys())for(const body of references){
+    const event=resolve(id,selection),d=event.depiction
+    if(!d?.sections.binding||!d.clips?.protein)continue
+    const p=session(event,interpret(id,body,selection).plan!)
+    p.seek(4)
+    const start=p.snapshot()
+    const state=d.sample(p.current())
+    const target=state.medicine?.binding??state.binding
+    assert.ok(target,id)
+    reply(p,'Show me PDB '+target.id,0)
+    assert.equal(p.current().view,'binding',id)
+    assert.equal(d.sample(p.current()).molecular!.weight,0,id)
+    assert.ok(reply(p,'Show me the closest atoms',0).includes(target.id),id)
+    assert.equal(p.current().view,'binding',id)
+    assert.ok(reply(p,'Which species?',0).includes(target.id),id)
+    reply(p,'Go back',0)
+    assert.deepEqual(p.snapshot(),start,id)
+    const [a,b]=d.clips.protein
+    p.seek(p.cut.seconds*(a+b)/2)
+    const specimen=d.sample(p.current()).molecular!
+    assert.equal(specimen.weight,1)
+    reply(p,'Show me the closest atoms',0)
+    assert.equal(p.current().view,specimen.protein,id)
+    assert.equal(d.sample(p.current()).molecular?.id,specimen.id,id)
+    visits++
+  }
+  t.diagnostic(visits+' paired structure views')
+  assert.ok(visits>=14)
+})
