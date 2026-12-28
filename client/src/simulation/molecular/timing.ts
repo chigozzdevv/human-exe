@@ -4,8 +4,20 @@ import type { Timing } from '../measure.ts'
 type Pair=[number,number]
 type Intervals=Record<string,Pair>
 
-type Span={start:number,end:number,extra:number}
-export function slowMotion(timing:Timing,windows:Span[]) {
+type Span={start:number,end:number,extra:number,host:Pair}
+function approach({start,end,host,extra}:Span){
+  const [left,right]=host
+  const width=right-left
+  const inTime=Math.min(extra*.124,.023)*Math.min(1,(start-left)/(.22*width))
+  const outTime=Math.min(extra*.094,.018)*Math.min(1,(right-end)/(.163*width))
+  return [
+    {start:Math.max(left,start-width*.247),end:start,extra:inTime},
+    {start,end,extra:extra-inTime-outTime},
+    {start:end,end:Math.min(right,end+width*.206),extra:outTime},
+  ]
+}
+export function slowMotion(timing:Timing,anchors:Span[]) {
+  const windows=anchors.flatMap(approach)
   let last=0,total=0
   for(const {start,end,extra} of windows){
     if(!(last<=start&&start<end&&end<=1&&extra>=0))throw Error('Invalid molecular interval')

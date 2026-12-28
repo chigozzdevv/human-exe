@@ -139,7 +139,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
       const location=marker?'The highlighted residue is '+marker.label+', a structural landmark.':undefined
       return {id,script,sample,molecules,structure,marker,location,changes:[] as string[],digest:[structure.sha256,...molecules.map(m=>m.sha256)]}
     })
-    const window=anchor.window??(at==='sinusoid'?[.332,.704]:[.366,.872])
+    const window=anchor.window??(at==='sinusoid'?[.49,.585]:at==='tubule'?[.59,.694]:[.402,.795])
     if(!(window[0]>0&&window[0]<window[1]&&window[1]<1))throw RangeError('Molecular focus outside '+at)
     const [start,end]=window.map(t=>host[0]+t*(host[1]-host[0]))
     const extra=anchor.duration??(anchors.length===1?.196:.32/anchors.length)
@@ -177,14 +177,14 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
         }
       }
     }
-    return {at,start,end,extra,chapter,stages}
+    return {at,start,end,extra,host,chapter,stages}
   })
   const stages=windows.flatMap(w=>w.stages)
   const sequence=stages.map(({id,script})=>({id,script}))
   const timing=base.timing??linear(run,shots)
   const {intervals,points,locations}=slowMotion(timing,windows)
   const clips=intervals({...base.clips,...Object.fromEntries(Array.from(stops,([key,item])=>[key,item.interval]))})
-  const source='mol-'+revision([base.source,selection,stages.map(s=>s.digest)])
+  const source='mol-'+revision([base.source,selection,points,stages.map(s=>s.digest)])
   let previous:Frame|undefined,result:Observation
   function detail(frame:Frame):Observation {
     if(previous===frame)return result

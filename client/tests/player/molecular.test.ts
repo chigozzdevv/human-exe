@@ -32,6 +32,20 @@ test('every molecular sequence uses a real host, a pinned structure and its own 
         const chapter=index?'molecule'+(index+1):'molecule'
         const [a,b]=clips[chapter]
         assert.ok(parent&&a>parent[0]&&b<parent[1],key)
+        if(host.at==='sinusoid'||host.at==='tubule'){
+          assert.ok(a-parent[0]>.018&&parent[1]-b>.012,key+' needs time at tissue scale')
+          for(const [time,entering] of [[a,true],[b,false]] as const){
+            p.seek(time*plan.seconds)
+            const reading=d.sample(p.current())
+            const hostSite=reading.visit??reading.medicine
+            assert.ok(hostSite,key)
+            assert.equal(hostSite.site,host.at,key)
+            assert.ok((reading.molecular?.weight??1)<1e-6,key)
+            const phase=hostSite.phase
+            const [start,end]=host.at==='tubule'?[.493,.765]:[.437,.647]
+            assert.ok(entering?phase>=start:phase<=end,key)
+          }
+        }
         return [host,...host.next??[]].map(item=>({item,chapter}))
       })
       for(const [i,{item,chapter}] of stages.entries()){
