@@ -5,7 +5,7 @@ import { point, type Slide } from '../micro/slide.ts'
 import { atoms,coordinates } from './atoms.ts'
 
 const forward=point(0,0,1),vertical=point(0,1)
-export function proteinSpace(model:Protein) {
+export function proteinSpace(model:Protein,reference?:Protein) {
   const chain=model.trace.map(row=>row.map(p=>new Vector3(...p)))
   const backbone=chain.flat()
   const centroid=backbone.reduce((v,p)=>v.add(p),point()).divideScalar(backbone.length)
@@ -16,8 +16,22 @@ export function proteinSpace(model:Protein) {
     const center=centroid.clone().applyQuaternion(rotate)
     rotate.premultiply(new Quaternion().setFromAxisAngle(vertical,Math.atan2(-center.x,-center.z)))
   }
-  const pivot=centroid.applyQuaternion(rotate)
   const positions=coordinates(model).map(p=>p.applyQuaternion(rotate))
+  if(reference&&reference!==model){
+    const target=proteinSpace(reference)
+    const pairs=model.names.flatMap((name,i)=>{
+      if(!name.endsWith('.CA'))return []
+      const j=reference.names.indexOf(name)
+      return j<0?[]:[[positions[i],target.positions[j]]]
+    })
+    if(pairs.length<3)throw Error('Insufficient shared residues between '+model.id+' and '+reference.id)
+    const sin=pairs.reduce((sum,[a,b])=>sum+a.z*b.x-a.x*b.z,0)
+    const cos=pairs.reduce((sum,[a,b])=>sum+a.z*b.z+a.x*b.x,0)
+    const match=new Quaternion().setFromAxisAngle(vertical,Math.atan2(sin,cos))
+    for(const p of positions)p.applyQuaternion(match)
+    rotate.premultiply(match)
+  }
+  const pivot=centroid.applyQuaternion(rotate)
   for(const p of backbone)p.applyQuaternion(rotate)
   const primary=positions.slice(0,model.count)
   const site=primary.length?primary.reduce((v,p)=>v.add(p),point()).divideScalar(primary.length):point()

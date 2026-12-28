@@ -31,6 +31,7 @@ export interface Scene {
   mode:'conversion'|'carrier'|'binding'|'exchange'|'channel'|'reference'
   environment:'cytosol'|'membrane'|'plasma'|'nucleus'|'erythrocyte'|'extracellular'|'mitochondrion'|'reticulum'
   structure:string
+  comparison?:string
   omitLigand?:boolean
   compounds?:string[]
   orient?:number[][]

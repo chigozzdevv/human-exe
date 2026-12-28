@@ -11,8 +11,8 @@ import { leafletField } from './boundary.ts'
 import { fluid } from './field.ts'
 import { fold,proteinSpace } from './fold.ts'
 
-function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment'|'orient'|'omitLigand'|'mode'>) {
-  const space=proteinSpace(structure)
+function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment'|'orient'|'omitLigand'|'mode'|'comparison'>) {
+  const space=proteinSpace(structure,script.comparison?protein(script.comparison):undefined)
   const s=slide(0x091825,true,.87)
   const {radius,pivot,backbone,site,ligand}=space
   const bound=structure.count>0&&!script.omitLigand

@@ -782,7 +782,12 @@ export function createAtlas(renderer: WebGLRenderer) {
       const molecular=observation?.molecular
       if(auto&&molecular?.weight){
         const specimen=molecules.prepare(molecular)
-        crossing.mix(tissuePass,out=>specimen.draw(renderer,out,auto,molecular),molecular.weight,true)
+        const {overlap,camera}=molecular
+        const paint=(out:WebGLRenderTarget|null)=>specimen.draw(renderer,out,auto,{phase:camera})
+        if(overlap){
+          const other=molecules.prepare(overlap)
+          crossing.mix(()=>paint(null),out=>other.draw(renderer,out,auto,overlap),overlap.weight,true)
+        }else crossing.mix(tissuePass,paint,molecular.weight,true)
       }else tissuePass()
       const structural=lens&&lens.weight>.5&&lens.structure
       const bound=auto&&depth===5&&(auto.view==='receptor'||auto.view==='adenosine')&&

@@ -26,6 +26,8 @@ export interface Molecular extends Specimen {
   chapter:string
   sequence:Specimen[]
   phase:number
+  camera:number
+  overlap?:Specimen & {phase:number,weight:number}
   weight:number
   levels:(number|null)[]
   locked:boolean
@@ -63,6 +65,25 @@ function reading(run:RecordedRun,key:string):Reading {
     const text=field.label+' '+(value==null?'unavailable':Number(value.toPrecision(4))+' '+field.unit)
     return {level,text}
   }
+}
+
+export function transition(stages:Specimen[],cursor:number,locked=false) {
+  const n=stages.length
+  const i=Math.min(n-1,Math.floor(cursor))
+  const phase=cursor-i
+  const {id,script}=stages[i]
+  const weight=locked?1:ramp(cursor,0,.145)*(1-ramp(cursor,n-.138,n))
+  if(locked||n===1)return {id,script,weight,phase,camera:phase}
+  const paired=(a:number,b:number)=>stages[a]?.script.comparison!=null&&stages[a].script.comparison===stages[b]?.script.comparison
+  const cameraAt=(j:number)=>{
+    if(paired(j,j+1))return (cursor-j)*.5
+    if(paired(j-1,j))return (1+cursor-j)*.5
+    return Math.max(j===0?0:.071,Math.min(j===n-1?1:.929,cursor-j))
+  }
+  const j=phase<.09?i-1:phase>.91?i+1:-1
+  const camera=cameraAt(i)
+  const overlap=stages[j]?{...stages[j],phase:cameraAt(j),weight:.5*(1-ramp(Math.min(phase,1-phase),0,.09))}:undefined
+  return {id,script,weight,phase,camera,overlap}
 }
 
 export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots:Shot[]):Depiction {
@@ -120,12 +141,11 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     const {at,start,end,chapter}=w
     const p=frame.inspecting?-1:(o.progress-start)/(end-start)
     const cursor=lock?.position??Math.min(1,Math.max(0,p))*w.stages.length
-    const i=Math.min(w.stages.length-1,Math.floor(cursor))
-    const phase=cursor-i
-    const {id,script,sample}=w.stages[i]
-    const weight=lock?1:ramp(phase,0,.145)*(1-ramp(phase,.862,1))
-    const values=sample.map(read=>read(frame))
-    const molecular={id,script,chapter,sequence,phase,weight,levels:values.map(v=>v.level),locked:!!lock}
+    const movement=transition(w.stages,cursor,!!lock)
+    const {script,weight}=movement
+    const stage=w.stages[Math.min(w.stages.length-1,Math.floor(cursor))]
+    const values=stage.sample.map(read=>read(frame))
+    const molecular={...movement,chapter,sequence,levels:values.map(v=>v.level),locked:!!lock}
     const islet=at==='islet'&&!o.hormone
     const hormone=islet?{organ:'pancreas' as const,activity:0,concentration:0}:o.hormone
     const medicine=o.medicine&&at==='sinusoid'?{...o.medicine,microscope:true}:o.medicine

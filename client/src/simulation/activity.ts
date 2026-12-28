@@ -1,3 +1,4 @@
+import { molecularRequest } from './molecular/terms.ts'
 import type { Contents,Filtration } from './nutrition.ts'
 import type { Visit } from './itinerary.ts'
 import type { BindingSite } from './sites.ts'
@@ -183,9 +184,13 @@ export function requestedPlace(depiction:Places|undefined,text:string) {
   if(!depiction) return
   const target=text.trim().toLowerCase().replace(/[!?.]+$/,'').replace(/(?<=[a-z])[-‐‑‒–—](?=[a-z])/g,' ')
     .replace(/^(?:(?:show|follow|see|focus on|go to|zoom into|inspect|take me to)(?: me)? )?(?:the )?/,'')
-  if(depiction.places.molecule){
-    if(['molecular','molecules','molecular level','molecular detail','molecular view','chemistry','mechanism','reaction','chemical reaction','molecular mechanism','molecular interaction'].includes(target))return 'molecule'
-    if(['enzyme','protein structure','molecular target'].includes(target)&&depiction.places.protein)return 'protein'
+  if(molecularRequest(target)){
+    if(depiction.places.molecule)return 'molecule'
+    if(depiction.places.binding)return 'binding'
+  }
+  if(['enzyme','protein structure','molecular target'].includes(target)){
+    if(depiction.places.protein)return 'protein'
+    if(depiction.places.binding)return 'binding'
   }
   const aliases:Record<string,string>={
     'pituitary gland':'pituitary',ovaries:'ovary',testes:'testis',testicle:'testis','prostate gland':'prostate',womb:'uterus',

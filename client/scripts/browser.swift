@@ -4,6 +4,7 @@ import WebKit
 
 let options = ProcessInfo.processInfo.arguments
 let captures = options.contains("--frames")
+let molecules = options.contains("--molecules")
 let phone = options.contains("--phone")
 let male = options.contains("--male")
 let folder = FileManager.default.temporaryDirectory.appendingPathComponent("human-\(UUID().uuidString)")
@@ -63,7 +64,7 @@ if captures {
     config.userContentController.addScriptMessageHandler(Frame(), contentWorld: .page, name: "frame")
 }
 let script = try String(contentsOfFile: "assets/browser.js", encoding: .utf8)
-let flags = "window.referenceMale=\(male);"
+let flags = "window.referenceMale=\(male);window.checkMolecules=\(molecules);"
 config.userContentController.addUserScript(WKUserScript(source: flags + script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
 let frame = NSRect(x: 0, y: 0, width: phone ? 390 : 1140, height: phone ? 800 : 760)
 let window = NSWindow(contentRect: frame, styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
@@ -75,7 +76,7 @@ window.center()
 window.makeKeyAndOrderFront(nil)
 let url = URL(fileURLWithPath: "index.html")
 page.loadFileURL(url, allowingReadAccessTo: url)
-DispatchQueue.main.asyncAfter(deadline: .now() + 140) {
+DispatchQueue.main.asyncAfter(deadline: .now() + (molecules ? 1800 : 140)) {
     print("failure: browser test timed out")
     exit(1)
 }

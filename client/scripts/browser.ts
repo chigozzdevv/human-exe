@@ -4,6 +4,7 @@ declare const eventIds: readonly string[]
 declare global {
   interface Window {
     referenceMale:boolean
+    checkMolecules?:boolean
     webkit: { messageHandlers: { probe: { postMessage(message: string): void }, frame?:{postMessage(key:string):Promise<string>} } }
   }
 }
@@ -71,6 +72,21 @@ async function checkPlaybackChat() {
   await next()
   assert(el('seek').value === position && dock.contains(el('transport')), 'Chat preserves playback position')
 }
+async function send(message:string){
+  document.querySelector<HTMLButtonElement>('#open-chat')!.click()
+  await next()
+  set('prompt',message)
+  await next()
+  assert(!el('run').disabled,'Replay message')
+  el('run').click()
+  await next()
+  const result=document.querySelector('#describe .response span')?.textContent
+  if(result){
+    document.querySelector<HTMLButtonElement>('#close-chat')!.click()
+    await next()
+  }
+  return result
+}
 async function passageCheck(drink=false) {
   await editPrompt()
   const prompt=drink?'Coffee in 30 seconds':'Nicotine patch in 30 seconds'
@@ -84,21 +100,6 @@ async function passageCheck(drink=false) {
   set('seek',6.32)
   await next()
   const original=Number(el('seek').value)
-  async function send(message:string){
-    document.querySelector<HTMLButtonElement>('#open-chat')!.click()
-    await next()
-    set('prompt',message)
-    await next()
-    assert(!el('run').disabled,'Replay message')
-    el('run').click()
-    await next()
-    const result=document.querySelector('#describe .response span')?.textContent
-    if(result){
-      document.querySelector<HTMLButtonElement>('#close-chat')!.click()
-      await next()
-    }
-    return result
-  }
   const explanation=await send(drink?'How does caffeine reach my brain?':'How does nicotine reach my brain?')
   assert(explanation?.includes('left carotid')&&Number(el('seek').value)===original,'Explanation moved playback. '+explanation)
   const message=await send('Replay how it reaches the brain at half speed')
@@ -227,6 +228,54 @@ async function frames() {
   }
   report('complete')
 }
+async function checkMolecules(){
+  let runs=0
+  assert(!el('scene').hidden,'Molecular verification requires WebGL')
+  if(window.referenceMale){
+    document.querySelectorAll<HTMLButtonElement>('.body-picker button')[1].click()
+    await next()
+    await ready()
+  }
+  const body=window.referenceMale?'male':'female'
+  for(const id of eventIds){
+    await editPrompt()
+    set('prompt',id)
+    await next()
+    const count=Math.max(1,el('selection').options.length)
+    for(let i=0;i<count;i++){
+      await editPrompt()
+      if(count>1){set('selection',i,'change');await next()}
+      el('run').click()
+      await next()
+      await ready()
+      if(el('play').textContent==='Pause')el('play').click()
+      await next()
+      const key=id+'/'+i+'/'+body
+      const plan=window.humanSync?.load()?.plan
+      assert(plan?.event===id&&plan.body===body&&(plan.selection??0)===i,'Incorrect route '+key)
+      set('seek',Number(el('seek').max)*.199)
+      await next()
+      const time=el('seek').value
+      await send('Show me what happens at the molecular level')
+      await ready()
+      const molecule=el('scene').dataset.molecule
+      assert(molecule&&time===el('seek').value,'Molecular inspection '+key)
+      checkGraphics(key)
+      const label=await send('What molecule is this?')
+      assert(label&&el('scene').dataset.molecule===molecule,'Molecular explanation '+key)
+      await send('Go back')
+      assert(time===el('seek').value,'Return from inspection '+key)
+      await send('Replay the molecular level at half speed')
+      assert(el('rate').value==='0.5'&&el('play').textContent==='Pause','Molecular replay '+key)
+      await send('Go back')
+      assert(time===el('seek').value,'Return from replay '+key)
+      checkGraphics(key)
+      runs++
+    }
+  }
+  report(JSON.stringify({body,runs,events:eventIds.length}))
+  report('complete')
+}
 async function verify() {
   report(navigator.userAgent+' · '+document.visibilityState)
   report('Mounted '+Boolean(document.getElementById('prompt'))+' · '+window.innerWidth+'×'+window.innerHeight)
@@ -250,6 +299,7 @@ async function verify() {
   await wait(600)
   const gpu = !el('scene').hidden
   report('WebGL ' + gpu + ' · ' + el('scene').width + '×' + el('scene').height)
+  if(window.checkMolecules)return checkMolecules()
   if(window.webkit.messageHandlers.frame) return frames()
   if(gpu) {
     checkLumen()

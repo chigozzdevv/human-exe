@@ -4,7 +4,7 @@ import { interpret,reply } from '#assistant'
 import { find,library,resolve } from '#events'
 import { session,type Body } from '#player'
 import { compound,protein,scene } from '../../src/simulation/molecular/library.ts'
-import type { Selection } from '../../src/simulation/molecular/program.ts'
+import { transition,type Selection } from '../../src/simulation/molecular/program.ts'
 import { partition } from '../../src/simulation/molecular/partition.ts'
 
 const references:Body[]=['female','male']
@@ -82,6 +82,65 @@ test('every molecular sequence uses a real host, a pinned structure and its own 
   }
   assert.ok(runs>=6)
   t.diagnostic(runs+' reference and preparation combinations')
+})
+
+test('every preparation on either body can inspect, identify, restore and replay its molecular detail',t=>{
+  let runs=0
+  for(const [id,entry] of library){
+    assert.ok(entry.tracks.length,id)
+    for(const selection of entry.tracks.keys())for(const body of references){
+      const key=id+'/'+selection+'/'+body
+      const event=resolve(id,selection),d=event.depiction
+      const plan=interpret(id,body,selection).plan!
+      const player=session(event,plan)
+      player.seek(player.cut.seconds*.31)
+      const saved=player.snapshot()
+      const answer=reply(player,'Show me what happens at the molecular level',0)
+      const f=player.current(),state=d?.sample(f)
+      const target=event.journey?'receptor':state?.molecular?'molecule':'binding'
+      assert.ok(f.inspecting&&answer.length>0,key)
+      assert.equal(f.view,target,key)
+      assert.equal(f.source,session(event,plan,saved).current().source,key)
+      const detail=reply(player,'What molecule am I looking at?',0)
+      const site=state?.medicine?.binding??state?.binding
+      if(state?.molecular){
+        assert.equal(state.molecular.weight,1,key)
+        assert.ok(detail.includes(state.molecular.script.evidence),key)
+      }else if(site){
+        assert.ok(detail.includes(site.name),key+' '+detail)
+      }else assert.match(detail,/A₂A|Caffeine|5MZP/i,key)
+      const fresh=session(event,plan,player.snapshot())
+      assert.equal(fresh.current().view,target,key)
+      reply(fresh,'Back',0)
+      assert.deepEqual(fresh.snapshot(),saved,key)
+      assert.match(reply(fresh,'Replay the molecular level at half speed',0),/^Replaying /,key)
+      assert.equal(fresh.current().rate,.5,key)
+      assert.equal(fresh.current().clip?.chapter,target==='receptor'?'binding':target,key)
+      runs++
+    }
+  }
+  t.diagnostic(library.size+' events, '+runs+' preparation and body combinations')
+})
+
+test('a continuous molecular chapter preserves its scale through the handover between structures',()=>{
+  for(const ids of [['oxidation','aldehyde'],['unloaded','oxygenated'],['sodiumPump','potassiumPump']]){
+    const steps=ids.map(id=>({id,script:scene(id)}))
+    for(let i=0;i<=100;i++){
+      const p=.5+i*.01
+      const frame=transition(steps,p)
+      assert.equal(frame.weight,1)
+      if(frame.overlap){
+        assert.notEqual(frame.id,frame.overlap.id)
+        assert.ok(frame.overlap.weight<=.5)
+        if(steps[0].script.comparison)assert.ok(Math.abs(frame.camera-frame.overlap.phase)<1e-8)
+      }
+    }
+    const mid=transition(steps,1)
+    assert.equal(mid.overlap?.weight,.5)
+    assert.equal(transition(steps,0).weight,0)
+    assert.equal(transition(steps,2).weight,0)
+    assert.equal(transition(steps,0,true).weight,1)
+  }
 })
 
 test('charged compounds retain their formal charges and the hydroxylated metabolite preserves its stereochemistry',()=>{

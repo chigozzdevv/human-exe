@@ -1,3 +1,4 @@
+import { identifyStructure } from '../simulation/molecular/terms.ts'
 import { normalize } from './normalize.ts'
 import { account } from '../simulation/exposure/balance.ts'
 import { allocation } from '../simulation/molecular/partition.ts'
@@ -16,9 +17,12 @@ export function answerRecording(player: Player, text: string, now: number) {
   const experience=player.event.depiction
   if(experience) {
     const state=experience.sample(frame)
-    if(state.molecular?.weight&&state.molecular.weight>.5&&
-      /^(?:which|what) (?:molecule|reaction|protein|enzyme|compound|structure) (?:is this|am i seeing|is shown|is that)$/.test(text))
-      return state.cue+'. '+state.detail
+    if(identifyStructure(text)){
+      if((state.molecular?.weight??0)>.5)return state.cue+'. '+state.detail
+      const pose=state.medicine?.binding??state.binding
+      if(pose&&(state.medicine??state.visit)?.site==='binding')return pose.name+' · '+pose.target+'. '+state.detail
+      return state.detail
+    }
     const balance=state.exposure?.disposition
     if(balance){
       if(/^(?:how much (?:has been|is|was) (?:cleared|removed|eliminated)|where did it go|mass balance|how much is left|how much remains)$/.test(text))
