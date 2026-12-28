@@ -6,6 +6,7 @@ import { liverSection } from '../liver/reticulum.ts'
 import type { CellFrame } from '../molecular/compartment.ts'
 import { crossingPose,type Crossing } from './relocate.ts'
 import { inspection,type Snapshot } from '../molecular/inspection.ts'
+import { specimenFocus } from '../molecular/solution.ts'
 import { molecularView } from '../molecular/index.ts'
 import { microscope } from '../micro/index.ts'
 import { cranial, detail as magnification, medicinePose, neuralPose, weights } from '../medicine/camera.ts'
@@ -456,10 +457,15 @@ export function createAtlas(renderer: WebGLRenderer) {
       }
     }
     try{
-      if(stage||target.sample)crossing.mix(drawBase,drawDetail,weight,true,true)
+      if(path.pair){
+        const lens=molecules.solution
+        const step=path.pair==='isolate'?specimenFocus(base.frame,frame,position):undefined
+        crossing.mix(()=>lens.show(renderer,base.frame,null,step),out=>lens.show(renderer,frame,out,step),weight,true)
+      }else if(stage||target.sample)crossing.mix(drawBase,drawDetail,weight,true,true)
       else crossing.move(drawBase,()=>paint(shot,position),weight)
       canvas.dataset.magnifying=entering?'in':'out'
-      if(entering)canvas.dataset.molecule=target.name
+      if(path.pair&&!entering)canvas.dataset.molecule=base.frame.volume!.name
+      else if(entering)canvas.dataset.molecule=target.name
       schedule()
     }catch(error){
       travel.cancel()

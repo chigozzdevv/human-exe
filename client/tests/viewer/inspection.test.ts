@@ -8,6 +8,7 @@ import { crossingPose } from '../../src/viewer/atlas/relocate.ts'
 import { interpret,reply } from '#assistant'
 import { library,resolve } from '#events'
 import { session,type Player } from '#player'
+import { specimenFocus,specimenLayout } from '../../src/viewer/molecular/solution.ts'
 import { inspection,type Snapshot } from '../../src/viewer/molecular/inspection.ts'
 
 function start(){
@@ -179,4 +180,65 @@ test('the cerebral approach crosses the registered brain and cortex on the way t
   player.restore()
   travel.select(target,capture(player))
   assert.equal(travel.sample(4400,false)?.crossing?.depth,steps.at(-1))
+})
+
+test('isolation keeps the same centred specimen across concentration fields and excludes empty samples',()=>{
+  let linked=0,empty=0
+  for(const body of ['female','male'] as const)for(const [id,record]of library)for(const index of record.tracks.keys()){
+    const event=resolve(id,index)
+    const fields=Object.entries(event.solutes??{})
+    if(!fields.length)continue
+    const player=session(event,interpret(id,body,index).plan!)
+    player.seek(.51*player.cut.seconds)
+    for(const [key,name]of fields){
+      player.sample(key)
+      const cloud=capture(player)
+      player.sample(name,true)
+      const single=capture(player)
+      const travel=inspection()
+      travel.select(cloud,single)
+      const shot=travel.sample(0,false)!
+      if(!cloud.frame.volume!.count){
+        assert.equal(shot.pair,'compare')
+        assert.ok(!specimenFocus(cloud.frame,single.frame,.5))
+        empty++
+        continue
+      }
+      assert.equal(shot.pair,'isolate')
+      assert.equal(shot.base.frame.volume!.model,single.frame.solute!.model)
+      let span=Infinity
+      for(let i=0;i<=8;i++){
+        const step=specimenFocus(cloud.frame,single.frame,i/8)!
+        assert.ok(step.span<span&&step.span>=11)
+        span=step.span
+        const central=(n:number)=>{
+          const transform:number[]=[]
+          specimenLayout(n,cloud.frame.film,(k,p,q)=>{if(!k)transform.push(...p.toArray(),...q.toArray())},step.focus)
+          return transform
+        }
+        assert.deepEqual(central(cloud.frame.volume!.count),central(1))
+      }
+      travel.sample(72,false)
+      const mid=travel.sample(144,false)!
+      travel.select(single,cloud)
+      assert.equal(travel.sample(144,false)?.position,mid.position)
+      assert.ok(travel.sample(211,false)!.position<mid.position)
+      linked++
+    }
+  }
+  assert.ok(empty>0&&linked>0)
+})
+
+test('a different chemical never inherits the previous sample geometry',()=>{
+  const player=session(resolve('furosemide',0),interpret('furosemide','male',0).plan!)
+  player.seek(.48*player.cut.seconds)
+  reply(player,'Show me a sample of sodium in the left kidney tubule',0)
+  const sample=capture(player)
+  assert.equal(sample.frame.volume?.name,'sodium')
+  player.sample('furosemide',true)
+  const drug=capture(player)
+  assert.ok(!specimenFocus(sample.frame,drug.frame,.5))
+  const travel=inspection()
+  travel.select(sample,drug)
+  assert.equal(travel.sample(0,false)?.pair,'compare')
 })

@@ -3,6 +3,7 @@ import type { Frame } from '#player'
 import type { Compound } from '../../simulation/molecular/library.ts'
 import { scatter } from '../flow/particles.ts'
 import { point,slide,type Slide } from '../micro/slide.ts'
+import { ease } from '../atlas/journey.ts'
 import { atoms,coordinates,orientation } from './atoms.ts'
 import { shell } from './hydration.ts'
 
@@ -29,15 +30,38 @@ function distribute(){
 }
 
 const packing=4.13
-export function specimenLayout(count:number,time:number,place:(index:number,p:Vector3,q:Quaternion)=>void) {
+const normal=point(0,0,1)
+const singleSpan=11.1
+const cloudSpan=85
+
+export function specimenFocus(volume:Frame,solute:Frame,progress:number){
+  if(!volume.volume?.count||volume.volume.model!==solute.solute?.model)return
+  const a=volume.pose,b=solute.pose,t=ease(progress)
+  const turn=b.yaw-a.yaw
+  const pose={
+    yaw:a.yaw+Math.atan2(Math.sin(turn),Math.cos(turn))*t,
+    pitch:a.pitch+(b.pitch-a.pitch)*t,
+    zoom:a.zoom*(b.zoom/a.zoom)**t,
+    panX:(a.panX??0)*(1-t)+(b.panX??0)*t,
+    panY:(a.panY??0)*(1-t)+(b.panY??0)*t,
+  }
+  const span=cloudSpan*(singleSpan/cloudSpan)**t
+  return {span,pose,focus:ease(progress,.25,.967)}
+}
+
+type Focus=ReturnType<typeof specimenFocus>
+
+export function specimenLayout(count:number,time:number,place:(index:number,p:Vector3,q:Quaternion)=>void,focus=0) {
   distribute()
   if(!Number.isInteger(count)||count<0||count>capacity)throw RangeError('Invalid sample count')
   const rotation=new Quaternion(),p=point()
+  const face=focus&&new Quaternion().setFromAxisAngle(normal,-.24+.061*Math.sin(time*.5))
   for(let i=0;i<count;i++){
     const t=time*(.39+.34*scatter(i+201))+5.3*i
     p.copy(centers[i])
     if(i)p.addScaledVector(axes[i],.64*Math.sin(t*1.8))
     rotation.setFromAxisAngle(axes[i],t*.61+.12*Math.sin(1.56*t))
+    if(!i&&face)rotation.slerp(face,focus)
     place(i,p,rotation)
   }
 }
@@ -94,19 +118,18 @@ function suspension(s:Slide,model:Compound,copies:number){
     })
     return {mesh,transforms}
   })
-  const layout=new Matrix4(),atom=new Matrix4(),face=new Quaternion(),normal=point(0,0,1)
-  return (count:number,time:number,single:boolean)=>{
+  const layout=new Matrix4(),atom=new Matrix4()
+  return (count:number,time:number,focus:number)=>{
     for(const {mesh,transforms} of batches){
       mesh.count=count*transforms.length
       mesh.instanceMatrix.needsUpdate=true
     }
     specimenLayout(count,time,(i,p,q)=>{
-      if(single)face.setFromAxisAngle(normal,-.24+.061*Math.sin(time*.5))
-      layout.compose(p,single?face:q,size)
+      layout.compose(p,q,size)
       for(const {mesh,transforms}of batches)for(const [j,m] of transforms.entries()){
         mesh.setMatrixAt(i*transforms.length+j,atom.multiplyMatrices(layout,m))
       }
-    })
+    },focus)
   }
 }
 
@@ -131,31 +154,34 @@ function solution(model:Compound,individual:boolean){
   surface.side=BackSide
   surface.uniforms.film={value:0}
   const medium=s.put(new SphereGeometry(1,40,28),surface)
-  function draw(renderer:WebGLRenderer,frame:Frame,out:WebGLRenderTarget|null){
+  function draw(renderer:WebGLRenderer,frame:Frame,out:WebGLRenderTarget|null,step?:Focus){
     const time=frame.film
     const single=frame.solute
     const count=single?1:frame.volume?.count??0
-    cloud(count,time,!!single)
+    cloud(count,time,step?.focus??Number(!!single))
     surface.uniforms.film.value=time
     const aspect=renderer.domElement.clientWidth/renderer.domElement.clientHeight
-    const span=(single?11.1:85)/Math.min(1,aspect**.36)
+    const span=(step?.span??(single?singleSpan:cloudSpan))/Math.min(1,aspect**.36)
     medium.scale.setScalar(Math.max(107,span*3.5/Math.min(1,aspect**.64)))
-    s.render(renderer,out,frame,center,span,.138*Math.sin(time*.54),.1*Math.sin(time*.23))
+    s.render(renderer,out,step?{...frame,pose:step.pose}:frame,center,span,.138*Math.sin(time*.54),.1*Math.sin(time*.23))
   }
   return {model,individual,draw,dispose:s.dispose}
 }
 
 export function sampleLens(){
-  let view:ReturnType<typeof solution>|undefined
-  function release(){view?.dispose();view=undefined}
-  function show(renderer:WebGLRenderer,frame:Frame,out:WebGLRenderTarget|null=null){
+  const views:ReturnType<typeof solution>[]=[]
+  function release(){
+    for(const view of views)view.dispose()
+    views.length=0
+  }
+  function show(renderer:WebGLRenderer,frame:Frame,out:WebGLRenderTarget|null=null,step?:Focus){
     const sample=frame.solute??frame.volume
     if(!sample)return
-    if(sample.model!==view?.model||!!frame.solute!==view.individual){
-      release()
-      view=solution(sample.model,!!frame.solute)
-    }
-    view.draw(renderer,frame,out)
+    const index=views.findIndex(view=>view.model===sample.model&&view.individual===!!frame.solute)
+    const view=index<0?solution(sample.model,!!frame.solute):views.splice(index,1)[0]
+    views.push(view)
+    if(views.length>2)views.shift()!.dispose()
+    view.draw(renderer,frame,out,step)
   }
   return {show,release}
 }
