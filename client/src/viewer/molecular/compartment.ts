@@ -8,6 +8,7 @@ import { bilayerSurface,midplane } from './boundary.ts'
 import { brush,contractile,junction,organelle } from './tissue.ts'
 import { lysosome,lipidInterface,membraneSkeleton,secretoryGranules } from './cellular.ts'
 import { patch } from './organelle.ts'
+import { crowding } from './crowding.ts'
 
 const micron=10000
 export interface CellFrame {axis:Vector3,width:number,length:number}
@@ -43,9 +44,14 @@ function corpuscles(s:Slide,root:Group,inside:boolean){
       float edge=1.-smoothstep(0.,670.,abs(front-cutDepth));
       float face=fleck(.013*P+vec3(fleck(P*.001)));
       color+=vec3(.28,.026,.012)*rim+vec3(.47,.137,.056)*edge;
-      if(!gl_FrontFacing)color*=.34+.31*face;
+      if(!gl_FrontFacing){
+        float scatter=fleck(.003*P+.43*face);
+        color=color*(.43+.42*face)+vec3(.184,.024,.017)*scatter;
+      }
     `,
   })):undefined
+  const interior=inside?crowding(s,true):undefined
+  if(interior)root.add(interior.mesh)
   if(focus){
     focus.material.uniforms.cutDepth={value:41000}
     focus.scale.setScalar(micron)
@@ -65,6 +71,11 @@ function corpuscles(s:Slide,root:Group,inside:boolean){
       }else focus.rotation.set(1.02+.02*Math.sin(clock),.48,.26)
       focus.material.uniforms.cutDepth.value=39000-41900*enter
       focus.visible=span>6200
+      if(interior){
+        interior.mesh.quaternion.copy(focus.quaternion)
+        interior.mesh.scale.copy(focus.scale)
+        interior.update(clock,enter*ease(span,1650,4750))
+      }
     }
     cells.reset()
     const shift=inside?0:4100*Math.sin(clock*1.14)

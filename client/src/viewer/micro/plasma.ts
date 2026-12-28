@@ -12,6 +12,7 @@ import type { Molecular } from '../../simulation/molecular/program.ts'
 import { protein,type Scene } from '../../simulation/molecular/library.ts'
 import { proteinSpace } from '../molecular/fold.ts'
 import { magnification } from '../molecular/scale.ts'
+import { crowding } from '../molecular/crowding.ts'
 import { leukocyte } from './leukocyte.ts'
 
 const radii=new WeakMap<Scene,number>()
@@ -46,6 +47,7 @@ export function plasma(){
     stain.add(x+2.7*scatter(i+j),y*(r-1.31),z*(r-1.31),3.74,.58,1.37,a,.084,.013)
   }
   const stream=suspension()
+  const proteins=crowding(s,false)
   const target={value:point()},opening={value:0}
   const RBC=s.group(capacity,s.membrane(0xc5182c,.085,1,1.73,{
     local:true,
@@ -128,6 +130,8 @@ export function plasma(){
       span=zoom*(width/zoom)**weight
       frame={...frame,pose:{...frame.pose,zoom:frame.pose.zoom/lens.hostZoom}}
     }
+    proteins.mesh.position.copy(target.value)
+    proteins.update(clock,weight*ease(span,.163,.64)*(1-ease(span,3.9,12)))
     s.render(renderer,out,frame,center,span,.71*(phase-.5),-.113+.197*phase,roll)
   }
   return {scene:s.scene,camera:s.camera,draw,dispose(){immune?.dispose();cargo.dispose();s.dispose()}}

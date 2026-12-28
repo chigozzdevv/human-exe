@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Vector3 } from 'three'
+import { redHeight,redRadius } from '../../src/viewer/flow/erythrocyte.ts'
+import { cellSites,plasmaSites,proteinPosition } from '../../src/viewer/molecular/crowding.ts'
 import { capacity,plasmaGap,suspension } from '../../src/viewer/micro/suspension.ts'
 
 test('the plasma lens samples fluid between the moving cells without entering a cell',()=>{
@@ -53,4 +55,21 @@ for(const white of [false,true])test('blood cells stay separate and clear the wa
   assert.ok(outer<22.1)
   assert.ok(slow>2&&fast<5.5&&fast>slow*1.75)
   assert.deepEqual([...stream.update(4.29,white),...stream.platelets],reference)
+})
+
+test('protein positions stay in the biconcave interior or the clear plasma volume as the lens approaches',()=>{
+  const p=new Vector3()
+  const wobble=Math.sqrt(3)*.0014
+  for(let i=0;i<plasmaSites;i++){
+    proteinPosition(i,false,p)
+    assert.ok(p.length()+wobble+.0045<1)
+  }
+  for(let i=0;i<cellSites;i++){
+    proteinPosition(i,true,p)
+    const radial=Math.hypot(p.x,p.z)/redRadius
+    const margin=wobble+.0033
+    assert.ok(radial+margin/redRadius<1)
+    const near=redHeight(radial-margin/redRadius),far=redHeight(radial+margin/redRadius)
+    assert.ok(Math.abs(p.y)+margin<Math.min(near,far))
+  }
 })
