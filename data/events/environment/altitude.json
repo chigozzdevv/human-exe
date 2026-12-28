@@ -20,6 +20,26 @@
     "kind": "recorded",
     "recording": "environment/altitude.json",
     "primary": "Heart rate",
+    "molecular": {
+      "at": "alveolus",
+      "scene": "unloaded",
+      "readings": [
+        "2-0"
+      ],
+      "window": [
+        0.244,
+        0.768
+      ],
+      "duration": 0.244,
+      "next": [
+        {
+          "scene": "oxygenated",
+          "readings": [
+            "2-0"
+          ]
+        }
+      ]
+    },
     "scene": {
       "type": "thorax",
       "organs": [

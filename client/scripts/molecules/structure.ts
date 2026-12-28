@@ -1,4 +1,4 @@
-import { Vector3 } from 'three'
+import { Matrix4,Vector3 } from 'three'
 import { digest,rounded } from './compound.ts'
 
 export interface Selection {
@@ -7,6 +7,8 @@ export interface Selection {
   name:string
   chains:string[]
   components:string[]
+  context?:string[]
+  assembly?:number
   center?:string
   axis?:[string,string]
   exclude?:[number,number][]
@@ -20,13 +22,18 @@ export function table(text:string,name:string,keys:string[]) {
   if(start<0)return []
   const lines=text.slice(start,text.indexOf('\n#',start)).trim().split('\n')
   if(lines.every(line=>line.startsWith('_'+name+'.'))){
-    const values=Object.fromEntries(lines.map(line=>line.slice(name.length+2).trim().split(/\s+/)))
+    const values:Record<string,string>=Object.fromEntries(lines.map(line=>line.slice(name.length+2).trim().split(/\s+/)))
     if(keys.some(k=>values[k]==null))throw Error('Missing '+name+' attribute')
     return [keys.map(k=>values[k])]
   }
   const labels=lines.filter(row=>row.startsWith('_'+name+'.')).map(x=>x.trim().slice(name.length+2))
   const indices=keys.map(k=>labels.indexOf(k))
   if(indices.includes(-1))throw Error('Missing '+name+' column')
+  if(name==='pdbx_struct_oper_list'||name==='struct_conn'){
+    const tokens=lines.slice(labels.length).join(' ').match(/'[^']*'|"[^"]*"|\S+/g)??[]
+    if(tokens.length%labels.length)throw Error('Malformed '+name+' record')
+    return Array.from({length:tokens.length/labels.length},(_,row)=>indices.map(i=>tokens[row*labels.length+i]))
+  }
   return lines.slice(labels.length).filter(s=>s.trim()).map(line=>{
     const row=line.trim().split(/\s+/)
     if(row.length!==labels.length)throw Error('Unexpected '+name+' format '+line.slice(0,60))
@@ -68,6 +75,23 @@ function plane(region:ReturnType<typeof records>,center:Vector3,ref:NonNullable<
   return {source:ref.source,offset:rounded(offset),normal:normal.toArray().map(rounded),segments:paths.length}
 }
 
+function expand(text:string,assembly:number,source:ReturnType<typeof records>){
+  const row=table(text,'pdbx_struct_assembly_gen',['assembly_id','oper_expression','asym_id_list']).find(([id])=>+id===assembly)
+  if(!row||!/^1(,\d+)*$/.test(row[1]))throw Error('Unsupported biological assembly')
+  const fields=[1,2,3].flatMap(i=>['matrix['+i+'][1]','matrix['+i+'][2]','matrix['+i+'][3]','vector['+i+']'])
+  const transforms=table(text,'pdbx_struct_oper_list',['id',...fields])
+  const chains=new Set(row[2].split(','))
+  const copies=row[1].split(',').slice(1)
+  const atoms=source.filter(a=>chains.has(a.chain))
+  return copies.flatMap(key=>{
+    const transform=transforms.find(x=>x[0]===key)?.slice(1).map(Number)
+    if(!transform)throw Error('Missing assembly matrix')
+    const matrix=new Matrix4().fromArray([...transform,0,0,0,1]).transpose()
+    if(!(Math.abs(matrix.determinant()-1)<.0001))throw Error('Invalid assembly transform')
+    return atoms.map(a=>({...a,p:a.p.clone().applyMatrix4(matrix),chain:key+'/'+a.chain,key:key+'/'+a.key,residue:key+'/'+a.residue}))
+  })
+}
+
 function reliable(text:string,key:NonNullable<Selection['prediction']>){
   const {checksum,source}=key
   const entry=text.match(/^_entry.id\s+(\S+)/m)?.[1]
@@ -83,9 +107,16 @@ export function structure(id:string,ref:Selection,text:string,templates=text) {
   const all=records(id,text)
   const region=all.filter(a=>a.group==='ATOM'&&ref.chains.includes(a.chain)&&(!usable||usable.has(a.seq))&&
     !ref.exclude?.some(([from,to])=>a.seq>=from&&a.seq<=to))
-  const component=all.filter(a=>ref.components.includes(a.chain+'.'+a.type)||ref.components.includes(a.residue))
+  const take=(keys:string[])=>all.filter(a=>keys.includes(a.chain+'.'+a.type)||keys.includes(a.residue))
+  const component=take(ref.components)
+  const context=take(ref.context??[])
+  if(ref.assembly){
+    region.push(...expand(text,ref.assembly,region))
+    context.push(...expand(text,ref.assembly,[...component,...context]))
+  }
   for(const c of ref.components)if(!component.some(a=>a.chain+'.'+a.type===c||a.residue===c))throw Error('Missing '+id+' '+c)
   for(const c of ref.chains)if(!region.some(a=>a.chain===c))throw Error('Missing '+id+' chain '+c)
+  for(const c of ref.context??[])if(!context.some(a=>a.chain+'.'+a.type===c||a.residue===c))throw Error('Missing nearby molecule '+c)
   const point=(key:string)=>{
     const p=all.find(a=>a.key===key)?.p
     if(!p)throw Error('Missing '+key+' in '+id)
@@ -106,7 +137,7 @@ export function structure(id:string,ref:Selection,text:string,templates=text) {
   const radius=ref.radius??6.2
   const near=new Set(region.filter(a=>component.length?component.some(b=>a.p.distanceToSquared(b.p)<radius**2):
     a.p.distanceTo(center)<radius).map(a=>a.residue))
-  const selected=[...component,...region.filter(a=>near.has(a.residue))]
+  const selected=[...component,...context,...region.filter(a=>near.has(a.residue))]
   if(!trace.length||!near.size||new Set(selected.map(a=>a.key)).size!==selected.length)throw Error('Check '+id+' pocket')
   const pairs=table(templates,'chem_comp_bond',['comp_id','atom_id_1','atom_id_2','value_order'])
   const lookup=new Map(selected.map((a,i)=>[a.key,i]))
@@ -126,14 +157,28 @@ export function structure(id:string,ref:Selection,text:string,templates=text) {
       const j=selected.findIndex(b=>b.chain===a.chain&&b.seq===a.seq+1&&b.atom==='N')
       if(j>=0&&a.p.distanceTo(selected[j].p)<1.72)bond(i,j,1)
     }
-    if(i<component.length&&['N','O','S','FE','ZN','MG','CA'].includes(a.el))for(const [j,b] of selected.entries()){
-      if(j<component.length||!['O','N','S'].includes(b.el))continue
+    if(i<component.length&&['N','O','S','FE','ZN','MG','CA','NA','K'].includes(a.el))for(const [j,b] of selected.entries()){
+      if(j<component.length+context.length||!['O','N','S'].includes(b.el))continue
       const distance=a.p.distanceTo(b.p)
       if(distance<=3.35)contacts.push([i,j,rounded(distance)])
     }
   }
+  const coordination:number[][]=[]
+  if(component.some(v=>['MG','ZN','FE','NA','K','CA'].includes(v.el))){
+    const fields=[1,2].flatMap(n=>['label_asym_id','label_comp_id','auth_seq_id','label_atom_id','symmetry'].map(k=>'ptnr'+n+'_'+k))
+    const connections=table(text,'struct_conn',['conn_type_id',...fields])
+    for(const [kind,a,r,i,x,u,b,s,j,y,v] of connections){
+      if(kind!=='metalc'||u!=='1_555'||v!=='1_555')continue
+      const first=lookup.get(a+'.'+r+i+'.'+x)
+      const second=lookup.get(b+'.'+s+j+'.'+y)
+      if(first==null||second==null||first>=component.length&&second>=component.length)continue
+      const d=selected[first].p.distanceTo(selected[second].p)
+      if(d<2.55)coordination.push([first,second,rounded(d)])
+    }
+  }
   const link=ref.prediction?'https://alphafold.ebi.ac.uk/entry/'+ref.prediction.source:undefined
   if(usable&&(!selected.some(a=>a.key===ref.center)||!bonds.length))throw Error('Check prediction confidence for '+id)
-  return {id,sha256,name:ref.name,link,axis,membrane,trace:trace.filter(row=>row.length>2),count:component.length,
+  return {id,sha256,name:ref.name,link,axis,membrane,context:context.length||undefined,
+    coordination:coordination.length?coordination:undefined,trace:trace.filter(row=>row.length>2),count:component.length,
     atoms:selected.map(a=>[a.el,...local(a.p)]),names:selected.map(a=>a.key),bonds,contacts}
 }

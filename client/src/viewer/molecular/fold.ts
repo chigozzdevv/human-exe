@@ -55,20 +55,30 @@ export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>
     return silk
   })
   for(const [i,path] of chain.entries())s.put(ribbon(path),material[i%material.length])
-  const wall=atoms(s,model,positions,0x467b8b,model.count,positions.length,{common,vertex,fragment:clip})
+  const bound=model.count+(model.context??0)
+  const wall=atoms(s,model,positions,0x467b8b,bound,positions.length,{common,vertex,fragment:clip})
   Object.assign(wall.material.uniforms,uniforms)
-  if(model.count&&!omitLigand)atoms(s,model,positions,0xe7a452,0,model.count)
-  const contacts=s.group(5*model.contacts.length,s.membrane(0xeac786,.056,1,.65,{
-    color:'color+=vec3(.32,.28,.185);',
-  }),new SphereGeometry(1,9,6))
-  for(const [a,b] of model.contacts)for(let i=0;i<5;i++){
-    const p=point().lerpVectors(positions[a],positions[b],.25+i*.125)
-    contacts.add(p.x,p.y,p.z,.071)
+  if(bound&&!omitLigand)atoms(s,model,positions,0xe7a452,0,bound)
+  const coordination=model.coordination??[]
+  const links=model.contacts.filter(([a,b])=>!coordination.some(([i,j])=>i===a&&j===b||i===b&&j===a))
+  function markers(pairs:number[][],tint:number,n:number,r:number){
+    if(!pairs.length||omitLigand)return
+    const marker=s.group(n*pairs.length,s.membrane(tint,.056,1,.65,{
+      color:'color+=vec3(.21,.21,.19);',
+    }),new SphereGeometry(1,9,6))
+    for(const [a,b] of pairs)for(let i=0;i<n;i++){
+      const p=point().lerpVectors(positions[a],positions[b],.25+.5*i/(n-1))
+      marker.add(p.x,p.y,p.z,r)
+    }
+    return marker.mesh
   }
+  const contacts=markers(links,0xeac786,5,.071)
+  const metal=markers(coordination,0x64c9de,8,.098)
   return (direction:Vector3,cut:number)=>{
     eye.value.copy(direction)
     aperture.value=cut
-    contacts.mesh.visible=!omitLigand&&cut>.47
+    if(contacts)contacts.visible=cut>.47
+    if(metal)metal.visible=cut>.28
     wall.root.visible=cut>.008
   }
 }

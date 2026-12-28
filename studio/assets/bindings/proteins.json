@@ -690,7 +690,10 @@
       ]
     },
     "radius": 5.3,
-    "sha256": "54fdf5860843d66ad362ac1e677f1cc9afec32a17edbc25e396747b8c10dabb2"
+    "sha256": "54fdf5860843d66ad362ac1e677f1cc9afec32a17edbc25e396747b8c10dabb2",
+    "context": [
+      "S.RBR"
+    ]
   },
   "8F6Z": {
     "name": "Electric ray muscle receptor with succinylcholine",
@@ -727,7 +730,10 @@
       ]
     },
     "radius": 5.3,
-    "sha256": "a7dc2434187f7f0bbf930f031b90f886e5b7eacf33192c9a76ec31cb4a9331cc"
+    "sha256": "a7dc2434187f7f0bbf930f031b90f886e5b7eacf33192c9a76ec31cb4a9331cc",
+    "context": [
+      "T.SCK"
+    ]
   },
   "4EY4": {
     "name": "Human acetylcholinesterase",
@@ -1712,5 +1718,210 @@
     "center": "A.SER152.OG",
     "radius": 7.8,
     "sha256": "5f35189599778335961508c2ddd1a5ec5660ba1106a55842c425eef855982732"
+  },
+  "2DN1": {
+    "name": "Oxygenated adult human hemoglobin",
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [
+      "C.HEM",
+      "D.OXY"
+    ],
+    "context": [
+      "G.HEM",
+      "H.OXY"
+    ],
+    "assembly": 1,
+    "center": "C.HEM142.FE",
+    "axis": [
+      "A.HIS87.NE2",
+      "C.HEM142.FE"
+    ],
+    "radius": 4.8,
+    "sha256": "cd114c21d276ad69d7e0b667e0edae1161e089c25c04bcfe7468e4102e484bc9"
+  },
+  "2DN2": {
+    "name": "Deoxygenated adult human hemoglobin",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "components": [
+      "E.HEM"
+    ],
+    "context": [
+      "F.HEM",
+      "G.HEM",
+      "H.HEM"
+    ],
+    "center": "E.HEM142.FE",
+    "axis": [
+      "A.HIS87.NE2",
+      "E.HEM142.FE"
+    ],
+    "radius": 4.8,
+    "sha256": "b228200cbc09d0cfa6c147d49ded52917cb028d177e6780544e8028c0d5bc6ca"
+  },
+  "1I0E": {
+    "name": "Human muscle creatine kinase",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.CYS283.SG",
+    "radius": 8.1,
+    "assembly": 1,
+    "sha256": "62692f0aebda1180ee45087b73d3e87641574459c0fcb53b79208babd59059cf"
+  },
+  "9DMH": {
+    "name": "Human muscle nicotinic acetylcholine receptor",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "components": [
+      "L.ACH"
+    ],
+    "membrane": {
+      "source": "P02708",
+      "chain": "A",
+      "spans": [
+        [
+          233,
+          253
+        ],
+        [
+          265,
+          285
+        ],
+        [
+          297,
+          317
+        ],
+        [
+          428,
+          448
+        ]
+      ]
+    },
+    "radius": 5.3,
+    "context": [
+      "M.ACH"
+    ],
+    "sha256": "56e513f661f40358c18496e7d3dcb80757f96b9b769c19faed8f474165b2cea0"
+  },
+  "8BDC": {
+    "name": "Human TRPM8 channel",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "components": [],
+    "center": "A.TYR745.OH",
+    "membrane": {
+      "source": "Q7Z2W7",
+      "chain": "A",
+      "spans": [
+        [
+          735,
+          759
+        ],
+        [
+          767,
+          790
+        ],
+        [
+          798,
+          818
+        ],
+        [
+          824,
+          849
+        ],
+        [
+          855,
+          891
+        ],
+        [
+          956,
+          984
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "fa73c6d05f616b0d37f68353294932804171ef37500c261806fad107bee5d92f"
+  },
+  "5UAK": {
+    "name": "Human CFTR channel",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.ARG334.CZ",
+    "membrane": {
+      "source": "P13569",
+      "chain": "A",
+      "spans": [
+        [
+          78,
+          98
+        ],
+        [
+          123,
+          146
+        ],
+        [
+          196,
+          216
+        ],
+        [
+          223,
+          243
+        ],
+        [
+          299,
+          319
+        ],
+        [
+          340,
+          358
+        ],
+        [
+          859,
+          879
+        ],
+        [
+          919,
+          939
+        ],
+        [
+          991,
+          1011
+        ],
+        [
+          1014,
+          1034
+        ],
+        [
+          1096,
+          1116
+        ],
+        [
+          1131,
+          1151
+        ]
+      ]
+    },
+    "radius": 8.1,
+    "sha256": "9df8db7f71796a6b66254012d0f64711725bce57f6d21f1b62c2563cd6afea23"
   }
 }

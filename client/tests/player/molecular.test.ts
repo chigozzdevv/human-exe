@@ -126,6 +126,26 @@ test('alcohol keeps the aldehyde and acetate steps distinct across replay and in
   }
 })
 
+test('hemoglobin assemblies preserve all four hemes and the resolved oxygen and iron geometry',()=>{
+  for(const [id,oxygen] of [['2DN1',8],['2DN2',0]] as const){
+    const {atoms,names,trace,coordination}=protein(id)
+    assert.equal(atoms.filter(([el])=>el==='FE').length,4)
+    assert.equal(names.filter(name=>name.includes('.OXY')).length,oxygen)
+    assert.ok(trace.flat().length>=560)
+    assert.ok(coordination)
+    assert.equal(coordination.length,oxygen?2:1)
+    for(const [a,b,d] of coordination){
+      assert.ok([a,b].some(i=>atoms[i][0]==='FE'))
+      const target=names[atoms[a][0]==='FE'?b:a]
+      const distance=target.endsWith('HIS87.NE2')?oxygen?2.071:2.196:1.817
+      assert.ok(Math.abs(d-distance)<.001)
+      assert.match(target,/HIS87\.NE2$|OXY143\.O1$/)
+    }
+  }
+  assert.equal(protein('1HSZ').coordination?.length,3)
+  assert.equal(protein('9DMH').names.filter(name=>name.endsWith('.N1')).filter(name=>name.includes('.ACH')).length,2)
+})
+
 test('both paracetamol arms conserve the modeled input and only partition cleared parent',()=>{
   for(const body of references)for(const arm of [0,1]){
     const {p,d}=open('paracetamol',body,arm)

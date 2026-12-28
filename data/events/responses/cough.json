@@ -20,6 +20,18 @@
     "kind": "recorded",
     "recording": "responses/cough.json",
     "primary": "Lung volume",
+    "molecular": {
+      "at": "diaphragm",
+      "scene": "motor",
+      "readings": [
+        "0-0",
+        "1-0"
+      ],
+      "window": [
+        0.246,
+        0.649
+      ]
+    },
     "scene": {
       "type": "thorax",
       "organs": [

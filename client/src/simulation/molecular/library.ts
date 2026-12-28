@@ -17,6 +17,8 @@ export interface Protein extends Structure {
   id:string
   link?:string
   count:number
+  context?:number
+  coordination?:number[][]
   trace:number[][][]
   names:string[]
   axis?:number[]

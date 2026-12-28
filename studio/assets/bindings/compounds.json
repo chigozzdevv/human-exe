@@ -303,5 +303,25 @@
     "cid": 92146,
     "name": "Maltotriose",
     "sha256": "bb79397f9e5842af144e9886c61991f7231eeaa4b18f92a5d90fc829e4948b87"
+  },
+  "creatine": {
+    "cid": 586,
+    "name": "Creatine",
+    "sha256": "b7877a694e562551a98a9d694aa1b122a44dfed2faf6b65eee79601488a38201"
+  },
+  "phosphocreatine": {
+    "cid": 9548602,
+    "name": "Phosphocreatine",
+    "sha256": "1189c90fb5f5c3a549263c3695ad004b8c51296f36fca04b466cee8be28106b3"
+  },
+  "atp": {
+    "cid": 5957,
+    "name": "ATP",
+    "sha256": "6b6c538b8aaf654f94dea9d439920837300df1f76dac112521bd48a1ea62f198"
+  },
+  "adp": {
+    "cid": 6022,
+    "name": "ADP",
+    "sha256": "25f02f0b70c185e42bacf2e5a253d1b8a49f177d730c541e2c465eec1a969bb0"
   }
 }

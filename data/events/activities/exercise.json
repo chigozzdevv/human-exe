@@ -30,6 +30,76 @@
       "exercise stages": 0,
       "exercise vo2max": 1
     },
+    "molecular": [
+      {
+        "at": "alveolus",
+        "scene": "oxygenated",
+        "readings": [
+          "4-0"
+        ],
+        "window": [
+          0.331,
+          0.704
+        ],
+        "duration": 0.116,
+        "then": [
+          {
+            "at": "fibre",
+            "scene": "phosphagen",
+            "readings": [
+              "1-0"
+            ],
+            "window": [
+              0.21,
+              0.804
+            ],
+            "duration": 0.26,
+            "next": [
+              {
+                "scene": "phosphorylation",
+                "readings": [
+                  "1-0"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "at": "alveolus",
+        "scene": "oxygenated",
+        "readings": [
+          "2-0"
+        ],
+        "window": [
+          0.331,
+          0.704
+        ],
+        "duration": 0.116,
+        "then": [
+          {
+            "at": "fibre",
+            "scene": "phosphagen",
+            "readings": [
+              "3-0"
+            ],
+            "window": [
+              0.21,
+              0.804
+            ],
+            "duration": 0.26,
+            "next": [
+              {
+                "scene": "phosphorylation",
+                "readings": [
+                  "3-0"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
     "scene": {
       "type": "thorax",
       "organs": [

@@ -612,5 +612,79 @@
     "explanation": "CYP2C9 contributes to formation of 11-hydroxy-THC. Further oxidation through additional steps produces THC-COOH. The three molecular structures correspond to distinct circulating species.",
     "evidence": "PDB 5W0C supplies a human heme enzyme with its inhibitor omitted. The sequence compares free compounds. It does not attribute every reaction to one enzyme or predict a subjective response.",
     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11648329/"
+  },
+  "oxygenated": {
+    "title": "Oxygenated hemoglobin",
+    "mode": "binding",
+    "environment": "erythrocyte",
+    "structure": "2DN1",
+    "section": "Pulmonary capillary",
+    "explanation": "In red cells, oxygen can bind reversibly to iron in each of hemoglobin’s four hemes. Here the oxygen pair sits above the iron.",
+    "evidence": "PDB 2DN1 is an oxygenated human tetramer. The blood sample illustrates the loaded state. Individual binding rates were not measured.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/16765986/"
+  },
+  "unloaded": {
+    "title": "Deoxygenated hemoglobin",
+    "mode": "binding",
+    "environment": "erythrocyte",
+    "structure": "2DN2",
+    "section": "Pulmonary capillary",
+    "explanation": "Red cells returning to the lungs carry some hemoglobin with vacant oxygen sites. The iron still coordinates a histidine on the globin chain.",
+    "evidence": "PDB 2DN2 is the deoxygenated reference state. It does not imply that all red cells have given up their oxygen.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/16765986/"
+  },
+  "phosphagen": {
+    "title": "Creatine kinase",
+    "mode": "conversion",
+    "environment": "cytosol",
+    "structure": "1I0E",
+    "section": "Working muscle fibre",
+    "compounds": ["phosphocreatine", "creatine"],
+    "explanation": "Phosphocreatine can donate its phosphate to ADP through muscle creatine kinase, regenerating ATP and leaving creatine.",
+    "evidence": "The dimer comes from human muscle creatine kinase. Metabolic power measures whole-body demand. The molecules are separate structural examples.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/28286928/"
+  },
+  "phosphorylation": {
+    "title": "ATP replenishment",
+    "mode": "conversion",
+    "environment": "cytosol",
+    "structure": "1I0E",
+    "section": "Working muscle fibre",
+    "compounds": ["adp", "atp"],
+    "explanation": "Creatine kinase transfers a phosphate from phosphocreatine onto ADP, helping restore the ATP consumed by contraction.",
+    "evidence": "These are reference structures of ADP and ATP. The activity trace does not quantify their concentrations or reaction speed in this fibre.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/28286928/"
+  },
+  "cool": {
+    "title": "TRPM8 cold sensor",
+    "mode": "channel",
+    "environment": "membrane",
+    "structure": "8BDC",
+    "section": "Cutaneous sensory ending",
+    "compounds": ["sodium"],
+    "explanation": "Cooling can open TRPM8 on sensory nerve endings. Positive ions can enter and help trigger a signal to the nervous system.",
+    "evidence": "PDB 8BDC shows the human channel at rest. Sodium is shown separately. Skin temperature cannot determine how many channels are open.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/15961432/"
+  },
+  "motor": {
+    "title": "Muscle acetylcholine receptor",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "9DMH",
+    "section": "Diaphragm motor endplate",
+    "explanation": "Motor nerves release acetylcholine at the diaphragm. Binding at the muscle endplate helps activate the muscle during the breath that can precede a cough.",
+    "evidence": "The two acetylcholine sites are from a human muscle receptor. Lung volume and airflow do not measure receptor activation.",
+    "source": "https://www.rcsb.org/structure/9DMH"
+  },
+  "sweat": {
+    "title": "CFTR chloride channel",
+    "mode": "channel",
+    "environment": "membrane",
+    "structure": "5UAK",
+    "section": "Sweat duct",
+    "compounds": ["chloride"],
+    "explanation": "As sweat passes along the duct, CFTR helps reabsorb chloride. Some salt leaves the body with the remaining fluid.",
+    "evidence": "PDB 5UAK shows inactive human CFTR. The chloride ion is separate. Whole-body sweat rate does not measure transport by one channel.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/12548396/"
   }
 }

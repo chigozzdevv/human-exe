@@ -31,6 +31,26 @@
       "diaphragm and airflow": 1,
       "emg": 1
     },
+    "molecular": {
+      "at": "alveolus",
+      "scene": "unloaded",
+      "readings": [
+        "selected"
+      ],
+      "window": [
+        0.281,
+        0.743
+      ],
+      "duration": 0.244,
+      "next": [
+        {
+          "scene": "oxygenated",
+          "readings": [
+            "selected"
+          ]
+        }
+      ]
+    },
     "scene": {
       "type": "thorax",
       "organs": [
