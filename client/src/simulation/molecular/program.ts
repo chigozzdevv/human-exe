@@ -4,7 +4,7 @@ import { names,type Site } from '../itinerary.ts'
 import type { Depiction,Observation } from '../activity.ts'
 import type { RecordedRun } from '../types.ts'
 import { revision } from '../revision.ts'
-import { compound,protein,residue,scene,type Scene } from './library.ts'
+import { compartment,compound,protein,residue,scene,type Scene } from './library.ts'
 import { allocation } from './partition.ts'
 import { slowMotion } from './timing.ts'
 import { term } from './terms.ts'
@@ -154,6 +154,11 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     }
     const chapter=stop('molecule',group?'Molecular detail · '+base.places[at]:'Molecular detail',0,stages.length,.372)
     for(const [index,{script,molecules,structure,marker,changes}] of stages.entries()){
+      const context=compartment(script)
+      if(context){
+        const tag=stop('organelle',context.title,index+.078,index+.213,index+.092)
+        indexTerms(tag,[context.title,script.section,...context.aliases])
+      }
       const key=stop('protein',script.title,index+.16,index+.484)
       const stage=stages.length===1?chapter:stop('stage',script.title+' · Sequence',index+.045,index+.955,index+.372)
       indexTerms(stage,[script.title,...script.aliases??[]])
@@ -164,7 +169,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
         const period=.354/molecules.length
         const name=i?(script.mode==='conversion'?'product':'partner'):'substrate'
         const compound=stop(name,m.name,index+.491+i*period,index+.491+(i+1)*period)
-        indexTerms(compound,[m.name,script.compounds![i],'free '+m.name,m.name+' molecule'])
+        indexTerms(compound,[m.name,script.compounds![i],...m.aliases??[],'free '+m.name,m.name+' molecule'])
         if(i>0&&script.mode==='conversion'){
           const left=molecules[i-1].name
           const center=index+.491+i*period
@@ -210,6 +215,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     const focused=weight>.5
     const pick=focused&&(lock?frame.view!==chapter&&frame.view:Object.keys(labels).find(key=>{
       if(key.startsWith('molecule')||key.startsWith('stage')||comparisons.has(key))return false
+      if(key.startsWith('organelle')&&movement.camera>=.16)return false
       const [a,b]=stops.get(key)!.interval
       return o.progress>=a&&o.progress<b
     }))
@@ -217,7 +223,8 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     const balance=o.exposure?.disposition
     const shares=focused&&balance?allocation(script,balance):undefined
     const landmark=movement.camera>.18&&movement.camera<(script.compounds?.length?.483:.75)?stage.location:undefined
-    const description=focused?[comparison?.description,script.explanation,script.evidence,landmark,values.map(v=>v.text).join(' · ')+'.',shares].filter(Boolean).join(' '):o.detail
+    const environment=movement.camera<.163?compartment(script):undefined
+    const description=focused?[environment?.text,comparison?.description,script.explanation,script.evidence,landmark,values.map(v=>v.text).join(' · ')+'.',shares].filter(Boolean).join(' '):o.detail
     previous=frame
     return result={...o,hormone,cue,detail:description,molecular,inspection:lock?frame.view:o.inspection}
   }

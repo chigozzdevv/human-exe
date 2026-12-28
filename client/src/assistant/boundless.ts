@@ -4,10 +4,12 @@ import type { Player } from '#player'
 
 export function context(player:Player){
   const frame=player.current()
+  const landmarks=guide(player.event,frame.body)?.places
+  const places=player.event.journey?Object.keys(player.event.views).filter(k=>!['back','wide','end'].includes(k)):
+    Object.keys(landmarks??{})
   return {
     event: player.event.id, substance: player.event.journey?.substance,
-    places: player.event.journey?Object.keys(player.event.views).filter(k=>!['back','wide','end'].includes(k)):
-      Object.keys(guide(player.event,frame.body)?.places ?? {}),
+    places,labels:landmarks?Object.fromEntries(places.map(k=>[k,landmarks[k]])):undefined,
     time: frame.source, view: sceneAt(player.event,frame), unit: frame.run.unit || 'min',
     signals: Object.values(player.event.signals).map(([name]) => name),
     chapters: replayChapters(player.event,player.cut,frame.body),

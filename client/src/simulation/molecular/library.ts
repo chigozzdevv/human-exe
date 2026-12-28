@@ -12,7 +12,7 @@ export interface Structure {
   charges?:number[][]
   sha256:string
 }
-export type Compound=Structure&{hydration?:{distance:number,source:string}}&({cid:number,template?:string}|{pdb:string}|{ccd:string})
+export type Compound=Structure&{aliases?:string[],hydration?:{distance:number,source:string}}&({cid:number,template?:string}|{pdb:string}|{ccd:string})
 export interface Protein extends Structure {
   id:string
   link?:string
@@ -29,7 +29,7 @@ export interface Protein extends Structure {
 export interface Scene {
   title:string
   mode:'conversion'|'carrier'|'binding'|'exchange'|'channel'|'reference'
-  environment:'cytosol'|'membrane'|'plasma'|'nucleus'|'erythrocyte'|'extracellular'|'mitochondrion'|'reticulum'
+  environment:'cytosol'|'membrane'|'plasma'|'nucleus'|'erythrocyte'|'extracellular'|'mitochondrion'|'reticulum'|'microsome'
   structure:string
   comparison?:string
   omitLigand?:boolean
@@ -58,6 +58,17 @@ export function residue(model:Protein,omitLigand=false){
   return {prefix:chain+'.'+code+'.',label:label+' on chain '+chain}
 }
 
+export function compartment({environment}:Scene){
+  if(environment==='mitochondrion')return {
+    title:'Mitochondrion',aliases:['mitochondria','mitochondrial matrix','matrix','cristae','inner mitochondrial membrane'],
+    text:'The inner membrane folds into cristae around the matrix. This cutaway illustrates their arrangement. The enzyme has its own structural reference.',
+  }
+  if(environment==='microsome'||environment==='reticulum')return {
+    title:'Endoplasmic reticulum',aliases:['ER','smooth ER','reticulum','smooth endoplasmic reticulum'],
+    text:'The cutaway shows the '+(environment==='reticulum'?'luminal':'cytosolic')+' side of a representative membrane. The exact orientation of the protein relative to this tubule is illustrative.',
+  }
+}
+
 export function credits(items:Selection|Selection[]){
   const links:Record<string,string>={}
   const selections=Array.isArray(items)?items:[items]
@@ -67,6 +78,9 @@ export function credits(items:Selection|Selection[]){
     const script=scene(step.scene)
     const model=protein(script.structure)
     links[script.title]=script.source
+    if(script.environment==='mitochondrion')links['Mitochondrial membranes']='https://pmc.ncbi.nlm.nih.gov/articles/PMC3161574/'
+    if(script.environment==='microsome')links['Microsomal enzyme orientation']='https://pmc.ncbi.nlm.nih.gov/articles/PMC3682514/'
+    if(script.environment==='microsome'||script.environment==='reticulum')links['Endoplasmic reticulum']='https://pmc.ncbi.nlm.nih.gov/articles/PMC8472773/'
     if(model.link)links[model.id]=model.link
     else links['PDB '+model.id]='https://www.rcsb.org/structure/'+model.id
     if(model.membrane)links['UniProt · '+model.membrane.source]='https://www.uniprot.org/uniprotkb/'+model.membrane.source

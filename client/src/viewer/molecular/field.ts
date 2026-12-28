@@ -1,7 +1,8 @@
-import { Euler,IcosahedronGeometry,PlaneGeometry,SphereGeometry,type Vector3 } from 'three'
+import { Euler,IcosahedronGeometry,SphereGeometry,type Vector3 } from 'three'
 import { scatter } from '../flow/particles.ts'
 import { point,type Slide } from '../micro/slide.ts'
 import { compound,type Scene } from '../../simulation/molecular/library.ts'
+import { mitochondrion,reticularMembrane } from './organelle.ts'
 import { coordinates } from './atoms.ts'
 import type { proteinSpace } from './fold.ts'
 
@@ -9,34 +10,7 @@ const colors={
   extracellular:[0x42677b,0x276a77,0x84575b],
   cytosol:[0x453d58,0xa15751,0x2f7082],plasma:[0x994038,0xad6855,0x6b3345],
   membrane:[0x8b4d42,0xc27d62,0x35586b],erythrocyte:[0x982837,0xba4a3c,0x5f2431],
-  reticulum:[0x3d6272,0x177682,0x3b677b],mitochondrion:[0x773d4b,0x553b6c,0x774f72],nucleus:[0x503b65,0x6b7388,0x8a6291],
-}
-
-function folds(s:Slide,extent:number,matrix:boolean) {
-  const lining=s.membrane(matrix?0xb45850:0x297b79,.38,1,.044,{
-    color:`
-      float band=sin(.171*P.z+.71*b+.44*a);
-      float mottled=highlight(normalize(n+vec3(.25,.08,.0)));
-      color*=.88+band*.115;
-      color+=vec3(.46,.38,.26)*(.58*rim+.2*g+.46*mottled);
-    `,
-  })
-  const boundary=Math.max(146,extent+72)
-  const walls:ReturnType<Slide['put']>[]=[]
-  for(const sign of [-1,1]){
-    const plane=new PlaneGeometry(2000,1800,100,90)
-    const pos=plane.attributes.position
-    for(let i=0;i<pos.count;i++){
-      const u=pos.getX(i),v=pos.getY(i)
-      const distance=boundary+u*u*.00021+v*v*.00038+24*Math.cos(u*.017+sign*v*.004)+15*Math.sin(v*.027+u*.013)
-      const a=matrix?.74:.23
-      const y=distance*sign
-      pos.setXYZ(i,u*Math.cos(a)-y*Math.sin(a),u*Math.sin(a)+y*Math.cos(a),v)
-    }
-    plane.computeVertexNormals()
-    walls.push(s.put(plane,lining))
-  }
-  return (span:number)=>{for(const w of walls)w.visible=span>64}
+  microsome:[0x453d58,0xa15751,0x2f7082],reticulum:[0x3d6272,0x177682,0x3b677b],mitochondrion:[0x773d4b,0x553b6c,0x774f72],nucleus:[0x503b65,0x6b7388,0x8a6291],
 }
 
 type Space=ReturnType<typeof proteinSpace>
@@ -44,12 +18,16 @@ type Space=ReturnType<typeof proteinSpace>
 function medium(s:Slide,environment:Scene['environment'],space:Space,plane?:number){
   const {backbone,pivot,radius}=space
   const pigment=colors[environment]
+  const small=environment==='mitochondrion'||environment==='reticulum'||environment==='microsome'
   const far=s.membrane(0xffffff,.29,1,.14,{
+    common:small?'uniform float distanceScale;':undefined,
+    vertex:small?'p.xyz=mix(instanceMatrix[3].xyz,p.xyz,1.-smoothstep(198.,640.,distanceScale));':undefined,
     color:`
       color*=.23+.36*rim+.17*light;
       color+=.029*vec3(.32,.76,.81);
     `,
   })
+  if(small)far.uniforms.distanceScale=s.range
   if(environment==='erythrocyte'){
     const frames=s.group(58*Math.ceil(backbone.length/4),far,new IcosahedronGeometry(1,0))
     for(let i=0;i<58;i++){
@@ -68,6 +46,7 @@ function medium(s:Slide,environment:Scene['environment'],space:Space,plane?:numb
     const v=11+13*scatter(i+48)
     const p=point().setFromSphericalCoords(radius+v+14+182*scatter(i+975),Math.acos(2*scatter(i+711)-1),i*2.39996).add(pivot)
     if(plane!=null&&Math.abs(p.y-plane)<v+29)continue
+    if(small&&environment!=='mitochondrion'&&p.y-pivot.y< -radius+v+Math.abs(p.x-pivot.x)*.21)continue
     if(p.z>pivot.z+27)continue
     for(let k=0;k<14;k++){
       const n=i*14+k,r=v*(.24+.21*scatter(n))
@@ -112,12 +91,12 @@ function solvent(s:Slide,space:Space,plane?:number){
 }
 
 export function fluid(s:Slide,environment:Scene['environment'],space:Space,plane?:number) {
-  const extent=space.radius+space.pivot.length()
-  const wall=environment==='mitochondrion'||environment==='reticulum'?folds(s,extent,environment==='mitochondrion'):undefined
+  const wall=environment==='mitochondrion'?mitochondrion(s,space.pivot):
+    environment==='reticulum'||environment==='microsome'?reticularMembrane(s,space.pivot,space.radius,environment==='reticulum'):undefined
   const background=medium(s,environment,space,plane)
   const water=solvent(s,space,plane)
-  return (clock:number,look:Vector3,direction:Vector3,span:number)=>{
-    wall?.(span)
+  return (clock:number,look:Vector3,direction:Vector3,span:number,aspect:number)=>{
+    wall?.(span,aspect)
     background.visible=span>14
     water(clock,look,direction,span)
   }

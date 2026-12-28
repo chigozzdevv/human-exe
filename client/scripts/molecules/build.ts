@@ -27,7 +27,7 @@ async function source(name:string,url:string) {
 }
 
 const molecules:Record<string,Compound>={},structures:Record<string,unknown>={}
-type Reference=(Component|Chain|Hydroxyl|{cid:number,name:string,sha256:string})&{hydration?:{distance:number,source:string}}
+type Reference=(Component|Chain|Hydroxyl|{cid:number,name:string,sha256:string})&{aliases?:string[],hydration?:{distance:number,source:string}}
 const archive=(id:string)=>source(id+'.cif','https://files.rcsb.org/download/'+id+'.cif')
 
 async function prediction(id:string,ref:NonNullable<Selection['prediction']>){
@@ -57,7 +57,7 @@ async function reference(ref:Reference) {
 for(const [id,ref] of Object.entries<Reference>(compounds)){
   const model=await reference(ref)
   if(model.sha256!==ref.sha256)throw Error('Recheck compound coordinates for '+ref.name)
-  molecules[id]={name:ref.name,hydration:ref.hydration,...model}
+  molecules[id]={name:ref.name,aliases:ref.aliases,hydration:ref.hydration,...model}
 }
 for(const [id,ref] of Object.entries(proteins) as [string,Selection][]){
   const entry=ref.pdb??id

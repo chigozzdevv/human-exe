@@ -152,6 +152,9 @@ test('named molecules and reactions keep the current body, preparation and sourc
     ['paracetamol',1,'Thr374','protein','glucuronidation'],['paracetamol',1,'sulfation','stage2','sulfation'],
     ['midazolam',0,'CYP3A4','molecule2','hepaticOxidation'],['midazolam',0,'PDB 5TE8','protein2','hepaticOxidation'],
     ['rice',0,'SGLT1','stage2','sglt'],
+    ['ethanol',0,'mitochondria','organelle','aldehyde'],
+    ['paracetamol',0,'endoplasmic reticulum','organelle','glucuronidation'],
+    ['clarithromycin',0,'smooth ER','organelle','macrolide'],
   ] as const){
     for(const body of references){
       const {p,d}=open(id,body,selection)
@@ -160,6 +163,10 @@ test('named molecules and reactions keep the current body, preparation and sourc
       reply(p,'Show me '+name,0)
       assert.equal(p.current().view,view,name)
       assert.equal(d.sample(p.current()).molecular?.id,expected,name)
+      if(view==='organelle'){
+        assert.ok(d.sample(p.current()).molecular!.camera<.1,name)
+        assert.match(reply(p,'Is this real?',0),/cutaway/i)
+      }
       if(name==='CYP3A4')assert.match(reply(p,'How close are they?',0),/SER119.+2\.64 Å/)
       reply(p,'Go back',0)
       assert.deepEqual(p.snapshot(),saved)
@@ -329,6 +336,7 @@ test('both paracetamol arms conserve the modeled input and only partition cleare
     assert.match(reply(p,'Show me MRP4',0),/inward-facing human MRP4/)
     assert.equal(d.sample(p.current()).molecular?.id,'conjugate-efflux')
     assert.match(reply(p,'Show me the cysteine conjugate',0),/cysteine/)
+    assert.equal(d.sample(p.current()).molecular?.free,'apap-cys')
     assert.deepEqual(Object.keys(d.sections).slice(-5),['kidney','glomerulus','tubule','ureter','bladder'])
   }
 })

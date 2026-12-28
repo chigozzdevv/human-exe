@@ -1,6 +1,6 @@
 import complexes from '../../../data/parameters/receptor.json' with {type:'json'}
 import { bindingSite,receptorPose } from '../simulation/sites.ts'
-import { compound,protein,residue } from '../simulation/molecular/library.ts'
+import { compartment,compound,protein,residue } from '../simulation/molecular/library.ts'
 import { separation } from '../simulation/molecular/contacts.ts'
 import type { Observation } from '../simulation/activity.ts'
 import type { Frame } from '#player'
@@ -16,6 +16,8 @@ export function molecularAnswer(text:string,frame:Frame,state?:Observation){
   const sample=state?.molecular
   if(sample&&sample.weight>.5){
     const {script,free}=sample
+    const organelle=sample.camera<.163?compartment(script):undefined
+    if(organelle)return organelle.text+' '+script.explanation
     if(sample.pair!=null){
       if(measure)return 'The two free structures share a display scale. The space between them has no physical meaning.'
       if(palette)return 'Mint highlights identify the changed region. The two molecules are aligned by their common atoms.'

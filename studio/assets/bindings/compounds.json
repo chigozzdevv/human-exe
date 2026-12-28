@@ -1,10 +1,12 @@
 {
   "ethanol": {
+    "aliases": ["ethyl alcohol"],
     "cid": 702,
     "name": "Ethanol",
     "sha256": "e25d47ae70473159f7f17a0fd952097c6a3b186cf30c7e1e486bdc9a0ec86d47"
   },
   "acetaldehyde": {
+    "aliases": ["ethanal"],
     "cid": 177,
     "name": "Acetaldehyde",
     "sha256": "d69b837d6658493cfc9cd1b4476ff993d08e7b5416a1170a23dd104a9baa9750"
@@ -15,16 +17,19 @@
     "sha256": "a74d52a4a7ddd36f6d8e9f760e0a9acc169793446bfa3a78b417f04f250892b8"
   },
   "paracetamol": {
+    "aliases": ["APAP","acetaminophen"],
     "cid": 1983,
     "name": "Paracetamol",
     "sha256": "14ffeb137300ea238d4225e4190e46af08b477b3ebb8b4be7cfee50b0785c471"
   },
   "glucuronide": {
+    "aliases": ["APAP glucuronide","acetaminophen glucuronide"],
     "cid": 83944,
     "name": "Paracetamol glucuronide",
     "sha256": "1227789408a010d40d411d09728085a05efbdeb7a943a339659fa440f451e768"
   },
   "sulfate": {
+    "aliases": ["APAP sulfate","acetaminophen sulfate","paracetamol sulphate"],
     "cid": 83939,
     "name": "Paracetamol sulfate",
     "sha256": "2ed5a090e8d1734c7161d9403abc633ed11b83d02ffdc48c85d2f9bb1b685870"
@@ -48,6 +53,7 @@
     "sha256": "c33c9ddf5e0ea65865782c8595793bfcb0900e01b31310b8b8ed156694741ebd"
   },
   "sodium": {
+    "aliases": ["Na⁺"],
     "hydration": {
       "distance": 2.39,
       "source": "https://pubmed.ncbi.nlm.nih.gov/28249415/"
@@ -57,6 +63,7 @@
     "sha256": "20217f27f1a323c0fca9496de452bff6823168bd91029c69525e61e90785048c"
   },
   "chloride": {
+    "aliases": ["Cl⁻"],
     "hydration": {
       "distance": 3.22,
       "source": "https://pubs.rsc.org/en/content/articlelanding/1988/dc/dc9888500137"
@@ -111,6 +118,7 @@
     "sha256": "dac25ed81c41838b44b340839b1dc52bdeb165ee8ce546862d7e623642664536"
   },
   "h4": {
+    "aliases": ["active thiol metabolite","H4 metabolite"],
     "cid": 71712269,
     "name": "Clopidogrel thiol metabolite H4",
     "sha256": "3a211e367fc596adb37849ccc1a1e63591600a2fe41e16f3228f64c8dd27ab65"
@@ -243,6 +251,7 @@
     "sha256": "6a9ea4a0717b771395c3b9cb7081174574c17516b13843d9fce59b648b14a1c3"
   },
   "glucose": {
+    "aliases": ["d glucose"],
     "cid": 64689,
     "name": "β-D-Glucose",
     "sha256": "520ee80ae7bb4211e9faff0c3245b9c0d8a024a63f4db63e696d31a48c9a3674"
@@ -298,11 +307,13 @@
     "sha256": "666c28fcdfe58259424f31bfead15f92535987628c35ba37a5c84471090afe2f"
   },
   "hydroxythc": {
+    "aliases": ["11 OH THC"],
     "cid": 37482,
     "name": "11-Hydroxy-THC",
     "sha256": "f78b8951ed94967835b6ae9463fe4e77b151fd3b23c3e3ea036f073e28142137"
   },
   "carboxythc": {
+    "aliases": ["carboxy THC"],
     "cid": 107885,
     "name": "THC-COOH",
     "sha256": "fc53ff384b82044d96612a00c10022288ebd03d012854b026f2c5025d37f4a1c"
@@ -323,21 +334,25 @@
     "sha256": "1189c90fb5f5c3a549263c3695ad004b8c51296f36fca04b466cee8be28106b3"
   },
   "atp": {
+    "aliases": ["adenosine triphosphate"],
     "cid": 5957,
     "name": "ATP",
     "sha256": "6b6c538b8aaf654f94dea9d439920837300df1f76dac112521bd48a1ea62f198"
   },
   "adp": {
+    "aliases": ["adenosine diphosphate"],
     "cid": 6022,
     "name": "ADP",
     "sha256": "25f02f0b70c185e42bacf2e5a253d1b8a49f177d730c541e2c465eec1a969bb0"
   },
   "hydroxymidazolam": {
+    "aliases": ["1 hydroxymidazolam","hydroxy midazolam"],
     "cid": 107917,
     "name": "1′-Hydroxymidazolam",
     "sha256": "74b3c114a8440729cd52c03f19ccdda3fa89a1c429f0d0f52c1984b3378b99b9"
   },
   "apap-cys": {
+    "aliases": ["cysteine conjugate","acetaminophen cysteine"],
     "cid": 83997,
     "name": "Paracetamol–cysteine",
     "sha256": "7de9b37a50d63112a9761e31480700fbb0f567a604e2852068cef301f6e050a4"
