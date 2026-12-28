@@ -1,5 +1,6 @@
 import { normalize } from './normalize.ts'
-import { location } from './location.ts'
+import { currentSubject,location } from './location.ts'
+import { explainPassage } from '../simulation/exposure/detail.ts'
 import { requestedPlace } from '../simulation/activity.ts'
 import type { Player } from '#player'
 import type { Field, ClockUnit } from '#simulation'
@@ -7,12 +8,48 @@ export const recordingHelp='Ask for the current value, a named signal, a compari
 const factors = { seconds: 1, minutes: 60, hours: 3600, days: 86400, percent: 1 }
 const action = /^(go to|jump to|seek to|what changed (?:in|over) the last) (\d+(?:\.\d+)?) *(d|days?|h|hours?|m|min|minutes?|s|seconds?|%|percent)$/
 
+function passage(player:Player,text:string,now:number){
+  const clips=player.event.depiction?.clips
+  if(!clips||!player.event.track)return
+  const request=text.match(/^(?:replay|show(?: me)?|follow) (.+?)(?: (?:at )?(half speed))?$/)
+  if(!request&&!/^how (?:does|did) /.test(text))return
+  let raw=(request?.[1]??text).replace(/\b(?:the|my) /g,'').replace(/ (?:section|part)$/,'')
+  const subject=raw.match(/^how (?:(?:did|does) )?(.+?) (reach(?:es)?|gets?|travels?|go(?:es)?|moves?) (.+)$/)
+  if(subject){
+    if(subject[1]!=='blood'&&!currentSubject(player.event,subject[1]))return 'That request does not match the current event.'
+    raw='how it '+(subject[2].startsWith('reach')?'reaches ':'gets ')+subject[3]
+  }
+  const phrase=raw.replace(/^blood from /,'from ').replace(/\bkidneys\b/,'kidney').replace(/\bmuscles\b/,'muscle')
+    .replace(/\baorta\b/,'artery').replace(/\b(?:arm vein|left arm)\b/,'arm')
+  const key=phrase.replaceAll(' ','-')
+  let chapter=Object.hasOwn(clips,key)?key:undefined
+  if(!chapter){
+    if(/^(?:arm (?:supply|circulation)|blood sample|blood cells|blood in (?:arm|vein)|plasma sample)$/.test(phrase))chapter='blood-sample'
+    else if(/^(?:venous return|arm to heart|blood returning to heart|return to heart)$/.test(phrase))chapter='venous-return'
+    else{
+      const trip=phrase.match(/^(?:how (?:it|blood) (?:travels |goes |gets |reaches )?)?(?:from )?(arm|artery|heart|plasma|blood) to (\w+)$/)
+      const reach=phrase.match(/^(?:how (?:it|blood) (?:reaches|gets to|travels to)|route to|blood supply to) (\w+)$/)
+      if(!trip&&!reach)return
+      const source=trip?.[1]==='plasma'?'arm':trip?.[1]
+      const end=trip?.[2]??reach![1]
+      chapter=Object.keys(clips).find(id=>id.endsWith('-to-'+end)&&(!source||source==='blood'||id.startsWith(source+'-')))
+    }
+  }
+  if(!chapter||!Object.hasOwn(clips,chapter))return 'That route is outside this recording.'
+  if(!request)return explainPassage(chapter)
+  const rate=request[2]?.5:1
+  player.replay(chapter,rate,now)
+  return 'Replaying '+chapter.replaceAll('-',' ')+' at '+rate+'×.'
+}
+
 export function answerRecording(player: Player, text: string, now: number) {
   const frame=player.current()
   const { run, source, values, sampled, signal, row } = frame
   if (!run.track || !player.event.track) throw TypeError('Expected a recording')
   const experience=player.event.depiction
   if(experience) {
+    const route=passage(player,text,now)
+    if(route)return route
     const state=experience.sample(frame)
     const place=location(player.event,text,frame,state)
     if(place)return place

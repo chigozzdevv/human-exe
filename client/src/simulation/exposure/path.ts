@@ -1,3 +1,4 @@
+import { routeClips } from '../../player/transit.ts'
 import { profile } from '../oral.ts'
 import { serving as meal } from '../food/composition.ts'
 import { itinerary,names,type Site } from '../itinerary.ts'
@@ -78,5 +79,6 @@ export function journey(run:RecordedRun,spec:Pathway,peak:number) {
   for(const [i,[u,t]] of points.entries()){
     if(!Number.isFinite(u+t)||i&&(t<=points[i-1][1]||u<=points[i-1][0]))throw RangeError('Invalid timing '+run.track.title)
   }
-  return {select,places,sections,timing:points as Timing}
+  const clips=routeClips(stops,spec.process??'distribution')
+  return {select,places,sections,clips,timing:points as Timing}
 }

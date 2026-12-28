@@ -39,6 +39,7 @@ export interface Places {
 }
 
 export interface Depiction extends Places {
+  clips?:Record<string,[number,number]>
   guide?:(body:Frame['body'])=>Places
   timing?:Timing
   source?:string

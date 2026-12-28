@@ -51,6 +51,17 @@ const supply:Record<NonNullable<Handoff['supply']>['organ'],[string,string]>={
   muscle:['Arterial supply · Thigh','The camera follows a branch of the left leg supply to a muscle bed.'],
 }
 
+export function explainPassage(chapter:string){
+  const [from,to]=chapter.split('-to-')
+  const venous='Blood from the arm returns through the superior vena cava to the right heart.'
+  if(chapter==='venous-return'||to==='lungs')return venous+' The right ventricle sends it to the lungs.'
+  if(chapter==='blood-sample')return 'The left arm receives blood from the aorta. After exchange in the hand, blood returns in veins. The close-up illustrates a sample.'
+  const approach=from==='arm'?'The arm vein drains toward the right heart. Blood crosses the lungs and returns to the left heart. ':''
+  if(to==='brain')return approach+'The left ventricle pumps blood into the aorta. The camera follows the left carotid supply to the brain.'
+  if(to==='kidney')return approach+'The left renal artery branches from the abdominal aorta to supply the kidney.'
+  if(to==='liver'||to==='pancreas'||to==='muscle'||to==='heart')return approach+supply[to==='heart'?'coronary':to][1]
+}
+
 function bloodRoute(visit:Visit&{effect:string},path:Handoff):[string,string]|undefined {
   if(visit.site==='plasma'&&path.arm!=null){
     if(path.arm===1&&visit.phase>=.48&&visit.phase<=.879)return
@@ -58,7 +69,7 @@ function bloodRoute(visit:Visit&{effect:string},path:Handoff):[string,string]|un
   }else if(visit.from!=='plasma'&&visit.site!=='brain'&&!(visit.from==='heart'&&visit.site==='muscle'))return
   if(path.entry&&path.entry.progress<1)return ['Venous return','Blood from the arm returns to the right atrium through the superior vena cava.']
   if(path.supply)return supply[path.supply.organ]
-  if(path.renal)return ['Left renal artery','A branch of the abdominal aorta carries blood to the left kidney.']
+  if(path.renal)return ['Aorta → left kidney','A branch of the abdominal aorta carries blood to the left kidney.']
   if(path.t>=outflow&&visit.site!=='brain')return ['Aorta','Blood leaves the left ventricle through the aorta.']
   const step=passageAt(path.t)
   return [step.label,step.action]

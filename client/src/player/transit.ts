@@ -1,3 +1,5 @@
+import type { Stop,Visit as Stage } from '../simulation/itinerary.ts'
+
 export const inflow=.178
 export const pulmonary=.357
 export const returning=.541
@@ -29,7 +31,7 @@ export function intestinalPhase(t:number){
   return .31*t+.69*u*u*(1.84-.84*u)
 }
 
-type Visit=import('../simulation/itinerary.ts').Visit & {effect:string}
+type Visit=Stage & {effect:string}
 
 export type Inlet='forearm'|'thigh'|'duct'
 export interface Handoff {
@@ -74,6 +76,26 @@ const plasmaOrigins:Partial<Record<Visit['site'],number>>={
 export const plasmaStation=.59
 export function plasmaInlet(v:Visit) {
   if(v.site==='plasma'&&!v.locked&&plasmaOrigins[v.from]!=null)return .441
+}
+
+export function routeClips(stops:Stop[],effect:string){
+  const clips:Record<string,[number,number]>={}
+  const at=(s:Stop,t:number)=>s.from+(s.to-s.from)*t
+  for(let i=1;i<stops.length-1;i++){
+    const current=stops[i],before=stops[i-1]
+    const visit={site:current.id,from:before.id,next:stops[i+1]?.id,phase:0,locked:false,effect}
+    if(plasmaInlet(visit)){
+      clips['blood-sample']=[at(before,.72),at(current,.766)]
+    }
+    const path=downstream(visit)
+    if(!path)continue
+    const arm=path.entry?.region==='forearm'
+    const from=arm?'arm':before.id
+    const start=at(before,arm?.672:.79)
+    if(arm)clips['venous-return']=[start,at(current,current.id==='lungs'?.422:.284)]
+    clips[from+'-to-'+current.id]=[start,current.to]
+  }
+  return clips
 }
 
 export function transitAt(v:Visit,route?:string):Handoff|undefined{

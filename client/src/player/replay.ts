@@ -33,13 +33,15 @@ export function guide(event:Experience,body?:Body){
 
 export function replayChapters(event:Experience,cut:Film,body?:Body){
   const ids=['run',...Object.keys(event.chapters),...Object.keys(guide(event,body)?.sections??{})]
+  if(event.depiction?.clips)ids.push(...Object.keys(event.depiction.clips))
   if(event.journey)ids.push(...details.keys(),'stomach','blood')
   return [...new Set(ids)].filter(id=>!!replayRange(event,cut,id,body))
 }
 
 export function replayRange(event:Experience,cut:Film,chapter:string,body?:Body) {
   if(chapter==='run') return {start:0,end:cut.seconds}
-  const sections=guide(event,body)?.sections
+  const clips=event.depiction?.clips
+  const sections=clips&&Object.hasOwn(clips,chapter)?clips:guide(event,body)?.sections
   if(sections && Object.hasOwn(sections,chapter)) {
     const [start,end]=sections[chapter]
     return {start:start*cut.seconds,end:end*cut.seconds}

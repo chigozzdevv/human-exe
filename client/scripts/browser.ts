@@ -63,6 +63,44 @@ async function checkPlaybackChat() {
   await next()
   assert(el('seek').value === position && dock.contains(el('transport')), 'Chat preserves playback position')
 }
+async function passageCheck() {
+  await editPrompt()
+  set('prompt','Nicotine patch in 30 seconds')
+  await next()
+  assert(!el('run').disabled,'Patch prompt')
+  el('run').click()
+  await next()
+  await ready()
+  if(el('play').textContent==='Pause')el('play').click()
+  set('seek',6.32)
+  await next()
+  const original=Number(el('seek').value)
+  async function send(message:string){
+    document.querySelector<HTMLButtonElement>('#open-chat')!.click()
+    await next()
+    set('prompt',message)
+    await next()
+    assert(!el('run').disabled,'Replay message')
+    el('run').click()
+    await next()
+    const result=document.querySelector('#describe .response span')?.textContent
+    if(result){
+      document.querySelector<HTMLButtonElement>('#close-chat')!.click()
+      await next()
+    }
+    return result
+  }
+  const explanation=await send('How does nicotine reach my brain?')
+  assert(explanation?.includes('left carotid')&&Number(el('seek').value)===original,'Explanation moved playback. '+explanation)
+  const message=await send('Replay how it reaches the brain at half speed')
+  assert(!message&&el('rate').value==='0.5','Replay should start at half speed. '+message)
+  await ready()
+  const position=Number(el('seek').value)
+  assert(position>13&&position<18&&el('play').textContent==='Pause','Wrong replay position '+position)
+  const result=await send('Go back')
+  assert(result?.includes('Returned')&&Number(el('seek').value)===original,'Return after replay. '+result)
+  report('Verified chat replay and exact return')
+}
 async function ready(checkStart=false) {
   const start=performance.now()
   while(document.querySelector('#choose .load')){
@@ -257,6 +295,7 @@ async function verify() {
     }
   }
   assert(runs===142,'All 142 runs')
+  if(gpu)await passageCheck()
   report(JSON.stringify({ catalog: eventIds.length, runs, signals }))
   report('complete')
 }

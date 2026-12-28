@@ -85,3 +85,51 @@ test('both caffeine inputs share the model and clocks, with the drink appearance
   reply(a,'return to that moment',0)
   assert.equal(a.current().film,30)
 })
+
+test('a vascular replay follows the selected run and preserves an exact return through save and reopen',()=>{
+  const requests=[
+    ['paracetamol','Replay the blood sample','blood-sample'],
+    ['eggs','Follow the blood from the arm to the muscle','arm-to-muscle'],
+    ['nicotine-patch','Replay how it reaches the brain','arm-to-brain'],
+    ['nicotine-patch','Show me how nicotine reaches the brain','arm-to-brain'],
+    ['nicotine-patch','Show me how it gets from my arm to my brain','arm-to-brain'],
+    ['cigarette-nicotine','Replay the aorta to the brain','artery-to-brain'],
+    ['ethanol','Replay how it reaches the brain','heart-to-brain'],
+    ['spironolactone','Replay how it gets to the kidneys','arm-to-kidney'],
+    ['montelukast','Show me the venous return','venous-return'],
+    ['metoprolol','Replay arm to heart','arm-to-heart'],
+  ]
+  for(const [id,question,expected] of requests){
+    const p=open(id)
+    p.reference('male')
+    p.orbit(.22,-.195,2.2)
+    const before=p.snapshot()
+    assert.match(reply(p,question+' at half speed',0),/Replaying .* at 0.5×/,id+' / '+question)
+    const [a,b]=p.event.depiction!.clips![expected]
+    const frame=p.current()
+    assert.equal(frame.clip!.chapter,expected)
+    assert.equal(frame.clip!.end,b*p.cut.seconds)
+    assert.equal(frame.film,a*p.cut.seconds)
+    assert.equal(frame.rate,.5)
+    p.clock.tick(190)
+    const saved=structuredClone(p.snapshot())
+    const resumed=session(resolve(id),saved.plan,saved)
+    assert.equal(resumed.current().clip!.chapter,expected)
+    assert.equal(resumed.current().film,p.current().film)
+    assert.match(reply(resumed,'Go back',200),/Returned/)
+    assert.deepEqual(resumed.snapshot(),before)
+  }
+  for(const [id,question] of [['paracetamol','Replay arm to brain'],['naproxen','Replay the blood sample']]){
+    const p=open(id),before=p.snapshot()
+    assert.match(reply(p,question,0),/outside this recording/)
+    assert.deepEqual(p.snapshot(),before)
+  }
+})
+
+test('a route explanation leaves the clock and camera alone and requires the right subject',()=>{
+  const p=open('nicotine-patch'),start=p.snapshot()
+  assert.match(reply(p,'How does nicotine reach my brain?',0),/right heart.*lungs.*left carotid/)
+  assert.match(reply(p,'How does ibuprofen reach my brain?',0),/does not match/)
+  assert.match(reply(p,'How did it get to my kidney?',0),/outside this recording/)
+  assert.deepEqual(p.snapshot(),start)
+})

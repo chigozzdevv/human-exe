@@ -68,18 +68,22 @@ function medicine(m:Medicine,site?:string){
   return at+(site&&site!=='blood'?' These are vascular samples.':'')
 }
 
+export function currentSubject(event:RecordedEvent,subject:string){
+  const choices=['it','this','the substance','substance',...terms(event.entry).map(normalize)]
+  if(event.entry.category==='Medicines')choices.push('drug','medicine','medication')
+  if(event.entry.category==='Foods and meals')choices.push('meal','food')
+  if(event.id.includes('nicotine'))choices.push('nicotine')
+  if(event.id.startsWith('thc-'))choices.push('thc')
+  return choices.includes(subject)
+}
+
 export function location(event:RecordedEvent,text:string,frame:Frame,o:Observation){
   const request=text.replace(/ (?:right )?now$/,'')
   const where=request.match(/^(?:where is|where's|show me where|locate) (?:the )?(.+?)(?: is)?$/)
   const amount=request.replace(/^how much (?:is |remains )?in /,'how much it is in ').match(/^how much(?: of)? (?:the )?(.+?) (?:is |remains |is left )?in (?:the |my )?(.+)$/)
   const subject=where?.[1]??amount?.[1]
   if(!subject)return
-  const choices=['it','this','the substance','substance',...terms(event.entry).map(normalize)]
-  if(event.entry.category==='Medicines')choices.push('drug','medicine','medication')
-  if(event.entry.category==='Foods and meals')choices.push('meal','food')
-  if(event.id.includes('nicotine'))choices.push('nicotine')
-  if(event.id.startsWith('thc-'))choices.push('thc')
-  if(!choices.includes(subject))return
+  if(!currentSubject(event,subject))return
   const area=amount?.[2]
   const place=area&&Object.hasOwn(alias,area)?alias[area]:area
   const site=place==='body'?undefined:place

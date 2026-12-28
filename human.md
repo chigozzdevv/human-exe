@@ -120,6 +120,9 @@ The combined control fades after three seconds of inactivity during playback. Po
 | “Where is the caffeine now?” | Read the tracked amounts at the current model time. Several regions may contain it at once. |
 | “What changed in the last 30 minutes?” | Compare the available values at two source times within the selected interval. |
 | “Replay where it entered the blood at half speed.” | Play the relevant chapter at 0.5× with a return point. |
+| “Replay the blood sample at half speed.” | During the paracetamol run, follow the arm supply into the microscopic field. |
+| “How does nicotine reach my brain?” | During the patch run, explain the route. The clock and selected view stay in place. |
+| “Replay how it reaches the brain at half speed.” | During the patch run, return from the arm through the heart and lungs, then follow the carotid supply. “Go back” restores the original moment, camera and rate. |
 | “Replay the lungs” | Follow a pulmonary route from the right heart toward the left heart. The right heart, left heart and carotid passage can also be replayed separately. |
 | “Replay how it gets from the liver to the kidneys at half speed” | Follow hepatic venous return through the heart and lungs, then follow the aorta, left renal artery and a representative kidney filter. “Replay recirculation” selects the same passage. |
 | “Replay the brain capillary at half speed” | Follow the branching vessels toward the tissue window. “Replay the arteriole” and “Replay venous return from the brain” cover the approach and the return. |
