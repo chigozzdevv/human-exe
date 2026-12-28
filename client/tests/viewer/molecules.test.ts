@@ -4,6 +4,7 @@ import { Quaternion,Vector3 } from 'three'
 import { matchAtoms } from '../../scripts/molecules/mapping.ts'
 import { proteinSpace } from '../../src/viewer/molecular/fold.ts'
 import { compound,correspondence,protein,residue,scene } from '../../src/simulation/molecular/library.ts'
+import { difference } from '../../src/simulation/molecular/changes.ts'
 import { register } from '../../src/viewer/molecular/align.ts'
 import { coordinates } from '../../src/viewer/molecular/atoms.ts'
 import { shell } from '../../src/viewer/molecular/hydration.ts'
@@ -37,6 +38,13 @@ test('each conversion aligns the shared atoms with a rigid rotation, without dis
       const source=compound(a),target=compound(b)
       const before=coordinates(source),after=coordinates(target),original=coordinates(target)
       const pairs=correspondence(a,b)
+      const change=difference(a,b)
+      assert.equal(change.preserved,pairs.length)
+      assert.ok(change.first.size&&change.second.size,key)
+      for(const i of change.first)assert.notEqual(source.atoms[i][0],'H',key)
+      for(const i of change.second)assert.notEqual(target.atoms[i][0],'H',key)
+      if(a==='ethanol')assert.match(change.description,/C–O becomes C=O/)
+      if(b==='sulfate')assert.match(change.description,/O–S added/)
       assert.deepEqual(pairs,matchAtoms(source,target),key)
       for(const [j,k] of pairs)assert.equal(source.atoms[j][0],target.atoms[k][0])
       const rotation=register(before,after,pairs)

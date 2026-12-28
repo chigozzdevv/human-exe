@@ -60,15 +60,22 @@ export function answerRecording(player: Player, text: string, now: number) {
       }
     }
     const guide=experience.guide?.(frame.body)??experience
+    function resolve(target:string){
+      const match=requestedPlace(guide,target)
+      if(match==='change'&&state.molecular&&state.molecular.weight>.5&&state.molecular.change&&
+        /^(?:(?:show|inspect)(?: me)? )?(?:the )?(?:bond changes?|reaction cent(?:er|re)|compare molecules|before and after)$/.test(target))
+        return state.molecular.change
+      return match
+    }
     if(text.startsWith('replay ')) {
       const at={place:text.slice(7).replace(/ (?:at )?half speed$/,'').replace(/ (?:part|section)$/,''),rate:text.endsWith('half speed')?.5:1}
-      const wanted=requestedPlace(guide,at.place)
+      const wanted=resolve(at.place)
       if(wanted && (Object.hasOwn(guide.sections,wanted)||Object.hasOwn(experience.clips??{},wanted))) {
         player.replay(wanted,at.rate,now)
         return 'Replaying '+guide.places[wanted].toLowerCase()+' at '+at.rate+'×.'
       }
     }
-    const target=requestedPlace(guide,text)
+    const target=resolve(text)
     if(target) {
       player.inspect(target)
       const result=experience.sample(player.current())

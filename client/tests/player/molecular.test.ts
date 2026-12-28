@@ -158,6 +158,31 @@ test('named molecules and reactions keep the current body, preparation and sourc
   }
 })
 
+test('the bond comparison follows the active step and leaves the two free structures unbound',()=>{
+  for(const id of ['ethanol','paracetamol','thc-oral','midazolam']){
+    for(const body of references){
+      const {p,d,clips,plan}=open(id,body)
+      const edits=Object.entries(clips).filter(([tag])=>tag.startsWith('change'))
+      assert.ok(edits.length,id)
+      for(const [key,[a,b]] of edits){
+        p.seek(plan.seconds*.5*(a+b))
+        const saved=p.snapshot()
+        const original=d.sample(p.current()).molecular
+        assert.equal(original?.change,key)
+        const message=reply(p,'Show me before and after',0)
+        assert.match(message,/→.*bond changes/)
+        assert.equal(p.current().view,key)
+        const result=d.sample(p.current()).molecular
+        assert.equal(result?.id,original?.id)
+        assert.ok(result?.pair!=null&&result.free==null)
+        assert.match(reply(p,'How far apart are they?',0),/no physical meaning/)
+        reply(p,'Go back',0)
+        assert.deepEqual(p.snapshot(),saved)
+      }
+    }
+  }
+})
+
 test('free molecules cannot be queried as though their distance to an enzyme had been measured',()=>{
   for(const [event,name] of [['ethanol','acetaldehyde'],['paracetamol','paracetamol glucuronide'],['rice','glucose']]){
     const {p}=open(event,'female')

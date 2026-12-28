@@ -16,6 +16,11 @@ export function molecularAnswer(text:string,frame:Frame,state?:Observation){
   const sample=state?.molecular
   if(sample&&sample.weight>.5){
     const {script,free}=sample
+    if(sample.pair!=null){
+      if(measure)return 'The two free structures share a display scale. The space between them has no physical meaning.'
+      if(palette)return 'Mint highlights identify the changed region. The two molecules are aligned by their common atoms.'
+      return script.evidence
+    }
     const model=protein(script.structure)
     const landmark=residue(model,script.omitLigand)
     if(palette)return 'Oxygen is red, nitrogen blue and hydrogen white. '+

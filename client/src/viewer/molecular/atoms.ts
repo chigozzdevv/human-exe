@@ -13,7 +13,7 @@ const up=point(0,1),forward=point(0,0,1)
 export const coordinates=(model:Structure)=>model.atoms.map(([,x,y,z])=>point(+x,+y,+z))
 
 export function atoms(s:Slide,model:Structure,positions:Vector3[],carbon:number,from=0,to=positions.length,
-  detail:SurfaceDetail={},landmarks?:boolean[]) {
+  detail:SurfaceDetail={},landmarks?:boolean[],changes?:{into?:Set<number>,out?:Set<number>}) {
   const root=new Group()
   s.scene.add(root)
   const accent=from===0&&!landmarks
@@ -35,16 +35,23 @@ export function atoms(s:Slide,model:Structure,positions:Vector3[],carbon:number,
   })
   const balls=s.group(to-from,material,new SphereGeometry(1,accent?28:landmarks?19:12,accent?20:landmarks?14:8))
   function mask(count:number,geometry:BufferGeometry) {
-    if(!landmarks)return
-    const flags=new InstancedBufferAttribute(new Float32Array(count),1)
-    geometry.setAttribute('focal',flags)
-    return flags
+    if(landmarks){
+      const flags=new InstancedBufferAttribute(new Float32Array(count),1)
+      geometry.setAttribute('focal',flags)
+      return (k:number,i:number,j=i)=>flags.setX(k,landmarks[i]&&landmarks[j]?1:0)
+    }
+    if(changes){
+      const flags=new InstancedBufferAttribute(new Float32Array(2*count),2)
+      geometry.setAttribute('delta',flags)
+      const weight=(set:Set<number>|undefined,i:number,j:number)=>set?.has(i)&&set.has(j)?1:0
+      return (k:number,i:number,j=i)=>flags.setXY(k,weight(changes.into,i,j),weight(changes.out,i,j))
+    }
   }
   const atomsMask=mask(to-from,balls.mesh.geometry)
   root.add(balls.mesh)
   for(let i=from;i<to;i++){
     const p=positions[i],el=String(model.atoms[i][0])
-    atomsMask?.setX(i-from,landmarks?.[i]?1:0)
+    atomsMask?.(i-from,i)
     const r=bright(i)?radii[el]??.58:.464+.417*Math.min(1,p.length()*.069)
     balls.add(p.x,p.y,p.z,r,r,r,0,0,0,palette[i].getHex())
   }
@@ -68,7 +75,7 @@ export function atoms(s:Slide,model:Structure,positions:Vector3[],carbon:number,
     for(let k=0;k<n;k++)for(const t of [.25,.75]){
       const p=a.clone().lerp(b,t).addScaledVector(side,(k-(n-1)/2)*.351)
       const color=palette[t<.5?i:j].clone().multiplyScalar(.79)
-      bondsMask?.setX(sticks.mesh.count,main?1:0)
+      bondsMask?.(sticks.mesh.count,i,j)
       sticks.add(p.x,p.y,p.z,r,length/2+.001,r,euler.x,euler.y,euler.z,color.getHex())
     }
   }
