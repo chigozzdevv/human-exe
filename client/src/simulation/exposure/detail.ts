@@ -1,5 +1,6 @@
 import type { Frame } from '#player'
-import { names,type Site } from '../itinerary.ts'
+import { outflow,passageAt,transitAt } from '../../player/transit.ts'
+import { names,type Site,type Visit } from '../itinerary.ts'
 import { describeSite,type BindingSite } from '../sites.ts'
 import type { Readout } from './signals.ts'
 import type { Role,Pathway } from './path.ts'
@@ -24,7 +25,7 @@ const narrative:Partial<Record<Site,string>>={
   sinusoid:'Portal and arterial blood mix in a liver sinusoid. The two colors distinguish compounds. Their relative brightness cannot measure a conversion rate.',
   heart:'The reference heart moves blood from its right side to the lungs and from its left side to the body.',
   lipoprotein:'ApoB100 wraps around an LDL particle. Its path follows the human structure 9EA7. The lipid shell and core are representative. Blood LDL does not determine the size of a single particle.',
-  plasma:'The sample shows blood cells moving through plasma. Marker intensity follows each recorded signal relative to its own range.',
+  plasma:'The vessel shows a representative field of blood cells moving through plasma. Marker intensity follows each recorded signal relative to its own range.',
   artery:'The aorta distributes blood from the left ventricle.',
   infusion:'An infusion enters the venous circulation. The location on the arm is representative.',
   leukocyte:'The white-cell reading covers the uncharged fraction in the cytosol. These measurements cannot establish infection clearance.',
@@ -45,7 +46,8 @@ const narrative:Partial<Record<Site,string>>={
 }
 const number=(v:number)=>Number(v.toPrecision(4)).toString()
 
-export function describe(label:string,spec:Pathway,site:Site,frame:Frame,d:Readout,binding?:BindingSite):[string,string]{
+export function describe(label:string,spec:Pathway,visit:Visit & {effect:string},frame:Frame,d:Readout,binding?:BindingSite):[string,string]{
+  const {site}=visit
   if(site==='binding'&&binding)return describeSite(binding)
   const values=(subjects[site]??[]).map(role=>d.labels[role]).filter(f=>f!=null)
   const selected=values.length?values.slice(0,site==='plasma'?4:2):Object.values(d.labels).slice(0,1)
@@ -56,6 +58,15 @@ export function describe(label:string,spec:Pathway,site:Site,frame:Frame,d:Reado
   const stamp=number(frame.sampled)+' '+({hours:'h',days:'d',seconds:'s',minutes:'min',percent:'% of this recording'})[d.clock]
   const release=d.release!=null&&['skin','gut','absorption','infusion'].includes(site)?
     ' The model has delivered '+number(d.release*100)+'% of the available first input to the central compartment.':''
+  if(site==='plasma'){
+    const path=transitAt(visit,spec.route)
+    if(path?.arm!=null&&path.weight>.55&&(path.arm<1||visit.phase<.48||visit.phase>.879)){
+      const step=path.t<outflow?passageAt(path.t):undefined
+      const cue=step?.label??'Blood · Left arm'
+      const route=step?.action??'From the aortic arch, the camera follows the left arm supply through a tissue bed to a vein.'
+      return [cue,route+' The arm is a reference location. The record gives no local travel time. '+stamp+' · '+text+'.']
+    }
+  }
   let description=narrative[site]??'This anatomy shows a reference location. The readings cover only the named samples.'
   const cue=names[site]
   if(site==='body') {

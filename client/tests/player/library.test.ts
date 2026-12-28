@@ -176,7 +176,7 @@ test('preparations, signal selection and recorded chapter boundaries', () => {
 })
 
 test('each recording enters and leaves the vascular camera on the same branch',()=>{
-  const routed=new Set()
+  const routed=new Set(),arms=new Set<string>(),runs=new Set<string>()
   for(const [id,e] of library)for(const index of e.tracks.keys()){
     const {plan}=interpret(id,'female',index)
     assert.ok(plan)
@@ -195,6 +195,14 @@ test('each recording enters and leaves the vascular camera on the same branch',(
       const message=id+' '+index+' / '+last+' → '+v.site
       assert.ok(Math.abs((enter?.weight??0)-(previous?.weight??0))<1e-8,message)
       if(enter?.weight)assert.ok(Math.abs(previous!.t-enter.t)<1e-8,message)
+      if(enter?.arm!=null){
+        arms.add(id)
+        runs.add(id+'/'+index)
+        assert.equal(v.site,'plasma')
+        assert.equal(enter.arm,0)
+        const end=transitAt({...v,phase:.44},route)
+        assert.ok(end&&end.weight===1&&end.arm===1&&Math.abs(end.t-.699)<1e-8,message)
+      }
       previous=transitAt({...v,phase:1},route)
       if(previous)routed.add(id)
       assert.equal(transitAt({...v,locked:true},route),undefined)
@@ -202,5 +210,7 @@ test('each recording enters and leaves the vascular camera on the same branch',(
     }
     assert.ok(!previous?.weight,id)
   }
+  assert.equal(arms.size,55)
+  assert.equal(runs.size,62)
   for(const id of ['ondansetron','ciprofloxacin','pralidoxime','losartan','furosemide'])assert.ok(routed.has(id))
 })

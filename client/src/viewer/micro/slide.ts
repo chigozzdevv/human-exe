@@ -63,13 +63,14 @@ export function slide(background:number,optics=false,aperture=1) {
     return {mesh,add,reset}
   }
   function render(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,center:Vector3,span:number,
-    yaw=0,pitch=0) {
+    yaw=0,pitch=0,roll=0) {
     const {clientWidth:w,clientHeight:h}=renderer.domElement
     const {pose}=frame
     const height=span/Math.min(1,Math.pow(w/h,.64))
     const distance=height*.5/Math.tan(camera.fov*Math.PI/360)
     camera.position.setFromSphericalCoords(distance,Math.PI/2-pitch-pose.pitch,yaw+pose.yaw).add(center)
     camera.lookAt(center)
+    if(roll)camera.rotateZ(roll)
     camera.zoom=pose.zoom
     camera.near=Math.max(.02,distance*.003)
     camera.far=Math.max(350,distance*4)

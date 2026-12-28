@@ -1,0 +1,41 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { capacity,suspension } from '../../src/viewer/micro/suspension.ts'
+
+for(const white of [false,true])test('blood cells stay separate and clear the wall '+(white?'around a leukocyte':'in plasma'),()=>{
+  const stream=suspension()
+  const reference=structuredClone([...stream.update(4.29,white),...stream.platelets])
+  let previous:number[]=[]
+  let nearest=Infinity,outer=0,inactive=0,slow=Infinity,fast=0
+  for(let i=0;i<=256;i++){
+    const cells=stream.update(i/8,white)
+    const particles=[...cells,...stream.platelets]
+    assert.equal(cells.length,capacity)
+    if(!i)inactive=particles.filter(c=>!c.radius).length
+    assert.equal(particles.filter(c=>!c.radius).length,inactive)
+    for(const [n,c] of particles.entries()){
+      if(!c.radius)continue
+      outer=Math.max(outer,Math.hypot(c.y,c.z)+c.radius)
+      if(white)nearest=Math.min(nearest,Math.hypot(c.x,c.y,c.z-stream.leukocyte)-c.radius-6.61)
+      assert.ok(Math.abs(c.x)<=83)
+      if(i){
+        const dx=(c.x-previous[n]+166)%166
+        slow=Math.min(slow,dx)
+        fast=Math.max(fast,dx)
+      }
+      for(let j=0;j<n;j++){
+        const b=particles[j]
+        if(!b.radius||Math.abs(c.x-b.x)>8)continue
+        nearest=Math.min(nearest,Math.hypot(c.x-b.x,c.y-b.y,c.z-b.z)-b.radius-c.radius)
+      }
+    }
+    const cell=cells[0]
+    assert.equal(stream.clearance(cell.x,cell.y,cell.z,.87),0)
+    if(white)assert.equal(stream.clearance(0,0,stream.leukocyte,.89),0)
+    previous=particles.map(c=>c.x)
+  }
+  assert.ok(nearest>.25)
+  assert.ok(outer<22.1)
+  assert.ok(slow>2&&fast<5.5&&fast>slow*1.75)
+  assert.deepEqual([...stream.update(4.29,white),...stream.platelets],reference)
+})

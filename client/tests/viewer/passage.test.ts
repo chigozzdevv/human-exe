@@ -15,7 +15,7 @@ import { circulationView,passageLight,renalLight } from '../../src/viewer/flow/c
 import { passageLimit,passageMarkers } from '../../src/viewer/flow/markers.ts'
 import { circuitLight,circuitPath,circuitPose } from '../../src/viewer/medicine/circuit.ts'
 import { frameCamera } from '../../src/viewer/atlas/journey.ts'
-import { clearanceAt,type Handoff } from '../../src/player/transit.ts'
+import { clearanceAt,plasmaStation,type Handoff } from '../../src/player/transit.ts'
 import { chestPoint } from '../../src/viewer/heart/motion.ts'
 
 for(const body of ['female','male'] as const)test(body+' carries the view and tracer through the same pulmonary circuit',async()=>{
@@ -66,6 +66,24 @@ for(const body of ['female','male'] as const)test(body+' carries the view and tr
           const branch=path.renal>.17?artery.route.find((_,k)=>path.renal<=artery.marks[k+1]):
             steps.find(s=>path.t<s.end)?.branch
           assert.ok(branch&&light[branch.index]>light[steps.at(-1)!.branch.index],id+' emphasis at '+i)
+        }
+      }
+      const arm=circuitPath(net,'arm')
+      arm.point(1,p)
+      arm.route.at(-1)!.sample(plasmaStation,q)
+      assert.ok(p.distanceTo(q)<1e-7,id+' vein meets microscopic field')
+      for(const aspect of [.419,1.5]){
+        for(let i=0;i<=250;i++){
+          const t=i/250
+          const path={t:.699,weight:1,renal:0,arm:t}
+          const pose=circuitPose(net,junction,aspect,path,motion)
+          arm.point(t,p)
+          chestPoint(p,heart.fit.origin,motion.vital.lung.breath,p)
+          frameCamera(camera,pose,aspect,4)
+          p.project(camera)
+          assert.ok(Math.max(Math.abs(p.x),Math.abs(p.y))<.25,id+' arm at '+t)
+          const branch=arm.route.find((_,k)=>t<=arm.marks[k+1])!
+          assert.ok(circuitLight(net,path)[branch.index]>.8,id+' arm emphasis at '+t)
         }
       }
       for(const name of ['renal','forearm','thigh','duct'] as const){

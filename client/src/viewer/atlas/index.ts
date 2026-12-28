@@ -6,8 +6,8 @@ import { liverSection } from '../liver/reticulum.ts'
 import { microscope } from '../micro/index.ts'
 import { cranial, detail as magnification, medicinePose, neuralPose, weights } from '../medicine/camera.ts'
 import { resistanceVisit } from '../muscle/resistance.ts'
-import { circuitLight,circuitPose } from '../medicine/circuit.ts'
-import { clearanceAt, intestinalPhase,transitAt } from '../../player/transit.ts'
+import { circuitLight,circuitPose,plasmaPose } from '../medicine/circuit.ts'
+import { clearanceAt, intestinalPhase,transitAt,plasmaInlet } from '../../player/transit.ts'
 import { passageLight,organLight,renalLight } from '../flow/course.ts'
 import { vascularFlow } from '../medicine/transport.ts'
 import { endocrine,endocrinePose,closeup } from '../endocrine/index.ts'
@@ -439,6 +439,7 @@ export function createAtlas(renderer: WebGLRenderer) {
     }
     const action=med??observation?.visit
     const transfer=auto?.view==='liver'&&!auto.inspecting&&tracer?.field?clearanceAt(auto.progress):undefined
+    const sampleEntry=action&&observation?.exposure?plasmaInlet(action):undefined
     const vascular=action&&!observation?.axis?transitAt(action,observation?.exposure?.spec.route):transfer?.path
     const dye=tracer?{levels:tracer.levels,products:tracer.field?.products}:med??observation?.colorant
     const tissue=action && weights(action,med?.binding??observation?.binding)
@@ -536,6 +537,7 @@ export function createAtlas(renderer: WebGLRenderer) {
         : auto ? guided(a,frame.framing,auto,w/h,urine?.renal,{vital:physiology,heart:pump},!!tuft,hepatic) : frame.framing
       if(n===0 && auto && !observation && pose!==frame.framing)pose={...pose,center:breathingMotion.point(pose.center)}
       if(n===0&&vascular)pose=circuitPose(a.vessels!,pose,w/h,vascular,{vital:physiology,heart:pump},skin?cuticle?.site.venous.t:undefined)
+      if(n===0&&sampleEntry&&action)pose=plasmaPose(a.vessels!,pose,action.phase,w/h,sampleEntry)
       if(n===0&&med?.effect==='gastric'&&!med.locked&&med.site==='stomach'&&
         (vascular?.gastric!=null||med.from==='gland'))
         pose=slides.corpus(a).follow(pose,med.from==='gland',med.phase,w/h,breathingMotion)
@@ -625,7 +627,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       const route=renalLight(a.vessels!,perfusion,follow?.light??light)
       const aperture=transit==null?0:ease(transit,-.34,-.251)*(1-ease(transit,.086,.184))
       const through=guiding?auto.progress:link?.t??0
-      const tracking=guiding?1:link?link.weight*(1-ease(link.gastric??link.brachial??link.renal,0,.41))*ease(link.entry?.progress??1,.47,.94):0
+      const tracking=guiding?1:link?link.weight*(1-ease(link.gastric??link.brachial??link.arm??link.renal,0,.41))*ease(link.entry?.progress??1,.47,.94):0
       const lungPass=tracking*ease(through,.321,.411)*(1-ease(through,.5,.601))
       const cardiac=n===0 && (surface.focus==='heart'||!surface.focus&&(surface.system==='all'||surface.system==='vessels'))
       const across=surface.focus==='heart' || auto?.view==='heart'
@@ -727,7 +729,8 @@ export function createAtlas(renderer: WebGLRenderer) {
     try {
       const gastric=bodyFrame?.gastric
       const resistance=bodyFrame?.resistance
-      const registered=resistance||gastric||renalGuide?.wall||fold||liverFlow||tracer&&(auto?.view==='gut'||auto?.view==='liver')
+      const plasma=observation?.exposure&&(action?.site==='plasma'||action?.from==='plasma')
+      const registered=plasma||resistance||gastric||renalGuide?.wall||fold||liverFlow||tracer&&(auto?.view==='gut'||auto?.view==='liver')
       const mount=bodyFrame&&registered&&auto&&(!auto.inspecting||resistance||renalGuide?.carrier)?{
         camera:crossing.place(bodyFrame.a,bodyFrame.pose,0,w/h,false,bodyFrame.pose.center,auto.pose),motion:breathingMotion,
         resistance,carrier:renalGuide?.carrier,wall:gastric?.wall??renalGuide?.wall,gastric:gastric?.weight,pump:gastric?.pump,

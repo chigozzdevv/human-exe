@@ -30,7 +30,7 @@ export function exposure(run:RecordedRun,spec:Pathway,id:string,index:number,nam
     const inspection=frame.inspecting?frame.view:undefined
     const visit={...select(progress,inspection),effect:spec.process??'distribution'}
     const {site}=visit
-    const [cue,detail]=describe(name,spec,site,frame,read,binding)
+    const [cue,detail]=describe(name,spec,visit,frame,read,binding)
     const gut=delivery(spec,read)
     const s=read.strength
     const hormone=sections.pancreas&&s.insulin!=null?{organ:'pancreas' as const,activity:s.insulin,concentration:s.insulin,

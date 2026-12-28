@@ -26,6 +26,7 @@ import { arteriole } from '../muscle/arteriole.ts'
 import { transmembrane } from './transmembrane.ts'
 import { artery } from './artery.ts'
 import { pocket } from './site.ts'
+import { plasmaAxis } from '../medicine/circuit.ts'
 import { plasma } from './plasma.ts'
 import { lipoprotein } from './lipoprotein.ts'
 import { anchor } from '../pelvis/axis.ts'
@@ -252,13 +253,14 @@ export function microscope(renderer:WebGLRenderer) {
       if(d){
         if(micro.under&&micro.under!=='islet'){
           const prior=focus(frame,a,clock,tuft,sample,{...reading,visit:{...reading.visit!,locked:true,site:micro.under,
-            from:'body',next:site,phase:.887}},cortical)
+            from:'body',next:site,phase:.887}},cortical,micro.under==='plasma'?mount:undefined)
           previous=prior?.render
         }
         const v=d.strength
         if(site==='plasma'||site==='leukocyte'||site==='infusion'){
           vein??=plasma()
-          return select(weight,out=>vein!.draw(renderer,out,frame,d,reading.vital,site,phase))
+          const roll=site==='plasma'&&mount?plasmaAxis(a.vessels!,mount.camera,mount.motion):0
+          return select(weight,out=>vein!.draw(renderer,out,frame,d,reading.vital,site,phase,roll))
         }
         if(site==='lipoprotein'){
           lipid??=lipoprotein()

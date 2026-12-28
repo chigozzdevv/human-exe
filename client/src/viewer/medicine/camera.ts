@@ -1,5 +1,6 @@
 import { Vector3 } from 'three'
 import { focusFold,registerVillus } from '../gut/site.ts'
+import { plasmaStation,plasmaInlet } from '../../player/transit.ts'
 import { circulationView } from '../flow/course.ts'
 import { foldWindow,sinusoidWindow } from '../flow/windows.ts'
 import { releasePath } from '../gut/granules.ts'
@@ -48,11 +49,15 @@ export function detail(m?:Shot) {
     return {site:m.site,phase,weight}
   }
   const under=!m.locked&&related(m.from,m.site)?m.from:undefined
-  const inlet=m.site==='steroid'?.235:under?.039:m.from==='body'?.435:['infusion','plasma','leukocyte','adipose','barrier','lipoprotein','binding'].includes(m.site)?.279:.12
+  const sample=plasmaInlet(m)
+  const inlet=sample??(m.site==='steroid'?.235:under?.039:m.from==='body'?.435:['infusion','plasma','leukocyte','adipose','barrier','lipoprotein','binding'].includes(m.site)?.279:.12)
   const stop=m.site==='glomerulus'?.904:hold?.65:1
-  const phase=m.locked&&m.site==='glomerulus'?.294:Math.min(stop,Math.max(0,(m.phase-inlet-.041)/(.927-inlet)))
+  const end=sample&&!hold?.781:.927
+  const phase=m.locked&&m.site==='glomerulus'?.294:Math.min(stop,Math.max(0,(m.phase-inlet-.041)/(end-inlet)))
   const inside=m.site==='junction'&&m.effect==='block'
-  const weight=m.locked?1:(m.site==='channel'?1:ease(m.phase,inlet,inlet+(under?.185:.14)))*(inside||hold?1:1-ease(m.phase,.83,.973))
+  const enter=m.site==='channel'?1:ease(m.phase,sample?inlet+.026:inlet,inlet+(under?.185:.14))
+  const exit=inside||hold?0:sample?ease(m.phase,.797,.89):ease(m.phase,.83,.973)
+  const weight=m.locked?1:enter*(1-exit)
   const lens=m.site==='lacteal'||m.site==='absorption'?.16+.64*phase:phase
   return {site:m.site,weight,phase:lens,under:weight===1||m.phase>=.34?undefined:under}
 }
@@ -108,7 +113,7 @@ export function medicinePose(a:Anatomy,base:Framing,aspect:number,m:Shot,renal?:
       case 'infusion':return at(pick('lPalm','lConfluence',.22),.109,.57)
       case 'lipoprotein':
       case 'plasma':
-      case 'leukocyte':return at(pick('lPalm','lConfluence',.59),.124,.27)
+      case 'leukocyte':return at(pick('lPalm','lConfluence',plasmaStation),.124,.27)
       case 'barrier':return at(pick('lBrain','lDrain',.6),.119,-.36)
       case 'csf':return at(organ('brain'),.163,-.75,.17)
       case 'mouth':return at(chest?.oral?.getPointAt(.26+.55*end)??point(0)??organ('tongue'),.131,1.19-.31*end,.065)
