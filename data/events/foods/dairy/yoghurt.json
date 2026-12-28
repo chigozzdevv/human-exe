@@ -24,6 +24,34 @@
     "recording": "foods/dairy/yoghurt.json",
     "primary": "Change in serum glucose",
     "binding": "3FGU",
+    "molecular": {
+      "at": "absorption",
+      "scene": "lactase",
+      "readings": [
+        "pool.glucose",
+        "pool.insulin"
+      ],
+      "window": [
+        0.31,
+        0.61
+      ],
+      "duration": 0.227,
+      "then": [
+        {
+          "at": "binding",
+          "scene": "betaChannel",
+          "readings": [
+            "pool.glucose",
+            "pool.insulin"
+          ],
+          "window": [
+            0.56,
+            0.842
+          ],
+          "duration": 0.123
+        }
+      ]
+    },
     "pathway": {
       "route": "meal",
       "areas": [

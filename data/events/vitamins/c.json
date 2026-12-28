@@ -32,6 +32,33 @@
       "vitamin c urine": 1
     },
     "binding": "8JEW",
+    "molecular": [
+      {
+        "at": "absorption",
+        "scene": "ascorbate",
+        "readings": [
+          "pool.plasma"
+        ],
+        "window": [
+          0.32,
+          0.62
+        ],
+        "duration": 0.18
+      },
+      {
+        "at": "tubule",
+        "scene": "ascorbate",
+        "readings": [
+          "pool.plasma",
+          "pool.urine"
+        ],
+        "after": "kidney",
+        "via": [
+          "glomerulus"
+        ],
+        "duration": 0.19
+      }
+    ],
     "pathway": [
       {
         "route": "chewable",

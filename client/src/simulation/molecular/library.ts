@@ -33,7 +33,7 @@ export type CorticalTarget='neuron'|'inhibitory'|'excitatory'|'terminal'
 export interface Scene {
   cortical?:CorticalTarget
   title:string
-  mode:'conversion'|'carrier'|'binding'|'exchange'|'channel'|'reference'
+  mode:'conversion'|'cleavage'|'carrier'|'binding'|'exchange'|'channel'|'reference'
   environment:'cytosol'|'membrane'|'plasma'|'nucleus'|'erythrocyte'|'extracellular'|'mitochondrion'|'reticulum'|'microsome'
   structure:string
   comparison?:string

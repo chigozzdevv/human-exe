@@ -64,12 +64,17 @@ export function cortex(base:Depiction,target:CorticalTarget,from:number,start:nu
   return {...base,...locations(base),guide,clips,sample}
 }
 
-export function neuralBinding(base:Depiction,target:CorticalTarget):Depiction {
+export function neuralInterval(base:Depiction){
   const [left,right]=base.sections.barrier
   const [start,end]=base.sections.binding
   if(!base.timing||Math.abs(right-start)>1e-8)throw Error('The receptor must follow the neural tissue')
   const from=left+.387*(right-left)
-  const {points,intervals,retime}=slowMotion(base.timing,[],[{start:from,end:start,extra:.081}])
+  return {from,start,end,window:{start:from,end:start,extra:.081}}
+}
+
+export function neuralBinding(base:Depiction,target:CorticalTarget):Depiction {
+  const {from,start,end,window}=neuralInterval(base)
+  const {points,intervals,retime}=slowMotion(base.timing!,[],[window])
   const source='nerve-'+revision([base.source,target,points])
   const depiction={...base,source,timing:points,sections:intervals(base.sections),clips:intervals(base.clips??{}),nativeSections:base.sections}
   return cortex(depiction,target,from,start,end,end,retime)

@@ -228,11 +228,13 @@ test('each recording enters and leaves the vascular camera on the same branch',(
     }
     assert.ok(!previous?.weight,id)
   }
-  assert.equal(arms.size,59)
-  assert.equal(runs.size,67)
-  assert.equal(onward.size,35)
+  assert.equal(arms.size,60)
+  assert.equal(runs.size,69)
+  for(const intake of ['glucose/1','sucrose/0'])assert.ok(runs.has(intake))
+  assert.equal(onward.size,38)
+  for(const meal of ['rice-beans','rice-plantain','beans-plantain'])assert.ok(returns.has(meal+'/0'))
   assert.ok(returns.has('vitamin-c/1'))
-  assert.equal(returns.size,41)
+  assert.equal(returns.size,44)
   for(const arm of [0,1])assert.ok(returns.has('paracetamol/'+arm))
   assert.ok(returns.has('melatonin/0'))
   assert.ok(returns.has('thc-oral/0'))

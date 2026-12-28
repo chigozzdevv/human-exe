@@ -38,6 +38,58 @@
       "600 ml of full fat uht milk": 1
     },
     "drinkable": true,
+    "molecular": [
+      {
+        "at": "absorption",
+        "scene": "leucine",
+        "readings": [
+          "pool.amino"
+        ],
+        "window": [
+          0.31,
+          0.61
+        ],
+        "duration": 0.153,
+        "then": [
+          {
+            "at": "muscle",
+            "scene": "muscle",
+            "readings": [
+              "pool.amino"
+            ],
+            "duration": 0.137
+          }
+        ]
+      },
+      {
+        "at": "absorption",
+        "scene": "lactase",
+        "readings": [
+          "pool.glucose",
+          "pool.insulin"
+        ],
+        "window": [
+          0.31,
+          0.61
+        ],
+        "duration": 0.227,
+        "then": [
+          {
+            "at": "binding",
+            "scene": "betaChannel",
+            "readings": [
+              "pool.glucose",
+              "pool.insulin"
+            ],
+            "window": [
+              0.56,
+              0.842
+            ],
+            "duration": 0.123
+          }
+        ]
+      }
+    ],
     "pathway": [
       {
         "route": "liquid",

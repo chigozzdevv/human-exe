@@ -20,6 +20,48 @@
     "recording": "foods/meals/rice-beans.json",
     "primary": "Blood glucose",
     "binding": "3FGU",
+    "molecular": {
+      "at": "gut",
+      "scene": "starch",
+      "readings": [
+        "pool.glucose"
+      ],
+      "duration": 0.102,
+      "then": [
+        {
+          "at": "absorption",
+          "scene": "maltase",
+          "readings": [
+            "pool.glucose"
+          ],
+          "window": [
+            0.277,
+            0.64
+          ],
+          "duration": 0.204,
+          "next": [
+            {
+              "scene": "sglt",
+              "readings": [
+                "pool.glucose"
+              ]
+            }
+          ]
+        },
+        {
+          "at": "islet",
+          "scene": "glucoseKinase",
+          "after": "plasma",
+          "via": [
+            "pancreas"
+          ],
+          "readings": [
+            "pool.glucose"
+          ],
+          "duration": 0.144
+        }
+      ]
+    },
     "pathway": {
       "route": "meal",
       "areas": [

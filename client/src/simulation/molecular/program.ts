@@ -1,15 +1,15 @@
 import type { Body,Frame,Shot } from '#player'
-import type { Pathway } from '../exposure/path.ts'
+import type { Pathway,Role } from '../exposure/path.ts'
 import { names,type Site } from '../itinerary.ts'
 import type { Depiction,Observation } from '../activity.ts'
 import type { RecordedRun } from '../types.ts'
 import { revision } from '../revision.ts'
-import { compartment,compound,protein,residue,scene,type Scene } from './library.ts'
+import { compartment,compound,protein,residue,scene,type CorticalTarget,type Scene } from './library.ts'
 import { allocation } from './partition.ts'
-import { cortex } from './cortex.ts'
+import { cortex,neuralInterval } from './cortex.ts'
 import { slowMotion,entry,departure } from './timing.ts'
 import { term } from './terms.ts'
-import { difference,firstMolecule,presentation,sequenceSpan } from './changes.ts'
+import { difference,firstMolecule,presentation,sequenceSpan,splitPhase } from './changes.ts'
 
 interface Action {
   scene:string
@@ -17,6 +17,7 @@ interface Action {
 }
 interface Anchor extends Action {
   at:string
+  before?:Site
   after?:Site
   via?:Site[]
   onward?:Site[]
@@ -43,12 +44,13 @@ export interface Molecular extends Specimen {
 
 export function extend(path:Pathway,selection:Selection):Pathway {
   const areas=path.areas.slice()
-  for(const {at,after,via,onward} of [selection,...selection.then??[]]){
-    if(!after)continue
-    const index=areas.indexOf(after)
+  for(const {at,before,after,via,onward} of [selection,...selection.then??[]]){
+    if(!after&&!before)continue
+    if(before&&after)throw RangeError('Ambiguous molecular stop '+at)
+    const index=areas.indexOf((before??after)!)
     const stops=[...via??[],at as Site,...onward??[]]
     if(index===-1||new Set(stops).size!==stops.length||stops.some(site=>!Object.hasOwn(names,site)||areas.includes(site)))throw RangeError('Invalid molecular stop '+at)
-    areas.splice(index+1,0,...stops)
+    areas.splice(index+(before?0:1),0,...stops)
   }
   const result={...path,areas}
   if(selection.turnover)result.turnover=selection.turnover
@@ -86,9 +88,14 @@ function reading(run:RecordedRun,key:string):Reading {
       return {level:blood.strength[region],text}
     }
   }
-  if(key==='selected'){
+  if(key==='selected'||key.startsWith('pool.')){
     const fields=new Map(run.fields.map(f=>[f.key,reading(run,f.key)]))
-    return (frame,state)=>fields.get(frame.signal)!(frame,state)
+    const role=key.slice(5) as Role
+    return (frame,state)=>{
+      const name=key==='selected'?frame.signal:state.exposure?.labels[role]?.key
+      if(!name||!fields.has(name))throw RangeError('Unavailable molecular signal '+key)
+      return fields.get(name)!(frame,state)
+    }
   }
   if(!Object.hasOwn(run.channels,key))throw RangeError('Unknown molecular reading '+run.track.title+' / '+key)
   const field=run.channels[key]
@@ -121,7 +128,7 @@ export function transition(stages:Specimen[],cursor:number,locked=false) {
   return {id,script,weight,phase,camera,overlap}
 }
 
-export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots:Shot[]):Depiction {
+export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots:Shot[],target?:CorticalTarget):Depiction {
   const anchors=[selection,...selection.then??[]]
   const stops=new Map<string,{group:number,position:number,interval:[number,number]}>()
   const labels:Record<string,string>={}
@@ -177,11 +184,28 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
       indexTerms(key,[structure.id,structure.name,structure.name.replace(/^Human /,'')])
       if(!structure.link)indexTerms(key,['PDB '+structure.id])
       if(marker)indexTerms(key,[marker.label,marker.label.split(' ')[0]])
+      const split=script.mode==='cleavage'
+      const period=sequenceSpan/(split?4:molecules.length)
+      if(split){
+        const [parent,first,second]=molecules
+        const label=parent.name+' → '+first.name+' + '+second.name
+        const midpoint=index+firstMolecule+1.5*period
+        const tag=stop('change',label,midpoint-period,midpoint+period,midpoint)
+        const description='The highlighted C–O bond splits during hydrolysis. Water supplies the extra oxygen. The two products are separate structural references.'
+        changes.push(tag)
+        comparisons.set(tag,{index:0,description})
+        indexTerms(tag,['bond change','bond changes','before and after','reaction center','reaction centre','compare molecules',
+          'both sugars','products','both products','cleavage','hydrolysis',parent.name+' products',parent.name+' cleavage'])
+      }
       for(const [i,m] of molecules.entries()){
-        const period=sequenceSpan/molecules.length
-        const name=i?(script.mode==='conversion'?'product':'partner'):'substrate'
-        const compound=stop(name,m.name,index+firstMolecule+i*period,index+firstMolecule+(i+1)*period)
+        const slot=split&&i?i+1:i
+        const name=i?(split||script.mode==='conversion'?'product':'partner'):'substrate'
+        const compound=stop(name,m.name,index+firstMolecule+slot*period,index+firstMolecule+(slot+1)*period)
         indexTerms(compound,[m.name,script.compounds![i],...m.aliases??[],'free '+m.name,m.name+' molecule'])
+        if(split&&i){
+          const sugar=m.name.replace(/^[αβ]-D-/,'')
+          if(!script.compounds!.includes(sugar.toLowerCase()))indexTerms(compound,[sugar])
+        }
         if(i>0&&script.mode==='conversion'){
           const left=molecules[i-1].name
           const center=index+firstMolecule+i*period
@@ -200,7 +224,8 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
   const stages=windows.flatMap(w=>w.stages)
   const sequence=stages.map(({id,script})=>({id,script}))
   const timing=base.timing??linear(run,shots)
-  const {intervals,points,locations,retime}=slowMotion(timing,windows)
+  const passage=target?neuralInterval(base):undefined
+  const {intervals,points,locations,retime}=slowMotion(timing,windows,passage?[passage.window]:[])
   const clips=intervals({...base.clips,...Object.fromEntries(Array.from(stops,([key,item])=>[key,item.interval]))})
   const source='mol-'+revision([base.source,selection,points,stages.map(s=>s.digest)])
   let previous:Frame|undefined,result:Observation
@@ -216,12 +241,14 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     const {script,weight}=movement
     const stage=w.stages[Math.min(w.stages.length-1,Math.floor(cursor))]
     const values=stage.sample.map(read=>read(frame,o))
-    const pose=stage.changes.length?presentation(movement.camera,stage.molecules.length):undefined
+    const split=script.mode==='cleavage'
+    const slot=Math.floor(splitPhase(movement.camera))
+    const pose=split?{index:0,both:slot===1}:stage.changes.length?presentation(movement.camera,stage.molecules.length):undefined
     const change=pose?stage.changes[pose.index]:undefined
     const comparison=lock?comparisons.get(frame.view):pose?.both&&change?comparisons.get(change):undefined
     const progress=(movement.camera-firstMolecule)/sequenceSpan
     const free=!comparison&&script.compounds&&progress>=0&&progress<1?
-      script.compounds[Math.floor(progress*script.compounds.length)]:undefined
+      script.compounds[split?Math.max(0,slot-1):Math.floor(progress*script.compounds.length)]:undefined
     const molecular={...movement,chapter,protein:stage.protein,sequence,free,pair:comparison?.index,change,
       levels:values.map(v=>v.level),locked:!!lock}
     const islet=at==='islet'&&!o.hormone
@@ -244,6 +271,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
   }
   const guide=base.guide?(body:Body)=>({...locations(base.guide!(body),labels),terms}):undefined
   const depiction={...locations(base,labels),guide,terms,clips,timing:points,source,sample:detail,nativeSections:base.sections}
+  if(passage&&target)return cortex(depiction,target,passage.from,passage.start,passage.end,passage.end,retime)
   const neural=windows.find(w=>w.cortical)
   if(!neural?.cortical)return depiction
   const {cortical,host,start,end}=neural

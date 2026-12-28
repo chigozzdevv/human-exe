@@ -264,9 +264,9 @@
     "sha256": "5531d98245591c91b5c5a49fe49b5067247c3a9849b9a5875fbd169a91eec40e"
   },
   "maltose": {
-    "cid": 439186,
+    "cid": 6255,
     "name": "Maltose",
-    "sha256": "f3f84504efa4e6db0314cd19f7121100be47a9671754c667ead23da33066838d"
+    "sha256": "6aef67253bf94614a1bfeddd7cf8768c3d8bda78f728a1b2287deda63e186c9e"
   },
   "isoleucine": {
     "cid": 6306,
@@ -456,5 +456,58 @@
     "name": "E3174",
     "aliases": ["E 3174","EXP3174","losartan carboxylic acid","losartan acid"],
     "sha256": "27a339454b309cbca4a700dfcdbc0ff7832bc6257b6af545a8b1c74f5cd5351f"
+  },
+  "leucine": {
+    "cid": 6106,
+    "name": "L-Leucine",
+    "aliases": ["leucine","leu"],
+    "sha256": "58819c6d66085bc22d5b4ef22cf2a67aadacbb440a0de77e6e32b90efa8be78e"
+  },
+  "alpha-glucose": {
+    "cid": 79025,
+    "name": "α-D-Glucose",
+    "aliases": ["alpha glucose","alpha glucopyranose"],
+    "sha256": "b1e354553551fec2901259c03c80798e12d55af4575fdb73b46bb2989e8c9958"
+  },
+  "galactose": {
+    "cid": 439353,
+    "name": "β-D-Galactose",
+    "aliases": ["galactose","d galactose"],
+    "sha256": "fdb04c8f98f0d6655ce03c3fb99a1098d8c8f6ab593d5291b1239b2800536b55"
+  },
+  "lactose": {
+    "cid": 6134,
+    "name": "β-Lactose",
+    "aliases": ["lactose","milk sugar"],
+    "sha256": "7623385b8f0b10f8a670912c4594fa5021016e6bf963fd78358f1837bceb7dc4"
+  },
+  "sucrose": {
+    "cid": 5988,
+    "name": "Sucrose",
+    "sha256": "7a4c7573e8a0f11848ea32865626241ab9ba8100310740fbd827a9f2a5078f77"
+  },
+  "g6p": {
+    "cid": 439427,
+    "name": "β-D-Glucose 6-phosphate",
+    "aliases": ["glucose 6 phosphate","glucose-6-phosphate","glucose phosphate"],
+    "sha256": "731b9376d5211ac88dea9133f8da3064ee093a2293324d59322e5f665bffd88a"
+  },
+  "ascorbate": {
+    "cid": 54679076,
+    "name": "Ascorbate",
+    "aliases": ["ascorbic acid"],
+    "sha256": "5db9714668960b4cff077b73f4af4f965e817187cb4d8775dde57d897ef87fd7"
+  },
+  "cholecalciferol": {
+    "cid": 5280795,
+    "name": "Cholecalciferol",
+    "aliases": ["vitamin D3"],
+    "sha256": "6e49cfa100a44ee8e0e19b25b22fc10141f40ca36373f71d834a930063f2657c"
+  },
+  "calcifediol": {
+    "cid": 5283731,
+    "name": "Calcifediol",
+    "aliases": ["calcidiol","25 hydroxyvitamin D3","25(OH)D3"],
+    "sha256": "9dc063bbd37405021fa8380f0d8c2d0193aef50ddd729b1f3c267f994f09ed11"
   }
 }

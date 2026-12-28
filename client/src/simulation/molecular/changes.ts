@@ -71,3 +71,21 @@ export function difference(before:string,after:string):Difference {
   measurements.set(key,result)
   return result
 }
+
+export function fragments(keys:string[]){
+  const [parent,a,b]=keys
+  const rows=correspondence(parent,a+'+'+b)
+  const maps=[0,1].map(side=>new Map(rows.filter(([,part])=>side===part).map(([i,,j])=>[i,j])))
+  const bond=compound(parent).bonds.find(([i,j])=>maps[0].has(i)!==maps[0].has(j))
+  if(!bond||!maps[0].has(-1))throw Error('Missing cleavage at '+parent)
+  const carbon=bond.find(i=>maps[0].has(i))!
+  const oxygen=bond.find(i=>maps[1].has(i))!
+  const links=maps.map(map=>Array.from(map).filter(([i])=>i>=0))
+  const atom=maps[0].get(-1)!
+  const marked=[new Set([carbon,oxygen]),new Set([maps[0].get(carbon)!,atom]),new Set([maps[1].get(oxygen)!])]
+  return {links,marked}
+}
+
+export function splitPhase(phase:number){
+  return 4*(phase-firstMolecule)/sequenceSpan
+}

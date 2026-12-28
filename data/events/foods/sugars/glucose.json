@@ -39,6 +39,101 @@
       "glucose four groups": 2
     },
     "drinkable": true,
+    "molecular": [
+      {
+        "at": "absorption",
+        "scene": "sglt",
+        "readings": [
+          "pool.glucose",
+          "pool.insulin"
+        ],
+        "window": [
+          0.31,
+          0.61
+        ],
+        "duration": 0.165,
+        "then": [
+          {
+            "at": "islet",
+            "scene": "glucoseKinase",
+            "readings": [
+              "pool.glucose",
+              "pool.insulin"
+            ],
+            "duration": 0.229,
+            "next": [
+              {
+                "scene": "betaChannel",
+                "readings": [
+                  "pool.glucose",
+                  "pool.insulin"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "at": "absorption",
+        "scene": "sglt",
+        "readings": [
+          "pool.glucose",
+          "pool.insulin"
+        ],
+        "window": [
+          0.31,
+          0.61
+        ],
+        "duration": 0.165,
+        "before": "plasma",
+        "onward": [
+          "portal"
+        ],
+        "then": [
+          {
+            "at": "binding",
+            "scene": "betaChannel",
+            "readings": [
+              "pool.glucose",
+              "pool.insulin"
+            ],
+            "window": [
+              0.56,
+              0.842
+            ],
+            "duration": 0.123
+          }
+        ]
+      },
+      {
+        "at": "absorption",
+        "scene": "sglt",
+        "readings": [
+          "pool.glucose",
+          "pool.insulin"
+        ],
+        "window": [
+          0.31,
+          0.61
+        ],
+        "duration": 0.165,
+        "then": [
+          {
+            "at": "binding",
+            "scene": "betaChannel",
+            "readings": [
+              "pool.glucose",
+              "pool.insulin"
+            ],
+            "window": [
+              0.56,
+              0.842
+            ],
+            "duration": 0.123
+          }
+        ]
+      }
+    ],
     "pathway": [
       {
         "route": "liquid",

@@ -115,6 +115,8 @@ export function describe(label:string,spec:Pathway,visit:Visit & {effect:string}
     if(site==='gut')description='The coating allows release in the small intestine. The study measured plasma concentrations only.'
   }
   if(site==='stomach'&&spec.route==='buccal')description='The swallowed portion can reach the stomach. The recording only quantifies brain and peripheral blood.'
+  if(site==='islet'&&!d.labels.insulin)description='This islet illustrates glucose sensing. The study supplies no insulin measurement or rate of granule release.'
+  if(site==='absorption'&&spec.route==='study')description='The villus illustrates the route into blood. The recording starts after ingestion with no direct measurement of intestinal transfer.'
   if(site==='plasma'&&spec.process==='pain')description='The circulation here is a reference. The trial provides a pain score only.'
   if(site==='plasma'&&spec.process==='coagulation')description='The S form and change in INR use different units. No individual clotting event can be inferred.'
   if(site==='plasma'&&spec.process==='platelet')description='Blood carries the parent compound and the H4 metabolite. The platelet is a reference. No aggregation response was recorded.'

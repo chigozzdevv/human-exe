@@ -2244,5 +2244,161 @@
       "size": 51821
     },
     "sha256": "279fcf7cdce2562288c3c4577664e382bc8b2ae092616d5086de274260c3709f"
+  },
+  "AF-P09848-F1-model_v6": {
+    "name": "Human lactase catalytic domain",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.GLU1749.OE1",
+    "radius": 7.6,
+    "exclude": [
+      [
+        1,
+        1372
+      ],
+      [
+        1847,
+        1927
+      ]
+    ],
+    "prediction": {
+      "source": "P09848",
+      "checksum": "2FCD55CB47BBA35A",
+      "offset": 797559808,
+      "size": 379710
+    },
+    "sha256": "fbb10d9118003cb8ef5df530a21253476c51fe1bc5a790e9295bab144448e20d"
+  },
+  "AF-P14410-F1-model_v6": {
+    "name": "Human sucrase subunit",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.ASP1394.OD1",
+    "radius": 7.6,
+    "exclude": [
+      [
+        1,
+        1007
+      ]
+    ],
+    "prediction": {
+      "source": "P14410",
+      "checksum": "DCB93F068AEEF83E",
+      "offset": 917291008,
+      "size": 362127
+    },
+    "sha256": "9cadec8f711d3a3f8fa729b0ad239b32c661d0cdb3e7bbabc84db9793f90ffca"
+  },
+  "3C6G": {
+    "name": "Human vitamin D 25-hydroxylase with vitamin D₃",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "I.VD3"
+    ],
+    "context": [
+      "H.HEM"
+    ],
+    "radius": 5.3,
+    "sha256": "127cadf66fde57688ac3cfc586a18d9606883163a4acf11440482785fb4594cb"
+  },
+  "6C3O": {
+    "name": "Human Kir6.2 pore with ATP",
+    "chains": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "components": [
+      "I.ATP"
+    ],
+    "membrane": {
+      "source": "Q14654",
+      "chain": "A",
+      "spans": [
+        [
+          72,
+          98
+        ],
+        [
+          149,
+          177
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "radius": 5.6,
+    "sha256": "a52daad696661b364fa65a19299435f31ebdc8a69b9e9dcd491c0e6664e9444a"
+  },
+  "8JF1": {
+    "name": "Human sodium-dependent vitamin C transporter 1",
+    "chains": [
+      "A"
+    ],
+    "components": [],
+    "center": "A.SER382.OG",
+    "radius": 7.8,
+    "membrane": {
+      "source": "Q9UHI7",
+      "chain": "A",
+      "spans": [
+        [
+          53,
+          73
+        ],
+        [
+          82,
+          102
+        ],
+        [
+          104,
+          124
+        ],
+        [
+          160,
+          180
+        ],
+        [
+          208,
+          225
+        ],
+        [
+          251,
+          271
+        ],
+        [
+          313,
+          333
+        ],
+        [
+          359,
+          379
+        ],
+        [
+          403,
+          423
+        ],
+        [
+          427,
+          447
+        ],
+        [
+          458,
+          478
+        ],
+        [
+          491,
+          511
+        ]
+      ],
+      "cytosolicStart": true
+    },
+    "sha256": "2214507af5007bdd7c6aa80e6437a400ab4d2761bf2f55a646509ff5659b4afd"
   }
 }

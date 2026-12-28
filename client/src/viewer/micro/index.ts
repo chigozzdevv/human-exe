@@ -151,7 +151,7 @@ export function microscope(renderer:WebGLRenderer) {
     const binding=m?.binding??reading.binding
     const plan:Prepare[]=[]
     const stage=(build:Prepare[1])=>plan.push(['linear',build])
-    if(a.digestive&&(m?.route==='oral'||reading.gut?.absorption!=null||reading.gut?.serving))
+    if(a.digestive&&(m?.route==='oral'||areas?.includes('absorption')||reading.gut?.absorption!=null||reading.gut?.serving))
       stage(()=>villus(a))
     if(m?.route==='oral'||m?.microscope||areas?.includes('sinusoid'))stage(()=>hepatic(a))
     if(cortex?.capillary&&(areas?.includes('barrier')||m?.targets?.includes('barrier')))stage(()=>cerebral(cortex))
@@ -301,8 +301,8 @@ export function microscope(renderer:WebGLRenderer) {
         const field={strength:{absorption:0,lipid:reading.gut.serving?.fat.relative??reading.gut.absorption??0}}
         return select(weight,out=>villus(a).draw(renderer,out,frame,field,phase,clock,mount,reading.gut?.water??0))
       }
-      if(site==='absorption'&&a.digestive&&reading.gut?.absorption!=null){
-        const field={strength:{absorption:reading.gut.absorption}}
+      if(site==='absorption'&&a.digestive&&(reading.gut?.absorption!=null||d?.spec.route==='study')){
+        const field={strength:{absorption:reading.gut?.absorption??0}}
         return select(weight,out=>villus(a).draw(renderer,out,frame,field,phase,clock,mount,reading.gut?.water??0))
       }
       if(site==='glomerulus'&&tuft&&filtration){

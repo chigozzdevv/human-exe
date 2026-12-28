@@ -507,3 +507,52 @@ test('a recorded binding site stays addressable alongside metabolism and transpo
   t.diagnostic(visits+' paired structure views')
   assert.ok(visits>=14)
 })
+
+test('two sugar products are individually inspectable and have their own paired replay',()=>{
+  for(const [id,seq,stage,first,second] of [
+    ['milk',1,'lactase','galactose','glucose'],['yoghurt',0,'lactase','galactose','glucose'],
+    ['rice',0,'maltase','alpha-glucose','glucose'],['sucrose',0,'sucrase','alpha-glucose','fructose'],
+  ] as const)for(const body of references){
+    const {p,d}=open(id,body,seq)
+    const entry=p.snapshot()
+    const message=reply(p,'Show me both products',0)
+    assert.match(message,/→.+\+.+water/i)
+    const pair=d.sample(p.current()).molecular!
+    assert.equal(pair.id,stage)
+    assert.equal(pair.pair,0)
+    assert.equal(pair.free,undefined)
+    assert.match(reply(p,'How far apart are they?',0),/no physical meaning/)
+    for(const name of [first,second]){
+      reply(p,'Show me '+name,0)
+      const state=d.sample(p.current()).molecular!
+      assert.equal(state.id,stage)
+      assert.equal(state.free,name)
+      assert.equal(state.pair,undefined)
+    }
+    reply(p,'Go back',0)
+    assert.deepEqual(p.snapshot(),entry)
+    assert.match(reply(p,'Replay cleavage at half speed',0),/^Replaying /)
+    assert.ok(p.current().clip?.chapter.startsWith('change'))
+  }
+})
+
+test('the active glucose study arm drives the molecular reading without dropping the brain section',()=>{
+  for(const body of references){
+    const {p,d}=open('glucose',body,2)
+    p.seek(13)
+    for(let i=0;i<4;i++){
+      p.signal('1-'+i)
+      const answer=reply(p,'Show me SGLT1',0)
+      assert.ok(answer.includes('Group '+(i+1)),answer)
+      reply(p,'Back',0)
+    }
+    const {p:model,d:script}=open('glucose',body,0)
+    reply(model,'Show me glucose phosphorylation',0)
+    assert.equal(script.sample(model.current()).molecular?.id,'glucoseKinase')
+    reply(model,'Show me the neuron',0)
+    assert.equal(script.sample(model.current()).cortical?.place,'neuron')
+    reply(model,'Show me PDB 4ZW9',0)
+    assert.equal(model.current().view,'binding')
+    assert.deepEqual(d.sample(p.current()).exposure?.labels.glucose?.key,'0-3')
+  }
+})

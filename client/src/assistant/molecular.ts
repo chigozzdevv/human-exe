@@ -66,6 +66,7 @@ export function molecularAnswer(text:string,frame:Frame,state?:Observation){
     }
     if(sample.pair!=null){
       if(measure)return 'The two free structures share a display scale. The space between them has no physical meaning.'
+      if(palette&&script.mode==='cleavage')return 'Mint highlights mark the atoms at the split. The products have a common display scale.'
       if(palette)return 'Mint highlights identify the changed region. The two molecules are aligned by their common atoms.'
       return script.evidence
     }

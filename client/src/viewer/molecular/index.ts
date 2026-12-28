@@ -41,7 +41,7 @@ function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment
     const entering=landscape?1-ease(t,.089,.237):0
     const wide=landscape?broad*(landscape*cover/broad)**entering:broad*(1.46**(1-approach))
     const presenting=script.compounds?.length?ease(t,.383,.554)*(1-ease(t,.81,.93)):0
-    const steady=(1-(script.mode==='conversion'?1:.86)*presenting)*(1-near)
+    const steady=(1-(script.mode==='conversion'||script.mode==='cleavage'?1:.86)*presenting)*(1-near)
     const yaw=(.52-.38*entering)*Math.sin(6.28*t-2.17)*steady+near*aim.yaw
     const pitch=(structure.axis&&!structure.membrane ? .36+.17*Math.cos(t*8):.193*Math.cos(t*8))*steady+near*aim.pitch
     const extent=wide*(distance/wide)**detail*(aim.span/distance)**near

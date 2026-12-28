@@ -1,12 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Quaternion,Vector3 } from 'three'
+import { cleavage } from '../../scripts/molecules/cleavage.ts'
 import { matchAtoms } from '../../scripts/molecules/mapping.ts'
 import { bindingSite } from '../../src/simulation/sites.ts'
 import sites from '../../../data/parameters/sites.json' with {type:'json'}
 import { proteinSpace } from '../../src/viewer/molecular/fold.ts'
 import { compound,correspondence,protein,residue,scene } from '../../src/simulation/molecular/library.ts'
-import { difference,firstMolecule,presentation,sequenceSpan } from '../../src/simulation/molecular/changes.ts'
+import { difference,firstMolecule,fragments,presentation,sequenceSpan } from '../../src/simulation/molecular/changes.ts'
 import { faceChanges,register } from '../../src/viewer/molecular/align.ts'
 import { coordinates,orientation } from '../../src/viewer/molecular/atoms.ts'
 import { shell } from '../../src/viewer/molecular/hydration.ts'
@@ -227,4 +228,32 @@ test('reaction views retain the handedness of shared centres and keep changed bo
       }
     }
   }
+})
+
+test('hydrolysis preserves every parent heavy atom and supplies one new oxygen from water',()=>{
+  const reactions=new Set()
+  for(const key of Object.keys(scripts)){
+    const step=scene(key)
+    if(step.mode!=='cleavage')continue
+    const ids=step.compounds!,[parent,a,b]=ids.map(compound)
+    const matches=cleavage(parent,a,b)
+    assert.deepEqual(correspondence(ids[0],ids[1]+'+'+ids[2]),matches)
+    const atoms=new Set<number>(),products=new Set<string>()
+    for(const [i,side,j]of matches){
+      const atom=(side?b:a).atoms[j][0]
+      assert.equal(atom,i===-1?'O':parent.atoms[i][0])
+      assert.notEqual(atom,'H')
+      atoms.add(i)
+      products.add(side+'/'+j)
+    }
+    assert.equal(atoms.size,parent.atoms.filter(([e])=>e!=='H').length+1)
+    assert.equal(products.size,atoms.size)
+    const {marked:[site,first,second]}=fragments(ids)
+    assert.deepEqual(Array.from(site,j=>parent.atoms[j][0]),['C','O'])
+    assert.deepEqual(Array.from(first,j=>a.atoms[j][0]),['C','O'])
+    assert.deepEqual(Array.from(second,j=>b.atoms[j][0]),['O'])
+    reactions.add(key)
+  }
+  assert.deepEqual([...reactions].sort(),['lactase','maltase','sucrase'])
+  assert.throws(()=>cleavage(compound('lactose'),compound('alpha-glucose'),compound('glucose')))
 })

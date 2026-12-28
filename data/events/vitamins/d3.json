@@ -24,6 +24,16 @@
     "recording": "vitamins/d3.json",
     "primary": "Venous D3",
     "binding": "1J78",
+    "molecular": {
+      "at": "sinusoid",
+      "scene": "vitaminD",
+      "readings": [
+        "pool.plasma",
+        "pool.product"
+      ],
+      "after": "liver",
+      "duration": 0.291
+    },
     "pathway": {
       "route": "liquid",
       "areas": [

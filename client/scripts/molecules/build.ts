@@ -5,6 +5,7 @@ import compounds from '../../../studio/assets/bindings/compounds.json' with {typ
 import proteins from '../../../studio/assets/bindings/proteins.json' with {type:'json'}
 import scenes from '../../../data/parameters/molecular/scenes.json' with {type:'json'}
 import type { Compound } from '../../src/simulation/molecular/library.ts'
+import { cleavage } from './cleavage.ts'
 import { matchAtoms } from './mapping.ts'
 import { conformer,digest as structuresDigest } from './compound.ts'
 import { hydroxyl,type Hydroxyl } from './hydroxyl.ts'
@@ -76,8 +77,15 @@ for(const [id,ref] of Object.entries(proteins) as [string,Selection][]){
 }
 const matches:Record<string,number[][]>={}
 for(const script of Object.values(scenes)){
-  if(script.mode!=='conversion'||!('compounds'in script))continue
+  if(!('compounds'in script))continue
   const ids=script.compounds
+  if(script.mode==='cleavage'){
+    if(ids.length!==3)throw Error('Two products required for '+script.title)
+    const [a,b,c]=ids
+    matches[a+'/'+b+'+'+c]=cleavage(molecules[a],molecules[b],molecules[c])
+    continue
+  }
+  if(script.mode!=='conversion')continue
   for(let i=1;i<ids.length;i++){
     const a=ids[i-1],b=ids[i]
     matches[a+'/'+b]=matchAtoms(molecules[a],molecules[b])

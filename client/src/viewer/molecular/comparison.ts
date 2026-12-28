@@ -1,6 +1,6 @@
 import { Box3,Group,type Vector3 } from 'three'
 import { compound,correspondence,type Scene } from '../../simulation/molecular/library.ts'
-import { difference,firstMolecule,presentation,sequenceSpan } from '../../simulation/molecular/changes.ts'
+import { difference,firstMolecule,fragments,presentation,sequenceSpan,splitPhase } from '../../simulation/molecular/changes.ts'
 import { ease } from '../atlas/journey.ts'
 import { point,type Slide } from '../micro/slide.ts'
 import { atoms,coordinates,orientation } from './atoms.ts'
@@ -12,17 +12,20 @@ export function specimens(s:Slide,script:Pick<Scene,'compounds'|'orient'|'mode'>
   s.scene.add(row)
   const keys=script.compounds??[]
   const paired=script.mode==='conversion'&&keys.length>1
+  const split=script.mode==='cleavage'?fragments(keys):undefined
   const changes=paired?keys.slice(1).map((name,i)=>difference(keys[i],name)):[]
   const layouts:Vector3[][]=[]
   const models=keys.map(compound)
   for(const [i,model]of models.entries()){
     const key=keys[i]
     const positions=coordinates(model)
-    if(paired&&i)register(layouts[i-1],positions,correspondence(keys[i-1],key))
+    if(split&&i)register(layouts[0],positions,split.links[i-1])
+    else if(paired&&i)register(layouts[i-1],positions,correspondence(keys[i-1],key))
     else {
       const center=positions.reduce((v,p)=>v.add(p),point()).divideScalar(positions.length)
       for(const p of positions)p.sub(center)
-      const rotation=orientation(positions,script.orient?.[i])
+      const centers=split?.links.map(group=>group.reduce((v,[j])=>v.add(positions[j]),point()).divideScalar(group.length))
+      const rotation=centers?orientation([...centers,...positions],[0,1]):orientation(positions,script.orient?.[i])
       for(const p of positions)p.applyQuaternion(rotation)
     }
     layouts.push(positions)
@@ -33,8 +36,8 @@ export function specimens(s:Slide,script:Pick<Scene,'compounds'|'orient'|'mode'>
     const center=new Box3().setFromPoints(positions).getCenter(point())
     const radius=model.hydration?model.hydration.distance+1.53:Math.max(1.48,...positions.map(p=>p.distanceTo(center)+.52))
     const span=radius*2.29
-    const into=changes[i-1]?.second,out=changes[i]?.first
-    const {root,material}=atoms(s,model,positions,paired||!i?0xeeb25f:0x9e8fde,0,positions.length,paired?{
+    const into=split?.marked[i]??changes[i-1]?.second,out=changes[i]?.first
+    const {root,material}=atoms(s,model,positions,paired||split||!i?0xeeb25f:0x9e8fde,0,positions.length,paired||split?{
       common:'uniform vec2 reveal,emphasis;varying float touched;',
       attributes:'attribute vec2 delta;',
       vertex:'touched=dot(delta,emphasis);',
@@ -48,14 +51,14 @@ export function specimens(s:Slide,script:Pick<Scene,'compounds'|'orient'|'mode'>
         float sampleId=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))));
         if(sampleId<reveal.x||sampleId>=reveal.y)discard;
       `,
-    }:{},undefined,paired?{into,out}:undefined)
+    }:{},undefined,paired||split?{into,out}:undefined)
     const reveal={value:[0,1]},emphasis={value:[0,0]}
-    if(paired)Object.assign(material.uniforms,{reveal,emphasis})
+    if(paired||split)Object.assign(material.uniforms,{reveal,emphasis})
     const liquid=model.hydration?hydrate(s,model,root):undefined
     row.add(root)
     return {root,reveal,span,liquid,center,emphasis}
   })
-  const stride=paired?0:samples.reduce((r,p)=>Math.max(r,p.span*1.18),0)
+  const stride=paired||split?0:samples.reduce((r,p)=>Math.max(r,p.span*1.18),0)
   const front=z+Math.max(0,...samples.map(p=>p.span*.45))
   for(const [i,p] of samples.entries())p.root.position.set((i-(samples.length-1)*.5)*stride,0,front)
   return (phase:number,center:Vector3,span:number,clock:number,aspect:number)=>{
@@ -63,9 +66,11 @@ export function specimens(s:Slide,script:Pick<Scene,'compounds'|'orient'|'mode'>
     row.visible=!!samples.length&&depth>0
     if(!row.visible)return span
     const roll=.145*Math.sin(phase*6.9-.9)
+    const portrait=aspect<=1.18
     for(const item of samples){
-      const tilt=paired?.31:1
-      item.root.rotation.set(tilt*(-.13+.104*Math.sin(phase*14)),tilt*(-.09+.21*Math.sin(phase*6)),aspect<.75?roll+.29:roll)
+      const tilt=paired||split?.31:1
+      const spin=split&&portrait?roll-Math.PI/2:aspect<.75?roll+.29:roll
+      item.root.rotation.set(tilt*(-.13+.104*Math.sin(phase*14)),tilt*(-.09+.21*Math.sin(phase*6)),spin)
       item.liquid?.(clock)
     }
     const offset=(item:typeof samples[number])=>item.center.clone().applyQuaternion(item.root.quaternion)
@@ -74,11 +79,35 @@ export function specimens(s:Slide,script:Pick<Scene,'compounds'|'orient'|'mode'>
       center.lerp(target,depth)
       return span*(1-depth)+goal*depth+extra
     }
+    if(split){
+      const [parent,a,b]=samples
+      const x=splitPhase(phase)
+      const release=ease(x,.85,1.13)
+      const separate=ease(x,.98,1.48)
+      const focus=ease(x,1.75,2.39)
+      const move=ease(x,2.63,3.38)
+      const hold=focus*(1-4*move*(1-move))
+      const gap=(a.span+b.span)*.526
+      const axis=portrait?point(0,-1):point(1)
+      const start=point(0,0,front).sub(offset(parent))
+      parent.root.position.copy(start)
+      for(const [i,item]of samples.entries()){
+        const visibility=release*(1-hold*ease(i===1?move:1-move,.38,.88))
+        item.root.visible=i?visibility>0:release<1
+        item.reveal.value=i?[0,visibility]:[release,1]
+        item.emphasis.value=[ease(x,.45,.79)*(1-focus),0]
+        if(i)item.root.position.set(0,0,front).addScaledVector(axis,(i-1.5)*gap).sub(offset(item)).lerp(start,1-separate)
+      }
+      const wide=Math.max(a.span,b.span)
+      const both=Math.max(wide,portrait?(gap+wide)*Math.min(1,aspect):(gap+wide)/aspect)
+      const width=parent.span*(1-separate)+both*separate
+      const single=(1-move)*a.span+move*b.span
+      return aim(point(0,0,front).addScaledVector(axis,gap*(move-.5)*focus),single*hold+width*(1-hold))
+    }
     if(paired){
       const {index,shift,enter,leave,emphasis}=presentation(phase,samples.length)
       const a=samples[index],b=samples[index+1]
       const gap=(a.span+b.span)*.54
-      const portrait=aspect<=1.18
       const axis=portrait?point(0,-1):point(1)
       for(const [i,item] of samples.entries()){
         const visibility=i===index?leave:i===index+1?enter:0

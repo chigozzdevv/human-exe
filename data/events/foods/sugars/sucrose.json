@@ -26,6 +26,52 @@
     "primary": "Blood glucose",
     "drinkable": true,
     "binding": "3FGU",
+    "molecular": {
+      "at": "absorption",
+      "scene": "sucrase",
+      "readings": [
+        "pool.glucose",
+        "pool.insulin"
+      ],
+      "before": "plasma",
+      "onward": [
+        "portal"
+      ],
+      "window": [
+        0.31,
+        0.61
+      ],
+      "duration": 0.351,
+      "next": [
+        {
+          "scene": "sglt",
+          "readings": [
+            "pool.glucose"
+          ]
+        },
+        {
+          "scene": "fructose",
+          "readings": [
+            "pool.glucose"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "at": "binding",
+          "scene": "betaChannel",
+          "readings": [
+            "pool.glucose",
+            "pool.insulin"
+          ],
+          "window": [
+            0.56,
+            0.842
+          ],
+          "duration": 0.123
+        }
+      ]
+    },
     "pathway": {
       "route": "study",
       "areas": [

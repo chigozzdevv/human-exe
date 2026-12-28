@@ -23,6 +23,28 @@
     "recording": "foods/protein/chicken.json",
     "primary": "Plasma leucine",
     "binding": "5DJ4",
+    "molecular": {
+      "at": "absorption",
+      "scene": "leucine",
+      "readings": [
+        "pool.amino"
+      ],
+      "window": [
+        0.31,
+        0.61
+      ],
+      "duration": 0.153,
+      "then": [
+        {
+          "at": "muscle",
+          "scene": "muscle",
+          "readings": [
+            "pool.amino"
+          ],
+          "duration": 0.137
+        }
+      ]
+    },
     "pathway": {
       "route": "meal",
       "areas": [

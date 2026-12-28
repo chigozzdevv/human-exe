@@ -111,8 +111,9 @@ function recorded(entry:Entry,selection:number,definition:import('./experience.t
   const molecular=Array.isArray(definition.molecular)?definition.molecular[selection]:definition.molecular
   const route=Array.isArray(definition.pathway)?definition.pathway[selection]:definition.pathway
   const brain=prior?undefined:bindingSite(route?.binding??definition.binding)?.cortical
-  const path=route&&molecular?extend(route,molecular):route&&brain&&!route.areas.includes('barrier')?
-    {...route,areas:route.areas.flatMap(site=>site==='binding'?['barrier' as const,site]:[site])}:route
+  const adjusted=route&&molecular?extend(route,molecular):route
+  const path=adjusted&&brain&&!adjusted.areas.includes('barrier')?
+    {...adjusted,areas:adjusted.areas.flatMap(site=>site==='binding'?['barrier' as const,site]:[site])}:adjusted
   const initialSignal = path?.primary??(track.groups.findIndex(group => group.name === name) + '-0')
   if(!Object.hasOwn(run.channels,initialSignal)) throw RangeError('Unknown primary signal for '+id)
   const { views, chapters, shots, replayThrough } = edit(entry, run, boundary(run, chapter))
@@ -122,11 +123,11 @@ function recorded(entry:Entry,selection:number,definition:import('./experience.t
     : definition.model==='meal'?digest(definition.portions![selection])
     : scene?.type==='digestion'?nutrition(run,definition.recording!,id,selection)
     : scene?.type==='thorax'?thoracic(run,definition.recording!,id,selection,definition.binding):undefined
-  const depiction=base&&molecular?magnify(base,run,molecular,shots):base&&brain?neuralBinding(base,brain):base
+  const depiction=base&&molecular?magnify(base,run,molecular,shots,brain):base&&brain?neuralBinding(base,brain):base
   if(depiction) for(const [key,label] of Object.entries(depiction.places)) views[key]=[label,entry.limit]
   const signals = Object.fromEntries(run.fields.map(f => [f.key, [f.label, f.unit] as const]))
   return {
-    previous:molecular||brain?()=>recorded(entry,selection,{...definition,molecular:undefined},true):undefined,
+    previous:molecular||brain?()=>recorded(entry,selection,{...definition,molecular:undefined},!molecular):undefined,
     ...anatomy(run, scene), depiction, id, selection, regions: definition.regions, track, entry, route: entry.route, references: ['female', 'male'],
     name: entry.name, signals, initialSignal, model: () => run,
     views, chapters, replayThrough,

@@ -552,19 +552,19 @@
     "section": "Small intestine",
     "compounds": ["maltotriose", "maltose"],
     "explanation": "Pancreatic amylase cleaves internal α-1,4 bonds in accessible starch. Maltotriose and maltose illustrate two of the short sugars left in the intestinal lumen.",
-    "evidence": "PDB 1HNY supplies the human enzyme. The sugars are separate products. This preparation models total carbohydrate equivalents without measuring individual sugar species.",
+    "evidence": "PDB 1HNY supplies the human enzyme. The sugars are separate products. The recording cannot separate the amounts of the individual starch fragments.",
     "source": "https://www1.rcsb.org/structure/1HNY"
   },
   "maltase": {
     "title": "Brush-border maltase",
     "aliases": ["maltase", "glucoamylase", "maltose breakdown"],
-    "mode": "conversion",
+    "mode": "cleavage",
     "environment": "extracellular",
     "structure": "2QLY",
     "section": "Intestinal villus",
-    "compounds": ["maltose", "glucose"],
-    "explanation": "Maltase-glucoamylase at the brush border can hydrolyze maltose. Each maltose yields two glucose molecules. One glucose structure is shown for comparison.",
-    "evidence": "PDB 2QLY is the human N-terminal catalytic domain. The shapes illustrate the molecules before and after cleavage. Transfer is a whole-meal estimate.",
+    "compounds": ["maltose", "alpha-glucose", "glucose"],
+    "explanation": "Maltase-glucoamylase at the brush border can hydrolyze maltose. Each maltose yields two glucose molecules. The two products here are ring forms of the same sugar.",
+    "evidence": "PDB 2QLY is the human N-terminal catalytic domain. The shapes illustrate the molecules before and after cleavage. The run cannot measure the activity of an individual enzyme.",
     "source": "https://pubmed.ncbi.nlm.nih.gov/18036614/"
   },
   "sglt": {
@@ -576,7 +576,7 @@
     "section": "Enterocyte brush border",
     "compounds": ["glucose", "sodium"],
     "explanation": "SGLT1 uses the sodium gradient to carry glucose into an intestinal cell. Two sodium ions accompany a glucose molecule in a coupled cycle.",
-    "evidence": "PDB 7SLA supplies a human SGLT1 construct. The glucose and sodium examples are independent of the structure. The meal signal gives total carbohydrate transfer without per-carrier flux.",
+    "evidence": "PDB 7SLA supplies a human SGLT1 construct. The glucose and sodium examples are independent of the structure. The recording cannot give a transport rate for an individual molecule of SGLT1.",
     "source": "https://pubmed.ncbi.nlm.nih.gov/8599647/"
   },
   "fructose": {
@@ -588,7 +588,7 @@
     "section": "Enterocyte brush border",
     "compounds": ["fructose"],
     "explanation": "Free fructose can enter an intestinal cell through GLUT5 by facilitated diffusion. Nearby SGLT1 uses a different mechanism for glucose.",
-    "evidence": "Human GLUT5 is predicted by AlphaFold. The fructose ring is an independent conformer. The preparation supplies a combined carbohydrate estimate, without a fructose fraction.",
+    "evidence": "Human GLUT5 is predicted by AlphaFold. The fructose ring is an independent conformer. The preparation has no separate measurement of fructose transfer.",
     "source": "https://www.uniprot.org/uniprotkb/P22732/entry"
   },
   "legume": {
@@ -611,7 +611,7 @@
     "structure": "8X0W",
     "section": "Muscle cell membrane",
     "explanation": "After dietary protein is digested and absorbed, amino acids circulate to skeletal muscle. LAT1 exchanges large neutral amino acids across a cell membrane. This structure contains leucine.",
-    "evidence": "PDB 8X0W is the human LAT1–4F2hc complex. Total essential amino acids in blood give no individual leucine flux or muscle protein synthesis rate.",
+    "evidence": "PDB 8X0W is the human LAT1–4F2hc complex. Amino acid measurements in blood give no individual carrier flux or muscle protein synthesis rate.",
     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2867366/"
   },
   "neutral": {
@@ -975,5 +975,107 @@
     "explanation": "Liver CYP2C9 and CYP3A enzymes can oxidise the alcohol group of losartan. The proposed intermediate E3179 is an aldehyde. Further oxidation forms the active carboxylic acid E3174.",
     "evidence": "PDB 5XXI shows the losartan molecule nearest the heme in human CYP2C9. The structure records a binding pose. The oxidation steps use free molecules. This run tracks E3174 without resolving E3179.",
     "source": "https://pubmed.ncbi.nlm.nih.gov/7736913/"
+  },
+  "leucine": {
+    "title": "Leucine uptake",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "9KXX",
+    "section": "Small intestinal brush border",
+    "compounds": ["leucine", "sodium"],
+    "aliases": ["B0AT1", "B⁰AT1", "leucine absorption", "SLC6A19"],
+    "explanation": "Digestion releases amino acids from food proteins. B⁰AT1 uses the sodium gradient to carry neutral amino acids such as leucine into an intestinal cell.",
+    "evidence": "PDB 9KXX supplies an engineered inward-open human transporter. Leucine and sodium are shown separately. Plasma leucine cannot identify how much passed through this carrier.",
+    "source": "https://www.cambridge.org/core/journals/proceedings-of-the-nutrition-society/article/nutrient-sensing-and-signalling-by-the-gut/EC7715600405C5816D5F996C6217FAC7"
+  },
+  "lactase": {
+    "title": "Lactase",
+    "mode": "cleavage",
+    "environment": "extracellular",
+    "structure": "AF-P09848-F1-model_v6",
+    "section": "Enterocyte brush border",
+    "compounds": ["lactose", "galactose", "glucose"],
+    "aliases": ["lactose breakdown", "lactose hydrolysis", "LCT", "milk digestion"],
+    "explanation": "The enzyme lactase can split lactose into glucose and galactose at the small intestinal surface. The structures show one of the lactose forms found in solution.",
+    "evidence": "The lactase domain is a prediction for human residues 1373–1846. Glu1749 is a catalytic landmark. The run measures changes in blood, with no measured lactose fraction or enzyme activity.",
+    "source": "https://www.uniprot.org/uniprotkb/P09848/entry"
+  },
+  "sucrase": {
+    "title": "Sucrase",
+    "mode": "cleavage",
+    "environment": "extracellular",
+    "structure": "AF-P14410-F1-model_v6",
+    "section": "Enterocyte brush border",
+    "compounds": ["sucrose", "alpha-glucose", "fructose"],
+    "aliases": ["sucrose breakdown", "sucrose hydrolysis", "sucrase isomaltase", "table sugar digestion"],
+    "explanation": "Sucrase at the intestinal brush border splits sucrose into glucose and fructose. Glucose can enter via SGLT1, and fructose via GLUT5.",
+    "evidence": "The human sucrase subunit is predicted. Asp1394 is the catalytic landmark. The first post-drink blood sample is at 15 minutes. The study did not measure intestinal cleavage or a fructose curve.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5491789/"
+  },
+  "glucoseKinase": {
+    "title": "Glucose phosphorylation",
+    "mode": "conversion",
+    "environment": "cytosol",
+    "structure": "3FGU",
+    "section": "Pancreatic beta cell",
+    "compounds": ["glucose", "g6p"],
+    "aliases": ["glucokinase reaction", "phosphate transfer", "glucokinase", "GCK", "glucose sensing"],
+    "explanation": "In a pancreatic beta cell, glucokinase transfers a phosphate group from ATP to glucose. The resulting glucose 6-phosphate enters metabolism, helping couple blood sugar availability to insulin secretion.",
+    "evidence": "PDB 3FGU shows glucose in human glucokinase. The free glucose and product illustrate a chemical step. Blood glucose cannot determine the rate of this reaction in a cell.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/17956314/"
+  },
+  "betaChannel": {
+    "title": "ATP-sensitive potassium pore",
+    "mode": "binding",
+    "environment": "membrane",
+    "structure": "6C3O",
+    "section": "Pancreatic beta cell",
+    "aliases": [
+      "Kir6.2",
+      "potassium channel",
+      "KATP",
+      "ATP binding",
+      "potassium pore",
+      "insulin trigger"
+    ],
+    "explanation": "When glucose metabolism raises the ATP to ADP ratio, potassium channels can close. The voltage change helps open calcium channels. Calcium entry can trigger insulin release.",
+    "evidence": "PDB 6C3O supplies the four human Kir6.2 subunits and a single inhibitory ATP site. The regulatory subunits are omitted. Blood measurements cannot give an individual channel state.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/24134160/"
+  },
+  "ascorbate": {
+    "title": "Vitamin C transport",
+    "mode": "carrier",
+    "environment": "membrane",
+    "structure": "8JF1",
+    "section": "Epithelial cell membrane",
+    "compounds": ["ascorbate", "sodium"],
+    "aliases": ["empty transporter", "unbound SVCT1", "vitamin C uptake", "occluded state", "SLC23A1"],
+    "explanation": "SVCT1 couples ascorbate uptake to the sodium gradient. It contributes to intestinal uptake and to recovery of filtered ascorbate in kidney tubules.",
+    "evidence": "Human SVCT1 in PDB 8JF1 is occluded and empty. Ascorbate and sodium are free references. PDB 8JEW shows an inward-open, bound structure. These snapshots do not resolve the entire transport cycle.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4959991/"
+  },
+  "vitaminD": {
+    "title": "Vitamin D 25-hydroxylation",
+    "mode": "conversion",
+    "environment": "microsome",
+    "structure": "3C6G",
+    "section": "Hepatocyte",
+    "compounds": ["cholecalciferol", "calcifediol"],
+    "aliases": ["CYP2R1", "25 hydroxylase", "vitamin D conversion", "hydroxylation", "25 hydroxylation"],
+    "explanation": "CYP2R1 can add a hydroxyl group at carbon 25 of vitamin D₃ in the liver. The product, calcifediol, circulates largely bound to vitamin D binding protein.",
+    "evidence": "PDB 3C6G shows vitamin D₃ in human CYP2R1. The free molecules illustrate hydroxylation. The recorded venous values cover repeated inputs, including pre-existing calcifediol.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/18511070/"
+  },
+  "creatineStorage": {
+    "title": "Phosphocreatine formation",
+    "mode": "conversion",
+    "environment": "cytosol",
+    "structure": "1I0E",
+    "section": "Muscle fibre",
+    "compounds": ["creatine", "phosphocreatine"],
+    "aliases": ["creatine kinase", "CK", "phosphorylation", "creatine phosphate", "energy storage"],
+    "explanation": "Creatine kinase can transfer a phosphate group from ATP to creatine. When ATP demand rises, the reversible reaction can run in the opposite direction.",
+    "evidence": "PDB 1I0E supplies human muscle creatine kinase. The free molecules illustrate the reaction. The recording measures plasma creatine, with no estimate of muscle loading or performance.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3129826/"
   }
 }

@@ -24,7 +24,7 @@ function approach({start,end,host,extra,cortical}:Span){
   ]
 }
 export function slowMotion(timing:Timing,anchors:Span[],extra:Window[]=[]) {
-  const windows=anchors.flatMap(approach).concat(extra)
+  const windows=anchors.flatMap(approach).concat(extra).sort((a,b)=>a.start-b.start)
   let last=0,total=0
   for(const {start,end,extra} of windows){
     if(!(last<=start&&start<end&&end<=1&&extra>=0))throw Error('Invalid molecular interval')

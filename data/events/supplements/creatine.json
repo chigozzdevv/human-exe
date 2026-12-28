@@ -20,6 +20,18 @@
     "recording": "supplements/creatine.json",
     "primary": "Plasma creatine",
     "binding": "9KRH",
+    "molecular": {
+      "at": "binding",
+      "scene": "creatineStorage",
+      "readings": [
+        "pool.plasma"
+      ],
+      "window": [
+        0.57,
+        0.824
+      ],
+      "duration": 0.22
+    },
     "pathway": {
       "route": "liquid",
       "areas": [
