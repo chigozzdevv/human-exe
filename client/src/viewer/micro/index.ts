@@ -228,7 +228,7 @@ export function microscope(renderer:WebGLRenderer) {
         }
         if(micro?.site==='binding'&&m?.binding&&!m.binding.membrane){
           const complex=ligand(m.binding)
-          return select(micro.weight,out=>complex.draw(renderer,out,frame,micro.phase),weight===1?render:undefined,m.binding.id)
+          return select(micro.weight,out=>complex.draw(renderer,out,frame,reading.molecular?.nativePhase??micro.phase),weight===1?render:undefined,m.binding.id)
         }
         return select(weight,render)
       }
@@ -315,7 +315,7 @@ export function microscope(renderer:WebGLRenderer) {
       }
       if(binding&&site==='binding') {
         const complex=ligand(binding)
-        return select(weight,out=>complex.draw(renderer,out,frame,phase),previous,binding.id)
+        return select(weight,out=>complex.draw(renderer,out,frame,reading.molecular?.nativePhase??phase),previous,binding.id)
       }
       if(site==='pressure'&&reading.colorant&&reading.physiology) {
         const {systolic,diastolic}=reading.physiology.at

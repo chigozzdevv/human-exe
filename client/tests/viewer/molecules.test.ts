@@ -3,6 +3,10 @@ import assert from 'node:assert/strict'
 import { Quaternion,Vector3 } from 'three'
 import { cleavage } from '../../scripts/molecules/cleavage.ts'
 import { matchAtoms } from '../../scripts/molecules/mapping.ts'
+import { interpret } from '#assistant'
+import { library,resolve } from '#events'
+import { session } from '#player'
+import { detail } from '../../src/viewer/medicine/camera.ts'
 import { bindingSite } from '../../src/simulation/sites.ts'
 import sites from '../../../data/parameters/sites.json' with {type:'json'}
 import { contact,separation } from '../../src/simulation/molecular/contacts.ts'
@@ -13,6 +17,38 @@ import { faceChanges,register } from '../../src/viewer/molecular/align.ts'
 import { coordinates,orientation } from '../../src/viewer/molecular/atoms.ts'
 import { shell } from '../../src/viewer/molecular/hydration.ts'
 import scripts from '../../../data/parameters/molecular/scenes.json' with {type:'json'}
+
+test('each binding pocket gets an uninterrupted close-up during normal playback on both models',t=>{
+  let visits=0
+  for(const [id,entry] of library)for(const track of entry.tracks.keys()){
+    const event=resolve(id,track),d=event.depiction
+    if(!d?.sections.binding)continue
+    for(const body of ['female','male'] as const){
+      const player=session(event,interpret(id,body,track).plan!)
+      const [start,end]=d.guide?.(body).sections.binding??d.sections.binding
+      const seconds=player.cut.seconds*(end-start)
+      const steps=Math.ceil(seconds*16)
+      let longest=0,run=0
+      for(let j=0;j<steps;j++){
+        player.seek(player.cut.seconds*start+seconds*(j+.5)/steps)
+        const state=d.sample(player.current())
+        const shot=state.medicine??state.visit
+        const camera=detail(shot)
+        const binding=state.medicine?.binding??state.binding
+        assert.ok(camera?.site==='binding'&&binding&&shot,id)
+        const phase=state.molecular?.nativePhase
+        const close=binding.membrane?d.sections.pressure?shot.phase>.88:shot.phase>.29&&shot.phase<.48:
+          phase!=null&&phase>.45&&phase<.655&&camera.weight>.9
+        run=close&&(state.molecular?.weight??0)<.1?run+1:0
+        longest=Math.max(longest,run)
+      }
+      assert.ok(seconds*longest/steps>.87,id+' / '+track+' / '+body)
+      visits++
+    }
+  }
+  t.diagnostic(visits+' binding close-ups')
+  assert.ok(visits>0)
+})
 
 test('each unoccupied site highlights a bonded residue while deposited ligands retain their own centre',()=>{
   for(const key of Object.keys(scripts)){

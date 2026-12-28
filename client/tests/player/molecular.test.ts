@@ -69,6 +69,7 @@ test('every molecular sequence uses a real host, a pinned structure and its own 
         }
         const place=i?'protein'+(i+1):'protein'
         const [a,b]=clips[place]
+        assert.ok((b-a)*plan.seconds>.675,key+' needs time to see '+item.scene)
         p.seek((a+b)*plan.seconds/2)
         const f=p.current(),o=d.sample(f)
         assert.equal(o.molecular?.id,item.scene,key)

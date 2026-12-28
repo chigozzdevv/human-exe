@@ -7,7 +7,7 @@ import { revision } from '../revision.ts'
 import { compartment,compound,protein,residue,scene,type CorticalTarget,type Scene } from './library.ts'
 import { allocation } from './partition.ts'
 import { cortex,neuralInterval } from './cortex.ts'
-import { slowMotion,entry,departure } from './timing.ts'
+import { slowMotion,entry,departure,bindingFocus } from './timing.ts'
 import { term } from './terms.ts'
 import { difference,firstMolecule,fragments,presentation,sequenceSpan,splitPhase } from './changes.ts'
 
@@ -38,6 +38,7 @@ export interface Molecular extends Specimen {
   weight:number
   levels:(number|null)[]
   locked:boolean
+  nativePhase?:number
   free?:string
   pair?:number
   change?:string
@@ -131,7 +132,7 @@ export function transition(stages:Specimen[],cursor:number,locked=false) {
   return {id,script,weight,phase,camera,overlap}
 }
 
-export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots:Shot[],target?:CorticalTarget):Depiction {
+export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots:Shot[],target?:CorticalTarget,embedded=false):Depiction {
   const anchors=[selection,...selection.then??[]]
   const stops=new Map<string,{group:number,position:number,interval:[number,number]}>()
   const labels:Record<string,string>={}
@@ -231,7 +232,9 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
   const sequence=stages.map(({id,script})=>({id,script}))
   const timing=base.timing??linear(run,shots)
   const passage=target?neuralInterval(base):undefined
-  const {intervals,points,locations,retime}=slowMotion(timing,windows,passage?[passage.window]:[])
+  const focus=bindingFocus(base.sections.binding,windows.find(w=>w.at==='binding'),
+    embedded?base.sections.pressure?'artery':'kidney':undefined)
+  const {intervals,points,locations,retime}=slowMotion(timing,windows,passage?[passage.window]:[],focus)
   const clips=intervals({...base.clips,...Object.fromEntries(Array.from(stops,([key,item])=>[key,item.interval]))})
   const source='mol-'+revision([base.source,selection,points,stages.map(s=>s.digest)])
   let previous:Frame|undefined,result:Observation
@@ -256,7 +259,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     const free=!comparison&&script.compounds&&progress>=0&&progress<1?
       script.compounds[split?Math.max(0,slot-1):Math.floor(progress*script.compounds.length)]:undefined
     const molecular={...movement,chapter,protein:stage.protein,sequence,free,pair:comparison?.index,change,
-      levels:values.map(v=>v.level),locked:!!lock}
+      levels:values.map(v=>v.level),locked:!!lock,nativePhase:frame.inspecting?undefined:focus?.phase?.(o.progress)}
     const islet=at==='islet'&&!o.hormone
     const hormone=islet?{organ:'pancreas' as const,activity:0,concentration:0}:o.hormone
     const focused=weight>.5

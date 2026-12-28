@@ -23,13 +23,46 @@ function approach({start,end,host,extra,cortical}:Span){
     {start:end,end:Math.min(right,end+width*.206),extra:outTime},
   ]
 }
-export function slowMotion(timing:Timing,anchors:Span[],extra:Window[]=[]) {
-  const windows=anchors.flatMap(approach).concat(extra).sort((a,b)=>a.start-b.start)
+export function bindingFocus(host:Pair|undefined,overlap?:Span,embedded?:'artery'|'kidney'){
+  if(!host)return
+  const [a,b]=host
+  const at=(f:number)=>a+f*(b-a)
+  if(embedded==='artery')return {start:at(.889),end:at(1)}
+  if(embedded==='kidney')return {start:at(.29),end:at(.474)}
+  const following=overlap&&overlap.start>at(.45)
+  const left=overlap&&!following?overlap.end:at(.271)
+  const right=following?overlap.start:at(.913)
+  if(right<=left)throw RangeError('No time for the binding site')
+  const position=following?.74:1
+  const phase=(p:number)=>Math.max(0,Math.min(1,p>right&&following?
+    position+(1-position)*(p-right)/(b-right):position*(p-left)/(right-left)))
+  const time=(u:number)=>left+u*(right-left)/position
+  return {start:time(.465),end:time(.643),phase}
+}
+
+type Focus={start:number,end:number}
+export function slowMotion(timing:Timing,anchors:Span[],extra:Window[]=[],focus?:Focus) {
+  const windows=anchors.flatMap(approach).concat(extra.map(w=>({...w}))).sort((a,b)=>a.start-b.start)
   let last=0,total=0
   for(const {start,end,extra} of windows){
     if(!(last<=start&&start<end&&end<=1&&extra>=0))throw Error('Invalid molecular interval')
     last=end
     total+=extra
+  }
+  if(focus){
+    const {start,end}=focus
+    const span=end-start
+    const length=windows.reduce((s,w)=>s+w.extra*Math.max(0,Math.min(end,w.end)-Math.max(start,w.start))/(w.end-w.start),span*(1-total))
+    const reserve=.032-length
+    if(reserve>0){
+      const share=windows.filter(w=>w.start>=end||w.end<=start)
+      const available=share.reduce((s,w)=>s+w.extra,0)
+      const transfer=Math.min(available*.15,reserve)
+      for(const w of share)if(available)w.extra*=1-transfer/available
+      const added=(reserve-transfer)/(1-span)
+      windows.push({...focus,extra:transfer+added})
+      total+=added
+    }
   }
   if(!(total<1))throw Error('No time for the anatomical route')
   const retime=(t:number)=>t===1?1:windows.reduce((p,{start,end,extra})=>
