@@ -23,6 +23,7 @@
       "at": "barrier",
       "scene": "sedation",
       "readings": [
+        "vascular.brain",
         "0-0",
         "1-0"
       ],
@@ -30,6 +31,19 @@
       "window": [
         0.482,
         0.791
+      ],
+      "then": [
+        {
+          "at": "sinusoid",
+          "scene": "hepaticOxidation",
+          "readings": [
+            "vascular.liver"
+          ],
+          "after": "barrier",
+          "via": [
+            "liver"
+          ]
+        }
       ]
     },
     "scene": {

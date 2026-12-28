@@ -49,11 +49,22 @@ function ramp(x:number,start:number,end:number){
   const t=Math.max(0,Math.min(1,(x-start)/(end-start)))
   return t*t*(3-2*t)
 }
-type Reading=(frame:Frame)=>{text:string,level:number|null}
+type Reading=(frame:Frame,state:Observation)=>{text:string,level:number|null}
 function reading(run:RecordedRun,key:string):Reading {
+  if(key.startsWith('vascular.')){
+    const region=key.slice(9)
+    if(!Object.hasOwn(names,region))throw RangeError('Unknown circulation region '+region)
+    return (_,state)=>{
+      const blood=state.medicine
+      const value=blood?.at[region]
+      if(!blood||value==null||!Number.isFinite(blood.strength[region]))throw RangeError('Missing vascular measurement '+region)
+      const text=names[region as Site]+' vessels · '+blood.label+' '+Number(value.toPrecision(4))+' '+blood.unit
+      return {level:blood.strength[region],text}
+    }
+  }
   if(key==='selected'){
     const fields=new Map(run.fields.map(f=>[f.key,reading(run,f.key)]))
-    return frame=>fields.get(frame.signal)!(frame)
+    return (frame,state)=>fields.get(frame.signal)!(frame,state)
   }
   if(!Object.hasOwn(run.channels,key))throw RangeError('Unknown molecular reading '+run.track.title+' / '+key)
   const field=run.channels[key]
@@ -146,11 +157,10 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     const movement=transition(w.stages,cursor,!!lock)
     const {script,weight}=movement
     const stage=w.stages[Math.min(w.stages.length-1,Math.floor(cursor))]
-    const values=stage.sample.map(read=>read(frame))
+    const values=stage.sample.map(read=>read(frame,o))
     const molecular={...movement,chapter,sequence,levels:values.map(v=>v.level),locked:!!lock}
     const islet=at==='islet'&&!o.hormone
     const hormone=islet?{organ:'pancreas' as const,activity:0,concentration:0}:o.hormone
-    const medicine=o.medicine&&at==='sinusoid'?{...o.medicine,microscope:true}:o.medicine
     const focused=weight>.5
     const pick=focused&&(lock?frame.view!==chapter&&frame.view:Object.keys(labels).find(key=>{
       if(key.startsWith('molecule'))return false
@@ -163,7 +173,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     const landmark=movement.camera>.18&&movement.camera<(script.compounds?.length?.483:.75)?stage.location:undefined
     const description=focused?[script.explanation,script.evidence,landmark,values.map(v=>v.text).join(' · ')+'.',shares].filter(Boolean).join(' '):o.detail
     previous=frame
-    return result={...o,hormone,medicine,cue,detail:description,molecular,inspection:lock?frame.view:o.inspection}
+    return result={...o,hormone,cue,detail:description,molecular,inspection:lock?frame.view:o.inspection}
   }
   const guide=base.guide?(body:Body)=>locations(base.guide!(body),labels):undefined
   return {...locations(base,labels),guide,clips,timing:points,source,sample:detail,nativeSections:base.sections}

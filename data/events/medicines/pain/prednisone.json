@@ -23,9 +23,18 @@
       "at": "sinusoid",
       "scene": "reduction",
       "readings": [
+        "vascular.liver",
         "0-0"
       ],
-      "after": "liver"
+      "after": "liver",
+      "next": [
+        {
+          "scene": "corticoid",
+          "readings": [
+            "0-0"
+          ]
+        }
+      ]
     },
     "transport": {
       "route": "injection",

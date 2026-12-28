@@ -690,5 +690,26 @@
     "explanation": "As sweat passes along the duct, CFTR helps reabsorb chloride. Some salt leaves the body with the remaining fluid.",
     "evidence": "PDB 5UAK shows inactive human CFTR. The chloride ion is separate. Whole-body sweat rate does not measure transport by one channel.",
     "source": "https://pubmed.ncbi.nlm.nih.gov/12548396/"
+  },
+  "hepaticOxidation": {
+    "title": "Midazolam at CYP3A4",
+    "mode": "conversion",
+    "environment": "reticulum",
+    "structure": "5TE8",
+    "section": "Liver cell endoplasmic reticulum",
+    "compounds": ["midazolam", "hydroxymidazolam"],
+    "explanation": "In the liver, CYP3A4 can add a hydroxyl group to midazolam. The bound midazolam lies beside heme and close to Ser119. The comparison follows the carbon that becomes a hydroxymethyl group.",
+    "evidence": "PDB 5TE8 locates midazolam in the human enzyme. The free molecules illustrate one product. The recording gives a vascular concentration for the parent only.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/28031486/"
+  },
+  "corticoid": {
+    "title": "Prednisolone at an ancestral receptor",
+    "mode": "binding",
+    "environment": "nucleus",
+    "structure": "6W9K",
+    "section": "Steroid receptor comparison",
+    "explanation": "Prednisolone can bind a glucocorticoid receptor. This example shows the hormone-binding domain and a short coactivator fragment.",
+    "evidence": "PDB 6W9K uses a reconstructed ancestral receptor. It illustrates a binding pose. This recording gives plasma prednisone only, with no measurement of receptor occupancy, nuclear entry or inflammation.",
+    "source": "https://www.rcsb.org/structure/6W9K"
   }
 }

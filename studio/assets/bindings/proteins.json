@@ -2016,5 +2016,31 @@
       "cytosolicStart": true
     },
     "sha256": "57942813956ed99e85c4d34b42cd339d6f0bf7dddb30aa1962f9f537367fe17b"
+  },
+  "5TE8": {
+    "name": "Human cytochrome P450 3A4 with midazolam",
+    "chains": [
+      "A"
+    ],
+    "components": [
+      "E.08J"
+    ],
+    "context": [
+      "D.HEM"
+    ],
+    "radius": 6.2,
+    "sha256": "ddcff927812a5f00ef1c891ef24281a184d04b46212d5e48949b75934dde5ae4"
+  },
+  "6W9K": {
+    "name": "Reconstructed ancestral glucocorticoid receptor domain with prednisolone",
+    "chains": [
+      "A",
+      "B"
+    ],
+    "components": [
+      "C.TUA"
+    ],
+    "radius": 6.2,
+    "sha256": "2841757350e8cfb4a87680883f58bd0169fadf94698adeafe8962e25fc530f66"
   }
 }

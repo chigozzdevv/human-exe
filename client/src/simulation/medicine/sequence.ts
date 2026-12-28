@@ -14,13 +14,22 @@ export function sequence(spec:Binding,p:Profile,site=false,extension?:Selection)
     effect==='aerosol'?[[0,0],[.071,30],[.104,p.start],[.137,33],[.235,33.16],[.36,34],[.53,38],[.69,52.96],[.83,96],[1,horizon]]:
     [[0,0],[route==='reversal'?.22:.083,p.start],[.354,p.start+16],[.5,p.start+60],[1,horizon]]
   const {places,sections,step:add,select,stops}=itinerary()
+  const anchors=extension?[extension,...extension.then??[]]:[]
+  const targets=anchors.map(item=>item.at)
   function step(id:Site,to:number){
-    if(extension?.after&&stops.at(-1)?.id===extension.after&&!Object.hasOwn(places,extension.at)){
-      const via=[...extension.via??[],extension.at as Site]
-      const start=stops.at(-1)!.to
-      const width=(to-start)/(via.length+1.35)
-      for(const [i,part] of via.entries())add(part,start+(i+1)*width)
+    const start=stops.at(-1)?.to??0
+    let previous=stops.at(-1)?.id
+    const queue:Site[]=[]
+    for(const anchor of anchors){
+      if(!anchor.after||anchor.after!==previous||Object.hasOwn(places,anchor.at))continue
+      for(const part of [...anchor.via??[],anchor.at as Site]){
+        if(!Object.hasOwn(names,part)||queue.includes(part)||Object.hasOwn(places,part))throw RangeError('Invalid stop '+part)
+        queue.push(part)
+        previous=part
+      }
     }
+    const width=(to-start)/(queue.length+1.35)
+    for(const [i,part] of queue.entries())add(part,start+(i+1)*width)
     add(id,to)
   }
   if(p.oral) {
@@ -102,5 +111,5 @@ export function sequence(spec:Binding,p:Profile,site=false,extension?:Selection)
     places.bladder=names.bladder
     delete sections.body
   }
-  return {select,timing,places,sections,stops}
+  return {select,timing,places,sections,stops,targets}
 }

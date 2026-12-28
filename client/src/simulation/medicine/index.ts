@@ -9,7 +9,7 @@ import type { Selection } from '../molecular/program.ts'
 import { sequence, type Visit } from './sequence.ts'
 
 export type Medicine=Samples & Visit & Binding & {
-  target?:string
+  targets?:string[]
   microscope?:boolean
   label:string
   binding?:BindingSite
@@ -75,7 +75,7 @@ export function describe(m:Medicine):[string,string]{
         (route==='reversal'?'This run also includes earlier fentanyl. ':'')+'The archived intervention starts at '+m.before+' s. The vena cava reads '+value('venous')+'.']
       return [route==='infusion'?'Infusion · Vena cava':'Injection · Vena cava','The recorded venous concentration is '+value('venous')+'. This view starts at the central vein. The archive does not locate a needle in a limb.']
     case 'artery':
-      if((effect==='pressure'||m.target==='pressure')&&v.arterial!=null&&!m.locked&&m.phase>.421)
+      if((effect==='pressure'||m.targets?.includes('pressure'))&&v.arterial!=null&&!m.locked&&m.phase>.421)
         return [m.phase>.79?'Forearm arteriole':'Left arm · Arterial supply',
           'The branch carries the modeled arterial signal into forearm muscle. The arterial sample is '+value('arterial')+'. No separate arm concentration was measured.']
       return v.arterial!=null?['Aorta · '+value('arterial'),'The arterial sample is '+value('arterial')+'. The color inside each vessel follows the recorded regions and estimated transit between them.']:
@@ -146,7 +146,7 @@ export function pharmacology(run:RecordedRun,file:string,id:string,label:string,
   const p=profile(run,file,id,spec)
   const binding=bindingSite(key)
   if(binding && binding.name!==(spec.analyte??label)) throw Error('Incorrect binding partner for '+label)
-  const {select,timing,places,sections}=sequence(spec,p,binding!=null,extension)
+  const {select,timing,places,sections,targets}=sequence(spec,p,binding!=null,extension)
   if(binding?.membrane?.source==='P31639')places.binding='SGLT2'
   const body=drive(p,timing)
   const controls:Record<string,number[]>={}
@@ -165,7 +165,7 @@ export function pharmacology(run:RecordedRun,file:string,id:string,label:string,
     const i=frame.row,j=Math.min(run.time.length-1,i+1)
     const u=i===j?0:(frame.source-run.time[i])/(run.time[j]-run.time[i])
     const control=Object.fromEntries(Object.entries(controls).map(([key,lines])=>[key,lines[i]+u*(lines[j]-lines[i])]))
-    const medicine:Medicine={...values,...spec,target:extension?.at,...select(progress,inspection),label:spec.analyte??label,binding,control,before:p.start,introduced:frame.source>=p.start}
+    const medicine:Medicine={...values,...spec,targets,microscope:targets.includes('sinusoid'),...select(progress,inspection),label:spec.analyte??label,binding,control,before:p.start,introduced:frame.source>=p.start}
     const [cue,detail]=describe(medicine)
     last=frame
     const gut=p.oral?delivery({route:values.at.pellets!=null?'capsule':'tablet'},

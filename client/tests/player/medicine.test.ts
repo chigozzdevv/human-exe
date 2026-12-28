@@ -42,7 +42,12 @@ test('each archived exposure drives the same connected circulation on both bodie
         const observation=p.scene.sample(p.player.current())
         const m=observation.medicine!
         const target:Selection|undefined=Array.isArray(e.molecular)?e.molecular[p.player.event.selection??0]:e.molecular
-        assert.equal(m.site,observation.molecular?.locked?target?.at:k,id+' / '+k)
+        const interval=p.scene.clips?.[k]
+        const host=target&&[target,...target.then??[]].find(anchor=>{
+          const [a,b]=p.scene.sections[anchor.at]
+          return interval&&interval[0]>a&&interval[1]<b
+        })
+        assert.equal(m.site,observation.molecular?.locked?host?.at:k,id+' / '+k)
         assert.deepEqual(m.at,v.at)
         assert.deepEqual(m.levels,v.levels)
         assert.ok(m.levels.every(n=>n>=0 && n<=1))
@@ -71,6 +76,24 @@ test('each archived exposure drives the same connected circulation on both bodie
   }
   assert.equal(used.size,23)
   assert.deepEqual(used,new Set(Object.keys(transports).filter(k=>k.startsWith('medicines/'))))
+})
+
+test('a second molecular chapter reads the same medicine in a different vascular region',()=>{
+  for(const body of ['female','male'] as const){
+    const {scene,player,at}=open('midazolam',body)
+    const {barrier,liver,sinusoid}=scene.sections
+    assert.ok(barrier[1]<=liver[0]&&liver[1]<=sinusoid[0])
+    const state=at(160),saved=player.snapshot()
+    for(const [k,site,region]of [['protein','barrier','brain'],['protein2','sinusoid','liver']]){
+      player.inspect(k)
+      const sample=scene.sample(player.current())
+      assert.equal(sample.medicine!.site,site)
+      assert.equal(sample.molecular!.levels[0],state.strength[region])
+      assert.ok(sample.detail.includes(Number(state.at[region].toPrecision(4))+' µg/L'))
+      player.restore()
+      assert.deepEqual(player.snapshot(),saved)
+    }
+  }
 })
 
 test('all oral profiles conserve molar equivalents and agree with the archived endpoints',()=>{

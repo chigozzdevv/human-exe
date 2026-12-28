@@ -331,5 +331,10 @@
     "cid": 6022,
     "name": "ADP",
     "sha256": "25f02f0b70c185e42bacf2e5a253d1b8a49f177d730c541e2c465eec1a969bb0"
+  },
+  "hydroxymidazolam": {
+    "cid": 107917,
+    "name": "1′-Hydroxymidazolam",
+    "sha256": "74b3c114a8440729cd52c03f19ccdda3fa89a1c429f0d0f52c1984b3378b99b9"
   }
 }

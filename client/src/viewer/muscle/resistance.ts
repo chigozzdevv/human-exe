@@ -16,7 +16,7 @@ import { muscleScale,resistanceRadius } from './connection.ts'
 export const mediaRadius=resistanceRadius+2.8
 
 export function resistanceVisit(net:VascularModel,base:Framing,aspect:number,m:Medicine,vital:Vitals,motion:RespiratoryPose){
-  if(m.effect!=='pressure'&&m.target!=='pressure')return
+  if(m.effect!=='pressure'&&!m.targets?.includes('pressure'))return
   const {site,phase:t,locked}=m
   const entering=site==='artery'&&!locked
   const leaving=(site==='body'||site==='heart')&&m.from==='pressure'&&!locked

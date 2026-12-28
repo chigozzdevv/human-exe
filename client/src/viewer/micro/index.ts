@@ -153,15 +153,15 @@ export function microscope(renderer:WebGLRenderer) {
     if(a.digestive&&(m?.route==='oral'||reading.gut?.absorption!=null||reading.gut?.serving))
       stage(()=>villus(a))
     if(m?.route==='oral'||m?.microscope||areas?.includes('sinusoid'))stage(()=>hepatic(a))
-    if(cortex?.capillary&&(areas?.includes('barrier')||m?.target==='barrier'))stage(()=>cerebral(cortex))
+    if(cortex?.capillary&&(areas?.includes('barrier')||m?.targets?.includes('barrier')))stage(()=>cerebral(cortex))
     if(areas?.some(name=>name==='plasma'||name==='leukocyte'||name==='infusion'))stage(()=>vein??=plasma())
     if(m?.effect==='gastric'||areas?.includes('gland')){
       stage(()=>corpus(a))
       stage(()=>lining('gastric',corpus(a).site))
       if(m)stage(()=>pump??=protonPump())
     }
-    if(m?.effect==='pressure'||m?.target==='pressure')stage(()=>branch??=arteriole())
-    if(m?.effect==='block'||m?.target==='junction')stage(()=>motor??=junction())
+    if(m?.effect==='pressure'||m?.targets?.includes('pressure'))stage(()=>branch??=arteriole())
+    if(m?.effect==='block'||m?.targets?.includes('junction'))stage(()=>motor??=junction())
     if(m?.effect==='block')stage(()=>receptor??=channel())
     if(renal){
       const segment=renalSegment(reading)

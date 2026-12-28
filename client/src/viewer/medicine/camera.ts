@@ -210,7 +210,7 @@ export function medicinePose(a:Anatomy,base:Framing,aspect:number,m:Shot,renal?:
 }
 
 export function cranial(reading?:Observation) {
-  const medicine=reading?.medicine?.target==='barrier'?reading.medicine:undefined
+  const medicine=reading?.medicine?.targets?.includes('barrier')?reading.medicine:undefined
   const v=reading?.visit??medicine
   const areas=reading?.exposure?.spec.areas??[]
   if(!v||!medicine&&!areas.includes('brain'))return 0
