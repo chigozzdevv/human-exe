@@ -1,10 +1,39 @@
 import {
-  CylinderGeometry, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector3,
+  Color, CylinderGeometry, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector3,
   WebGLRenderer, WebGLRenderTarget,
 } from 'three'
 import { parcelField, sampleLumen } from '../src/viewer/flow/volume.ts'
 import { foregroundLens } from '../src/viewer/atlas/focus.ts'
 import { blend } from '../src/viewer/atlas/blend.ts'
+import { cellPaint, erythrocyte } from '../src/viewer/flow/erythrocyte.ts'
+
+function checkNearField(renderer:WebGLRenderer,output:WebGLRenderTarget){
+  const cell=new Mesh(erythrocyte(),cellPaint(new Color(0x49131b),{value:20},{value:20}))
+  const camera=new OrthographicCamera(-4,4,4,-4,.1,32)
+  camera.up.set(0,0,1)
+  const data=new Uint8Array(output.width*output.height*4)
+  function coverage(distance:number){
+    camera.position.y=distance
+    camera.lookAt(0,0,0)
+    renderer.setRenderTarget(output)
+    renderer.clear()
+    renderer.render(cell,camera)
+    renderer.readRenderTargetPixels(output,0,0,output.width,output.height,data)
+    let pixels=0
+    for(let i=0;i<data.length;i+=4)if(data[i])pixels++
+    return pixels
+  }
+  try{
+    renderer.setClearColor(0,0)
+    const near=coverage(2),middle=coverage(8),far=coverage(20)
+    if(near||middle<.2*far||middle>.8*far||far<.6*output.width*output.height||coverage(8)!==middle)
+      throw Error('Red cell coverage is discontinuous at the lens')
+  }finally{
+    renderer.setRenderTarget(null)
+    cell.geometry.dispose()
+    cell.material.dispose()
+  }
+}
 
 function checkBlend(renderer:WebGLRenderer,camera:OrthographicCamera){
   const compositor=blend(renderer),gl=renderer.getContext()
@@ -119,6 +148,7 @@ export function checkLumen(){
     }
     checkFocus(renderer,camera,output)
     checkBlend(renderer,camera)
+    checkNearField(renderer,output)
   }finally{
     renderer.setRenderTarget(null)
     wall.geometry.dispose()
