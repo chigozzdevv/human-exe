@@ -77,6 +77,14 @@ test('local answers use the selected model and distinguish an explanation from a
   assert.equal(player.current().minutes, 480)
   player.seek(0)
   assert.match(ask('What changed in the last 30 minutes?'), /before intake/)
+  player.jump(.01)
+  assert.match(ask('What changed in the last 30 minutes?'),/0\.6 s since intake/)
+  player.jump(12)
+  const position=player.snapshot()
+  const part=ask('What changed in the last 30 minutes?')
+  assert.match(part,/12 min since intake/)
+  assert.ok(part.includes('changed from 0.00 to '+player.current().values.systemic!.toFixed(2)))
+  assert.deepEqual(player.snapshot(),position)
 })
 
 test('clinical terms and scene references resolve to the current teaching example', () => {

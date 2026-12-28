@@ -5,7 +5,7 @@ import { caffeine, parameters, validateHorizon } from '#simulation'
 import { drink, input } from '../simulation/caffeine/model.ts'
 import { profile, settings } from '../simulation/oral.ts'
 import type { DirectedEvent } from './experience.ts'
-import { coffeeCue, coffeeDetail, coffeeTransport, coffeePlace } from '../simulation/caffeine/transport.ts'
+import { caffeineRoute, coffeeCue, coffeeDetail, coffeeTransport, coffeePlace } from '../simulation/caffeine/transport.ts'
 import { timeline } from './clock.ts'
 import { tourCamera } from '../viewer/tour.ts'
 import { explainTour } from '../assistant/tour.ts'
@@ -69,7 +69,11 @@ export function createTour(entry: CatalogEntry, spec: TourSpec, version:1|2|3|4=
     id: entry.id, name: tour.title, aliases: entry.aliases, route: entry.route,
     references: tour.references, signals: tour.signals, chapters: tour.chapters,
     focuses: tour.focuses, focusAliases: tour.focusAliases, replayThrough: tour.replayThrough,
-    revision, substance:tour.model, journey:{ edit, warm:legacy ? undefined : settings(input(undefined,formula)), sample:(frame:Parameters<typeof coffeeTransport>[0])=>coffeeTransport(frame,spec.liquid), cue:coffeeCue, place:coffeePlace, detail:coffeeDetail, substance:tour.model },
+    revision, substance:tour.model, journey:{
+      edit, warm:legacy ? undefined : settings(input(undefined,formula)),
+      sample:(frame:Parameters<typeof coffeeTransport>[0])=>coffeeTransport(frame,spec.liquid),
+      route:caffeineRoute, cue:coffeeCue, place:coffeePlace, detail:coffeeDetail, substance:tour.model,
+    },
     parameters, model: legacy ? caffeine : (half?:number,horizon?:number)=>drink(half,horizon,formula), referencePeak, direct, views, explain: explainTour(tour), ...tourCamera(tour),
   })
 }

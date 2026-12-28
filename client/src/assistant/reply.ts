@@ -1,6 +1,7 @@
 import type { Player } from '#player'
 import { replayChapters,replayRange } from '../player/replay.ts'
 import { answerRecording } from './recording.ts'
+import { passage } from './routes.ts'
 import { normalize, minutes } from './normalize.ts'
 
 const views = new Map(Object.entries({
@@ -26,9 +27,7 @@ const processes = new Map(Object.entries({
   villus:'absorption',villi:'absorption','intestinal villi':'absorption',microvilli:'absorption',
   tubule:'reabsorption','renal tubule':'reabsorption','kidney tubule':'reabsorption',nephron:'kidney','tubular return':'reabsorption',
   glomerulus:'filtration',bladder:'drainage',ureter:'drainage',urine:'drainage',drainage:'drainage',
-  recirculation:'recirculation','liver to kidneys':'recirculation','liver to kidney':'recirculation',
-  'liver to the kidneys':'recirculation','liver to the kidney':'recirculation',
-  'how it gets from the liver to the kidneys':'recirculation','how caffeine reaches the kidneys':'recirculation',
+  recirculation:'recirculation',
   'renal artery':'recirculation','hepatic return':'recirculation',
   filtration:'filtration',kidneys:'kidney',kidney:'kidney','renal filtration':'kidney',elimination:'kidney',
   swallowing:'swallow', swallow:'swallow', stomach:'stomach', oesophagus:'swallow', esophagus:'swallow',
@@ -76,6 +75,8 @@ export function reply(player: Player, raw: string, now: number): string {
     player.clock.speed(rate, now)
     return 'Film speed is ' + rate + '×. Press Play to continue.'
   }
+  const route=passage(player,text,now)
+  if(route)return route
   if (event.track) return answerRecording(player, text, now)
   const jump = text.match(/^(?:go|jump|seek) to (\d+) *(h|hours?|min|minutes?)$/)
   if (jump) {
@@ -87,13 +88,15 @@ export function reply(player: Player, raw: string, now: number): string {
   const delta = text.match(/^what changed (?:in|over) the last (\d+) *(h|hours?|min|minutes?)$/)
   if (delta) {
     const start = frame.minutes - minutes(delta[1], delta[2])
-    if (start < 0) return 'The interval starts before intake. No earlier data is available.'
+    if (start < 0 && frame.minutes === 0) return 'The interval starts before intake. No earlier data is available.'
     const [name, unit] = event.signals[frame.signal]
     if (frame.run.track) throw TypeError('Expected an analytic run')
-    const before = frame.run.at(start)[frame.signal]
+    const before = frame.run.at(Math.max(0,start))[frame.signal]
     const after = frame.values[frame.signal]
     if (after == null) return 'Reading unavailable.'
-    return name + ' changed from ' + before.toFixed(2) + ' to ' + after.toFixed(2) + ' ' + unit +
+    const elapsed=frame.minutes<1?Number((frame.minutes*60).toPrecision(3))+' s':Number(frame.minutes.toFixed(2))+' min'
+    const interval = start < 0 ? 'This covers the '+elapsed+' since intake. ' : ''
+    return interval + name + ' changed from ' + before.toFixed(2) + ' to ' + after.toFixed(2) + ' ' + unit +
       ' (' + (after - before).toFixed(2) + ' ' + unit + ').'
   }
   if (/^(?:show me )?what(?:['’]s| is) happening at (?:the )?cellular level$/.test(text)) {

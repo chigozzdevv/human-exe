@@ -70,11 +70,12 @@ async function checkPlaybackChat() {
   await next()
   assert(el('seek').value === position && dock.contains(el('transport')), 'Chat preserves playback position')
 }
-async function passageCheck() {
+async function passageCheck(drink=false) {
   await editPrompt()
-  set('prompt','Nicotine patch in 30 seconds')
+  const prompt=drink?'Coffee in 30 seconds':'Nicotine patch in 30 seconds'
+  set('prompt',prompt)
   await next()
-  assert(!el('run').disabled,'Patch prompt')
+  assert(!el('run').disabled,prompt)
   el('run').click()
   await next()
   await ready()
@@ -97,16 +98,17 @@ async function passageCheck() {
     }
     return result
   }
-  const explanation=await send('How does nicotine reach my brain?')
+  const explanation=await send(drink?'How does caffeine reach my brain?':'How does nicotine reach my brain?')
   assert(explanation?.includes('left carotid')&&Number(el('seek').value)===original,'Explanation moved playback. '+explanation)
   const message=await send('Replay how it reaches the brain at half speed')
   assert(!message&&el('rate').value==='0.5','Replay should start at half speed. '+message)
   await ready()
   const position=Number(el('seek').value)
-  assert(position>13&&position<18&&el('play').textContent==='Pause','Wrong replay position '+position)
+  const started=drink?position>=5.6&&position<7:position>13&&position<18
+  assert(started&&el('play').textContent==='Pause','Wrong replay position '+position)
   const result=await send('Go back')
   assert(result?.includes('Returned')&&Number(el('seek').value)===original,'Return after replay. '+result)
-  report('Verified chat replay and exact return')
+  report('Verified chat replay and exact return for '+prompt)
 }
 async function ready(checkStart=false) {
   const start=performance.now()
@@ -311,6 +313,7 @@ async function verify() {
   assert(runs===142,'All 142 runs')
   if(gpu){
     await passageCheck()
+    await passageCheck(true)
     checkGraphics('Chat replay')
   }
   report(JSON.stringify({ catalog: eventIds.length, runs, signals }))

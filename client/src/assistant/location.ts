@@ -1,4 +1,4 @@
-import { terms,type RecordedEvent } from '#events'
+import { library,terms,type Experience,type RecordedEvent } from '#events'
 import type { Frame } from '#player'
 import type { Observation } from '../simulation/activity.ts'
 import type { Role } from '../simulation/exposure/path.ts'
@@ -68,10 +68,13 @@ function medicine(m:Medicine,site?:string){
   return at+(site&&site!=='blood'?' These are vascular samples.':'')
 }
 
-export function currentSubject(event:RecordedEvent,subject:string){
-  const choices=['it','this','the substance','substance',...terms(event.entry).map(normalize)]
-  if(event.entry.category==='Medicines')choices.push('drug','medicine','medication')
-  if(event.entry.category==='Foods and meals')choices.push('meal','food')
+export function currentSubject(event:Experience,subject:string){
+  const entry=event.entry??library.get(event.id)
+  if(!entry)return false
+  const choices=['it','this','the substance','substance',...terms(entry).map(normalize)]
+  if(event.journey)choices.push(normalize(event.journey.substance))
+  if(entry.category==='Medicines')choices.push('drug','medicine','medication')
+  if(entry.category==='Foods and meals')choices.push('meal','food')
   if(event.id.includes('nicotine'))choices.push('nicotine')
   if(event.id.startsWith('thc-'))choices.push('thc')
   return choices.includes(subject)

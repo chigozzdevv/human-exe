@@ -92,6 +92,45 @@ test('both caffeine inputs share the model and clocks, with the drink appearance
   assert.equal(a.current().film,30)
 })
 
+test('both caffeine journeys can explain the route to the brain and replay it in the requested edit',()=>{
+  for(const body of ['female','male'] as const)for(const drink of ['coffee','energy drink']){
+    const {plan}=interpret(drink+' focus on brain',body)
+    assert.ok(plan)
+    const p=session(resolve(plan.event),plan)
+    p.seek(19.31)
+    p.orbit(.2,.3,1.6)
+    const saved=p.snapshot()
+    const answer=reply(p,'How does caffeine reach my brain?',0)
+    assert.match(answer,/intestinal capillaries.*portal vein.*right heart.*lungs.*left heart.*carotid.*blood–brain barrier/)
+    assert.match(reply(p,'How does nicotine reach my brain?',0),/does not match/)
+    assert.match(reply(p,'Replay from the arm to the brain',0),/outside this edit/)
+    assert.deepEqual(p.snapshot(),saved)
+    const gut=p.cut.intervals.find(v=>v.id==='gut')!
+    const blood=p.cut.intervals.find(v=>v.id==='blood')!
+    const cell=p.cut.intervals.find(v=>v.id==='cell')!
+    for(const [text,chapter] of [
+      ['Replay how it reaches the brain','gut-to-brain'],
+      ['Follow caffeine from the small intestine to the brain','gut-to-brain'],
+      ['Show me how caffeine gets from my heart to my brain','heart-to-brain'],
+      ['Show how it crosses the blood-brain barrier','barrier'],
+    ]){
+      assert.match(reply(p,text+' at half speed',0),/0.5×/,text)
+      const {film,clip}=p.current()
+      assert.equal(clip?.chapter,chapter)
+      if(chapter==='gut-to-brain')assert.equal(film,gut.start)
+      if(chapter==='heart-to-brain')assert.ok(film>blood.start&&film<blood.end)
+      assert.ok(clip!.end>cell.start&&clip!.end<cell.end)
+      reply(p,'Go back',120)
+      assert.deepEqual(p.snapshot(),saved)
+    }
+  }
+  const {plan}=interpret('coffee for 1 hour','male')
+  assert.ok(plan)
+  const short=session(resolve(plan.event),plan)
+  assert.match(reply(short,'Replay how it reaches the kidneys',0),/outside this edit/)
+  assert.equal(short.marked,false)
+})
+
 test('a vascular replay follows the selected run and preserves an exact return through save and reopen',()=>{
   const requests=[
     ['paracetamol','Replay the blood sample','blood-sample'],

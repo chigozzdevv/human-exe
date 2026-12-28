@@ -45,6 +45,7 @@ interface Presentation extends Anatomy {
     edit?:(options:Direction,peak?:number,record?:{id:string,source:string})=>{cut:Film,edition?:string}
     sample: (frame:Frame) => Transport
     place?: (frame:Frame) => string
+    route?: (from:string|undefined,to:string,blood:boolean) => [chapter:string,explanation:string]|undefined
     cue: (frame:Frame) => string
     detail: (frame:Frame) => string
     substance: string

@@ -7,6 +7,26 @@ import { parameters } from './model.ts'
 
 import { cadence,distribution, type Transport } from '../transport.ts'
 
+export function caffeineRoute(from:string|undefined,to:string,blood:boolean):[string,string]|undefined {
+  const entry='Caffeine enters intestinal capillaries and travels through the portal vein to the liver.'
+  const lungs='Blood flows through the right heart and lungs to the left heart.'
+  const carotid='From the aorta, the camera follows the left carotid artery to the brain.'
+  const exchange='Caffeine can cross the blood–brain barrier into brain tissue.'
+  if(to==='brain'){
+    if(from==='heart')return ['heart-to-brain',lungs+' '+carotid+(blood?'':' '+exchange)]
+    if(from==='liver')return ['blood',lungs+' '+carotid]
+    if(from==='artery')return ['carotid',carotid]
+    if(from==='blood'||from==='plasma')return blood?['carotid',carotid]:['barrier',exchange]
+    if(!from||from==='gut')return blood?['blood',lungs+' '+carotid]:['gut-to-brain',[entry,lungs,carotid,exchange].join(' ')]
+  }
+  if(to==='kidney'&&(!from||from==='liver'))
+    return ['recirculation','Blood leaves the liver through the hepatic veins. '+lungs+' The aorta supplies the kidneys through the renal arteries.']
+  if(to==='barrier'&&!from&&!blood)return ['barrier',exchange]
+  if(to==='blood'&&(!from||from==='gut')&&!blood)return ['absorption',entry]
+  if(to==='liver'&&(!from||from==='gut'))return ['portal',blood?'The portal vein carries blood from the intestine to the liver.':entry]
+  if(to==='lungs'&&(!from||from==='heart'))return ['lungs','The right ventricle pumps blood to the lungs through the pulmonary arteries.']
+}
+
 export function coffeeTransport(frame:Frame,liquid=parameters.liquid): Transport {
   const { minutes, run, values } = frame
   if(run.track) throw TypeError('Expected a dissolved substance')
