@@ -203,9 +203,13 @@ test('each recording enters and leaves the vascular camera on the same branch',(
         destinations.add(v.site)
         assert.equal(enter.entry.region,'forearm')
         assert.equal(enter.entry.start,plasmaStation)
-        const early=transitAt({...v,phase:.14},route)
+        const span=v.transferEnd??1
+        assert.ok(span>0&&span<=1,message)
+        const early=transitAt({...v,phase:.14*span},route)
         assert.ok(early&&early.entry&&early.entry.progress>0&&early.entry.progress<1,message)
-        const end=transitAt({...v,phase:.792},route)!
+        const end=transitAt({...v,phase:.792*span},route)!
+        assert.ok(end.weight>.5,message)
+        assert.equal(transitAt({...v,phase:span},route)?.weight,0,message)
         if(v.site==='brain')assert.ok(end.t>.94,message)
         if(v.site==='artery')assert.ok(end.gastric&&end.gastric>.48&&end.gastric<.6,message)
         if(v.site==='lungs')assert.ok(end.t>.426&&end.t<.494,message)
