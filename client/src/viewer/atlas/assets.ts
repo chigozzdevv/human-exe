@@ -50,9 +50,8 @@ export async function loadAtlas(id:string,existing?:Digestion,signal?:AbortSigna
     shared=undefined
     throw error
   })
-  const [data,scaffold,block,scan]=await Promise.all([packBuffer(id,signal),body ? shared : undefined,
-    id==='cortical'?packBuffer('neuropil'):undefined,id==='cortical'?packBuffer('cortex'):undefined])
-  const cortex=block&&await specimen(block,key=>document.getElementById('mesh-'+key)?.textContent??undefined,scan)
+  const [data,scaffold,cortex]=await Promise.all([packBuffer(id,signal),body ? shared : undefined,
+    id==='cortical'?specimen(packBuffer('neuropil'),key=>document.getElementById('mesh-'+key)?.textContent??undefined,packBuffer('cortex')):undefined])
   try {
     return await prepare(data,id,scaffold,{digestive:existing,cortex,incremental:true,signal})
   } catch (error) {

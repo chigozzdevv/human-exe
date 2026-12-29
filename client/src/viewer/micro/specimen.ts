@@ -1,3 +1,4 @@
+import { surfaceNormals } from '../normals.ts'
 import { Box3,BufferAttribute,type BufferGeometry,Mesh,Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { micrographs } from './micrograph.ts'
@@ -8,15 +9,19 @@ import { unpack } from '../geometry.ts'
 type Contact={id:string,kind:number,pre:number[],post:number[]}
 export type Specimen=Awaited<ReturnType<typeof specimen>>
 
-export async function specimen(tissue:ArrayBuffer,encoded:(id:string)=>string|undefined,field?:ArrayBuffer){
+export async function specimen(tissue:ArrayBuffer|Promise<ArrayBuffer>,encoded:(id:string)=>string|undefined,field?:ArrayBuffer|Promise<ArrayBuffer>){
   async function cell(id:string) {
     const [{geometry,scale}]=await unpack(id,encoded(id))
-    const positions=Float32Array.from(geometry.attributes.position.array,n=>n*scale*100)
+    const input=geometry.attributes.position.array
+    const positions=new Float32Array(input.length)
+    for(let i=0;i<input.length;i++)positions[i]=input[i]*scale*100
     geometry.setAttribute('position',new BufferAttribute(positions,3))
     geometry.computeBoundingSphere()
     return geometry
   }
-  const [full,fine,{scene,parser}]=await Promise.all([cell('neuron'),cell('detail'),new GLTFLoader().parseAsync(tissue,'')])
+  const [full,fine,{scene,parser},slice]=await Promise.all([
+    cell('neuron'),cell('detail'),Promise.resolve(tissue).then(data=>new GLTFLoader().parseAsync(data,'')),field,
+  ])
   const images=await micrographs(parser,scene.userData.anchor,scene.userData.sections)
   const layers=new Map<string,BufferGeometry>()
   const {neuron,site,excitatory,contacts,routes}=scene.userData as {neuron:number,site:Contact,excitatory:Contact,contacts:Contact[],routes:number[][][]}
@@ -24,7 +29,7 @@ export async function specimen(tissue:ArrayBuffer,encoded:(id:string)=>string|un
   for(const item of scene.children)if(item instanceof Mesh) {
     if(layers.has(item.name))throw Error('Duplicate cortical surface')
     layers.set(item.name,item.geometry)
-    item.geometry.computeVertexNormals()
+    surfaceNormals(item.geometry)
     item.material.dispose()
   }
   for(const layer of ['somata','foot','astrocytes','dendrites','axons','myelin','afferent','bouton','postsynaptic','excitatoryAxon','excitatoryBouton','excitatoryTarget'])
@@ -36,7 +41,7 @@ export async function specimen(tissue:ArrayBuffer,encoded:(id:string)=>string|un
   const junctions={inhibitory:pair(site),excitatory:pair(excitatory)}
   const {pre,post,contact}=junctions.inhibitory
   const box=new Box3().setFromCenterAndSize(contact,new Vector3(1.3,1.42,1.35))
-  const volume=field&&scan(field)
+  const volume=slice&&scan(slice)
   const dispose=()=>{
     volume?.dispose()
     for(const {texture} of Object.values(images))texture.dispose()

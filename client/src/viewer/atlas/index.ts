@@ -141,6 +141,13 @@ export function createAtlas(renderer: WebGLRenderer) {
     return id === 'overview-'+body || id==='brain' && Math.max(flight.position,flight.goal)>=1 ||
       id==='cortical' && Math.max(flight.position,flight.goal)>=5
   }
+  function cerebralBed(a:Anatomy,brain:Anatomy,cortex?:Anatomy){
+    if(!head||head.network!==a.vessels||head.sampled!==cortex?.capillary){
+      head?.dispose()
+      head=cerebral(a,brain,cortex?.capillary,cortex?.cortex?.volume)
+    }
+    return head
+  }
   async function request(id: string,guess?:Snapshot,needs=required) {
     const scene=guess?.frame??film
     const reading=guess?guess.observation:observation
@@ -164,9 +171,11 @@ export function createAtlas(renderer: WebGLRenderer) {
         const a=get(0)!,run=scene!.run
         const valid=()=>!stale()&&active&&(film??forecast?.frame)?.run===run&&get(0)===a
         const urinary=needs.has('renal-'+body),filter=needs.has('glomerulus')
+        const brain=reading.exposure?.spec.areas.includes('brain')||reading.medicine?.targets?.includes('barrier')?get(1):undefined
         const gut=reading.gut||reading.medicine?.route==='oral'
         const air=airWindow(reading)||reading.medicine?.effect==='aerosol'||reading.exposure?.spec.areas.includes('alveolus')
         const complete=await warmup(renderer,cameras[0].camera,valid,[
+          ['both',()=>brain&&{scene:cerebralBed(a,brain,get(5)).scene,camera:cameras[1].camera}],
           ['display',()=>respiration],
           ['display',()=>respiration&&{scene:respiration.detail()}],
           ['display',()=>reading.mode==='effort'?locomotor:undefined],
@@ -206,12 +215,9 @@ export function createAtlas(renderer: WebGLRenderer) {
           ['linear',()=>pocket??=receptor(renderer)],
           ['linear',slides.product],
           ['both',()=>{
-            if(!head||head.network!==a.vessels||head.sampled!==cortex.capillary){
-              head?.dispose()
-              head=cerebral(a,brain,cortex.capillary,cortex.cortex?.volume)
-            }
-            detail?.mount(head,cortex.cortex)
-            return {scene:head.scene,camera:cameras[1].camera}
+            const bed=cerebralBed(a,brain,cortex)
+            detail?.mount(bed,cortex.cortex)
+            return {scene:bed.scene,camera:cameras[1].camera}
           }],
           ['both',()=>detail],
           ['both',()=>detail?.optics.prepare(renderer)],
@@ -349,52 +355,42 @@ export function createAtlas(renderer: WebGLRenderer) {
     const subject=guess?.frame??film
     const reading=guess?guess.observation:observation
     needs.clear()
-    function include(id:string) {
+    function include(id:string){
       if(needs.has(id))return
       needs.add(id)
       void request(id,guess,needs)
     }
-    if(subject)include('chest-'+body)
     include('overview-'+body)
     const m=reading?.medicine
-    if(m) {
-      include('anatomy-'+body)
-      if(m.effect==='diuresis')include('glomerulus')
-      if(m.targets?.includes('barrier')){include('brain');include('cortical')}
-      if(m.effect==='block'||m.route==='muscular')include('muscle-'+body)
-      if(m.effect==='diuresis'||m.route==='oral'||m.site==='kidney'||m.targets?.includes('kidney'))include('renal-'+body)
-    }
     const areas=reading?.exposure?.spec.areas
+    const guided=subject&&!reading
+    if(target>0||guided||m||areas||reading?.mode==='effort'||reading?.gut||reading?.axis)include('anatomy-'+body)
+    if(subject)include('chest-'+body)
+    if((subject||view().focus==='heart')&&!chambers)include('chambers')
+    if(guided||target>0||areas?.includes('brain')||m?.targets?.includes('barrier')||reading?.axis||view().focus==='pituitary')include('brain')
+    if(guided||target>=2||areas?.includes('barrier')||m?.targets?.includes('barrier'))include('cortical')
+    if(m) {
+      if(m.effect==='diuresis')include('glomerulus')
+      if(m.effect==='block'||m.route==='muscular')include('muscle-'+body)
+      if(m.renal||m.site==='kidney'||m.site==='bladder')include('renal-'+body)
+    }
     if(areas) {
-      include('anatomy-'+body)
-      if(areas.includes('brain'))include('brain')
-      if(areas.includes('barrier'))include('cortical')
       if(areas.includes('kidney'))include('renal-'+body)
       if(areas.includes('glomerulus'))include('glomerulus')
       if(areas.some(s=>s==='joint'||s==='muscle'||s==='adipose'))include('muscle-'+body)
     }
     if(reading?.gut?.serving||areas?.includes('lymph'))include('lymph-'+body)
-    if(reading?.mode==='effort'){
-      include('anatomy-'+body)
-      include('muscle-'+body)
-    }
-    if(reading?.axis||view().focus==='pituitary')include('brain')
-    if(reading?.gut||reading?.axis)include('anatomy-'+body)
+    if(reading?.mode==='effort')include('muscle-'+body)
     const field=subject&&(subject.volume??subject.via)
     const site=field&&sampleSite({frame:subject!,observation:reading},field.key)
+    if(site?.organ.startsWith('kidney_'))include('renal-'+body)
     if(subject&&!subject.run.track&&subject.run.field||m?.product||m?.microscope||areas?.includes('sinusoid')||
       site&&!site.blood&&site.medium==='hepatic')include('hepatocyte')
     if (subject && !subject.run.track && subject.run.field || reading?.filtration) include('glomerulus')
     if (subject && !subject.run.track && subject.run.field || reading?.filtration || urinaryPart(view().focus)) include('renal-'+body)
-    if ((subject || view().focus==='heart') && !chambers) include('chambers')
-    if (target>0 || subject && !reading) {
-      include('brain')
-      include('anatomy-'+body)
-    }
-    if (target>=2 || subject && !reading) include('cortical')
-    if ((subject && !reading || target>=2 && (target<5 || !flight.direct)) && !detail) detail = arteriole(renderer,() =>
+    if ((guided || target>=2 && (target<5 || !flight.direct)) && !detail) detail = arteriole(renderer,() =>
       active && !film && !flight.moving && flight.position>=2 && flight.position<=4 && Number.isInteger(flight.position),schedule,nav)
-    if(subject&&!reading&&!subject.run.track&&subject.run.field)include('tour-'+body)
+    if(guided&&!subject.run.track&&subject.run.field)include('tour-'+body)
     if(subject&&reading)include('playback-'+body)
     if(guess)return
     const missing = Array.from(failed).some(needed)
@@ -613,8 +609,8 @@ export function createAtlas(renderer: WebGLRenderer) {
     const nutrients=observation?.gut?.serving
     const areas=observation?.exposure?.spec.areas
     const fat=nutrients?.fat.relative??(areas?.includes('lymph')?observation?.gut?.absorption:undefined)
-    if(fat!=null&&!lymph)void request('lymph-'+body)
-    if(!urine&&(areas?.includes('kidney')||macro?.route.destination?.organ.startsWith('kidney_')))void request('renal-'+body)
+    if(fat!=null&&!lymph&&!required.has('lymph-'+body))void request('lymph-'+body)
+    if(!urine&&!required.has('renal-'+body)&&(areas?.includes('kidney')||macro?.route.destination?.organ.startsWith('kidney_')))void request('renal-'+body)
     const renalFocus=renalSite(sampleField?.site,urine?.renal)
     const samplingMuscle=sampleField&&!sampleField.site.blood&&sampleField.site.medium==='muscle'?sampleField:undefined
     if(gland&&get(0)&&(hormonal?.region.id!==get(0)!.id||hormonal.region.organ!==gland.organ)) {
@@ -703,7 +699,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       if (n===0 && (current.focus || current.system==='nerves' || frame.zoom>1.55)) void request('anatomy-'+body)
       if (n===0 && frame.zoom>1.8) void request('brain')
       if (n===1) void request('cortical')
-      if(n===0 && (auto && !auto.run.track && auto.run.field || urinaryPart(current.focus))) void request('renal-'+body)
+      if(n===0 && urinaryPart(current.focus)) void request('renal-'+body)
       if(n===0 && !respiration) void request('chest-'+body)
       if(macro&&n===0){
         const base=crossingPose(a,frame.framing,w/h,macro.route,macro.t,stance,breathingMotion)
@@ -767,10 +763,7 @@ export function createAtlas(renderer: WebGLRenderer) {
     }
     const emerging=auto?.view==='wide'&&!auto.inspecting&&tracer&&!reduced.matches?auto.progress:null
     const brainFrame = depth>0 && (depth<2 || direct || emerging!=null&&emerging>cranialExit.blend[0]) ? sample(1) : null
-    if(brainFrame && get(0) && (head?.network!==get(0)!.vessels || head?.sampled!==get(5)?.capillary)) {
-      head?.dispose()
-      head=cerebral(get(0)!,brainFrame.a,get(5)?.capillary,get(5)?.cortex?.volume)
-    }
+    if(brainFrame&&get(0))cerebralBed(get(0)!,brainFrame.a,get(5))
     if(brainFrame&&auto&&(observation?.exposure||med?.targets?.includes('barrier'))){
       brainFrame.pose=neuralPose(brainFrame.a,brainFrame.pose,w/h,observation,head?.route.tissueSite)
     }

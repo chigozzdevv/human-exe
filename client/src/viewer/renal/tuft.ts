@@ -1,3 +1,4 @@
+import { surfaceNormals } from '../normals.ts'
 import {
   FrontSide,Group,Mesh,PerspectiveCamera,
   type OrthographicCamera,type WebGLRenderer,type WebGLRenderTarget,
@@ -36,7 +37,7 @@ export async function glomerulus(buffer:ArrayBuffer) {
     g.scale(1000,1000,1000)
     const afferent=m.name.startsWith('afferent')
     const course=m.name.endsWith('_arteriole')?extendVessel(g,afferent):undefined
-    g.computeVertexNormals()
+    surfaceNormals(g)
     const cell=m.name.startsWith('podocyte')
     if(cell)podocytes++
     const tone=[0xcf9672,0xc49272,0xd2956c,0xd4a57e]

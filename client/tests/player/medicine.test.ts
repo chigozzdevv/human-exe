@@ -35,6 +35,7 @@ test('each archived exposure drives the same connected circulation on both bodie
     const a=open(id),b=open(id,'male')
     for(const p of [a,b]){
       assert.ok(!p.player.current().chart)
+      assert.equal(p.at(0).renal,Object.hasOwn(p.scene.sections,'kidney'),id)
       const end=p.player.cut.horizon
       for(const [k,i] of Object.keys(p.scene.places).map((k,i)=>[k,i] as const)) {
         const v=p.at(end*(i+1)/(Object.keys(p.scene.places).length+1))

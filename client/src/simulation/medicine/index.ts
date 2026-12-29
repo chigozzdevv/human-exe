@@ -11,6 +11,7 @@ import { sequence, type Visit } from './sequence.ts'
 export type Medicine=Samples & Visit & Binding & {
   targets?:string[]
   microscope?:boolean
+  renal?:boolean
   label:string
   binding?:BindingSite
   introduced:boolean
@@ -148,6 +149,7 @@ export function pharmacology(run:RecordedRun,file:string,id:string,label:string,
   if(binding && binding.name!==(spec.analyte??label)) throw Error('Incorrect binding partner for '+label)
   const {select,timing,places,sections,targets}=sequence(spec,p,binding!=null,extension,cortical)
   if(binding?.membrane?.source==='P31639')places.binding='SGLT2'
+  const renal=Object.hasOwn(sections,'kidney')
   const body=drive(p,timing)
   const controls:Record<string,number[]>={}
   const endpoints:Record<string,string>={'Systolic pressure':'systolic','Diastolic pressure':'diastolic',
@@ -165,7 +167,7 @@ export function pharmacology(run:RecordedRun,file:string,id:string,label:string,
     const i=frame.row,j=Math.min(run.time.length-1,i+1)
     const u=i===j?0:(frame.source-run.time[i])/(run.time[j]-run.time[i])
     const control=Object.fromEntries(Object.entries(controls).map(([key,lines])=>[key,lines[i]+u*(lines[j]-lines[i])]))
-    const medicine:Medicine={...values,...spec,targets,microscope:targets.includes('sinusoid'),...select(progress,inspection),label:spec.analyte??label,binding,control,before:p.start,introduced:frame.source>=p.start}
+    const medicine:Medicine={...values,...spec,targets,renal,microscope:targets.includes('sinusoid'),...select(progress,inspection),label:spec.analyte??label,binding,control,before:p.start,introduced:frame.source>=p.start}
     const [cue,detail]=describe(medicine)
     last=frame
     const gut=p.oral?delivery({route:values.at.pellets!=null?'capsule':'tablet'},
