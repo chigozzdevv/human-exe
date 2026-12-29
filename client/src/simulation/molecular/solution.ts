@@ -162,7 +162,7 @@ export function volumeSampler(mapping:Solutes,signals:Signals,run:Run,regional?:
     const value=blood?circulating(blood,source):values[key]
     const density=value==null?null:value*factor
     const count=density==null?null:Math.round(fl*density)
-    return {name,model,key,label,unit,value,fl,density,count}
+    return {name,model,key,label,unit,value,fl,density,count,aqueous:!key.startsWith('region.air.')}
   }
   return {fields,read}
 }
@@ -211,10 +211,11 @@ export function sampleText(v:Volume){
   const average=amount(density)+' '+noun+(density===1?'':'s')+' per cubic micrometre on average. '
   const size=fl<.001?amount(fl*1e6)+' zL':fl<1?amount(fl*1e3)+' aL':amount(fl)+' fL'
   const number=count+' '+noun+(count===1?'':'s')
-  const caption='The '+size+' sample rounds to '+number+'. '
+  const caption='The '+size+' sample rounds to '+number+'.'
   const note=model.equivalence?.unit===unit?' The model uses '+model.equivalence.pmol+' pmol/L per '+unit+'.':''
-  const reference='Representative shape · '+model.name+'.'+note+
+  const reference=' Representative shape · '+model.name+'.'+note+
     ('pdb'in model&&model.modeled?' The terminal residues and lipid extension are modeled.':'')
-  if(!count)return measure+average+caption+'Ask “Show a single '+noun+'” to inspect '+model.name+' separately.'
-  return measure+average+caption+reference+' Size and motion are illustrative.'
+  const water=v.aqueous?' The count excludes the faint water molecules.':''
+  if(!count)return measure+average+caption+water+' Ask “Show a single '+noun+'” to inspect '+model.name+' separately.'
+  return measure+average+caption+reference+water+' Size and motion are illustrative.'
 }

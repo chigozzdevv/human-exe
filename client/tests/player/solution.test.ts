@@ -48,7 +48,10 @@ test('a fixed volume per signal survives time travel, body selection and saved s
       fields++
       if(field.blood)regional++
       p.sample(field.key)
-      const fl=p.current().volume!.fl
+      const sample=p.current().volume!
+      const fl=sample.fl
+      assert.equal(sample.aqueous,!field.key.startsWith('region.air.'),label)
+      if(sample.value!=null)assert.equal(sampleText(sample).includes('water molecules'),sample.aqueous,label)
       assert.ok(fl>0&&Number.isFinite(fl),label)
       const peak=fl*field.peak()
       if(!peak)empty++

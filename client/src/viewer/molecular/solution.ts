@@ -7,6 +7,7 @@ import { ease } from '../atlas/journey.ts'
 import { orbitBetween } from './scale.ts'
 import { atoms,coordinates,orientation } from './atoms.ts'
 import { shell } from './hydration.ts'
+import { solvent } from './solvent.ts'
 
 const capacity=96
 const centers=[point()]
@@ -130,6 +131,7 @@ function suspension(s:Slide,model:Compound,copies:number){
 function solution(model:Compound,individual:boolean){
   const s=slide(0x071926,true,.93)
   const cloud=suspension(s,model,individual?1:capacity)
+  const water=individual?undefined:solvent(s)
   const center=point()
   const surface=s.membrane(0x406377,.02,1,1,{
     common:'uniform float film;',
@@ -153,6 +155,7 @@ function solution(model:Compound,individual:boolean){
     const single=frame.solute
     const count=single?1:frame.volume?.count??0
     cloud(count,time,step?.focus??Number(!!single))
+    water?.(time,!!frame.volume?.aqueous)
     surface.uniforms.film.value=time
     const aspect=renderer.domElement.clientWidth/renderer.domElement.clientHeight
     const span=(step?.span??(single?singleSpan:cloudSpan))/Math.min(1,aspect**.36)
