@@ -44,7 +44,18 @@ export function intestinalPhase(t:number){
   return .31*t+.69*u*u*(3-2*u)
 }
 
-type Visit=Stage & {effect:string,target?:string}
+type Visit=Stage & {effect:string,target?:string,targets?:readonly string[]}
+
+export function pressureRoute(v:Pick<Visit,'effect'|'target'|'targets'>){
+  return v.effect==='pressure'||v.target==='pressure'||!!v.targets?.includes('pressure')
+}
+
+export function forearmExit(v:Visit){
+  if(v.from!=='pressure'||v.locked||!pressureRoute(v))return
+  if(v.site==='body')return .91
+  if(v.site==='heart')return v.targets?.includes('heart')?.365:.61
+  if(v.site==='kidney')return .437
+}
 
 export type Inlet='forearm'|'thigh'|'duct'
 export interface Handoff {
@@ -163,13 +174,14 @@ export function transitAt(v:Visit,route?:string):Handoff|undefined{
     if(next==='lungs'||next==='artery'||next==='kidney'||next==='plasma')return into(.223,end,include)
   }
   if(site==='lungs'&&from==='heart')return into(pulmonary,returning,next==='artery'||next==='plasma'?1:exit)
-  if(v.effect==='pressure'||v.target==='pressure'){
+  if(pressureRoute(v)){
     if(site==='artery'&&(from==='heart'||from==='lungs')){
       const start=from==='lungs'?returning:outflow
-      return {t:start+(.699-start)*smooth(0,.31),weight:1,renal:0,brachial:smooth(.31,.794)}
+      return {t:start+(.699-start)*smooth(0,.214),weight:1,renal:0,brachial:smooth(.214,.653)}
     }
-    if(site==='binding'||site==='pressure')return {t:.699,weight:1,renal:0,brachial:1}
-    if((site==='body'||site==='heart')&&from==='pressure')return {t:.699,weight:1-smooth(.073,.863),renal:0,brachial:1}
+    if(site==='pressure'||site==='binding'&&v.effect==='pressure')return {t:.699,weight:1,renal:0,brachial:1}
+    const retreat=forearmExit(v)
+    if(retreat&&p<retreat)return {t:.699,weight:1-smooth(.56*retreat,retreat),renal:0,brachial:1}
   }
   if(site==='artery'&&(from==='lungs'||from==='heart'))return into(from==='heart'?outflow:returning,.699,next==='kidney'||next==='plasma'||(route||v.target==='barrier')&&next==='brain'?1:exit)
   if(site==='stomach'&&from==='heart'&&next==='gland'&&v.effect==='gastric')

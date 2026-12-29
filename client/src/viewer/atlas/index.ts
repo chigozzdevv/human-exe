@@ -753,7 +753,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       const gastric=n===0&&auto&&!auto.inspecting&&action?.site==='gland'&&!action.locked&&
         (med?.effect==='gastric'||observation?.exposure)?
         slides.corpus(a).guided(pose,action.phase,w/h,breathingMotion,observation?.gut?.water??0,action.next==='binding',med?.effect==='gastric'):undefined
-      const resistance=n===0&&auto&&med&&(med.effect==='pressure'||med.targets?.includes('pressure'))?
+      const resistance=n===0&&auto&&med?
         resistanceVisit(a.vessels!,pose,w/h,med,physiology,breathingMotion,advance):undefined
       return {a,current,frame,pose:resistance?.pose??gastric?.pose??nephron?.pose??pose,nephron,gastric,resistance}
     }

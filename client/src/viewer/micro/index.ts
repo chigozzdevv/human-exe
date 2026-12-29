@@ -4,7 +4,7 @@ import type { Frame } from '#player'
 import { compartmentView } from './compartments.ts'
 import type { SlideSite } from '../molecular/sampling.ts'
 import type { VascularModel } from '../flow/routes.ts'
-import { hepaticSite } from '../../player/transit.ts'
+import { hepaticSite,pressureRoute } from '../../player/transit.ts'
 import type { Transport } from '../../simulation/transport.ts'
 import type { Prepare } from '../atlas/prime.ts'
 import type { BindingSite } from '../../simulation/sites.ts'
@@ -165,7 +165,7 @@ export function microscope(renderer:WebGLRenderer) {
       stage(()=>lining('gastric',corpus(a).site))
       if(m)stage(()=>pump??=protonPump())
     }
-    if(m?.effect==='pressure'||m?.targets?.includes('pressure'))stage(()=>branch??=arteriole())
+    if(m&&pressureRoute(m))stage(()=>branch??=arteriole())
     if(m?.effect==='block'||m?.targets?.includes('junction'))stage(()=>motor??=junction())
     if(m?.effect==='block')stage(()=>receptor??=channel())
     if(renal){

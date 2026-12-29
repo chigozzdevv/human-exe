@@ -1,4 +1,4 @@
-import { Object3D,SphereGeometry,Vector3,type WebGLRenderer,type WebGLRenderTarget } from 'three'
+import { BufferGeometry,Object3D,SphereGeometry,Vector3,type WebGLRenderer,type WebGLRenderTarget } from 'three'
 import { splitLimb } from '../../simulation/limb.ts'
 import type { Medicine } from '../../simulation/medicine/index.ts'
 import type { Vitals } from '../../simulation/vitals.ts'
@@ -9,24 +9,51 @@ import { mixture } from '../flow/markers.ts'
 import { localCamera,type Mount } from '../micro/registration.ts'
 import { slide,type Slide } from '../micro/slide.ts'
 import { muscleScale,resistanceRadius,resistanceSpan } from './connection.ts'
-import { layers } from './layers.ts'
+import { adventitia,layers,localBed } from './layers.ts'
 import type { Resistance } from './resistance.ts'
 import { traffic } from './transit.ts'
 
 function surround(s:Slide){
   const coat=s.membrane(0x832f39,.38,1,.152,{
     color:`
-      float striation=sin(P.x*2.64+2.*a+.11*P.y);
+      float phase=P.x*2.64+2.*a+.11*P.y;
+      float striation=sin(phase)*(1.-smoothstep(1.25,3.1,fwidth(phase)));
       float fiber=fleck(P*vec3(.038,.92,.77));
-      color*=.54+.28*fiber+.097*striation;
+      float strand=fleck(P*vec3(.007,.063,.052));
+      float seam=smoothstep(.74,.97,abs(N.y));
+      color*=.29+.34*fiber+.097*striation+.34*strand;
+      color+=vec3(.089,.041,.047)*seam*strand;
+      color*=.53+.47*smoothstep(26.,102.,abs(P.y)+19.*strand);
     `,
   })
-  const tissue=s.group(45,coat,new SphereGeometry(1,18,12))
-  for(let j=0;j<45;j++){
-    const row=j%15
-    const y=(row-7)*38+14*seed(j)
-    const z=-82-48*Math.floor(j/15)+6*scatter(j)
-    tissue.add(73*scatter(j+11),y,z,621,21+4*seed(6*j),21,0,.03*(seed(j)-.5),.037*(scatter(j)-.5))
+  const rows=179
+  const tissue=s.group(2*rows,coat,new SphereGeometry(1,16,12))
+  for(let j=0;j<rows*2;j++){
+    const row=j%rows-(rows-1)/2
+    const group=Math.floor(row/9)
+    const y=row*43+13*seed(j)+12*Math.sin(group*2)
+    const z=-87-52*Math.floor(j/rows)-19*scatter(group+708)-11*scatter(j)
+    const thickness=23+6*seed(6*j)
+    const tilt=.008*Math.sin(group)+.003*(scatter(j)-.5)
+    tissue.add(186*scatter(j+11),y,z,6720,thickness,23,0,.006*(seed(j)-.5),tilt)
+  }
+  const mural=s.membrane(0xa34f4d,.48,1,.62,{
+    common:'varying float phase;',
+    attributes:'attribute float flowPhase;attribute vec3 coat;',
+    vertex:'phase=flowPhase;p.xyz+=coat;',
+    color:adventitia+`
+      color*=mix(vec3(1.),vec3(.48,.81,1.56),smoothstep(.32,.68,phase));
+    `,
+  })
+  const bed=s.put(new BufferGeometry(),mural,true)
+  bed.visible=false
+  return {
+    set(field:Resistance){
+      bed.geometry.dispose()
+      bed.geometry=localBed(field.source,field.supply)
+    },
+    show(span:number){bed.visible=span>151},
+    dispose(){bed.geometry.dispose()},
   }
 }
 
@@ -73,7 +100,7 @@ export function arteriole(){
   const s=slide(0x1a0913,true,.64)
   const lens=localCamera(muscleScale,true)
   const shape=layers(s)
-  surround(s)
+  const context=surround(s)
   const cells=redCells(1200,true),dye=suspension(1200)
   const accent=particles(1,false)
   const cursor=new Object3D(),p=new Vector3()
@@ -85,7 +112,11 @@ export function arteriole(){
     const {segment,delta,supply,opening}=field
     const {camera,distance,span}=lens.align(mount.camera,segment,mount.motion)
     shape(delta,opening,span)
-    if(channel?.supply!==supply)channel=wallTransit(supply)
+    if(channel?.supply!==supply){
+      context.set(field)
+      channel=wallTransit(supply)
+    }
+    context.show(Math.max(camera.right-camera.left,span))
     const {travel,population}=channel
     const state=splitLimb(supply,vital)
     const at=travel.clock(state)
@@ -122,6 +153,7 @@ export function arteriole(){
     accent.dispose()
     cells.mesh.material.dispose()
     cells.mesh.geometry.dispose()
+    context.dispose()
     channel=undefined
     s.dispose()
   }}

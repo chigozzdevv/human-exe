@@ -1,4 +1,5 @@
 import { Matrix4,Vector3 } from 'three'
+import { forearmExit,pressureRoute } from '../../player/transit.ts'
 import type { Medicine } from '../../simulation/medicine/index.ts'
 import { local as concentrationAt } from '../../simulation/regional.ts'
 import { attenuation } from '../flow/particles.ts'
@@ -16,22 +17,20 @@ import { muscleScale,resistanceRadius } from './connection.ts'
 export const mediaRadius=resistanceRadius+2.8
 
 export function resistanceVisit(net:VascularModel,base:Framing,aspect:number,m:Medicine,vital:Vitals,motion:RespiratoryPose,advance=1){
-  if(m.effect!=='pressure'&&!m.targets?.includes('pressure'))return
+  if(!pressureRoute(m))return
   const {site,phase:t,locked}=m
   if(site==='binding'&&m.effect!=='pressure')return
   const entering=site==='artery'&&!locked
-  const leaving=(site==='body'||site==='heart')&&m.from==='pressure'&&!locked
+  const leaving=forearmExit(m)
   if(!entering&&!leaving&&site!=='binding'&&site!=='pressure')return
   const supply=circuitPath(net,'brachial').muscle!
   const {segment}=supply.afferent
-  const zoom=entering?ease(t,.644,1):leaving?1-ease(t,.01,.772):1
+  const zoom=entering?ease(t,.568,1):leaving?1-ease(t,0,.81*leaving):1
   if(!zoom)return
-  const follow=entering?ease(t,.644,.976):1
-  const arrive=entering?ease(t,.659,.832):zoom
+  const follow=entering?ease(t,.604,.97):1
   const tracker=supply.inlet.getPointAt(segment.at*(1-(1-follow)**2))
-  const baseSpan=.00161/Math.min(1,aspect**.68)
-  const approachSpan=base.span**(1-zoom)*baseSpan**zoom
-  const locate=approach(base,motion.point(tracker),approachSpan,arrive)
+  const baseSpan=.00224/Math.min(1,aspect**.68)
+  const locate=approach(base,motion.point(tracker),baseSpan,zoom)
   const binding=site==='binding'
   const pressure=site==='pressure'
   const initial=m.from==='artery'&&!locked?ease(t,0,.269):1
@@ -47,10 +46,14 @@ export function resistanceVisit(net:VascularModel,base:Framing,aspect:number,m:M
   const span=(129-29*Math.sin(phase*Math.PI))*muscleScale/Math.min(1,aspect**.83)
   const close=approach(locate,home,span,turn)
   const frame=orientation(close,segment.world,-.19+.33*phase,.087+.036*turn,ease(zoom,.033,.955))
-  const opening=locked?1:binding?ease(t,.126,.287):pressure?initial*(1-ease(t,.666,.806)):0
-  const weight=Math.max(ease(turn,.88,1),1-ease(close.span*Math.max(1,aspect),.000302,.000593))
+  const width=close.span*Math.min(1,aspect**.68)
+  const weight=1-ease(Math.log(width/.00227),0,Math.log(3.16))
+  const reveal=(1-ease(width,.00049,.00236))*.42
+  const cut=locked?1:binding?ease(t,.126,.287):pressure?initial*(1-ease(t,.666,.806)):0
+  const opening=reveal+(1-reveal)*cut
+  const source=net.fluid.geometry
   const receptor=m.binding?.membrane?m.binding:undefined
-  if(!receptor||(!timing&&(!binding||t<=.19)))return {pose:frame,supply,segment,weight,delta,opening,changes,focus,zoom}
+  if(!receptor||(!timing&&(!binding||t<=.19)))return {pose:frame,source,supply,segment,weight,delta,opening,changes,focus,zoom}
   const basis=new Matrix4().makeScale(angstrom/muscleScale,angstrom/muscleScale,angstrom/muscleScale)
   const world=basis.setPosition(surface).premultiply(segment.world)
   const target=membraneFrame(receptor).ligand.clone().multiplyScalar(focus)
@@ -66,7 +69,7 @@ export function resistanceVisit(net:VascularModel,base:Framing,aspect:number,m:M
   const particle=ligand.clone().addScaledVector(new Vector3(-.56,1,.035),distance*1e4)
   const marker=particle.clone().applyMatrix4(world).applyMatrix4(segment.local)
   const molecular={world,local,focus,weight:ease(timing,.492,.708),marker:particle,strength}
-  return {pose,supply,segment,weight,delta,opening,changes,focus,zoom,molecular,marker,strength}
+  return {pose,source,supply,segment,weight,delta,opening,changes,focus,zoom,molecular,marker,strength}
 }
 
 function sizeFactor(span:number){

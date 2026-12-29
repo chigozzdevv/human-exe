@@ -4,10 +4,10 @@ import { test } from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import { Mesh,MeshBasicMaterial,OrthographicCamera,Vector3 } from 'three'
 import { interpret } from '#assistant'
-import { resolve } from '#events'
+import { library,resolve } from '#events'
 import { session } from '#player'
 import { surface,triangles } from '../../scripts/alignment/surface.ts'
-import { transitAt } from '../../src/player/transit.ts'
+import { forearmExit,pressureRoute,transitAt } from '../../src/player/transit.ts'
 import { splitLimb } from '../../src/simulation/limb.ts'
 import { bindingSite } from '../../src/simulation/sites.ts'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
@@ -20,7 +20,7 @@ import { angstrom } from '../../src/viewer/micro/apical.ts'
 import { membraneFrame } from '../../src/viewer/micro/transmembrane.ts'
 import { wallTransit } from '../../src/viewer/muscle/arteriole.ts'
 import { muscleScale,resistanceRadius } from '../../src/viewer/muscle/connection.ts'
-import { cylinder } from '../../src/viewer/muscle/layers.ts'
+import { cylinder,localBed } from '../../src/viewer/muscle/layers.ts'
 import { mediaRadius,resistanceVisit } from '../../src/viewer/muscle/resistance.ts'
 
 const load=(id:string)=>Uint8Array.from(gunzipSync(readFileSync('assets/'+id+'.bin.gz'))).buffer
@@ -68,6 +68,57 @@ for(const body of ['female','male'] as const)test(body+' keeps the same forearm 
       const {muscle,point,route}=circuitPath(net,'brachial')
       assert.ok(muscle&&muscle.arm&&muscle.side==='l')
       const segment=muscle.afferent.segment
+      const inset=localBed(net.fluid.geometry,muscle)
+      const {position,coat,flowPhase}=inset.attributes
+      const points=Array.from({length:position.count},(_,i)=>new Vector3().fromBufferAttribute(position,i))
+      const index=Array.from(inset.index!.array)
+      assert.ok(index.every(i=>i>=0&&i<points.length&&flowPhase.getX(i)>=0&&flowPhase.getX(i)<=1))
+      const rims=rings({points,index})
+      assert.equal(rims.length,4)
+      const outer=cylinder(46)
+      for(const skin of [wall,outer])for(const end of rings(skin)){
+        const match=(id:number)=>end.some(j=>{
+          const p=points[id].clone()
+          if(skin===outer)p.add(new Vector3().fromBufferAttribute(coat,id))
+          return p.distanceTo(skin.points[j])<.10
+        })
+        assert.ok(rims.some(ids=>ids.length===end.length&&ids.every(match)))
+      }
+      inset.dispose()
+      for(const [key]of library){
+        const subject=resolve(key)
+        const depiction=subject.depiction
+        if(!depiction?.sections.pressure||!depiction.sections.artery)continue
+        const take=session(subject,interpret(key,body).plan!)
+        const [startTime,endTime]=depiction.sections.artery
+        const reading=(progress:number)=>{
+          take.seek(take.cut.seconds*progress)
+          return depiction.sample(take.current())
+        }
+        const entry=reading((startTime+endTime)*.5).medicine
+        if(!entry||!pressureRoute(entry))continue
+        assert.equal(entry.site,'artery')
+        let prior=0
+        for(let i=0;i<=100;i++){
+          const segment=transitAt({...entry,phase:i/100})!
+          assert.ok(segment.brachial!=null&&segment.brachial>=prior)
+          prior=segment.brachial
+        }
+        assert.equal(prior,1)
+        const edge=depiction.sections.pressure[1]
+        for(const t of [edge-1e-7,edge+1e-7]){
+          const sample=reading(t)
+          const m=sample.medicine!,vital=sample.vital
+          assert.ok(m.site==='pressure'||forearmExit(m),key+' '+m.site)
+          const passage=transitAt(m)!
+          assert.equal(passage.brachial,1)
+          motion.update(net,vital.lung.breath)
+          const pose=circuitPose(net,start,.488,passage,{vital})
+          const field=resistanceVisit(net,pose,.488,m,vital,motion)!
+          assert.equal(field.weight,1)
+          assert.ok(field.pose.center.distanceTo(motion.point(segment.centerline))<1e-6)
+        }
+      }
       const {travel,population}=wallTransit(muscle)
       assert.equal(route.at(-1),muscle.supply.branch)
       const arrival=new Vector3()
@@ -111,6 +162,10 @@ for(const body of ['female','male'] as const)test(body+' keeps the same forearm 
           if(!field)continue
           visits.add(m.site)
           assert.ok(field.supply===muscle)
+          if(pose.span*Math.min(1,aspect**.68)<.0018&&field.zoom===1){
+            assert.equal(field.weight,1)
+            assert.ok(field.opening>0)
+          }
           if(field.weight===1&&i%16===0){
             const clock=travel.clock(splitLimb(muscle,vital))
             const visible=population(clock,field.delta).filter(c=>c.show)

@@ -1,4 +1,4 @@
-import { transitAt,passageAt } from '../../player/transit.ts'
+import { transitAt,passageAt,pressureRoute } from '../../player/transit.ts'
 import type { Frame } from '#player'
 import type { Depiction, Observation } from '../activity.ts'
 import type { RecordedRun } from '../types.ts'
@@ -75,7 +75,7 @@ export function describe(m:Medicine):[string,string]{
         (route==='reversal'?'This run also includes earlier fentanyl. ':'')+'The archived intervention starts at '+m.before+' s. The vena cava reads '+value('venous')+'.']
       return [route==='infusion'?'Infusion · Vena cava':'Injection · Vena cava','The recorded venous concentration is '+value('venous')+'. This view starts at the central vein. The archive does not locate a needle in a limb.']
     case 'artery':
-      if((effect==='pressure'||m.targets?.includes('pressure'))&&v.arterial!=null&&!m.locked&&m.phase>.421)
+      if(pressureRoute(m)&&v.arterial!=null&&!m.locked&&m.phase>.321)
         return [m.phase>.79?'Forearm arteriole':'Left arm · Arterial supply',
           'The branch carries the modeled arterial signal into forearm muscle. The arterial sample is '+value('arterial')+'. No separate arm concentration was measured.']
       return v.arterial!=null?['Aorta · '+value('arterial'),'The arterial sample is '+value('arterial')+'. The color inside each vessel follows the recorded regions and estimated transit between them.']:
