@@ -298,6 +298,86 @@ test('isolation keeps the same centred specimen across concentration fields and 
   assert.ok(empty>0&&linked>0)
 })
 
+test('returning from a molecule retraces its moving field before restoring the body on every run',()=>{
+  let linked=0
+  for(const body of ['female','male'] as const)for(const [id,record]of library)for(const index of record.tracks.keys()){
+    const event=resolve(id,index)
+    if(!event.solutes)continue
+    const player=session(event,interpret(id,body,index).plan!)
+    player.seek(.51*player.cut.seconds)
+    player.orbit(.3,-.36,1.72)
+    for(const [key,name]of Object.entries(event.solutes)){
+      const host=capture(player),travel=inspection()
+      player.sample(key)
+      player.orbit(-.46,.23,1.28)
+      const cloud=capture(player)
+      player.sample(name,true)
+      const single=capture(player)
+      travel.select(cloud,single)
+      for(let i=0;i<=15;i++)travel.sample(i*70,false)
+      player.orbit(.73,-.27,1.15)
+      const turned=capture(player)
+      travel.select(single,turned)
+      player.restore()
+      const back=capture(player)
+      travel.select(turned,back)
+      const exit=travel.sample(1200,false)!
+      if(!cloud.frame.volume!.count){
+        assert.ok(!exit.pair)
+        continue
+      }
+      assert.equal(exit.pair,'isolate')
+      assert.equal(exit.target.shot.frame.pose,turned.frame.pose)
+      assert.equal(exit.base.frame.pose,cloud.frame.pose)
+      let through=false,arrived=false
+      for(let i=1;i<90;i++){
+        const step=travel.sample(1200+i*70,false)
+        if(!step){arrived=true;break}
+        assert.equal(step.base.frame.source,host.frame.source)
+        assert.equal(step.entering,false)
+        if(step.pair){assert.ok(!through);continue}
+        if(!through)assert.equal(step.weight,1)
+        assert.equal(step.target.shot,cloud)
+        assert.ok(step.crossing?.route.destination)
+        assert.equal(step.base.frame.pose.yaw,host.frame.pose.yaw)
+        through=true
+      }
+      assert.ok(through&&arrived)
+      assert.equal(back.frame.pose,host.frame.pose)
+      assert.equal(back.frame.film,host.frame.film)
+      linked++
+    }
+  }
+  assert.ok(linked>0)
+})
+
+test('reversing and interrupting isolation never carries a sample across times or bodies',()=>{
+  for(const cancel of ['reverse','seek','body','reduced','cancel']){
+    const player=start(),travel=inspection()
+    reply(player,'Show me a molecular sample',0)
+    const cloud=capture(player)
+    player.sample(cloud.frame.volume!.name,true)
+    const single=capture(player)
+    travel.select(cloud,single)
+    travel.sample(0,false)
+    const halfway=travel.sample(70,false)!
+    assert.equal(halfway.pair,'isolate')
+    if(cancel==='seek')player.seek(18)
+    if(cancel==='body')player.reference('male')
+    if(cancel==='reduced')travel.sample(86,true)
+    if(cancel==='cancel')travel.cancel()
+    const prior=capture(player)
+    travel.select(single,prior)
+    player.restore()
+    travel.select(prior,capture(player))
+    const exit=travel.sample(70,false)
+    if(cancel==='reverse'){
+      assert.equal(exit?.progress,halfway.progress)
+      assert.equal(travel.sample(142,false)?.target.shot,cloud)
+    }else assert.ok(!exit?.pair)
+  }
+})
+
 test('a different chemical never inherits the previous sample geometry',()=>{
   const player=session(resolve('furosemide',0),interpret('furosemide','male',0).plan!)
   player.seek(.48*player.cut.seconds)

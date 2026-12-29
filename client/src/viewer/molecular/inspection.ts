@@ -21,7 +21,7 @@ function focus(shot:Snapshot){
 }
 
 type Target=NonNullable<ReturnType<typeof focus>>
-type Travel={base:Snapshot,target:Target,pair?:'isolate'|'compare',host?:Snapshot,route?:Crossing,progress:number,entering:boolean,elapsed?:number}
+type Travel={base:Snapshot,target:Target,pair?:'isolate'|'compare',host?:Snapshot,route?:Crossing,progress:number,entering:boolean,elapsed?:number,continuation?:Travel}
 
 function environment(base:Snapshot,target:Target):Snapshot|undefined {
   const {frame,observation,tracer}=target.shot
@@ -50,22 +50,38 @@ function zoom(shot:Snapshot,factor:number){
 
 export function inspection(){
   let travel:Travel|undefined
-  function cancel(){travel=undefined}
+  let volume:Target|undefined
+  function cancel(){
+    travel=undefined
+    volume=undefined
+  }
   function select(from?:Snapshot,to?:Snapshot){
     if(!from||!to||to.frame.playing||to.frame.run!==from.frame.run||to.frame.body!==from.frame.body||
       Math.abs(to.frame.film-from.frame.film)>1e-6||to.frame.chart)return cancel()
     const previous=focus(from),next=focus(to)
     if(previous?.key===next?.key){
-      if(from.frame.pose!==to.frame.pose||from.frame.signal!==to.frame.signal)return cancel()
+      if(from.frame.signal!==to.frame.signal)return cancel()
+      if(from.frame.pose!==to.frame.pose)travel=undefined
+      return
+    }
+    const through=volume
+    volume=undefined
+    if(through&&previous&&from.frame.solute?.model===through.shot.frame.volume?.model&&!next){
+      const reverse=travel?.pair==='isolate'&&travel.target.key===previous.key?travel:undefined
+      travel={base:through.shot,target:previous,pair:'isolate',entering:false,
+        progress:reverse?.progress??1,elapsed:reverse?.elapsed,
+        continuation:{base:to,target:through,progress:1,entering:false,route:relocate(to,through.shot)}}
       return
     }
     if(previous?.sample&&next?.sample&&(!from.frame.volume||!to.frame.volume)){
       const entering=!from.frame.solute||!to.frame.volume
       const [base,target]=entering?[from,next]:[to,previous]
-      const {volume}=base.frame
-      const pair=volume?.count&&volume.model===target.shot.frame.solute?.model?'isolate':'compare'
+      const field=base.frame.volume
+      const pair=field?.count&&field.model===target.shot.frame.solute?.model?'isolate':'compare'
+      if(pair==='isolate'&&entering)volume=previous
       if(travel?.pair===pair&&travel.target.key===target.key&&travel.base.frame.clip?.chapter===base.frame.clip?.chapter){
         travel.entering=entering
+        travel.continuation=undefined
         travel.base=base
         travel.target=target
       }else travel={base,target,entering,pair,progress:entering?0:1}
@@ -86,7 +102,14 @@ export function inspection(){
     travel={base,target,host:environment(base,target),route:relocate(base,target.shot),progress:entering?0:1,entering}
   }
   function sample(now:number,reduced:boolean){
-    if(reduced||!travel)return cancel()
+    if(reduced)return cancel()
+    while(travel){
+      const step=advance(travel,now)
+      if(step)return step
+      travel=travel.continuation
+    }
+  }
+  function advance(travel:Travel,now:number){
     const {target,base,host,route,entering,pair}=travel
     const active=base.observation?.molecular
     const contact=active&&target.stage&&active.id===target.stage.id&&active.host===target.stage.host&&
@@ -99,7 +122,7 @@ export function inspection(){
       (target.sample?590:target.name?920:680)+(host?490:0)
     const duration=flight+descent
     const p=travel.progress+=(entering?1:-1)*elapsed/duration
-    if(entering?p>=1:p<=0)return cancel()
+    if(entering?p>=1:p<=0)return
     const ms=duration*p
     const near=Math.max(0,(ms-flight)/descent)
     const position=sampled?Math.max(0,(near-.435)/.565):host?Math.max(0,(near-.34)/.66):near
