@@ -7,7 +7,7 @@ import { corpuscle } from '../../scripts/renal/corpuscle.ts'
 import details from '../../../studio/assets/interiors/manifest.json' with { type: 'json' }
 import interiors from '../../assets/interiors.json' with { type: 'json' }
 import atlas from '../../assets/atlas.json' with { type: 'json' }
-import { restore,type AtlasFile } from '../../src/viewer/atlas/restore.ts'
+import { restore,retain,type AtlasFile } from '../../src/viewer/atlas/restore.ts'
 import { packCortex } from '../../scripts/pial/pack.ts'
 import { aligned } from '../../scripts/alignment/pack.ts'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
@@ -21,10 +21,10 @@ import source from '../../../studio/assets/atlas/manifest.json' with { type: 'js
 const html = readFileSync('index.html', 'utf8')
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
 
-function decode(payload:Buffer,record:AtlasFile){
+function decode(payload:Buffer,record:AtlasFile,overview?:Uint8Array[]){
   assert.equal(sha(payload),record.sha256)
   const input=Uint8Array.from(gunzipSync(payload))
-  return Buffer.from(restore(input.buffer,record))
+  return Buffer.from(restore(input.buffer,record,overview))
 }
 
 test('reconstruction rejects truncated and overlapping geometry ranges',()=>{
@@ -32,6 +32,10 @@ test('reconstruction rejects truncated and overlapping geometry ranges',()=>{
   for(const columns of [[[0,8,3,4],[64,12,1,4]],[[96,15,1,4]],[[1,3,1,2]],[[0,1,1,8]],[[0,2,0,2]]])
     assert.throws(()=>restore(buffer,{bytes:128,columns}),/column/)
   assert.throws(()=>restore(buffer,{bytes:160}),/Incomplete/)
+  assert.throws(()=>retain(buffer,[[0,4,126]]),/overview range/)
+  const shared=[[0,16,64],[8,16,80]],parts=retain(buffer,shared)
+  assert.throws(()=>restore(buffer,{bytes:128,shared},parts),/shared geometry/)
+  assert.throws(()=>restore(buffer,{bytes:128,shared:[[4,16,64]],columns:[[0,8,1,4]]},[parts[0]]),/Overlapping/)
 })
 
 test('embedded interior assets match the source inventory and the hosted, integrity-checked files',()=>{
@@ -64,7 +68,15 @@ test('the six embedded atlas packs decode to the credited sources and published 
     const position = html.indexOf(start)
     assert.ok(position > 0)
     const bytes = Buffer.from(html.slice(position + start.length, html.indexOf('</script>', position)), 'base64')
-    const raw = decode(bytes,atlas[id as keyof typeof atlas])
+    const record:AtlasFile=atlas[id as keyof typeof atlas]
+    const overview=id.replace('anatomy-','overview-') as keyof typeof atlas
+    const base=atlas[overview]
+    const shared=record.shared&&retain(Uint8Array.from(decode(readFileSync('dist/models/'+overview+'.'+base.sha256+'.bin'),base)).buffer,record.shared)
+    if(id.startsWith('anatomy-')){
+      assert.ok(shared&&shared.length>0)
+      assert.throws(()=>decode(bytes,record),/Missing overview/)
+    }
+    const raw = decode(bytes,record,shared)
     const input = readFileSync('../studio/assets/atlas/' + id + '.glb')
     assert.equal(sha(input), hash)
     const registered = id==='brain' ? await packCortex(input) : /^(overview|anatomy)-/.test(id) ? aligned(input,id,hash,{renal}) : input

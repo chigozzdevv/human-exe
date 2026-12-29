@@ -296,7 +296,7 @@ export function createAtlas(renderer: WebGLRenderer) {
         chambers=decoded
         return
       }
-      const found = await loadAtlas(id,id.startsWith('anatomy-')?get(0)?.digestive:undefined,owner)
+      const found = await loadAtlas(id,id.startsWith('anatomy-')?get(0):undefined,owner)
       if(stale())return found.dispose()
       cache.set(id,found)
       if(found.scale==='body') {

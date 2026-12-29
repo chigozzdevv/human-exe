@@ -1,5 +1,5 @@
 import { yieldTask } from './prime.ts'
-import { restore,type AtlasFile } from './restore.ts'
+import { restore,retain,type AtlasFile } from './restore.ts'
 import { surfaceNormals } from '../normals.ts'
 import { Box3, Group, Mesh, Uint8BufferAttribute, type BufferGeometry, type ShaderMaterial, Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -28,7 +28,8 @@ import { tissue } from './tissue.ts'
 export type Part = Mesh<BufferGeometry, ShaderMaterial>
 export type Anatomy = Awaited<ReturnType<typeof prepare>>
 const packs: Record<string,AtlasFile> = {...manifest,...interiors}
-export async function packBuffer(id: string, signal?:AbortSignal) {
+const geometry=new WeakMap<Anatomy,Uint8Array[]>()
+export async function packBuffer(id: string, signal?:AbortSignal, overview?:Anatomy) {
   signal?.throwIfAborted()
   const detail=Object.hasOwn(interiors,id)
   const pack=packs[id]
@@ -37,23 +38,29 @@ export async function packBuffer(id: string, signal?:AbortSignal) {
   const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
   const buffer = await new Response(stream).arrayBuffer()
   signal?.throwIfAborted()
-  return restore(buffer,pack)
+  return restore(buffer,pack,overview&&geometry.get(overview))
 }
 
 let shared:Promise<ReturnType<typeof unpack>> | undefined
 type Digestion=Tract & {storage:ReturnType<typeof storage>,capacity:ReturnType<typeof bowelVolume>}
 type PrepareOptions={digestive?:Digestion,cortex?:Specimen,incremental?:boolean,signal?:AbortSignal}
 
-export async function loadAtlas(id:string,existing?:Digestion,signal?:AbortSignal) {
+export async function loadAtlas(id:string,overview?:Anatomy,signal?:AbortSignal) {
+  if(overview&&overview.id!==id.replace('anatomy-','overview-'))throw Error('Mismatched atlas reference')
   const body=id.startsWith('anatomy-') || id.startsWith('overview-')
   if(body) shared??=packBuffer('tract').then(unpack).catch(error=>{
     shared=undefined
     throw error
   })
-  const [data,scaffold,cortex]=await Promise.all([packBuffer(id,signal),body ? shared : undefined,
+  const [data,scaffold,cortex]=await Promise.all([packBuffer(id,signal,overview),body ? shared : undefined,
     id==='cortical'?specimen(packBuffer('neuropil'),key=>document.getElementById('mesh-'+key)?.textContent??undefined,packBuffer('cortex')):undefined])
   try {
-    return await prepare(data,id,scaffold,{digestive:existing,cortex,incremental:true,signal})
+    const reuse=id.startsWith('overview-')?packs[id.replace('overview-','anatomy-')].shared:undefined
+    const ranges=reuse&&retain(data,reuse)
+    const model=await prepare(data,id,scaffold,{digestive:overview?.digestive,cortex,incremental:true,signal})
+    if(ranges)geometry.set(model,ranges)
+    if(overview)geometry.delete(overview)
+    return model
   } catch (error) {
     cortex?.dispose()
     throw error

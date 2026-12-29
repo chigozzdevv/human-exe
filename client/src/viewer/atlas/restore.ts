@@ -1,14 +1,37 @@
-export type AtlasFile={sha256:string,bytes:number,columns?:number[][]}
+export type AtlasFile={sha256:string,bytes:number,columns?:number[][],shared?:number[][]}
 
-export function restore(buffer:ArrayBuffer,{bytes,columns}:Pick<AtlasFile,'columns'|'bytes'>) {
+export function retain(source:ArrayBuffer,shared:number[][]){
+  return shared.map(([,size,offset])=>{
+    if(!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(size)||size<1||offset+size>source.byteLength)
+      throw Error('Invalid overview range')
+    return new Uint8Array(source.slice(offset,offset+size))
+  })
+}
+
+export function restore(buffer:ArrayBuffer,{bytes,columns,shared}:Omit<AtlasFile,'sha256'>,overview?:Uint8Array[]) {
   if(buffer.byteLength!==bytes)throw Error('Incomplete atlas')
+  if(shared?.length){
+    if(overview?.length!==shared.length)throw Error('Missing overview geometry')
+    const data=new Uint8Array(buffer)
+    let end=0
+    for(const [i,[offset,size]] of shared.entries()){
+      if(!Number.isSafeInteger(offset)||offset<end||size!==overview[i].length||offset+size>bytes)
+        throw Error('Invalid shared geometry')
+      data.set(overview[i],offset)
+      end=offset+size
+    }
+  }
   if(!columns?.length)return buffer
-  let limit=0,longest=0
+  let limit=0,longest=0,next=0
   for(const [offset,count,lanes,size] of columns){
     const length=count*lanes*size
     if((size!==2&&size!==4)||!Number.isInteger(offset)||offset%size||offset<limit||
       !Number.isSafeInteger(count)||count<=0||!Number.isInteger(lanes)||lanes<1||lanes>4||offset+length>bytes)
       throw Error('Invalid atlas column')
+    if(shared){
+      while(next<shared.length&&shared[next][0]+shared[next][1]<=offset)next++
+      if(next<shared.length&&shared[next][0]<offset+length)throw Error('Overlapping atlas column')
+    }
     longest=Math.max(longest,length)
     limit=offset+length
   }

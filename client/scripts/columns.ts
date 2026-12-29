@@ -1,5 +1,6 @@
 import { gzipSync,gunzipSync } from 'node:zlib'
-import { restore } from '../src/viewer/atlas/restore.ts'
+import { createHash } from 'node:crypto'
+import { restore,retain } from '../src/viewer/atlas/restore.ts'
 
 interface Layout {
   accessors:{bufferView?:number,count:number,type:string,componentType:number,byteOffset?:number}[]
@@ -21,10 +22,36 @@ function ranges(source:Buffer) {
   }).sort(([a],[b])=>a-b)
 }
 
-export function compress(source:Buffer,original:Buffer) {
-  const columns=ranges(source)
-  if(!columns.length)return {buffer:original}
+function sharedViews(source:Buffer,overview:Buffer) {
+  function views(data:Buffer) {
+    const end=20+data.readUInt32LE(12)
+    const {bufferViews}:Layout=JSON.parse(data.toString('utf8',20,end))
+    return bufferViews.flatMap(({buffer,byteOffset=0,byteLength:size})=>{
+      const offset=end+8+byteOffset
+      if(buffer!==0||size<512||offset+size>data.length)return []
+      const block=data.subarray(offset,offset+size)
+      const hash=createHash('sha256').update(block).digest('hex')
+      return [{offset,size,hash,block}]
+    })
+  }
+  const blocks=new Map(views(overview).map(view=>[view.hash,view]))
+  const shared:number[][]=[]
+  let end=0
+  for(const {hash,block,offset,size} of views(source).sort((a,b)=>a.offset-b.offset)){
+    const match=blocks.get(hash)
+    if(offset<end||!match||!match.block.equals(block))continue
+    shared.push([offset,size,match.offset])
+    end=offset+size
+  }
+  return shared
+}
+
+export function compress(source:Buffer,original:Buffer,overview?:Buffer) {
+  const shared=overview&&sharedViews(source,overview)
+  const columns=ranges(source).filter(([offset])=>!shared?.some(([start])=>start===offset))
+  if(!columns.length&&!shared?.length)return {buffer:original}
   const data=Uint8Array.from(source)
+  for(const [offset,size] of shared??[])data.fill(0,offset,offset+size)
   for(const [offset,count,lanes,size] of columns){
     const length=count*lanes
     const words=size===2?new Uint16Array(data.buffer,offset,length):new Uint32Array(data.buffer,offset,length)
@@ -42,9 +69,10 @@ export function compress(source:Buffer,original:Buffer) {
     }
   }
   const buffer=gzipSync(data,{level:6})
-  if(buffer.byteLength+JSON.stringify(columns).length>=original.byteLength)return {buffer:original}
+  if(buffer.byteLength+JSON.stringify({columns,shared}).length>=original.byteLength)return {buffer:original}
   const bytes=Uint8Array.from(gunzipSync(buffer)).buffer
-  const decoded=restore(bytes,{bytes:source.length,columns})
+  const retained=overview&&shared?retain(Uint8Array.from(overview).buffer,shared):undefined
+  const decoded=restore(bytes,{bytes:source.length,columns,shared},retained)
   if(!source.equals(new Uint8Array(decoded)))throw Error('Atlas changed during transfer encoding')
-  return {buffer,columns}
+  return {buffer,columns,shared}
 }
