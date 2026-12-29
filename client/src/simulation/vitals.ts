@@ -1,9 +1,8 @@
 import { engine } from './engine.ts'
 import network from '../../../data/parameters/circulation.json' with { type: 'json' }
-import exercise from '../../../data/recordings/activities/exercise.json' with { type: 'json' }
+import { archive } from '#data'
 
-const resting = (name: string) => exercise.tracks[0].groups.find(g => g.name === name)!.series[0].values[0]
-export const baseline = Object.freeze({ pulse:resting('Heart rate'), breaths:resting('Breathing rate') })
+export const baseline = Object.freeze(archive.resting)
 const unit = (value:number) => Math.max(0,Math.min(1,value))
 const part = (x:number) => x-Math.floor(x)
 const chambers = [0,1,4,5] as const

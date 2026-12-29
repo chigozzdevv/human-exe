@@ -1,4 +1,4 @@
-import inventories from '../../../../data/parameters/amounts.json' with {type:'json'}
+import { archive } from '#data'
 import type { RecordedRun } from '../types.ts'
 
 interface Compartment {
@@ -18,8 +18,8 @@ export interface Amounts {
 export const sumAmounts=(bins:Compartment[])=>bins.reduce((n,b)=>n+b.amount,0)
 
 export function inventory(tag:string,run:RecordedRun){
-  if(!Object.hasOwn(inventories,tag))return
-  const {unit,species,tissues,contents,losses,time,clock,rows}=inventories[tag as keyof typeof inventories]
+  if(!Object.hasOwn(archive.amounts,tag))return
+  const {unit,species,tissues,contents,losses,time,clock,rows}=archive.amounts[tag]
   const width=species.length*tissues.length+contents.length+losses.length
   if(clock!==run.clock||time.length!==run.time.length||rows.length!==time.length||
       time.some((t,i)=>Math.abs(t-run.time[i])>1e-7))throw RangeError('Inventory clock mismatch '+tag)

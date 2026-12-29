@@ -15,10 +15,10 @@ const recent = new WeakMap<Player, Operation[]>()
 const respond = (answer: string) => update({ answer })
 
 function apply(intent: Intent) {
-  const { frame, mode, exploring } = state()
+  const { body, mode, exploring } = state()
   const { op, target, event } = intent
   if (op === 'start' && event) {
-    const plan = planFor({ ...intent, event }, frame.body)
+    const plan = planFor({ ...intent, event }, body)
     start(plan, undefined, intent)
     return ''
   }
@@ -29,7 +29,7 @@ function apply(intent: Intent) {
     return ''
   }
   if (op === 'anatomy' || op === 'back' || op === 'reset') {
-    const place = target && destination(target, frame.body)
+    const place = target && destination(target, body)
     if (op === 'anatomy' && !place) throw RangeError('That structure is unavailable on this model.')
     if (mode === 'readings') explore()
     if (place) visit(place)
@@ -50,7 +50,7 @@ export function useChat(active: boolean) {
   const answer = useHuman(s => active ? s.answer : '')
   const [confirmation, confirm] = useState<Intent>()
   const player = useHuman(s => s.player)
-  const body = useHuman(s => s.frame.body)
+  const body = useHuman(s => s.body)
   const preview = useHuman(s => s.preview)
   const prompt = useHuman(s => s.prompt)
   const revision = useAtlas(s => s.revision)
@@ -98,7 +98,7 @@ export function useChat(active: boolean) {
     const snapshot = run && JSON.stringify(run.snapshot())
     const atlas = view()
     const place = atlas.focus ?? atlas.artery ?? (atlas.head ? 'head' : atlas.scale === 'body' ? atlas.system : atlas.scale)
-    const history = recent.get(player) ?? []
+    const history = run ? recent.get(run) ?? [] : []
     setLoading(true)
     respond('')
     mark([])
@@ -113,7 +113,7 @@ export function useChat(active: boolean) {
         await direct(prompt, body, place, run, history, request.signal)
       if (request.signal.aborted || request !== pending.current) return
       const current = state()
-      if (current.player !== player || current.frame.body !== body || current.prompt !== prompt ||
+      if (current.player !== player || current.body !== body || current.prompt !== prompt ||
         current.mode !== mode || current.exploring !== exploring || view().revision !== revision ||
         run && JSON.stringify(run.snapshot()) !== snapshot) {
         respond('The view changed. Send again from this moment.')
@@ -135,11 +135,12 @@ export function useChat(active: boolean) {
         return
       }
       const message = apply(intent)
-      recent.set(state().player, intent.op === 'start' ? [intent.op] : [...history, intent.op].slice(-4))
+      const activePlayer = state().player
+      if (activePlayer) recent.set(activePlayer, intent.op === 'start' ? [intent.op] : [...history, intent.op].slice(-4))
       input.current?.blur()
       update({ prompt: '', preview: undefined })
       confirm(undefined)
-      respond(message)
+      respond(message ?? '')
       if (!message) document.getElementById('scene')?.focus({ preventScroll: true })
     } catch (error) {
       if (request.signal.aborted || request !== pending.current) return

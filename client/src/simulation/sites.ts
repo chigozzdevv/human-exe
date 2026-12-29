@@ -2,7 +2,7 @@ import complexes from '../../../data/parameters/receptor.json' with {type:'json'
 import { profile } from './oral.ts'
 import type { Reference } from './molecular/reference.ts'
 import type { Scene,Protein } from './molecular/library.ts'
-import sites from '../../../data/parameters/sites.json' with {type:'json'}
+import { archive } from '#data'
 
 export interface BindingSite {
   reference:Reference
@@ -29,8 +29,8 @@ export interface BindingSite {
 
 export function bindingSite(key?:string):BindingSite|undefined {
   if(!key)return
-  if(!Object.hasOwn(sites,key)) throw RangeError('Unsupported binding site '+key)
-  return sites[key as keyof typeof sites] as BindingSite
+  if(!Object.hasOwn(archive.sites,key)) throw RangeError('Unsupported binding site '+key)
+  return archive.sites[key]
 }
 
 export const directedSites={

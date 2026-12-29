@@ -1,5 +1,5 @@
 import branches from '../../../../data/parameters/molecular/branches.json' with {type:'json'}
-import output from '../../../../data/parameters/turnover.json' with {type:'json'}
+import { archive } from '#data'
 import type { Balance } from './balance.ts'
 import type { Pathway } from './path.ts'
 
@@ -32,8 +32,8 @@ const percent=(n:number)=>Number((100*n).toFixed(2))+'%'
 export function productTrace(spec:Pathway,length:number){
   const {turnover:key,release:tag}=spec
   if(!key)return
-  if(!tag||!Object.hasOwn(output,tag)||!Object.hasOwn(branches,key))throw RangeError('Missing product balance '+key)
-  const {model,rows}=output[tag as keyof typeof output]
+  if(!tag||!Object.hasOwn(archive.turnover,tag)||!Object.hasOwn(branches,key))throw RangeError('Missing product balance '+key)
+  const {model,rows}=archive.turnover[tag]
   const {shares,pools,method,limits}=branches[key as keyof typeof branches]
   if(model!==key||Object.keys(rows).length!==Object.keys(pools).length)throw RangeError('Unexpected turnover '+tag)
   const total=sum(Object.values(shares))
@@ -41,7 +41,7 @@ export function productTrace(spec:Pathway,length:number){
   const elimination=Array<number>(length).fill(0)
   const routes=Object.entries(shares).map(([route,weight])=>{
     const pool:Pool=pools[route as keyof typeof pools]
-    const samples:number[][]=rows[route as keyof typeof rows]
+    const samples:number[][]=rows[route]
     if(!pool||!samples||samples.length!==length)throw RangeError('Unpaired branch '+route)
     const direct='direct' in pool
     if(direct&&!pool.direct)throw RangeError('Invalid direct clearance '+route)

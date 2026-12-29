@@ -3,11 +3,13 @@ import type { Body } from '#player'
 import { allocation } from '../../simulation/perfusion.ts'
 import { models } from '../../simulation/circulation.ts'
 import { perfusion } from '../flow/pressure.ts'
-import data from '../../../../data/parameters/plexus.json' with {type:'json'}
+import { archive } from '#data'
+
+type Bed = keyof typeof archive.anatomy[string]['plexus']
 
 const point=(row:number[])=>new Vector3(...row).multiplyScalar(.001)
-export function resolveBed(body:Body,from:keyof typeof data.female) {
-  const {nodes,edges,organ}=data[body][from]
+export function resolveBed(body:Body,from:Bed) {
+  const {nodes,edges,organ}=archive.anatomy[body].plexus[from]
   const branch=models[body].find(e=>e.from===from)!
   const ml=allocation[body][branch.index].ml
   const positions=nodes.map(point)
@@ -38,5 +40,5 @@ export function resolveBed(body:Body,from:keyof typeof data.female) {
   return {links,from,branch,organ,ml,positions,p,meanTransit:arrival[1]/input[1]}
 }
 
-export const names=Object.keys(data.female) as (keyof typeof data.female)[]
+export const bedNames = (body: Body) => Object.keys(archive.anatomy[body].plexus) as Bed[]
 export type Site=ReturnType<typeof resolveBed>

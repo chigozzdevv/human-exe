@@ -1,11 +1,11 @@
 import { BufferGeometry, CatmullRomCurve3, CurvePath, Float32BufferAttribute, LineCurve3, Vector3 } from 'three'
 import type { Body } from '#player'
-import paths from '../../../../data/parameters/urinary.json' with {type:'json'}
+import { archive } from '#data'
 
 const point=(p:number[])=>new Vector3(...p).multiplyScalar(.001)
 
 export function ureter(body:Body,side:'l'|'r',overview=false){
-  const data=paths[body][side]
+  const data=archive.anatomy[body].urinary[side]
   const course=data.course.map(point)
   const line=new CatmullRomCurve3(course)
   const length=line.getLength()

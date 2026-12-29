@@ -7,7 +7,7 @@ import { act, choose, state, useHuman } from './store.ts'
 import { Icon } from './icon.tsx'
 
 export function BodyPicker() {
-  const body = useHuman(s => s.frame.body)
+  const body = useHuman(s => s.body)
   const playingEvent = useHuman(s => s.mode === 'readings')
   const scale = useAtlas(s => s.scale)
   const focus = useAtlas(s => s.focus)
@@ -33,11 +33,11 @@ export function identify(s: View) {
   }
   if (s.focus==='synapse')return 'Two surfaces at an H01 contact classified as inhibitory. The teal axon faces the peach neuron. The scan doesn’t show a drug acting here.'
   if (s.focus) return catalog.get(s.focus)?.label ?? s.focus
-  if (s.scale === 'cortical' && exploring && player.event.journey) return 'The peach neuron and red capillaries are from H01. Gold illustrates transfer through the surrounding tissue.'
+  if (s.scale === 'cortical' && exploring && player?.event.journey) return 'The peach neuron and red capillaries are from H01. Gold illustrates transfer through the surrounding tissue.'
   if (s.scale === 'cortical') return 'The peach neuron and red capillaries come from one H01 cortical sample. Ask to see a synapse for a closer view.'
   const name = s.scale === 'brain' ? 'Brain · Allen female reference' : systems[s.system]
-  const { run } = frame
-  if (exploring && player.event.track && run.track) {
+  if (exploring && player?.event.track && frame.run.track) {
+    const { run } = frame
     const regions = player.event.regions
     const values = run.fields.filter(f => regions?.[run.track.groups[f.group].name] ===
       (s.scale === 'brain' ? 'brain' : s.system)).map(f => {
@@ -83,15 +83,16 @@ function place(s: Pick<View,'focus'|'head'|'artery'|'scale'|'system'>) {
 
 function SceneCue({label}:{label:string}) {
   const [detail,show]=useState<string>()
-  const current=useHuman(s=>s.frame.playing ? '' : [s.player.event.id,s.frame.film,s.frame.view,s.frame.body,s.frame.signal,s.frame.inspecting].join('/'))
+  const current=useHuman(s=>!s.frame || s.frame.playing ? '' : [s.player.event.id,s.frame.film,s.frame.view,s.frame.body,s.frame.signal,s.frame.inspecting].join('/'))
   useEffect(()=>{ if (!current) show(undefined) },[current])
   const [anchor,remember]=useState('')
   function toggle() {
     if (detail && anchor===current) return show(undefined)
     act(p=>p.clock.pause())
-    const {frame}=state()
-    remember([state().player.event.id,frame.film,frame.view,frame.body,frame.signal,frame.inspecting].join('/'))
-    show(state().player.event.journey?.detail(frame) ?? state().player.event.depiction?.sample(frame).detail)
+    const {frame,player}=state()
+    if (!player) return
+    remember([player.event.id,frame.film,frame.view,frame.body,frame.signal,frame.inspecting].join('/'))
+    show(player.event.journey?.detail(frame) ?? player.event.depiction?.sample(frame).detail)
   }
   return <div className="location scene-label">
     <button type="button" className="scene-cue" aria-expanded={!!detail && anchor===current} title="Pause and explain this moment" onClick={toggle}>{label}</button>
@@ -102,7 +103,7 @@ function SceneCue({label}:{label:string}) {
 function Location() {
   const s = useAtlas()
   const movie = useHuman(h => h.mode==='readings')
-  const cue = useHuman(h => h.mode==='readings' ? h.player.event.journey?.cue(h.frame) ?? h.player.event.depiction?.sample(h.frame).cue ?? '' : '')
+  const cue = useHuman(h => h.mode==='readings' && h.player ? h.player.event.journey?.cue(h.frame) ?? h.player.event.depiction?.sample(h.frame).cue ?? '' : '')
   if (s.loading || s.error) return null
   if (movie) return <SceneCue label={cue}/>
   if (s.roundTrip) {
@@ -141,7 +142,7 @@ export function Atlas() {
   const { hint,error,loading,buffering,revision,movingCamera } = useAtlas()
   const mode = useHuman(s => s.mode)
   const graphics = useHuman(s => s.graphics)
-  const tour = useHuman(s => !!(s.player.event.journey || s.player.event.depiction) && !s.frame.chart)
+  const tour = useHuman(s => !!s.player && !!(s.player.event.journey || s.player.event.depiction) && !s.frame.chart)
   if (!graphics || mode==='readings' && !tour) return null
   return <section id="choose" aria-label="Explore anatomy" aria-busy={loading || buffering || movingCamera}>
     <Location />

@@ -81,7 +81,8 @@ for(const body of ['female','male'] as const){
 
 for(const body of ['female','male']as const){
   test(body+' regional tissue perfusion conserves every bifurcation, transit time and parent volume',async()=>{
-    const {names,resolveBed}=await import('../../src/viewer/pelvis/exchange.ts')
+    const {bedNames,resolveBed}=await import('../../src/viewer/pelvis/exchange.ts')
+    const names=bedNames(body)
     const {territory}=await import('../../src/viewer/flow/streams.ts')
     const {high,low,vessels,dispose}=await region(body)
     try{

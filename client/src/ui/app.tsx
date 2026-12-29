@@ -14,11 +14,11 @@ import { act, bind, choose, cinematic, edit, explore, update, useHuman } from '.
 function Evidence() {
   const ref = useRef<HTMLElement>(null)
   const mode = useHuman(s => s.mode)
-  const event = useHuman(s => s.player.event)
+  const event = useHuman(s => s.player?.event)
   const preview = useHuman(s => s.preview)
   const exploring = useHuman(s => s.exploring)
-  const entry = mode === 'readings' || exploring ? event.entry : preview && library.get(preview.event)
-  const track = mode === 'readings' || exploring ? event.track : entry?.tracks[preview?.selection ?? 0]
+  const entry = mode === 'readings' || exploring ? event?.entry : preview && library.get(preview.event)
+  const track = mode === 'readings' || exploring ? event?.track : entry?.tracks[preview?.selection ?? 0]
   useLayoutEffect(() => { sources(ref.current!, entry, track) }, [entry, track])
   return <>
     <dialog id="table-dialog">
@@ -94,7 +94,7 @@ function AppMenu() {
 }
 
 function ChartActions() {
-  const body = useHuman(s => s.frame.body)
+  const body = useHuman(s => s.body)
   return <div className="row">
     <button onClick={explore}>Explore body</button>
     <select id="reference" aria-label="Reference body" value={body} onChange={e => choose(e.target.value as Body)}>

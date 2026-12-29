@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
+import { archive } from '#data'
 import { corpuscle } from '../../scripts/renal/corpuscle.ts'
 import details from '../../../studio/assets/interiors/manifest.json' with { type: 'json' }
 import interiors from '../../assets/interiors.json' with { type: 'json' }
@@ -84,6 +85,9 @@ test('the six published atlas packs decode to the registered source geometry', a
     }
     triangles.set(id, total)
     if (model.scale === 'body') {
+      const endpoints = ({ from, to }: { from: string, to: string }) => [from, to]
+      const anchors = model.parts.get('aorta')!.geometry.userData.anchors
+      assert.deepEqual(anchors.map(endpoints), archive.vessels[id].map(endpoints), id)
       assert.ok(model.box.max.y > 1.5 && model.box.max.y < 1.9)
       const larynx=model.bounds.get('larynx')!
       const cartilage=model.bounds.get('costal_cartilage')!

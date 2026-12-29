@@ -33,7 +33,7 @@ function useIdlePlayback(enabled: boolean) {
 export function Prompt() {
   const active = useHuman(s => s.mode === 'choose' || cinematic(s))
   const event = useHuman(s => s.exploring || s.mode === 'readings')
-  const playing = useHuman(s => s.frame.playing)
+  const playing = useHuman(s => !!s.frame?.playing)
   const details = useHuman(s => s.details)
   const [chat, setChat] = useState(false)
   const chatting = active && event && chat && !playing

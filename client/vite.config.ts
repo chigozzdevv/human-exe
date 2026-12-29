@@ -11,9 +11,6 @@ const licenses = ['react', 'react-dom', 'scheduler', 'zustand', 'three', 'tailwi
   .concat(['license', 'notice'].map(name => read('../data/sources/pulse/' + name + '.txt')))
   .join('\n')
 
-const playbackFiles = ['events', 'recordings', 'transport', 'parameters']
-  .map(file => resolve('../data', file))
-
 export default defineConfig({
   root: 'src',
   publicDir: '../public',
@@ -24,10 +21,20 @@ export default defineConfig({
   }],
   build: {
     target: 'es2022', outDir: '../dist', emptyOutDir: true,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'libraries', test: /node_modules[\\/]/ },
+            { name: 'reference', test: /assets[\\/](engine|datasets)\.json$/ },
+          ],
+        },
+      },
+    },
   },
   server: {
     host: '127.0.0.1', port: 5173, strictPort: true,
-    fs: { allow: [resolve('.'), ...playbackFiles, resolve('../studio/assets/atlas/catalog.json')] },
+    fs: { allow: [resolve('.'), resolve('../data/parameters'), resolve('../studio/assets/atlas/catalog.json')] },
     proxy: { '/api': process.env.HUMAN_API || 'http://127.0.0.1:8787' },
   },
 })

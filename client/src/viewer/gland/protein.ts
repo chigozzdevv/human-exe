@@ -1,7 +1,8 @@
 import { Matrix4,Vector3 } from 'three'
-import record from '../../../../data/parameters/pump.json' with {type:'json'}
+import { archive } from '#data'
 
 export function protein(){
+  const record = archive.structures.pump!
   const {atoms,ids,scale,cysteine,sulfur,split}=record
   const basis=new Matrix4().fromArray(record.basis)
   const radius=[1.7,1.55,1.52,1.8]

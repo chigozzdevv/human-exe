@@ -25,7 +25,7 @@ export function MarkedInput({ id, label, placeholder, value, spans, input, chang
   const [opened, open] = useState<Mark>()
   const [index, select] = useState(0)
   const marked = opened && spans.includes(opened) ? opened : undefined
-  const body = useHuman(s => s.frame.body)
+  const body = useHuman(s => s.body)
   const player = useHuman(s => s.mode === 'readings' || s.exploring ? s.player : undefined)
   const options = useMemo(() => marked ? suggestions(marked.issue, body, player) : [], [marked, body, player])
 

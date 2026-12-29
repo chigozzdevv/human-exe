@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Body } from '#player'
 import { passed } from '../../simulation/perfusion.ts'
 import type { Vitals } from '../../simulation/vitals.ts'
-import { names,resolveBed,type Site } from './exchange.ts'
+import { bedNames,resolveBed,type Site } from './exchange.ts'
 import { taper } from '../flow/taper.ts'
 import type { Territory } from '../flow/streams.ts'
 import { noise } from '../texture.ts'
@@ -72,7 +72,7 @@ function build(s:Site,screen:WebGLRenderTarget) {
 
 export function localPerfusion(body:Body,screen:WebGLRenderTarget) {
   const scene=new Scene()
-  const vessels=names.map(from=>{
+  const vessels=bedNames(body).map(from=>{
     const site=resolveBed(body,from)
     const mesh=build(site,screen)
     scene.add(mesh)

@@ -1,7 +1,7 @@
 import { Box3, BufferGeometry, Float32BufferAttribute, Vector3 } from 'three'
 import type { Body } from '#player'
-import dataset from '../../../../data/parameters/nerves.json' with {type:'json'}
-import { conduction, kinds, type Cable, type Nerve } from '../../simulation/nerves.ts'
+import { archive } from '#data'
+import { conduction, kinds, type Nerve } from '../../simulation/nerves.ts'
 import { ease } from '../atlas/journey.ts'
 import { attach } from '../muscle/joints.ts'
 
@@ -9,7 +9,7 @@ const sections=new Map<Body,ReturnType<typeof conduction>>()
 export function network(body:Body) {
   let graph=sections.get(body)
   if(!graph) {
-    graph=conduction(dataset[body] as Cable[])
+    graph=conduction(archive.anatomy[body].nerves)
     sections.set(body,graph)
   }
   return graph

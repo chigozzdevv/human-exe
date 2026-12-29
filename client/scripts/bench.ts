@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { performance } from 'node:perf_hooks'
 import { OrthographicCamera } from 'three'
 import { directed } from '#events'
@@ -7,6 +7,7 @@ import { session } from '#player'
 import { unpack } from '../src/viewer/geometry.ts'
 import { orient } from '../src/viewer/camera.ts'
 import assets from '../assets/geometry.json' with { type: 'json' }
+import datasets from '../assets/datasets.json' with { type: 'json' }
 
 const coffee = directed('coffee')
 
@@ -33,6 +34,12 @@ const times = Array.from({ length: 9 }, () => sample(100000)).sort((a, b) => a -
 console.log(process.version, process.platform, process.arch, '· CPU only, no DOM or GPU')
 console.log('100,000 reverse/random seeks + two runs + camera, median of 9:', times[4].toFixed(3), 'µs/frame')
 console.log('HTML:', statSync('dist/index.html').size, 'bytes')
+const scripts = readdirSync('dist/assets').filter(file => file.endsWith('.js'))
+const total = (files: string[], suffix = '') => files.reduce((sum, file) => sum + statSync('dist/assets/' + file + suffix).size, 0)
+console.log('JavaScript including workers:', total(scripts), 'bytes, gzip', total(scripts, '.gz'), 'Brotli', total(scripts, '.br'))
+const events = Object.entries(datasets.groups).filter(([id]) => id.startsWith('event-'))
+const bytes = events.map(([, hashes]) => total(hashes.map(hash => 'data-' + hash + '.json'), '.gz')).sort((a, b) => a - b)
+console.log('Cold event data, gzip bytes:', 'median', bytes[Math.floor(bytes.length / 2)], 'largest', bytes.at(-1))
 for (const [id, { bytes, layers, sha256 }] of Object.entries(assets)) {
   const data = readFileSync('dist/models/' + id + '.' + sha256 + '.bin')
   const elapsed = []

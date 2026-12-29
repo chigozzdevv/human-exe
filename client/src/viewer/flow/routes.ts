@@ -2,23 +2,11 @@ import { acinarSite } from '../chest/connection.ts'
 import { bind } from '../arbor/bind.ts'
 import { intestinalBed } from '../gut/mesentery.ts'
 import { Vector3, type Mesh,type Box3 } from 'three'
-import pelvic from '../../../../data/parameters/iliac.json' with {type:'json'}
-import viscera from '../../../../data/parameters/viscera.json' with {type:'json'}
 import { pulmonaryRoutes,type PulmonaryRoutes } from './lobes.ts'
 import { divide,refine } from './iliac.ts'
 import { models } from '../../simulation/circulation.ts'
 import { walls,wallAt, type Station } from './walls.ts'
-import female from '../../../../data/parameters/vessels/anatomy-female.json' with { type: 'json' }
-import male from '../../../../data/parameters/vessels/anatomy-male.json' with { type: 'json' }
-import overviewFemale from '../../../../data/parameters/vessels/overview-female.json' with { type: 'json' }
-import overviewMale from '../../../../data/parameters/vessels/overview-male.json' with { type: 'json' }
-import playbackFemale from '../../../../data/parameters/vessels/female.json' with { type: 'json' }
-import playbackMale from '../../../../data/parameters/vessels/male.json' with { type: 'json' }
-
-const registrations: Record<string,typeof female> = {
-  'anatomy-female':female, 'anatomy-male':male, 'overview-female':overviewFemale,
-  'overview-male':overviewMale, female:playbackFemale, male:playbackMale,
-}
+import { archive } from '#data'
 
 function attachment(mesh: Mesh, facet: number, u: number, v: number) {
   const geometry = mesh.geometry
@@ -90,7 +78,7 @@ export function column(stations: Station[]) {
 export type VascularModel = ReturnType<typeof connect>
 
 export function backbone(id:string,parts:Map<string,Mesh>) {
-  const records:typeof female = parts.get('aorta')?.geometry.userData.anchors ?? registrations[id]
+  const records:typeof archive.vessels[string] = parts.get('aorta')?.geometry.userData.anchors ?? archive.vessels[id]
   if(!records)throw Error('Missing vascular registration for '+id)
   return records.map(({from,to,names,rings,native},index) => {
     if(native.length+1!==rings.length)throw Error('Invalid vascular binding '+id+' '+from)
@@ -118,12 +106,12 @@ export function connect(id:string,parts:Map<string,Mesh>,bounds?:Map<string,Box3
   const circuit=models[body]
   const film=!id.includes('-')
   const key=film?body:`anatomy-${body}` as const
-  const prior=circuit.slice(0,pelvic.volumes[body].length)
-  const major=divide(backbone(id,parts),prior,pelvic.set[key],film)
-  const channels=refine(major,circuit,viscera.set[key],film)
+  const route=archive.routes[key]
+  const major=divide(backbone(id,parts),circuit.slice(0,route.prior),route.pelvic,film)
+  const channels=refine(major,circuit,route.viscera,film)
   const branches=channels.map((line,i)=>{
     const edge=circuit[i],lumen=column(line.stations)
-    if(!film&&Math.abs(lumen.volumeMl-viscera.volumes[body][i])>.005)
+    if(!film&&Math.abs(lumen.volumeMl-route.volumes[i])>.005)
       throw Error('Outdated circulation fit for '+edge.name)
     return {...line,...edge,...lumen}
   })

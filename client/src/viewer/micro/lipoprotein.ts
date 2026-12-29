@@ -1,11 +1,12 @@
 import { SphereGeometry,type WebGLRenderer,type WebGLRenderTarget } from 'three'
 import type { Frame } from '#player'
-import backbone from '../../../../data/parameters/lipoprotein.json' with {type:'json'}
+import { archive } from '#data'
 import { scatter } from '../flow/particles.ts'
 import { point,slide } from './slide.ts'
 import { ease } from '../atlas/journey.ts'
 
 export function lipoprotein(){
+  const backbone = archive.structures.lipoprotein!
   const s=slide(0x090e1c)
   const surface=s.membrane(0x3489a7,.49,1,.47)
   const path=backbone.trace.map(p=>point(...p))

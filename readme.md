@@ -59,7 +59,7 @@ Run the following commands in `client/`. The MongoDB integration suite requires 
 
 | Command in `client/` | Result |
 |---|---|
-| `npm run dev` | Run Vite on `http://127.0.0.1:5173` and forward API requests to Axum. Rebuild after changing the Rust engine or source geometry. |
+| `npm run dev` | Run Vite on `http://127.0.0.1:5173` and forward API requests to Axum. Restart after changing scientific data, the Rust engine or source geometry. |
 | `npm run build` | Compile the engine to WebAssembly, verify the models and create the web release in `dist/`. |
 | `npm run serve` | Run Axum on `http://127.0.0.1:8787` with the site from `dist/`. |
 | `npm run typecheck` | Check strict TypeScript, React components, build scripts and tests. |
@@ -70,7 +70,7 @@ Run the following commands in `client/`. The MongoDB integration suite requires 
 | `npm run test:anatomy` | Check fitted stomach and organ surfaces throughout filling. |
 | `npm run catalog` | Compare both public event indexes and the project tree with the current files. Add `-- --write` to regenerate those sections. |
 | `npm run check` | Build and run the client, catalog, anatomical, sync and Rust verification suites. |
-| `npm run bench` | Measure seeking and asset decoding after a build. |
+| `npm run bench` | Measure total JavaScript size, event downloads, seeking and asset decoding after a build. |
 
 On macOS, run `npm run test:browser` after building. It serves `dist/` on a temporary local port and opens an isolated WebKit window. The test supplies structured assistant responses locally, so it consumes no inference credits. Use `npm run test:browser -- --frames` for visual checks. Add `--male` and `--phone` to inspect the other reference in a narrow viewport. A resized browser covers layout only. Repeat on physical phones before setting a mobile performance claim.
 

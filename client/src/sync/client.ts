@@ -11,6 +11,7 @@ interface Connection {
 }
 export interface SyncOptions {
   key?: string
+  prepare?: (data: Snapshot, signal: AbortSignal) => Promise<void>
   beforePull?: () => void
   onPull?: (data: Snapshot | null) => void
 }
@@ -60,7 +61,7 @@ async function exchange({ url, code, signal, paired }: Connection, local: Local)
   return { record, accepted: !!push && response.ok }
 }
 
-export function createSync({ key, beforePull, onPull }: SyncOptions = {}) {
+export function createSync({ key, prepare, beforePull, onPull }: SyncOptions = {}) {
   const store = openStorage(key)
   let connection: Connection | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -158,9 +159,16 @@ export function createSync({ key, beforePull, onPull }: SyncOptions = {}) {
       error = null
       delay = 1000
       try {
+        const { record, accepted } = result
+        if (prepare && !accepted && record.snapshot && (!sent.account || sent.account === record.account) &&
+          record.revision > sent.revision && JSON.stringify(record.snapshot) !== JSON.stringify(store.state.snapshot)) {
+          await prepare(record.snapshot, active.signal)
+          if (connection !== active) return
+          if (!store.current() || store.fault) { error = 'check-storage'; return }
+        }
         reconcile(sent, result)
       } catch {
-        error = 'player-rejected'
+        if (connection === active) error = 'player-rejected'
         return
       }
       if (error || conflict) return

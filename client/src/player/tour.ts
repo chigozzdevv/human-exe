@@ -67,9 +67,12 @@ export function createTour(entry: CatalogEntry, spec: TourSpec, version:1|2|3|4=
     return {cut:timeline(shots,seconds),edition}
   }
   const direct=(options:Direction,peak?:number)=>edit(options,peak).cut
+  let specimens: ReturnType<typeof structures> | undefined
   return Object.freeze({
     id: entry.id, name: tour.title, aliases: entry.aliases, route: entry.route,
-    specimens:version===4?structures(tour.solutes,undefined,Object.values(directedSites)):undefined,
+    get specimens() {
+      if (version === 4) return specimens ??= structures(tour.solutes, undefined, Object.values(directedSites))
+    },
     solutes:version===4?tour.solutes:undefined,
     references: tour.references, signals: tour.signals, chapters: tour.chapters,
     focuses: tour.focuses, replayThrough: tour.replayThrough,

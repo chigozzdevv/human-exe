@@ -1,14 +1,8 @@
-function relative(files: Record<string, unknown>, folder: string): Record<string, unknown> {
-  const prefix = '../../../data/' + folder + '/'
-  return Object.fromEntries(Object.entries(files).map(([file, value]) => [file.slice(prefix.length), value]))
-}
+import index from '../../assets/datasets.json' with { type: 'json' }
+import { loadDataset } from '../config.ts'
+import { openArchive } from './archive.ts'
 
-export const definitions = relative(import.meta.glob('../../../data/events/**/*.json', {
-  eager: true, import: 'default',
-}), 'events')
-export const recordings = relative(import.meta.glob('../../../data/recordings/**/*.json', {
-  eager: true, import: 'default',
-}), 'recordings')
-export const transports = relative(import.meta.glob('../../../data/transport/**/*.json', {
-  eager: true, import: 'default',
-}), 'transport')
+export const definitions: Record<string, unknown> = index.definitions
+export const changes = index.changes
+export const archive = openArchive(index, loadDataset)
+export const { recordings, transports } = archive

@@ -1,4 +1,5 @@
 import { config, loadPack } from '../config.ts'
+import { archive } from '#data'
 import type { Material } from 'three'
 import { BufferGeometry, BufferAttribute, Group, Mesh } from 'three'
 import manifest from '../../assets/geometry.json' with { type: 'json' }
@@ -29,7 +30,10 @@ export function decode(text: string): Uint8Array<ArrayBuffer> {
 }
 
 export async function loadGeometry(id: string, signal?: AbortSignal) {
-  const packed = await loadPack(id, geometryPacks[id].sha256, (await config).assets, signal)
+  const [packed] = await Promise.all([
+    loadPack(id, geometryPacks[id].sha256, (await config).assets, signal),
+    id === 'female' || id === 'male' ? archive.load?.('vessels-' + id, signal) : undefined,
+  ])
   return unpack(id, packed)
 }
 

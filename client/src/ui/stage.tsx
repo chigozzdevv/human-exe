@@ -44,8 +44,9 @@ function mountScene() {
     timeout=window.setTimeout(()=>{
       recovering=false
       unavailable='Graphics interrupted. Measurements remain available.'
-      state().player.clock.pause()
-      update({graphics:false,frame:state().player.current()})
+      const { player } = state()
+      player?.clock.pause()
+      update({graphics:false,frame:player?.current()})
       draw()
     },8000)
   }
@@ -63,20 +64,19 @@ function mountScene() {
   ui.scene.addEventListener('webglcontextrestored',restored)
   function touring() {
     const {player,frame,mode} = state()
-    return mode === 'readings' && !!(player.event.journey || player.event.depiction) && !frame.chart
+    return mode === 'readings' && !!player && !!(player.event.journey || player.event.depiction) && !frame.chart
   }
-  const detach = controls(ui.scene, () => state().player, redraw, () => state().mode === 'readings', p => touring() ? undefined : stage?.subjectAt(p))
+  const detach = controls(ui.scene, () => state().player!, redraw, () => state().mode === 'readings', p => touring() ? undefined : stage?.subjectAt(p))
   function draw() {
     if(recovering)return
-    const { player, mode, frame } = state()
-    const watching = mode === 'readings'
-    if (!watching) {
+    const { player, mode, frame, body, exploring } = state()
+    if (mode !== 'readings' || !player) {
       ui.scene.hidden = !atlas
       ui.scene.style.visibility = ''
       ui.chart.hidden = ui.view.hidden = ui['stage-bottom'].hidden = true
       ui.notice.textContent = atlas ? '' : unavailable
-      atlas?.show(frame.body, state().exploring ? player.event.journey?.sample(frame) : undefined,undefined,
-        state().exploring ? player.event.depiction?.sample(frame) : undefined)
+      atlas?.show(body, exploring && player ? player.event.journey?.sample(frame) : undefined,undefined,
+        exploring && player ? player.event.depiction?.sample(frame) : undefined)
       return
     }
     if (atlas && touring()) {
@@ -121,15 +121,15 @@ function mountScene() {
     }
   }
   function anticipate() {
-    const { mode, exploring, preview, frame } = state()
+    const { mode, exploring, preview, body } = state()
     const { connection } = navigator as Navigator & { connection?: { saveData?: boolean, effectiveType?: string } }
-    const enabled = mode === 'choose' && !exploring && preview?.body === frame.body &&
+    const enabled = mode === 'choose' && !exploring && preview?.body === body &&
       !connection?.saveData && !connection?.effectiveType?.includes('2g')
     atlas?.anticipate(prepareRun(enabled ? preview : undefined))
   }
   const unsubscribe = useHuman.subscribe((s, prev) => {
-    if (s.frame !== prev.frame || s.mode !== prev.mode) draw()
-    if (s.preview !== prev.preview || s.mode !== prev.mode || s.exploring !== prev.exploring || s.frame.body !== prev.frame.body) anticipate()
+    if (s.frame !== prev.frame || s.mode !== prev.mode || s.body !== prev.body) draw()
+    if (s.preview !== prev.preview || s.mode !== prev.mode || s.exploring !== prev.exploring || s.body !== prev.body) anticipate()
   })
   draw()
   anticipate()
@@ -137,7 +137,7 @@ function mountScene() {
     table() {
       act(p => p.clock.pause(), false)
       const { player, frame } = state()
-      chart.showTable(frame, player.event.signals)
+      if (player) chart.showTable(frame, player.event.signals)
     },
     dispose() {
       unsubscribe()
@@ -151,7 +151,7 @@ function mountScene() {
 }
 
 function PlaybackZoom() {
-  const visible = useHuman(s => s.mode === 'readings' && s.graphics && !s.frame.chart && !!(s.player.event.subject || s.player.event.depiction))
+  const visible = useHuman(s => s.mode === 'readings' && s.graphics && !!s.player && !s.frame.chart && !!(s.player.event.subject || s.player.event.depiction))
   return visible ? <Zoom /> : null
 }
 

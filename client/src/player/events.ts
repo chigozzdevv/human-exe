@@ -1,4 +1,4 @@
-import { definitions, recordings } from '#data'
+import { archive, definitions, recordings } from '#data'
 import { recording, type RecordedRun } from '#simulation'
 import { rhythm } from '../simulation/rhythm.ts'
 import { exposure } from '../simulation/exposure/index.ts'
@@ -20,9 +20,9 @@ import { recordedRange } from './replay.ts'
 import { slowMotion } from '../simulation/molecular/timing.ts'
 export type * from './experience.ts'
 
-export const { library, find } = register(definitions, recordings)
+export const { library, catalog, find, prepareEvent } = register(definitions, recordings, archive.load)
 const tours = new Map<string, ReturnType<typeof createTour>>()
-for (const entry of library.values()) {
+for (const entry of catalog.values()) {
   const definition = find(entry.id)
   if (definition.kind === 'directed') tours.set(entry.id, createTour(entry, definition))
 }
@@ -34,19 +34,6 @@ export function directed(id: string) {
 }
 
 export const workloads = Array.from(tours.values()).map(t=>t.journey.warm).filter(v=>v!=null)
-
-export function initialRun() {
-  for (const entry of library.values()) {
-    if (find(entry.id).kind !== 'recorded') continue
-    const event = resolve(entry.id)
-    return { event, plan: { body:'female' as const, event:event.id, route:event.route, seconds:30,
-      selection:event.selection,horizon:entry.tracks[event.selection??0].time.at(-1)! } }
-  }
-  const event = tours.values().next().value
-  if (!event) throw RangeError('No available events')
-  return { event, plan: { body:'female' as const, event:event.id, route:event.route, seconds:30,
-    horizon:event.parameters.defaultMinutes,halfLife:event.parameters.default } }
-}
 
 function boundary(run: RecordedRun, cue?: Cue) {
   if (!cue || (cue.scenario && cue.scenario !== run.track.scenario)) return

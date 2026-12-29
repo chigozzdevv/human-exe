@@ -1,8 +1,8 @@
 import { create } from 'zustand'
 import { execute, type Intent } from '#assistant'
-import { initialRun } from '#events'
+import { prepareEvent } from '#events'
 import { sceneAt } from '../player/place.ts'
-import { session, type Body, type Frame, type Plan, type Player, type Snapshot } from '#player'
+import type { Body, Frame, Plan, Player, Snapshot } from '#player'
 import { tourDepth } from '../viewer/atlas/journey.ts'
 import { inspect, level, selectSystem, toDepth, view } from '../viewer/atlas/state.ts'
 import { bindSync } from '#sync'
@@ -10,15 +10,15 @@ import { config } from '../config.ts'
 import { openRun, warmModels } from './prepare.ts'
 import type { Mode } from './elements.ts'
 
-type State = {
+type Session = { player: Player, frame: Frame }
+type State = (Session | { player?: undefined, frame?: undefined }) & {
+  body: Body
   mode: Mode
   exploring: boolean
   details: boolean
   submitted: string
   prompt: string
   preview?: Plan
-  player: Player
-  frame: Frame
   asking: boolean
   answer: string
   graphics: boolean
@@ -26,14 +26,12 @@ type State = {
   sync: boolean
 }
 
-const initial = initialRun()
-const player = session(initial.event,initial.plan)
 export const useHuman = create<State>(() => ({
-  submitted:'', details: false, player, frame: player.current(), mode: 'choose', exploring: false, asking: false, answer: '', graphics: false,
+  body:'female', submitted:'', details: false, mode: 'choose', exploring: false, asking: false, answer: '', graphics: false,
   assistant: false, sync: false, prompt: '',
 }))
 export function cinematic(s: State) {
-  return s.mode === 'readings' && s.graphics && !s.frame.chart && !!(s.player.event.subject || s.player.event.depiction)
+  return s.mode === 'readings' && s.graphics && !!s.player && !s.frame.chart && !!(s.player.event.subject || s.player.event.depiction)
 }
 export const state = useHuman.getState
 export const update = useHuman.setState
@@ -45,6 +43,7 @@ export function redraw() {
     scheduled = 0
     const viewer = state()
     const { player, mode } = viewer
+    if (!player) return
     const guided = cinematic(viewer) && !!(player.event.journey || player.event.depiction)
     if(guided&&(view().buffering||view().rejoining||view().error))player.clock.defer(now)
     else if(guided)player.clock.advance(now)
@@ -58,13 +57,16 @@ export function redraw() {
 
 export function act<T>(change: (p: Player) => T, clear = true) {
   const { player } = state()
+  if (!player) return
   const result = change(player)
-  update({ frame: player.current(), ...(clear ? { answer: '' } : {}) })
+  const frame = player.current()
+  update({ frame, body: frame.body, ...(clear ? { answer: '' } : {}) })
   redraw()
   return result
 }
 
 export function choose(body: Body) {
+  if (!state().player) return update({ body, answer: '' })
   act(p => { p.reference(body); p.reset() })
 }
 
@@ -78,6 +80,7 @@ const localSites=new Map(Object.entries({
 
 export function explore() {
   const { player, mode, exploring } = state()
+  if (!player) return
   if (mode === 'readings') {
     player.clock.pause()
     const { event } = player
@@ -103,6 +106,7 @@ export function explore() {
 
 export function edit() {
   const { player, mode: current } = state()
+  if (!player) return
   player.clock.pause()
   if (current === 'readings') sync?.capture()
   player.seek(0)
@@ -122,7 +126,8 @@ export function start(plan: Plan, saved?: Snapshot, travel?: Intent) {
     ? event.name + ' for ' + plan.horizon + ' min in ' + plan.seconds + ' s' + (plan.focus ? ' focus on ' + plan.focus : '')
     : event.name + ' in ' + plan.seconds + ' s' + (plan.focus ? ' focus on ' + plan.focus : '')
   if (view().scale !== 'body' || view().system !== 'all' || view().focus || view().head) selectSystem('all')
-  update({ player, frame: player.current(), exploring: false, details:false, asking: false, answer: '', mode: 'readings', submitted:prompt, prompt:'', preview:undefined })
+  const frame = player.current()
+  update({ body: frame.body, player, frame, exploring: false, details:false, asking: false, answer: '', mode: 'readings', submitted:prompt, prompt:'', preview:undefined })
   if (!saved) sync?.capture()
   redraw()
 }
@@ -130,18 +135,23 @@ export function start(plan: Plan, saved?: Snapshot, travel?: Intent) {
 export function bind() {
   const stop=warmModels()
   sync = bindSync({
-    read: () => state().mode === 'readings' ? state().player.snapshot() : null,
+    read: () => state().mode === 'readings' ? state().player?.snapshot() ?? null : null,
+    prepare: (snapshot, signal) => prepareEvent(snapshot.plan.event, signal),
     restore: snapshot => { start(snapshot.plan, snapshot) },
-    reset: () => { state().player.clock.pause(); update({ mode: 'choose', exploring: false, asking: false }); redraw() },
+    reset: () => { state().player?.clock.pause(); update({ mode: 'choose', exploring: false, asking: false }); redraw() },
   })
   void config.then(({ assistant, sync }) => update({ assistant, sync }))
+  const unsubscribe = useHuman.subscribe((current, previous) => {
+    if (current.body !== previous.body || current.prompt !== previous.prompt) sync?.cancelRestore()
+  })
   const visibility = () => {
-    if (document.hidden) state().player.clock.pause()
+    if (document.hidden) state().player?.clock.pause()
     redraw()
   }
   document.addEventListener('visibilitychange', visibility)
   redraw()
   return () => {
+    unsubscribe()
     stop?.()
     sync?.destroy()
     document.removeEventListener('visibilitychange', visibility)

@@ -7,10 +7,9 @@ import { MarkedInput } from './marked.tsx'
 function Questions() {
   const player = useHuman(s => s.player)
   const asking = useHuman(s => s.asking && s.mode === 'readings' && (s.details || !cinematic(s)))
-  const view = useHuman(s => s.frame.view)
+  const view = useHuman(s => s.frame?.view ?? '')
   const [detail, select] = useState(view)
   const { input, prompt, spans, change, submit, loading, answer, entry, selection, choose } = useChat(asking)
-  const views = Object.entries(player.event.views)
   useEffect(() => { select(view) }, [view])
   useEffect(() => {
     if (asking) input.current?.focus({ preventScroll: true })
@@ -23,6 +22,8 @@ function Questions() {
     return () => cancelAnimationFrame(id)
   }, [asking, answer])
 
+  if (!player) return null
+  const views = Object.entries(player.event.views)
   return <>
     <div className="row">
       <button id="inspect" onClick={() => { act(p => p.bookmark()); update({ asking: true }); input.current?.focus() }}>Inspect &amp; ask</button>
@@ -55,7 +56,9 @@ function Questions() {
 
 const number = (value?: number | null) => value == null ? 'Unavailable' : String(+value.toPrecision(6))
 function Chapters() {
-  const { player, frame:{shot} } = useHuman()
+  const { player, frame } = useHuman()
+  if (!player) return null
+  const { shot } = frame
   const chapters = Object.entries(player.event.chapters).filter(([key]) => player.cut.intervals.some(s => s.id === key))
   return <div id="chapters" className="row" role="group" aria-label="Replay chapter">
       {chapters.map(([key, title]) => <button key={key} data-chapter={key} aria-label={'Replay ' + title}
@@ -68,6 +71,7 @@ function Chapters() {
 
 export function Readings() {
   const { player, frame, mode, graphics } = useHuman()
+  if (!player) return null
   const { event } = player
   const { run, signal, values, comparison } = frame
   const [title, caption] = event.views[frame.view]
@@ -111,14 +115,14 @@ function clock(minutes: number, compact = false) {
   return [h, m, s].map(pad).join(':')
 }
 export function step(e: KeyboardEvent<HTMLInputElement>) {
-  if (!state().player.event.track || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return
+  if (!state().player?.event.track || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return
   e.preventDefault()
   act(p => p.step(e.key === 'ArrowLeft' ? -1 : 1))
 }
 
 export function PlaybackButton({ compact }: { compact: boolean }) {
   const action = useHuman(({ frame, player }) =>
-    frame.playing ? 'Pause' : frame.film === player.cut.seconds ? 'Restart' : 'Play')
+    frame?.playing ? 'Pause' : frame && frame.film === player.cut.seconds ? 'Restart' : 'Play')
   function toggle() {
     if (state().exploring) update({mode:'readings', exploring:false})
     act(p => p.clock.playing ? p.clock.pause() : p.play(performance.now()))
@@ -133,6 +137,7 @@ export function PlaybackButton({ compact }: { compact: boolean }) {
 
 export function Transport({ onChat }: { onChat?: () => void }) {
   const { player, frame } = useHuman()
+  if (!player) return null
   const compact = !!onChat
   const { film, shot, minutes, run } = frame
   const time = run.track ? +frame.source.toFixed(3) + ' ' + run.unit : clock(minutes)

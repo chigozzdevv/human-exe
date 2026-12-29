@@ -1,10 +1,8 @@
 import type { Reference } from './reference.ts'
 import type { Selection } from './program.ts'
 import branches from '../../../../data/parameters/molecular/branches.json' with {type:'json'}
-import compounds from '../../../../data/parameters/molecular/compounds.json' with {type:'json'}
 import matches from '../../../../data/parameters/molecular/matches.json' with {type:'json'}
-import proteins from '../../../../data/parameters/molecular/proteins.json' with {type:'json'}
-import scenes from '../../../../data/parameters/molecular/scenes.json' with {type:'json'}
+import { archive } from '#data'
 
 export interface Structure {
   name:string
@@ -69,9 +67,9 @@ function lookup<T>(collection:Record<string,T>,key:string):T {
   return collection[key]
 }
 export function correspondence(a:string,b:string){return lookup<number[][]>(matches,a+'/'+b)}
-export function compound(key:string){return lookup<Compound>(compounds,key)}
-export function protein(id:string){return lookup<Protein>(proteins,id)}
-export function scene(name:string){return lookup<Scene>(scenes as Record<string,Scene>,name)}
+export function compound(key:string){return lookup(archive.compounds,key)}
+export function protein(id:string){return lookup(archive.proteins,id)}
+export function scene(name:string){return lookup(archive.scenes,name)}
 
 export function residue(model:Protein,omitLigand=false){
   if(!model.landmark||model.count&&!omitLigand)return

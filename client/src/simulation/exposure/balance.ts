@@ -1,4 +1,4 @@
-import disposition from '../../../../data/parameters/disposition.json' with {type:'json'}
+import { archive } from '#data'
 import type { RecordedRun } from '../types.ts'
 
 export interface Balance {
@@ -10,8 +10,8 @@ export interface Balance {
 }
 
 export function budget(tag:string|undefined,run:RecordedRun,released?:number[]) {
-  if(!tag||!Object.hasOwn(disposition,tag))return
-  const rows:number[][]=disposition[tag as keyof typeof disposition]
+  if(!tag||!Object.hasOwn(archive.disposition,tag))return
+  const rows:number[][]=archive.disposition[tag]
   const {time}=run
   if(!released||rows.length!==time.length||run.clock!=='hours')throw RangeError('Unmatched disposition '+tag)
   const rate=rows.slice(1).map((row,i)=>Math.max(0,(row[1]-rows[i][1])/(time[i+1]-time[i])))

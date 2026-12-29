@@ -1,8 +1,9 @@
 import type { Snapshot } from '#player'
-import { createSync } from './client.ts'
+import { createSync, type SyncOptions } from './client.ts'
 
 interface Binding {
   key?: string
+  prepare?: SyncOptions['prepare']
   read(): Snapshot | null
   restore(saved: Snapshot): void
   reset?(): void
@@ -12,13 +13,15 @@ declare global {
   interface Window { humanSync?: ReturnType<typeof bindSync> }
 }
 
-export function bindSync({ read, restore, reset, key }: Binding) {
+export function bindSync({ read, restore, reset, prepare, key }: Binding) {
   let timer: ReturnType<typeof setTimeout> | undefined, next = 0
   let ignored: string | null = null, error: string | null = null
   const listeners = new AbortController()
-  const sync = createSync({ key, beforePull, onPull: apply })
+  const initial = new AbortController()
+  const sync = createSync({ key, prepare, beforePull, onPull: apply })
 
   function apply(snapshot: Snapshot | null) {
+    initial.abort()
     if (snapshot) restore(snapshot)
     else reset?.()
     ignored = snapshot ? null : JSON.stringify(read())
@@ -32,6 +35,7 @@ export function bindSync({ read, restore, reset, key }: Binding) {
     try {
       const snapshot = read()
       if (snapshot && (!ignored || JSON.stringify(snapshot) !== ignored)) {
+        initial.abort()
         ignored = null
         sync.save(snapshot)
         error = null
@@ -57,6 +61,7 @@ export function bindSync({ read, restore, reset, key }: Binding) {
   }
 
   function destroy() {
+    initial.abort()
     capture()
     listeners.abort()
     sync.disconnect()
@@ -72,6 +77,7 @@ export function bindSync({ read, restore, reset, key }: Binding) {
 
   const api = {
     ...sync, checkpoint, capture, destroy,
+    cancelRestore: () => initial.abort(),
     status: () => ({ ...sync.status(), player: error }),
     clear() { clear(sync.clear) },
     forget() { clear(sync.forget) },
@@ -92,7 +98,14 @@ export function bindSync({ read, restore, reset, key }: Binding) {
   }
   try {
     const snapshot = sync.load()
-    if (snapshot) apply(snapshot)
+    if (snapshot && prepare) {
+      void prepare(snapshot, initial.signal).then(() => {
+        if (initial.signal.aborted || read()) return
+        try { apply(snapshot) } catch { error = 'restore-failed' }
+      }).catch(() => {
+        if (!initial.signal.aborted) error = 'restore-failed'
+      })
+    } else if (snapshot) apply(snapshot)
   } catch {
     error = 'restore-failed'
   }

@@ -1,4 +1,4 @@
-import inputs from '../../../../data/parameters/delivery.json' with {type:'json'}
+import { archive } from '#data'
 import type { Frame } from '#player'
 import type { Field,RecordedRun } from '../types.ts'
 import { inventory } from './amounts.ts'
@@ -43,8 +43,8 @@ export function trace(run:RecordedRun,s:Pathway,id:string,index:number) {
   const {time,start,clock,track}=run
   const unit=secondsPerUnit(run)
   const tag=s.release
-  if(tag&&(!Object.hasOwn(inputs,tag)||tag!==id+'/'+index||clock!=='hours'))throw Error('Delivery mismatch '+id)
-  const released=tag?inputs[tag as keyof typeof inputs]:undefined
+  if(tag&&(!Object.hasOwn(archive.delivery,tag)||tag!==id+'/'+index||clock!=='hours'))throw Error('Delivery mismatch '+id)
+  const released=tag?archive.delivery[tag]:undefined
   if(released&&(released.length!==time.length||released[0]!==0||
     released.some((n,i)=>!(n>=0&&n<=1)||i&&n<released[i-1])))throw Error('Invalid central input for '+id)
   const amounts=inventory(id+'/'+index,run)

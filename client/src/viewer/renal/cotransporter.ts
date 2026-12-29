@@ -1,5 +1,5 @@
 import { SphereGeometry,Vector3,type WebGLRenderer,type WebGLRenderTarget } from 'three'
-import record from '../../../../data/parameters/nkcc2.json' with {type:'json'}
+import { archive } from '#data'
 import { fraction,particles } from '../flow/particles.ts'
 import { angstrom } from '../micro/apical.ts'
 import { bilayer } from '../micro/bilayer.ts'
@@ -8,6 +8,7 @@ import { slide } from '../micro/slide.ts'
 import type { CarrierMount } from './carrier.ts'
 
 export function nkcc2() {
+  const record = archive.structures.nkcc2!
   const {atoms,scale,ids}=record
   const radius=[1.7,1.55,1.52,1.8]
   const points=Array.from({length:atoms.length/4},(_,i)=>{

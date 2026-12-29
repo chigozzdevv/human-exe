@@ -436,7 +436,9 @@ Use the same anatomical identifiers for a site, the structure to inspect and its
 
 ### Execution and failure handling
 
-A local run needs no account. The [intake solver](client/src/simulation/kinetics.ts) reads WebAssembly results into a separate array before the next call can overwrite them. An optional worker prepares common inputs. Misses use the same solver synchronously. Fixed recordings retain their time grid. Malformed inputs, incomplete tables, unsupported routes and incompatible saved states must fail explicitly.
+A local run needs no account. The body opens with the event catalogue and the selected reference anatomy. The [dataset builder](client/scripts/datasets.ts) groups recordings, transport tables, molecules and binding sites by the events that use them. The [loader](client/src/simulation/archive.ts) verifies each file against its SHA-256 digest and publishes a complete set before opening or restoring a run. Shared structures stay available for subsequent selections. Cancelling a request leaves the active run intact.
+
+The [intake solver](client/src/simulation/kinetics.ts) reads WebAssembly results into a separate array before the next call can overwrite them. An optional [worker](client/src/simulation/worker.ts) receives the compiled module and prepares common inputs in its own memory. Misses use the same solver synchronously. Fixed recordings retain their time grid. Malformed inputs, incomplete tables, unsupported routes and incompatible saved states must fail explicitly.
 
 The [stage](client/src/ui/stage.tsx) can prepare a validated plan while the viewer chooses a preparation. The submitted run can reuse that work when the plan matches. Data saver and detected 2G connections disable advance loading. The player prepares the route's required anatomy and materials before motion begins. Switching bodies cancels outstanding anatomy transfers for the previous selection.
 

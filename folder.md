@@ -229,6 +229,7 @@ Human.exe/
 │   │   ├── compare.ts
 │   │   ├── cotransporter.ts
 │   │   ├── data.ts
+│   │   ├── datasets.ts
 │   │   ├── engine.ts
 │   │   ├── glb.ts
 │   │   ├── glomerulus.ts
@@ -320,6 +321,7 @@ Human.exe/
 │   │   │   │   ├── solution.ts
 │   │   │   │   └── timing.ts
 │   │   │   ├── activity.ts
+│   │   │   ├── archive.ts
 │   │   │   ├── branches.ts
 │   │   │   ├── circulation.ts
 │   │   │   ├── data.ts
@@ -686,6 +688,7 @@ Human.exe/
 │   │   │   └── scene.test.ts
 │   │   ├── player/
 │   │   │   ├── clock.test.ts
+│   │   │   ├── datasets.test.ts
 │   │   │   ├── events.test.ts
 │   │   │   ├── exposure.test.ts
 │   │   │   ├── focus.test.ts
@@ -1605,11 +1608,11 @@ A run is a selectable protocol or preparation. The definition and input columns 
 ## Locating shared files
 
 - [Molecular scenes](data/parameters/molecular/scenes.json) identify references, compounds, cellular environments and evidence. Each [event](data/events/) chooses its own locations and signal keys.
-- [Source manifests](studio/assets/bindings/) feed the [structure importer](client/scripts/molecules/). The prepared [molecular library](data/parameters/molecular/) ships with the app.
+- [Source manifests](studio/assets/bindings/) feed the [structure importer](client/scripts/molecules/). The [dataset builder](client/scripts/datasets.ts) packages the [molecular library](data/parameters/molecular/) with the measurements and structures used by each event. The [loader](client/src/simulation/archive.ts) shares files across selections.
 - [Molecular playback](client/src/simulation/molecular/) applies the selected event clock. The [viewer](client/src/viewer/molecular/) renders the structural comparison, membrane, reaction, solvent or individual structure.
 - [Question handling](client/src/assistant/molecular.ts) identifies structures and contacts. [Sample requests](client/src/assistant/solution.ts) use the active preparation's concentrations.
 
 - The client registers event IDs and validates playback choices in [catalog.ts](client/src/player/catalog.ts). The [event resolver](client/src/player/events.ts) selects a run. The [intent catalogue](client/scripts/intents.ts) exports available actions and per-body routes to `dist/intents.json`. The [server](server/src/assistant/catalog.rs) checks its event IDs against the [server build](server/build.rs).
 - [Body landmarks](client/src/viewer/atlas/assets.ts) and the [vessel graph](client/src/viewer/flow/routes.ts) apply to every event on the selected reference. [The Rust engine](engine/src/lib.rs) computes state independently of the camera.
-- The [asset preparation script](client/scripts/prepare.ts) creates `client/assets/` manifests, WebAssembly and compressed geometry plus versioned files in `client/public/models/`. The [production build](client/scripts/build.ts) writes the web app and release manifest to `client/dist/`. Cargo uses `target/`. These paths are reproducible outputs.
+- The [asset preparation script](client/scripts/prepare.ts) creates manifests, WebAssembly and compressed geometry in `client/assets/`. It writes versioned geometry to `client/public/models/` and data files to `client/public/assets/`. The [production build](client/scripts/build.ts) writes the web app and release manifest to `client/dist/`. Cargo uses `target/`. These paths are reproducible outputs.
 - [Regenerate the project tree and event indexes](client/scripts/catalog.ts) from `client/` with `npm run catalog -- --write`. Run `npm run catalog` to check them without writing.

@@ -1,4 +1,4 @@
-import { directed, find, library, resolve } from '#events'
+import { catalog, directed, find, library, resolve } from '#events'
 import type { Body, Player } from '#player'
 import { recordedRange, replayChapters } from '../player/replay.ts'
 import { anatomy } from '../viewer/atlas/request.ts'
@@ -58,7 +58,7 @@ export function suggestions(issue: Issue, body: Body, player?: Player): Option[]
     if (!label || value === issue.text) return
     choices.set(key, { key, label, value })
   }
-  const event = issue.event && library.has(issue.event) ? issue.event : player?.event.id
+  const event = issue.event && catalog.has(issue.event) ? issue.event : player?.event.id
   if (issue.kind === 'seconds') {
     for (const n of [10, 20, 30, 60, 90, 120]) add(String(n), n + ' seconds')
   } else if (issue.kind === 'minutes') {
@@ -93,8 +93,8 @@ export function suggestions(issue: Issue, body: Body, player?: Player): Option[]
     }
   }
   if (!choices.size) {
-    for (const [key, entry] of library) {
-      const definition = find(key)
+    for (const [key, entry] of catalog) {
+      const definition = entry.playback
       const name = definition.kind === 'directed' ? definition.title : entry.name
       add(key, name)
     }

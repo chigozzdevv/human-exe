@@ -1,7 +1,22 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { loadPack } from '../../src/config.ts'
+import { loadDataset, loadPack } from '../../src/config.ts'
+
+test('event data uses the app origin, shares transfers and rejects a corrupt response before retry', async t => {
+  const text = JSON.stringify({ recordings: { sample: [1.25, 3.75] } })
+  const hash = createHash('sha256').update(text).digest('hex')
+  const calls: string[] = []
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    calls.push(url)
+    return new Response(calls.length === 1 ? '{}' : text)
+  })
+  await assert.rejects(loadDataset(hash), /integrity/)
+  const pair = await Promise.all([loadDataset(hash), loadDataset(hash)])
+  assert.deepEqual(pair, [JSON.parse(text), JSON.parse(text)])
+  await assert.rejects(loadDataset(hash, AbortSignal.abort()), { name: 'AbortError' })
+  assert.deepEqual(calls, Array(2).fill('./assets/data-' + hash + '.json'))
+})
 
 test('R2 keys pin the exact version and a bad response falls back to a verified local copy', async t => {
   const bytes = new Uint8Array([1, 2, 3, 4])

@@ -1,5 +1,6 @@
 import type { Elements, InputId } from '../src/ui/elements.ts'
 import { checkLumen } from './graphics.ts'
+import datasets from '../assets/datasets.json' with { type: 'json' }
 import type { Decision, Intent } from '../src/assistant/intent.ts'
 import type { Scene } from '../src/assistant/scene.ts'
 
@@ -38,10 +39,24 @@ function set(id: InputId, value: number | string, action = 'input') {
   el(id).dispatchEvent(new Event(action, { bubbles: true }))
 }
 let pending: Decision | undefined
+const eventFiles = new Set(eventIds.flatMap(id => (datasets.groups as Record<string, string[]>)['event-' + id]))
+const requested = new Set<string>()
+let eventRequests = 0
+function checkDownloads() {
+  assert(requested.size === eventFiles.size, 'Missing event files')
+  assert(eventRequests === requested.size, 'Repeated event download')
+}
 const fetchAsset = window.fetch.bind(window)
 window.fetch = async (input, init) => {
   if (input === '/api/config') return Response.json({ assistant: true, assets: null, sync: false })
-  if (input !== '/api/assistant') return fetchAsset(input, init)
+  if (input !== '/api/assistant') {
+    const hash = String(input).match(/\/data-([a-f0-9]{64})\.json$/)?.[1]
+    if (hash && eventFiles.has(hash)) {
+      requested.add(hash)
+      eventRequests++
+    }
+    return fetchAsset(input, init)
+  }
   if (!pending) throw Error('Unexpected assistant request')
   const { prompt, scene } = JSON.parse(String(init?.body)) as { prompt: string, scene?: Scene }
   assert(prompt === el('prompt').value, 'Prompt changed before dispatch')
@@ -373,14 +388,33 @@ async function checkMolecules(){
       assert(time===el('seek').value,'Return from follow '+key)
       checkGraphics(key)
       runs++
-      if(runs%10===0)report('Inspected and replayed '+runs+' runs on '+body)
+      if(runs%5===0)report('Inspected and replayed '+runs+' runs on '+body+' through '+id)
     }
   }
   assert(isolated>0,'No bound atoms were isolated on '+body)
+  checkDownloads()
   report(JSON.stringify({body,runs,events:eventIds.length,isolated}))
   report('complete')
 }
+async function verifyRestore() {
+  const start = performance.now()
+  while (!document.getElementById('seek')) {
+    assert(performance.now() - start < 16000, 'Saved event did not reopen')
+    await next()
+  }
+  await ready()
+  const saved = window.humanSync?.load()
+  const reference = document.querySelectorAll('.body-picker button')[window.referenceMale ? 0 : 1]
+  assert(reference?.getAttribute('aria-pressed') === 'true', 'Picker lost the saved body')
+  assert(saved?.position.body === (window.referenceMale ? 'female' : 'male'), 'Changed body after reload')
+  assert(Number(el('seek').value) === 12.5 && el('play').textContent !== 'Pause', 'Lost the paused position')
+  checkGraphics('Restored event')
+  report('Verified saved body, time and paused playback after reload')
+  report('complete')
+}
+
 async function verify() {
+  if (sessionStorage.getItem('check-restore')) return verifyRestore()
   report(navigator.userAgent+' · '+document.visibilityState)
   report('Mounted '+Boolean(document.getElementById('prompt'))+' · '+window.innerWidth+'×'+window.innerHeight)
   for (let i = 0; i < 120 && !document.getElementById('prompt'); i++) await wait(25)
@@ -409,6 +443,7 @@ async function verify() {
   await wait(600)
   const gpu = !el('scene').hidden
   report('WebGL ' + gpu + ' · ' + el('scene').width + '×' + el('scene').height)
+  assert(requested.size === 0, 'Event data downloaded before selection')
   if(window.checkMolecules)return checkMolecules()
   if(window.webkit.messageHandlers.frame) return frames()
   if(gpu) {
@@ -438,7 +473,10 @@ async function verify() {
   assert(Math.abs(el('run').getBoundingClientRect().bottom - bottom) < 1, 'Stationary send button')
   await wait(360)
   assert(!document.querySelector('#choose .load, #seek'),'Prompt preparation started playback')
+  assert(requested.size === 0, 'Drafting and correcting a prompt fetched a simulation')
   await play('Coffee', 'coffee', 30, !gpu)
+  const coffee = datasets.groups['event-coffee']
+  assert(requested.size === coffee.length && coffee.every(hash => requested.has(hash)), 'Unexpected event files for coffee')
   await play('Exercise in 10 seconds', 'exercise', 10, !gpu)
   await play('Deep breathing in 10 seconds', 'breath', 10, !gpu)
   await play('Losartan in 10 seconds', 'losartan', 10, !gpu)
@@ -475,12 +513,23 @@ async function verify() {
     }
   }
   assert(runs===146,'All 146 runs')
+  checkDownloads()
   if(gpu){
     await passageCheck()
     await passageCheck(true)
     checkGraphics('Chat replay')
   }
   report(JSON.stringify({ catalog: eventIds.length, runs, signals }))
+  if (gpu) {
+    if (el('play').textContent === 'Pause') el('play').click()
+    set('seek', 12.5)
+    document.querySelectorAll<HTMLButtonElement>('.body-picker button')[1 - selected].click()
+    await next()
+    window.humanSync?.capture()
+    sessionStorage.setItem('check-restore', '1')
+    location.reload()
+    return
+  }
   report('complete')
 }
 addEventListener('error', e => report('failure ' + e.message))

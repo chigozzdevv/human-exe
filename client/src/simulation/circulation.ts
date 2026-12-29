@@ -1,12 +1,11 @@
 import type { Body } from '#player'
 import network from '../../../data/parameters/circulation.json' with { type: 'json' }
-import pelvic from '../../../data/parameters/iliac.json' with {type:'json'}
-import viscera from '../../../data/parameters/viscera.json' with {type:'json'}
+import { changes } from '#data'
 import { extend } from './branches.ts'
 import { engine } from './engine.ts'
 
 export const bloodVolume = Object.values(network.volumeMl).reduce((a, b) => a + b, 0)
-const networkEdges=extend(extend(network.edges,pelvic.changes),viscera.changes)
+const networkEdges=extend(network.edges,changes)
 const vessels = (body: Body) => networkEdges.map((edge, index) => {
   const ml = engine.blood_volume(index, Number(body === 'male'))
   if (!Number.isFinite(ml) || ml <= 0) throw Error('Missing vascular pool for ' + edge.name)

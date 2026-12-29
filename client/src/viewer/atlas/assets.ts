@@ -7,6 +7,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import manifest from '../../../assets/atlas.json' with { type: 'json' }
 import interiors from '../../../assets/interiors.json' with { type: 'json' }
 import { config, loadPack } from '../../config.ts'
+import { archive } from '#data'
 import { specimen,type Specimen } from '../micro/specimen.ts'
 import { fitCapillary } from '../flow/cortex.ts'
 import { batches } from '../batches.ts'
@@ -50,7 +51,8 @@ export async function loadAtlas(id:string,overview?:Anatomy,signal?:AbortSignal)
     throw error
   })
   const [data,scaffold,cortex]=await Promise.all([packBuffer(id,signal,overview),body ? shared : undefined,
-    id==='cortical'?specimen(packBuffer('neuropil',signal),packBuffer('cortex',signal),signal):undefined])
+    id==='cortical'?specimen(packBuffer('neuropil',signal),packBuffer('cortex',signal),signal):undefined,
+    body ? archive.load?.(id.replace('overview-', 'anatomy-'), signal) : undefined])
   try {
     const reuse=id.startsWith('overview-')?packs[id.replace('overview-','anatomy-')].shared:undefined
     const ranges=reuse&&retain(data,reuse)

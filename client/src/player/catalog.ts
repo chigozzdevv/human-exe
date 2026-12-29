@@ -3,6 +3,7 @@ import { compoundCredits,credits } from '../simulation/molecular/library.ts'
 import { meals } from '../simulation/food/kernel.ts'
 import { pairedTracks } from '../simulation/recording.ts'
 import { checkTrack, ibuprofen, type Track } from '#simulation'
+import type { Archive } from '../simulation/archive.ts'
 import type { Definition, Entry, EventFile, Playback } from './experience.ts'
 
 export interface Recordings {
@@ -55,6 +56,12 @@ function validate(id: string, options: Playback, tracks: Track[]) {
   }
 }
 
+export function bindingKeys(playback: Definition) {
+  if (playback.kind === 'directed') return Object.values(directedSites)
+  return [playback.binding, ...Object.values(playback.poses ?? {}), ...[playback.pathway].flat().map(p => p?.binding)]
+    .filter(key => key != null)
+}
+
 function bind(file: EventFile, recordings: Recordings): Entry {
   const { order, playback, ...entry } = file
   const { id } = entry
@@ -69,10 +76,7 @@ function bind(file: EventFile, recordings: Recordings): Entry {
   if (playback.kind === 'recorded') validate(id, playback, tracks)
   const sources=playback.kind==='recorded'&&playback.molecular?credits(playback.molecular):{}
   for(const solutes of [playback.solutes].flat())for(const k of Object.values(solutes??{}))compoundCredits(sources,k)
-  const bindings=playback.kind==='recorded'?
-    [playback.binding,...Object.values(playback.poses??{}),...[playback.pathway].flat().map(p=>p?.binding)]:
-    Object.values(directedSites)
-  for(const key of bindings){
+  for(const key of bindingKeys(playback)){
     const site=bindingSite(key)
     if(site?.compound)compoundCredits(sources,site.compound)
     const source=site?.plane?.source??site?.membrane?.source
@@ -81,21 +85,35 @@ function bind(file: EventFile, recordings: Recordings): Entry {
   return { ...entry,refs:{...entry.refs,...sources},tracks }
 }
 
-export function register(files: Record<string, unknown>, recordings: Recordings) {
+export function register(files: Record<string, unknown>, recordings: Recordings, load?: Archive['load']) {
   const entries = new Map<string, Entry>()
-  const definitions = new Map<string, Definition>()
+  const catalog = new Map<string, EventFile>()
   const rows = Object.values(files) as EventFile[]
   const end = Number.MAX_SAFE_INTEGER
   rows.sort((a, b) => (a.order ?? end) - (b.order ?? end) || a.id.localeCompare(b.id))
   for (const row of rows) {
-    if (definitions.has(row.id)) throw Error('Duplicate definition for ' + row.id)
-    entries.set(row.id, bind(row, recordings))
-    definitions.set(row.id, row.playback)
+    if (catalog.has(row.id)) throw Error('Duplicate definition for ' + row.id)
+    catalog.set(row.id, row)
+    if (!load) entries.set(row.id, bind(row, recordings))
   }
   function find(id: string): Definition {
-    const definition = definitions.get(id)
+    const definition = catalog.get(id)?.playback
     if (!definition) throw RangeError('Unknown event ' + id)
     return definition
   }
-  return { library: entries as ReadonlyMap<string, Entry>, find }
+  async function prepareEvent(id: string, signal?: AbortSignal) {
+    signal?.throwIfAborted()
+    const file = catalog.get(id)
+    if (!file) throw RangeError('Unknown event ' + id)
+    if (entries.has(id)) return
+    try {
+      await load?.('event-' + id, signal)
+      signal?.throwIfAborted()
+      if (!entries.has(id)) entries.set(id, bind(file, recordings))
+    } catch (cause) {
+      signal?.throwIfAborted()
+      throw Error('Couldn’t load this simulation. Please try again.', { cause })
+    }
+  }
+  return { library: entries as ReadonlyMap<string, Entry>, catalog: catalog as ReadonlyMap<string, EventFile>, find, prepareEvent }
 }

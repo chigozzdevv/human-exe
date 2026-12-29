@@ -84,14 +84,22 @@ async function transfer(path: string, sha256: string, base: string | null, owner
   }
 }
 
-export function loadPack(id: string, sha256: string, base: string | null, owner?: AbortSignal) {
+function load(path: string, sha256: string, base: string | null, owner?: AbortSignal) {
   const transfers: Transfers = owner ? pending.get(owner) ?? new Map() : shared
   if (owner) pending.set(owner, transfers)
-  const path = '/models/' + id + '.' + sha256 + '.bin'
   const key = (base ?? '') + path
   const current = transfers.get(key)
   if (current) return current
   const loading = transfer(path, sha256, base, owner).finally(() => transfers.delete(key))
   transfers.set(key, loading)
   return loading
+}
+
+export function loadPack(id: string, sha256: string, base: string | null, owner?: AbortSignal) {
+  return load('/models/' + id + '.' + sha256 + '.bin', sha256, base, owner)
+}
+
+export async function loadDataset(sha256: string, owner?: AbortSignal) {
+  const bytes = await load('/assets/data-' + sha256 + '.json', sha256, null, owner)
+  return JSON.parse(new TextDecoder().decode(bytes))
 }

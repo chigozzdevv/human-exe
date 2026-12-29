@@ -232,6 +232,54 @@ test('an unpaired local session never silently replaces an existing remote sessi
   assert.equal(b.load()?.position.film, 8)
 })
 
+test('restoring an event waits for its data and cannot replace a newer selection', async t => {
+  const saved = checkpoint(16.5)
+  for (const cancel of [false, true]) {
+    const key = randomUUID()
+    client(t, key).save(saved)
+    const loading = Promise.withResolvers<void>()
+    const restored: typeof saved[] = []
+    const api = bindSync({
+      key, read: () => null,
+      prepare: () => loading.promise,
+      restore: s => restored.push(s),
+    })
+    t.after(api.destroy)
+    assert.deepEqual(restored, [])
+    if (cancel) api.cancelRestore()
+    loading.resolve()
+    await sleep(0)
+    assert.deepEqual(restored, cancel ? [] : [saved])
+    assert.equal(api.status().player, null)
+  }
+})
+
+test('a failed remote download keeps the local checkpoint intact and can be retried', async t => {
+  const { url, code } = await service(t)
+  const a = client(t)
+  const first = checkpoint(3)
+  const second = checkpoint(15)
+  a.save(first)
+  await a.connect(url, code)
+  let fail = false
+  const received: (typeof first | null)[] = []
+  const b = client(t, randomUUID(), {
+    prepare: async () => { if (fail) throw Error('Interrupted') },
+    onPull: s => received.push(s),
+  })
+  await b.connect(url, code)
+  a.save(second)
+  await a.flush()
+  fail = true
+  assert.equal((await b.flush()).error, 'player-rejected')
+  assert.deepEqual(b.load(), first)
+  assert.deepEqual(received, [first])
+  fail = false
+  assert.equal((await b.flush()).error, null)
+  assert.deepEqual(b.load(), second)
+  assert.deepEqual(received, [first, second])
+})
+
 test('the player binding restores a paused hold, protects unflushed edits and handles a remote clear', async t => {
   const key = randomUUID()
   const { url, code } = await service(t)

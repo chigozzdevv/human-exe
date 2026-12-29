@@ -1,13 +1,14 @@
 import { SphereGeometry,type WebGLRenderer,type WebGLRenderTarget } from 'three'
 import { ParametricGeometry } from 'three/examples/jsm/geometries/ParametricGeometry.js'
 import type { Frame } from '#player'
-import coordinates from '../../../../data/parameters/channel.json' with {type:'json'}
+import { archive } from '#data'
 import { ease } from '../atlas/journey.ts'
 import { scatter,seed } from '../flow/particles.ts'
 import { point,slide } from './slide.ts'
 
 const pigment=[0x4ca9ae,0x4295a8,0xaa849b,0x7f90bc,0x999a70]
 export function channel() {
+  const coordinates = archive.structures.channel!
   const s=slide(0x0c1523)
   for(const [i,chain] of coordinates.subunits.entries()){
     const strand=s.membrane(pigment[i],.13,1,.57)
