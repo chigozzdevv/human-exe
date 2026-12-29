@@ -1,6 +1,6 @@
 import { Int8BufferAttribute,Vector3 } from 'three'
 import { pathsByBody } from '../../simulation/perfusion.ts'
-import { transit } from '../../player/transit.ts'
+import { inflow, outflow, transit } from '../../player/transit.ts'
 import { ease,type Framing } from '../atlas/journey.ts'
 import { cardiacOrigin,chestPoint } from '../heart/motion.ts'
 import type { cardiacScene } from '../heart/index.ts'
@@ -53,6 +53,7 @@ function course(network:VascularModel){
   if(lung)markVessels(network,lung)
   const loops=pathsByBody[network.body]
   const segments=steps.map(({branch})=>branch.index)
+  const drainage=network.branches.find(b=>b.from==='gut'&&b.to===transit[0][0])!
   const serve=segments[0]
   const returning=segments.at(-1)!
   const travel=loops.filter(loop=>loop.edges.some(e=>e.index===lung?.bed.branch))
@@ -61,11 +62,21 @@ function course(network:VascularModel){
       .sort((a,b)=>b.flow-a.flow)[0]
     if(!loop)return []
     const divide=steps.findIndex(s=>s.branch.from==='arch')
-    const range=i===0?segments.slice(steps.findIndex(s=>s.branch.to==='ra'),divide):segments.slice(divide)
+    const range=i===0?[drainage.index,...segments.slice(0,divide)]:segments.slice(divide)
     const at=range.filter(index=>loop.edges.some(e=>e.index===index))
     return [{loop,at:new Set(at),count:Math.ceil(loop.seconds*(i?40:62))}]
   })
-  const drainage=network.branches.find(b=>b.from==='gut'&&b.to===transit[0][0])!
+  const covered=new Set(passages.flatMap(group=>[...group.at]))
+  for(const loop of [...loops].sort((a,b)=>b.flow-a.flow)){
+    const at=new Set<number>()
+    for(const {index} of loop.edges){
+      const {pool}=network.branches[index]
+      if(covered.has(index)||network.exchange.has(index)||pool!=='artery'&&pool!=='vein')continue
+      at.add(index)
+      covered.add(index)
+    }
+    if(at.size)passages.push({loop,at,count:Math.min(4096,Math.ceil(loop.seconds*28))})
+  }
   const supply=network.branches.find(b=>b.to===drainage.from)!
   const lengths=[0]
   const rows=drainage.stations
@@ -96,13 +107,30 @@ function course(network:VascularModel){
     if(motion)chestPoint(p,core,motion.vital.lung.breath,p)
     return r
   }
+  // Frame the local length of the vessel without pumping the zoom on every heartbeat.
+  const distance=[0]
+  const last=new Vector3()
+  point(0,last)
+  for(let i=1;i<=192;i++){
+    point(i/192,q)
+    distance.push(distance[i-1]+last.distanceTo(q))
+    last.copy(q)
+  }
+  function sweep(t:number) {
+    const mid=t*(distance.length-1)
+    const radius=.096*(distance.length-1)
+    let length=0
+    for(let i=Math.max(1,Math.ceil(mid-radius+.5));i<=Math.min(distance.length-1,mid+radius+.5);i++)
+      length+=(distance[i]-distance[i-1])*(1+Math.cos(Math.PI*(i-.5-mid)/radius))*.5
+    return length
+  }
   function camera(junction:Framing,t:number,portrait:number,motion?:Motion) {
     const center=new Vector3()
     const turn=ease(t,.14,.38)
     const returnTrip=ease(t,.439,.693)
     const amount=ease(t,0,.159)
     const through=motion?ease(t,.17,.344)*(1-ease(t,.548,.724)):0
-    const arc=(.025+.037*turn-.016*returnTrip+.004*through)*ease(t,0,.045)
+    const arc=(.021+.022*turn-.01*returnTrip+.003*through)*ease(t,0,.045)
     let weight=0
     for(let i=-6;i<=6;i++){
       const w=1+Math.cos(Math.PI*i/7)
@@ -111,7 +139,9 @@ function course(network:VascularModel){
       weight+=w
     }
     center.divideScalar(weight)
-    const span=.129+.049*amount-.042*turn+.029*ease(t,.479,.587)+.09*ease(t,.602,.811)+.003*through
+    const field=.129+.049*amount-.042*turn+.029*ease(t,.479,.587)+.09*ease(t,.602,.811)+.003*through
+    const focus=ease(t,0,inflow*.5)*(1-ease(t,outflow-.14,outflow))
+    const span=field*(1-focus*(1-.674*through)*(.364-.336*ease(sweep(t)/field,.31,1.23)))
     return {
       center,span:span*portrait,shift:junction.shift,
       yaw:junction.yaw-.63*amount-.19*turn+.65*returnTrip,

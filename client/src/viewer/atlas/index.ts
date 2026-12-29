@@ -724,7 +724,8 @@ export function createAtlas(renderer: WebGLRenderer) {
       let pose = auto && action && n===0 ? medicinePose(a,frame.framing,w/h,action,urine?.renal,locomotor?.select(false).site,respiration?.chest,observation,focus,hormonal?.region.site,lymph?.node,skin?cuticle?.site.venous.p:undefined)
         : auto && observation && n===0 ? chestPose(a,frame.framing,w/h,observation,respiration?.chest,focus)
         : auto ? guided(a,frame.framing,auto,w/h,urine?.renal,{vital:physiology,heart:pump},!!tuft,hepatic) : frame.framing
-      if(n===0 && auto && !observation && pose!==frame.framing)pose={...pose,center:breathingMotion.point(pose.center)}
+      if(n===0&&auto&&!observation&&pose!==frame.framing&&(auto.view!=='blood'||auto.inspecting))
+        pose={...pose,center:breathingMotion.point(pose.center)}
       if(n===0&&vascular)pose=circuitPose(a.vessels!,pose,w/h,vascular,{vital:physiology,heart:pump},skin?cuticle?.site.venous.t:undefined)
       if(n===0&&sampleEntry&&action)pose=plasmaPose(a.vessels!,pose,action.phase,w/h,sampleEntry)
       if(n===0&&vascular?.gastric!=null)
@@ -850,7 +851,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       }
       const detailWall=viewHeart>.001 && (across||pose.span<.61) ? pump?.wall:undefined
       const returning=link?.returning?link.weight:0
-      const regional=link&&(link.supply||link.entry?.start!=null||link.renal>0&&!link.returning)?link.weight:0
+      const regional=link&&(link.supply||link.entry||link.arm!=null||link.brachial!=null||link.renal>0&&!link.returning)?link.weight:0
       const chest=tracking?tracking*ease(through,0,.225)*(1-ease(through,.703,.88)):
         auto && pump && (observation||auto.view==='heart'||auto.view==='blood')?viewHeart*.68:0
       const neuralChest=!!surface.focus&&['nerve_vagus','nerve_phrenic','nerve_cardiac','nerve_pulmonary'].includes(surface.focus)
@@ -879,7 +880,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       if(atlas&&(cortex?.body!==mesh||cortex.brain!==atlas))cortex=cortexLayer(mesh,atlas)
       const overlays=atlas?cortex?.parts:fed?alimentary?.moving:undefined
       render.paint(mesh,surface,camera,clock,frame.cut,frame.unsettled || between || !!auto?.playing,Math.max(isolate,immersion),out,!!dye&&!auto?.inspecting,
-        Math.max(chest,returning,regional,escort,exposure,filtration,ventilation,aperture,landmark?.weight??0,tissue?.liver??0,surface.focus?.startsWith('nerve_')?.5:0),detailWall,filtration>.42,pulmonary,physiology,stance,overlays,Math.max(escort,returning,regional,tracking?chest:0),layer)
+        Math.max(chest,returning,regional*.67,escort,exposure,filtration,ventilation,aperture,landmark?.weight??0,tissue?.liver??0,surface.focus?.startsWith('nerve_')?.5:0),detailWall,filtration>.42,pulmonary,physiology,stance,overlays,Math.max(escort,returning,regional*.59,tracking?chest:0),layer)
       const pelvis=localView(surface.focus)&&surface.surface==='glass'
       if (n===0 && (!surface.focus||pelvis) && surface.surface!=='slice') {
         const foreground=Math.max((tissue?.gut??0)*(1-drainage),tissue?.urinary??0)*(1-Math.max(tracking,regional))*(1-escort)

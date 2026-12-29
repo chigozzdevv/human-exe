@@ -213,7 +213,8 @@ export function streams(scene?: WebGLRenderTarget) {
           lens=reveal*aperture*smoothstep(.91,1.45,data.w);
           float path=max(0.,delta-.001);
           float overlap=kind==19.||kind==20.?smoothstep(.001,.008,path):0.;
-          transmission=mix(exp(-density*path),exp(-5.2*path),lens)*(1.-.83*overlap);
+          float optical=mix(density,2.65,lens);
+          transmission=exp(-optical*path)*(1.-overlap*mix(.83,.41,lens));
         }
         float separation=abs(sceneDepth-.5)*range;
         float focus=(1.-smoothstep(.096,.34,span))*(1.-smoothstep(.11*span+.002,.37*span+.006,separation));
@@ -225,7 +226,7 @@ export function streams(scene?: WebGLRenderTarget) {
         }
         float speed=20.*regional.x-2.*regional.y;
         float resolution=1.-smoothstep(.046,.42,fwidth(speed));
-        float tracer=mix(mixture.y,sqrt(max(0.,mixture.y)),.43*lens);
+        float tracer=clamp(mixture.y,0.,1.);
         float local=1.-smoothstep(.10,.52,span);
         float grain=local>0.?fleck(rest*1.31)+.36*fleck(rest*5.1):0.;
         float close=1.-smoothstep(.009,.056,span);
@@ -242,18 +243,19 @@ export function streams(scene?: WebGLRenderTarget) {
         vec3 blood=mix(vec3(.11,.32,.58),vec3(.73,.108,.081),data.z);
         vec3 column=mix(vec3(.3,.041,.091),vec3(.63,.069,.056),data.z);
         blood=mix(blood,column,local*.86);
-        vec3 gold=vec3(.974,.621,.264);
-        vec3 purple=vec3(.69,.52,.89);
+        vec3 gold=vec3(1.,.735,.312);
+        vec3 purple=vec3(.71,.604,1.);
         vec3 dye=mix(gold,purple,mixture.z);
         float relay=focus*tracer;
         float passage=6.2831853*mixture.x;
         float streak=.5+.5*cos(passage+1.28*grain+.34*sin(2.*passage));
         streak=mix(.5,streak,1.-smoothstep(.21,.6,fwidth(mixture.x)));
-        float fluid=smoothstep(.12,.69,center);
-        float depth=fluid*(.4+.6*center);
-        float intensity=depth*(.115+.096*wave+.185*streak*streak+.044*relay+lens*(.053+.069*streak));
+        float depth=smoothstep(.10,.65,center)*(.38+.62*center);
+        float chord=depth*(1.+lens*(1.26+.65*wave+.45*streak));
+        float absorption=1.-pow(max(.0001,1.-tracer),chord);
+        float intensity=.089+.077*wave+.129*streak*streak+.046*relay+lens*(.112+.166*streak*streak);
         vec3 plasma=mix(blood,vec3(.52,.079,.091),.36*highlighted);
-        vec3 tint=diffuse*mix(plasma,dye,tracer*intensity);
+        vec3 tint=mix(diffuse*plasma,dye*(.67+.33*diffuse),absorption*intensity);
         tint+=depth*(.052*wave+.023*streak)*mix(vec3(.83,.41,.33),dye,tracer);
         if(tracked>0.){
           float transit=.5+.5*cos(6.2831853*speed);
@@ -262,11 +264,12 @@ export function streams(scene?: WebGLRenderTarget) {
         }
         vec2 parcels=suspended(range,channel);
         vec3 ink=mix(gold,purple,parcels.y);
-        float core=mix(parcels.x,sqrt(parcels.x),.6*lens);
-        tint=mix(tint,ink,depth*core*.91);
+        float core=1.-pow(1.-parcels.x,1.+lens*2.25);
+        tint=mix(tint,ink*(1.+.13*core),depth*core*.96);
         float rim=pow(1.-center,1.64);
         vec3 lining=mix(vec3(.45,.173,.181),vec3(.79,.42,.36),.72*grain);
         float thickness=local*(.073+.6*rim+.054*boundary);
+        thickness=mix(thickness,.054+.772*rim+.037*boundary,lens);
         tint=mix(tint,lining*diffuse,thickness);
         tint+=(.62*local+.17*lens)*highlight(normal)+(.081+.037*lens)*rim;
         tint*=1.+close*(.145*grain-.135+.058*boundary);
@@ -278,7 +281,7 @@ export function streams(scene?: WebGLRenderTarget) {
         float veil=reveal*(1.-followed)*(.19+.64*defocus);
         transmission*=1.-veil;
         tint=mix(tint,vec3(.154,.079,.107),.46*veil);
-        float a=transmission*opacity*min(1.34,data.w)*(.51+.12*wave+.19*tracer+.12*local+.14*rim+.09*tracked+.11*lens);
+        float a=transmission*opacity*min(1.34,data.w)*(.51+.12*wave+.19*tracer+.12*local+.14*rim+.09*tracked+lens*(.163+.196*absorption));
         if(a<.012)discard;
         gl_FragColor=vec4(tint,min(.95,a));
       }`,

@@ -148,22 +148,26 @@ export function perfusedBeds(network:VascularModel,source:Concentrations,vital:V
 
 export const passageLimit=3072
 
-// Extra parcels share the original cardiac clock and use one perfused region for the close-up.
+// Extra samples use the original cardiac clock and stay on the active perfusion paths.
 export function passageMarkers(network:VascularModel,source:Concentrations,vital:Vitals,
   light:Float32Array,emit:VascularMarker){
   const {lung,passages}=circulationView(network)
-  if(!lung)return
   const p=new Vector3(),spread=disperse(network)
   let visible=0
   for(const {loop,at,count} of passages){
-    if(!Array.from(at).some(i=>light[i]>1.14))continue
+    let visibleRoute=false
+    for(const index of at)if(light[index]>1.14&&((source.levels[index]??0)>0||(source.products?.[index]??0)>0)){
+      visibleRoute=true
+      break
+    }
+    if(!visibleRoute)continue
     for(let i=0;i<count;i++){
       const delay=loop.seconds*(i+.73*scatter(i+23))/count
       const {index,fraction}=parcel(loop,vital.seconds+delay,vital)
       if(!at.has(index)||light[index]<=1.03)continue
       const dye=mixture(source,index,fraction)
       if(!dye.strength)continue
-      const inBed=index===lung.bed.branch
+      const inBed=lung&&index===lung.bed.branch
       const branch=network.branches[index]
       const station=inBed?0:branch.stationAt(fraction)
       const r=inBed?lung.bed.sample(lung.region,fraction,p):branch.sampleAt(station,p)

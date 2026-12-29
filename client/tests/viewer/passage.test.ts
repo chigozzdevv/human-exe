@@ -208,7 +208,7 @@ for(const body of ['female','male'] as const)test(body+' carries the view and tr
       }
       for(const {loop,at} of passages)for(const e of at)assert.ok(loop.edges.some(v=>v.index===e))
       const blank={levels:new Float32Array(net.branches.length)}
-      let last:Vector3|undefined
+      let last:Vector3|undefined,lastSpan=0
       for(let n=0;n<=300;n++){
         const t=n/300
         player.seek(time(t))
@@ -217,12 +217,35 @@ for(const body of ['female','male'] as const)test(body+' carries the view and tr
         heart.align(vital)
         const {center,span}=course.camera(junction,t,1,motion)
         course.point(t,p,motion)
-        assert.ok(center.distanceTo(p)<.18*span)
-        if(last)assert.ok(center.distanceTo(last)<.05*span)
+        assert.ok(center.distanceTo(p)<.12*span,id+' leaves the vessel at '+t)
+        if(last){
+          assert.ok(center.distanceTo(last)<.05*span)
+          assert.ok(Math.abs(Math.log(span/lastSpan))<.024,id+' surges at '+t)
+        }
         last=center
+        lastSpan=span
         if(n%20===0)passageMarkers(net,blank,vital,passageLight(net,t),()=>assert.fail('Tracer without exposure'))
       }
       if(!lung)continue
+      const focused=[course.drainage.index,steps[0].branch.index,arm.route.at(-1)!.index,artery.route.at(-1)!.index]
+      for(const index of focused){
+        assert.ok(passages.some(route=>route.at.has(index)),id+' missing close-up on '+net.branches[index].from)
+        const light=new Float32Array(net.branches.length)
+        light[index]=1.83
+        const trace=new Float32Array(net.branches.length)
+        trace[index]=1
+        const branch=net.branches[index]
+        const seen:number[]=[]
+        passageMarkers(net,{levels:blank.levels,products:trace},motion.vital,light,(position,r,alpha,product,channel,fraction)=>{
+          assert.equal(channel,index)
+          assert.equal(product,1)
+          assert.ok(r>0&&alpha>0)
+          const radius=branch.sample(fraction,q)
+          assert.ok(position.distanceTo(q)<radius,id+' left the selected lumen')
+          seen.push(fraction)
+        })
+        assert.ok(seen.length>0,id+' missing product transport from '+branch.from)
+      }
       const {bed,region}=lung
       const step=steps.find(s=>s.branch.index===bed.branch)!
       const branch=step.branch.index

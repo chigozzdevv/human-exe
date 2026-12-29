@@ -31,7 +31,8 @@ export function lumenField(){
       if(stance)posePoint(p,stance,'supply',p)
       const opacity=alpha*focus.strength(p)
       if(opacity<.002)return
-      const diameter=r*(.28+.68/(1+(r*pixels/8)**2))
+      const guided=Math.max(0,Math.min(1,((light?.[index]??0)-1)*1.7))
+      const diameter=r*(.175+.754/(1+(r*pixels/5.9)**2))*(1+.29*guided)
       field.add(p,diameter,r,opacity,product,channel)
     }
     markers(network,source,vital,project,focus.detail)
