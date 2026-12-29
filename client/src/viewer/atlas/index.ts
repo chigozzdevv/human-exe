@@ -4,7 +4,7 @@ import type { Transport } from '../../simulation/transport.ts'
 import type { Observation } from '../../simulation/activity.ts'
 import { liverSection } from '../liver/reticulum.ts'
 import type { CellFrame } from '../molecular/compartment.ts'
-import { crossingFocus,crossingPose,landing,samplePose,tissuePose,type Crossing,type RouteFrame } from './relocate.ts'
+import { corticalSample,crossingFocus,crossingPose,landing,samplePose,tissuePose,type Crossing,type RouteFrame } from './relocate.ts'
 import { captureLigand,type Projection } from '../molecular/isolation.ts'
 import { inspection,type Snapshot } from '../molecular/inspection.ts'
 import { specimenFocus } from '../molecular/solution.ts'
@@ -21,7 +21,7 @@ import { cutaneous } from '../skin/index.ts'
 import { surfaceFit,skinPose,windowAtSkin } from '../skin/fit.ts'
 import { neuralView,peripheral } from '../neural/index.ts'
 import { posture } from '../muscle/joints.ts'
-import { locomotion, muscleWindow, approachMuscle } from '../muscle/index.ts'
+import { locomotion, muscleSample, muscleWindow, approachMuscle } from '../muscle/index.ts'
 import { decodeMuscle } from '../muscle/fit.ts'
 import { aerosolSample } from '../chest/aerosol.ts'
 import { breathing, chestPose, airWindow } from '../chest/index.ts'
@@ -460,7 +460,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       breathingMotion.update(net,vital.lung.breath)
       const aspect=canvas.clientWidth/canvas.clientHeight
       const site=macro.route.destination
-      if(!site||!frame.volume)return follow()
+      if(!site||!frame.volume||!site.blood&&(site.medium==='cortical'||site.medium==='muscle'))return follow()
       const pose=samplePose(a,aspect,site,breathingMotion)
       const roll=pose?plasmaAxis(net,crossing.place(a,pose,0,aspect,false,pose.center),breathingMotion,pose.port):0
       crossing.mix(follow,out=>slides.sampleVolume(out,frame,vital,roll,immersion,site,net,renalSite(site,urine?.renal)?.wall),arrived,true,true)
@@ -549,6 +549,7 @@ export function createAtlas(renderer: WebGLRenderer) {
     if(!urine&&(areas?.includes('kidney')||macro?.route.destination?.organ.startsWith('kidney_')))void request('renal-'+body)
     const sampleField=macro?.tissue
     const renalFocus=renalSite(sampleField?.site,urine?.renal)
+    const samplingMuscle=sampleField&&!sampleField.site.blood&&sampleField.site.medium==='muscle'?sampleField:undefined
     if(gland&&get(0)&&(hormonal?.region.id!==get(0)!.id||hormonal.region.organ!==gland.organ)) {
       hormonal?.dispose()
       hormonal=endocrine(locate(get(0)!,gland.organ),breathingMotion)
@@ -589,7 +590,8 @@ export function createAtlas(renderer: WebGLRenderer) {
     const physiology=observation?.vital??vitals(clock)
     breathingMotion.update(get(0)?.vessels,physiology.lung.breath)
     const stance=posture(body,observation?.vital.stride)
-    const effort=auto && (tissue?.muscle?{weight:tissue.muscle,arm:false,phase:-.61,knee:0}:muscleWindow(observation))
+    const recruitment=samplingMuscle?ease(samplingMuscle.focus,0,.31):tissue?.muscle
+    const effort=auto && (recruitment?{weight:recruitment,arm:false,phase:-.61,knee:0}:muscleWindow(observation))
     if(effort && !locomotor)void request('muscle-'+body)
     const ratio=display.ratio(w,h,devicePixelRatio,dt,!!auto?.playing,animate,traveling)
     if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio)||renderer.getPixelRatio()!==ratio)
@@ -638,9 +640,17 @@ export function createAtlas(renderer: WebGLRenderer) {
       if(n===0 && !respiration) void request('chest-'+body)
       if(macro&&n===0){
         const base=crossingPose(a,frame.framing,w/h,macro.route,macro.t,stance,breathingMotion)
-        return {a,current,frame,pose:tissuePose(a,base,macro,w/h,breathingMotion,urine?.renal,respiration?.chest)}
+        const pose=samplingMuscle&&locomotor&&observation?
+          muscleSample(base,w/h,locomotor.select(false),observation,samplingMuscle.focus,macro.immersion,stance):
+          tissuePose(a,base,macro,w/h,breathingMotion,urine?.renal,respiration?.chest)
+        return {a,current,frame,pose}
       }
-      if(macro&&n===5&&auto)return {a,current,frame,pose:guided(a,frame.framing,{...auto,view:'surface'},w/h)}
+      if(macro&&n===5&&auto){
+        const base=guided(a,frame.framing,{...auto,view:'surface'},w/h)
+        const site=macro.route.destination
+        const pose=site&&!site.blood&&site.medium==='cortical'?corticalSample(base,w/h,macro.immersion):base
+        return {a,current,frame,pose}
+      }
       const magnify=auto && airWindow(observation)
       if(magnify && magnify.phase>-.45 && respiration){
         sac??=alveolus()
@@ -716,7 +726,8 @@ export function createAtlas(renderer: WebGLRenderer) {
       const contact=surface.focus==='synapse'||auto?.view==='synapse'
       if(n===5&&a.cortex&&(contact||!surface.focus&&surface.surface==='glass')){
         const phase=auto&&!observation?cellularDepth(auto):0
-        slides.cerebral(a).mounted(renderer,out,camera,clock,contact,phase)
+        const site=macro?.route.destination
+        slides.cerebral(a).mounted(renderer,out,camera,clock,contact,phase,site&&!site.blood&&site.medium==='cortical')
         if(tracer&&!contact&&phase<.716)field.draw(a,camera,out,tracer)
         return 'linear' as const
       }

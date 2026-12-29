@@ -28,6 +28,7 @@ export function leukocyte(s:Slide){
   const granules=s.group(540,s.membrane(0xffffff,.58,.86,2.73),new SphereGeometry(1,9,7))
   const tips=s.group(1180,s.membrane(0xffdbce,.44,.48,1.96),new SphereGeometry(1,7,5))
   cell.add(granules.mesh,tips.mesh)
+  const occupied=lobes.map(p=>({center:p,radius:1.95}))
   const p=point()
   for(let i=0;i<1180;i++){
     const u=2.39996*i,t=Math.acos(1-2*(i+.5)/1180),spike=.093+.189*scatter(i+113)
@@ -38,7 +39,19 @@ export function leukocyte(s:Slide){
     p.setFromSphericalCoords(5.55*Math.cbrt(scatter(i+493)),Math.acos(1-2*seed(i)),5.62*i)
     if(lobes.some(l=>l.distanceTo(p)<1.82))continue
     const r=.086+.169*scatter(i)
+    occupied.push({center:p.clone(),radius:r})
     granules.add(p.x,p.y,p.z,r,r*.82,r,.1,.52,.41,i%5===0?0x9e5978:i%3===1?0xca7772:0xf2c2a3)
+  }
+  const cytosol=point()
+  let clearance=0
+  for(let i=0;i<327;i++){
+    p.setFromSphericalCoords(2.65+2.16*seed(i),Math.acos(2*scatter(i+281)-1),i*2.39996)
+    let margin=5.42-p.length()
+    for(const {center,radius} of occupied){
+      if(margin<=clearance)break
+      margin=Math.min(margin,center.distanceTo(p)-radius)
+    }
+    if(margin>clearance){clearance=margin;cytosol.copy(p)}
   }
   const drug=suspension(330)
   cell.add(drug.points)
@@ -58,5 +71,5 @@ export function leukocyte(s:Slide){
     }
     drug.end()
   }
-  return {cell,adjust,dispose:drug.dispose}
+  return {cell,adjust,cytosol,clearance,dispose:drug.dispose}
 }

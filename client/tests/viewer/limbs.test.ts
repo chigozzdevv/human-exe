@@ -13,7 +13,8 @@ import { bedWall } from '../../src/viewer/muscle/lumen.ts'
 import { strain } from '../../src/viewer/muscle/contraction.ts'
 import { posture,posePoint } from '../../src/viewer/muscle/joints.ts'
 import { capillaryBed } from '../../src/viewer/muscle/fibre.ts'
-import { contract } from '../../src/viewer/muscle/index.ts'
+import { circulation } from '../../src/viewer/muscle/bed.ts'
+import { contract,muscleSample } from '../../src/viewer/muscle/index.ts'
 import { splitLimb } from '../../src/simulation/limb.ts'
 
 const unpack=(name:string)=>Uint8Array.from(gunzipSync(readFileSync('assets/'+name+'.bin.gz'))).buffer
@@ -78,7 +79,8 @@ for(const body of ['female','male'] as const) {
             const axis=new Vector3(0,1,0).transformDirection(unit.frame)
             for(const t of [0,8,16.4,20.8,25.77,27,30,20.8,0]) {
               player.seek(t)
-              const {vital,effort}=event.depiction!.sample(player.current())
+              const reading=event.depiction!.sample(player.current())
+              const {vital,effort}=reading
               const exchange=splitLimb(unit,vital,effort?.load)
               const {input,local,distal,oxygen,carbon,uptake,release,returned,length,radius}=exchange
               flow.update(a.vessels!.muscles,vital,effort?.load)
@@ -87,6 +89,15 @@ for(const body of ['female','male'] as const) {
               clock.set(t,tick)
               const pose=posture(body,vital.stride)
               const mount=pose&&!unit.arm?pose.thigh(unit.side).multiply(unit.frame):unit.frame
+              if(!unit.arm)for(const aspect of [.47,1.6]){
+                const base={center:unit.site,span:.41,yaw:.22,pitch:0,shift:0}
+                const sample=muscleSample(base,aspect,unit,reading,1,1,pose)
+                const point=sample.center.clone().applyMatrix4(mount.clone().invert()).divide(new Vector3(radius,length,radius))
+                const {core}=circulation()
+                near(point.distanceTo(core.path.getPointAt(.5))-core.radius,1.72,1e-7)
+                assert.ok(Math.abs(point.x)<6)
+                assert.ok(sample.span<.000006)
+              }
               for(let i=0;i<transit.cells.length;i+=53){
                 const phase=transit.position(i,tick)
                 const r=transit.local(i,phase,p,v)

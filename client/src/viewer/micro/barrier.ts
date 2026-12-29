@@ -177,13 +177,20 @@ export function barrier(sample:Sample,a:Anatomy){
     dust.end()
     s.parallel(renderer,out,frame,base)
   }
-  function mounted(renderer:WebGLRenderer,out:WebGLRenderTarget|null,camera:OrthographicCamera,clock:number,contact=false,phase=0) {
+  function mounted(renderer:WebGLRenderer,out:WebGLRenderTarget|null,camera:OrthographicCamera,clock:number,contact=false,phase=0,sampling=false) {
     const span=camera.top-camera.bottom
     tissueView(span,contact,phase?'neuron':undefined,phase)
     slices?.update(phase?'neuron':undefined,phase)
     blood.update(clock)
     dust.points.visible=false
-    s.mounted(renderer,out,camera,(camera.far-camera.near)*.75-.38*span,span)
+    const depth=(camera.far-camera.near)*.75
+    if(sampling){
+      const section=camera.clone()
+      section.near=Math.max(camera.near,depth-1.26*span)
+      section.updateProjectionMatrix()
+      return s.mounted(renderer,out,section,depth-.38*span,span)
+    }
+    s.mounted(renderer,out,camera,depth-.38*span,span)
   }
   return {sample,blood,draw,mounted,scene:s.scene,camera:s.camera,dispose(){slices?.dispose();s.dispose();dust.dispose()}}
 }

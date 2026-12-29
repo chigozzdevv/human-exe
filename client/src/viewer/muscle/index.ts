@@ -12,6 +12,8 @@ import { applyPose,attach,posePoint,poseUniforms,stepShader,type Posture } from 
 import { articulation } from './detail.ts'
 import { bundles } from './bundle.ts'
 import { fibre } from './fibre.ts'
+import { circulation } from './bed.ts'
+import { muscleScale } from './connection.ts'
 import type { Muscle, Unit } from './fit.ts'
 
 export function muscleWindow(m?:Observation) {
@@ -51,6 +53,19 @@ export function approachMuscle(base:Framing,aspect:number,scene:Window,tissue:Un
   const patch=approach(wide,local,.000215*scale,close,.035,-.02)
   const inspect=ease(t,.222,.457)*(1-ease(t,.64,.817))
   return approach(patch,site,.000059*scale,inspect,.105,.19)
+}
+
+export function muscleSample(base:Framing,aspect:number,unit:Unit,observation:Observation,focus:number,immersion:number,stance?:Posture){
+  const frame=stance?stance.thigh(unit.side).multiply(unit.frame):unit.frame
+  const {radius,length}=splitLimb(unit,observation.vital,observation.effort?.load)
+  const {core}=circulation()
+  const point=core.path.getPointAt(.5)
+  const margin=core.radius+1.72
+  point.addScaledVector(new Vector3(.8,0,.6),margin)
+  const target=point.multiply(new Vector3(radius,length,radius)).applyMatrix4(frame)
+  const cover=1/Math.min(1,aspect**.68)
+  const middle=approach(base,new Vector3().setFromMatrixPosition(frame),.000137*cover,focus,.053,.12)
+  return approach(middle,target,muscleScale*3.24*cover,immersion,.016,.027)
 }
 
 function finish(unit:Unit,kind:number,field:ReturnType<typeof parcelField>,channel:number) {

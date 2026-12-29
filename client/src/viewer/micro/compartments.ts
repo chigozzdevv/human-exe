@@ -1,4 +1,4 @@
-import { CylinderGeometry,SphereGeometry,type Vector3,type WebGLRenderer,type WebGLRenderTarget } from 'three'
+import { SphereGeometry,type Vector3,type WebGLRenderer,type WebGLRenderTarget } from 'three'
 import type { Frame } from '#player'
 import { ease } from '../atlas/journey.ts'
 import { erythrocyte } from '../flow/erythrocyte.ts'
@@ -8,12 +8,12 @@ import { liverUnit } from '../liver/lobule.ts'
 import { plates } from '../liver/plates.ts'
 import type { Medium } from '../molecular/sampling.ts'
 import type { TissueFrame } from './window.ts'
-import { leukocyte } from './leukocyte.ts'
 import { airSac,lining } from './mucosa.ts'
 import { epithelialSheet } from './sheet.ts'
 import { renalSampleWindow } from './contour.ts'
 import { point,slide,type Slide } from './slide.ts'
 
+type LocalMedium=Exclude<Medium,'leukocyte'|'muscle'|'cortical'>
 type Field={
   origin:Vector3,target:Vector3,span:number,pitch?:number,yaw?:number,
   animate?:(renderer:WebGLRenderer,clock:number,weight:number)=>void,dispose?:()=>void
@@ -43,26 +43,6 @@ function parenchyma(s:Slide,net:VascularModel):Field{
   return {origin:point(),target:focus,span:138,pitch:.092,animate}
 }
 
-function fibres(s:Slide):Field{
-  const fibre=s.membrane(0xbf594e,.19,1,.52,{
-    color:`
-      float band=.5+.5*cos(2.88*P.x+.7*b);
-      color*=.57+.32*band+.21*pow(band,9.)+.28*rim;
-      color+=vec3(.092,.028,.007)*fleck(vec3(P.x*.093,P.yz*5.));
-    `,
-  })
-  const strands=s.group(6,fibre,new CylinderGeometry(1,1,1,65,14))
-  for(let i=-1;i<=1;i++)for(const sign of [-1,1]){
-    strands.add(0,sign*20.6,-38*(i+1),18.3,309,18.3,0,0,Math.PI/2)
-  }
-  const fibres=s.membrane(0xe4ab7f,.16,.52,1.7)
-  for(let i=0;i<37;i++){
-    const y=17*(scatter(i+97)-.5),z=-30-21*scatter(i+216)
-    s.line(Array.from({length:13},(_,j)=>point(9*(j-6),y+2*Math.cos(j*.617+i),z+3*Math.sin(j*.63+i))),.15,fibres,48,5)
-  }
-  return {origin:point(),target:point(),span:86}
-}
-
 function adipocytes(s:Slide):Field{
   const shell=s.group(98,s.membrane(0xeaa879,.312,.69,.048),new SphereGeometry(1,32,20))
   const oil=s.group(98,s.membrane(0xe29944,.38,1,.053))
@@ -77,41 +57,17 @@ function adipocytes(s:Slide):Field{
   return {origin:point(),target:point(-9,0,0),span:159,pitch:.063}
 }
 
-function neuropil(s:Slide):Field{
-  const membrane=s.membrane(0xb78563,.21,1,5.5,{
-    color:'color+=vec3(.18,.12,.06)*rim+.057*gleam;',
-  })
-  const myelin=s.membrane(0xdcb98c,.213,.45,3.8)
-  const branches=s.membrane(0x9186a1,.19,1,3.9)
-  for(let i=0;i<38;i++){
-    const offset=(i%2?-1:1)*(.89+.36*scatter(i))
-    const z=-1.42*Math.floor(i/2)
-    const paths=Array.from({length:11},(_,j)=>point((j-5)*1.83,offset+.16*Math.sin(j+i),z+.21*Math.cos(.74*j+i)))
-    const r=.31+.158*scatter(61+i)
-    s.line(paths,r,i%3?membrane:branches,48,14)
-    if(i%3)s.line(paths.slice(1,10),r+.105,myelin,48,12)
-  }
-  return {origin:point(),target:point(),span:9.24}
-}
-
-function surrounding(s:Slide,medium:Medium,net:VascularModel,wall?:TissueFrame):Field{
+function surrounding(s:Slide,medium:LocalMedium,net:VascularModel,wall?:TissueFrame):Field{
   switch(medium){
     case 'tubule':case 'interstitium':return renal(s,medium==='tubule',wall)
     case 'csf':case 'mouth':case 'bronchus':return lining(s,medium)
     case 'alveolus':return airSac(s)
-    case 'muscle':return fibres(s)
     case 'adipose':return adipocytes(s)
     case 'hepatic':return parenchyma(s,net)
-    case 'cortical':return neuropil(s)
-    case 'leukocyte':{
-      const cell=leukocyte(s)
-      return {origin:point(),target:point(0,0,3.76),span:16,
-        animate:(renderer,time)=>cell.adjust(renderer,time,0,0),dispose:cell.dispose}
-    }
   }
 }
 
-export function compartmentView(medium:Medium,net:VascularModel,wall?:TissueFrame){
+export function compartmentView(medium:LocalMedium,net:VascularModel,wall?:TissueFrame){
   const s=slide(0x2c1822,true,.864)
   const field=surrounding(s,medium,net,wall)
   const center=point()

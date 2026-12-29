@@ -398,7 +398,8 @@ export function microscope(renderer:WebGLRenderer) {
     if(!frame.volume)throw Error('A sample requires a volume')
     const side=Math.cbrt(frame.volume.fl)
     const span=Math.max(.045,Math.min(2.5,side*1.4))
-    if(!site.blood){
+    if(!site.blood&&site.medium!=='leukocyte'){
+      if(site.medium==='cortical'||site.medium==='muscle')throw Error('The registered specimen is already inside the atlas')
       if(localSample?.medium!==site.medium||localSample.net!==net||localSample.wall!==wall){
         localSample?.dispose()
         localSample=compartmentView(site.medium,net,wall)
@@ -406,7 +407,7 @@ export function microscope(renderer:WebGLRenderer) {
       return localSample.draw(renderer,out,frame,vital.seconds,weight,span)
     }
     vein??=plasma()
-    vein.draw(renderer,out,frame,{strength:{},release:null},vital,'plasma',.46,undefined,angle,undefined,{span,weight})
+    vein.draw(renderer,out,frame,{strength:{},release:null},vital,site.blood?'plasma':'leukocyte',.46,undefined,angle,undefined,{span,weight})
   }
 
   return {focus,stages,villus,hepatic,corpus,install,product,cerebral,sampleVolume,release,dispose}

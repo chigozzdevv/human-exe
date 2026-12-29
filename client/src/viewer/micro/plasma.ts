@@ -115,7 +115,8 @@ export function plasma(){
     center.set((phase-.5)*27*(white?1-close:1),infusion?9*close:0,white?13.6*close:6.4*close)
     let span=68-(68-focus)*close
     if(sample){
-      if(volume)center.copy(stream.sampleWindow(position,center.x,target))
+      if(white&&immune)center.lerp(target.copy(immune.cytosol).applyQuaternion(immune.cell.quaternion).add(immune.cell.position),ease(weight,0,.57))
+      else if(volume)center.copy(stream.sampleWindow(position,center.x,target))
       else center.lerp(plasmaGap(position,center.x,target),ease(weight,0,.27))
       const aspect=renderer.domElement.clientWidth/renderer.domElement.clientHeight
       const width=sample.span/Math.min(1,aspect**.36)
@@ -125,7 +126,7 @@ export function plasma(){
     }
     mist.copy(blood).lerp(solvent,weight*(1-ease(span,.85,8)))
     proteins.mesh.position.copy(target)
-    proteins.update(clock,weight*ease(span,.163,.64)*(1-ease(span,3.9,12)))
+    proteins.update(clock,white?0:weight*ease(span,.163,.64)*(1-ease(span,3.9,12)))
     s.render(renderer,out,frame,center,span,.71*(phase-.5),-.113+.197*phase,roll)
   }
   return {scene:s.scene,camera:s.camera,draw,dispose(){immune?.dispose();cargo.dispose();s.dispose()}}

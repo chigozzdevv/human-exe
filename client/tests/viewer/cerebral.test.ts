@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { DoubleSide, Raycaster, Vector3 } from 'three'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
+import { corticalSample } from '../../src/viewer/atlas/relocate.ts'
 import { territory } from '../../src/viewer/flow/pial.ts'
 import { capillaryMarkers } from '../../src/viewer/flow/markers.ts'
 import { cerebral } from '../../src/viewer/flow/cerebral.ts'
@@ -241,6 +242,19 @@ test('the vessel, contact and neuron share micrometre coordinates through all re
     for(const g of [cell.full,cell.fine]){
       const [hit]=ray.intersectObject(new Mesh(g,m))
       assert.ok(hit.point.distanceTo(cellSurface)<.018)
+      for(const aspect of [.47,1.6]){
+        const base={center:cellSurface,span:12/Math.min(1,aspect),shift:0,pitch:.53,yaw:2.25}
+        const target=corticalSample(base,aspect,1)
+        const axis=target.center.clone().sub(hit.point)
+        assert.ok(axis.length()>.13&&axis.length()<.17)
+        assert.ok(axis.normalize().dot(direction)<-.999)
+        let span=base.span
+        for(let i=0;i<=64;i++){
+          const view=corticalSample(base,aspect,i/64)
+          assert.ok(view.span>0&&view.span<=span+1e-10)
+          span=view.span
+        }
+      }
     }
     assert.ok(Math.abs(cell.pre.distanceTo(cell.post)-.088)<1e-7)
     for(const [type,id,kind,pre,post] of [

@@ -11,6 +11,7 @@ const tissue=(organ:string,medium:Medium):SampleSite=>({organ,blood:false,medium
 const blood=(organ:string,port:Port|((net:VascularModel)=>Port)):SampleSite=>({organ,blood:true,port})
 
 export function samplePort(site:SampleSite|undefined,net:VascularModel){
+  if(site&&!site.blood&&site.medium==='leukocyte')return plasmaPort('leukocyte')
   if(site?.blood)return typeof site.port==='function'?site.port(net):site.port
 }
 

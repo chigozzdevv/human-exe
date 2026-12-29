@@ -136,9 +136,10 @@ export function inspection(){
     const weight=contact?ease(position,.24,.74):pair==='isolate'?ease(position,.49,.88):
       pair==='extract'?ease(position,.037,.344):pair?ease(position):ease(position,.088,.552)
     const arrived=sampled?ease(near,.032,.24):host?ease(near,.036,.331):0
-    const immersion=sampled?ease(near,.196,.77):undefined
+    const within=sampled&&!sampled.blood&&(sampled.medium==='cortical'||sampled.medium==='muscle')
+    const immersion=sampled?ease(near,within?0:.196,.77):undefined
     const approach=1+1.32*ease(position,0,.58)
-    const crossing=route&&crossingFrame(route,ms)
+    const crossing=route&&crossingFrame(route,ms,immersion)
     const origin=pair||contact?base:zoom(base,crossing?1-.48*crossing.weight:host?1+.48*arrived:approach)
     const entry=route&&route.end>1?.97:.56
     const via=host&&zoom(host,(entry+(1-entry)*ease(near,.04,.38))*approach)

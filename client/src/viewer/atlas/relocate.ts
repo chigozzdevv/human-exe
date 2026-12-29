@@ -10,6 +10,7 @@ import { renalSampleWindow } from '../micro/contour.ts'
 import { orientation } from '../micro/window.ts'
 import type { Renal } from '../renal/fit.ts'
 import type { Chest } from '../chest/fit.ts'
+import { capillary,cellSurface } from '../flow/cortex.ts'
 import { landmark } from '../liver/lobule.ts'
 
 const regions:Record<string,string>={
@@ -62,10 +63,12 @@ function location({frame,observation:o,tracer,place}:Snapshot){
   return regions[site]??site
 }
 
-function cranialDepth(location:string,shot:Snapshot){
+function cranialDepth(location:string,shot:Snapshot,site?:SampleSite){
+  if(site?.blood)return 0
+  if(site?.medium==='cortical')return 5
   if(location!=='brain')return 0
-  const site=shot.frame.inspecting?shot.frame.view:shot.place
-  return shot.tracer&&site&&regions[site]==='brain'&&site!=='cerebral-return'?4.91:1
+  const view=shot.frame.inspecting?shot.frame.view:shot.place
+  return shot.tracer&&view&&regions[view]==='brain'&&view!=='cerebral-return'?4.91:1
 }
 
 export type Crossing={
@@ -86,13 +89,14 @@ export function crossingFocus(route:Crossing,t:number){
 }
 
 function tissueTime(site?:SampleSite){
-  if(!site||site.blood)return 0
+  if(!site||site.blood||site.medium==='cortical'||site.medium==='leukocyte')return 0
+  if(site.medium==='muscle')return 920
   return site.medium==='tubule'||site.medium==='interstitium'?817:543
 }
 
-export function crossingFrame(route:Crossing,ms:number){
+export function crossingFrame(route:Crossing,ms:number,immersion=0){
   const {from,to,start,end,duration}=route
-  const same=from===to&&(start===end&&start===1||!route.destination&&!route.origin)
+  const same=from===to&&(start>0&&end>0||!route.destination&&!route.origin)
   const head=tissueTime(route.origin),tail=tissueTime(route.destination)
   const t=same?0:ease(ms,head+116+(start>1?835:0),duration-tail-(end>1?835:0)+64)
   const tissue=tail&&ms>duration-tail?{site:route.destination!,focus:ease(ms,duration-tail,duration+176)}:
@@ -102,14 +106,14 @@ export function crossingFrame(route:Crossing,ms:number){
   const depth=same?start+(end-start)*ease(ms,121,duration+60):
     start?1-ease(t,.04,.37)+(start-1)*leave:
     end?ease(t,.655,.96)+(end-1)*enter:0
-  return {route,t,depth,tissue,weight:ease(ms,36,309)}
+  return {route,t,depth,tissue,immersion,weight:ease(ms,36,309)}
 }
 
 export function relocate(source:Snapshot,target:Snapshot):Crossing|undefined {
   const origin=sampleSite(source),destination=sampleSite(target)
   const from=origin?.organ??location(source),to=destination?.organ??location(target)
   if(!from||!to)return
-  const start=origin?.blood?0:cranialDepth(from,source),end=destination?.blood?0:cranialDepth(to,target)
+  const start=cranialDepth(from,source,origin),end=cranialDepth(to,target,destination)
   if(from===to&&start===end&&!destination&&!origin)return
   const duration=(from===to?948:1160)+(from!==to&&(start>1||end>1)?835:0)+tissueTime(origin)+tissueTime(destination)
   const {frame,tracer,observation:o}=source
@@ -120,6 +124,14 @@ export function relocate(source:Snapshot,target:Snapshot):Crossing|undefined {
 }
 
 export type RouteFrame=ReturnType<typeof crossingFrame>
+
+export function corticalSample(base:Framing,aspect:number,focus:number){
+  const axis=capillary.clone().sub(cellSurface).normalize()
+  const target=cellSurface.clone().addScaledVector(axis,.15)
+  const cover=1/Math.min(1,aspect**.67)
+  const near=approach(base,cellSurface,1.87*cover,ease(focus,0,.57),1.52,.52)
+  return approach(near,target,.359*cover,ease(focus,.33,1),.26,.19)
+}
 
 export function tissuePose(a:Anatomy,base:Framing,surface:Pick<RouteFrame,'tissue'>,aspect:number,breathing:RespiratoryPose,
   renal?:Renal,chest?:Chest):Framing{

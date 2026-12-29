@@ -1,9 +1,27 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Vector3 } from 'three'
+import { slide } from '../../src/viewer/micro/slide.ts'
+import { leukocyte } from '../../src/viewer/micro/leukocyte.ts'
 import { redHeight,redRadius } from '../../src/viewer/flow/erythrocyte.ts'
 import { cellSites,plasmaSites,proteinPosition } from '../../src/viewer/molecular/crowding.ts'
 import { capacity,plasmaGap,suspension } from '../../src/viewer/micro/suspension.ts'
+
+test('a white-cell sampling volume clears the nucleus, granules and rotating membrane',()=>{
+  const s=slide(0),white=leukocyte(s)
+  const radius=Math.cbrt(3*2/(4*Math.PI))
+  try{
+    assert.ok(white.clearance>radius)
+    for(let i=0;i<=111;i++){
+      const {cell,cytosol}=white
+      cell.rotation.set(.22*i,.48*i,.12*i)
+      cell.position.z=15.8
+      const target=cytosol.clone().applyQuaternion(cell.quaternion).add(cell.position)
+      assert.ok(target.distanceTo(cell.position)+radius<5.42)
+      assert.ok(cell.worldToLocal(target).distanceTo(cytosol)<1e-9)
+    }
+  }finally{white.dispose();s.dispose()}
+})
 
 test('the plasma lens samples fluid between the moving cells without entering a cell',()=>{
   const stream=suspension(),p=new Vector3()
