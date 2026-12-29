@@ -74,6 +74,7 @@ Human.exe/
 │   │   │   ├── hiatus.ts
 │   │   │   ├── knee.ts
 │   │   │   ├── pack.ts
+│   │   │   ├── part.ts
 │   │   │   ├── path.ts
 │   │   │   ├── register.ts
 │   │   │   ├── solid.ts
@@ -159,6 +160,7 @@ Human.exe/
 │   │   ├── pleura/
 │   │   │   ├── archive.ts
 │   │   │   ├── bronchi.ts
+│   │   │   ├── cartilage.ts
 │   │   │   ├── clearance.ts
 │   │   │   ├── extract.ts
 │   │   │   ├── fit.ts
@@ -257,6 +259,7 @@ Human.exe/
 │   │   │   ├── location.ts
 │   │   │   ├── molecular.ts
 │   │   │   ├── normalize.ts
+│   │   │   ├── orientation.ts
 │   │   │   ├── recording.ts
 │   │   │   ├── reply.ts
 │   │   │   ├── routes.ts
@@ -381,6 +384,7 @@ Human.exe/
 │   │   │   │   ├── passage.ts
 │   │   │   │   ├── prime.ts
 │   │   │   │   ├── registration.ts
+│   │   │   │   ├── relocate.ts
 │   │   │   │   ├── render.ts
 │   │   │   │   ├── request.ts
 │   │   │   │   ├── resolution.ts
@@ -482,9 +486,11 @@ Human.exe/
 │   │   │   │   ├── material.ts
 │   │   │   │   ├── mesentery.ts
 │   │   │   │   ├── mucosa.ts
+│   │   │   │   ├── outlet.ts
 │   │   │   │   ├── plexus.ts
 │   │   │   │   ├── pour.ts
 │   │   │   │   ├── return.ts
+│   │   │   │   ├── ripples.ts
 │   │   │   │   ├── sections.ts
 │   │   │   │   ├── site.ts
 │   │   │   │   ├── storage.ts
@@ -521,7 +527,6 @@ Human.exe/
 │   │   │   │   ├── camera.ts
 │   │   │   │   └── circuit.ts
 │   │   │   ├── micro/
-│   │   │   │   ├── adipose.ts
 │   │   │   │   ├── apical.ts
 │   │   │   │   ├── artery.ts
 │   │   │   │   ├── barrier.ts
@@ -529,6 +534,7 @@ Human.exe/
 │   │   │   │   ├── brush.ts
 │   │   │   │   ├── cell.ts
 │   │   │   │   ├── channel.ts
+│   │   │   │   ├── compartments.ts
 │   │   │   │   ├── contour.ts
 │   │   │   │   ├── corpuscle.ts
 │   │   │   │   ├── epithelium.ts
@@ -542,6 +548,7 @@ Human.exe/
 │   │   │   │   ├── lipoprotein.ts
 │   │   │   │   ├── membrane.ts
 │   │   │   │   ├── micrograph.ts
+│   │   │   │   ├── mucosa.ts
 │   │   │   │   ├── plasma.ts
 │   │   │   │   ├── reaction.ts
 │   │   │   │   ├── registration.ts
@@ -559,14 +566,24 @@ Human.exe/
 │   │   │   │   ├── align.ts
 │   │   │   │   ├── atoms.ts
 │   │   │   │   ├── boundary.ts
+│   │   │   │   ├── cellular.ts
 │   │   │   │   ├── comparison.ts
+│   │   │   │   ├── compartment.ts
+│   │   │   │   ├── crowding.ts
+│   │   │   │   ├── envelope.ts
 │   │   │   │   ├── field.ts
 │   │   │   │   ├── fold.ts
 │   │   │   │   ├── hydration.ts
 │   │   │   │   ├── index.ts
+│   │   │   │   ├── inspection.ts
+│   │   │   │   ├── isolation.ts
 │   │   │   │   ├── organelle.ts
 │   │   │   │   ├── ribbon.ts
+│   │   │   │   ├── sampling.ts
+│   │   │   │   ├── scale.ts
 │   │   │   │   ├── solution.ts
+│   │   │   │   ├── solvent.ts
+│   │   │   │   ├── tissue.ts
 │   │   │   │   └── water.ts
 │   │   │   ├── muscle/
 │   │   │   │   ├── arteriole.ts
@@ -620,6 +637,8 @@ Human.exe/
 │   │   │   │   ├── anatomy.frag.glsl
 │   │   │   │   └── anatomy.vert.glsl
 │   │   │   ├── skin/
+│   │   │   │   ├── adipose.ts
+│   │   │   │   ├── clearance.ts
 │   │   │   │   ├── depot.ts
 │   │   │   │   ├── fit.ts
 │   │   │   │   ├── gland.ts
@@ -649,6 +668,7 @@ Human.exe/
 │   ├── tests/
 │   │   ├── assistant/
 │   │   │   ├── interpret.test.ts
+│   │   │   ├── orientation.test.ts
 │   │   │   └── scene.test.ts
 │   │   ├── player/
 │   │   │   ├── clock.test.ts
@@ -682,12 +702,15 @@ Human.exe/
 │   │       ├── cerebral.test.ts
 │   │       ├── chest.test.ts
 │   │       ├── circulation.test.ts
+│   │       ├── continuity.test.ts
 │   │       ├── delivery.test.ts
 │   │       ├── food.test.ts
 │   │       ├── geometry.test.ts
 │   │       ├── gland.test.ts
 │   │       ├── gut.test.ts
 │   │       ├── heart.test.ts
+│   │       ├── inspection.test.ts
+│   │       ├── isolation.test.ts
 │   │       ├── journey.test.ts
 │   │       ├── limbs.test.ts
 │   │       ├── liver.test.ts

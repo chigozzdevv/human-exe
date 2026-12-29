@@ -124,6 +124,8 @@ The combined control fades after three seconds of inactivity during playback. Po
 
 | Question | Answer or action |
 |---|---|
+| “Where am I?” | Identify the current view. During guided playback the response includes the source time or study progress. |
+| “What are the gold dots?” | Explain the tracer in the active run. In a molecular close-up, explain the atoms or structural colours instead. |
 | “Where is the caffeine now?” | Read the tracked amounts at the current model time. Several regions may contain it at once. |
 | “What changed in the last 30 minutes?” | Compare the selected measurement at two source times. If the caffeine run started more recently, report the interval since intake. |
 | “Replay where it entered the blood at half speed.” | Play the relevant chapter at 0.5× with a return point. |
@@ -143,7 +145,7 @@ The [command handler](client/src/assistant/reply.ts) and [scene context](client/
 
 | Request | What opens |
 |---|---|
-| “Show me what happens at the molecular level” | A molecular view associated with the selected run. The original clock position is bookmarked. |
+| “Show me what happens at the molecular level” | Prefer a molecular step in the current organ or pathway when the run has one. Otherwise move to an available site in that run. Bookmark the original time and camera. |
 | “Show me the closest atoms” | A close-up of a measured separation in the reference, or a named residue if a ligand was omitted. |
 | “Where does the structure come from?” | The active reference and its limitations. Where available, ask about species, resolution and experimental method. |
 | “Show me a single molecule” | A rotatable reference structure. A chemical name can select another structure present in this event. |
@@ -155,7 +157,11 @@ The [command handler](client/src/assistant/reply.ts) and [scene context](client/
 | “Replay the molecular sample at half speed” | Changes in the selected sample over the run, with the volume held fixed. |
 | “Go back” | The bookmarked time, rate, camera and body. |
 
-A request for a **blood sample** follows the anatomical route when available. A **molecular sample** opens the separate count view. Missing readings remain missing, and a small positive mean can round to zero at the displayed volume.
+A request for a **blood sample** follows the anatomical route when available. A **molecular sample** shows a small volume at the selected concentration. Missing readings remain missing, and a small positive mean can round to zero at the displayed volume.
+
+From a populated sample, “Show me a single molecule” can magnify the central instance in place. Its orientation is preserved on the way in and back out. If the selected volume is empty or the chemical changes, the viewer opens the reference independently. No individual molecule is traced across the body.
+
+To compare two locations, pause the azithromycin run and ask “Show me a sample in adipose interstitial fluid”. Follow with “Show me a sample in white-cell cytosol”. The camera leaves the fluid between fat cells, moves to the vessel and enters the white cell. Both samples use the same point in the recording. The camera is comparing sites. The movement between them does not measure the travel time of the drug.
 
 ### Moving around the body
 
@@ -226,6 +232,10 @@ The body fills the available space. A visible landmark leads the eye into a clos
 
 The [atlas](client/src/viewer/atlas/) streams overview and detailed anatomy. The [camera](client/src/viewer/atlas/camera.ts), [guided passage](client/src/viewer/atlas/passage.ts) and [transport landmarks](client/src/player/transit.ts) share anatomical references. Zooming closer increases available detail. It should never silently reinterpret the selected target as a different organ.
 
+**Following the camera.** During playback the [molecular timeline](client/src/simulation/molecular/program.ts) fits an approach and a return into the host scene. A user can also pause, ask to inspect a different site and come back. The [camera route](client/src/viewer/atlas/relocate.ts) uses the selected body's organ bounds, vessel locations, breathing and limb pose. A move between organs pulls out far enough to place both regions in context. The surrounding tissue becomes translucent around the new focus. In the brain, the camera can continue from the cortex into a local sample.
+
+**Inspection and time.** An [inspection](client/src/viewer/molecular/inspection.ts) moves the camera while the source time stays fixed. Travelling from the stomach to a receptor this way makes no claim that the dose has reached it. “Go back” reverses the approach and restores the saved view. Scrubbing, orbiting, resuming playback or switching runs interrupts an active camera move. Reduced motion skips the flight.
+
 <a id="vessels"></a>
 
 ### Blood supply and return
@@ -286,6 +296,8 @@ At a [tissue junction](client/src/viewer/arbor/attachment.ts), a cross-section o
 
 The [vessel readout](client/src/viewer/flow/pick.ts) interpolates the parent substance at the selected point before the renderer applies color and opacity. Where flows meet it uses the mixed value. Flow in mL/min refers to the parent region. Local pressures, individual capillary transit times and unobserved collateral flows remain unresolved.
 
+**Moving liquid.** The [stomach](client/src/viewer/gut/storage.ts) solves for the fluid height that encloses the requested volume inside the moving wall. The [pyloric outlet](client/src/viewer/gut/outlet.ts) uses the changing opening to shape the flow into the duodenum. A meniscus, ripples and local mixing help show the direction of travel. These details illustrate movement. The intake and emptying model determines how much liquid transfers between compartments.
+
 **Portal circulation.** Absorbed material reaches the liver through portal supply. The liver also receives arterial blood. The inputs mix in a modeled exchange region and return through the hepatic veins. A portal branch within the liver conducts blood towards that exchange, even though its anatomical name includes “vein”. The [lobule](client/src/viewer/liver/lobule.ts) checks that inflows sum to outflow. The [fitted branches](client/src/viewer/liver/tributaries.ts) connect a portal branch (`FJ3126`) and an arterial branch (`FJ3091`) through five parallel sinusoids to a hepatic vein (`FJ2415`). Each reconstructed opening shares a rim with the surrounding wall. The [perfusion view](client/src/viewer/liver/perfusion.ts) uses the relative volumes and flow shares of those paths and compresses travel along distant branches. The location and number of sinusoids are illustrative. The [pulmonary branches](client/src/viewer/flow/lobes.ts) likewise separate delivery, exchange and return.
 
 **Intestinal exchange.** The terminal digestive bed divides into seven groups, each with three parallel routes. The [mesenteric network](client/src/viewer/gut/mesentery.ts) assigns relative flow using the resistance of tapered segments in series and parallel. The associated villous bed has separate supply and drainage openings. The [lymphatic collector](client/src/viewer/lymph/entry.ts) starts at a blind end and empties towards a fitted lymph node. This represents the [branching organization of intestinal mucosa](https://pubmed.ncbi.nlm.nih.gov/6764345/) and the distinction between [blood and lymphatic transport](https://pmc.ncbi.nlm.nih.gov/articles/PMC7000543/). Counts, dimensions and local flow shares describe a reconstruction.
@@ -306,7 +318,7 @@ npm run volumes
 npm run lumen
 npm run nerves -- "$HRA_NERVES"
 npm run organs -- "$BP3D"
-npm run pleura
+npm run pleura -- "$BP3D"
 npm run walls -- "$BP3D"
 npm run pulmonary
 npm run arbor -- "$HRA_VESSELS" "$BP3D"
@@ -314,11 +326,36 @@ npm run build
 npm run check
 ```
 
+The [chest fit](client/scripts/pleura/cartilage.ts) separates the larynx from the costal cartilage in the starting atlas. It verifies 14 [BodyParts3D 4.0](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) parts against a [source digest](client/scripts/pleura/archive.ts), transfers them to each body through corresponding landmarks and joins touching surfaces. The result has 13 closed pieces per body. The fit preserves contact with the ribs and sternum while allowing room for the nerves. Both detail levels share the fitted surfaces. The [chest tests](client/tests/viewer/pleura.test.ts) check the attachments, closed edges and clearance around the lungs.
+
 The [regional fit](client/scripts/vascular/build.ts) preserves branches outside the kidney junctions. It fits the two resolutions together, then transfers the fit to the playback reference. The [volume pass](client/scripts/vascular/volumes.ts) measures the resulting vessel segments after the pelvic and visceral insertions. A topology change requires rebuilding those insertions before measuring them. The lung fit reads the registered organs before vessel replacement. Pulmonary territories and secondary branches then use the new vessel walls.
 
 To rebuild the digestive path, start with a built atlas. Run `npm run intestine -- /path/to/GCA-Models` in `client/` using the [Edinburgh sources](https://github.com/Comparative-Pathology/GCA-Models). The [importer](client/scripts/abdomen/guide.ts) checks both original path files. Run `npm run abdomen` to fit the tract against the existing organs and vessels and verify both references. Repeat the sequence from `npm run walls` through `npm run build` above. Run `npm run test:anatomy -- 128` to check the rebuilt vessels against the moving tract across 129 fill levels.
 
 ### From tissue to molecules
+
+The [local environment](client/src/viewer/molecular/compartment.ts) provides landmarks between an organ and a protein. The same molecular structure can appear in different contexts. The scene specifies the surrounding tissue and which side of a membrane is in view. [Magnification](client/src/viewer/molecular/scale.ts) moves from a field measured in micrometres to a protein and selected atomic contacts. Where the specimen changes, overlapping views carry the focus across scales.
+
+| Location | Visible landmark | Interpretation |
+|---|---|---|
+| Blood | A plasma gap beside passing cells, or a red cell and the mesh beneath its membrane | The [red cell skeleton](https://pubmed.ncbi.nlm.nih.gov/26537302/) and surrounding proteins provide spatial context. Background density is illustrative. |
+| Intestinal and renal epithelium | Projections on the luminal face of the cell | [Human transporter localization](https://pubmed.ncbi.nlm.nih.gov/25304002/) informs which surface to visit. The shape and spacing of the projections are procedural. |
+| Muscle and nerve | A nerve ending, vesicles and the folded receiving surface | The [neuromuscular junction](https://pubmed.ncbi.nlm.nih.gov/29655446/) distinguishes the two sides. Local geometry illustrates their arrangement. |
+| Secretory cell | Granules around the selected structure | [Insulin granule research](https://pubmed.ncbi.nlm.nih.gov/36541100/) provides structural context. The images cannot establish secretion rates. |
+
+A [sample location](client/src/viewer/molecular/sampling.ts) comes from the concentration field, its role in the simulation and the vessel connections. Of 502 linked fields across 89 preparations, 448 lead to a blood sample and 54 lead to other locations. Both references use the same lookup. “Show me a sample of ethanol in the liver” leads to liver tissue. “Show me a sample of ethanol in the hepatic vein” follows the blood leaving the liver. A pooled plasma or organ measurement can describe a region larger than the selected site. In those cases, the site illustrates where to look. A regional mean cannot establish the exact concentration at a particular point along a vessel.
+
+The [sampling camera](client/src/viewer/micro/plasma.ts) follows the selected branch and moves into a gap between blood cells. The [fluid view](client/src/viewer/molecular/solvent.ts) places faint water shapes outside the counted field. These are visual context and contribute nothing to the solute estimate. Airborne samples omit the water layer.
+
+The [tissue views](client/src/viewer/micro/compartments.ts) use different landmarks for the fluid around a cell and the fluid inside it. A left or right kidney sample uses the selected kidney’s own tubule and adjacent capillary. The [renal interstitium](https://pmc.ncbi.nlm.nih.gov/articles/PMC4594057/) lies outside the tubule. The viewer distinguishes that space from the tubular lumen. Other local views show liver tissue, muscle, fat, a white cell and the spaces around nerve fibres. A cerebrospinal fluid sample approaches the [ventricular lining](https://pmc.ncbi.nlm.nih.gov/articles/PMC8897154/). Inhaled samples use the oral surface, [ciliated conducting airway](https://www.ncbi.nlm.nih.gov/books/NBK541061/) or the interior of an alveolus. These tissue arrangements are representative. Their dimensions, spacing and movement do not establish a measured cellular concentration.
+
+**Shared landmarks.** At the blood–brain barrier the [camera](client/src/viewer/micro/barrier.ts) can follow a path in the same cortical reconstruction towards the [space outside a neuron](https://pmc.ncbi.nlm.nih.gov/articles/PMC7591815/). Within a white cell the [sample point](client/src/viewer/micro/leukocyte.ts) moves with the cell and stays clear of its nucleus. When an inspection starts in the appropriate tissue the camera can move straight to the sample. When the site changes it first withdraws through the source fluid.
+
+**Comparing tissues.** The [azithromycin study](https://pmc.ncbi.nlm.nih.gov/articles/PMC3623349/) sampled skeletal muscle and subcutaneous fat in the same thigh. The [recording](data/events/medicines/antibiotics/azithromycin.json) uses a [population model](https://doi.org/10.1128/AAC.02904-14). For display, both bodies use the left thigh. The [muscle view](client/src/viewer/muscle/index.ts) locates fluid between fibres. The [fat view](client/src/viewer/skin/adipose.ts) uses one of eight branches in the local skin circulation. A single lipid droplet and a peripheral nucleus illustrate the [structure of a white adipocyte](https://pmc.ncbi.nlm.nih.gov/articles/PMC4624461/). The [spacing calculation](client/src/viewer/skin/clearance.ts) keeps the cells clear of the vessel walls, the sampled fluid and the subcutaneous injection site. A whole-body change in fat mass cannot supply a local drug concentration.
+
+**Isolating a bound component.** When a selected ligand or cofactor has a resolved pose, the [renderer](client/src/viewer/molecular/isolation.ts) records its orientation and position in the protein view. The isolated structure begins at those screen coordinates. The experimental pose and a complete free molecule can contain different atoms. The viewer keeps them as separate references and does not infer missing atoms in the bound pose.
+
+In a pulmonary close-up, a [local cell position](client/src/viewer/chest/passage.ts) guides the approach to the cell interior. These views use representative microscopic geometry. Anatomical registration does not identify an individual blood cell in a study.
 
 Every [molecular scene](data/parameters/molecular/scenes.json) names its host environment, molecular reference, explanatory text, evidence limits and source. The event definition selects the host organ, the places that lead to it, the time window and the signals that can be read there. The [player](client/src/player/session.ts) stores the time and camera independently. Replaying an organ or a molecular step never submits a second input.
 
@@ -341,7 +378,7 @@ Every [molecular scene](data/parameters/molecular/scenes.json) names its host en
 
 Preserve the outline of the person, the depth of the organs and the orientation of the current location. Transparent tissue should reveal contents, motion and contact with the wall. A highlight identifies the subject of attention. The caffeine view uses gold for the parent tracer and a contrasting product signal. Marker count and apparent diameter are chosen for visibility. Quantitative readings belong in Measurements.
 
-The [render passes](client/src/viewer/atlas/render.ts) combine surface properties, depth, section planes and selected overlays. Closed structures must remain readable from more than one angle. Culling includes a motion allowance. Distant objects can use fewer triangles, while close-ups retain fine folds, red-cell shape and cellular or molecular detail. A change of resolution must keep the same connections and landmarks.
+The [render passes](client/src/viewer/atlas/render.ts) combine surface properties, depth, section planes and selected overlays. The [focus calculation](client/src/viewer/atlas/focus.ts) uses depth to separate the active tissue from vessels in other planes. [Flow markers](client/src/viewer/flow/streams.ts) follow vascular paths and fade behind intervening tissue. Closed structures must remain readable from more than one angle. Culling includes a motion allowance. Distant objects can use fewer triangles, while close-ups retain fine folds, red-cell shape and cellular or molecular detail. A change of resolution must keep the same connections and landmarks.
 
 Provide keyboard focus, readable action labels, accessible measurement text and alternatives to color alone. A new animation should be checked for sudden scale jumps, disorienting reversals, blocked controls and motion sensitivity on a small screen.
 
@@ -434,7 +471,7 @@ A preliminary alignment used the trachea, kidneys, gallbladder and pancreas as f
 
 **Cardiopulmonary passage.** The [chamber surfaces](client/src/viewer/heart/) retain twelve open rims from the ventricular and atrial reference meshes. The [connectors](client/src/viewer/heart/conduit.ts) follow the moving rim vertices at ten junctions. Each paired pulmonary return uses two openings at a common lung outlet. The [valve leaflets](client/src/viewer/heart/leaflets.ts) follow the fitted rings and chamber cycle. Forty [chordae](client/src/viewer/heart/chordae.ts) join atrioventricular margins to five [fitted papillary anchors](data/parameters/valves.json) on moving wall vertices. The ring shape, leaflet motion and cords illustrate [valve anatomy](https://pmc.ncbi.nlm.nih.gov/articles/PMC2440405/) and [chordal attachments](https://pmc.ncbi.nlm.nih.gov/articles/PMC7148526/). They supply no tissue stress or valve disease estimate. The lung model extends the registered conducting airways using [branching geometry](https://pubmed.ncbi.nlm.nih.gov/11016416/) and pairs terminal regions with arterial delivery and venous return.
 
-**Conducting airways.** The [airway builder](tools/src/bin/airway/) reconstructs a continuous airway through the registered trachea and bronchi. The female reference has 65 outlets into 4,167 smaller branches with 2,116 terminal ends. The male reference has 80 outlets into 7,662 branches with 3,869 terminal ends. These counts reflect the sampling and reconstruction of the two source meshes. They do not establish a difference between populations. The [airway checks](client/tests/viewer/airway.test.ts) follow the model from the mouth, compare shared rims and check particle clearance.
+**Conducting airways.** The [airway builder](tools/src/bin/airway/) reconstructs a continuous airway through the registered trachea and bronchi. The female reference has 65 outlets into 4,077 smaller branches with 2,071 terminal ends. The male reference has 80 outlets into 7,662 branches with 3,869 terminal ends. These counts reflect the sampling and reconstruction of the two source meshes. They do not establish a difference between populations. The [airway checks](client/tests/viewer/airway.test.ts) follow the model from the mouth, compare shared rims and check particle clearance.
 
 **Respiratory units.** [Inhaled volume](client/src/viewer/chest/ventilation.ts) advances through the airway tree during inspiration and reverses during expiration. A [150 mL dead space](engine/src/breath.rs) and the fitted volume of each lung set the scale. One detailed acinus per lung uses a weight of 1 in 30,000 across both lungs, drawn from [estimates of acinar number](https://pmc.ncbi.nlm.nih.gov/articles/PMC5026132/). Other terminal paths divide the remaining allocation on each side. The detailed [alveolar duct](client/src/viewer/chest/) uses dimensions informed by [human acinar casts](https://doi.org/10.1002/ar.1092200410). A capillary network links a pulmonary artery to a pulmonary vein around the duct. The markers describe the timing of ventilation, local perfusion and gas exchange. Predicting particle deposition or individual alveolar flow would require other models.
 

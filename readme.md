@@ -26,6 +26,7 @@ Choose **Female** or **Male**. Enter the following request and press Enter or th
 
 Follow the liquid through the oesophagus, watch the stomach empty and follow the amber signal from the intestine into the portal vein. Pause at the brain and open the conversation. Try “Where is the caffeine now?”, “What changed in the last 30 minutes?” or “Replay where it entered the blood at half speed.”
 
+- Ask “Where am I?” to identify the current view, or “What are the gold dots?” to explain the active tracer.
 - Drag to orbit, scroll or Shift-drag to pan, and pinch at the cursor to zoom. The zoom buttons operate on the current view.
 - In the **Human.exe** menu, use **Explore** to inspect anatomy, **Measurements** for the numerical timeline, **Edit prompt** for a different request and **Credits** for sources. Return brings back a paused checkpoint.
 - For a second example, try “Exercise in 10 seconds”, “Deep breathing”, “Losartan” or “Rice”. Select a preparation when the prompt offers a choice. Shift+Enter inserts a line break.
@@ -37,7 +38,7 @@ Start **Alcohol** and ask “Show me alcohol dehydrogenase”. Follow it with �
 
 Start **Paracetamol** and select a preparation. Try “Show me CYP2E1”, “Show me one molecule of NAPQI” and “Show me glutathione conjugation”. The [liver and kidney views](human.md#event-paracetamol) distinguish parallel metabolic pathways from the single measured or calculated signal that accompanies a scene.
 
-In any run, ask “Show me what happens at the molecular level”. Rotate the structure and ask “Show me the closest atoms”. At a site with resolved components, “Isolate the bound ligand” keeps their deposited positions. “Show me the free molecule” switches to the linked chemical reference when available. Ask “What is the formula?” or “Where does the structure come from?” Then use “Go back” to return to the original time and camera.
+In any run, ask “Show me what happens at the molecular level”. The camera follows a related site while the clock stays still. Rotate the structure and ask “Show me the closest atoms”. At a site with resolved components, “Isolate the bound ligand” keeps their deposited positions. “Show me the free molecule” switches to the linked chemical reference when available. Ask “What is the formula?” or “Where does the structure come from?” Then use “Go back” to return to the original time and camera.
 
 ## Scope
 
@@ -69,6 +70,8 @@ Run the following commands in `client/`. The MongoDB integration suite requires 
 | `npm run bench` | Measure seeking and asset decoding after a build. |
 
 On macOS, `swift scripts/browser.swift` opens an isolated WebKit window and exercises the built app. Use `--frames` for visual checks. Add `--male` and `--phone` to inspect the other reference in a narrow viewport. A resized browser covers layout only. Repeat on physical phones before setting a mobile performance claim.
+
+Run `swift scripts/browser.swift --molecules` for inspection, explanation, return and replay across every preparation. Use `swift scripts/browser.swift --molecules --male --phone` for the male reference at a narrow width. The check waits for the camera to settle and verifies that an inspection leaves the clock unchanged. It isolates the ligand where the selected view includes resolved atoms and checks that an unavailable selection leaves the view intact.
 
 ### Adding an event
 
