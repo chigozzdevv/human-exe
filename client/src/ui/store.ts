@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { reply } from '#assistant'
 import { initialRun } from '#events'
 import { sceneAt } from '../player/place.ts'
 import { session, type Body, type Frame, type Plan, type Player, type Snapshot } from '#player'
@@ -109,10 +110,14 @@ export function edit() {
   redraw()
 }
 
-export function start(plan: Plan, saved?: Snapshot) {
+export function start(plan: Plan, saved?: Snapshot, follow?: string) {
   const player=openRun(plan,saved)
   const {event}=player
-  if (!saved) player.play(performance.now())
+  if(!saved&&follow){
+    const answer=reply(player,follow,performance.now())
+    if(!player.clock.playing)return answer
+    player.clearBookmark()
+  }else if(!saved)player.play(performance.now())
   const prompt = !saved ? state().prompt : !event.track
     ? event.name + ' for ' + plan.horizon + ' min in ' + plan.seconds + ' s' + (plan.focus ? ' focus on ' + plan.focus : '')
     : event.name + ' in ' + plan.seconds + ' s'
@@ -126,7 +131,7 @@ export function bind() {
   const stop=warmModels()
   sync = bindSync({
     read: () => state().mode === 'readings' ? state().player.snapshot() : null,
-    restore: snapshot => start(snapshot.plan, snapshot),
+    restore: snapshot => { start(snapshot.plan, snapshot) },
     reset: () => { state().player.clock.pause(); update({ mode: 'choose', exploring: false, asking: false }); redraw() },
   })
   void config.then(({ assistant, sync }) => update({ assistant, sync }))

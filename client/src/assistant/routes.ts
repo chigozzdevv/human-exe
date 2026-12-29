@@ -13,7 +13,7 @@ function recorded(clips:Record<string,unknown>,phrase:string,from?:string,to?:st
   return Object.keys(clips).find(id=>id.endsWith('-to-'+to)&&(!source||source==='blood'||id.startsWith(source+'-')))
 }
 
-export function passage(player:Player,text:string,now:number){
+export function passage(player:Player,text:string,now:number,exact=false){
   const {event}=player
   const clips=event.depiction?.clips
   const route=event.journey?.route
@@ -37,13 +37,13 @@ export function passage(player:Player,text:string,now:number){
   if(route){
     if(!to)return
     const path=route(from,to,item==='blood')
-    if(!path||!replayRange(event,player.cut,path[0]))return 'That route is outside this edit.'
+    if(!path||!replayRange(event,player.cut,path[0]))return exact?undefined:'That route is outside this edit.'
     chapter=path[0]
     description=path[1]
   }else if(clips){
     chapter=recorded(clips,phrase,from,to)
     if(!chapter&&!trip)return
-    if(!chapter||!Object.hasOwn(clips,chapter))return 'That route is outside this recording.'
+    if(!chapter||!Object.hasOwn(clips,chapter))return exact?undefined:'That route is outside this recording.'
     description=explainPassage(chapter)
   }
   if(!chapter||!request)return description

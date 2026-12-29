@@ -4,7 +4,7 @@ import { interpret,reply } from '#assistant'
 import { library,resolve } from '#events'
 import { session,type Body } from '#player'
 import { followRequest } from '../../src/assistant/follow.ts'
-import { stops } from '../../src/player/replay.ts'
+import { replayRange,stops } from '../../src/player/replay.ts'
 
 function open(id:string,selection=0,body:Body='female'){
   const {plan}=interpret(id,body,selection)
@@ -80,7 +80,8 @@ test('a named destination keeps the intervening route, existing preparation and 
   assert.deepEqual(p.current(),arrived)
   assert.equal(followRequest(p.event,'Follow caffeine through the body'),undefined)
   assert.equal(followRequest(p.event,'Follow the heart'),undefined)
-  assert.equal(followRequest(p.event,'Follow it from the arm to the kidney'),undefined)
+  assert.match(reply(p,'Follow it from the arm to the kidney',94000),/^Replaying /)
+  assert.equal(p.current().clip?.chapter,'arm-to-kidney')
   assert.equal(interpret('Follow caffeine and paracetamol through the body','male').plan,undefined)
 })
 
@@ -108,4 +109,49 @@ test('following can leave an isolated sample and respects the end of a shortened
   reply(p,'Follow it from the start',120)
   assert.equal(p.clock.playing,true)
   assert.equal(p.clock.film,0)
+})
+
+test('named endpoints use the intervening views on each body and leave unavailable spans untouched',()=>{
+  for(const body of ['female','male'] as const){
+    for(const [term,from,to,first,last] of [
+      ['paracetamol','stomach','kidneys','stomach','kidney'],
+      ['alcohol','stomach','brain','stomach','brain'],
+      ['salbutamol','mouth','alveoli','mouth','alveolus'],
+      ['exercise','lungs','working muscle','lungs','muscle'],
+      ['coffee','stomach','brain','stomach','brain'],
+    ]){
+      const request='Follow '+term+' from the '+from+' to the '+to+' at half speed'
+      const {plan,follow}=interpret(request,body)
+      assert.ok(plan&&follow,request)
+      const p=session(resolve(plan.event,plan.selection),plan)
+      const original=p.snapshot()
+      assert.match(reply(p,follow,0),/^Following /,request)
+      const start=replayRange(p.event,p.cut,first,body)!
+      const destination=replayRange(p.event,p.cut,last,body)!
+      const clip=p.current().clip!
+      assert.equal(clip.chapter,last)
+      assert.equal(p.clock.film,start.start)
+      assert.equal(p.clock.rate,.5)
+      assert.ok(clip.end>destination.start&&clip.end<destination.end)
+      p.clock.tick(100000)
+      assert.equal(p.clock.film,clip.end)
+      reply(p,'Go back',101000)
+      assert.deepEqual(p.snapshot(),original)
+      assert.match(reply(p,'Trace it from the '+to+' to the '+from,101010),/order/)
+      assert.match(reply(p,'Follow it from a missing place to the '+to,101020),/outside/)
+      assert.deepEqual(p.snapshot(),original)
+      assert.equal(p.marked,false)
+    }
+    const p=open('paracetamol',1,body)
+    reply(p,'Follow it from the liver through the bladder',0)
+    assert.equal(p.current().clip?.end,replayRange(p.event,p.cut,'bladder',body)?.end)
+    assert.equal(p.event.selection,1)
+    assert.equal(interpret('Follow caffeine and aspirin to the liver',body).plan,undefined)
+    const {plan,follow}=interpret('Follow coffee to the brain',body)
+    assert.ok(plan&&follow)
+    const q=session(resolve(plan.event),plan)
+    reply(q,follow,0)
+    assert.equal(q.clock.film,0)
+    assert.equal(q.current().clip?.chapter,'brain')
+  }
 })

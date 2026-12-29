@@ -90,7 +90,11 @@ export function reply(player: Player, raw: string, now: number): string {
     return 'Film speed is ' + rate + '×. Press Play to continue.'
   }
   const tracking=followRequest(event,text)
-  if(tracking)return follow(player,tracking,now,tracking.destination?directedView(player,tracking.destination):undefined)
+  if(tracking){
+    const recorded=tracking.origin&&passage(player,text,now,true)
+    if(recorded)return recorded
+    return follow(player,tracking,now,name=>event.journey?processes.get(name)??directedView(player,name):undefined)
+  }
   const response=sampleAnswer(player,text,now)??inspectAtoms(player,text)
   if(response)return response
   const state=event.depiction?.sample(frame)

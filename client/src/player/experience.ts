@@ -23,8 +23,8 @@ export interface Entry extends CatalogEntry {
 }
 
 export type Interpretation = { entry?: Entry, fixed?: boolean } & (
-  | { plan: Plan, error?: never }
-  | { plan?: never, error: string }
+  | { plan: Plan, follow?: string, error?: never }
+  | { plan?: never, follow?: never, error: string }
 )
 export type ViewMap = Record<string, readonly [title: string, caption: string]>
 export type Subject = { asset: string, scale: string, source: string, units: number, unit: string }

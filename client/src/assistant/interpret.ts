@@ -6,6 +6,7 @@ import { normalize, minutes } from './normalize.ts'
 const question = /^(?:(?:show me|tell me|explain) )?what (?:happens|would happen) (?:(?:in|inside|to) (?:the |my )?(?:human )?body )?(?:after|during|when|if) /
 const instruction = /^(?:show (?:me )?|simulate |watch |follow |track |explore |play |replay |trace )/
 const intake = /^(?:drinking |drank |had |drink |oral )?(?:(?:a|1) cup of |(?:an?|the) |(100 mg (?:of )?))?(.+)$/
+const filmLength = / (?:in|into|over) (\d+) *(?:s|secs?|seconds?)$/
 const windowPattern = /^(?:(?:fit |compress |over |for |during )?(?:the )?(?:next )?(\d+) *(hours?|hrs?|h|minutes?|mins?|m)\b *)?(?:(?:into |in |play in )?(\d+) *(seconds?|secs?|s)\b *)?(?:(?:but |and )?(?:slow down (?:when we reach |at |on )|focus on |zoom (?:in )?on |highlight )(?:the )?([a-z ]+))?$/
 
 function tourPlan(text: string, body: Body, selected?: ReturnType<typeof directed>, label?: string): Interpretation {
@@ -77,15 +78,29 @@ function describe(raw:string){
   if(!route)return {text,whole:false}
   const path=text.replace(/ (?:all the way )?through (?:the |my )?(?:whole )?(?:human )?body(?= |$)/,'')
     .replace(/ from (?:the )?start to (?:the )?finish(?= |$)/,'')
+  if(/^(?:follow|track|trace) /.test(command)){
+    const base=path.replace(/^(?:an?|the) /,'')
+    const length=base.match(filmLength)
+    const name=length?base.slice(0,length.index):base
+    if(!names.has(name)){
+      const trip=name.match(/^(.+?) ((?:from .+? )?(?:to|into|through) [a-z].*)$/)
+      if(trip&&names.has(trip[1]))return {text:trip[1]+(length?.[0]??''),whole:true,follow:'follow it '+trip[2]}
+    }
+  }
   return {text:path,whole:path!==text}
 }
 
 export function interpret(raw: string, body: string, selection?: number): Interpretation {
   if (typeof raw !== 'string' || raw.length > 480 || (body !== 'female' && body !== 'male'))
     return { error: 'Choose a body and describe one event in up to 480 characters.' }
-  const {text,whole}=describe(raw)
+  const {text,whole,follow}=describe(raw)
+  const result=eventPlan(text,body,whole,selection)
+  return follow&&result.plan?{...result,follow}:result
+}
+
+function eventPlan(text:string,body:Body,whole:boolean,selection?:number):Interpretation{
   const base=text.replace(/^(?:an?|the) /,'')
-  const duration = base.match(/ (?:in|into|over) (\d+) *(?:s|secs?|seconds?)$/)
+  const duration = base.match(filmLength)
   const request = duration ? base.slice(0, duration.index) : base
   const target = request.match(/^(.+?) (?:during|after|for) (.+)$/)
   const name = target && !names.has(request) && !tourFor(target[1].split(' ')[0]) ? target[2] : request

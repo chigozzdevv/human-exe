@@ -107,12 +107,15 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
     clock.speed(rate)
     play(now)
   }
-  function follow(now:number,options:{chapter?:string,tracking?:Tracking,rate?:number,restart?:boolean}={}){
-    const {chapter,rate=clock.rate,tracking='through',restart=false}=options
+  function follow(now:number,options:{chapter?:string,from?:string,tracking?:Tracking,rate?:number,restart?:boolean}={}){
+    const {chapter,from,rate=clock.rate,tracking='through',restart=false}=options
     if(![.5,1,2].includes(rate))throw RangeError('Invalid follow speed')
     const range=chapter?replayRange(event,cut,chapter,state.body,tracking):undefined
     if(chapter&&!range)return 'missing'
-    const at=restart?0:clock.film
+    const origin=from?replayRange(event,cut,from,state.body):undefined
+    const target=from&&chapter?replayRange(event,cut,chapter,state.body):undefined
+    if(from&&(!origin||!target||origin.start>=target.start))return 'missing'
+    const at=origin?.start??(restart?0:clock.film)
     if(at>=(range?.end??cut.seconds))return 'past'
     bookmark()
     state.clip=chapter&&range?Object.freeze({chapter,end:range.end,tracking}):null
@@ -122,7 +125,7 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
     clock.seek(at)
     clock.speed(rate)
     play(now)
-    if(!restart)rejoinAt=at
+    if(!restart&&!origin)rejoinAt=at
     return 'playing'
   }
   function sample(key:string,single=false,deposit?:string,field?:string) {
@@ -188,6 +191,7 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
     inspect, compare, reference, signal, orbit, sampler, sample,
     snapshot() { return storage.save({ ...state, film: clock.film, rate: clock.rate }, mark) },
     get marked() { return mark != null },
+    clearBookmark() { mark=null },
     chart(enabled: boolean) { state.chart = enabled },
     reset() { state.pose = neutral },
   }

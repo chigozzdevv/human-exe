@@ -161,7 +161,11 @@ export function Prompt() {
     cancel()
     input.current?.blur()
     respond('')
-    if (plan) return start(plan)
+    if(plan){
+      const error=start(plan,undefined,result.follow)
+      if(error)respond(error)
+      return
+    }
     setPrompt('')
     if(event&&returning(command)&&(state().mode==='readings'||!command.endsWith('back'))) {
       if(state().exploring)explore()
