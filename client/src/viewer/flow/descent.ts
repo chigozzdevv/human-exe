@@ -1,6 +1,6 @@
 import { MathUtils, Matrix4, Quaternion,Vector3 } from 'three'
 import type { Frame } from '#player'
-import { approach,ease,type Framing } from '../atlas/journey.ts'
+import { approach,cranialExit,ease,type Framing } from '../atlas/journey.ts'
 import { bridgeCamera } from '../micro/barrier.ts'
 import type { cerebral } from './cerebral.ts'
 import { bend,lumenCamera } from './lumen.ts'
@@ -20,26 +20,26 @@ function framed({center,span,yaw,pitch}:Framing,rotation:Matrix4){
 }
 
 function exitWindow(progress:number,aspect:number,head:Head){
-  const t=ease(progress,.137,.585)
+  const t=ease(progress,.137,.603)
   const width=1/Math.min(1,aspect**.51)
-  const span=11.9*width*Math.pow(256,t)
+  const span=11.9*width*Math.pow(430,t)
   const center=head.stem.drain(progress)
   center.lerp(zero,ease(progress,.358,.581))
   return {center,span,yaw:1.51,pitch:.1,shift:0}
 }
 
 export function withdrawal(base:Framing,progress:number,aspect:number,head:Head){
-  if(progress>=.646)return base
+  if(progress>=cranialExit.whole)return base
   const view=exitWindow(progress,aspect,head)
   const center=view.center.applyMatrix4(head.route.world)
-  return approach(base,center,view.span*1e-6,1-ease(progress,.55,.646),view.yaw,view.pitch)
+  return approach(base,center,view.span*1e-6,1-ease(progress,cranialExit.blend[1],cranialExit.whole),view.yaw,view.pitch)
 }
 
 export function descent(head:Head,frame:Pick<Frame,'view'|'progress'|'inspecting'>,depth:number,aspect:number){
   const {sampled,route}=head
   if(!sampled||!route.projection||frame.inspecting)return
   const reverse=frame.view==='wide',progress=frame.progress
-  if(reverse?progress>.55:frame.view!=='brain'||progress<.604)return
+  if(reverse?progress>cranialExit.blend[1]:frame.view!=='brain'||progress<.604)return
   const lens=closeup(frame)!
   const end=framed(bridgeCamera(sampled,aspect,lens.phase),route.projection)
   if(reverse){

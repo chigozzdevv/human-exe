@@ -58,9 +58,9 @@ import { resolution } from './resolution.ts'
 import { warmup } from './prime.ts'
 import { compositor } from './render.ts'
 import { cranialExposure } from './layers.ts'
-import { tourDepth, depthOf, ease, journey, registerHead, stops, visibleStop } from './journey.ts'
+import { cranialExit, tourDepth, depthOf, ease, journey, registerHead, stops, visibleStop } from './journey.ts'
 import { withdrawal } from '../flow/descent.ts'
-import { guided, passage, pocketDepth,travelPose } from './passage.ts'
+import { guided, passage, pocketDepth } from './passage.ts'
 import { home, retreat, selectSystem, setView, toDepth, useAtlas, view, type View } from './state.ts'
 
 type ScaleIndex = 0 | 1 | 5
@@ -755,7 +755,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       bodyFrame.pose=landing(start,bodyFrame.pose,advance,auto.pose.zoom)
     }
     const emerging=auto?.view==='wide'&&!auto.inspecting&&tracer&&!reduced.matches?auto.progress:null
-    const brainFrame = depth>0 && (depth<2 || direct || emerging!=null&&emerging>.49) ? sample(1) : null
+    const brainFrame = depth>0 && (depth<2 || direct || emerging!=null&&emerging>cranialExit.blend[0]) ? sample(1) : null
     if(brainFrame && get(0) && (head?.network!==get(0)!.vessels || head?.sampled!==get(5)?.capillary)) {
       head?.dispose()
       head=cerebral(get(0)!,brainFrame.a,get(5)?.capillary,get(5)?.cortex?.volume)
@@ -778,8 +778,8 @@ export function createAtlas(renderer: WebGLRenderer) {
     function paint(n: ScaleIndex,out: WebGLRenderTarget | null = null,focus?:string) {
       const { a,current,frame,pose } = n===0 ? bodyFrame! : n===1 ? brainFrame! : sample(5)
       const entrance=(direct?head?.route.tissueSite:head?.route.site)??pose.center
-      const departing=n===1&&head&&emerging!=null&&emerging<.646?
-        withdrawal(travelPose(a,pose,depth,w/h,direct,entrance),emerging,w/h,head):null
+      const departing=n===1&&head&&emerging!=null&&emerging<cranialExit.whole?
+        withdrawal(pose,emerging,w/h,head):null
       const camera=crossing.place(a,departing??pose,departing?1:depth,w/h,direct,entrance,auto?.pose)
       if (auto && !between) cameras[n].camera.copy(camera)
       const isolate = n===0 ? ease(depth,.23,.76) : 0
@@ -929,9 +929,9 @@ export function createAtlas(renderer: WebGLRenderer) {
     function vessel() { detail!.draw(depth,clock,w,h,auto,tracer,reduced.matches?undefined:head,get(5)?.cortex) }
     function base() {
       if(region?.key&&depth===0) crossing.mix(()=>paint(0),out=>paint(0,out,region.key!),region.weight)
-      else if (depth<=1) crossing.mix(() => paint(1),out => paint(0,out),1-ease(depth,.65,.84))
+      else if (depth<=1) crossing.mix(() => paint(1),out => paint(0,out),1-ease(depth,.525,.912))
       else if (direct) crossing.mix(() => paint(5),out => paint(1,out),1-ease(depth,3.07,3.73))
-      else if (emerging!=null && emerging>.49) crossing.mix(vessel,out=>paint(1,out),ease(emerging,.49,.55))
+      else if (emerging!=null && emerging>cranialExit.blend[0]) crossing.mix(vessel,out=>paint(1,out),ease(emerging,...cranialExit.blend))
       else if (depth<2) crossing.mix(vessel,out => paint(1,out),1-ease(depth,1.62,1.79))
       else if (depth<=4) vessel()
       else if (depth===5 && auto && (auto.view==='receptor'||auto.view==='adenosine')) {

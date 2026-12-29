@@ -7,7 +7,7 @@ import { sampleSolute } from '../../src/viewer/flow/particles.ts'
 import { corticalFlow } from '../../src/viewer/flow/exchange.ts'
 import { bridgeCamera } from '../../src/viewer/micro/barrier.ts'
 import { closeup } from '../../src/viewer/flow/windows.ts'
-import { frameCamera,tourDepth } from '../../src/viewer/atlas/journey.ts'
+import { cranialExit,frameCamera,tourDepth } from '../../src/viewer/atlas/journey.ts'
 import type { cerebral } from '../../src/viewer/flow/cerebral.ts'
 import type { capillaryMarkers } from '../../src/viewer/flow/markers.ts'
 
@@ -157,6 +157,16 @@ export function checkDescent(head:ReturnType<typeof cerebral>){
       assert.ok(camera.quaternion.premultiply(rotation).angleTo(pose.orientation)<1e-6)
       assert.equal(descent(head,{...frame,inspecting:true},tourDepth(frame),aspect),undefined)
     }
+    const resting={center:new Vector3(),span:.192/Math.min(1,aspect**.5),shift:0,yaw:1.3,pitch:0}
+    let last=withdrawal(resting,cranialExit.blend[1],aspect,head)
+    for(let i=Math.ceil(cranialExit.blend[1]*1000);i<=1000*cranialExit.whole;i++){
+      const current=withdrawal(resting,i/1000,aspect,head)
+      assert.ok(current.span>=last.span-1e-12&&current.span<=last.span*1.035)
+      assert.ok(current.center.distanceTo(last.center)/current.span<.026)
+      assert.equal(tourDepth(view(i/1000,true))>=1,true)
+      last=current
+    }
+    assert.equal(last,resting)
     const frame=view(.53,true)
     const pose=descent(head,frame,tourDepth(frame),aspect)!
     const base={span:.002,center:new Vector3(),shift:0,yaw:0,pitch:0}

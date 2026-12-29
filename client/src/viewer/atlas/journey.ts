@@ -7,6 +7,7 @@ export const stops = ['body','brain','cutaway','lumen','wall','cortical'] as con
 export type Stop = typeof stops[number]
 export const lastStop = stops.length-1
 export const corticalBlend = {enter:[.32,.56],leave:[.31,.54]} as const
+export const cranialExit={blend:[.454,.536],whole:.75} as const
 const seconds = [1.42,1.32,1.45,1.18,1.32]
 const { clamp, lerp } = MathUtils
 export function ease(t: number, start = 0, end = 1) {
@@ -96,7 +97,7 @@ export function approach(a: Framing, target: Vector3, endSpan: number, t: number
   }
   const delta=Math.atan2(Math.sin(yaw-a.yaw),Math.cos(yaw-a.yaw))
   return {center:pan===1?target.clone():a.center.clone().lerp(target,pan),span,yaw:a.yaw+delta*t,
-    pitch:lerp(a.pitch,pitch,t),shift:a.shift*(1-t)}
+    pitch:lerp(a.pitch,pitch,t),shift:a.shift*(1-t),...(a.roll?{roll:a.roll*(1-t)}:{})}
 }
 
 export function registerHead(start: Framing,end: Framing,head: Vector3,cortex: Vector3,ratio: number,position: number) {
@@ -118,9 +119,14 @@ export function tourDepth(frame: Pick<Frame,'view'|'progress'|'inspecting'>) {
   if (view === 'receptor' || view === 'adenosine' || view === 'surface'|| view==='barrier'||view==='synapse'||view==='micrograph') return 5
   if (inspecting) return view === 'cell' ? 5 : view === 'brain' ? 1 : 0
   if (view === 'blood') return ease(p,headward,1)
-  if (view === 'brain') return 1+3.1*ease(p,.14,1)
+  if (view === 'brain') return 1+3.1*ease(p,.049,1)**1.21
   if (view === 'cell') return 4.1+.9*ease(p,0,corticalBlend.enter[0])
   if (view === 'back') return 5-ease(p,corticalBlend.leave[1],1)
-  if (view === 'wide') return 4*(1-ease(p,0,.95))
+  if (view === 'wide') {
+    const stop=cranialExit.whole
+    const t=p<stop?p/stop:(1-p)/(1-stop)
+    const leg=t*t*(2-t)
+    return p<stop?4-3*leg:leg
+  }
   return 0
 }

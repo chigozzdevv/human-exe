@@ -142,7 +142,7 @@ export function travelPose(model: Anatomy, base: Framing, position: number, aspe
     return approach(base,cellSurface,410/Math.min(1,aspect),1-ease(position,2.94,5),Math.PI+.2,.04)
   }
   if (model.scale === 'brain') {
-    const t=ease(position,1,1.76)
+    const t=ease(((position-1)/.76)**.69)
     const pose=approach(base,entrance,.00032/Math.min(1,aspect**.36),t,1.51,.1)
     const bank=ease(t,0,.26)*(1-ease(t,.31,.91))
     return {...pose,yaw:pose.yaw-.317*bank,pitch:pose.pitch+.075*bank}
