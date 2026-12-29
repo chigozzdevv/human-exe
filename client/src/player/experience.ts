@@ -45,6 +45,7 @@ interface Presentation extends Anatomy {
   previous?: () => Experience
   revision?: (source:string) => Experience | undefined
   journey?: {
+    arrivals?: Record<string,[string,number]>
     warm?: readonly number[]
     edit?:(options:Direction,peak?:number,record?:{id:string,source:string})=>{cut:Film,edition?:string}
     sample: (frame:Frame) => Transport
@@ -135,6 +136,7 @@ export interface Tour extends TourSpec {
   chapters: Record<string, string>
   focuses: string[]
   focusAliases: Record<string, string>
+  arrivals?: Record<string,[string,number]>
   replayThrough: Record<string, string>
   explanations: Record<string, string>
   subjects: Record<string, Subject>

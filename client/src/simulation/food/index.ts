@@ -47,7 +47,7 @@ function focus(site:string,d:Nutrients) {
 
 export function digest(portion:Portion):Depiction {
   const item=composition(portion)
-  const {step,select,places,sections}=itinerary()
+  const {step,select,places,sections,stops}=itinerary()
   step('swallow',.164)
   step('stomach',.301)
   step('gut',.401)
@@ -59,7 +59,7 @@ export function digest(portion:Portion):Depiction {
   step('duct',.893)
   step('heart',.954)
   step('body',1)
-  return {timing,places,sections,sample(frame):Observation{
+  return {timing,places,sections,stops,sample(frame):Observation{
     const progress=fractionAt(frame.source,timing)
     const inspection=frame.inspecting?frame.view:undefined
     const visit={...select(progress,inspection),effect:'nutrients'}

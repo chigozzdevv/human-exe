@@ -2,7 +2,7 @@ import { comparison,isolated,matchesField,sampleKey,volumeSampler } from '../sim
 import type { Experience } from '#events'
 import type { Readings } from '#simulation'
 import type { Bookmark, Plan, Playback, Snapshot, Tracking } from './types.ts'
-import { replayRange } from './replay.ts'
+import { destinations,replayRange } from './replay.ts'
 import { persistence } from './snapshot.ts'
 import { transport } from './clock.ts'
 
@@ -110,13 +110,13 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
   function follow(now:number,options:{chapter?:string,from?:string,tracking?:Tracking,rate?:number,restart?:boolean}={}){
     const {chapter,from,rate=clock.rate,tracking='through',restart=false}=options
     if(![.5,1,2].includes(rate))throw RangeError('Invalid follow speed')
-    const range=chapter?replayRange(event,cut,chapter,state.body,tracking):undefined
-    if(chapter&&!range)return 'missing'
     const origin=from?replayRange(event,cut,from,state.body):undefined
-    const target=from&&chapter?replayRange(event,cut,chapter,state.body):undefined
-    if(from&&(!origin||!target||origin.start>=target.start))return 'missing'
+    if(from&&!origin)return 'missing'
     const at=origin?.start??(restart?0:clock.film)
-    if(at>=(range?.end??cut.seconds))return 'past'
+    const choices=chapter?destinations(event,cut,chapter,state.body,tracking):[]
+    const range=choices.find(s=>origin?s.start>origin.start:s.end>at)
+    if((chapter&&!choices.length)||(from&&!range))return 'missing'
+    if((chapter&&!range)||at>=cut.seconds)return 'past'
     bookmark()
     state.clip=chapter&&range?Object.freeze({chapter,end:range.end,tracking}):null
     state.view=null

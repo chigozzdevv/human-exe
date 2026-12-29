@@ -15,7 +15,7 @@ export type Exposure=Readout & {spec:Pathway,phase:number,channel:'primary'|'sec
 
 export function exposure(run:RecordedRun,spec:Pathway,id:string,index:number,name:string,key?:string):Depiction {
   const data=trace(run,spec,id,index)
-  const {timing,places,sections,select,clips}=journey(run,spec,data.peak)
+  const {timing,places,sections,stops,select,clips}=journey(run,spec,data.peak)
   const binding=bindingSite(spec.binding??key)
   if(binding?.membrane?.source==='P31639')places.binding='SGLT2'
   if(!!binding!==!!sections.binding)throw RangeError('Invalid molecular reference for '+id)
@@ -46,5 +46,5 @@ export function exposure(run:RecordedRun,spec:Pathway,id:string,index:number,nam
     return result={mode:'exposure',exposure,visit,surface,binding,colorant,gut,hormone,vital:vitals(30*progress),
       cue,detail,inspection,progress}
   }
-  return {sample,places,sections,clips,timing,source}
+  return {sample,places,sections,stops,clips,timing,source}
 }

@@ -147,7 +147,7 @@ export function pharmacology(run:RecordedRun,file:string,id:string,label:string,
   const p=profile(run,file,id,spec)
   const binding=bindingSite(key)
   if(binding && binding.name!==(spec.analyte??label)) throw Error('Incorrect binding partner for '+label)
-  const {select,timing,places,sections,targets}=sequence(spec,p,binding!=null,extension,cortical)
+  const {select,timing,places,sections,stops,targets}=sequence(spec,p,binding!=null,extension,cortical)
   if(binding?.membrane?.source==='P31639')places.binding='SGLT2'
   const renal=Object.hasOwn(sections,'kidney')
   const body=drive(p,timing)
@@ -178,5 +178,5 @@ export function pharmacology(run:RecordedRun,file:string,id:string,label:string,
     return prior={mode:'medicine',vital:body(values),progress,inspection,medicine,gut,cue,detail}
   }
   const regional={series:p.series,time:p.time}
-  return {sample,places,sections,timing,regional,source:p.source}
+  return {sample,places,sections,stops,timing,regional,source:p.source}
 }

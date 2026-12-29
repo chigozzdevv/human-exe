@@ -193,6 +193,22 @@
     "receptor",
     "liver"
   ],
+  "arrivals": {
+    "blood": ["blood", 0.082],
+    "brain": ["brain", 0.044],
+    "cell": ["cell", 0.66],
+    "receptor": ["receptor", 0.42],
+    "liver": ["liver", 0.116],
+    "absorption": ["gut", 0.606],
+    "sinusoid": ["liver", 0.187],
+    "kidney": ["liver", 0.864],
+    "drainage": ["end", 0.68],
+    "capillary": ["brain", 0.78],
+    "cerebral-return": ["wide", 0.37],
+    "barrier": ["brain", 0.944],
+    "micrograph": ["cell", 0.948],
+    "binding": ["receptor", 0.42]
+  },
   "replayThrough": {
     "brain": "receptor",
     "gut": "blood"

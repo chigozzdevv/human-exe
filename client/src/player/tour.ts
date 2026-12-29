@@ -74,7 +74,7 @@ export function createTour(entry: CatalogEntry, spec: TourSpec, version:1|2|3|4=
     references: tour.references, signals: tour.signals, chapters: tour.chapters,
     focuses: tour.focuses, focusAliases: tour.focusAliases, replayThrough: tour.replayThrough,
     revision, substance:tour.model, journey:{
-      edit, warm:legacy ? undefined : settings(input(undefined,formula)),
+      edit, arrivals:tour.arrivals, warm:legacy ? undefined : settings(input(undefined,formula)),
       sample:(frame:Parameters<typeof coffeeTransport>[0])=>coffeeTransport(frame,spec.liquid),
       route:caffeineRoute, cue:coffeeCue, place:coffeePlace, detail:coffeeDetail, substance:tour.model,
     },

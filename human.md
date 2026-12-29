@@ -146,7 +146,7 @@ The combined control fades after three seconds of inactivity during playback. Po
 | “What if caffeine cleared faster?” | Compare the caffeine model at a three-hour half-life against the selected run. The slower comparison uses eight hours. |
 | “How many receptors are occupied?” | Explain the limit of the structural view. The experiment supplies no individual occupancy measurement. |
 
-The [follow command](client/src/assistant/follow.ts) uses the route of the active run. “To” pauses on arrival and “through” includes the rest of the destination. “Go back” restores the saved time, speed and view. A missing destination or an unsupported order leaves the current view in place. For exercise and other responses the camera follows the physiological process.
+The [follow command](client/src/assistant/follow.ts) uses the route of the active run. “To” pauses at the organ before its molecular close-up. “Through” includes the rest of that visit. If the route passes through the same organ twice, the player can follow the next visit from the current position. Changing the speed or slowing down a region preserves the arrival point. “Go back” restores the saved time, speed and view. A missing destination or an unsupported order leaves the current view in place. For exercise and other responses the camera follows the physiological process.
 
 The [command handler](client/src/assistant/reply.ts) and [scene context](client/src/assistant/boundless.ts) constrain what a question can change. The optional hosted interpreter receives the submitted prompt and a bounded description of the scene. The client checks the returned command again. A failed or unsupported response leaves local controls available.
 

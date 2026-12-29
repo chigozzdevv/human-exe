@@ -93,5 +93,5 @@ export function journey(run:RecordedRun,spec:Pathway,peak:number) {
     if(!Number.isFinite(u+t)||i&&(t<=points[i-1][1]||u<=points[i-1][0]))throw RangeError('Invalid timing '+run.track.title)
   }
   const clips=routeClips(stops,spec.process??'distribution')
-  return {select,places,sections,clips,timing:points as Timing}
+  return {select,places,sections,stops,clips,timing:points as Timing}
 }

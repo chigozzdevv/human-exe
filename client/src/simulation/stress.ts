@@ -8,7 +8,7 @@ import type { Observation } from './activity.ts'
 export function stress(profile:ReturnType<typeof readings>['profile'],key?:string) {
   const binding=bindingSite(key)
   if(!binding||binding.name!=='Epinephrine')throw Error('Expected an epinephrine complex')
-  const {step,select,places,sections}=itinerary()
+  const {step,select,places,sections,stops}=itinerary()
   step('adrenal',.115)
   step('medulla',.25)
   step('vein',.33)
@@ -63,5 +63,5 @@ export function stress(profile:ReturnType<typeof readings>['profile'],key?:strin
     }
     return {mode:'pulse',cue,detail,visit,hormone,physiology:f,binding,colorant,progress,vital,inspection}
   }
-  return {places,sections,sample}
+  return {places,sections,stops,sample}
 }

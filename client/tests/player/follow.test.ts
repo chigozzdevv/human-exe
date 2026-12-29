@@ -3,8 +3,9 @@ import { test } from 'node:test'
 import { interpret,reply } from '#assistant'
 import { library,resolve } from '#events'
 import { session,type Body } from '#player'
+import type { Observation } from '../../src/simulation/activity.ts'
 import { followRequest } from '../../src/assistant/follow.ts'
-import { replayRange,stops } from '../../src/player/replay.ts'
+import { destinations,replayRange,stops } from '../../src/player/replay.ts'
 
 function open(id:string,selection=0,body:Body='female'){
   const {plan}=interpret(id,body,selection)
@@ -28,6 +29,89 @@ test('shared substance names preserve a selected route and require a choice befo
       assert.equal(p.clock.film,now)
       assert.equal(p.event.id,id)
       assert.equal(p.event.selection,i)
+    }
+  }
+})
+
+test('arrival pauses in the tissue before its molecular sequence at any playback emphasis',t=>{
+  let checked=0
+  for(const [id,entry] of library)for(const selection of entry.tracks.keys()){
+    const event=resolve(id,selection),depiction=event.depiction
+    if(!depiction)continue
+    for(const body of ['female','male'] as const){
+      const basic=open(id,selection,body)
+      const plan=interpret('Follow '+id+' through my body, slow down at the molecular level',body,selection).plan!
+      const focused=session(event,plan)
+      for(const key of new Set(stops(event,basic.cut,body).map(s=>s.id))){
+        if(/^molecule\d*$/.test(key))continue
+        const compare=destinations(event,focused.cut,key,body,'to')
+        for(const [i,arrival] of destinations(event,basic.cut,key,body,'to').entries()){
+          const label=[id,selection,body,key,i].join('/')
+          basic.seek(arrival.end)
+          focused.seek(compare[i].end)
+          const frame=basic.current()
+          const sample:Observation=depiction.sample(frame)
+          assert.ok((sample.molecular?.weight??0)<.5,label)
+          assert.ok(Math.abs(frame.source-focused.current().source)<1e-6,label)
+          const visit=sample.visit??sample.medicine
+          if(visit&&depiction.stops?.some(s=>s.id===key))assert.equal(visit.site,key,label)
+          checked++
+        }
+      }
+    }
+  }
+  t.diagnostic(checked+' arrivals')
+})
+
+test('follow can reach successive visits to one organ and restore each saved stop',()=>{
+  for(const body of ['female','male'] as const)for(const [id,site] of [['naloxone','lungs'],['epinephrine','heart']]){
+    const p=open(id,0,body)
+    const visits=stops(p.event,p.cut,body).filter(s=>s.id===site)
+    assert.ok(visits.length>1)
+    for(const target of visits){
+      assert.match(reply(p,'Follow it to the '+site,0),/^Following /)
+      const saved=p.snapshot()
+      assert.deepEqual(session(p.event,saved.plan,saved).snapshot(),saved)
+      p.clock.tick(100000)
+      assert.ok(p.clock.film>target.start&&p.clock.film<target.end)
+      assert.equal(p.event.depiction!.sample(p.current()).medicine!.site,site)
+    }
+    assert.match(reply(p,'Follow it to the '+site,0),/has passed/)
+  }
+})
+
+test('a revised route restores the organ visit closest in source time',()=>{
+  for(const body of ['female','male'] as const)for(const [id,site] of [['naloxone','lungs'],['epinephrine','heart']]){
+    const event=resolve(id,0)
+    const plan=interpret(id,body).plan!
+    const before=session(event.previous!(),plan)
+    for(const _ of stops(before.event,before.cut,body).filter(s=>s.id===site)){
+      assert.match(reply(before,'Follow it to the '+site,0),/^Following /)
+      before.clock.tick(100000)
+      const after=session(event,plan,before.snapshot())
+      const target=before.current().source
+      const error=Math.abs(after.current().source-target)
+      for(const {end} of destinations(event,after.cut,site,body,'to'))
+        assert.ok(error<=Math.abs(after.cut.frame(end).minutes-target)+1e-6)
+      const saved=after.snapshot()
+      assert.equal(saved.position.clip!.end,after.clock.film)
+      assert.deepEqual(session(event,plan,saved).snapshot(),saved)
+    }
+  }
+})
+
+test('directed arrival cues reach the named organ, cell or interaction on either reference',()=>{
+  for(const event of library.values())for(const body of ['female','male'] as const){
+    const p=open(event.id,0,body)
+    const journey=p.event.journey
+    if(!journey?.arrivals)continue
+    for(const [key,[id,phase]] of Object.entries(journey.arrivals)){
+      const shot=p.cut.intervals.find(s=>s.id===id)!
+      const end=replayRange(p.event,p.cut,key,body,'to')!.end
+      assert.equal(end,shot.start+(shot.end-shot.start)*phase,key)
+      p.seek(end)
+      if(['liver','brain','kidney','receptor','cell','micrograph','capillary','barrier','sinusoid'].includes(key))
+        assert.equal(journey.place!(p.current()),key)
     }
   }
 })

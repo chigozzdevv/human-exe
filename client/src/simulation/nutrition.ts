@@ -100,7 +100,7 @@ function fluidReading(site:string,{at,initial}:Physiology) {
 export function nutrition(run:RecordedRun,file:string,id:string,index:number):Depiction {
   const {sample:read,profile,source}=readings(run,file,id,index)
   const meal=!!profile.series.synthesis
-  const {step,select,sections,places}=itinerary()
+  const {step,select,sections,places,stops}=itinerary()
   if(meal){
     step('stomach',.178)
     step('gut',.286)
@@ -149,5 +149,5 @@ export function nutrition(run:RecordedRun,file:string,id:string,index:number):De
     return {vital,progress,inspection,cue,detail,visit,hormone,mode:'nutrition',gut,
       filtration:meal?undefined:filtration(f),physiology:f,colorant}
   }
-  return {sample,timing,places,sections,source}
+  return {sample,timing,places,sections,stops,source}
 }

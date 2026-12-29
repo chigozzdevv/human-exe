@@ -1,5 +1,5 @@
 import { comparison as paired,matchesField } from '../simulation/molecular/solution.ts'
-import { replayRange } from './replay.ts'
+import { destinations,replayRange } from './replay.ts'
 import type { Experience } from '#events'
 import type { Run } from '#simulation'
 import { revision } from '../simulation/revision.ts'
@@ -17,7 +17,7 @@ export function persistence(event: Experience, plan: Plan, run: Run, cut: Film, 
   function decode(value: SavedPosition): Bookmark {
     const { body, signal, pose, view, chart, clip, film, rate, comparison } = value
     const { yaw, pitch, zoom, panX = 0, panY = 0 } = pose
-    const range = clip && typeof clip.chapter==='string' && replayRange(event,cut,clip.chapter,body,clip.tracking)
+    const range = clip && typeof clip.chapter==='string' && replayRange(event,cut,clip.chapter,body,clip.tracking,clip.end)
     if (!event.references.includes(body) || typeof signal !== 'string' || !Object.hasOwn(event.signals, signal) ||
         (view !== null && (typeof view !== 'string' || !Object.hasOwn(event.views, view) ||
           event.depiction?.guide && !Object.hasOwn(event.depiction.guide(body).places,view))) ||
@@ -43,7 +43,16 @@ export function persistence(event: Experience, plan: Plan, run: Run, cut: Film, 
       const {clip,body}=position
       let film=cut.seek(before.frame(position.film).minutes)
       if(!clip)return {...position,film}
-      const range=replayRange(event,cut,clip.chapter,body,clip.tracking)
+      let range
+      if(clip.tracking){
+        const target=before.frame(clip.end).minutes
+        const distance=(visit:{end:number})=>Math.abs(cut.frame(visit.end).minutes-target)
+        const closest=destinations(event,cut,clip.chapter,body,clip.tracking).sort((a,b)=>distance(a)-distance(b))[0]
+        if(closest){
+          range={start:0,end:closest.end}
+          if(position.film===clip.end)film=closest.end
+        }
+      }else range=replayRange(event,cut,clip.chapter,body)
       if(!range)throw RangeError('Recording no longer includes this chapter')
       film=Math.max(range.start,Math.min(range.end,film))
       return {...position,film,clip:Object.freeze({...clip,end:range.end})}

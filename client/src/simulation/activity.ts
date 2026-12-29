@@ -38,6 +38,7 @@ export interface Observation {
 }
 
 export interface Places {
+  stops?:readonly {id:string,from:number,to:number}[]
   terms?:Record<string,string>
   places:Record<string,string>
   sections:Record<string,[number,number]>

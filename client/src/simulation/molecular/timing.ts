@@ -96,7 +96,8 @@ export function slowMotion(timing:Timing,anchors:Span[],extra:Window[]=[],focus?
   })
   const intervals=(table:Intervals):Intervals=>Object.fromEntries(Object.entries(table).map(([id,[a,b]])=>[id,[retime(a),retime(b)]]))
   function locations(guide:Places,add:Record<string,string>) {
-    return {places:{...guide.places,...add},sections:intervals(guide.sections)}
+    const stops=guide.stops?.map(({id,from,to})=>({id,from:retime(from),to:retime(to)}))
+    return {places:{...guide.places,...add},sections:intervals(guide.sections),stops}
   }
   return {retime,points,intervals,locations}
 }

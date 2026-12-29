@@ -59,20 +59,54 @@ export function stops(event:Experience,cut:Film,body:Body) {
   const chapters=new Set(Object.keys(recording.sections))
   for(const id of Object.keys(event.depiction?.clips??{}))if(/^molecule\d*$/.test(id))chapters.add(id)
   return [...chapters].flatMap(id=>{
-    const range=replayRange(event,cut,id,body)
     const label=recording.places[id]
-    return range&&range.end>range.start&&label?[{id,label,...range}]:[]
+    return label?visits(event,cut,id,body).map(({start,end})=>({id,label,start,end})):[]
   }).sort((a,b)=>a.start-b.start||b.end-a.end)
 }
 
-export function replayRange(event:Experience,cut:Film,chapter:string,body?:Body,tracking?:Tracking) {
+function visits(event:Experience,cut:Film,chapter:string,body:Body){
+  const recorded=recordedRange(event.depiction,chapter,body)
+  if(recorded){
+    const stops=guide(event,body)?.stops?.filter(s=>s.id===chapter)
+    const ranges=stops&&stops.length>1&&stops[0].from===recorded[0]&&stops.at(-1)!.to===recorded[1]?
+      stops:[{from:recorded[0],to:recorded[1]}]
+    const display=(t:number)=>(cut.retime?.(t)??t)*cut.seconds
+    const clips=Object.entries(event.depiction?.clips??{})
+    return ranges.filter(({from,to})=>to>from).map(({from,to})=>{
+      // Find the anatomy before applying extra screen time to a nested molecular view.
+      let lead=to
+      for(const [name,[start]] of clips)
+        if(/^molecule\d*$/.test(name)&&start>from&&start<lead)lead=start
+      const arrival=from+Math.min(.4*(to-from),.8*(lead-from))
+      return {start:display(from),end:display(to),arrival:display(arrival)}
+    })
+  }
+  const shot=event.journey&&cut.intervals.find(s=>s.id===chapter)
+  const range=shot??chapterRange(event,cut,chapter,body)
+  if(!range||range.start>=range.end)return []
+  const {start,end}=range
+  const cues=event.journey?.arrivals
+  const cue=cues&&Object.hasOwn(cues,chapter)?cues[chapter]:undefined
+  const scene=cue&&cut.intervals.find(s=>s.id===cue[0])
+  if(scene&&cue){
+    const arrival=scene.start+cue[1]*(scene.end-scene.start)
+    if(arrival>start&&arrival<end)return [{start,end,arrival}]
+  }
+  return [{start,end,arrival:start+(end-start)*.28}]
+}
+
+export function destinations(event:Experience,cut:Film,chapter:string,body:Body,tracking:Tracking){
+  if(tracking!=='to'&&tracking!=='through'||chapter==='run'||
+    sampleKey(chapter,event.solutes)||isolated(chapter,event.specimens))return []
+  return visits(event,cut,chapter,body).map(({start,end,arrival})=>({start,end:tracking==='to'?arrival:end}))
+}
+
+export function replayRange(event:Experience,cut:Film,chapter:string,body?:Body,tracking?:Tracking,savedEnd?:number) {
   if(tracking!==undefined){
-    if(!body||tracking!=='to'&&tracking!=='through'||chapter==='run'||
-      sampleKey(chapter,event.solutes)||isolated(chapter,event.specimens))return
-    const shot=event.journey&&cut.intervals.find(s=>s.id===chapter)
-    const range=shot??chapterRange(event,cut,chapter,body)
-    if(!range)return
-    return {start:0,end:tracking==='through'?range.end:range.start+(range.end-range.start)*.28}
+    if(!body)return
+    const candidates=destinations(event,cut,chapter,body,tracking)
+    const visit=savedEnd===undefined?candidates[0]:candidates.find(s=>s.end===savedEnd)
+    return visit&&{start:0,end:visit.end}
   }
   return chapterRange(event,cut,chapter,body)
 }
