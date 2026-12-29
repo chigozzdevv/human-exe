@@ -1,4 +1,4 @@
-import { Color, Euler } from 'three'
+import { Color, Euler, Matrix4 } from 'three'
 import type { CellFrame } from './compartment.ts'
 import type { WebGLRenderer,WebGLRenderTarget } from 'three'
 import type { Frame } from '#player'
@@ -99,7 +99,7 @@ function microscope(structure:Protein,script:Pick<Scene,'compounds'|'environment
     direction.setFromSphericalCoords(1,Math.PI/2-pitch-frame.pose.pitch,yaw+frame.pose.yaw)
     boundary?.(span,frame.film)
     display(direction,detail,near,stream,center)
-    const cell=step.cell&&{...step.cell,axis:step.cell.axis.clone().applyEuler(new Euler(-pitch,yaw,0,'YXZ'))}
+    const cell=step.cell&&{...step.cell,transform:new Matrix4().makeRotationFromEuler(new Euler(-pitch,yaw,0,'YXZ')).multiply(step.cell.transform)}
     surroundings(frame.film,center,direction,span,aspect,cell,step.host)
     s.render(renderer,out,frame,center,span,yaw,pitch)
   }

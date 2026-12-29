@@ -8,7 +8,7 @@ import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { decodeChest, installChest, pulmonaryFrame } from '../../src/viewer/chest/fit.ts'
 import { smallerAirways } from '../../src/viewer/chest/branches.ts'
 import { capillaries } from '../../src/viewer/chest/capillaries.ts'
-import { breathing, chestPose } from '../../src/viewer/chest/index.ts'
+import { breathing, cellAngle, chestPose } from '../../src/viewer/chest/index.ts'
 import { alveolus } from '../../src/viewer/chest/alveolus.ts'
 import { microscope } from '../../src/viewer/microscope.ts'
 import { unpack } from '../../src/viewer/gut/format.ts'
@@ -24,6 +24,24 @@ import type { RecordedRun } from '../../src/simulation/types.ts'
 
 const bytes=(id:string)=>Uint8Array.from(gunzipSync(readFileSync('assets/'+id+'.bin.gz'))).buffer
 const near=(n:number,target:number,epsilon=1e-8)=>assert.ok(Math.abs(n-target)<=epsilon,n+' ≠ '+target)
+
+test('the camera keeps the same side of a cell when the capillary turns across the lens',()=>{
+  const pose={center:new Vector3(0,4,7),span:.000055,pitch:0,yaw:0,shift:0}
+  let last:Vector3|undefined
+  const camera=new OrthographicCamera()
+  for(let i=-100;i<=100;i++){
+    const axis=new Vector3(1,.13,i*.004).normalize()
+    const shot=cellAngle(pose,axis,1)
+    assert.equal(shot.center,pose.center)
+    assert.equal(shot.span,pose.span)
+    assert.equal(cellAngle(pose,axis,0),pose)
+    frameCamera(camera,shot,.48,1)
+    const direction=camera.getWorldDirection(new Vector3())
+    near(direction.dot(axis),.65)
+    if(last)assert.ok(last.angleTo(direction)<.005)
+    last=direction
+  }
+})
 
 test('alveolar supply crosses one balanced capillary bed and returns to the same pulmonary vein',()=>{
   const {joints,edges,pressure,inlet,outlet,route}=capillaries()
@@ -149,6 +167,7 @@ for(const body of ['female','male'] as const) test(body+' airway, gas interface 
           near(returnPath.getPointAt(0).distanceTo(p.set(142,0,0).applyMatrix4(frame)),0)
         }
         const site=chest.sides[1]
+        sac.attach(site)
         for(const t of [0,.9,2.2,4.92,5.14,5.57,6.86,7.85,8.4,9.4,10]) {
           playback.seek(t)
           const sample=event.depiction!.sample(playback.current())
@@ -157,6 +176,19 @@ for(const body of ['female','male'] as const) test(body+' airway, gas interface 
           assert.ok(Number.isFinite(pose.span) && pose.span>0)
           frameCamera(camera,pose,.58,4)
           const local=lens.mount(camera,frame)
+          const cell=sac.track(t/10)
+          const registered=sac.register(cell,sample.vital,frame,camera)
+          near(cell.position.clone().applyMatrix4(registered.transform).length(),0)
+          const projection=frame.clone().premultiply(camera.matrixWorldInverse)
+          const direction=cell.axis.clone().transformDirection(projection)
+          near(registered.axis.clone().transformDirection(registered.transform).distanceTo(direction),0)
+          const vertices=registered.wall.attributes.position
+          for(let i=0;i<vertices.count;i+=659){
+            const wall=new Vector3().fromBufferAttribute(vertices,i)
+            const relative=wall.clone().applyMatrix4(projection).sub(cell.position.clone().applyMatrix4(projection))
+            relative.divideScalar(frame.getMaxScaleOnAxis())
+            near(wall.applyMatrix4(registered.transform).distanceTo(relative),0,1e-6)
+          }
           const reference=chestPoint(site.site,core,sample.vital.lung.breath,p)
           near(reference.distanceTo(q.setFromMatrixPosition(frame)),0)
           for(const pos of [sac.focal,new Vector3(-142,0,0),new Vector3(142,0,0)]) {

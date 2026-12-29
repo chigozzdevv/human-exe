@@ -4,9 +4,20 @@ import { Vector3 } from 'three'
 import { slide } from '../../src/viewer/micro/slide.ts'
 import { leukocyte } from '../../src/viewer/micro/leukocyte.ts'
 import { vesselSurface } from '../../src/viewer/micro/endothelium.ts'
-import { erythrocyte,redHeight,redRadius } from '../../src/viewer/flow/erythrocyte.ts'
+import { axialScale,erythrocyte,redHeight,redRadius } from '../../src/viewer/flow/erythrocyte.ts'
 import { cellSites,plasmaSites,proteinPosition } from '../../src/viewer/molecular/crowding.ts'
 import { capacity,plasmaGap,suspension,wallRadius } from '../../src/viewer/micro/suspension.ts'
+
+test('the full red cell profile fits inside the available capillary clearance at every tilt',()=>{
+  for(let w=0;w<=128;w++){
+    const width=.6+.4*w/128
+    const length=axialScale(width)
+    for(let k=0;k<=512;k++){
+      const t=k/512
+      assert.ok(Math.hypot(width*redRadius*t,length*redHeight(t))<=width*redRadius+1e-12)
+    }
+  }
+})
 
 test('the two halves of the vessel share a surface around every plasma lane',()=>{
   const step=Math.PI*2

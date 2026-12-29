@@ -1,8 +1,8 @@
-import { Group,IcosahedronGeometry,SphereGeometry,Vector3 } from 'three'
+import { type BufferGeometry,type Color,Group,IcosahedronGeometry,Matrix4,SphereGeometry,Vector3 } from 'three'
 import type { Scene } from '../../simulation/molecular/library.ts'
 import { ease } from '../atlas/journey.ts'
 import { scatter } from '../flow/particles.ts'
-import { discPaint,erythrocyte } from '../flow/erythrocyte.ts'
+import { discPaint,discSurface,erythrocyte } from '../flow/erythrocyte.ts'
 import { point,type Slide } from '../micro/slide.ts'
 import { bilayerSurface,midplane } from './boundary.ts'
 import { brush,contractile,junction,organelle } from './tissue.ts'
@@ -11,36 +11,58 @@ import { patch } from './organelle.ts'
 import { crowding } from './crowding.ts'
 
 const micron=10000
-export interface CellFrame {axis:Vector3,width:number,length:number}
+export interface CellFrame {
+  axis:Vector3
+  transform:Matrix4
+  width:number
+  length:number
+  tint:Color
+  wall:BufferGeometry
+  neighbors(limit:number):{transform:Matrix4,tint:Color}[]
+}
 const up=point(0,1,0)
 
 function corpuscles(s:Slide,root:Group,inside:boolean){
   const bed=s.membrane(0x913a44,.32,1,.000089,{
+    common:'uniform bool capillary;',
+    fragment:'if(capillary&&gl_FrontFacing)discard;',
     color:`
-      float ridge=.5+.5*cos(.0021*P.x+25.*a+13.*b);
-      color*=.65+.34*ridge+.21*light;
+      if(capillary){
+        float fibers=fleck(P*vec3(.44,2.32,3.65)+1.32*a+.63*g);
+        color=mix(color*(.66+.58*fibers+.17*light),vec3(.059,.031,.042),.46);
+      }else{
+        float ridge=.5+.5*cos(.0021*P.x+25.*a+13.*b);
+        color*=.65+.34*ridge+.21*light;
+      }
     `,
   })
+  bed.uniforms.capillary={value:false}
   const wall=patch(72,62,(u,v)=>{
     const x=(u-.5)*534000,a=Math.PI*(v-.5)
     const r=54500+1250*Math.cos(.00013*x+14*a)+810*Math.sin(24*a-.00036*x)
     return point(x,r*Math.sin(a),-r*Math.cos(a))
   })
-  root.add(s.put(wall,bed))
+  const lining=s.put(wall,bed)
+  lining.matrixAutoUpdate=false
+  root.add(lining)
+  const scale=new Matrix4().makeScale(micron,micron,micron)
+  const relative=new Matrix4()
   const red=discPaint(s,0xc41b2f)
   const cell=erythrocyte(38)
   const cells=s.group(8,red,cell)
-  const focus=inside?s.put(cell,s.membrane(0xc42533,.13,1,.00051,{
+  const focus=inside?s.put(cell,s.membrane(0xc42533,.074,1,1.11,{
+    ...discSurface,
     common:'uniform float cutDepth; varying float front;',
     vertex:'front=(modelViewMatrix*vec4(p.xyz,0.)).z;',
     fragment:'if(front>cutDepth)discard;',
     color:`
+      ${discSurface.color}
       float edge=1.-smoothstep(0.,670.,abs(front-cutDepth));
-      float face=fleck(.013*P+vec3(fleck(P*.001)));
+      float face=fleck(14.*P+vec3(fleck(P)));
       color+=vec3(.28,.026,.012)*rim+vec3(.47,.137,.056)*edge;
       if(!gl_FrontFacing){
-        float scatter=fleck(.003*P+.43*face);
-        color=color*(.43+.42*face)+vec3(.184,.024,.017)*scatter;
+        float inner=fleck(4.*P+.43*face);
+        color=color*(.43+.42*face)+vec3(.184,.024,.017)*inner;
       }
     `,
   })):undefined
@@ -56,8 +78,9 @@ function corpuscles(s:Slide,root:Group,inside:boolean){
   return (clock:number,span:number,tracked?:CellFrame)=>{
     if(focus){
       const enter=1-ease(span,15000,97000)
+      focus.material.uniforms.tint.value.set(tracked?.tint??0xc42533)
       if(tracked){
-        normal.copy(tracked.axis)
+        normal.copy(tracked.axis).transformDirection(tracked.transform)
         if(normal.z<0)normal.negate()
         normal.lerp(point(.2,.36,.91),enter).normalize()
         focus.quaternion.setFromUnitVectors(up,normal)
@@ -72,6 +95,22 @@ function corpuscles(s:Slide,root:Group,inside:boolean){
       }
     }
     cells.reset()
+    const local=inside&&tracked
+    bed.uniforms.capillary.value=!!local
+    bed.uniforms.frequency.value=local?.89:.000089
+    lining.geometry=local?local.wall:wall
+    lining.matrixWorldNeedsUpdate=true
+    red.uniforms.tint.value.setHex(local?0xffffff:0xc41b2f)
+    if(local){
+      lining.matrix.multiplyMatrices(scale,local.transform)
+      if(span>7500)for(const v of local.neighbors(cells.mesh.instanceMatrix.count)){
+        const i=cells.mesh.count++
+        cells.mesh.setMatrixAt(i,relative.multiplyMatrices(lining.matrix,v.transform))
+        cells.mesh.setColorAt(i,v.tint)
+      }
+      return
+    }
+    lining.matrix.identity()
     const shift=inside?0:4100*Math.sin(clock*1.14)
     for(const sign of [-1,1])for(let i=0;i<4;i++){
       const x=sign*((inside?72000:29400)+i*52000)+shift

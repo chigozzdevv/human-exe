@@ -1,8 +1,9 @@
 import {
   BufferGeometry, Color, DirectionalLight, DoubleSide, FogExp2, HemisphereLight, InstancedMesh,
   FrontSide, Mesh, MeshStandardMaterial, Object3D, Scene, ShaderMaterial, SphereGeometry, Vector3,
-  type Matrix4, type OrthographicCamera, type WebGLRenderer, type WebGLRenderTarget,
+  Matrix4, type OrthographicCamera, type WebGLRenderer, type WebGLRenderTarget,
 } from 'three'
+import type { CellFrame } from '../molecular/compartment.ts'
 import type { Vitals } from '../../simulation/vitals.ts'
 import { airSites,airStream,streamCount,suspendedDroplet,type Aerosol } from './aerosol.ts'
 import { liningRadius } from './acini.ts'
@@ -10,7 +11,8 @@ import { microscope } from '../microscope.ts'
 import { ease } from '../atlas/journey.ts'
 import { fraction, particles, scatter, seed } from '../flow/particles.ts'
 import { parcelField,sampleLumen } from '../flow/volume.ts'
-import { erythrocyte } from '../flow/erythrocyte.ts'
+import { axialScale,discSurface,erythrocyte } from '../flow/erythrocyte.ts'
+import { membrane } from '../micro/membrane.ts'
 import { plexus } from './plexus.ts'
 import { microscopicWall,redCells } from './passage.ts'
 import type { Chest } from './fit.ts'
@@ -18,7 +20,15 @@ import { noise,lobules } from '../texture.ts'
 import { parenchyma } from './parenchyma.ts'
 
 export const gasColors=[[.37,.88,.99],[1,.48,.19]]
-const dark=new Color(0x831129),bright=new Color(0xec3525)
+const dark=new Color(0x8f102a),bright=new Color(0xe72829)
+
+function oxygenation(state:Vitals){
+  return Math.max(0,Math.min(1,state.measured?(state.measured.saturation-.74)/.24:(state.lung.oxygen.capillary-.125)/.072))
+}
+
+function cellColor(state:Vitals,saturation:number){
+  return dark.clone().lerp(bright,oxygenation(state)*ease(saturation,.041,.81))
+}
 
 function tissue(field?:ReturnType<typeof parcelField>['uniforms']) {
   const wall=!field
@@ -59,15 +69,22 @@ function tissue(field?:ReturnType<typeof parcelField>['uniforms']) {
         if(vascular>.5){
           float left=smoothstep(.424,.565,progress);
           vec3 perfusion=mix(vec3(.148,.035,.102),vec3(.59,.056,.025),left*oxygen);
-          color=mix(perfusion,vec3(.79,.39,.33),.15+rim*.47+.28*layer);
+          color=mix(perfusion,vec3(.76,.343,.312),.15+rim*.47+.28*layer);
           color*=.48+light*.36+layer*.63;
           color+=vec3(.32,.14,.107)*rim+highlight(norm)*.68;
-          alpha=mix(.71+.24*rim,.092+.68*rim+.037*grain,zoom);
+          float boundary=0.;
+          if(zoom>.01){
+            vec3 junction=septa(pos*.085+.046*grain+.031*threads);
+            boundary=1.-smoothstep(.001,.032+fwidth(junction.x),junction.x);
+            color=mix(color,vec3(.62,.27,.19),.38*boundary);
+            color+=vec3(.052,.026,.021)*(threads+.64*f);
+          }
+          alpha=mix(.71+.24*rim,.118+.68*rim+.094*grain+.13*boundary,zoom);
         } else {
           float front=1.-smoothstep(-17.,279.,-pos.z);
           float fold=fleck(pos*.019);
           float textureSize=.067+.018*zoom;
-          vec3 plate=septa(pos*textureSize+.053*f+.18*fold);
+          vec3 plate=septa(pos*textureSize+.053*f+.18*fold+zoom*(.17*layer+.047*grain));
           float ridge=1.-smoothstep(.002,.031+fwidth(plate.x),plate.x);
           float soma=1.-smoothstep(.034,.171,plate.y);
           float shape=.22*f+.06*threads+.21*grain+.16*ridge+.26*soma;
@@ -79,6 +96,7 @@ function tissue(field?:ReturnType<typeof parcelField>['uniforms']) {
           color*=.58+.43*light+.44*shape-.21*ridge-.22*plate.y;
           color+=.074*ridge*vec3(.79,.62,.44)+highlight(norm)*(.28+.22*zoom);
           color+=vec3(.092,.057,.054)*rim;
+          color*=1.+zoom*(.23*layer+.175*(fold-.72)+.082*(grain-.51));
           alpha=.82+.11*rim+.05*grain;
           #ifdef AIRSPACE
           vec2 solute=suspended(range,0.);
@@ -120,8 +138,9 @@ export function alveolus() {
     matrix.updateMatrix()
     nuclei.setMatrixAt(i/4,matrix.matrix)
   }
-  const red=erythrocyte(18)
-  const cellMaterial=new MeshStandardMaterial({roughness:.33,side:DoubleSide,emissive:0x26040a})
+  const red=erythrocyte(18),close=erythrocyte(38)
+  const front={value:4460},range={value:420}
+  const cellMaterial=membrane(fog.color,front,range,0xffffff,.086,1,1.11,discSurface)
   let blood:InstancedMesh
   let traffic:ReturnType<typeof redCells>,attached:Chest['sides'][number]
   function attach(unit:Chest['sides'][number]) {
@@ -152,6 +171,29 @@ export function alveolus() {
     return a.clone().lerp(b,seed(i))
   })
   const track=(t:number)=>traffic.track(t)
+  function orient(i:number,direction:Vector3,clock:number,stretch:number,selected=false){
+    matrix.quaternion.setFromUnitVectors(axis,direction)
+    matrix.rotateY(.36*Math.sin(clock+i*3))
+    if(!selected)matrix.rotateX(.23*Math.sin(clock*4.3+i*6.72))
+    const width=traffic.width(matrix.position)
+    matrix.scale.set(width,axialScale(width),width).divideScalar(stretch)
+    matrix.updateMatrix()
+  }
+  function register(sample:ReturnType<typeof track>,state:Vitals,frame:Matrix4,eye:OrthographicCamera):CellFrame {
+    const stretch=Math.max(1,frame.getMaxScaleOnAxis()*1e6)
+    const local=new Matrix4().multiplyMatrices(eye.matrixWorldInverse,frame)
+    const transform=new Matrix4().extractRotation(local)
+    transform.setPosition(sample.position.clone().applyMatrix4(transform).negate())
+    return {transform,axis:sample.axis,width:sample.width/stretch,length:sample.length/stretch,
+      tint:cellColor(state,sample.saturation),wall:wall.geometry,
+      neighbors(limit){
+        return traffic.neighbors(sample.clock,sample.position,limit).map(({i,position,axis,saturation})=>{
+          matrix.position.copy(position)
+          orient(i,axis,sample.clock,stretch)
+          return {transform:matrix.matrix.clone(),tint:cellColor(state,saturation)}
+        })
+      }}
+  }
   function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,state:Vitals,body:OrthographicCamera,frame:Matrix4,inhaled?:Aerosol,
     sample?:ReturnType<typeof track>) {
     const {lung,seconds}=state
@@ -164,7 +206,11 @@ export function alveolus() {
     surface.material.uniforms.range.value=camera.far-camera.near
     surface.material.uniforms.fill.value=Math.max(0,Math.min(1,(stretch-.86)*1.96))
     const oxygen=lung.oxygen,carbon=lung.carbon
-    const available=Math.max(0,Math.min(1,state.measured?(state.measured.saturation-.74)/.24:(oxygen.capillary-.125)/.072))
+    const available=oxygenation(state)
+    const center=sample?.position??focal
+    range.value=Math.max(32,span*.94)
+    front.value=-w.copy(center).applyMatrix4(camera.matrixWorldInverse).z-range.value*.28
+    blood.geometry=zoom>.55?close:red
     field.update(1,span*1e-6)
     field.tissue.matrix.identity()
     field.tissue.matrixWorldNeedsUpdate=true
@@ -172,20 +218,14 @@ export function alveolus() {
     wall.material.uniforms.oxygen.value=available
     wall.material.uniforms.zoom.value=zoom
     fog.density=.000046
-    const clock=traffic.phase(state)*.181
+    const clock=sample?.clock??traffic.phase(state)*.181
     let visible=0
     for(let i=0;i<traffic.count;i++){
       const selected=i===sample?.index
-      const saturation=traffic.advance(i,selected?sample.clock:clock,matrix.position,v)
-      if(sample&&!selected&&matrix.position.distanceToSquared(sample.position)<18)continue
+      const saturation=traffic.advance(i,clock,matrix.position,v)
       w.copy(matrix.position).project(camera)
       if(Math.abs(w.x)>1+10/(camera.right-camera.left)||Math.abs(w.y)>1+10/span)continue
-      matrix.quaternion.setFromUnitVectors(axis,v)
-      matrix.rotateY(.36*Math.sin(seconds+i*3))
-      if(!selected)matrix.rotateX(.23*Math.sin(clock*4.3+i*6.72))
-      const width=traffic.width(matrix.position)/Math.max(stretch,1)
-      matrix.scale.set(width,1.18/Math.max(stretch,1),width)
-      matrix.updateMatrix()
+      orient(i,v,clock,Math.max(stretch,1),selected)
       blood.setMatrixAt(visible,matrix.matrix)
       blood.setColorAt(visible++,color.lerpColors(dark,bright,available*ease(saturation,.041,.81)))
     }
@@ -231,11 +271,12 @@ export function alveolus() {
     renderer.setRenderTarget(out)
     try {renderer.render(scene,camera)} finally {renderer.setRenderTarget(null)}
   }
-  return {scene,draw,attach,focal,track,field,dispose(){
+  return {scene,draw,attach,focal,track,register,field,dispose(){
     field.dispose()
     blood?.dispose()
     nuclei.dispose()
     red.dispose()
+    close.dispose()
     cellMaterial.dispose()
     if(!traffic)surface.geometry.dispose()
     surface.material.dispose()

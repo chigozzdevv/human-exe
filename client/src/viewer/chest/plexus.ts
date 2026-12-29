@@ -27,7 +27,7 @@ function surface(bed:Bed,sides:number){
     return end
   })
   for(let i=0;i<bed.joints.length;i++)
-    branch(wall,phases,bed.joints[i],sockets[i],1-bed.pressure[i],sides,5.87)
+    branch(wall,phases,bed.joints[i],sockets[i],1-bed.pressure[i],sides,5.87,18)
   for(const {start,end}of connectors)sleeve(wall,start.ring,end.ring)
   const cuffs=ends.map(({ring},i)=>{
     const rim=ring.map(k=>{
@@ -43,7 +43,7 @@ function surface(bed:Bed,sides:number){
 
 let cached:ReturnType<typeof assemble>|undefined
 
-function assemble(sides=8){
+function assemble(sides=12){
   const bed=capillaries()
   const wall=surface(bed,sides)
   return {bed,...wall}

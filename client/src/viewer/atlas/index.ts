@@ -27,7 +27,7 @@ import { posture } from '../muscle/joints.ts'
 import { locomotion, muscleSample, muscleWindow, approachMuscle } from '../muscle/index.ts'
 import { decodeMuscle } from '../muscle/fit.ts'
 import { aerosolSample } from '../chest/aerosol.ts'
-import { breathing, chestPose, airWindow } from '../chest/index.ts'
+import { breathing, chestPose, airWindow,cellAngle } from '../chest/index.ts'
 import { decodeChest, installChest, pulmonaryFrame, pulmonaryPart } from '../chest/fit.ts'
 import { alveolus } from '../chest/alveolus.ts'
 import { receptorPose } from '../../simulation/sites.ts'
@@ -723,7 +723,10 @@ export function createAtlas(renderer: WebGLRenderer) {
         sac??=alveolus()
         sac.attach(respiration.chest.sides[1])
       }
-      if(n===0&&sac&&molecular?.host==='alveolus'&&zoom>1)tracked=sac.track(molecular.transit)
+      if(n===0&&sac&&molecular?.host==='alveolus'&&magnify&&magnify.weight>0&&!reduced.matches){
+        const progress=.68*ease(magnify.phase,-.08,1.08)+.32*molecular.transit
+        tracked=sac.track(progress)
+      }
       const focus=tracked&&sac?sac.focal.clone().lerp(tracked.position,ease(zoom,1,3.35)):sac?.focal
       const delivery=tracer
       const hepatic=n===0&&delivery&&auto?.view==='liver'&&!auto.inspecting?
@@ -731,6 +734,10 @@ export function createAtlas(renderer: WebGLRenderer) {
       let pose = auto && action && n===0 ? medicinePose(a,frame.framing,w/h,action,urine?.renal,locomotor?.select(false).site,respiration?.chest,observation,focus,hormonal?.region.site,lymph?.node,skin?cuticle?.site.venous.p:undefined)
         : auto && observation && n===0 ? chestPose(a,frame.framing,w/h,observation,respiration?.chest,focus)
         : auto ? guided(a,frame.framing,auto,w/h,urine?.renal,{vital:physiology,heart:pump},!!tuft,hepatic) : frame.framing
+      if(tracked&&respiration&&n===0){
+        const frame=pulmonaryFrame(respiration.chest.sides[1],cardiacOrigin(a.vessels!),physiology)
+        pose=cellAngle(pose,tracked.axis.clone().transformDirection(frame),ease(zoom,1.34,4.01))
+      }
       if(n===0&&auto&&!observation&&pose!==frame.framing&&(auto.view!=='blood'||auto.inspecting))
         pose={...pose,center:breathingMotion.point(pose.center)}
       if(n===0&&vascular)pose=circuitPose(a.vessels!,pose,w/h,vascular,{vital:physiology,heart:pump},skin?cuticle?.site.venous.t:undefined)
@@ -994,13 +1001,11 @@ export function createAtlas(renderer: WebGLRenderer) {
         const specimen=molecules.prepare(molecular)
         const {overlap,camera,local}=molecular
         let cell:CellFrame|undefined
-        if(tracked&&respiration&&bodyFrame){
+        if(tracked&&respiration&&bodyFrame&&sac){
           const {a,pose}=bodyFrame
           const frame=pulmonaryFrame(respiration.chest.sides[1],cardiacOrigin(a.vessels!),physiology)
           const eye=crossing.place(a,pose,0,w/h,false,pose.center)
-          const axis=tracked.axis.clone().transformDirection(frame).transformDirection(eye.matrixWorldInverse)
-          const stretch=Math.max(1,frame.getMaxScaleOnAxis()*1e6)
-          cell={axis,width:tracked.width/stretch,length:1.18/stretch}
+          cell=sac.register(tracked,physiology,frame,eye)
         }
         const step={phase:initial?.camera??camera,local,cell,host:molecular.host,approach:depart}
         const paint=(out:WebGLRenderTarget|null)=>specimen.draw(renderer,out,recording,step)

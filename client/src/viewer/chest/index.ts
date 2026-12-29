@@ -45,6 +45,19 @@ function dome(a:Anatomy){
   return p
 }
 
+export function cellAngle(pose:Framing,axis:Vector3,weight:number){
+  const {yaw,pitch}=pose
+  const front=new Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))
+  const along=front.dot(axis)
+  // Stay upstream as breathing moves the view through a side-on angle.
+  if(weight<=0||along<=-.65)return pose
+  const direction=front.addScaledVector(axis,-along)
+  if(direction.lengthSq()<1e-9)return pose
+  direction.setLength(Math.sqrt(1-.65**2)).addScaledVector(axis,-.65)
+  const tilted=approach(pose,pose.center,pose.span,weight,Math.atan2(direction.x,direction.z),Math.asin(direction.y))
+  return {...pose,yaw:tilted.yaw,pitch:tilted.pitch}
+}
+
 export function chestPose(a:Anatomy,base:Framing,aspect:number,m:Observation,chest?:Chest,focal?:Vector3,entry?:Framing) {
   const {inspection,mode,progress:t}=m
   const heart=cardiacOrigin(a.vessels!)

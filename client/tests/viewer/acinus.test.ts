@@ -143,6 +143,15 @@ for(const body of ['female','male'])test(body+' shares airway rims, blood channe
           assert.ok(cell.position.distanceTo(p)<1e-7&&cell.axis.distanceTo(q)<1e-7,id)
           assert.ok(capillary.nearest(p,q,v)>=3.8*cell.width,id)
           assert.ok(cell.saturation>=first.saturation,id)
+          for(let j=0;j<traffic.count;j++){
+            if(j===cell.index)continue
+            traffic.advance(j,cell.clock,p,q)
+            assert.ok(p.distanceTo(cell.position)>3.8*(traffic.width(p)+cell.width),id+' cell overlap')
+          }
+          for(const other of traffic.neighbors(cell.clock,cell.position,8)){
+            assert.equal(traffic.advance(other.i,cell.clock,p,q),other.saturation)
+            assert.ok(p.equals(other.position)&&q.equals(other.axis))
+          }
         }
         assert.ok(traffic.track(1).position.distanceTo(first.position)>1,id)
         assert.deepEqual(traffic.track(0),first)
