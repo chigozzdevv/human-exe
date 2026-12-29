@@ -1,4 +1,5 @@
 import { FrontSide,type WebGLRenderer,type WebGLRenderTarget } from 'three'
+import type { Visit } from '../../simulation/itinerary.ts'
 import type { Framing } from '../atlas/journey.ts'
 import type { VascularModel } from '../flow/routes.ts'
 import type { Digestive } from '../gut/trace.ts'
@@ -47,9 +48,12 @@ export function gastric(tract:Digestive,net:VascularModel){
   })
   const surround=fundus(s)
   const flow=current(s,bed,link)
-  function guided(base:Framing,t:number,aspect:number,motion:RespiratoryPose,water:number,hold:boolean,pump:boolean){
+  function guided(base:Framing,action:Visit,aspect:number,motion:RespiratoryPose,water:number,pump:boolean){
+    const {phase:t,from,next}=action
     const near=pump?follow(base,t>.665,t>.665?0:1,aspect,motion):base
-    return visit(unit,bed,field,link,near,t,aspect,motion,water,hold,pump?focus:undefined)
+    return visit(unit,bed,field,link,near,t,aspect,motion,water,{
+      surface:!pump&&from==='stomach',hold:next==='binding',microscope:pump?focus:undefined,
+    })
   }
   function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,clock:number,level:number,mount:Mount){
     const {span,bend,distance,camera}=lens.align(mount.camera,unit,mount.motion)

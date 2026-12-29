@@ -5,15 +5,16 @@ import type { RespiratoryPose } from '../heart/motion.ts'
 import { lookInside,orientation } from '../micro/window.ts'
 import type { molecular } from './apical.ts'
 import type { Supply } from './join.ts'
-import { micron,type Corpus,type lining } from './site.ts'
+import { channel,micron,type Corpus,type lining } from './site.ts'
 import type { Bed } from './vessels.ts'
 
-export function visit(unit:Corpus,bed:Bed,field:ReturnType<typeof lining>,connector:Supply,
-  base:Framing,t:number,aspect:number,motion:RespiratoryPose,water:number,hold=false,microscope?:ReturnType<typeof molecular>){
-  field.update(water)
-  connector.update()
-  const leaving=t>.665&&!hold
-  const u=leaving?(1-t)*1.47:t
+function fromPit(u:number){
+  const climb=ease(u,.086,.34)
+  return {point:channel(-shape.depthUm*climb),span:1350*Math.pow(.132,climb),
+    yaw:-.18+.3*climb,pitch:.42-.31*climb,enter:.157,weight:ease(u,.047,.15)}
+}
+
+function fromBlood(bed:Bed,connector:Supply,u:number,leaving:boolean){
   const point=new Vector3()
   const segment=connector.branches[Number(leaving)]
   const feed=ease(u,.047,.257)
@@ -29,10 +30,21 @@ export function visit(unit:Corpus,bed:Bed,field:ReturnType<typeof lining>,connec
     point.lerp(tip,ease(climb,0,.51))
   }
   const span=(d*.233+873)*Math.pow(.237,climb)
-  const weight=ease(u,.018,.089)
+  return {point,span,yaw:leaving?.23:-.17,pitch:.024+.18*climb,enter:.091,weight:ease(u,.018,.089)}
+}
+
+type Entry={surface?:boolean,hold?:boolean,microscope?:ReturnType<typeof molecular>}
+
+export function visit(unit:Corpus,bed:Bed,field:ReturnType<typeof lining>,connector:Supply,
+  base:Framing,t:number,aspect:number,motion:RespiratoryPose,water:number,{surface,hold,microscope}:Entry={}){
+  field.update(water)
+  connector.update()
+  const leaving=t>.665&&!hold
+  const u=leaving?(1-t)*1.47:t
+  const {point,span,yaw,pitch,enter,weight}=surface?fromPit(u):fromBlood(bed,connector,u,leaving)
   const target=motion.point(point.applyMatrix4(unit.world))
-  const outer=approach(base,target,span*micron/Math.min(1,aspect**.53),ease(u,0,.091))
-  const parallel=orientation(outer,unit.world,leaving?.23:-.17,.024+.18*climb,ease(u,0,.13))
+  const outer=approach(base,target,span*micron/Math.min(1,aspect**.53),ease(u,0,enter))
+  const parallel=orientation(outer,unit.world,yaw,pitch,ease(u,0,Math.max(enter,.13)))
   const phase=Math.max(0,Math.min(1,(t-.41)/.297))
   const inward=ease(u,.314,.46)
   const {pose,wall}=lookInside(parallel,field.site,phase,inward,aspect,motion,true)

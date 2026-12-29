@@ -605,6 +605,7 @@ export function createAtlas(renderer: WebGLRenderer) {
     const liverFlow=action?.site==='sinusoid'&&!action.locked&&dye?
       med??{...dye,formation:observation?.exposure?.formation??0,microscope:!!observation?.molecular}:undefined
     const gland=observation?.hormone
+    const hormone=closeup(action,molecular?.host===action?.site?zoom:1)
     const air=aerosolSample(observation)
     const nutrients=observation?.gut?.serving
     const areas=observation?.exposure?.spec.areas
@@ -751,14 +752,14 @@ export function createAtlas(renderer: WebGLRenderer) {
       if(n===0&&auto&&action&&liverFlow)
         pose=slides.hepatic(a).guided(pose,auto,liverFlow,w/h,action.phase,breathingMotion)
       if(n===0 && !action && effort && locomotor)pose=approachMuscle(pose,w/h,effort,locomotor.select(effort.arm),stance)
-      if(n===0&&gland&&action&&hormonal)pose=endocrinePose(pose,w/h,action,hormonal.region,breathingMotion)
+      if(n===0&&gland&&action&&hormonal)pose=endocrinePose(pose,w/h,action,hormonal.region,breathingMotion,hormone)
       if(n===0&&skin&&cuticle)pose=skin.kind==='adipose'?
         adiposePose(pose,w/h,cuticle.site,cuticle.field,skin.phase,localFluid?.weight):skinPose(pose,w/h,skin,cuticle.site)
       const nephron=n===0&&action&&urine&&(action.site!=='glomerulus'&&action.from!=='glomerulus'||tuft)?
         renalVisit(pose,urine.renal.sides[1],action,w/h,breathingMotion,med?.binding??observation?.binding,advance):undefined
       const gastric=n===0&&auto&&!auto.inspecting&&action?.site==='gland'&&!action.locked&&
         (med?.effect==='gastric'||observation?.exposure)?
-        slides.corpus(a).guided(pose,action.phase,w/h,breathingMotion,observation?.gut?.water??0,action.next==='binding',med?.effect==='gastric'):undefined
+        slides.corpus(a).guided(pose,action,w/h,breathingMotion,observation?.gut?.water??0,med?.effect==='gastric'):undefined
       const resistance=n===0&&auto&&med?
         resistanceVisit(a.vessels!,pose,w/h,med,physiology,breathingMotion,advance):undefined
       return {a,current,frame,pose:resistance?.pose??gastric?.pose??nephron?.pose??pose,nephron,gastric,resistance}
@@ -967,7 +968,6 @@ export function createAtlas(renderer: WebGLRenderer) {
       const slide=reduced.matches&&observation&&molecular?{...observation,molecular:{...molecular,hostZoom:1}}:observation
       const lens=auto&&renalGuide?.filter==null?slides.focus(auto,get(0)!,clock,tuft,tracer,slide,get(5),mount,advance,localFluid):undefined
       const exchangePhase=auto && airWindow(observation)
-      const hormone=closeup(action)
       const kidney=renalGuide?.filter??(auto&&!auto.inspecting&&tracer?.field?renalWindow(auto)?.weight:undefined)
       function tissuePass(){
         if(kidney&&bodyFrame&&auto&&tuft&&renalField&&urine){

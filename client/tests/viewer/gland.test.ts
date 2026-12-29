@@ -155,7 +155,7 @@ for(const body of ['female','male'])for(const tier of ['anatomy','overview']){
         motion.update(net,breath)
         const base={center:motion.point(unit.center),span:.11,yaw:.17,pitch:.12,shift:0}
         for(const t of [.57,.607,.644]){
-          const pose=visit(unit,bed,field,connector,base,t,ratio,motion,18,false,focus)
+          const pose=visit(unit,bed,field,connector,base,t,ratio,motion,18,{microscope:focus})
           const target=pose.pump!
           assert.equal(pose.wall.weight,1)
           assert.ok(target.weight>.5)
@@ -169,8 +169,20 @@ for(const body of ['female','male'])for(const tier of ['anatomy','overview']){
           const landing=follow(base,back,back?0:1,ratio,motion)
           const position=tracks[Number(back)].point(1,v)
           assert.ok(landing.center.distanceTo(motion.point(position))<1e-8)
-          const section=visit(unit,bed,field,connector,landing,back?1:0,ratio,motion,18,false,focus)
+          const section=visit(unit,bed,field,connector,landing,back?1:0,ratio,motion,18,{microscope:focus})
           assert.ok(section.pose.center.distanceTo(landing.center)<1e-8)
+        }
+        let distance=Infinity
+        for(const t of [.16,.2,.24,.28,.31]){
+          const inset=(u:number)=>visit(unit,bed,field,connector,base,u,ratio,motion,18,{surface:true})
+          const arriving=inset(t)
+          const returning=inset(1-t/1.47)
+          const remaining=arriving.pose.center.distanceTo(motion.point(field.site.center))
+          assert.ok(remaining<distance&&remaining<.00035)
+          distance=remaining
+          assert.equal(arriving.weight,1)
+          assert.ok(arriving.pose.center.distanceTo(returning.pose.center)<1e-8)
+          assert.ok(Math.abs(arriving.pose.span-returning.pose.span)<1e-8)
         }
         for(const t of [0,.14,.22,.32,.41,.517,.68,.773,.87,.93,1]){
           const {pose,wall,weight}=visit(unit,bed,field,connector,base,t,ratio,motion,18)

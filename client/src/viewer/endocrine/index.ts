@@ -10,18 +10,19 @@ import { microscope } from '../microscope.ts'
 import { granules,secretoryBed,type Signal } from './granules.ts'
 import type { Gland } from './fit.ts'
 
-export function closeup(v?:Visit) {
+export function closeup(v?:Visit,zoom=1) {
   if(!v)return
   if(!v.locked&&v.site==='binding'&&v.from==='islet'&&v.phase<.23)return {weight:1,approach:1,under:true}
   if(v.site!=='medulla'&&v.site!=='islet')return
   const hold=v.next==='binding'
   const weight=v.locked?1:ease(v.phase,.216,.318)*(hold?1:1-ease(v.phase,.723,.804))
   const approach=v.locked?1:ease(v.phase,.098,.422)*(hold?1:1-ease(v.phase,.653,.897))
-  return {weight,approach,under:false}
+  // Keep the local capillaries in frame until the molecular lens has pulled back.
+  const focus=ease(Math.log(zoom),0,Math.log(3.2))
+  return {weight:weight+(1-weight)*ease(focus,.14,.62),approach:approach+(1-approach)*focus,under:false}
 }
 
-export function endocrinePose(pose:Framing,aspect:number,visit:Visit,region:Gland,motion:RespiratoryPose) {
-  const detail=closeup(visit)
+export function endocrinePose(pose:Framing,aspect:number,visit:Visit,region:Gland,motion:RespiratoryPose,detail=closeup(visit)) {
   if(!detail)return pose
   const anterior=region.organ==='pancreas'
   const k=1/Math.min(1,aspect**.74)

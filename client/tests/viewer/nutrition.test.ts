@@ -5,12 +5,38 @@ import { gunzipSync } from 'node:zlib'
 import { Vector3 } from 'three'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { locate } from '../../src/viewer/endocrine/fit.ts'
-import { endocrine } from '../../src/viewer/endocrine/index.ts'
+import { closeup,endocrine } from '../../src/viewer/endocrine/index.ts'
 import { granules,secretoryBed } from '../../src/viewer/endocrine/granules.ts'
 import { fraction,seed } from '../../src/viewer/flow/particles.ts'
+import type { Observation } from '../../src/simulation/activity.ts'
 import { interpret,reply } from '#assistant'
 import { session } from '#player'
-import { resolve } from '#events'
+import { library,resolve } from '#events'
+
+test('endocrine tissue stays behind the molecular lens across magnification changes',()=>{
+  const sites=new Set<string>()
+  for(const [id,entry] of library)for(let i=0;i<entry.tracks.length;i++){
+    const event=resolve(id,i),scene=event.depiction
+    if(!scene?.places.islet&&!scene?.places.medulla)continue
+    for(const body of ['female','male'] as const){
+      const player=session(event,interpret(id,body,i).plan!)
+      for(let k=0;k<=240;k++){
+        player.seek(k*player.cut.seconds/240)
+        const reading:Observation=scene.sample(player.current())
+        const v=reading.visit??reading.medicine,lens=reading.molecular
+        if(!v||v.site!=='medulla'&&v.site!=='islet'||v.site!==lens?.host||lens.weight===1)continue
+        const lensPose=closeup(v,lens.hostZoom)!
+        assert.ok(lensPose.weight>=closeup(v)!.weight)
+        if(lens.hostZoom>3.2){
+          assert.equal(lensPose.weight,1,id)
+          assert.equal(lensPose.approach,1,id)
+          sites.add(v.site)
+        }
+      }
+    }
+  }
+  assert.deepEqual(sites,new Set(['islet','medulla']))
+})
 
 function open(id:string) {
   const plan=interpret(id,'female').plan!
