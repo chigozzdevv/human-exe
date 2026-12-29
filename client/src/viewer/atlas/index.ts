@@ -207,11 +207,11 @@ export function createAtlas(renderer: WebGLRenderer) {
           }],
           ['both',()=>detail],
           ['both',()=>detail?.optics.prepare(renderer)],
-          ['display',()=>alimentary],
+          ['display',()=>a.digestive?digest(a):undefined],
           ['display',()=>alimentary&&{scene:alimentary.surface}],
           ['both',()=>respiration],
           ['display',()=>respiration&&{scene:respiration.detail()}],
-          ['display',()=>pump],
+          ['display',()=>chambers?heart(a):undefined],
           ['linear',()=>pump?.wall&&{scene:pump.wall}],
           ['display',()=>urine],
           ['linear',()=>tuft],
@@ -446,8 +446,13 @@ export function createAtlas(renderer: WebGLRenderer) {
     } else schedule()
   })
 
+  let waitingFrame:Frame|undefined
   function draw(time: number) {
     raf = 0
+    if(film&&get(0)&&view().buffering&&buffering()){
+      if(waitingFrame?.run===film.run&&waitingFrame.body===film.body&&waitingFrame.film===film.film)return
+      waitingFrame=film
+    }else waitingFrame=undefined
     const path=travel.sample(time,reduced.matches)
     if(!path){
       delete canvas.dataset.magnifying

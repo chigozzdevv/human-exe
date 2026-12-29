@@ -55,6 +55,7 @@ export function compositor(renderer: WebGLRenderer) {
     stencilFail: ZeroStencilOp, stencilZFail: ZeroStencilOp, stencilZPass: ZeroStencilOp,
   }))
   cap.frustumCulled = panel.frustumCulled = false
+  renderer.compile(panel,screen)
   const heart = new Vector3()
   function section(parts: Part[], camera: OrthographicCamera, plane: number) {
     // Odd intersection counts behind the plane delimit the tissue of each mesh.

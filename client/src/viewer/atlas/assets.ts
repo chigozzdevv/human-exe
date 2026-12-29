@@ -1,3 +1,4 @@
+import { yieldTask } from './prime.ts'
 import { surfaceNormals } from '../normals.ts'
 import { Box3, Group, Mesh, Uint8BufferAttribute, type BufferGeometry, type ShaderMaterial, Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -75,11 +76,10 @@ export async function prepare(buffer: ArrayBuffer, id: string, scaffold?:ReturnT
   const trees=new Map<number,BufferGeometry>()
   const meshes:Mesh[]=[]
   scene.traverse(object=>{if(object instanceof Mesh)meshes.push(object)})
-  const yieldFrame=()=>new Promise<void>(resolve=>setTimeout(resolve,0))
   let next=performance.now()+6
   for(const object of meshes) {
     if(options.incremental&&performance.now()>=next){
-      await yieldFrame()
+      await yieldTask()
       next=performance.now()+6
     }
     const key = object.name === 'skin_1' ? 'skin' : object.name
@@ -135,7 +135,7 @@ export async function prepare(buffer: ArrayBuffer, id: string, scaffold?:ReturnT
   if(trees.size)parts.get('cortex')!.geometry.userData.trees=trees
   if (parts.size !== expected.length || expected.some(p => !parts.has(p.key))) throw Error('Unexpected atlas contents for ' + id)
   root.updateMatrixWorld(true)
-  if(options.incremental)await yieldFrame()
+  if(options.incremental)await yieldTask()
   const vessels = scale === 'body' ? connect(id, parts, bounds) : undefined
   if(vessels){
     nerveBounds(body,bounds)
@@ -158,7 +158,7 @@ export async function prepare(buffer: ArrayBuffer, id: string, scaffold?:ReturnT
     throw Error('Mismatched digestive outlet')
   let digestive=prior
   if(!prior&&outlet&&scaffold){
-    if(options.incremental)await yieldFrame()
+    if(options.incremental)await yieldTask()
     const tract=fitTract(body,scaffold,outlet)
     digestive={...tract,storage:storage(tract),capacity:bowelVolume(tract)}
   }

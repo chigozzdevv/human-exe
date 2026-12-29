@@ -12,7 +12,7 @@ import { attenuation,density,sampleSolute } from '../../src/viewer/flow/particle
 import { visibility } from '../../src/viewer/visibility.ts'
 import { resolution } from '../../src/viewer/atlas/resolution.ts'
 import { passage } from '../../src/viewer/atlas/passage.ts'
-import { prime } from '../../src/viewer/atlas/prime.ts'
+import { prime, warmup } from '../../src/viewer/atlas/prime.ts'
 import { column } from '../../src/viewer/flow/routes.ts'
 import { objective } from '../../src/viewer/micro/lens.ts'
 import { dynamicNormals,surfaceNormals } from '../../src/viewer/normals.ts'
@@ -226,6 +226,35 @@ test('a shader failure restores the active target, scissor and hidden anatomy',(
   assert.deepEqual(clip.toArray(),[7,8,100,150])
   assert.ok(!scissor&&!part.visible&&part.frustumCulled)
   old.dispose()
+})
+
+test('shader submission overlaps preparation and aborts stale uploads on model changes',async()=>{
+  const eye=new OrthographicCamera(),scene=new Scene(),mesh=new Mesh()
+  mesh.visible=false
+  scene.add(mesh)
+  const log:string[]=[]
+  const original=new WebGLRenderTarget()
+  let active:WebGLRenderTarget|null=original
+  let valid=true
+  const draw=(name:string)=>{
+    assert.ok(mesh.visible&&!mesh.frustumCulled)
+    log.push(name+(active?' linear':' display'))
+  }
+  const renderer={
+    getRenderTarget:()=>active,setRenderTarget:(next:WebGLRenderTarget|null)=>{active=next},
+    getScissorTest:()=>false,setScissorTest:()=>{},getScissor:(v:Vector4)=>v,setScissor:()=>{},
+    compile:()=>draw('submit'),render:()=>draw('upload'),
+  } as unknown as WebGLRenderer
+  const build=()=>({scene})
+  assert.ok(await warmup(renderer,eye,()=>valid,[['both',build],['display',()=>undefined],['linear',build]]))
+  assert.deepEqual(log,['submit linear','submit display','submit linear','upload linear','upload display','upload linear'])
+  log.length=0
+  assert.equal(await warmup(renderer,eye,()=>valid,[['display',build],['linear',()=>{valid=false;return undefined}]]),false)
+  assert.deepEqual(log,['submit display'])
+  assert.equal(active,original)
+  assert.ok(!mesh.visible&&mesh.frustumCulled)
+  mesh.geometry.dispose()
+  original.dispose()
 })
 
 test('microscopic scenes share storage per renderer until the last scene releases it',()=>{
