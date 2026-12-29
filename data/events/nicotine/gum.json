@@ -4,6 +4,7 @@
   "id": "nicotine-gum",
   "name": "Nicotine gum",
   "route": "oral mucosa and swallowed fraction",
+  "substance": "nicotine",
   "aliases": [],
   "subcategory": "Gum",
   "status": "archive",

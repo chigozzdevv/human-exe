@@ -44,6 +44,9 @@ test('plain English examples, aliases and duration bounds', () => {
   }
   assert.equal(interpret('coffee for twenty-four hours in 120 seconds', 'male').plan!.horizon, 1440)
   assert.equal(interpret('100 mg caffeine 60 min in 10 s', 'male').plan!.seconds, 10)
+  const dose=coffee.parameters.dose
+  assert.equal(interpret('Follow '+dose+'mg of caffeine through my body','female').plan?.event,coffee.id)
+  assert.equal(interpret('Follow '+(dose+1)+' mg of caffeine through my body','male').plan,undefined)
 })
 
 test('unsupported inputs never produce a runnable plan', () => {

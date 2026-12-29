@@ -4,6 +4,7 @@
   "id": "cigarette-nicotine",
   "name": "Cigarette, nicotine only",
   "route": "inhaled, cigarette",
+  "substance": "nicotine",
   "aliases": [
     "nicotine from a cigarette",
     "smoking",

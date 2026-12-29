@@ -77,8 +77,6 @@ export function currentSubject(event:Experience,subject:string){
   if(event.journey)choices.push(normalize(event.journey.substance))
   if(entry.category==='Medicines')choices.push('drug','medicine','medication')
   if(entry.category==='Foods and meals')choices.push('meal','food')
-  if(event.id.includes('nicotine'))choices.push('nicotine')
-  if(event.id.startsWith('thc-'))choices.push('thc')
   return choices.includes(subject)
 }
 

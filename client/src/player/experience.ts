@@ -7,6 +7,7 @@ export interface CatalogEntry {
   id: string
   name: string
   aliases: string[]
+  substance?: string
   route: string
   category: string
   subcategory: string

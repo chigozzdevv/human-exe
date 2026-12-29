@@ -12,6 +12,26 @@ function open(id:string,selection=0,body:Body='female'){
   return session(resolve(id,selection),plan)
 }
 
+test('shared substance names preserve a selected route and require a choice before a new run',()=>{
+  for(const [id,entry] of library){
+    const name=entry.substance
+    if(!name)continue
+    const request='Could you follow the '+name+' through my body?'
+    const first=interpret(request,'female')
+    assert.equal(first.plan,undefined)
+    assert.ok(first.error?.includes(entry.name),id)
+    for(const i of entry.tracks.keys()){
+      const p=open(id,i,'male')
+      p.seek(p.cut.seconds*.29)
+      const now=p.clock.film
+      assert.match(reply(p,request,0),/^Following /,id)
+      assert.equal(p.clock.film,now)
+      assert.equal(p.event.id,id)
+      assert.equal(p.event.selection,i)
+    }
+  }
+})
+
 test('follow resumes every preparation at the selected instant and can restore the previous framing',()=>{
   let runs=0
   for(const [id,entry] of library)for(const body of ['female','male'] as const){

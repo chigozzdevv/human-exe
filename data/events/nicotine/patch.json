@@ -4,6 +4,7 @@
   "id": "nicotine-patch",
   "name": "Nicotine patch",
   "route": "transdermal",
+  "substance": "nicotine",
   "aliases": [
     "transdermal nicotine"
   ],

@@ -20,7 +20,7 @@ function subject(event:Experience,item:string) {
 }
 
 export function followRequest(event:Experience,raw:string):Request|undefined{
-  const text=normalize(raw.replace(/0\.5[×x]/gi,'half speed')).replace(/^please /,'')
+  const text=normalize(raw.replace(/0\.5[×x]/gi,'half speed')).replace(/^(?:please )?(?:(?:can|could|would) you (?:please )?)?/,'')
   if(/\b\d+ *(?:s|secs?|seconds?|m|mins?|minutes?|h|hrs?|hours?)\b|\b(?:slow down|focus on|zoom in on)\b/.test(text))return
   const speed=text.match(/ (?:at )?(half|normal|double) speed$/)
   const command=speed?text.slice(0,speed.index):text

@@ -4,6 +4,7 @@
   "id": "thc-oral",
   "name": "Oral THC",
   "route": "oral",
+  "substance": "THC",
   "aliases": [
     "oral cannabis"
   ],

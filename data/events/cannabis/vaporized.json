@@ -4,6 +4,7 @@
   "id": "thc-vaporized",
   "name": "Vaporized cannabis (track THC)",
   "route": "inhaled, vaporized medical cannabis",
+  "substance": "THC",
   "aliases": [
     "vaporized thc",
     "vaporized cannabis",

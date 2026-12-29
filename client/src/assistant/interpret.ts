@@ -8,7 +8,7 @@ import { normalize, minutes } from './normalize.ts'
 
 const question = /^(?:(?:show me|tell me|explain) )?what (?:happens|would happen) (?:(?:in|inside|to) (?:the |my )?(?:human )?body )?(?:after|during|when|if) /
 const instruction = /^(?:show (?:me )?|simulate |watch |follow |track |explore |play |replay |trace )/
-const intake = /^(?:drinking |drank |had |drink |oral )?(?:(?:a|1) cup of |(?:an?|the) |(100 mg (?:of )?))?(.+)$/
+const intake = /^(?:drinking |drank |had |drink |oral )?(?:(?:a|1) cup of |(?:an?|the) |(\d+) ?mg (?:of )?)?(.+)$/
 const filmLength = / (?:in|into|over) (\d+) *(?:s|secs?|seconds?)$/
 const emphasis = / (?:but |and )?(?:slow down (?:when we reach |when it reaches |at |in |on )|focus on |zoom (?:in )?on |highlight )(?:the )?(.+)$/
 const windowPattern = /^(?:(?:fit |compress |over |for |during )?(?:the )?(?:next )?(\d+) *(hours?|hrs?|h|minutes?|mins?|m)\b *)?(?:(?:into |in |play in )?(\d+) *(seconds?|secs?|s)\b *)?$/
@@ -24,6 +24,8 @@ function tourPlan(text: string, body: Body, target?:string, selected?: ReturnTyp
   if (!tour || !drink || !alias) return { error: 'Use one event name or alias. Combinations, custom routes and unsupported outcomes require an edit.' }
   if (drink[1] && alias !== tour.substance)
     return { error: 'The fixed amount refers to ' + tour.substance + '.' }
+  if (drink[1] && drink[1] !== String(tour.parameters.dose))
+    return { error: 'Only the fixed example amount is available for this run.' }
   const remaining = drink[2].slice(alias.length).trim()
   const match = remaining.match(windowPattern)
   if (!match) return { error: 'Unsupported request after “' + alias + '”. Use one time window, film length and focus.' }
@@ -117,7 +119,10 @@ function eventPlan(text:string,body:Body,whole:boolean,selection?:number,emphasi
   const term = accepts ? name.slice(action.length + 1).replace(/^(a|an|the|my|some) /, '') : name
   const matches = names.get(term)
   if (!matches) return tourPlan(text, body, emphasize)
-  if (matches.size !== 1) return { error: 'Several events match. Use one full event name.' }
+  if (matches.size !== 1) {
+    const choices = new Intl.ListFormat('en', { type: 'disjunction' }).format([...matches].map(e => e.name))
+    return { error: 'Choose one event. Try ' + choices + '.' }
+  }
   const [entry] = matches
   const definition = find(entry.id)
   if (definition.kind === 'directed') return tourPlan(text, body, emphasize, directed(entry.id), whole ? entry.name : undefined)

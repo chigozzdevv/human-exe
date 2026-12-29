@@ -55,7 +55,7 @@ export function initialRun() {
 export function terms(entry: Entry): string[] {
   const definition = find(entry.id)
   const options = definition.kind === 'recorded' ? definition : undefined
-  return [entry.id, entry.name, ...entry.aliases,
+  return [entry.id, entry.name, ...entry.aliases, ...(entry.substance ? [entry.substance] : []),
     ...Object.keys(options?.preparations ?? {}), ...Object.keys(options?.signals ?? {})]
 }
 
