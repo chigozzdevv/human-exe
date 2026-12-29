@@ -75,13 +75,28 @@ export function frameCamera(camera: OrthographicCamera, pose: Framing, aspect: n
   camera.updateMatrixWorld()
 }
 
-// Compensate for magnification to keep off-axis targets in frame.
+// A hyperbolic zoom pulls back on long pans and retraces the same path when seeking backwards.
 export function approach(a: Framing, target: Vector3, endSpan: number, t: number, yaw = a.yaw, pitch = a.pitch): Framing {
-  const span = a.span*Math.pow(endSpan/a.span,t)
-  const pan = (1-t)*Math.min(1,span/a.span)
-  const delta = Math.atan2(Math.sin(yaw-a.yaw),Math.cos(yaw-a.yaw))
-  return { center: target.clone().lerp(a.center,pan), span, yaw: a.yaw+delta*t,
-    pitch: lerp(a.pitch,pitch,t),shift: a.shift*(1-t) }
+  let span=a.span,pan=0
+  if(t>=1){
+    span=endSpan
+    pan=1
+  }else if(t>0){
+    const travel=2.25*a.center.distanceToSquared(target)+(endSpan-a.span)**2
+    const length=Math.acosh(1+travel/(2*a.span*endSpan))
+    if(length>1e-6){
+      const from=Math.sinh((1-t)*length)/a.span
+      const to=Math.sinh(t*length)/endSpan
+      span=Math.sinh(length)/(from+to)
+      pan=to/(from+to)
+    }else{
+      span=lerp(a.span,endSpan,t)
+      pan=t
+    }
+  }
+  const delta=Math.atan2(Math.sin(yaw-a.yaw),Math.cos(yaw-a.yaw))
+  return {center:pan===1?target.clone():a.center.clone().lerp(target,pan),span,yaw:a.yaw+delta*t,
+    pitch:lerp(a.pitch,pitch,t),shift:a.shift*(1-t)}
 }
 
 export function registerHead(start: Framing,end: Framing,head: Vector3,cortex: Vector3,ratio: number,position: number) {

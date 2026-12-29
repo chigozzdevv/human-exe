@@ -107,6 +107,28 @@ test('the selected head remains in the viewport throughout an off-center approac
   }
 })
 
+test('the camera clears a long pan and retraces a microscopic focus without sliding away',()=>{
+  const source={center:new Vector3(-.17,.78,.063),span:.003,yaw:2.99,pitch:.18,shift:0}
+  for(const span of [.000016,.003,.64,2.2]){
+    const target={center:new Vector3(.093,1.58,-.17),span,yaw:-2.99,pitch:-.07,shift:0}
+    let previous=source
+    for(let i=0;i<=240;i++){
+      const t=i/240
+      const forward=approach(source,target.center,target.span,t,target.yaw,target.pitch)
+      const reverse=approach(target,source.center,source.span,1-t,source.yaw,source.pitch)
+      assert.ok(Math.abs(forward.span-reverse.span)<1e-10)
+      assert.ok(forward.center.distanceTo(reverse.center)<1e-10)
+      assert.ok(forward.center.distanceTo(previous.center)<.063*forward.span)
+      assert.ok(Math.abs(forward.yaw-previous.yaw)<.01)
+      previous=forward
+    }
+    assert.deepEqual(previous.center,target.center)
+    assert.equal(previous.span,span)
+  }
+  assert.ok(approach(source,new Vector3(.17,.78,.063),.003,.5).span>.22)
+  assert.deepEqual(approach(source,source.center,source.span,.5),source)
+})
+
 test('both brain centers coincide on screen across camera angles and scales', () => {
   const head = new Vector3(.02,1.61,-.07), cortex = new Vector3(.012,-.02,.01)
   const a = {center:new Vector3(-.03,.85,-.01),span:2.5,yaw:-1.6,pitch:.34,shift:.08}
