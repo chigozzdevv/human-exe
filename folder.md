@@ -8,7 +8,7 @@ An event has one stable ID. Its definition selects a protocol, a calculation or 
 |---|---|
 | `client/src/ui/` | React components, Tailwind CSS, Zustand state, input, measurements, accessible controls and credits |
 | `client/src/player/` | Registration, timelines, time conversion, comparison, inspection, replay and saved checkpoints |
-| `client/src/assistant/` | Local request parsing, state queries and validation of optional Boundless actions |
+| `client/src/assistant/` | Scene context, structured actions, correction choices and answers from the selected run |
 | `client/src/simulation/` | Typed WebAssembly bindings, physiological state, source interpolation and event adapters |
 | `client/src/viewer/` | Shared Three.js anatomy, regional detail, live motion, biological views, gestures and camera transitions |
 | `client/src/sync/` | Local saves, optional pairing, storage health and conflict handling |
@@ -234,6 +234,7 @@ Human.exe/
 │   │   ├── glomerulus.ts
 │   │   ├── gltf.ts
 │   │   ├── graphics.ts
+│   │   ├── intents.ts
 │   │   ├── lipoprotein.ts
 │   │   ├── lungs.ts
 │   │   ├── lymph.ts
@@ -245,6 +246,7 @@ Human.exe/
 │   │   ├── receptor.ts
 │   │   ├── reference.ts
 │   │   ├── release.ts
+│   │   ├── serve.ts
 │   │   ├── sites.ts
 │   │   ├── subdivide.ts
 │   │   ├── tract.ts
@@ -255,18 +257,21 @@ Human.exe/
 │   │   ├── assistant/
 │   │   │   ├── balance.ts
 │   │   │   ├── boundless.ts
+│   │   │   ├── corrections.ts
+│   │   │   ├── execute.ts
 │   │   │   ├── follow.ts
 │   │   │   ├── index.ts
-│   │   │   ├── interpret.ts
+│   │   │   ├── intent.ts
 │   │   │   ├── location.ts
 │   │   │   ├── molecular.ts
-│   │   │   ├── normalize.ts
 │   │   │   ├── orientation.ts
+│   │   │   ├── plan.ts
 │   │   │   ├── recording.ts
-│   │   │   ├── reply.ts
 │   │   │   ├── routes.ts
+│   │   │   ├── scene.ts
 │   │   │   ├── solution.ts
-│   │   │   └── tour.ts
+│   │   │   ├── tour.ts
+│   │   │   └── validate.ts
 │   │   ├── player/
 │   │   │   ├── catalog.ts
 │   │   │   ├── clock.ts
@@ -312,7 +317,6 @@ Human.exe/
 │   │   │   │   ├── program.ts
 │   │   │   │   ├── reference.ts
 │   │   │   │   ├── solution.ts
-│   │   │   │   ├── terms.ts
 │   │   │   │   └── timing.ts
 │   │   │   ├── activity.ts
 │   │   │   ├── branches.ts
@@ -354,10 +358,12 @@ Human.exe/
 │   │   │   ├── atlas.css
 │   │   │   ├── atlas.tsx
 │   │   │   ├── chart.ts
+│   │   │   ├── chat.ts
 │   │   │   ├── credits.tsx
 │   │   │   ├── elements.ts
 │   │   │   ├── evidence.ts
 │   │   │   ├── icon.tsx
+│   │   │   ├── marked.tsx
 │   │   │   ├── orbit.ts
 │   │   │   ├── playback.tsx
 │   │   │   ├── prepare.ts
@@ -673,7 +679,7 @@ Human.exe/
 │   │   └── mark.svg
 │   ├── tests/
 │   │   ├── assistant/
-│   │   │   ├── interpret.test.ts
+│   │   │   ├── intent.test.ts
 │   │   │   ├── orientation.test.ts
 │   │   │   └── scene.test.ts
 │   │   ├── player/
@@ -1187,6 +1193,10 @@ Human.exe/
 │   └── build.rs
 ├── server/
 │   ├── src/
+│   │   ├── assistant/
+│   │   │   ├── catalog.rs
+│   │   │   ├── decision.rs
+│   │   │   └── tests.rs
 │   │   ├── assets.rs
 │   │   ├── assistant.rs
 │   │   ├── main.rs
@@ -1597,7 +1607,7 @@ A run is a selectable protocol or preparation. The definition and input columns 
 - [Molecular playback](client/src/simulation/molecular/) applies the selected event clock. The [viewer](client/src/viewer/molecular/) renders the structural comparison, membrane, reaction, solvent or individual structure.
 - [Question handling](client/src/assistant/molecular.ts) identifies structures and contacts. [Sample requests](client/src/assistant/solution.ts) use the active preparation's concentrations.
 
-- The client registers event IDs and validates playback choices in [catalog.ts](client/src/player/catalog.ts). The [event resolver](client/src/player/events.ts) selects a run. The [server build](server/build.rs) reads the same IDs for assistant actions.
+- The client registers event IDs and validates playback choices in [catalog.ts](client/src/player/catalog.ts). The [event resolver](client/src/player/events.ts) selects a run. The [intent catalogue](client/scripts/intents.ts) exports available actions and per-body routes to `dist/intents.json`. The [server](server/src/assistant/catalog.rs) checks its event IDs against the [server build](server/build.rs).
 - [Body landmarks](client/src/viewer/atlas/assets.ts) and the [vessel graph](client/src/viewer/flow/routes.ts) apply to every event on the selected reference. [The Rust engine](engine/src/lib.rs) computes state independently of the camera.
 - The [asset preparation script](client/scripts/prepare.ts) creates `client/assets/` manifests, WebAssembly and compressed geometry plus versioned files in `client/public/models/`. The [production build](client/scripts/build.ts) creates `client/dist/` and the standalone `client/index.html`. Cargo uses `target/`. These paths are reproducible outputs.
 - [Regenerate the project tree and event indexes](client/scripts/catalog.ts) from `client/` with `npm run catalog -- --write`. Run `npm run catalog` to check them without writing.

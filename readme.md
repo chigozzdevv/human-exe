@@ -6,23 +6,28 @@ Explore a reference body, describe an event and follow it through the anatomy. P
 
 ## Start
 
-If the standalone build is available, open [client/index.html](client/index.html) in a recent browser. It includes the models, fonts, event data and compiled simulation engine. A local run works offline. The hosted build loads anatomy in smaller pieces as you explore.
+Use the Rust server for chat. Set `BOUNDLESS_API_KEY` in a local `.env` at the project root or in the server environment. The default model is `openai/gpt-6-luna`. A submitted request uses the configured Boundless account.
 
 For a fresh checkout, install Node.js 22.13 or later, npm and rustup. The repository pins Rust 1.93.0 and the `wasm32-unknown-unknown` target. Run these commands from the project root.
 
 ```sh
 cd client
 npm ci
-npm run dev
+npm run build
+npm run serve
 ```
 
-Open [the development site](http://127.0.0.1:5173). Use `npm run build` in `client/` to create both the standalone file and the hosted site in `client/dist/`.
+Open [Human.exe](http://127.0.0.1:8787/). Axum loads the app from `client/dist/` and sends chat requests to Boundless. Rebuild and restart after changing event definitions, available actions or anatomy.
+
+The build also creates a standalone [client/index.html](client/index.html) with embedded models, fonts, event data and WebAssembly. Double-click it to explore anatomy offline or resume a checkpoint saved in that browser for that file. To start a run by text or ask questions, use the server link above.
 
 ## Try it
 
 Choose **Female** or **Male**. Enter the following request and press Enter or the paper plane.
 
 > Show me what happens inside my body after drinking coffee. Compress eight hours into 30 seconds and slow down at the brain.
+
+If the request contains something unsupported, click the red underline to see replacements. With the caret on the word, press Down, use the arrow keys and press Enter. Escape closes the list. Choosing a replacement edits the draft. Send it when ready.
 
 Follow the liquid through the oesophagus, watch the stomach empty and follow the amber signal from the intestine into the portal vein. Pause at the brain and open the conversation. Try “Where is the caffeine now?”, “What changed in the last 30 minutes?” or “Replay where it entered the blood at half speed.”
 
@@ -61,7 +66,7 @@ Run the following commands in `client/`. The MongoDB integration suite requires 
 | `npm run serve` | Run Axum on `http://127.0.0.1:8787` with the site from `dist/`. |
 | `npm run typecheck` | Check strict TypeScript, React components, build scripts and tests. |
 | `npm run molecules -- /path/to/structures` | Regenerate the [molecular library](data/parameters/molecular/) from the pinned source cache. Add `--fetch` after the directory to fetch missing source files. The built library is included in the project. |
-| `npm test` | Rebuild, type-check and test interpretation, playback, numeric models, geometry and asset fallback. |
+| `npm test` | Rebuild, type-check and test command validation, playback, numeric models, geometry and asset fallback. |
 | `npm run test:sync` | Test a real Axum service against an isolated local MongoDB process. Set `MONGOD_BIN` if `mongod` is outside PATH. |
 | `npm run verify` | Run Rust tests and check data, source links, anatomical geometry and Three.js animation traces. |
 | `npm run test:anatomy` | Check fitted stomach and organ surfaces throughout filling. |
@@ -69,7 +74,7 @@ Run the following commands in `client/`. The MongoDB integration suite requires 
 | `npm run check` | Build and run the client, catalog, anatomical, sync and Rust verification suites. |
 | `npm run bench` | Measure seeking and asset decoding after a build. |
 
-On macOS, `swift scripts/browser.swift` opens an isolated WebKit window and exercises the built app. Use `--frames` for visual checks. Add `--male` and `--phone` to inspect the other reference in a narrow viewport. A resized browser covers layout only. Repeat on physical phones before setting a mobile performance claim.
+On macOS, `swift scripts/browser.swift` opens an isolated WebKit window and exercises the built app. The browser checks supply structured assistant responses locally, so they do not consume inference credits. Use `--frames` for visual checks. Add `--male` and `--phone` to inspect the other reference in a narrow viewport. A resized browser covers layout only. Repeat on physical phones before setting a mobile performance claim.
 
 Run `swift scripts/browser.swift --molecules` for inspection, explanation, return and replay across every preparation. Use `swift scripts/browser.swift --molecules --male --phone` for the male reference at a narrow width. The check waits for the camera to settle and verifies that an inspection leaves the clock unchanged. It isolates the ligand where the selected view includes resolved atoms and checks that an unavailable selection leaves the view intact.
 
@@ -81,10 +86,10 @@ The [molecular tests](client/tests/player/molecular.test.ts) check time, sources
 
 ## Hosted configuration
 
-Axum reads the process environment. The root `.env.example` lists the variables. A local environment file must be loaded into the shell or process manager. Keep credentials out of the client and source control. When developing against Axum, start the service with `HUMAN_APP_ORIGIN=http://127.0.0.1:5173` and start Vite with `HUMAN_API=http://127.0.0.1:8787 npm run dev`. For the hosted build, use the exact public origin of the page. Configure TLS, access limits and request budgets before exposing inference publicly.
+Axum reads the process environment. The root `.env.example` lists the variables. The `npm run serve` launcher also reads `BOUNDLESS_API_KEY` and `BOUNDLESS_MODEL` from the root `.env` if the process environment does not define them. Supply other variables through the shell or process manager. Keep credentials out of the client and source control. When developing against Axum, start the service with `HUMAN_APP_ORIGIN=http://127.0.0.1:5173` and start Vite with `HUMAN_API=http://127.0.0.1:8787 npm run dev`. For the hosted build, use the exact public origin of the page. Configure TLS, access limits and request budgets before exposing inference publicly.
 
 - **Sessions.** Set `MONGODB_URI` and optionally `MONGODB_DATABASE`. Use `npm run sync -- issue` and Pair device. See [session behavior](#sessions).
-- **Assistant.** Set `BOUNDLESS_API_KEY` and `BOUNDLESS_MODEL` to a tool-capable model available to your account. [Boundless tool calling](https://inference.boundless.network/docs/tool-calling) supplies a single proposed action. The user chooses when to send a prompt or question. Local interpretation, inspection and replay remain available if the provider is unreachable.
+- **Assistant.** The browser sends text only on submission. The [Axum handler](server/src/assistant.rs) packages the submitted text, body, current view, scene identifiers and labels, playback time, allowed actions and up to four recent operation names. The [generated catalogue](client/scripts/intents.ts) supplies the supported events and preparations. [Boundless tool calling](https://inference.boundless.network/docs/tool-calling) proposes one action or identifies text that needs correcting. The server and player validate the result. The player supplies readings and explanations from the selected run. If chat is unavailable, the draft stays editable and camera and playback controls remain available.
 - **Geometry.** Set `R2_PUBLIC_URL` to the HTTPS origin of a [public R2 bucket](https://developers.cloudflare.com/r2/buckets/public-buckets/) with GET allowed from the app origin. The build uses `models/<name>.<sha256>.bin`. Each object is an opaque, compressed byte stream. Serve it as `application/octet-stream` without a Content-Encoding header. The app checks the digest before decompression and retries with a local copy if necessary.
 
 The explicit `cargo run --locked -p human-server -- upload` command from the root publishes only the verified geometry packs in `client/dist/models` using the [R2 upload endpoint](https://developers.cloudflare.com/api/r2/objects/methods/put/). Supply `CLOUDFLARE_ACCOUNT_ID`, `R2_BUCKET` and a scoped `CLOUDFLARE_API_TOKEN` only to that process. The server and browser need no upload token. A normal build stays local.

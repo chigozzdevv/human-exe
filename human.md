@@ -104,7 +104,9 @@ A single experience can combine all of these. For example, a deposited receptor 
 
 ### Starting a run
 
-The [local interpreter](client/src/assistant/interpret.ts) normalizes names, aliases, preparation phrases and whole-number durations. The [event definition](data/events/) owns the route and permitted preparations. The [player](client/src/player/) validates the resolved plan against the catalog before starting.
+Submitting the prompt sends it to the [assistant service](server/src/assistant.rs). GPT-6 Luna receives the selected body, the [available events, preparations and signals](client/scripts/intents.ts) and the operations available in the current view. It proposes one structured action or identifies the text that needs changing. The [event definition](data/events/) owns the route and permitted preparations. The [planner](client/src/assistant/plan.ts) validates the chosen settings before playback.
+
+Click a red underline to choose a [supported replacement](client/src/assistant/corrections.ts). The arrow keys move through the list, Enter inserts a choice and Escape closes the list. A correction changes only that fragment. Review and send the updated draft to continue. If the event has several preparations and the request leaves the choice open, select a preparation and confirm it.
 
 | Example | Expected outcome |
 |---|---|
@@ -148,7 +150,7 @@ The combined control fades after three seconds of inactivity during playback. Po
 
 The [follow command](client/src/assistant/follow.ts) uses the route of the active run. “To” pauses at the organ before its molecular close-up. “Through” includes the rest of that visit. If the route passes through the same organ twice, the player can follow the next visit from the current position. Changing the speed or slowing down a region preserves the arrival point. “Go back” restores the saved time, speed and view. A missing destination or an unsupported order leaves the current view in place. For exercise and other responses the camera follows the physiological process.
 
-The [command handler](client/src/assistant/reply.ts) and [scene context](client/src/assistant/boundless.ts) constrain what a question can change. The optional hosted interpreter receives the submitted prompt and a bounded description of the scene. The client checks the returned command again. A failed or unsupported response leaves local controls available.
+The [scene context](client/src/assistant/scene.ts) includes the current body, event, preparation, measurement, time, view, structures, available samples and replay chapters. The [server](server/src/assistant/decision.rs) accepts one tool call and checks its arguments. The [client](client/src/assistant/validate.ts) verifies the action against the submitted scene. Editing the text cancels the request. Changing the scene invalidates a pending action. The [player](client/src/assistant/execute.ts) uses local values, structural references and the saved camera state to carry out the command.
 
 ### Exploring a reaction
 
@@ -414,12 +416,12 @@ An event describes what enters or changes. The anatomy describes where it can ha
 | [Studio](studio/) | Editable art, reference geometry, motion captures, fitted anatomy and the processing record for the 3D assets. |
 | [Engine](engine/src/) | Shared Rust calculations compiled for the browser and native checks. |
 | [Tools](tools/src/) | Reproducible conversions and independent comparisons that can run without a browser. |
-| [Client](client/src/) | React and TypeScript, Zustand, Tailwind CSS, Three.js, the player and local interpretation. Vite builds the hosted and offline versions. |
+| [Client](client/src/) | React and TypeScript, Zustand, Tailwind CSS, Three.js, the player and structured command handling. Vite builds the hosted and offline versions. |
 | [Server](server/src/) | Rust and Axum for hosting, releases, storage, optional pairing and constrained inference. |
 
 ### From a request to a frame
 
-1. **Resolve the input.** The [catalog](client/src/player/catalog.ts) and [assistant](client/src/assistant/) interpret the request against the available events. Normalize aliases, preserve distinctions between routes and ask for a selection if more than one protocol fits. A language model can propose an action. The client validates it.
+1. **Resolve the input.** The [catalogue](client/scripts/intents.ts) is generated from the registered events for each body. Boundless Inference interprets the submitted request. The server and client check the operation, identifiers and settings. A question about the current event keeps its selected preparation unless the viewer starts a new run.
 2. **Create the run.** The [session](client/src/player/session.ts) checks the event, reference, route, selection and time interval. A calculated run accepts only the settings its model defines. A recording retains the original measurements and protocol. A comparison has its own result and shares the source clock.
 3. **Resolve time.** The player maps the position in the presentation to elapsed source time. At that time it reads the run, computes the current chapter and selects a view. The same inputs reconstruct the frame after a seek. The source time and sampled time may differ on sparse records.
 4. **Apply physiology.** The [simulation](client/src/simulation/) maps values to body functions. Each mechanism accepts the quantities it can use. A regional blood-flow fraction can distribute an existing cardiac output. A recorded plasma value alone cannot determine local tissue exposure. The renderer receives a description of the change, its location and any representative motion.
@@ -436,13 +438,13 @@ Use the same anatomical identifiers for a site, the structure to inspect and its
 
 A local run needs no account. The [intake solver](client/src/simulation/kinetics.ts) reads WebAssembly results into a separate array before the next call can overwrite them. An optional worker prepares common inputs. Misses use the same solver synchronously. Fixed recordings retain their time grid. Malformed inputs, incomplete tables, unsupported routes and incompatible saved states must fail explicitly.
 
-The [stage](client/src/ui/stage.tsx) can prepare a recognized prompt while the viewer types. The submitted run can reuse that work when the plan matches. Data saver and detected 2G connections disable this advance loading. The player prepares the route's required anatomy and materials before motion begins. Switching bodies cancels outstanding anatomy transfers for the previous selection.
+The [stage](client/src/ui/stage.tsx) can prepare a validated plan while the viewer chooses a preparation. The submitted run can reuse that work when the plan matches. Data saver and detected 2G connections disable advance loading. The player prepares the route's required anatomy and materials before motion begins. Switching bodies cancels outstanding anatomy transfers for the previous selection.
 
 The [atlas builder](client/scripts/columns.ts) rearranges geometry for lossless compression. A detailed body can reuse byte-identical geometry from its own overview. The [decoder](client/src/viewer/atlas/restore.ts) restores the original buffers before rendering. [Downloads](client/src/config.ts) share a bounded queue and time out on inactivity, allowing a slow transfer to continue while bytes arrive.
 
 The hosted build can fetch versioned geometry from Cloudflare R2. It verifies the expected digest before decoding a pack and can retry the matching local copy. The offline build embeds the assets and WebAssembly. A failed anatomy load must leave an explanation and a way back. Measurements remain useful when 3D is unavailable.
 
-Pairing is optional. The browser keeps a local checkpoint. Paired devices read and conditionally update a MongoDB record through Axum. A revision conflict requires an explicit choice of which copy to keep. Credentials stay out of the checkpoint. The hosted service can submit a request to Boundless Inference when configured. Navigation and time controls remain local. See [hosting and session behavior](readme.md#hosted-configuration) for the data sent, deployment requirements and rollback procedure.
+Pairing is optional. The browser keeps a local checkpoint. Paired devices read and conditionally update a MongoDB record through Axum. A revision conflict requires an explicit choice of which copy to keep. Credentials stay out of the checkpoint. Chat requires the server and a configured Boundless account. The standalone build keeps the anatomy and local controls available without a chat connection. Navigation and time controls remain local. See [hosting and session behavior](readme.md#hosted-configuration) for the data sent, deployment requirements and rollback procedure.
 
 <a id="research"></a>
 
@@ -706,7 +708,7 @@ The steps below describe the working implementation, the checks needed to change
 
 ### Steps 0–1 · Establish a repeatable run
 
-1. **Resolve the request.** [Interpretation](client/tests/assistant/interpret.test.ts) accepts both “inside my body” and “inside the human body” in the opening request. Select an existing reference, event, protocol and time range. A model suggestion passes through the same input checks as a local parse.
+1. **Resolve the request.** Verify that a submitted description produces a single supported event, protocol, body and time range. [Command tests](client/tests/assistant/intent.test.ts) cover the limits of each setting, corrections and unavailable actions. [Server tests](server/src/assistant/tests.rs) check the tool request and response without external inference.
 2. **Capture the inputs.** A [session](client/src/player/session.ts) holds the reference, versioned run, time mapping, signal, comparison and view. Separate simulation time, presentation time and local inspection. A camera hold can leave the simulation clock stationary.
 3. **Sample the body.** The [engine](engine/src/) and [recording readers](client/src/simulation/) supply the quantities for a given time. Geometry, light and camera sample the result. Re-entering a view must reproduce that state, even after a backward seek or a delayed asset load.
 4. **Register the anatomy.** Store points, orientations, vessel sections and tissue coordinates in the appropriate reference. Compose deformation and camera transforms once. Refit an anatomical join when its source changes. Rebuild downstream assets and run the same tests in both detail levels.
