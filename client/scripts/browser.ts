@@ -323,6 +323,17 @@ async function checkMolecules(){
       assert(el('rate').value==='0.5'&&el('play').textContent==='Pause','Molecular replay '+key)
       await send('Go back')
       assert(time===el('seek').value,'Return from replay '+key)
+      await send('Follow it from here at half speed')
+      assert(el('rate').value==='0.5'&&el('play').textContent==='Pause','Follow '+key)
+      const started=performance.now()
+      while(el('seek').value===time){
+        assert(performance.now()-started<16000,'Following stalled '+key)
+        await next()
+      }
+      const advance=Number(el('seek').value)-Number(time)
+      assert(advance>0&&advance<.6,'Following jumped to another time '+key)
+      await send('Go back')
+      assert(time===el('seek').value,'Return from follow '+key)
       checkGraphics(key)
       runs++
       if(runs%10===0)report('Inspected and replayed '+runs+' runs on '+body)
