@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { interpret, reply } from '#assistant'
-import { library, resolve } from '#events'
+import { find, library, resolve } from '#events'
 import { session, type Body } from '#player'
 import { plasmaStation,transitAt,type Handoff } from '../../src/player/transit.ts'
 import type { Observation } from '../../src/simulation/activity.ts'
@@ -18,7 +18,8 @@ test('all 117 events resolve by ID and alias with a body experience for each run
   assert.equal(library.size, 117)
   let runs=0,fields=0
   for (const [id, e] of library) {
-    const terms = new Set([id,e.name,...e.aliases])
+    const definition=find(id)
+    const terms = new Set([id,definition.kind==='directed'?definition.title:e.name,...e.aliases])
     for (const term of terms) {
       const result = interpret(term, 'female')
       assert.equal(result.plan?.event ?? result.entry?.id, id, term)

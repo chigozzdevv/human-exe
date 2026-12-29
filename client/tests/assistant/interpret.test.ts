@@ -108,3 +108,29 @@ test('actions respect the route of the selected reference run',()=>{
   for(const term of ['inhale metformin','apply nicotine gum','inject salbutamol','drink paracetamol'])
     assert.ok(interpret(term,'male').error,term)
 })
+
+test('first person requests reuse the selected preparation, body and timeline',()=>{
+  for(const body of ['female','male'])for(const [request,event]of [
+    ['I just took paracetamol','paracetamol'],
+    ['What happens in my body when I take paracetamol?','paracetamol'],
+    ['I swallowed a losartan','losartan'],
+    ['Can you show me the effects of exercise?','exercise'],
+    ['What happens if I take a deep breath?','breath'],
+    ['I just ate some rice','rice'],
+    ['I drank alcohol','ethanol'],
+    ['I have just inhaled salbutamol','salbutamol'],
+    ['I applied a nicotine patch','nicotine-patch'],
+    ['What would happen to my body if I drank a cup of coffee?','coffee'],
+    ["I’m drinking coffee",'coffee'],
+  ]){
+    const original=interpret(event,body)
+    assert.ok(original.plan)
+    assert.deepEqual(interpret(request,body).plan,original.plan,request)
+  }
+  assert.equal(interpret('I just took paracetamol in 25 seconds','male',1).plan?.selection,1)
+  for(const request of [
+    'I drank paracetamol','I swallowed semaglutide','I injected aspirin','I took coffee and aspirin',
+    'I just took twice the dose of paracetamol','Can you show me the effects of coffee or alcohol?',
+    'I just swallowed 1000 mg of paracetamol','I took ibuprofen with alcohol',
+  ])assert.ok(interpret(request,'male').error,request)
+})

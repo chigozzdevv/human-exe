@@ -3,19 +3,17 @@ import type { Body } from '#player'
 import { directed, find, library, terms, tourFor } from '#events'
 import { normalize, minutes } from './normalize.ts'
 
-const prefix = /^(?:please )?(?:(?:show me |tell me )?what happens (?:inside (?:the |my )?(?:human )?body )?(?:after |(?:when|if) i drink )|show (?:me )?|simulate |watch |follow |track |explore )?/
-const intake = /^(?:drinking |i (?:had|drank) |drink |oral )?(?:(?:a|1) cup of |(?:an?|the) |(100 mg (?:of )?))?(.+)$/
+const question = /^(?:(?:show me|tell me|explain) )?what (?:happens|would happen) (?:(?:in|inside|to) (?:the |my )?(?:human )?body )?(?:after|during|when|if) /
+const instruction = /^(?:show (?:me )?|simulate |watch |follow |track |explore |play |replay |trace )/
+const intake = /^(?:drinking |drank |had |drink |oral )?(?:(?:a|1) cup of |(?:an?|the) |(100 mg (?:of )?))?(.+)$/
 const windowPattern = /^(?:(?:fit |compress |over |for |during )?(?:the )?(?:next )?(\d+) *(hours?|hrs?|h|minutes?|mins?|m)\b *)?(?:(?:into |in |play in )?(\d+) *(seconds?|secs?|s)\b *)?(?:(?:but |and )?(?:slow down (?:when we reach |at |on )|focus on |zoom (?:in )?on |highlight )(?:the )?([a-z ]+))?$/
 
-function tourPlan(raw: string, body: Body, selected?: ReturnType<typeof directed>): Interpretation {
-  const text = normalize(raw)
+function tourPlan(text: string, body: Body, selected?: ReturnType<typeof directed>, label?: string): Interpretation {
   if (/[+\-−]|\d[.,]\d/.test(text)) return { error: 'Use unsigned whole durations.' }
   if (/\b(music|subtitles|sound effects)\b/.test(text))
     return { error: 'Only the built-in captions are available. Edit the request to continue.' }
-  const request = text.replace(prefix, '')
-  const drink = request.match(intake)
+  const drink = text.match(intake)
   const tour = selected ?? (drink && tourFor(drink[2]))
-  const label=tour&&library.get(tour.id)?.name
   const alias=drink && tour && [...tour.aliases,...label?[normalize(label)]:[]].sort((a,b)=>b.length-a.length)
     .find(term=>drink[2]===term||drink[2].startsWith(term+' '))
   if (!tour || !drink || !alias) return { error: 'Use one event name or alias. Combinations, custom routes and unsupported outcomes require an edit.' }
@@ -53,27 +51,40 @@ for (const entry of library.values()) {
   }
 }
 
-const lead = /^(?:please )?(?:(?:show me |tell me )?what happens (?:inside (?:the |my )?(?:human )?body )?(?:after (?:i )?|during |when i |if i )|show (?:me )?|simulate |watch |follow |track |explore |play |replay )?(?:the |a |an )?/
 const verbs:Record<string,(entry:Entry)=>boolean>={
   drink:e=>['Drinks','Foods and meals'].includes(e.category),
   eat:e=>e.category==='Foods and meals',
-  take:e=>['Medicines','Vitamins','Other supplements'].includes(e.category),
+  had:e=>['Drinks','Foods and meals'].includes(e.category),
+  take:e=>['Medicines','Vitamins','Other supplements','Physical activities'].includes(e.category),
+  swallow:e=>/^oral\b/i.test(e.route),
   inhale:e=>/^inhaled\b/i.test(e.route??''),
   inject:e=>/injection|^intravenous|^subcutaneous/i.test(e.route??''),
   apply:e=>e.route==='transdermal',
   use:e=>['Nicotine products','Medicines'].includes(e.category),
 }
-const actions:Record<string,string>={drinking:'drink',eating:'eat',taking:'take',inhaling:'inhale',injecting:'inject',applying:'apply',using:'use'}
+const actions:Record<string,string>={
+  drinking:'drink',drank:'drink',eating:'eat',ate:'eat',taking:'take',took:'take',taken:'take',
+  inhaling:'inhale',inhaled:'inhale',injecting:'inject',injected:'inject',applying:'apply',applied:'apply',
+  using:'use',used:'use',swallowed:'swallow',swallowing:'swallow',
+}
+
+function describe(raw:string){
+  const command=normalize(raw).replace(/^(?:please )?(?:(?:can|could|would) you (?:please )?)?/,'')
+  const text=command.replace(question,'').replace(instruction,'')
+    .replace(/^(?:the )?(?:effects? of|journey of) /,'')
+    .replace(/^i(?:'m|'ve| am| have)? (?:just )?/,'')
+  const route=/^(?:follow|track|trace|show|watch) /.test(command)
+  if(!route)return {text,whole:false}
+  const path=text.replace(/ (?:all the way )?through (?:the |my )?(?:whole )?(?:human )?body(?= |$)/,'')
+    .replace(/ from (?:the )?start to (?:the )?finish(?= |$)/,'')
+  return {text:path,whole:path!==text}
+}
 
 export function interpret(raw: string, body: string, selection?: number): Interpretation {
   if (typeof raw !== 'string' || raw.length > 480 || (body !== 'female' && body !== 'male'))
     return { error: 'Choose a body and describe one event in up to 480 characters.' }
-  const command=normalize(raw)
-  const text=/^(?:please )?(?:follow|track|trace) /.test(command)?
-    command.replace(/^(please )?trace /,'$1follow ')
-      .replace(/ (?:all the way )?through (?:the |my )?(?:whole |human )?body(?= |$)/,'')
-      .replace(/ from (?:the )?start to (?:the )?finish(?= |$)/,''):command
-  const base = text.replace(lead, '')
+  const {text,whole}=describe(raw)
+  const base=text.replace(/^(?:an?|the) /,'')
   const duration = base.match(/ (?:in|into|over) (\d+) *(?:s|secs?|seconds?)$/)
   const request = duration ? base.slice(0, duration.index) : base
   const target = request.match(/^(.+?) (?:during|after|for) (.+)$/)
@@ -81,13 +92,13 @@ export function interpret(raw: string, body: string, selection?: number): Interp
   const action = name.split(' ')[0]
   const verb = Object.hasOwn(actions,action)?actions[action]:action
   const accepts = !names.has(name)&&Object.hasOwn(verbs,verb)&&verbs[verb]
-  const term = accepts ? name.slice(action.length + 1).replace(/^(a|an|the|my) /, '') : name
+  const term = accepts ? name.slice(action.length + 1).replace(/^(a|an|the|my|some) /, '') : name
   const matches = names.get(term)
   if (!matches) return tourPlan(text, body)
   if (matches.size !== 1) return { error: 'Several events match. Use one full event name.' }
   const [entry] = matches
   const definition = find(entry.id)
-  if (definition.kind === 'directed') return tourPlan(text, body, directed(entry.id))
+  if (definition.kind === 'directed') return tourPlan(text, body, directed(entry.id), whole ? entry.name : undefined)
   const options = definition.kind === 'recorded' ? definition : null
   if (accepts && (!accepts(entry) ||
       (verb.startsWith('drink') && entry.category !== 'Drinks' && !options?.drinkable && !options?.portions)))
