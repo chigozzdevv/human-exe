@@ -126,21 +126,25 @@ function mountScene() {
   function anticipate(){
     clearTimeout(timer)
     const {mode,exploring,prompt,selection,frame}=state()
-    const {connection}=navigator as Navigator & {connection?:{saveData?:boolean,effectiveType?:string}}
-    if(!atlas||mode!=='choose'||exploring||!prompt.trim()||connection?.saveData||connection?.effectiveType?.includes('2g')){
+    function clear(){
       prepareRun()
       atlas?.anticipate()
+    }
+    const {connection}=navigator as Navigator & {connection?:{saveData?:boolean,effectiveType?:string}}
+    if(!atlas||mode!=='choose'||exploring||!prompt.trim()||connection?.saveData||connection?.effectiveType?.includes('2g')){
+      clear()
       return
     }
+    const boundary=/[\s.,?!]$/.test(prompt)
     timer=window.setTimeout(()=>{
       try {
         const {plan}=interpret(prompt,frame.body,selection)
-        atlas?.anticipate(prepareRun(plan))
+        if(boundary&&!plan)timer=window.setTimeout(clear,210)
+        else atlas?.anticipate(prepareRun(plan))
       } catch {
-        prepareRun()
-        atlas?.anticipate()
+        clear()
       }
-    },210)
+    },boundary?0:210)
   }
   const unsubscribe = useHuman.subscribe((s, prev) => {
     if (s.frame !== prev.frame || s.mode !== prev.mode) draw()

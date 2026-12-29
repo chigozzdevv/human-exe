@@ -27,32 +27,34 @@ import { tissue } from './tissue.ts'
 export type Part = Mesh<BufferGeometry, ShaderMaterial>
 export type Anatomy = Awaited<ReturnType<typeof prepare>>
 const packs: Record<string, { sha256: string, bytes: number }> = manifest
-export async function packBuffer(id: string) {
+export async function packBuffer(id: string, signal?:AbortSignal) {
+  signal?.throwIfAborted()
   const detail=Object.hasOwn(interiors,id)
   const {sha256,bytes}=detail ? interiors[id as keyof typeof interiors] : packs[id]
   const data = document.getElementById((detail?'interior-':'atlas-') + id)?.textContent
-  const packed = data ? decode(data) : await loadPack(id, sha256, (await config).assets)
+  const packed = data ? decode(data) : await loadPack(id, sha256, (await config).assets, signal)
   const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
   const buffer = await new Response(stream).arrayBuffer()
+  signal?.throwIfAborted()
   if (buffer.byteLength !== bytes) throw Error('Incomplete atlas ' + id)
   return buffer
 }
 
 let shared:Promise<ReturnType<typeof unpack>> | undefined
 type Digestion=Tract & {storage:ReturnType<typeof storage>,capacity:ReturnType<typeof bowelVolume>}
-type PrepareOptions={digestive?:Digestion,cortex?:Specimen,incremental?:boolean}
+type PrepareOptions={digestive?:Digestion,cortex?:Specimen,incremental?:boolean,signal?:AbortSignal}
 
-export async function loadAtlas(id:string,existing?:Digestion) {
+export async function loadAtlas(id:string,existing?:Digestion,signal?:AbortSignal) {
   const body=id.startsWith('anatomy-') || id.startsWith('overview-')
   if(body) shared??=packBuffer('tract').then(unpack).catch(error=>{
     shared=undefined
     throw error
   })
-  const [data,scaffold,block,scan]=await Promise.all([packBuffer(id),body ? shared : undefined,
+  const [data,scaffold,block,scan]=await Promise.all([packBuffer(id,signal),body ? shared : undefined,
     id==='cortical'?packBuffer('neuropil'):undefined,id==='cortical'?packBuffer('cortex'):undefined])
   const cortex=block&&await specimen(block,key=>document.getElementById('mesh-'+key)?.textContent??undefined,scan)
   try {
-    return await prepare(data,id,scaffold,{digestive:existing,cortex,incremental:true})
+    return await prepare(data,id,scaffold,{digestive:existing,cortex,incremental:true,signal})
   } catch (error) {
     cortex?.dispose()
     throw error
@@ -80,6 +82,7 @@ export async function prepare(buffer: ArrayBuffer, id: string, scaffold?:ReturnT
   for(const object of meshes) {
     if(options.incremental&&performance.now()>=next){
       await yieldTask()
+      options.signal?.throwIfAborted()
       next=performance.now()+6
     }
     const key = object.name === 'skin_1' ? 'skin' : object.name
@@ -136,6 +139,7 @@ export async function prepare(buffer: ArrayBuffer, id: string, scaffold?:ReturnT
   if (parts.size !== expected.length || expected.some(p => !parts.has(p.key))) throw Error('Unexpected atlas contents for ' + id)
   root.updateMatrixWorld(true)
   if(options.incremental)await yieldTask()
+  options.signal?.throwIfAborted()
   const vessels = scale === 'body' ? connect(id, parts, bounds) : undefined
   if(vessels){
     nerveBounds(body,bounds)
@@ -159,6 +163,7 @@ export async function prepare(buffer: ArrayBuffer, id: string, scaffold?:ReturnT
   let digestive=prior
   if(!prior&&outlet&&scaffold){
     if(options.incremental)await yieldTask()
+    options.signal?.throwIfAborted()
     const tract=fitTract(body,scaffold,outlet)
     digestive={...tract,storage:storage(tract),capacity:bowelVolume(tract)}
   }

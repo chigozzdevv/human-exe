@@ -88,3 +88,37 @@ test('concurrent model requests share a transfer and queued downloads start with
   }
   assert.equal(request.mock.callCount(), 7)
 })
+
+test('changing reference cancels its active and queued packs without retrying or dropping shared anatomy', async t => {
+  const bytes = new Uint8Array([5,2,1])
+  const hash = createHash('sha256').update(bytes).digest('hex')
+  const owner = new AbortController()
+  const host = 'https://assets.example'
+  const streams = new Map<string, ReadableStreamDefaultController<Uint8Array>>()
+  const calls: string[] = []
+  t.mock.method(globalThis,'fetch',async (url:string, init:RequestInit)=>{
+    const name=url.split('/').at(-1)!.split('.')[0]
+    calls.push(name)
+    return new Response(new ReadableStream<Uint8Array>({
+      start(stream){
+        streams.set(name,stream)
+        init.signal!.addEventListener('abort',()=>stream.error(init.signal!.reason))
+      },
+    }))
+  })
+  const shared=loadPack('brain',hash,host)
+  const original=Array.from({length:6},(_,i)=>loadPack('source-'+i,hash,host,owner.signal))
+  assert.equal(original[1],loadPack('source-1',hash,host,owner.signal))
+  const selected=loadPack('next',hash,host,new AbortController().signal)
+  const rejected=original.map(p=>assert.rejects(p,{name:'AbortError'}))
+  assert.equal(calls.length,4)
+  owner.abort()
+  await Promise.all(rejected)
+  await assert.rejects(loadPack('stale',hash,host,owner.signal),{name:'AbortError'})
+  assert.deepEqual(calls,['brain','source-0','source-1','source-2','next'])
+  for(const name of ['brain','next']){
+    streams.get(name)!.enqueue(bytes)
+    streams.get(name)!.close()
+  }
+  assert.deepEqual(await Promise.all([shared,selected]),[bytes,bytes])
+})

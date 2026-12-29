@@ -84,7 +84,7 @@ export function createAtlas(renderer: WebGLRenderer) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const cache = new Map<string,Anatomy>()
   const required=new Set<string>()
-  let generation=0
+  let reference=new AbortController()
   const pending = new Set<string>(), failed = new Set<string>()
   let active = false, disposed = false
   let body: Body = 'female'
@@ -157,8 +157,8 @@ export function createAtlas(renderer: WebGLRenderer) {
     if(id.startsWith('renal-') && (urine || !get(0))) return
     if (cache.has(id) || pending.has(id) || failed.has(id) || (id==='chambers' && chambers)) return
     pending.add(id)
-    const version=generation
-    const stale=()=>disposed || (id.includes('-') && version!==generation)
+    const owner=id.includes('-')?reference.signal:undefined
+    const stale=()=>disposed||!!owner?.aborted
     try {
       if(id.startsWith('playback-')&&reading){
         const a=get(0)!,run=scene!.run
@@ -231,7 +231,7 @@ export function createAtlas(renderer: WebGLRenderer) {
         return
       }
       if(id.startsWith('muscle-')) {
-        const buffer=await packBuffer(id)
+        const buffer=await packBuffer(id,owner)
         if(stale() || !get(0))return
         const model=await decodeMuscle(buffer,get(0)!)
         if(stale())return model.dispose()
@@ -239,7 +239,7 @@ export function createAtlas(renderer: WebGLRenderer) {
         return
       }
       if(id.startsWith('chest-')) {
-        const buffer=await packBuffer(id)
+        const buffer=await packBuffer(id,owner)
         if(stale() || !get(0)) return
         const a=get(0)!
         const model=await decodeChest(buffer,a)
@@ -263,7 +263,7 @@ export function createAtlas(renderer: WebGLRenderer) {
         return
       }
       if(id.startsWith('lymph-')) {
-        const buffer=await packBuffer(id)
+        const buffer=await packBuffer(id,owner)
         if(stale()||!get(0)?.digestive)return
         const model=await decodeNode(buffer,get(0)!)
         if(stale())return model.dispose()
@@ -272,7 +272,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       }
       if(id.startsWith('renal-')) {
         const a=get(0)!
-        const [buffer,scan]=await Promise.all([packBuffer(id),packBuffer('kidney')])
+        const [buffer,scan]=await Promise.all([packBuffer(id,owner),packBuffer('kidney')])
         if(stale()) return
         const model=await decodeRenal(buffer,a.parts,a.vessels!)
         if(stale()) return model.dispose()
@@ -290,7 +290,7 @@ export function createAtlas(renderer: WebGLRenderer) {
         chambers=decoded
         return
       }
-      const found = await loadAtlas(id,id.startsWith('anatomy-')?get(0)?.digestive:undefined)
+      const found = await loadAtlas(id,id.startsWith('anatomy-')?get(0)?.digestive:undefined,owner)
       if(stale())return found.dispose()
       cache.set(id,found)
       if(found.scale==='body') {
@@ -1068,7 +1068,8 @@ export function createAtlas(renderer: WebGLRenderer) {
     if (resume) { schedule(); return }
     if(!film&&view().buffering)setView({buffering:false})
     if (changed) {
-      generation++
+      reference.abort()
+      reference=new AbortController()
       for(const id of pending)if(id.includes('-'))pending.delete(id)
       primed=undefined
       staged=undefined
@@ -1141,6 +1142,7 @@ export function createAtlas(renderer: WebGLRenderer) {
   }
   function dispose() {
     disposed=true
+    reference.abort()
     hide()
     clearTimeout(dismiss)
     unsubscribe()

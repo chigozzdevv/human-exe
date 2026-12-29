@@ -12,9 +12,11 @@ async function configure(): Promise<Config> {
 }
 export const config = configure()
 
-async function download(url: string) {
+async function download(url: string, owner?: AbortSignal) {
+  owner?.throwIfAborted()
   const controller = new AbortController()
   const stop = () => controller.abort()
+  owner?.addEventListener('abort', stop, { once: true })
   let timer = setTimeout(stop, 8000)
   try {
     const response = await fetch(url, { credentials: 'omit', signal: controller.signal })
@@ -31,13 +33,15 @@ async function download(url: string) {
     }))
     return await new Response(bytes).arrayBuffer()
   } finally {
+    owner?.removeEventListener('abort', stop)
     clearTimeout(timer)
   }
 }
 
-async function verified(path: string, sha256: string, base: string | null) {
+async function verified(path: string, sha256: string, base: string | null, owner?: AbortSignal) {
   async function read(url: string) {
-    const bytes = await download(url)
+    const bytes = await download(url, owner)
+    owner?.throwIfAborted()
     const digest = await crypto.subtle.digest('SHA-256', bytes)
     const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
     if (hex !== sha256) throw Error('Model integrity check failed')
@@ -49,16 +53,30 @@ async function verified(path: string, sha256: string, base: string | null) {
   return read('.' + path)
 }
 
-const transfers = new Map<string, Promise<Uint8Array<ArrayBuffer>>>()
+type Transfers = Map<string, Promise<Uint8Array<ArrayBuffer>>>
+const shared: Transfers = new Map()
+const pending = new WeakMap<AbortSignal, Transfers>()
 const queue: (() => void)[] = []
 let active = 0
 
-async function transfer(path: string, sha256: string, base: string | null) {
+async function transfer(path: string, sha256: string, base: string | null, owner?: AbortSignal) {
+  owner?.throwIfAborted()
   // Waiting for another model to free a connection does not count as a stalled download.
   if (active < 4) active++
-  else await new Promise<void>(resolve => queue.push(resolve))
+  else await new Promise<void>((resolve, reject) => {
+    function start() {
+      owner?.removeEventListener('abort', cancel)
+      resolve()
+    }
+    function cancel() {
+      queue.splice(queue.indexOf(start), 1)
+      reject(owner!.reason)
+    }
+    queue.push(start)
+    owner?.addEventListener('abort', cancel, { once: true })
+  })
   try {
-    return await verified(path, sha256, base)
+    return await verified(path, sha256, base, owner)
   } finally {
     const next = queue.shift()
     if (next) next()
@@ -66,12 +84,14 @@ async function transfer(path: string, sha256: string, base: string | null) {
   }
 }
 
-export function loadPack(id: string, sha256: string, base: string | null) {
+export function loadPack(id: string, sha256: string, base: string | null, owner?: AbortSignal) {
+  const transfers: Transfers = owner ? pending.get(owner) ?? new Map() : shared
+  if (owner) pending.set(owner, transfers)
   const path = '/models/' + id + '.' + sha256 + '.bin'
   const key = (base ?? '') + path
   const current = transfers.get(key)
   if (current) return current
-  const pending = transfer(path, sha256, base).finally(() => transfers.delete(key))
-  transfers.set(key, pending)
-  return pending
+  const loading = transfer(path, sha256, base, owner).finally(() => transfers.delete(key))
+  transfers.set(key, loading)
+  return loading
 }
