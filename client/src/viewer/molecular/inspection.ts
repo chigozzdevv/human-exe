@@ -21,7 +21,7 @@ function focus(shot:Snapshot){
 }
 
 type Target=NonNullable<ReturnType<typeof focus>>
-type Travel={base:Snapshot,target:Target,pair?:'isolate'|'compare',host?:Snapshot,route?:Crossing,progress:number,entering:boolean,elapsed?:number,continuation?:Travel}
+type Travel={base:Snapshot,target:Target,pair?:'isolate'|'extract'|'compare',host?:Snapshot,route?:Crossing,progress:number,entering:boolean,elapsed?:number,continuation?:Travel}
 
 function environment(base:Snapshot,target:Target):Snapshot|undefined {
   const {frame,observation,tracer}=target.shot
@@ -50,10 +50,10 @@ function zoom(shot:Snapshot,factor:number){
 
 export function inspection(){
   let travel:Travel|undefined
-  let volume:Target|undefined
+  let link:{origin:Snapshot,pair:'isolate'|'extract'}|undefined
   function cancel(){
     travel=undefined
-    volume=undefined
+    link=undefined
   }
   function select(from?:Snapshot,to?:Snapshot){
     if(!from||!to||to.frame.playing||to.frame.run!==from.frame.run||to.frame.body!==from.frame.body||
@@ -64,13 +64,20 @@ export function inspection(){
       if(from.frame.pose!==to.frame.pose)travel=undefined
       return
     }
-    const through=volume
-    volume=undefined
-    if(through&&previous&&from.frame.solute?.model===through.shot.frame.volume?.model&&!next){
-      const reverse=travel?.pair==='isolate'&&travel.target.key===previous.key?travel:undefined
-      travel={base:through.shot,target:previous,pair:'isolate',entering:false,
-        progress:reverse?.progress??1,elapsed:reverse?.elapsed,
-        continuation:{base:to,target:through,progress:1,entering:false,route:relocate(to,through.shot)}}
+    const returnPath=link
+    link=undefined
+    if(returnPath&&previous&&from.frame.solute&&!next){
+      const {origin,pair}=returnPath
+      const reverse=travel?.pair===pair&&travel.target.key===previous.key?travel:undefined
+      const through=focus(origin)
+      travel={base:origin,target:previous,pair,entering:false,progress:reverse?.progress??1,elapsed:reverse?.elapsed,
+        continuation:through&&{base:to,target:through,progress:1,entering:false,
+          host:environment(to,through),route:relocate(to,origin)}}
+      return
+    }
+    if(!previous?.sample&&next&&to.frame.solute?.model.deposit){
+      link={origin:from,pair:'extract'}
+      travel={base:from,target:next,pair:'extract',entering:true,progress:0}
       return
     }
     if(previous?.sample&&next?.sample&&(!from.frame.volume||!to.frame.volume)){
@@ -78,7 +85,7 @@ export function inspection(){
       const [base,target]=entering?[from,next]:[to,previous]
       const field=base.frame.volume
       const pair=field?.count&&field.model===target.shot.frame.solute?.model?'isolate':'compare'
-      if(pair==='isolate'&&entering)volume=previous
+      if(pair==='isolate'&&entering)link={origin:from,pair}
       if(travel?.pair===pair&&travel.target.key===target.key&&travel.base.frame.clip?.chapter===base.frame.clip?.chapter){
         travel.entering=entering
         travel.continuation=undefined
@@ -118,7 +125,7 @@ export function inspection(){
     travel.elapsed=now
     const flight=route?.duration??0
     const sampled=route?.destination
-    const descent=contact?620:pair==='isolate'?835:pair?385:sampled?1550:
+    const descent=contact?620:pair==='isolate'?835:pair==='extract'?1050:pair?385:sampled?1550:
       (target.sample?590:target.name?920:680)+(host?490:0)
     const duration=flight+descent
     const p=travel.progress+=(entering?1:-1)*elapsed/duration
@@ -126,7 +133,8 @@ export function inspection(){
     const ms=duration*p
     const near=Math.max(0,(ms-flight)/descent)
     const position=sampled?Math.max(0,(near-.435)/.565):host?Math.max(0,(near-.34)/.66):near
-    const weight=contact?ease(position,.24,.74):pair==='isolate'?ease(position,.49,.88):pair?ease(position):ease(position,.088,.552)
+    const weight=contact?ease(position,.24,.74):pair==='isolate'?ease(position,.49,.88):
+      pair==='extract'?ease(position,.037,.344):pair?ease(position):ease(position,.088,.552)
     const arrived=sampled?ease(near,.032,.24):host?ease(near,.036,.331):0
     const immersion=sampled?ease(near,.196,.77):undefined
     const approach=1+1.32*ease(position,0,.58)

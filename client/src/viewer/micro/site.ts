@@ -1,5 +1,6 @@
 import { Color, CylinderGeometry, Group, Matrix4, InstancedMesh, Object3D, Quaternion, SphereGeometry, Vector3 } from 'three'
 import type { BindingSite } from '../../simulation/sites.ts'
+import { registerLigand } from '../molecular/isolation.ts'
 import { point,type Slide } from './slide.ts'
 
 const elements:Record<string,number>={N:0x7199f8,O:0xd83843,CL:0x91bf63,S:0xebe398,F:0x82bf9a,FE:0xd94b25}
@@ -33,7 +34,7 @@ export function align(source:Vector3[],target:Vector3[]) {
   return basis(target).multiply(basis(source).invert())
 }
 
-export function complex(s:Slide,site:Pick<BindingSite,'atoms'|'count'|'bonds'|'trace'|'polar'|'metal'|'shell'>,carbon=0xf4af46,reference?:Vector3[]) {
+export function complex(s:Slide,site:Pick<BindingSite,'atoms'|'count'|'bonds'|'trace'|'polar'|'metal'|'shell'>&Partial<Pick<BindingSite,'id'|'sha256'>>,carbon=0xf4af46,reference?:Vector3[]) {
   const shellGroup=new Group()
   s.scene.add(shellGroup)
   const opening=Math.max(6.45,...site.atoms.slice(0,site.count).map(([,x,y,z])=>Math.hypot(+x,+y,+z)+1.62))
@@ -84,6 +85,7 @@ export function complex(s:Slide,site:Pick<BindingSite,'atoms'|'count'|'bonds'|'t
   })
   const protein=s.group(points.length-site.count,walls(0xffffff,.117),new SphereGeometry(1,12,8))
   const molecule=s.group(site.count,base,new SphereGeometry(1,28,18))
+  if(site.id&&site.sha256)registerLigand(molecule.mesh,{id:site.id,sha256:site.sha256,count:site.count},matrix)
   const neighbors=new Set(site.polar.map(([,j])=>j))
   shellGroup.add(protein.mesh,molecule.mesh)
   const palette:number[]=[]

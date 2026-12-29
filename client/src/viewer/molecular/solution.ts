@@ -6,6 +6,7 @@ import { point,slide,type Slide } from '../micro/slide.ts'
 import { ease } from '../atlas/journey.ts'
 import { orbitBetween } from './scale.ts'
 import { atoms,coordinates,orientation } from './atoms.ts'
+import { releaseCamera,type Projection } from './isolation.ts'
 import { shell } from './hydration.ts'
 import { solvent } from './solvent.ts'
 
@@ -33,6 +34,7 @@ function distribute(){
 
 const packing=4.13
 const normal=point(0,0,1)
+const faceAt=(time:number)=>new Quaternion().setFromAxisAngle(normal,-.24+.061*Math.sin(time*.5))
 const singleSpan=11.1
 const cloudSpan=85
 
@@ -50,7 +52,7 @@ export function specimenLayout(count:number,time:number,place:(index:number,p:Ve
   distribute()
   if(!Number.isInteger(count)||count<0||count>capacity)throw RangeError('Invalid sample count')
   const rotation=new Quaternion(),p=point()
-  const face=focus&&new Quaternion().setFromAxisAngle(normal,-.24+.061*Math.sin(time*.5))
+  const face=focus&&faceAt(time)
   for(let i=0;i<count;i++){
     const t=time*(.39+.34*scatter(i+201))+5.3*i
     p.copy(centers[i])
@@ -77,7 +79,7 @@ function solute(model:Compound){
   return {shape:{...model,atoms,bonds},positions}
 }
 
-function suspension(s:Slide,model:Compound,copies:number){
+export function specimenBasis(model:Compound){
   const {shape,positions}=solute(model)
   const heavy=positions.filter((_,i)=>shape.atoms[i][0]!=='H')
   const projection=orientation(heavy.length>1?heavy:positions)
@@ -85,6 +87,15 @@ function suspension(s:Slide,model:Compound,copies:number){
   const mid=new Box3().setFromPoints(positions).getCenter(point())
   const radius=Math.max(...positions.map(p=>p.sub(mid).length()))+(positions.length===1?1.38:.65)
   const size=point(1,1,1).multiplyScalar(packing/radius)
+  function rawFromSpecimen(time:number){
+    return new Matrix4().makeRotationFromQuaternion(projection).setPosition(mid.clone().negate())
+      .premultiply(new Matrix4().compose(point(),faceAt(time),size)).invert()
+  }
+  return {shape,positions,size,rawFromSpecimen}
+}
+
+function suspension(s:Slide,model:Compound,copies:number){
+  const {shape,positions,size,rawFromSpecimen}=specimenBasis(model)
   const {root,material}=atoms(s,shape,positions,0xf2b671,0,positions.length,{
     color:'color*=.83+.17*smoothstep(-14.,6.,P.z);',
   })
@@ -114,7 +125,7 @@ function suspension(s:Slide,model:Compound,copies:number){
     return {mesh,transforms}
   })
   const layout=new Matrix4(),atom=new Matrix4()
-  return (count:number,time:number,focus:number)=>{
+  function update(count:number,time:number,focus:number){
     for(const {mesh,transforms} of batches){
       mesh.count=count*transforms.length
       mesh.instanceMatrix.needsUpdate=true
@@ -126,7 +137,10 @@ function suspension(s:Slide,model:Compound,copies:number){
       }
     },focus)
   }
+  return {update,rawFromSpecimen}
 }
+
+type Extraction={source:Projection,progress:number}
 
 function solution(model:Compound,individual:boolean){
   const s=slide(0x071926,true,.93)
@@ -150,17 +164,19 @@ function solution(model:Compound,individual:boolean){
   surface.side=BackSide
   surface.uniforms.film={value:0}
   const medium=s.put(new SphereGeometry(1,40,28),surface)
-  function draw(renderer:WebGLRenderer,frame:Frame,out:WebGLRenderTarget|null,step?:Focus){
+  function draw(renderer:WebGLRenderer,frame:Frame,out:WebGLRenderTarget|null,step?:Focus,extract?:Extraction){
     const time=frame.film
     const single=frame.solute
     const count=single?1:frame.volume?.count??0
-    cloud(count,time,step?.focus??Number(!!single))
+    cloud.update(count,time,step?.focus??Number(!!single))
     water?.(time,!!frame.volume?.aqueous)
     surface.uniforms.film.value=time
     const aspect=renderer.domElement.clientWidth/renderer.domElement.clientHeight
     const span=(step?.span??(single?singleSpan:cloudSpan))/Math.min(1,aspect**.36)
     medium.scale.setScalar(Math.max(107,span*3.5/Math.min(1,aspect**.64)))
-    s.render(renderer,out,step?{...frame,pose:step.pose}:frame,center,span,.138*Math.sin(time*.54),.1*Math.sin(time*.23))
+    const turn=extract?ease(extract.progress,.344,1):1
+    s.render(renderer,out,step?{...frame,pose:step.pose}:frame,center,span,.138*Math.sin(time*.54),.1*Math.sin(time*.23),0,
+      extract&&turn<1?(eye,distance)=>releaseCamera(extract.source,cloud.rawFromSpecimen(time),eye,distance,turn):undefined)
   }
   return {model,individual,draw,dispose:s.dispose}
 }
@@ -171,14 +187,14 @@ export function sampleLens(){
     for(const view of views)view.dispose()
     views.length=0
   }
-  function show(renderer:WebGLRenderer,frame:Frame,out:WebGLRenderTarget|null=null,step?:Focus){
+  function show(renderer:WebGLRenderer,frame:Frame,out:WebGLRenderTarget|null=null,step?:Focus,extract?:Extraction){
     const sample=frame.solute??frame.volume
     if(!sample)return
     const index=views.findIndex(view=>view.model===sample.model&&view.individual===!!frame.solute)
     const view=index<0?solution(sample.model,!!frame.solute):views.splice(index,1)[0]
     views.push(view)
     if(views.length>2)views.shift()!.dispose()
-    view.draw(renderer,frame,out,step)
+    view.draw(renderer,frame,out,step,extract)
   }
   return {show,release}
 }

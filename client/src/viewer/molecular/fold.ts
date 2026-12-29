@@ -1,4 +1,5 @@
-import { InstancedBufferAttribute,Quaternion,SphereGeometry,Vector3 } from 'three'
+import { InstancedBufferAttribute,Matrix4,Quaternion,SphereGeometry,Vector3 } from 'three'
+import { registerLigand } from './isolation.ts'
 import { atomFrame } from './aim.ts'
 import { ribbon } from './ribbon.ts'
 import { residue,type Protein } from '../../simulation/molecular/library.ts'
@@ -107,7 +108,9 @@ export function fold(s:Slide,model:Protein,space:ReturnType<typeof proteinSpace>
     return group
   }
   const wall=layer(bound,positions.length,0x467b8b,clip)
-  const ligand=model.count&&!omitLigand?layer(0,model.count,0xe7a452,'').root:undefined
+  const primary=model.count&&!omitLigand?layer(0,model.count,0xe7a452,''):undefined
+  if(primary)registerLigand(primary.balls,model,new Matrix4().makeRotationFromQuaternion(space.rotate))
+  const ligand=primary?.root
   if(model.context&&!omitLigand)layer(model.count,bound,0x9a6650,'if(dot(anchor,eye)>0. && aperture>.15)discard;')
   const coordination=model.coordination??[]
   const links=model.contacts.filter(([a,b])=>!coordination.some(([i,j])=>i===a&&j===b||i===b&&j===a))

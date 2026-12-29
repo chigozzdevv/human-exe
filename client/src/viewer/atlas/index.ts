@@ -5,6 +5,7 @@ import type { Observation } from '../../simulation/activity.ts'
 import { liverSection } from '../liver/reticulum.ts'
 import type { CellFrame } from '../molecular/compartment.ts'
 import { crossingFocus,crossingPose,landing,samplePose,tissuePose,type Crossing,type RouteFrame } from './relocate.ts'
+import { captureLigand,type Projection } from '../molecular/isolation.ts'
 import { inspection,type Snapshot } from '../molecular/inspection.ts'
 import { specimenFocus } from '../molecular/solution.ts'
 import { molecularView } from '../molecular/index.ts'
@@ -73,6 +74,7 @@ export function createAtlas(renderer: WebGLRenderer) {
   const slides=microscope(renderer)
   const molecules=molecularView()
   const travel=inspection()
+  const captures=new WeakMap<Snapshot,{width:number,height:number,source?:Projection}>()
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const cache = new Map<string,Anatomy>()
   const required=new Set<string>()
@@ -480,6 +482,16 @@ export function createAtlas(renderer: WebGLRenderer) {
           {phase:stage.camera,local:stage.local,host:stage.host},
           {frame:base.frame,phase:contact.camera,local:contact.local,progress:position,original})
         crossing.mix(()=>adjust(null,true),out=>adjust(out,false),weight,true)
+      }else if(path.pair==='extract'&&frame.solute){
+        const {model}=frame.solute
+        const {clientWidth:width,clientHeight:height}=canvas
+        const capture=()=>captures.set(base,{width,height,source:captureLigand(renderer,model,drawBase)})
+        const saved=captures.get(base)
+        if(weight===1&&(saved?.width!==width||saved.height!==height))capture()
+        crossing.mix(capture,out=>{
+          const source=captures.get(base)?.source
+          molecules.solution.show(renderer,frame,out,undefined,source&&{source,progress:position})
+        },weight,true)
       }else if(path.pair){
         const lens=molecules.solution
         const step=path.pair==='isolate'?specimenFocus(base.frame,frame,position):undefined
@@ -487,7 +499,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       }else if(stage||target.sample)crossing.mix(drawBase,drawDetail,weight,true,true)
       else crossing.move(drawBase,()=>paint(shot,position,host?undefined:macro?.route),weight)
       canvas.dataset.magnifying=entering?'in':'out'
-      if(path.pair&&!entering)canvas.dataset.molecule=base.frame.volume!.name
+      if(path.pair&&!entering)canvas.dataset.molecule=base.frame.volume?.name??frame.solute?.model.deposit?.source??''
       else if(entering)canvas.dataset.molecule=target.name
       schedule()
     }catch(error){

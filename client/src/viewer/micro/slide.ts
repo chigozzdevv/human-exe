@@ -8,6 +8,8 @@ import { membrane as surface, type SurfaceDetail } from './membrane.ts'
 import { objective } from './lens.ts'
 import { scatter } from '../flow/particles.ts'
 
+type Focus=(eye:PerspectiveCamera,distance:number)=>{camera:PerspectiveCamera|OrthographicCamera,height:number,distance:number}|undefined
+
 export const point=(x=0,y=0,z=0)=>new Vector3(x,y,z)
 export function slide(background:number,optics=false,aperture=1) {
   const lens=optics?objective():undefined
@@ -63,7 +65,7 @@ export function slide(background:number,optics=false,aperture=1) {
     return {mesh,add,reset}
   }
   function render(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,center:Vector3,span:number,
-    yaw=0,pitch=0,roll=0) {
+    yaw=0,pitch=0,roll=0,focus?:Focus) {
     const {clientWidth:w,clientHeight:h}=renderer.domElement
     const {pose}=frame
     const height=span/Math.min(1,Math.pow(w/h,.64))
@@ -76,6 +78,8 @@ export function slide(background:number,optics=false,aperture=1) {
     camera.far=Math.max(350,distance*4)
     camera.setViewOffset(w,h,(pose.panX??0)*h*pose.zoom,(pose.panY??0)*h*pose.zoom,w,h)
     camera.updateProjectionMatrix()
+    const sight=focus?.(camera,distance)
+    if(sight)return mounted(renderer,out,sight.camera,sight.distance-.38*sight.height,sight.height)
     near.value=distance-.23*height
     range.value=height*.82
     if(lens)return lens.draw(renderer,out,scene,camera,height/camera.zoom,distance,aperture)
@@ -100,7 +104,7 @@ export function slide(background:number,optics=false,aperture=1) {
     renderer.setRenderTarget(out)
     try{renderer.render(scene,orthographic)}finally{renderer.setRenderTarget(null)}
   }
-  function mounted(renderer:WebGLRenderer,out:WebGLRenderTarget|null,local:OrthographicCamera,front:number,depth:number) {
+  function mounted(renderer:WebGLRenderer,out:WebGLRenderTarget|null,local:OrthographicCamera|PerspectiveCamera,front:number,depth:number) {
     near.value=front
     range.value=depth
     if(lens)return lens.draw(renderer,out,scene,local,depth,front+.38*depth,aperture)

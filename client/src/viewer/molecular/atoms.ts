@@ -81,7 +81,7 @@ export function atoms(s:Slide,model:Structure,positions:Vector3[],carbon:number,
       sticks.add(p.x,p.y,p.z,r,length/2+.001,r,euler.x,euler.y,euler.z,color.getHex())
     }
   }
-  return {root,material}
+  return {root,material,balls:balls.mesh}
 }
 
 export function orientation(positions:Vector3[],landmarks?:number[]) {
