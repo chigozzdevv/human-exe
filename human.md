@@ -110,13 +110,17 @@ The [local interpreter](client/src/assistant/interpret.ts) normalizes names, ali
 |---|---|
 | “Coffee” | Begin the fixed oral caffeine example at the first sip. |
 | “Show me what happens inside the human body after drinking coffee. Compress the next eight hours into 30 seconds, but slow down when we reach the brain.” | Keep the chosen body, select 480 model minutes and devote more viewing time to the brain. |
-| “Exercise in 10 seconds” | Use the selected exercise record and compress its source interval into ten seconds. |
+| “Exercise in 30s, focus on the working muscle” | Spend more of the 30 seconds on the muscle response. |
+| “Follow paracetamol from the stomach to the kidneys at half speed” | Start in the stomach and stop on arrival at the kidneys. |
+| “Follow alcohol in 24 seconds, slow down when it reaches the brain” | Extend the brain view within the 24-second run. |
 | “Rice” | Resolve the rice event and offer its available preparations. |
 | “Fasted paracetamol” | Use the fasted record. The fed record is a separate selection. |
 | “Brain” | Focus on the structure without inventing an event. |
 | “Coffee and exercise”, “coffee IV” or “two cups of coffee” | Keep the request editable. The combination, route or amount exceeds the supported input. |
 
 The directed caffeine experience accepts a horizon of 60–1,440 whole minutes and a film duration of 10–120 whole seconds. The default is eight hours in 30 seconds. A focus can allocate extra time to the gut, blood, brain, cell, receptor or liver. A recording keeps its own time origin and range. Choosing another signal in the same run preserves the timestamp. Changing preparation selects a different run.
+
+A [focus request](client/src/player/events.ts) redistributes screen time across the views available for the selected body and preparation. “Slow down at the molecular level” works across the catalog. A named destination must be on that route. For a request with both a duration and a pair of locations, the duration applies to the full run and the selected passage plays within it. The [replay ranges](client/src/player/replay.ts) move with the edit so each view still opens at its original source time.
 
 ### Asking about the scene
 
@@ -125,6 +129,9 @@ The combined control fades after three seconds of inactivity during playback. Po
 | Question | Answer or action |
 |---|---|
 | “Where am I?” | Identify the current view. During guided playback the response includes the source time or study progress. |
+| “Where does it go next?” | Name the next view without moving the camera. |
+| “Show me what happens next” | Continue into the next view and stop there. |
+| “Follow it from here at half speed” | Rejoin the guided route from the current position and continue at 0.5×. |
 | “What are the gold dots?” | Explain the tracer in the active run. In a molecular close-up, explain the atoms or structural colours instead. |
 | “Where is the caffeine now?” | Read the tracked amounts at the current model time. Several regions may contain it at once. |
 | “What changed in the last 30 minutes?” | Compare the selected measurement at two source times. If the caffeine run started more recently, report the interval since intake. |
@@ -138,6 +145,8 @@ The combined control fades after three seconds of inactivity during playback. Po
 | “Replay the brain capillary at half speed” | Follow the branching vessels toward the tissue window. “Replay the arteriole” and “Replay venous return from the brain” cover the approach and the return. |
 | “What if caffeine cleared faster?” | Compare the caffeine model at a three-hour half-life against the selected run. The slower comparison uses eight hours. |
 | “How many receptors are occupied?” | Explain the limit of the structural view. The experiment supplies no individual occupancy measurement. |
+
+The [follow command](client/src/assistant/follow.ts) uses the route of the active run. “To” pauses on arrival and “through” includes the rest of the destination. “Go back” restores the saved time, speed and view. A missing destination or an unsupported order leaves the current view in place. For exercise and other responses the camera follows the physiological process.
 
 The [command handler](client/src/assistant/reply.ts) and [scene context](client/src/assistant/boundless.ts) constrain what a question can change. The optional hosted interpreter receives the submitted prompt and a bounded description of the scene. The client checks the returned command again. A failed or unsupported response leaves local controls available.
 
@@ -159,7 +168,7 @@ The [command handler](client/src/assistant/reply.ts) and [scene context](client/
 
 A request for a **blood sample** follows the anatomical route when available. A **molecular sample** shows a small volume at the selected concentration. Missing readings remain missing, and a small positive mean can round to zero at the displayed volume.
 
-From a populated sample, “Show me a single molecule” can magnify the central instance in place. Its orientation is preserved on the way in and back out. If the selected volume is empty or the chemical changes, the viewer opens the reference independently. No individual molecule is traced across the body.
+When the selected site has a matching concentration and a populated sample, the camera can move from tissue into that volume and magnify one of its molecules. From a populated sample, “Show me a single molecule” can magnify the central instance in place. Its orientation is preserved on the way in and back out. If the selected volume is empty or the chemical changes, the viewer opens the reference independently. No individual molecule is traced across the body.
 
 To compare two locations, pause the azithromycin run and ask “Show me a sample in adipose interstitial fluid”. Follow with “Show me a sample in white-cell cytosol”. The camera leaves the fluid between fat cells, moves to the vessel and enters the white cell. Both samples use the same point in the recording. The camera is comparing sites. The movement between them does not measure the travel time of the drug.
 
@@ -233,6 +242,10 @@ The body fills the available space. A visible landmark leads the eye into a clos
 The [atlas](client/src/viewer/atlas/) streams overview and detailed anatomy. The [camera](client/src/viewer/atlas/camera.ts), [guided passage](client/src/viewer/atlas/passage.ts) and [transport landmarks](client/src/player/transit.ts) share anatomical references. Zooming closer increases available detail. It should never silently reinterpret the selected target as a different organ.
 
 **Following the camera.** During playback the [molecular timeline](client/src/simulation/molecular/program.ts) fits an approach and a return into the host scene. A user can also pause, ask to inspect a different site and come back. The [camera route](client/src/viewer/atlas/relocate.ts) uses the selected body's organ bounds, vessel locations, breathing and limb pose. A move between organs pulls out far enough to place both regions in context. The surrounding tissue becomes translucent around the new focus. In the brain, the camera can continue from the cortex into a local sample.
+
+**Following a moving target.** On oral routes the [intake camera](client/src/viewer/medicine/camera.ts) uses the same position as the visible swallow or tablet. The [vascular camera](client/src/viewer/flow/course.ts) reads the selected body's vessel geometry. It widens the view around bends. In the lung, the [capillary passage](client/src/viewer/chest/passage.ts) supplies a moving red cell, its neighbours and the wall orientation to the [molecular view](client/src/viewer/molecular/compartment.ts). These shared landmarks keep the subject in view when magnification changes.
+
+**Rejoining a route.** After manual exploration the [camera transition](client/src/viewer/atlas/rejoin.ts) reconnects the visible pose to the guided view. The player holds the source time during this move so the viewer can see the action resume at the requested point.
 
 **Inspection and time.** An [inspection](client/src/viewer/molecular/inspection.ts) moves the camera while the source time stays fixed. Travelling from the stomach to a receptor this way makes no claim that the dose has reached it. “Go back” reverses the approach and restores the saved view. Scrubbing, orbiting, resuming playback or switching runs interrupts an active camera move. Reduced motion skips the flight.
 
@@ -376,7 +389,7 @@ Every [molecular scene](data/parameters/molecular/scenes.json) names its host en
 
 ### Rendering and interaction
 
-Preserve the outline of the person, the depth of the organs and the orientation of the current location. Transparent tissue should reveal contents, motion and contact with the wall. A highlight identifies the subject of attention. The caffeine view uses gold for the parent tracer and a contrasting product signal. Marker count and apparent diameter are chosen for visibility. Quantitative readings belong in Measurements.
+Preserve the outline of the person, the depth of the organs and the orientation of the current location. Transparent tissue should reveal contents, motion and contact with the wall. A highlight identifies the subject of attention. When transport data are available, gold marks the parent substance and violet distinguishes the tracked product. A route with only a local response can show the affected tissue without adding a tracer. Marker count and apparent diameter are chosen for visibility. Quantitative readings belong in Measurements.
 
 The [render passes](client/src/viewer/atlas/render.ts) combine surface properties, depth, section planes and selected overlays. The [focus calculation](client/src/viewer/atlas/focus.ts) uses depth to separate the active tissue from vessels in other planes. [Flow markers](client/src/viewer/flow/streams.ts) follow vascular paths and fade behind intervening tissue. Closed structures must remain readable from more than one angle. Culling includes a motion allowance. Distant objects can use fewer triangles, while close-ups retain fine folds, red-cell shape and cellular or molecular detail. A change of resolution must keep the same connections and landmarks.
 
@@ -422,6 +435,10 @@ Use the same anatomical identifiers for a site, the structure to inspect and its
 ### Execution and failure handling
 
 A local run needs no account. The [intake solver](client/src/simulation/kinetics.ts) reads WebAssembly results into a separate array before the next call can overwrite them. An optional worker prepares common inputs. Misses use the same solver synchronously. Fixed recordings retain their time grid. Malformed inputs, incomplete tables, unsupported routes and incompatible saved states must fail explicitly.
+
+The [stage](client/src/ui/stage.tsx) can prepare a recognized prompt while the viewer types. The submitted run can reuse that work when the plan matches. Data saver and detected 2G connections disable this advance loading. The player prepares the route's required anatomy and materials before motion begins. Switching bodies cancels outstanding anatomy transfers for the previous selection.
+
+The [atlas builder](client/scripts/columns.ts) rearranges geometry for lossless compression. A detailed body can reuse byte-identical geometry from its own overview. The [decoder](client/src/viewer/atlas/restore.ts) restores the original buffers before rendering. [Downloads](client/src/config.ts) share a bounded queue and time out on inactivity, allowing a slow transfer to continue while bytes arrive.
 
 The hosted build can fetch versioned geometry from Cloudflare R2. It verifies the expected digest before decoding a pack and can retry the matching local copy. The offline build embeds the assets and WebAssembly. A failed anatomy load must leave an explanation and a way back. Measurements remain useful when 3D is unavailable.
 
@@ -3262,7 +3279,7 @@ Each marker pair is an independent recording. Set Blender’s preview range to t
 
 The four Pulse runs retain their StandardMale reference subject on both atlases. Their source rows in `studio/signals/` match the archived SHA-256 entries in `data/sources/pulse/inputs.json`. Each pulse file preserves the archive SHA-512, scenario, version, units and recorded values. Both signed airflow series remain available. See `studio/signals/pulse-license.txt` and `studio/signals/pulse-notice.txt`.
 
-The [Shi and Hose model](https://models.physiomeproject.org/workspace/cardiovascular_circulation_windkessel/rawfile/a47dc58c5d9bfff363de6a4ab2528d4513640d76/MainWindKessel.cellml) supplies the last second of the project's 32-second run. This component study stays outside the 115 events. It has no right-heart or caffeine response. Deformation amplitudes and directions are illustrative across all five clips. Neither an individual response nor anatomical strain can be read from a mesh.
+The [Shi and Hose model](https://models.physiomeproject.org/workspace/cardiovascular_circulation_windkessel/rawfile/a47dc58c5d9bfff363de6a4ab2528d4513640d76/MainWindKessel.cellml) supplies the last second of the project's 32-second run. This component study stays outside the event catalog. It has no right-heart or caffeine response. Deformation amplitudes and directions are illustrative across all five clips. Neither an individual response nor anatomical strain can be read from a mesh.
 
 ### Engine interface
 

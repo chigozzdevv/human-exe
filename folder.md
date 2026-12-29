@@ -225,6 +225,7 @@ Human.exe/
 │   │   ├── build.ts
 │   │   ├── catalog.ts
 │   │   ├── channel.ts
+│   │   ├── columns.ts
 │   │   ├── compare.ts
 │   │   ├── cotransporter.ts
 │   │   ├── data.ts
@@ -254,6 +255,7 @@ Human.exe/
 │   │   ├── assistant/
 │   │   │   ├── balance.ts
 │   │   │   ├── boundless.ts
+│   │   │   ├── follow.ts
 │   │   │   ├── index.ts
 │   │   │   ├── interpret.ts
 │   │   │   ├── location.ts
@@ -384,10 +386,12 @@ Human.exe/
 │   │   │   │   ├── passage.ts
 │   │   │   │   ├── prime.ts
 │   │   │   │   ├── registration.ts
+│   │   │   │   ├── rejoin.ts
 │   │   │   │   ├── relocate.ts
 │   │   │   │   ├── render.ts
 │   │   │   │   ├── request.ts
 │   │   │   │   ├── resolution.ts
+│   │   │   │   ├── restore.ts
 │   │   │   │   ├── state.ts
 │   │   │   │   ├── surface.glsl
 │   │   │   │   └── tissue.ts
@@ -537,6 +541,7 @@ Human.exe/
 │   │   │   │   ├── compartments.ts
 │   │   │   │   ├── contour.ts
 │   │   │   │   ├── corpuscle.ts
+│   │   │   │   ├── endothelium.ts
 │   │   │   │   ├── epithelium.ts
 │   │   │   │   ├── glia.ts
 │   │   │   │   ├── index.ts
@@ -639,6 +644,7 @@ Human.exe/
 │   │   │   ├── skin/
 │   │   │   │   ├── adipose.ts
 │   │   │   │   ├── clearance.ts
+│   │   │   │   ├── connection.ts
 │   │   │   │   ├── depot.ts
 │   │   │   │   ├── fit.ts
 │   │   │   │   ├── gland.ts
@@ -674,6 +680,8 @@ Human.exe/
 │   │   │   ├── clock.test.ts
 │   │   │   ├── events.test.ts
 │   │   │   ├── exposure.test.ts
+│   │   │   ├── focus.test.ts
+│   │   │   ├── follow.test.ts
 │   │   │   ├── library.test.ts
 │   │   │   ├── medicine.test.ts
 │   │   │   ├── molecular.test.ts
@@ -710,6 +718,7 @@ Human.exe/
 │   │       ├── gut.test.ts
 │   │       ├── heart.test.ts
 │   │       ├── inspection.test.ts
+│   │       ├── intake.test.ts
 │   │       ├── isolation.test.ts
 │   │       ├── journey.test.ts
 │   │       ├── limbs.test.ts
