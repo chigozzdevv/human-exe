@@ -4,7 +4,8 @@ import type { Transport } from '../../simulation/transport.ts'
 import type { Observation } from '../../simulation/activity.ts'
 import { liverSection } from '../liver/reticulum.ts'
 import type { CellFrame } from '../molecular/compartment.ts'
-import { corticalSample,crossingFocus,crossingPose,landing,samplePose,tissuePose,type Crossing,type RouteFrame } from './relocate.ts'
+import { corticalSample } from '../micro/barrier.ts'
+import { crossingFocus,crossingPose,landing,samplePose,tissuePose,type Crossing,type RouteFrame } from './relocate.ts'
 import { captureLigand,type Projection } from '../molecular/isolation.ts'
 import { inspection,type Snapshot } from '../molecular/inspection.ts'
 import { specimenFocus } from '../molecular/solution.ts'
@@ -450,41 +451,55 @@ export function createAtlas(renderer: WebGLRenderer) {
     const path=travel.sample(time,reduced.matches)
     if(!path){
       delete canvas.dataset.magnifying
-      return renderFrame(time,film,tracer,observation)
+      return renderFrame(time,{frame:film,tracer,observation})
     }
     if(!active||document.hidden||!get(0)||!canvas.clientWidth||!canvas.clientHeight)return
     const {base,host,arrived,target,entering,position,weight,immersion}=path
     const {stage,shot}=target
     const {frame}=shot
-    const paint=(s:Snapshot,advance?:number,arrive?:Crossing)=>renderFrame(time,s.frame,s.tracer,s.observation,true,advance,undefined,arrive)
-    const macro=path.crossing
+    const paint=(s:Snapshot,advance?:number,arrive?:Crossing)=>renderFrame(time,s,{advance,arrive})
+    const {crossing:macro,leaving,depart}=path
+    const source=()=>renderFrame(time,base,{depart})
     const follow=()=>{
-      if(!macro)return paint(base)
+      if(!macro)return source()
       const {shot:s}=macro.route
       const frame=host&&!macro.route.end&&arrived?{...s.frame,pose:{...s.frame.pose,zoom:1+1.34*arrived}}:s.frame
-      crossing.move(()=>paint(base),()=>renderFrame(time,frame,s.tracer,s.observation,true,undefined,macro),macro.weight)
+      crossing.move(source,()=>renderFrame(time,{...s,frame},{macro}),macro.weight)
     }
-    function drawBase(){
-      if(!macro||immersion===undefined||!arrived)
-        return host?crossing.move(follow,()=>paint(host),arrived):follow()
+    function fluidView(){
+      if(!macro)return follow()
+      const subject=leaving?base:shot
+      const {frame}=subject
+      const site=leaving?.site??macro.route.destination
+      const weight=leaving?.arrived??arrived
+      const dive=leaving?.immersion??immersion
+      if(!weight||!site||!frame.volume||dive==null||onAtlas(site))return follow()
       const a=get(0)!,net=a.vessels!
-      const vital=shot.observation?.vital??vitals(shot.tracer?.motion??frame.minutes*60)
+      const vital=subject.observation?.vital??vitals(subject.tracer?.motion??frame.minutes*60)
       breathingMotion.update(net,vital.lung.breath)
       const aspect=canvas.clientWidth/canvas.clientHeight
-      const site=macro.route.destination
-      if(!site||!frame.volume||onAtlas(site))return follow()
       const pose=samplePose(a,aspect,site,breathingMotion)
       const roll=pose?plasmaAxis(net,crossing.place(a,pose,0,aspect,false,pose.center),breathingMotion,pose.port):0
-      crossing.mix(follow,out=>slides.sampleVolume(out,frame,vital,roll,immersion,site,net,renalSite(site,urine?.renal)?.wall),arrived,true,true)
+      crossing.mix(follow,out=>slides.sampleVolume(out,frame,vital,roll,dive,site,net,renalSite(site,urine?.renal)?.wall),weight,true,true)
+    }
+    function solution(frame:Frame,progress:number,out:WebGLRenderTarget|null){
+      const zoom=frame.pose.zoom*.093**(1-ease(progress,.09,1))
+      molecules.solution.show(renderer,{...frame,pose:{...frame.pose,zoom}},out)
+    }
+    function drawBase(){
+      if(leaving)return crossing.mix(fluidView,out=>solution(base.frame,leaving.position,out),leaving.weight,true,true)
+      if(macro?.route.local&&frame.volume&&immersion!=null){
+        const fluid={fl:frame.volume.fl,weight:immersion}
+        return renderFrame(time,base,{depart,fluid})
+      }
+      if(host)return crossing.move(follow,()=>paint(host),arrived)
+      fluidView()
     }
     function drawDetail(out:WebGLRenderTarget|null){
       if(stage){
         const model=molecules.prepare(stage)
-        model.draw(renderer,out,frame,{phase:stage.camera,approach:position})
-      }else{
-        const zoom=frame.pose.zoom*.093**(1-ease(position,.09,1))
-        molecules.solution.show(renderer,{...frame,pose:{...frame.pose,zoom}},out)
-      }
+        model.draw(renderer,out,frame,{phase:stage.camera,approach:position,host:stage.host,local:stage.local})
+      }else solution(frame,position,out)
     }
     try{
       const contact=path.contact
@@ -521,13 +536,20 @@ export function createAtlas(renderer: WebGLRenderer) {
     }
   }
 
-  function renderFrame(time:number,film?:Frame,tracer?:Transport,observation?:Observation,transitioning=false,advance?:number,macro?:RouteFrame,arrive?:Crossing) {
+  type Movement={advance?:number,macro?:RouteFrame,arrive?:Crossing,depart?:number,fluid?:{fl:number,weight:number}}
+  function renderFrame(time:number,{frame:film,tracer,observation}:Partial<Snapshot>,movement?:Movement) {
+    const {advance,macro,arrive,depart,fluid:localFluid}=movement??{}
     const w = canvas.clientWidth, h = canvas.clientHeight
     if (!active || !w || !h || document.hidden || !get(0)) return
     const dt = last ? Math.min(.12,(time-last)/1000) : 1/60
     last = time
     const state = view()
-    const molecular=observation?.molecular
+    const initial=observation?.molecular
+    const molecular=initial&&depart!=null?{
+      ...initial,weight:initial.weight*ease(depart,.135,.444),hostZoom:initial.hostZoom**ease(depart,0,.43),
+      camera:initial.camera*ease(depart,.444,.99),
+    }:initial
+    if(molecular!==initial&&observation)observation={...observation,molecular}
     const anchored=film?.pose.atomic||film?.view==='binding'||film?.view==='carrier'||film?.view==='receptor'||film?.view==='adenosine'
     const zoom=advance!=null&&!anchored ? .375**(1-ease(advance,.08,.935)):
       reduced.matches?1:molecular?.hostZoom??1
@@ -620,7 +642,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       }
       return
     }
-    if(!transitioning)molecules.solution.release()
+    if(!movement)molecules.solution.release()
     if(pump && pump.network!==get(0)?.vessels){
       pump.dispose()
       pump=undefined
@@ -660,8 +682,8 @@ export function createAtlas(renderer: WebGLRenderer) {
       }
       if(macro&&n===5&&auto){
         const base=guided(a,frame.framing,{...auto,view:'surface'},w/h)
-        const site=macro.route.destination
-        const pose=site&&!site.blood&&site.medium==='cortical'?corticalSample(base,w/h,macro.immersion):base
+        const site=macro.site
+        const pose=site&&!site.blood&&site.medium==='cortical'?corticalSample(base,w/h,macro.immersion,a.capillary?.routes[0]):base
         return {a,current,frame,pose}
       }
       const magnify=auto && airWindow(observation)
@@ -691,7 +713,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       if(n===0 && !action && effort && locomotor)pose=approachMuscle(pose,w/h,effort,locomotor.select(effort.arm),stance)
       if(n===0&&gland&&action&&hormonal)pose=endocrinePose(pose,w/h,action,hormonal.region,breathingMotion)
       if(n===0&&skin&&cuticle)pose=skin.kind==='adipose'?
-        adiposePose(pose,w/h,cuticle.site,cuticle.field,skin.phase):skinPose(pose,w/h,skin,cuticle.site)
+        adiposePose(pose,w/h,cuticle.site,cuticle.field,skin.phase,localFluid?.weight):skinPose(pose,w/h,skin,cuticle.site)
       const nephron=n===0&&action&&urine&&(action.site!=='glomerulus'&&action.from!=='glomerulus'||tuft)?
         renalVisit(pose,urine.renal.sides[1],action,w/h,breathingMotion,med?.binding??observation?.binding,advance):undefined
       const gastric=n===0&&auto&&!auto.inspecting&&action?.site==='gland'&&!action.locked&&
@@ -740,7 +762,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       const contact=surface.focus==='synapse'||auto?.view==='synapse'
       if(n===5&&a.cortex&&(contact||!surface.focus&&surface.surface==='glass')){
         const phase=auto&&!observation?cellularDepth(auto):0
-        const site=macro?.route.destination
+        const site=macro?.site
         slides.cerebral(a).mounted(renderer,out,camera,clock,contact,phase,site&&!site.blood&&site.medium==='cortical')
         if(tracer&&!contact&&phase<.716)field.draw(a,camera,out,tracer)
         return 'linear' as const
@@ -906,7 +928,7 @@ export function createAtlas(renderer: WebGLRenderer) {
         resistance,carrier:renalGuide?.carrier,wall:gastric?.wall??renalGuide?.wall,gastric:gastric?.weight,pump:gastric?.pump,
       }:undefined
       const slide=reduced.matches&&observation&&molecular?{...observation,molecular:{...molecular,hostZoom:1}}:observation
-      const lens=auto&&renalGuide?.filter==null?slides.focus(auto,get(0)!,clock,tuft,tracer,slide,get(5),mount,advance):undefined
+      const lens=auto&&renalGuide?.filter==null?slides.focus(auto,get(0)!,clock,tuft,tracer,slide,get(5),mount,advance,localFluid):undefined
       const exchangePhase=auto && airWindow(observation)
       const hormone=closeup(action)
       const kidney=renalGuide?.filter??(auto&&!auto.inspecting&&tracer?.field?renalWindow(auto)?.weight:undefined)
@@ -950,11 +972,12 @@ export function createAtlas(renderer: WebGLRenderer) {
           const stretch=Math.max(1,frame.getMaxScaleOnAxis()*1e6)
           cell={axis,width:tracked.width/stretch,length:1.18/stretch}
         }
-        const step={phase:camera,local,cell,host:molecular.host}
+        const step={phase:initial?.camera??camera,local,cell,host:molecular.host,approach:depart}
         const paint=(out:WebGLRenderTarget|null)=>specimen.draw(renderer,out,recording,step)
-        if(overlap){
+        const blend=depart==null?1:ease(depart,.47,1)
+        if(overlap&&blend){
           const other=molecules.prepare(overlap)
-          crossing.mix(()=>paint(null),out=>other.draw(renderer,out,recording,{...overlap,cell,host:molecular.host}),overlap.weight,true)
+          crossing.mix(()=>paint(null),out=>other.draw(renderer,out,recording,{...overlap,cell,host:molecular.host,approach:depart}),overlap.weight*blend,true)
         }else crossing.mix(tissuePass,paint,molecular.weight,true,!reduced.matches)
       }else tissuePass()
       const structural=lens&&lens.weight>.5&&lens.structure

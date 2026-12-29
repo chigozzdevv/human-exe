@@ -5,12 +5,11 @@ import { approach,ease,type Framing } from './journey.ts'
 import type { RespiratoryPose } from '../heart/motion.ts'
 import { posePoint,type Posture } from '../muscle/joints.ts'
 import { plasmaPort } from '../medicine/circuit.ts'
-import { renalSite,samplePort,sampleSite,type SampleSite } from '../molecular/sampling.ts'
+import { renalSite,samplePort,sampleSite,visibleSample,type SampleSite } from '../molecular/sampling.ts'
 import { renalSampleWindow } from '../micro/contour.ts'
 import { orientation } from '../micro/window.ts'
 import type { Renal } from '../renal/fit.ts'
 import type { Chest } from '../chest/fit.ts'
-import { capillary,cellSurface } from '../flow/cortex.ts'
 import { landmark } from '../liver/lobule.ts'
 
 const regions:Record<string,string>={
@@ -73,7 +72,7 @@ function cranialDepth(location:string,shot:Snapshot,site?:SampleSite){
 
 export type Crossing={
   from:string,to:string,shot:Snapshot,start:number,end:number,duration:number
-  origin?:SampleSite,destination?:SampleSite
+  origin?:SampleSite,destination?:SampleSite,local?:ReturnType<typeof visibleSample>
 }
 
 export function crossingFocus(route:Crossing,t:number){
@@ -96,42 +95,44 @@ function tissueTime(site?:SampleSite){
 
 export function crossingFrame(route:Crossing,ms:number,immersion=0){
   const {from,to,start,end,duration}=route
+  if(route.local)return {route,t:1,depth:end,site:route.destination,immersion,weight:1}
   const same=from===to&&(start>0&&end>0||!route.destination&&!route.origin)
   const head=tissueTime(route.origin),tail=tissueTime(route.destination)
   const t=same?0:ease(ms,head+116+(start>1?835:0),duration-tail-(end>1?835:0)+64)
   const tissue=tail&&ms>duration-tail?{site:route.destination!,focus:ease(ms,duration-tail,duration+176)}:
     head&&ms<head+116?{site:route.origin!,focus:1-ease(ms,69,head+116)}:undefined
-  const enter=end>1?ease(ms,duration-855,duration+41):0
-  const leave=start>1?1-ease(ms,85,912):0
-  const depth=same?start+(end-start)*ease(ms,121,duration+60):
+  const enter=end>1?ease(ms,duration-tail-855,duration-tail):0
+  const leave=start>1?1-ease(ms,head+85,head+912):0
+  const depth=same?start+(end-start)*ease(ms,head+121,duration-tail):
     start?1-ease(t,.04,.37)+(start-1)*leave:
     end?ease(t,.655,.96)+(end-1)*enter:0
-  return {route,t,depth,tissue,immersion,weight:ease(ms,36,309)}
+  const site=ms<=0&&route.origin?route.origin:route.destination
+  return {route,t,depth,tissue,site,immersion,weight:ease(ms,36,309)}
 }
 
 export function relocate(source:Snapshot,target:Snapshot):Crossing|undefined {
   const origin=sampleSite(source),destination=sampleSite(target)
   const from=origin?.organ??location(source),to=destination?.organ??location(target)
   if(!from||!to)return
-  const start=cranialDepth(from,source,origin),end=cranialDepth(to,target,destination)
+  const lens=source.observation?.molecular
+  const site=lens?.weight?lens.host:source.observation?.medicine?.site??source.observation?.visit?.site
+  const cortex=!origin&&destination&&!destination.blood&&destination.medium==='cortical'&&
+    from==='brain'&&(site==='barrier'||site==='neuron'||site==='micrograph'||site==='synapse')
+  const start=cortex?5:cranialDepth(from,source,origin),end=cranialDepth(to,target,destination)
   if(from===to&&start===end&&!destination&&!origin)return
-  const duration=(from===to?948:1160)+(from!==to&&(start>1||end>1)?835:0)+tissueTime(origin)+tissueTime(destination)
+  const local=destination&&visibleSample(source,destination)
+  const adjacent=from===to&&start>1&&end>1&&Math.abs(start-end)<.12
+  const across=from!==to||!start||!end
+  const duration=local?0:adjacent?319:(from===to?948:1160)+
+    (across&&(start>1||end>1)?835:0)+tissueTime(origin)+tissueTime(destination)
   const {frame,tracer,observation:o}=source
   const observation=o&&{mode:o.mode,progress:o.progress,inspection:'body',vital:o.vital,gut:o.gut,
     colorant:o.medicine??o.colorant,cue:o.cue,detail:o.detail}
   const body={...frame,volume:undefined,solute:undefined,view:'body',inspecting:true,pose:{pitch:0,yaw:0,zoom:1}}
-  return {from,to,start,end,duration,origin,destination,shot:{frame:body,tracer,observation}}
+  return {from,to,start,end,duration,origin,destination,local,shot:{frame:body,tracer,observation}}
 }
 
 export type RouteFrame=ReturnType<typeof crossingFrame>
-
-export function corticalSample(base:Framing,aspect:number,focus:number){
-  const axis=capillary.clone().sub(cellSurface).normalize()
-  const target=cellSurface.clone().addScaledVector(axis,.15)
-  const cover=1/Math.min(1,aspect**.67)
-  const near=approach(base,cellSurface,1.87*cover,ease(focus,0,.57),1.52,.52)
-  return approach(near,target,.359*cover,ease(focus,.33,1),.26,.19)
-}
 
 export function tissuePose(a:Anatomy,base:Framing,surface:Pick<RouteFrame,'tissue'>,aspect:number,breathing:RespiratoryPose,
   renal?:Renal,chest?:Chest):Framing{

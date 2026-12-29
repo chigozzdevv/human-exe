@@ -4,7 +4,7 @@ import type { Transport } from '../../simulation/transport.ts'
 import { directedSites } from '../../simulation/sites.ts'
 import { crossingFrame,relocate,type Crossing } from '../atlas/relocate.ts'
 import { ease } from '../atlas/journey.ts'
-import { onAtlas } from './sampling.ts'
+import { onAtlas,sampleSite,type SampleSite } from './sampling.ts'
 
 export type Snapshot={frame:Frame,place?:string,tracer?:Transport,observation?:Observation}
 
@@ -49,6 +49,19 @@ function zoom(shot:Snapshot,factor:number){
   return {...shot,frame:{...frame,pose:{...frame.pose,zoom:Math.min(35,frame.pose.zoom*factor)}}}
 }
 
+function journey(base:Snapshot,target:Target,entering:boolean):Travel{
+  if(base.frame.volume&&target.shot.frame.volume&&sampleSite(base)===sampleSite(target.shot)){
+    return {base,target,entering,progress:entering?0:1,pair:'compare'}
+  }
+  return {base,target,host:environment(base,target),route:relocate(base,target.shot),progress:entering?0:1,entering}
+}
+
+function fieldPhase(site:SampleSite,t:number){
+  const position=Math.max(0,(t-.435)/.565)
+  const immersion=ease(t,onAtlas(site)?0:.196,.77)
+  return {site,position,immersion,arrived:ease(t,.032,.24),weight:ease(position,.088,.552)}
+}
+
 export function inspection(){
   let travel:Travel|undefined
   let link:{origin:Snapshot,pair:'isolate'|'extract'}|undefined
@@ -67,13 +80,13 @@ export function inspection(){
     }
     const returnPath=link
     link=undefined
-    if(returnPath&&previous&&from.frame.solute&&!next){
+    if(returnPath&&previous&&from.frame.solute&&(!next||!next.shot.frame.solute&&
+      (!to.frame.volume||returnPath.origin.frame.volume?.key!==to.frame.volume.key))){
       const {origin,pair}=returnPath
       const reverse=travel?.pair===pair&&travel.target.key===previous.key?travel:undefined
       const through=focus(origin)
       travel={base:origin,target:previous,pair,entering:false,progress:reverse?.progress??1,elapsed:reverse?.elapsed,
-        continuation:through&&{base:to,target:through,progress:1,entering:false,
-          host:environment(to,through),route:relocate(to,origin)}}
+        continuation:next?journey(origin,next,true):through&&journey(to,through,false)}
       return
     }
     if(!previous?.sample&&next&&to.frame.solute?.model.deposit){
@@ -106,8 +119,7 @@ export function inspection(){
       travel.route=relocate(travel.base,target.shot)
       return
     }
-    const base=entering?from:to
-    travel={base,target,host:environment(base,target),route:relocate(base,target.shot),progress:entering?0:1,entering}
+    travel=journey(entering?from:to,target,entering)
   }
   function sample(now:number,reduced:boolean){
     if(reduced)return cancel()
@@ -128,23 +140,29 @@ export function inspection(){
     const sampled=route?.destination
     const descent=contact?620:pair==='isolate'?835:pair==='extract'?1050:pair?385:sampled?1550:
       (target.sample?590:target.name?920:680)+(host?490:0)
-    const duration=flight+descent
+    const outgoing=route?.origin&&base.frame.volume?route.origin:undefined
+    const molecule=!pair&&!contact&&!base.frame.volume&&!base.frame.solute&&active?.weight?active:undefined
+    const withdrawal=outgoing?1370:molecule?816:0
+    const duration=withdrawal+flight+descent
     const p=travel.progress+=(entering?1:-1)*elapsed/duration
     if(entering?p>=1:p<=0)return
-    const ms=duration*p
+    const ms=duration*p-withdrawal
+    const depart=molecule?Math.max(0,-ms/withdrawal):undefined
+    const leaving=outgoing&&ms<0?fieldPhase(outgoing,-ms/withdrawal):undefined
     const near=Math.max(0,(ms-flight)/descent)
-    const position=sampled?Math.max(0,(near-.435)/.565):host?Math.max(0,(near-.34)/.66):near
+    const destination=sampled&&fieldPhase(sampled,near)
+    const position=destination?.position??(host?Math.max(0,(near-.34)/.66):near)
     const weight=contact?ease(position,.24,.74):pair==='isolate'?ease(position,.49,.88):
-      pair==='extract'?ease(position,.037,.344):pair?ease(position):ease(position,.088,.552)
-    const arrived=sampled?ease(near,.032,.24):host?ease(near,.036,.331):0
-    const within=sampled&&onAtlas(sampled)
-    const immersion=sampled?ease(near,within?0:.196,.77):undefined
+      pair==='extract'?ease(position,.037,.344):pair?ease(position):destination?.weight??ease(position,.088,.552)
+    const arrived=destination?.arrived??(host?ease(near,.036,.331):0)
+    const immersion=destination?.immersion
     const approach=1+1.32*ease(position,0,.58)
-    const crossing=route&&crossingFrame(route,ms,immersion)
-    const origin=pair||contact?base:zoom(base,crossing?1-.48*crossing.weight:host?1+.48*arrived:approach)
+    const crossing=route&&crossingFrame(route,Math.max(0,ms),leaving?.immersion??immersion)
+    if(crossing&&outgoing)crossing.weight=1
+    const origin=pair||contact||outgoing||route?.local?base:zoom(base,crossing?1-.48*crossing.weight:host?1+.48*arrived:approach)
     const entry=route&&route.end>1?.97:.56
     const via=host&&zoom(host,(entry+(1-entry)*ease(near,.04,.38))*approach)
-    return {target,base:origin,host:via,crossing,pair,contact,weight,arrived,immersion,progress:p,position,entering}
+    return {target,base:origin,host:via,crossing,depart,leaving,pair,contact,weight,arrived,immersion,progress:p,position,entering}
   }
   return {select,sample,cancel}
 }

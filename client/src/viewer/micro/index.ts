@@ -177,7 +177,10 @@ export function microscope(renderer:WebGLRenderer) {
     if(binding)stage(()=>binding.membrane?molecule(binding):ligand(binding))
     return plan
   }
-  function focus(frame:Frame,a:Anatomy,clock:number,tuft?:Tuft,sample?:Transport,reading?:Observation,cortical?:Anatomy,mount?:Mount,advance?:number):{weight:number,render:Render,under?:Render,structure?:string}|undefined {
+  function sampleWidth(fl:number){
+    return Math.max(.045,Math.min(2.5,Math.cbrt(fl)*1.4))
+  }
+  function focus(frame:Frame,a:Anatomy,clock:number,tuft?:Tuft,sample?:Transport,reading?:Observation,cortical?:Anatomy,mount?:Mount,advance?:number,fluid?:{weight:number,fl:number}):{weight:number,render:Render,under?:Render,structure?:string}|undefined {
     const select=(weight:number,render:Render,under?:Render,structure?:string)=>({weight,render,under,structure})
     const m=reading?.medicine
     const micro=detail(m??reading?.visit)
@@ -263,7 +266,8 @@ export function microscope(renderer:WebGLRenderer) {
         const port=plasmaPort(site,reading.axis)
         const blood=reading.colorant&&port.read(reading.colorant)
         const roll=mount?plasmaAxis(a.vessels!,mount.camera,mount.motion,port):0
-        return select(weight,out=>vein!.draw(renderer,out,frame,source,reading.vital,site,phase,blood,roll,reading.molecular))
+        const volume=fluid&&{span:sampleWidth(fluid.fl),weight:fluid.weight}
+        return select(weight,out=>vein!.draw(renderer,out,frame,source,reading.vital,site,phase,blood,roll,reading.molecular,volume))
       }
       if(d){
         if(micro.under&&micro.under!=='islet'){
@@ -292,7 +296,7 @@ export function microscope(renderer:WebGLRenderer) {
         if(site==='barrier'&&cortical?.capillary) {
           const blood=reading.colorant&&cerebralBed.read(reading.colorant)
           const signal=tissueSignal(d,blood)
-          return select(weight,out=>cerebral(cortical).draw(renderer,out,frame,signal,phase,clock,reading.cortical))
+          return select(weight,out=>cerebral(cortical).draw(renderer,out,frame,signal,phase,clock,reading.cortical,fluid?.weight))
         }
       }
       if(site==='lacteal'&&a.digestive&&reading.gut){
@@ -331,7 +335,7 @@ export function microscope(renderer:WebGLRenderer) {
       if(site==='barrier'&&cortical?.capillary){
         const blood=cerebralBed.read(m)
         const signal={strength:blood.parent,product:blood.product,tissue:0,net:null}
-        return select(weight,out=>cerebral(cortical).draw(renderer,out,frame,signal,phase,clock,reading.cortical))
+        return select(weight,out=>cerebral(cortical).draw(renderer,out,frame,signal,phase,clock,reading.cortical,fluid?.weight))
       }
       if(site==='junction'){
         motor??=junction()
@@ -389,8 +393,7 @@ export function microscope(renderer:WebGLRenderer) {
   }
   function sampleVolume(out:WebGLRenderTarget|null,frame:Frame,vital:Vitals,angle:number,weight:number,site:SlideSite,net:VascularModel,wall?:TissueFrame){
     if(!frame.volume)throw Error('A sample requires a volume')
-    const side=Math.cbrt(frame.volume.fl)
-    const span=Math.max(.045,Math.min(2.5,side*1.4))
+    const span=sampleWidth(frame.volume.fl)
     if(!site.blood&&site.medium!=='leukocyte'){
       if(localSample?.medium!==site.medium||localSample.net!==net||localSample.wall!==wall){
         localSample?.dispose()

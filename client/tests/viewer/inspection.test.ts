@@ -378,6 +378,104 @@ test('reversing and interrupting isolation never carries a sample across times o
   }
 })
 
+test('a sample inside the visible tissue keeps the registered microscope on both bodies',()=>{
+  const cases=[
+    ['metronidazole',.44,'brain extracellular fluid','cortical'],
+    ['azithromycin',.503,'adipose interstitial fluid','adipose'],
+    ['azithromycin',.8019,'white-cell cytosol','leukocyte'],
+    ['tirzepatide',.276,'plasma','plasma'],
+  ] as const
+  for(const body of ['female','male'] as const)for(const [id,at,area,place] of cases){
+    const player=session(resolve(id),interpret(id,body).plan!)
+    player.seek(at*player.cut.seconds)
+    if(place==='plasma')player.inspect(place)
+    player.orbit(.12,-.09,1.15)
+    const host=capture(player),travel=inspection()
+    reply(player,'Show me a sample in '+area,0)
+    const target=capture(player)
+    assert.ok(target.frame.volume,area)
+    travel.select(host,target)
+    let last=1,dive=0,reached=false
+    for(let i=0;i<60;i++){
+      const step=travel.sample(50*i,false)
+      if(!step)break
+      assert.equal(step.crossing?.route.local,place)
+      assert.equal(step.crossing?.route.duration,0)
+      assert.equal(step.base.frame.pose,host.frame.pose)
+      assert.equal(step.base.frame.source,host.frame.source)
+      if(step.depart!=null){
+        if(!i)assert.equal(step.depart,1)
+        assert.ok(step.depart<=last)
+        if(step.depart>0)assert.equal(step.immersion,0)
+        last=step.depart
+      }
+      assert.ok(step.immersion!>=dive)
+      dive=step.immersion!
+      reached||=step.weight===1
+    }
+    assert.equal(dive,1)
+    assert.ok(reached)
+    if(host.observation?.molecular?.weight)assert.equal(last,0)
+  }
+})
+
+test('a second tissue request exits the original molecule, fluid and organ in order',()=>{
+  for(const body of ['female','male'] as const){
+    const player=session(resolve('azithromycin'),interpret('azithromycin',body).plan!)
+    player.seek(.503*player.cut.seconds)
+    reply(player,'Show me a sample in adipose interstitial fluid',0)
+    const volume=capture(player)
+    reply(player,'Show me a single molecule',0)
+    const solute=capture(player)
+    const travel=inspection()
+    travel.select(volume,solute)
+    for(let i=0;i<20;i++)travel.sample(i*70,false)
+    reply(player,'Show me a sample in white-cell cytosol',1500)
+    const next=capture(player)
+    travel.select(solute,next)
+    const stages=new Set<string>()
+    for(let i=0;i<115;i++){
+      const step=travel.sample(1500+65*i,false)
+      if(!step)break
+      assert.equal(step.base.frame.film,volume.frame.film)
+      if(step.pair){
+        assert.equal(step.pair,'isolate')
+        assert.equal(step.entering,false)
+        stages.add('solute')
+      }else if(step.leaving){
+        assert.ok(!step.leaving.site.blood&&step.leaving.site.medium==='adipose')
+        assert.equal(step.crossing?.site,step.leaving.site)
+        assert.equal(step.crossing?.t,0)
+        assert.equal(step.weight,0)
+        stages.add('source')
+      }else if(step.crossing&&step.crossing.t<1){
+        assert.equal(step.target.shot,next)
+        assert.equal(step.immersion,0)
+        stages.add('atlas')
+      }else if(step.immersion&&step.weight===1){
+        const destination=step.crossing?.route.destination
+        assert.ok(destination&&!destination.blood&&destination.medium==='leukocyte')
+        stages.add('destination')
+      }
+    }
+    assert.deepEqual([...stages],['solute','source','atlas','destination'])
+  }
+})
+
+test('switching compounds in the same vascular sample stays in the same field',()=>{
+  const player=session(resolve('coffee'),interpret('coffee','male').plan!)
+  player.seek(14.6)
+  player.sample('plasma')
+  const parent=capture(player)
+  player.sample('primaryPlasma')
+  const product=capture(player),travel=inspection()
+  travel.select(parent,product)
+  const step=travel.sample(0,false)
+  assert.equal(step?.pair,'compare')
+  assert.equal(step?.crossing,undefined)
+  assert.notEqual(parent.frame.volume!.name,product.frame.volume!.name)
+})
+
 test('a different chemical never inherits the previous sample geometry',()=>{
   const player=session(resolve('furosemide',0),interpret('furosemide','male',0).plan!)
   player.seek(.48*player.cut.seconds)

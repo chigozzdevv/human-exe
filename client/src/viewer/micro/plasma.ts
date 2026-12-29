@@ -116,7 +116,7 @@ export function plasma(){
     let span=68-(68-focus)*close
     if(sample){
       if(white&&immune)center.lerp(target.copy(immune.cytosol).applyQuaternion(immune.cell.quaternion).add(immune.cell.position),ease(weight,0,.57))
-      else if(volume)center.copy(stream.sampleWindow(position,center.x,target))
+      else if(volume)center.lerp(stream.sampleWindow(position,center.x,target),ease(weight,0,.27))
       else center.lerp(plasmaGap(position,center.x,target),ease(weight,0,.27))
       const aspect=renderer.domElement.clientWidth/renderer.domElement.clientHeight
       const width=sample.span/Math.min(1,aspect**.36)

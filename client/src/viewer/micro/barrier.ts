@@ -41,6 +41,19 @@ export function conduit(sample:Sample) {
   return {front,section,radial,length,edge}
 }
 
+export function corticalSample(base:Framing,aspect:number,focus:number,path?:Sample['routes'][number]){
+  if(focus<=0)return base
+  const axis=capillary.clone().sub(cellSurface).normalize()
+  const target=cellSurface.clone().addScaledVector(axis,.15)
+  const cover=1/Math.min(1,aspect**.67)
+  const along=ease(focus,0,.66)
+  const center=path?path.sample(along,point()):cellSurface
+  const near=approach(base,center,1.87*cover,along,1.52,.52)
+  const pose=approach(near,target,.359*cover,ease(focus,.54,1),.26,.19)
+  if(base.roll)pose.roll=base.roll*(1-along)
+  return pose
+}
+
 export function bridgeCamera(sample:Sample,aspect:number,phase:number):Framing {
   const {front}=conduit(sample)
   const center=sample.site.clone().lerp(capillary,.56)
@@ -165,17 +178,18 @@ export function barrier(sample:Sample,a:Anatomy){
   const blood=corpuscles(s,sample)
   const dust=suspension(170)
   s.scene.add(dust.points)
-  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,signal:CorticalSignal,phase:number,clock:number,leg?:CorticalView) {
+  function draw(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,signal:CorticalSignal,phase:number,clock:number,leg?:CorticalView,focus=0) {
     const {clientWidth:w,clientHeight:h}=renderer.domElement
     const entry=bridgeCamera(sample,w/h,phase)
-    const base=leg&&a.cortex?neuronCamera(entry,a.cortex,w/h,leg):entry
+    const view=leg&&a.cortex?neuronCamera(entry,a.cortex,w/h,leg):entry
+    const base=corticalSample(view,w/h,focus,sample.routes[0])
     tissueView(base.span/frame.pose.zoom,false,leg?.target,leg?.phase)
     slices?.update(leg?.target,leg?.phase)
     blood.update(clock)
-    dust.begin(renderer.domElement.height,renderer.getPixelRatio(),0,29,1-ease(leg?.phase??0,.396,.74))
+    dust.begin(renderer.domElement.height,renderer.getPixelRatio(),0,29,(1-ease(leg?.phase??0,.396,.74))*(1-ease(focus,.041,.39)))
     corticalFlow(sample,clock,signal,(p,d,a,k)=>dust.add(p,d*(.23+.33*ease(phase,.64,.93)),a,k))
     dust.end()
-    s.parallel(renderer,out,frame,base)
+    s.parallel(renderer,out,frame,base,120,ease(focus,.08,.51))
   }
   function mounted(renderer:WebGLRenderer,out:WebGLRenderTarget|null,camera:OrthographicCamera,clock:number,contact=false,phase=0,sampling=false) {
     const span=camera.top-camera.bottom

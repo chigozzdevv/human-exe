@@ -87,11 +87,12 @@ export function slide(background:number,optics=false,aperture=1) {
     try{renderer.render(scene,camera)}finally{renderer.setRenderTarget(null)}
   }
   const orthographic=new OrthographicCamera()
-  function parallel(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,base:Framing,far=120) {
+  function parallel(renderer:WebGLRenderer,out:WebGLRenderTarget|null,frame:Frame,base:Framing,far=120,section=0) {
     const {clientWidth:w,clientHeight:h}=renderer.domElement
     const {pose}=frame
     const target={...base,yaw:base.yaw+pose.yaw,pitch:base.pitch+pose.pitch,span:base.span/pose.zoom}
     frameCamera(orthographic,target,w/h,far)
+    if(section)orthographic.near+=section*Math.max(0,.75*far-1.26*target.span-orthographic.near)
     const x=(pose.panX??0)*base.span,y=-(pose.panY??0)*base.span
     orthographic.left+=x
     orthographic.right+=x

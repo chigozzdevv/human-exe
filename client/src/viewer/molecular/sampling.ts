@@ -1,3 +1,4 @@
+import { detail } from '../medicine/camera.ts'
 import { cerebralBed,plasmaPort,samplingPoint } from '../medicine/circuit.ts'
 import type { Renal } from '../renal/fit.ts'
 import type { VascularModel } from '../flow/routes.ts'
@@ -76,6 +77,18 @@ const signals:Record<string,SampleSite>={
   arterial,portal,brain:tissue('brain','cortical'),csf:tissue('brain','csf'),
   liver:tissue('liver','hepatic'),productLiver:tissue('liver','hepatic'),
   muscle:tissue('quadriceps_l','muscle'),fat:tissue('quadriceps_l','adipose'),cell:tissue('plasma','leukocyte'),
+}
+
+export function visibleSample({frame,observation}:Snapshot,site:SampleSite){
+  if(!observation||frame.solute||frame.volume)return
+  const visit=observation.visit
+  if(visit?.site==='adipose'&&!site.blood&&site.medium==='adipose'&&(visit.locked||visit.phase>=.41&&visit.phase<=.6))return 'adipose'
+  const lens=detail(observation.medicine??visit)
+  if(!lens||lens.weight!==1)return
+  if(lens.site==='barrier'&&!site.blood&&site.medium==='cortical')return 'cortical'
+  if(!observation.exposure||observation.axis)return
+  if(lens.site==='plasma'&&site===arm)return 'plasma'
+  if(lens.site==='leukocyte'&&!site.blood&&site.medium==='leukocyte')return 'leukocyte'
 }
 
 export function sampleSite({frame,observation,tracer}:Snapshot){
