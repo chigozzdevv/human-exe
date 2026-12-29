@@ -193,7 +193,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     })
     const cortical=stages[0].script.cortical
     if(cortical&&at!=='barrier')throw Error('Missing cortical entry at '+at)
-    const window=registeredWindow(at,anchor.window??(cortical?[.65,.792]:at==='sinusoid'?[.49,.585]:at==='tubule'?[.59,.694]:[.402,.795]))
+    const window=registeredWindow(at,anchor.window,!!cortical)
     const [start,end]=window.map(t=>host[0]+t*(host[1]-host[0]))
     const extra=anchor.duration??(anchors.length===1?.196:.32/anchors.length)
     const absolute=(n:number)=>start+(end-start)*n/stages.length

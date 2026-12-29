@@ -136,7 +136,7 @@ function recorded(entry:Entry,selection:number,definition:import('./experience.t
   if(!Object.hasOwn(run.channels,initialSignal)) throw RangeError('Unknown primary signal for '+id)
   const { views, chapters, shots, replayThrough } = edit(entry, run, boundary(run, chapter))
   const base=definition.rhythm?rhythm(run,definition.rhythm,definition.binding,definition.poses)
-    :path?exposure(run,path,id,selection,entry.name,definition.binding)
+    :path?exposure(run,path,id,selection,entry.name,definition.binding,molecular)
     :definition.transport ? pharmacology(run,definition.recording!,id,entry.name,definition.transport,definition.binding,molecular,!!brain)
     : definition.model==='meal'?digest(definition.portions![selection])
     : scene?.type==='digestion'?nutrition(run,definition.recording!,id,selection)

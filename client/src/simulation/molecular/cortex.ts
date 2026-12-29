@@ -74,8 +74,8 @@ export function neuralInterval(base:Depiction){
 
 export function neuralBinding(base:Depiction,target:CorticalTarget):Depiction {
   const {from,start,end,window}=neuralInterval(base)
-  const {points,intervals,retime}=slowMotion(base.timing!,[],[window])
+  const {points,intervals,retime,locations}=slowMotion(base.timing!,[],[window])
   const source='nerve-'+revision([base.source,target,points])
-  const depiction={...base,source,timing:points,sections:intervals(base.sections),clips:intervals(base.clips??{}),nativeSections:base.sections}
+  const depiction={...base,...locations(base,{}),source,timing:points,clips:intervals(base.clips??{}),nativeSections:base.sections}
   return cortex(depiction,target,from,start,end,end,retime)
 }

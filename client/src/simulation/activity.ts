@@ -38,7 +38,7 @@ export interface Observation {
 }
 
 export interface Places {
-  stops?:readonly {id:string,from:number,to:number}[]
+  stops?:readonly {id:string,from:number,to:number,arrival?:number}[]
   terms?:Record<string,string>
   places:Record<string,string>
   sections:Record<string,[number,number]>
@@ -182,7 +182,7 @@ export function thoracic(run:RecordedRun,file:string,id:string,index:number,key?
     last=f
     return previous={mode,vital,progress,inspection,cue,detail,effort,physiology,surface:exchangeAtSkin?.skin}
   }
-  return {sample,places:challenge?.places??places,sections:challenge?.sections??sections,timing,source}
+  return {sample,places:challenge?.places??places,sections:challenge?.sections??sections,stops:challenge?.stops,timing,source}
 }
 
 export function requestedPlace(depiction:Places|undefined,text:string) {

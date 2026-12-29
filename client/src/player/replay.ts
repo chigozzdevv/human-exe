@@ -67,17 +67,17 @@ export function stops(event:Experience,cut:Film,body:Body) {
 function visits(event:Experience,cut:Film,chapter:string,body:Body){
   const recorded=recordedRange(event.depiction,chapter,body)
   if(recorded){
-    const stops=guide(event,body)?.stops?.filter(s=>s.id===chapter)
-    const ranges=stops&&stops.length>1&&stops[0].from===recorded[0]&&stops.at(-1)!.to===recorded[1]?
-      stops:[{from:recorded[0],to:recorded[1]}]
+    const stops=guide(event,body)?.stops?.filter(s=>s.id===chapter&&s.from>=recorded[0]&&s.to<=recorded[1])
+    const ranges=stops&&stops.length>0&&stops[0].from===recorded[0]&&stops.at(-1)!.to===recorded[1]?
+      stops:[{from:recorded[0],to:recorded[1],arrival:undefined}]
     const display=(t:number)=>(cut.retime?.(t)??t)*cut.seconds
     const clips=Object.entries(event.depiction?.clips??{})
-    return ranges.filter(({from,to})=>to>from).map(({from,to})=>{
+    return ranges.filter(({from,to})=>to>from).map(({from,to,arrival:reached})=>{
       // Find the anatomy before applying extra screen time to a nested molecular view.
       let lead=to
       for(const [name,[start]] of clips)
         if(/^molecule\d*$/.test(name)&&start>from&&start<lead)lead=start
-      const arrival=from+Math.min(.4*(to-from),.8*(lead-from))
+      const arrival=reached&&reached<lead?reached:from+Math.min(.4*(to-from),.8*(lead-from))
       return {start:display(from),end:display(to),arrival:display(arrival)}
     })
   }

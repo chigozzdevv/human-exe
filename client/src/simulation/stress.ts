@@ -1,3 +1,4 @@
+import { registerPassages } from '../player/transit.ts'
 import { boundaries,field,series } from './regional.ts'
 import type { Body } from '#player'
 import { itinerary } from './itinerary.ts'
@@ -18,6 +19,7 @@ export function stress(profile:ReturnType<typeof readings>['profile'],key?:strin
   step('pressure',.822)
   step('heart',.936)
   step('body',1)
+  registerPassages(stops,{effect:'pulse'})
   sections.heart=[.33,.442]
   const {time,series:signals}=profile
   const high=Math.max(...['aorta','adrenaline'].flatMap(k=>signals[k].values.map(v=>v??0)))

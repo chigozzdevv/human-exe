@@ -1,3 +1,4 @@
+import { registerPassages } from '../../player/transit.ts'
 import { composition,type Portion } from './composition.ts'
 import { lipidTransfer,nutrientAt,type Nutrients } from './kernel.ts'
 import { distribute } from '../regional.ts'
@@ -59,6 +60,7 @@ export function digest(portion:Portion):Depiction {
   step('duct',.893)
   step('heart',.954)
   step('body',1)
+  registerPassages(stops,{effect:'nutrients'})
   return {timing,places,sections,stops,sample(frame):Observation{
     const progress=fractionAt(frame.source,timing)
     const inspection=frame.inspecting?frame.view:undefined

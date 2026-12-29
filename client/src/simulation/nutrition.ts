@@ -1,4 +1,5 @@
 import type { Frame } from '#player'
+import { registerPassages } from '../player/transit.ts'
 import { boundaries,distribute,field,series } from './regional.ts'
 import type { Depiction,Observation } from './activity.ts'
 import { itinerary } from './itinerary.ts'
@@ -120,6 +121,7 @@ export function nutrition(run:RecordedRun,file:string,id:string,index:number):De
     step('bladder',.949)
   }
   step('body',1)
+  registerPassages(stops,{effect:meal?'meal':'fluid'})
   const timing:Timing=meal?[[0,0],[.18,116],[.51,492],[.715,720],[.795,788],[.9,1160],[1,run.horizon]]:
     [[0,0],[.215,632],[.42,1080],[.78,2460],[1,run.horizon]]
   const drive=response(run,true,profile,timing)

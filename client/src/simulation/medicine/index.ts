@@ -1,4 +1,4 @@
-import { transitAt,passageAt,pressureRoute } from '../../player/transit.ts'
+import { transitAt,passageAt,pressureRoute,registerPassages } from '../../player/transit.ts'
 import type { Frame } from '#player'
 import type { Depiction, Observation } from '../activity.ts'
 import type { RecordedRun } from '../types.ts'
@@ -148,6 +148,7 @@ export function pharmacology(run:RecordedRun,file:string,id:string,label:string,
   const binding=bindingSite(key)
   if(binding && binding.name!==(spec.analyte??label)) throw Error('Incorrect binding partner for '+label)
   const {select,timing,places,sections,stops,targets}=sequence(spec,p,binding!=null,extension,cortical)
+  registerPassages(stops,{effect:spec.effect,targets})
   if(binding?.membrane?.source==='P31639')places.binding='SGLT2'
   const renal=Object.hasOwn(sections,'kidney')
   const body=drive(p,timing)

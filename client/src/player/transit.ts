@@ -128,8 +128,9 @@ export function routeClips(stops:Stop[],effect:string){
 }
 
 export function transitAt(v:Visit,route?:string):Handoff|undefined{
-  const {site,from,next,phase:p}=v
   if(v.locked||v.effect==='aerosol')return
+  if(v.transferEnd)v={...v,phase:Math.min(1,v.phase/v.transferEnd)}
+  const {site,from,next,phase:p}=v
   const smooth=(a:number,b:number)=>{
     const t=Math.max(0,Math.min(1,(p-a)/(b-a)))
     return t*t*(3-2*t)
@@ -187,6 +188,51 @@ export function transitAt(v:Visit,route?:string):Handoff|undefined{
   if(site==='stomach'&&from==='heart'&&next==='gland'&&v.effect==='gastric')
     return {t:.699,weight:1-smooth(.825,1),renal:0,gastric:p}
   if(site==='kidney'&&(from==='artery'||from==='heart'))return {t:.699,weight:1-smooth(.59,.989),renal:smooth(0,.87)}
+}
+
+function arrivalPhase(v:Visit,route?:string){
+  if(v.effect==='aerosol')return
+  const at=(phase:number)=>transitAt({...v,phase},route)
+  const settle=(from:number,to:number,reached:(path:Handoff)=>boolean)=>{
+    for(let i=0;i<16;i++){
+      const mid=(from+to)/2,path=at(mid)
+      if(!path||reached(path))to=mid
+      else from=mid
+    }
+    return to
+  }
+  const transfer=v.transferEnd||((route||v.target==='islet'||v.target==='barrier')&&downstream(v))
+  const renal=v.site==='kidney'&&(v.from==='artery'||v.from==='heart')
+  const gastric=v.site==='stomach'&&v.from==='heart'&&v.next==='gland'&&v.effect==='gastric'
+  if(transfer||renal||gastric){
+    const end=v.transferEnd??1
+    return settle(end/2,end,path=>path.weight<.05)
+  }
+  const retreat=forearmExit(v)
+  if(retreat&&v.site!=='body')return retreat
+  const sample=plasmaInlet(v)
+  if(sample)return settle(sample,.75,path=>path.weight<.05)
+  if(v.site==='lungs'&&v.from==='body')return .8
+  if(v.site==='artery'&&v.from==='lungs'){
+    const arch=at(1)?.t
+    if(arch)return settle(0,1,path=>path.t>=(outflow+arch)/2)
+  }
+  if(v.site!=='heart')return
+  const initial=at(0),final=at(1)
+  if(!initial||!final||initial.t>=final.t)return
+  const target=initial.t<pulmonary?(inflow+pulmonary)/2:(returning+outflow)/2
+  if(target>initial.t&&target<final.t)return settle(0,1,path=>path.t>=target)
+}
+
+export function registerPassages(stops:Stop[],profile:Pick<Visit,'effect'|'target'|'targets'>,route?:string,windows?:Map<string,number>){
+  for(const [i,stop] of stops.entries()){
+    const v:Visit={...profile,site:stop.id,from:stops[i-1]?.id??'body',next:stops[i+1]?.id,phase:0,locked:false}
+    const entry=windows?.get(stop.id)
+    // Finish the incoming vessel view before a molecular close-up on the same organ.
+    if(entry&&route&&(downstream(v)||v.site==='heart'&&transitAt(v,route)))v.transferEnd=stop.transferEnd=entry*.89
+    const phase=arrivalPhase(v,route)
+    if(phase)stop.arrival=stop.from+phase*(stop.to-stop.from)
+  }
 }
 
 const fraction=(p:number,a:number,b:number)=>Math.max(0,Math.min(1,(p-a)/(b-a)))

@@ -1,3 +1,6 @@
+import { registerPassages } from '../../player/transit.ts'
+import type { Selection } from '../molecular/program.ts'
+import { registeredWindow } from '../molecular/timing.ts'
 import type { Frame } from '#player'
 import type { Depiction,Observation } from '../activity.ts'
 import { fractionAt } from '../measure.ts'
@@ -13,9 +16,12 @@ import { trace,type Readout } from './signals.ts'
 
 export type Exposure=Readout & {spec:Pathway,phase:number,channel:'primary'|'second'}
 
-export function exposure(run:RecordedRun,spec:Pathway,id:string,index:number,name:string,key?:string):Depiction {
+export function exposure(run:RecordedRun,spec:Pathway,id:string,index:number,name:string,key?:string,extension?:Selection):Depiction {
   const data=trace(run,spec,id,index)
   const {timing,places,sections,stops,select,clips}=journey(run,spec,data.peak)
+  const anchors=extension?[extension,...extension.then??[]]:[]
+  const windows=new Map(anchors.map(a=>[a.at,registeredWindow(a.at,a.window)[0]]))
+  registerPassages(stops,{effect:spec.process??'distribution'},spec.route,windows)
   const binding=bindingSite(spec.binding??key)
   if(binding?.membrane?.source==='P31639')places.binding='SGLT2'
   if(!!binding!==!!sections.binding)throw RangeError('Invalid molecular reference for '+id)

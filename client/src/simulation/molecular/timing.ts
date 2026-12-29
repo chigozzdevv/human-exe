@@ -5,7 +5,8 @@ type Pair=[number,number]
 type Intervals=Record<string,Pair>
 
 // A molecular interval must fit between the host lens settling and the start of its return.
-export function registeredWindow(site:string,requested:Pair):Pair{
+export function registeredWindow(site:string,requested?:Pair,cortical=false):Pair{
+  requested??=cortical?[.65,.792]:site==='sinusoid'?[.49,.585]:site==='tubule'?[.59,.694]:[.402,.795]
   const [start,end]=requested
   if(!(start>0&&start<end&&end<1))throw RangeError('Molecular focus outside '+site)
   const limits:Record<string,Pair>={
@@ -96,7 +97,9 @@ export function slowMotion(timing:Timing,anchors:Span[],extra:Window[]=[],focus?
   })
   const intervals=(table:Intervals):Intervals=>Object.fromEntries(Object.entries(table).map(([id,[a,b]])=>[id,[retime(a),retime(b)]]))
   function locations(guide:Places,add:Record<string,string>) {
-    const stops=guide.stops?.map(({id,from,to})=>({id,from:retime(from),to:retime(to)}))
+    const stops=guide.stops?.map(({id,from,to,arrival})=>({
+      id,from:retime(from),to:retime(to),arrival:arrival===undefined?undefined:retime(arrival),
+    }))
     return {places:{...guide.places,...add},sections:intervals(guide.sections),stops}
   }
   return {retime,points,intervals,locations}

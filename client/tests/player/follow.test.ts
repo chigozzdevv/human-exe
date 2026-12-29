@@ -5,6 +5,7 @@ import { library,resolve } from '#events'
 import { session,type Body } from '#player'
 import type { Observation } from '../../src/simulation/activity.ts'
 import { followRequest } from '../../src/assistant/follow.ts'
+import { outflow,passageAt,transitAt } from '../../src/player/transit.ts'
 import { destinations,replayRange,stops } from '../../src/player/replay.ts'
 
 function open(id:string,selection=0,body:Body='female'){
@@ -33,6 +34,17 @@ test('shared substance names preserve a selected route and require a choice befo
   }
 })
 
+function checkArrival(sample:Observation,label:string){
+  const visit=sample.visit??sample.medicine
+  if(!visit||sample.axis)return
+  const path=transitAt(visit,sample.exposure?.spec.route)
+  if(!path||path.weight<.18)return
+  assert.ok(!path.entry||path.entry.progress===1,label+' is still on the way to the heart')
+  if(visit.site==='vein'||visit.site==='binding'||visit.site==='pressure')return
+  if(visit.site==='artery')assert.ok(path.t>=outflow,label)
+  else assert.equal(passageAt(path.t).place,visit.site,label+' is still in transit')
+}
+
 test('arrival pauses in the tissue before its molecular sequence at any playback emphasis',t=>{
   let checked=0
   for(const [id,entry] of library)for(const selection of entry.tracks.keys()){
@@ -42,6 +54,13 @@ test('arrival pauses in the tissue before its molecular sequence at any playback
       const basic=open(id,selection,body)
       const plan=interpret('Follow '+id+' through my body, slow down at the molecular level',body,selection).plan!
       const focused=session(event,plan)
+      for(const [key,[start,end]] of Object.entries(depiction.clips??{})){
+        if(!/^molecule\d*$/.test(key))continue
+        for(const phase of [start,end]){
+          basic.seek(phase*basic.cut.seconds)
+          checkArrival(depiction.sample(basic.current()),[id,selection,body,key,phase].join('/'))
+        }
+      }
       for(const key of new Set(stops(event,basic.cut,body).map(s=>s.id))){
         if(/^molecule\d*$/.test(key))continue
         const compare=destinations(event,focused.cut,key,body,'to')
@@ -52,6 +71,7 @@ test('arrival pauses in the tissue before its molecular sequence at any playback
           const frame=basic.current()
           const sample:Observation=depiction.sample(frame)
           assert.ok((sample.molecular?.weight??0)<.5,label)
+          checkArrival(sample,label)
           assert.ok(Math.abs(frame.source-focused.current().source)<1e-6,label)
           const visit=sample.visit??sample.medicine
           if(visit&&depiction.stops?.some(s=>s.id===key))assert.equal(visit.site,key,label)
