@@ -20,3 +20,71 @@ test('R2 keys pin the exact version and a bad response falls back to a verified 
   assert.equal(request.mock.callCount(), 3)
   await assert.rejects(loadPack('male', 'invalid', base), /integrity/)
 })
+
+test('a slow transfer can outlast the idle timeout without repeating the download', async t => {
+  const bytes = new Uint8Array([1,2,3])
+  const hash = createHash('sha256').update(bytes).digest('hex')
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  let stream!: ReadableStreamDefaultController<Uint8Array>
+  const request = t.mock.method(globalThis, 'fetch', async (_url: string, init: RequestInit) => {
+    return new Response(new ReadableStream<Uint8Array>({
+      start(controller) {
+        stream = controller
+        init.signal!.addEventListener('abort', () => controller.error(init.signal!.reason))
+      },
+    }))
+  })
+  const pack = loadPack('atlas', hash, 'https://assets.example')
+  for (const byte of bytes) {
+    t.mock.timers.tick(6000)
+    stream.enqueue(Uint8Array.of(byte))
+    await new Promise<void>(resolve => setImmediate(resolve))
+  }
+  stream.close()
+  assert.deepEqual(await pack, bytes)
+  assert.equal(request.mock.callCount(), 1)
+})
+
+test('a stalled external model retries once locally and clears its timer', async t => {
+  const bytes = new Uint8Array([2, 3, 1])
+  const hash = createHash('sha256').update(bytes).digest('hex')
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const calls: AbortSignal[] = []
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    const signal = init.signal!
+    calls.push(signal)
+    if (url.startsWith('.')) return new Response(bytes)
+    return new Promise<Response>((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)))
+  })
+  const pack = loadPack('atlas', hash, 'https://assets.example')
+  t.mock.timers.tick(8001)
+  assert.deepEqual(await pack, bytes)
+  t.mock.timers.tick(20000)
+  assert.deepEqual(calls.map(signal => signal.aborted), [true, false])
+})
+
+test('concurrent model requests share a transfer and queued downloads start with a fresh timeout', async t => {
+  const bytes = new Uint8Array([8, 2])
+  const hash = createHash('sha256').update(bytes).digest('hex')
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const streams: ReadableStreamDefaultController<Uint8Array>[] = []
+  const request = t.mock.method(globalThis, 'fetch', async (_url: string, init: RequestInit) =>
+    new Response(new ReadableStream<Uint8Array>({
+      start(controller) {
+        streams.push(controller)
+        init.signal!.addEventListener('abort', () => controller.error(init.signal!.reason))
+      },
+    })))
+  const packs = Array.from({length: 7}, (_, i) => loadPack('model-' + i, hash, null))
+  assert.equal(loadPack('model-5', hash, null), packs[5])
+  assert.equal(request.mock.callCount(), 4)
+  for (const batch of [packs.slice(0,4), packs.slice(4)]) {
+    t.mock.timers.tick(6300)
+    for (const stream of streams.splice(0)) {
+      stream.enqueue(bytes)
+      stream.close()
+    }
+    for (const result of await Promise.all(batch)) assert.deepEqual(result, bytes)
+  }
+  assert.equal(request.mock.callCount(), 7)
+})
