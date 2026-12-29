@@ -36,7 +36,7 @@ function time(frame:Frame){
   return (total<0?'−':'')+when
 }
 
-function current(event:Experience,frame:Frame,state:Observation){
+function current(event:Experience,state:Observation){
   const sample=state.molecular
   if(sample&&sample.weight>.5){
     const {script,free}=sample
@@ -79,7 +79,7 @@ export function orientation(op:'position'|'markers'|'redCells',event:Experience,
   if(frame.chart)return op==='position'?time(frame)+' · '+event.signals[frame.signal][0]+'.':undefined
   const tour=event.journey
   if(op==='position'){
-    if(state)return time(frame)+' · '+current(event,frame,state)
+    if(state)return time(frame)+' · '+current(event,state)
     if(tour)return time(frame)+' · '+tour.cue(frame)+'.'
   }
   if(op==='position')return

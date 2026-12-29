@@ -101,7 +101,7 @@ test('each unoccupied site highlights a bonded residue while deposited ligands r
       continue
     }
     assert.ok(marker&&landmarks&&model.landmark,key)
-    const focal=positions.flatMap((p,i)=>landmarks[i]?[i]:[])
+    const focal=positions.flatMap((_,i)=>landmarks[i]?[i]:[])
     assert.ok(focal.length>=4&&focal.includes(model.names.indexOf(model.landmark)),key)
     for(const i of focal){
       assert.ok(model.names[i].startsWith(marker.prefix),key)

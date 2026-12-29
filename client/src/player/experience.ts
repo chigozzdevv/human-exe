@@ -1,4 +1,4 @@
-import type { Body, Direction, Film, Frame, Plan } from '#player'
+import type { Body, Direction, Film, Frame } from '#player'
 import type { Depiction } from '../simulation/activity.ts'
 import type { Transport } from '../simulation/transport.ts'
 import type { AnalyticRun, RecordedRun, Signals, Track } from '#simulation'

@@ -17,7 +17,7 @@
 }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
-body, h1, p, fieldset { margin: 0 }
+body, h1, p { margin: 0 }
 a { color: var(--ice) }
 h1 { font-size: clamp(36px, 4vw, 62px); font-weight: 530; line-height: 1.07; letter-spacing: -.052em; margin: 16px 0 20px; text-wrap: balance }
 h2 { font-weight: 560; margin: 0 0 1em }
@@ -29,7 +29,7 @@ small, .bar, #film, #time, #branch {
   color: var(--sub);
 }
 small { text-transform: uppercase }
-input, button, select, textarea, .pair label {
+input, button, select, textarea {
   color: inherit;
   font: inherit;
   font-size: 14px;
@@ -39,9 +39,9 @@ input, button, select, textarea, .pair label {
   min-width: 0;
   padding: 10px 14px;
 }
-button, select, .pair label, summary { cursor: pointer }
-button, .pair label { font-weight: 620 }
-button:hover, select:hover, .pair label:hover { background: #1b2d30 }
+button, select, summary { cursor: pointer }
+button { font-weight: 620 }
+button:hover, select:hover { background: #1b2d30 }
 input { accent-color: var(--ice) }
 input[type=range] { display: block; cursor: pointer; width: 100%; padding: 0; margin: 0; height: 32px }
 input:focus-visible, select:focus-visible, button:focus-visible, textarea:focus-visible, canvas:focus-visible, a:focus-visible {
@@ -55,7 +55,7 @@ button:disabled { opacity: .45; cursor: default }
 .row, .line { display: flex; align-items: center; gap: 9px }
 .line { justify-content: space-between }
 .row { flex-wrap: wrap }
-.grow, .pair label, #question { flex: 1; min-width: 0 }
+.grow, #question { flex: 1; min-width: 0 }
 textarea { width: 100% }
 header { padding: 16px var(--pad); border-bottom: 1px solid var(--line) }
 .brand { gap: 0; font-size: 21px; font-weight: 700; letter-spacing: -.05em }
@@ -66,9 +66,7 @@ header button:hover, #stage button:hover { color: var(--ice) }
 #sidebar { padding: 36px 24px 36px var(--pad) }
 #sidebar small { color: var(--ice) }
 #readings { max-width: 480px }
-.pair { border: 0; padding: 0; margin: 26px 0 12px }
-.pair label { padding: 18px 14px }
-.pair label:has(:checked), button[aria-current=true] { border-color: var(--ice); color: var(--ice); background: #16312d }
+button[aria-current=true] { border-color: var(--ice); color: var(--ice); background: #16312d }
 textarea { resize: vertical; line-height: 1.65; font-size: 16px; padding: 16px }
 #chapters button { font-size: 12px; padding: 7px 10px; border-radius: 16px }
 #answer, #peak, #caption { font-size: 14px; line-height: 1.55 }

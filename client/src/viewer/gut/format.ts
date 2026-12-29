@@ -1,5 +1,4 @@
 export const wallRegions=['esophagus','stomach','small_intestine','colon'] as const
-export type Region=typeof wallRegions[number]
 export const tractHeader=0x32544947
 
 export type Motion={ids:Uint16Array,origin:Float32Array,delta:Int16Array,steps:number,sections:Int16Array}

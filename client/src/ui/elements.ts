@@ -5,7 +5,7 @@ export type Elements =
   & Record<'reference' | 'selection' | 'signal' | 'compare' | 'detail' | 'rate', HTMLElementTagNameMap['select']>
   & Record<'sources' | 'edit' | 'run' | 'inspect' | 'restore' | 'open-view' | 'values' | 'view' | 'reset' | 'play', HTMLElementTagNameMap['button']>
   & Record<'workspace' | 'choose' | 'readings' | 'questions' | 'stage' | 'references' | 'coffee', HTMLElementTagNameMap['section']>
-  & Record<'sidebar' | 'branch' | 'recorded' | 'directed' | 'chart' | 'chart-label' | 'stage-top' | 'stage-bottom' | 'chapters' | 'elapsed', HTMLElementTagNameMap['div']>
+  & Record<'sidebar' | 'branch' | 'chart' | 'chart-label' | 'stage-top' | 'stage-bottom' | 'chapters' | 'elapsed', HTMLElementTagNameMap['div']>
   & Record<'describe' | 'ask', HTMLElementTagNameMap['form']>
   & Record<'prompt' | 'question', HTMLElementTagNameMap['textarea']>
   & Record<'minutes' | 'seek', HTMLElementTagNameMap['input']>

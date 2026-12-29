@@ -275,7 +275,6 @@ export function microscope(renderer:WebGLRenderer) {
             from:'body',next:site,phase:.887}},cortical,micro.under==='plasma'?mount:undefined)
           previous=prior?.render
         }
-        const v=d.strength
         if(site==='lipoprotein'){
           lipid??=lipoprotein()
           return select(weight,out=>lipid!.draw(renderer,out,frame,phase),previous)

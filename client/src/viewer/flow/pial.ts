@@ -2,7 +2,6 @@ import { BufferGeometry, Float32BufferAttribute, Group, Mesh, ShaderMaterial, Ve
 import { feeder, inlet, treePair, type Pattern } from './tree.ts'
 import { passed } from '../../simulation/perfusion.ts'
 import type { Vitals } from '../../simulation/vitals.ts'
-import type { Anatomy } from '../atlas/assets.ts'
 import type { cerebralRoute } from './cerebral.ts'
 import { attenuation,density } from './particles.ts'
 import { mixture,type Concentrations } from './markers.ts'

@@ -9,7 +9,7 @@ export function palette(sections:number[][][],count:number,beds:Exchange[],verti
   const address=new BufferAttribute(new Uint16Array(vertices*2),2)
   let next=count
   const pulses=sections.slice(0,count).map(rings=>new Float32Array(rings.length))
-  const offsets=pulses.map((row,i)=>{
+  const offsets=pulses.map((_,i)=>{
     const start=next
     for(const ring of sections[i]){
       for(const v of ring)address.setXY(v,next,i)

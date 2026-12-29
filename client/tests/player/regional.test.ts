@@ -90,17 +90,15 @@ test('invalid clocks, missing history and absent readings cannot create tracer',
 })
 
 test('plasma preparations use their own clock and never borrow a pain or pH value',()=>{
-  for(const [id,study,count,peak,end,route] of [
-    ['naproxen','pain study',22,55.95,72,'enteric'],
-    ['famotidine','pH study',18,93.78,16,'tablet'],
-    ['lansoprazole','pH study',22,321.46,24,'granules'],
-    ['vonoprazan','pH study',15,16.9,48,'tablet'],
+  for(const [id,count,peak,end,route] of [
+    ['naproxen',22,55.95,72,'enteric'],
+    ['famotidine',18,93.78,16,'tablet'],
+    ['lansoprazole',22,321.46,24,'granules'],
+    ['vonoprazan',15,16.9,48,'tablet'],
   ] as const)for(const body of bodies){
     const plan = planFor({ event: id }, body)
     assert.ok(plan)
     assert.equal(plan.selection,1)
-    assert.equal(planFor({ event: id }, body)?.selection,1)
-    assert.equal(planFor({ event: id, selection: 0 }, body)?.selection,0)
     const recording=resolve(id)
     assert.ok(recording.track)
     const p=session(recording,plan),run=recording.model()

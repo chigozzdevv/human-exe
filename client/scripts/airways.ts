@@ -162,7 +162,7 @@ export function traceAirways(parts:ReferenceMesh[]) {
     if(index<0) throw Error('Airway junction unavailable')
     return index
   }
-  const inlet=nearest((p,i,r)=>Math.abs(p.y-top+.008)-r*.001)
+  const inlet=nearest((p,_,r)=>Math.abs(p.y-top+.008)-r*.001)
   const {distance,from}=transform(grid,inlet)
   const outlets=list.filter(m=>!m.name.match(/main|lobar|intermediate|lingular|trachea|carina/))
   const selected=outlets.map(outlet=>{

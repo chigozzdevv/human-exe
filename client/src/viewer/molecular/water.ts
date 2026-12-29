@@ -29,7 +29,7 @@ export function solventPath(model:Protein,space:Space) {
   const [o,h,k]=coordinates(molecule)
   const basis=rotation(h.clone().sub(k).normalize(),h.clone().add(k).addScaledVector(o,-2)).invert()
   const offsets=[o,h,k].map(p=>p.clone().sub(o).applyQuaternion(basis))
-  const local=path.map((p,i)=>{
+  const local=path.map((_,i)=>{
     const axis=path[Math.min(i+2,path.length-1)].clone().sub(path[Math.max(i-2,0)]).normalize()
     const rotationToPore=rotation(axis,normal)
     const tilt=-.65*Math.tanh((length[i]-length[mid])/2.6)

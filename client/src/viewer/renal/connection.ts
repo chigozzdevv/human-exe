@@ -117,5 +117,3 @@ export function renalBed(body:Body,side:'r'|'l',template:Lumen,context:Context){
   return {bed,side,unit,supply,drain,clock,transit,start,limit,first,leads,end:wall.index.length,
     rows:keys.map(k=>slots.get(k)!),phase:keys.map(k=>k/steps)}
 }
-
-export type RenalBed=ReturnType<typeof renalBed>

@@ -1,4 +1,3 @@
-import { Vector3 } from 'three'
 import type { Section } from './fit.ts'
 
 type Span = { branch: number, index: number, a: Section, b: Section }
