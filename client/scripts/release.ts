@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { gzipSync } from 'node:zlib'
+import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 
@@ -19,7 +19,7 @@ export function release(events: string[], root = process.cwd()) {
   const wasm = JSON.parse(readFileSync(resolve(root, 'assets/engine.json'), 'utf8')).wasm
   const files: Record<string, string> = {}
   for (const file of list(output)) {
-    if (file === 'release.json' || file.endsWith('.gz')) continue
+    if (file === 'release.json' || file.endsWith('.gz') || file.endsWith('.br')) continue
     const path = resolve(output, file)
     const data = readFileSync(path)
     files[file] = hash(data)
@@ -29,6 +29,14 @@ export function release(events: string[], root = process.cwd()) {
       const compressed = gzipSync(data, { level: 9 })
       writeFileSync(path + '.gz', compressed)
       files[file + '.gz'] = hash(compressed)
+      if (file.endsWith('.js')) {
+        const br = brotliCompressSync(data, { params: {
+          [constants.BROTLI_PARAM_MODE]: constants.BROTLI_MODE_TEXT,
+          [constants.BROTLI_PARAM_QUALITY]: 10,
+        } })
+        writeFileSync(path + '.br', br)
+        files[file + '.br'] = hash(br)
+      }
     }
   }
   const manifest = {

@@ -163,10 +163,11 @@ async fn main() -> Result<()> {
     };
 
     let (active, previous) = release::resolve(dir)?;
-    let site = ServeDir::new(active).precompressed_gzip();
+    let serve = |dir| ServeDir::new(dir).precompressed_br().precompressed_gzip();
+    let site = serve(active);
     let router = api(app).route("/health", get(|| async { "ok" }));
     let router = if let Some(backup) = previous {
-        router.fallback_service(site.fallback(ServeDir::new(backup).precompressed_gzip()))
+        router.fallback_service(site.fallback(serve(backup)))
     } else {
         router.fallback_service(site)
     }

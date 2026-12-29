@@ -112,6 +112,11 @@ fn inspect(dir: &Path, expected: Option<&str>) -> Result<(String, Manifest)> {
                 name.ends_with(&format!(".{hash}.bin")),
                 "Incorrect asset key: {name}"
             );
+        } else if let Some(asset) = name.strip_suffix(".br") {
+            ensure!(
+                asset.ends_with(".js") && files.contains(asset),
+                "Unexpected compressed file {name}"
+            );
         } else if !name.ends_with(".gz") {
             ensure!(
                 files.contains(&format!("{name}.gz")),
