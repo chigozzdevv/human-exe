@@ -1,7 +1,7 @@
 import { OrthographicCamera, Vector3, type WebGLRenderer } from 'three'
 import { blend } from './blend.ts'
 import { clearanceAt,intestinalPhase,cellularDepth } from '../../player/transit.ts'
-import { focusFold,registerVillus,bendView } from '../gut/site.ts'
+import { focusFold,registerVillus,bendView,swallowSpan } from '../gut/site.ts'
 import { leadingSip } from '../../simulation/oral.ts'
 import type { Frame, Pose } from '#player'
 import type { Renal } from '../renal/fit.ts'
@@ -75,8 +75,8 @@ export function guided(a: Anatomy, base: Framing, frame: Frame, aspect=1.5, rena
     const cavity=approach(base,stomach,.175*portrait,1,.32,.11)
     const pylorus=approach(cavity,reservoir.getPoint(.87),.123*portrait,1,-.18,.14)
     if(view==='body') {
-      const sip=swallow.getPointAt(leadingSip(frame.run.field(frame.minutes)))
-      const track=approach(base,sip,.185*portrait,ease(p,0,.254),-.51+.56*p,.026)
+      const u=leadingSip(frame.run.field(frame.minutes))
+      const track=approach(base,swallow.getPointAt(u),swallowSpan(u)*portrait,ease(p,0,.254),-.51+.56*p,.026)
       return approach(track,cavity.center,cavity.span,ease(p,.706,.936),cavity.yaw,cavity.pitch)
     }
     if(view==='stomach') {

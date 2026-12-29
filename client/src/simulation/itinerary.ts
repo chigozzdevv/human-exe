@@ -31,7 +31,9 @@ export function itinerary() {
     const current=stops[index]
     const fraction=(progress-current.from)/(current.to-current.from)
     const site=id && Object.hasOwn(names,id)?id as Site:current.id
-    return {site,from:stops[index-1]?.id??('body' as Site),next:id?undefined:stops[index+1]?.id,phase:id?0.5:fraction,locked:!!id}
+    const before=stops[index-1]?.id
+    return {site,from:before??('body' as Site),next:id?undefined:stops[index+1]?.id,phase:id?0.5:fraction,locked:!!id,
+      ...(!id&&before==='body'&&site==='swallow'?{approached:true}:{})}
   }
   return {select,places,sections,stops,step}
 }

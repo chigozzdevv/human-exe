@@ -252,7 +252,7 @@ const fluidFragment=`
     #endif
     if(n.z<0.) n=-n;
     n=gradient(n,(.55*eddy+.27*crema)*(1.+1.9*disturbance));
-    float fresnel=pow(1.-abs(n.z),2.45);
+    float fresnel=pow(max(0.,1.-abs(n.z)),2.45);
     float foam=.0;
     float pool=0.;
     #if ORGAN == -1
@@ -314,6 +314,17 @@ const fluidFragment=`
       amber+=light*exp(-2.47*head)*.27;
     #endif
     float filmDepth=mix(.77+.2*fresnel,.32+.24*depth+.18*pool+.23*fresnel,clarity);
+    #if ORGAN == -3 || ORGAN == -2
+      vec3 reflected=reflect(vec3(0.,0.,-1.),n);
+      float broad=smoothstep(.42,.99,dot(reflected,normalize(vec3(-.81,.54,.33))));
+      float gleam=exp(-94.*pow(abs(reflected.x+.61+.07*reflected.y),2.))*smoothstep(.17,.78,reflected.z);
+      float band=max(0.,dot(reflected,normalize(vec3(.74,.18,-.66))));
+      float edge=smoothstep(.05,.65,fresnel);
+      float film=.18*broad+.37*gleam+.32*pow(band,8.)+.24*edge;
+      amber=mix(amber,amber*vec3(.77,.96,1.1)+vec3(.018,.072,.098),.78*clarity);
+      amber+=mix(vec3(1.,.79,.55),vec3(.79,.935,1.),clarity)*film;
+      filmDepth=min(.96,filmDepth+.23*clarity+.63*film);
+    #endif
     gl_FragColor=vec4(amber,strength*wet*(1.-clear)*filmDepth);
   }`
 

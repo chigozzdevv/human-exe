@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, CubicBezierCurve3, Vector3 } from 'three'
+import type { Contents } from '../../simulation/nutrition.ts'
 import type { Balance, Field } from '../../simulation/oral.ts'
 import { ease } from '../atlas/journey.ts'
 import type { Digestive } from './trace.ts'
@@ -49,6 +50,11 @@ export function gastric(a:Digestive,b:Pick<Balance,'freshMl'|'gastricMl'>&{outfl
   const pool=a.storage.fill(total-volume,field?.seconds,gate)
   const inlet=path(a,pool.level,total-volume)
   return {...pool,volume,head,tail,impact,inlet}
+}
+
+export function stomachPool(a:Digestive,food:Contents) {
+  const gastricMl=food.water??0
+  return gastric(a,{gastricMl,freshMl:food.oral?.fresh??gastricMl},food.serving??food.oral)
 }
 
 const rows=40,sides=26

@@ -1,11 +1,12 @@
 import { Vector3 } from 'three'
-import { focusFold,registerVillus } from '../gut/site.ts'
+import { focusFold,registerVillus,swallowSpan } from '../gut/site.ts'
 import { plasmaPort,cerebralBed } from './circuit.ts'
 import { plasmaInlet } from '../../player/transit.ts'
 import { circulationView } from '../flow/course.ts'
 import { foldWindow,sinusoidWindow } from '../flow/windows.ts'
 import { releasePath } from '../gut/granules.ts'
-import { gastric } from '../gut/pour.ts'
+import { stomachPool } from '../gut/pour.ts'
+import { locate } from '../gut/tablet.ts'
 import { lumen } from '../gut/trace.ts'
 import { expansion } from '../gut/storage.ts'
 import { frameAxis } from '../pelvis/axis.ts'
@@ -27,10 +28,13 @@ type Shot=Visit & {effect:string}
 const visceral:Site[]=['swallow','gut','absorption','stomach','gland','lacteal']
 const urinary:Site[]=['kidney','glomerulus','bladder','ureter','tubule','carrier']
 const thoracic:Site[]=['infusion','mouth','trachea','airway','alveolus','heart','lungs','vein','artery','pressure']
+const approachingThroat=(m:Shot)=>!m.locked&&m.site==='body'&&m.next==='swallow'
+
 export function weights(m:Shot,binding?:BindingSite) {
   const weight=(keys:Site[])=>{
     const a=Number(keys.includes(m.from)),b=Number(keys.includes(m.site))
-    return m.locked?b:a+(b-a)*ease(m.phase,0,.28)
+    if(keys===visceral&&approachingThroat(m))return ease(m.phase,.38,.97)
+    return m.locked||m.approached?b:a+(b-a)*ease(m.phase,0,.28)
   }
   const cardiac=m.effect==='pulse'
   return {gut:weight(visceral),lymph:weight(['lacteal','lymph','duct']),urinary:weight(binding?.membrane?.source==='P31639'?[...urinary,'binding']:urinary),thorax:weight(m.effect==='aerosol'||cardiac?[...thoracic,'binding']:thoracic),
@@ -90,9 +94,9 @@ export function medicinePose(a:Anatomy,base:Framing,aspect:number,m:Shot,renal?:
     switch(id){
       case 'swallow':{
         const food=reading?.gut?.serving??reading?.gut?.oral
-        const u=m.site==='swallow'&&food&&!m.locked?
+        const u=food&&!m.locked?
           reading?.gut?.oral&&!reading.gut.oral.liquid?reading.gut.oral.position:leadingSip(food):end
-        return at(g?.swallow.getPointAt(u)??organ('pharynx'),.19,-.57+.65*u,.026)
+        return at(g?.swallow.getPointAt(u)??organ('pharynx'),m.locked?.19:swallowSpan(u),-.57+.65*u,.026)
       }
       case 'lymph':{
         if(!lymph)return at(g?.villus.outer,.114,-.18)
@@ -127,9 +131,20 @@ export function medicinePose(a:Anatomy,base:Framing,aspect:number,m:Shot,renal?:
         return chestPose(a,close,aspect,reading,chest,focal,close)
       }
       case 'stomach':{
-        const pool=reading?.gut&&g?.storage.fill(reading.gut.water??0)
-        if(pool)return at(pool.center,.188+.068*pool.distention,.19,.07)
-        return at(g?.reservoir.getPoint(.6)??organ('stomach'),.157,.19,.07)
+        if(!g||!reading?.gut)return at(g?.reservoir.getPoint(.6)??organ('stomach'),.157,.19,.07)
+        const pool=stomachPool(g,reading.gut)
+        const fill=at(pool.center,.188+.068*pool.distention,.19,.07)
+        const d=reading.gut.oral
+        if(m.locked||m.site!=='stomach')return fill
+        const look=1-ease(end,.67,1)
+        if(d&&!d.liquid&&d.solidity>.011){
+          const pill=new Vector3()
+          locate(g,d,pool,pill,new Vector3(),new Vector3())
+          return approach(fill,attached(pill),.087*mx,look*ease(d.solidity,.011,.12),.14,.064)
+        }
+        const surface=pool.center.clone()
+        surface.y=pool.level
+        return approach(fill,attached(surface),.142*mx,look*ease(reading.gut.water??0,2,35),.23,.034)
       }
       case 'binding':{
         const areas=reading?.exposure?.spec.areas
@@ -145,9 +160,9 @@ export function medicinePose(a:Anatomy,base:Framing,aspect:number,m:Shot,renal?:
       }
       case 'gland':return at(g?.reservoir.getPoint(.64)??organ('stomach'),.061,.24,-.17)
       case 'gut':{
-        const d=reading?.gut?.oral
-        if(g&&d?.coating&&!m.locked){
-          const pool=gastric(g,{freshMl:d.fresh,gastricMl:reading?.gut?.water??0},d)
+        const food=reading?.gut,d=food?.oral
+        if(g&&food&&d?.coating&&!m.locked){
+          const pool=stomachPool(g,food)
           const u=ease(end,.12,1)
           const k=ease(u,.19,.69)
           const target=releasePath(g,d,pool)(.118+.88*u,new Vector3())
@@ -194,7 +209,11 @@ export function medicinePose(a:Anatomy,base:Framing,aspect:number,m:Shot,renal?:
     }
   }
   const b=stop(m.site,m.phase)
-  if(m.locked)return b
+  if(m.locked||m.approached&&g)return b
+  if(approachingThroat(m)&&g){
+    const throat=stop('swallow',0)
+    return approach(base,throat.center,throat.span,ease(m.phase),throat.yaw,throat.pitch)
+  }
   const close=['plasma','leukocyte','infusion','adipose','barrier','lipoprotein'].includes(m.site)
   const u=ease(m.phase,0,m.site==='swallow'?.227:m.site==='body'?.78:m.from==='body'?(close?.416:.78):close?.273:.35)
   const pose=approach(stop(m.from),b.center,b.span,u,b.yaw,b.pitch)

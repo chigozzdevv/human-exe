@@ -7,6 +7,10 @@ import { entry } from '../lymph/entry.ts'
 import { ease, approach, type Framing } from '../atlas/journey.ts'
 
 const point=(x:number,y:number,z:number)=>new Vector3(x,y,z)
+export function swallowSpan(u:number) {
+  return .153+.014*u-.036*ease(u,.025,.29)*(1-ease(u,.53,.94))
+}
+
 export function liningFrame(tract:Digestive) {
   const {inner,outer,station}=tract.villus
   const up=inner.clone().sub(outer).normalize()

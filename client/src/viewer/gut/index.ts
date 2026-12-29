@@ -20,7 +20,7 @@ import { granules } from './granules.ts'
 import { tablet } from './tablet.ts'
 import { pylorus } from './outlet.ts'
 import { meniscusMesh } from './ripples.ts'
-import { gastric, stream } from './pour.ts'
+import { gastric, stomachPool, stream } from './pour.ts'
 import { peristalsis } from './swallow.ts'
 import type { Part } from '../atlas/assets.ts'
 import { tissue } from '../atlas/tissue.ts'
@@ -184,7 +184,7 @@ export function digestiveScene(a:Digestive,pose:RespiratoryPose,vessels:Vascular
       u.lumen.value=1-Math.exp(-4*b.lumen/s.dose)
     } else if(food){
       const total=food.water??0
-      const fill=gastric(a,{gastricMl:total,freshMl:food.oral?.fresh??total},incoming)
+      const fill=stomachPool(a,food)
       pill.set(food.oral,strength,fill)
       if(food.oral?.coating)coated.release(food.oral,fill,strength,time)
       if(pill.group.visible){
