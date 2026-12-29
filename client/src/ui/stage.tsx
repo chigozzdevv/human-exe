@@ -1,4 +1,6 @@
 import { memo, useLayoutEffect, useRef } from 'react'
+import { interpret } from '#assistant'
+import { prepareRun } from './prepare.ts'
 import { createStage } from '#viewer'
 import { createAtlas } from '../viewer/atlas/index.ts'
 import { setView } from '../viewer/atlas/state.ts'
@@ -15,7 +17,10 @@ function mountScene() {
   let stage: ReturnType<typeof createStage> | undefined
   let atlas:ReturnType<typeof createAtlas>|undefined
   let unavailable = '',recovering=false,timeout=0
+  let timer=0
   function release() {
+    clearTimeout(timer)
+    prepareRun()
     atlas?.dispose()
     stage?.dispose()
     atlas=undefined
@@ -53,6 +58,7 @@ function mountScene() {
     connect()
     setView({buffering:false,loading:!!atlas,error:''})
     draw()
+    anticipate()
     redraw()
   }
   connect()
@@ -117,10 +123,32 @@ function mountScene() {
       text(ui.distance, info.label)
     }
   }
+  function anticipate(){
+    clearTimeout(timer)
+    const {mode,exploring,prompt,selection,frame}=state()
+    const {connection}=navigator as Navigator & {connection?:{saveData?:boolean,effectiveType?:string}}
+    if(!atlas||mode!=='choose'||exploring||!prompt.trim()||connection?.saveData||connection?.effectiveType?.includes('2g')){
+      prepareRun()
+      atlas?.anticipate()
+      return
+    }
+    timer=window.setTimeout(()=>{
+      try {
+        const {plan}=interpret(prompt,frame.body,selection)
+        atlas?.anticipate(prepareRun(plan))
+      } catch {
+        prepareRun()
+        atlas?.anticipate()
+      }
+    },210)
+  }
   const unsubscribe = useHuman.subscribe((s, prev) => {
     if (s.frame !== prev.frame || s.mode !== prev.mode) draw()
+    if(s.prompt!==prev.prompt||s.mode!==prev.mode||s.exploring!==prev.exploring||
+      s.selection!==prev.selection||s.frame.body!==prev.frame.body)anticipate()
   })
   draw()
+  anticipate()
   return {
     table() {
       act(p => p.clock.pause(), false)

@@ -1,12 +1,12 @@
 import { create } from 'zustand'
-import { initialRun, resolve } from '#events'
+import { initialRun } from '#events'
 import { sceneAt } from '../player/place.ts'
 import { session, type Body, type Frame, type Plan, type Player, type Snapshot } from '#player'
 import { tourDepth } from '../viewer/atlas/journey.ts'
 import { inspect, level, selectSystem, toDepth, view } from '../viewer/atlas/state.ts'
 import { bindSync } from '#sync'
 import { config } from '../config.ts'
-import { warmModels } from './prepare.ts'
+import { openRun, warmModels } from './prepare.ts'
 import type { Mode } from './elements.ts'
 
 type State = {
@@ -110,8 +110,8 @@ export function edit() {
 }
 
 export function start(plan: Plan, saved?: Snapshot) {
-  const event = resolve(plan.event, plan.selection)
-  const player = session(event, plan, saved)
+  const player=openRun(plan,saved)
+  const {event}=player
   if (!saved) player.play(performance.now())
   const prompt = !saved ? state().prompt : !event.track
     ? event.name + ' for ' + plan.horizon + ' min in ' + plan.seconds + ' s' + (plan.focus ? ' focus on ' + plan.focus : '')

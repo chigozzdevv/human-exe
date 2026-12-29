@@ -341,10 +341,15 @@ async function verify() {
     checkLumen()
     report('Verified vessel depth, channel isolation, attenuation, containment, foreground focus, scale transitions and red cell coverage')
     const picker=document.querySelectorAll<HTMLButtonElement>('.body-picker button')
+    set('prompt','Exercise in 10 seconds')
+    await next()
+    await wait(350)
+    assert(!document.querySelector('#choose .load, #seek'),'Preparing a prompt must leave exploration active')
     for(const n of [1,0,1,0]) {
       picker[n].click()
       await next()
     }
+    set('prompt','')
     await ready()
     assert(picker[0].getAttribute('aria-pressed')==='true','Body changed after a delayed load')
   }
@@ -355,6 +360,8 @@ async function verify() {
   assert(el('prompt').clientHeight > line && !el('run').disabled, 'Multiline prompt')
   assert(el('review').hidden && !el('review').textContent && !el('review').parentElement?.offsetHeight, 'No prompt summary')
   assert(Math.abs(el('run').getBoundingClientRect().bottom - bottom) < 1, 'Stationary send button')
+  await wait(360)
+  assert(!document.querySelector('#choose .load, #seek'),'Prompt preparation started playback')
   await play('Coffee', !gpu)
   await play('Exercise in 10 seconds', !gpu)
   await play('Deep breathing in 10 seconds', !gpu)
