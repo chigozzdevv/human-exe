@@ -3,7 +3,7 @@ import type { ReferenceMesh } from './reference.ts'
 import { createHash } from 'node:crypto'
 import { writeFileSync } from 'node:fs'
 
-export function encodeMesh(asset:object,raw:(Float32Array|Uint32Array)[]) {
+export function encodeMesh(asset:object,raw:(Float32Array|Uint32Array|Uint8Array)[]) {
   const header=Buffer.from(JSON.stringify(asset))
   const length=(header.length+3)&~3
   const size=raw.reduce((sum,v)=>sum+v.byteLength,0)

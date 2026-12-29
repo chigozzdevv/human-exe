@@ -1,6 +1,8 @@
 import { yieldTask } from './prime.ts'
-import { restore,retain,type AtlasFile } from './restore.ts'
+import { retain,type AtlasFile } from './restore.ts'
+import { unpackAtlas } from './decode.ts'
 import { surfaceNormals } from '../normals.ts'
+import { geometryPacks } from '../geometry.ts'
 import { Box3, Group, Mesh, Uint8BufferAttribute, type BufferGeometry, type ShaderMaterial, Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
@@ -18,8 +20,7 @@ import { abdominalWall } from '../arbor/attachment.ts'
 import { epigastricBeds } from '../arbor/epigastric.ts'
 import { unpack } from '../gut/format.ts'
 import { bowelVolume, storage } from '../gut/storage.ts'
-import { inflate } from '../geometry.ts'
-import { pigment, structures, type Scale } from './catalog.ts'
+import { muscleLayers, pigment, structures, type Scale } from './catalog.ts'
 import { pelvicBounds } from '../pelvis/fit.ts'
 import { nerveBounds } from '../neural/paths.ts'
 import { attach } from '../muscle/joints.ts'
@@ -29,19 +30,20 @@ import { tissue } from './tissue.ts'
 export type Part = Mesh<BufferGeometry, ShaderMaterial>
 export type Anatomy = Awaited<ReturnType<typeof prepare>>
 const packs: Record<string,AtlasFile> = {...manifest,...interiors}
-const geometry=new WeakMap<Anatomy,Uint8Array[]>()
-export async function packBuffer(id: string, signal?:AbortSignal, overview?:Anatomy) {
+export function transferSize(id: string) { return (packs[id] ?? geometryPacks[id]).transfer }
+const geometry=new WeakMap<Anatomy,Map<string,Uint8Array[]>>()
+export async function packBuffer(id: string, signal?:AbortSignal, base?:Anatomy) {
   signal?.throwIfAborted()
   const pack = packs[id]
   const packed = await loadPack(id, pack.sha256, (await config).assets, signal)
-  const buffer = await inflate(packed)
+  const buffer = await unpackAtlas({ source:new Blob([packed]), file:pack, shared:base&&geometry.get(base)?.get(id) }, signal)
   signal?.throwIfAborted()
-  return restore(buffer,pack,overview&&geometry.get(overview))
+  return buffer
 }
 
 let shared:Promise<ReturnType<typeof unpack>> | undefined
 type Digestion=Tract & {storage:ReturnType<typeof storage>,capacity:ReturnType<typeof bowelVolume>}
-type PrepareOptions={digestive?:Digestion,cortex?:Specimen,incremental?:boolean,signal?:AbortSignal}
+type PrepareOptions={digestive?:Digestion,cortex?:Specimen,incremental?:boolean,signal?:AbortSignal,core?:boolean}
 
 export async function loadAtlas(id:string,overview?:Anatomy,signal?:AbortSignal) {
   if(overview&&overview.id!==id.replace('anatomy-','overview-'))throw Error('Mismatched atlas reference')
@@ -54,11 +56,16 @@ export async function loadAtlas(id:string,overview?:Anatomy,signal?:AbortSignal)
     id==='cortical'?specimen(packBuffer('neuropil',signal),packBuffer('cortex',signal),signal):undefined,
     body ? archive.load?.(id.replace('overview-', 'anatomy-'), signal) : undefined])
   try {
-    const reuse=id.startsWith('overview-')?packs[id.replace('overview-','anatomy-')].shared:undefined
-    const ranges=reuse&&retain(data,reuse)
-    const model=await prepare(data,id,scaffold,{digestive:overview?.digestive,cortex,incremental:true,signal})
-    if(ranges)geometry.set(model,ranges)
-    if(overview)geometry.delete(overview)
+    const ranges = new Map<string,Uint8Array[]>()
+    const dependents = body ? ['layers-' + id] : []
+    if (id.startsWith('overview-')) dependents.push(id.replace('overview-', 'anatomy-'))
+    for (const key of dependents) {
+      const shared = packs[key].shared
+      if (shared?.length) ranges.set(key,retain(data,shared))
+    }
+    const model=await prepare(data,id,scaffold,{digestive:overview?.digestive,cortex,incremental:true,signal,core:body})
+    if(ranges.size)geometry.set(model,ranges)
+    if(overview)geometry.get(overview)?.delete(id)
     return model
   } catch (error) {
     cortex?.dispose()
@@ -66,17 +73,18 @@ export async function loadAtlas(id:string,overview?:Anatomy,signal?:AbortSignal)
   }
 }
 
-export async function prepare(buffer: ArrayBuffer, id: string, scaffold?:ReturnType<typeof unpack>,options:PrepareOptions={}) {
+async function surfaces(buffer: ArrayBuffer, id: string, options: PrepareOptions, extension = false) {
   const scale: Scale = id === 'brain' || id === 'cortical' ? id : 'body'
   const body=id.endsWith('female') ? 'female' : 'male'
-  const expected = structures(body, scale)
+  const expected = structures(body, scale).filter(p => extension ? muscleLayers.has(p.key) :
+    !options.core || !muscleLayers.has(p.key))
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const { scene } = await loader.parseAsync(buffer, '')
   const root = new Group()
   const parts = new Map<string, Part>()
   const bounds = new Map<string, Box3>()
   scene.updateMatrixWorld(true)
-  if(scale==='body'){
+  if(scale==='body' && !extension){
     separateCranial(scene)
     separateCartilage(scene)
   }
@@ -145,6 +153,26 @@ export async function prepare(buffer: ArrayBuffer, id: string, scaffold?:ReturnT
   root.updateMatrixWorld(true)
   if(options.incremental)await yieldTask()
   options.signal?.throwIfAborted()
+  return { parts, bounds, root, scale, body, trees } as const
+}
+
+export async function installMuscles(model: Anatomy, buffer: ArrayBuffer, signal?: AbortSignal) {
+  if (model.scale !== 'body' || model.muscles) throw Error('Unexpected muscle attachment')
+  const added = await surfaces(buffer, model.id, { signal, incremental: true }, true)
+  signal?.throwIfAborted()
+  for (const [key, part] of added.parts) {
+    model.root.add(part)
+    model.parts.set(key, part)
+    model.bounds.set(key, added.bounds.get(key)!)
+  }
+  model.root.updateMatrixWorld(true)
+  model.box.setFromObject(model.root)
+  model.muscles = true
+  geometry.get(model)?.delete('layers-' + model.id)
+}
+
+export async function prepare(buffer: ArrayBuffer, id: string, scaffold?:ReturnType<typeof unpack>,options:PrepareOptions={}) {
+  const { parts, bounds, root, scale, body, trees } = await surfaces(buffer, id, options)
   const vessels = scale === 'body' ? connect(id, parts, bounds) : undefined
   if(vessels){
     nerveBounds(body,bounds)
@@ -197,5 +225,5 @@ export async function prepare(buffer: ArrayBuffer, id: string, scaffold?:ReturnT
       part.material.dispose()
     }
   }
-  return { id, root, scale, parts, bounds, box, vessels, digestive, capillary, cortex, dispose }
+  return { id, root, scale, parts, bounds, box, vessels, digestive, capillary, cortex, dispose, muscles:!options.core }
 }

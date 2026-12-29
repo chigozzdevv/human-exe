@@ -1,4 +1,14 @@
-export type AtlasFile={sha256:string,bytes:number,columns?:number[][],shared?:number[][]}
+export type AtlasFile={sha256:string,bytes:number,transfer:number,columns?:number[][],shared?:number[][]}
+
+export async function inflate(source: Blob) {
+  return new Response(source.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+}
+
+export type Payload = { source: Blob, file: AtlasFile, shared?: Uint8Array[] }
+
+export async function decode({ source, file, shared }: Payload) {
+  return restore(await inflate(source), file, shared)
+}
 
 export function retain(source:ArrayBuffer,shared:number[][]){
   return shared.map(([,size,offset])=>{
@@ -8,7 +18,7 @@ export function retain(source:ArrayBuffer,shared:number[][]){
   })
 }
 
-export function restore(buffer:ArrayBuffer,{bytes,columns,shared}:Omit<AtlasFile,'sha256'>,overview?:Uint8Array[]) {
+export function restore(buffer:ArrayBuffer,{bytes,columns,shared}:Omit<AtlasFile,'sha256'|'transfer'>,overview?:Uint8Array[]) {
   if(buffer.byteLength!==bytes)throw Error('Incomplete atlas')
   if(shared?.length){
     if(overview?.length!==shared.length)throw Error('Missing overview geometry')

@@ -14,7 +14,8 @@ import { strain } from '../../src/viewer/muscle/contraction.ts'
 import { posture,posePoint } from '../../src/viewer/muscle/joints.ts'
 import { capillaryBed } from '../../src/viewer/muscle/fibre.ts'
 import { circulation } from '../../src/viewer/muscle/bed.ts'
-import { contract,muscleSample } from '../../src/viewer/muscle/index.ts'
+import { contract } from '../../src/viewer/muscle/index.ts'
+import { muscleSample } from '../../src/viewer/muscle/lens.ts'
 import { splitLimb } from '../../src/simulation/limb.ts'
 
 const unpack=(name:string)=>Uint8Array.from(gunzipSync(readFileSync('assets/'+name+'.bin.gz'))).buffer

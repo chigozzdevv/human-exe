@@ -7,6 +7,8 @@ import { session } from '#player'
 import { unpack } from '../src/viewer/geometry.ts'
 import { orient } from '../src/viewer/camera.ts'
 import assets from '../assets/geometry.json' with { type: 'json' }
+import atlas from '../assets/atlas.json' with { type: 'json' }
+import interiors from '../assets/interiors.json' with { type: 'json' }
 import datasets from '../assets/datasets.json' with { type: 'json' }
 
 const coffee = directed('coffee')
@@ -36,7 +38,19 @@ console.log('100,000 reverse/random seeks + two runs + camera, median of 9:', ti
 console.log('HTML:', statSync('dist/index.html').size, 'bytes')
 const scripts = readdirSync('dist/assets').filter(file => file.endsWith('.js'))
 const total = (files: string[], suffix = '') => files.reduce((sum, file) => sum + statSync('dist/assets/' + file + suffix).size, 0)
-console.log('JavaScript including workers:', total(scripts), 'bytes, gzip', total(scripts, '.gz'), 'Brotli', total(scripts, '.br'))
+const html = readFileSync('dist/index.html', 'utf8')
+const entry = scripts.filter(file => html.includes('"/assets/' + file + '"'))
+function report(label: string, files: string[]) {
+  console.log(label, files.length, 'files,', total(files), 'bytes, gzip', total(files, '.gz'), 'Brotli', total(files, '.br'))
+}
+report('Entry JavaScript', entry)
+report('All JavaScript including workers', scripts)
+console.log('Largest JavaScript chunk', Math.max(...scripts.map(file => total([file]))), 'bytes')
+for (const body of ['female', 'male'] as const) {
+  const first = atlas[`overview-${body}`].transfer + interiors.tract.transfer
+  console.log(body, 'opening geometry', first, 'bytes, additional detail', atlas[`anatomy-${body}`].transfer,
+    'bytes, optional muscle layers', atlas[`layers-overview-${body}`].transfer, 'and', atlas[`layers-anatomy-${body}`].transfer, 'bytes')
+}
 const events = Object.entries(datasets.groups).filter(([id]) => id.startsWith('event-'))
 const bytes = events.map(([, hashes]) => total(hashes.map(hash => 'data-' + hash + '.json'), '.gz')).sort((a, b) => a - b)
 console.log('Cold event data, gzip bytes:', 'median', bytes[Math.floor(bytes.length / 2)], 'largest', bytes.at(-1))

@@ -2,6 +2,7 @@ import {
   BufferGeometry,Float32BufferAttribute,Group,Mesh,Vector3,
 } from 'three'
 import {boundaries,cuff,geometry,type Surface} from '../flow/collar.ts'
+import {surfaceNormals} from '../normals.ts'
 import {taper} from './connection.ts'
 import {basal,lumen} from './capsule.ts'
 import {unit,reach,type Site} from './site.ts'
@@ -145,6 +146,6 @@ export function conduit(site:BranchSite,kind:Kind){
   g.setIndex(faces)
   g.setAttribute('position',new Float32BufferAttribute(points,3))
   g.setAttribute('radial',new Float32BufferAttribute(radial,3))
-  g.computeVertexNormals()
+  surfaceNormals(g)
   return g
 }

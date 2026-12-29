@@ -58,6 +58,32 @@ const shared: Transfers = new Map()
 const pending = new WeakMap<AbortSignal, Transfers>()
 const queue: (() => void)[] = []
 let active = 0
+let bandwidth = 0
+let sampling: { start: number, bytes: number, active: number } | undefined
+
+export function connection() {
+  const network = typeof navigator === 'undefined' ? undefined :
+    (navigator as Navigator & { connection?: { saveData?: boolean, effectiveType?: string, downlink?: number } }).connection
+  const limited = !!(network?.saveData || network?.effectiveType?.includes('2g'))
+  const estimate = network?.downlink && network.downlink > 0 ? network.downlink * 125000 : 3000000
+  return { limited, bytesPerSecond: bandwidth || estimate }
+}
+
+// Measure overlapping downloads together so parallel requests do not look like a slower link.
+function measure(path: string) {
+  if (!path.startsWith('/models/')) return
+  const batch = sampling ??= { start: performance.now(), bytes: 0, active: 0 }
+  batch.active++
+  return (bytes: number) => {
+    batch.bytes += bytes
+    if (--batch.active) return
+    sampling = undefined
+    const seconds = (performance.now() - batch.start) / 1000
+    if (batch.bytes < 256000 || seconds <= .02) return
+    const speed = batch.bytes / seconds
+    bandwidth = bandwidth ? .6 * bandwidth + .4 * speed : speed
+  }
+}
 
 async function transfer(path: string, sha256: string, base: string | null, owner?: AbortSignal) {
   owner?.throwIfAborted()
@@ -75,9 +101,14 @@ async function transfer(path: string, sha256: string, base: string | null, owner
     queue.push(start)
     owner?.addEventListener('abort', cancel, { once: true })
   })
+  const sample = measure(path)
+  let size = 0
   try {
-    return await verified(path, sha256, base, owner)
+    const bytes = await verified(path, sha256, base, owner)
+    size = bytes.length
+    return bytes
   } finally {
+    sample?.(size)
     const next = queue.shift()
     if (next) next()
     else active--

@@ -12,7 +12,7 @@ export function prepareRun(plan?:Plan) {
   if(preview?.key!==key)preview={key,player:session(resolve(plan.event,plan.selection),plan)}
   const {player}=preview
   const frame=player.current()
-  return {frame,tracer:player.event.journey?.sample(frame),observation:player.event.depiction?.sample(frame)}
+  return {player,frame,tracer:player.event.journey?.sample(frame),observation:player.event.depiction?.sample(frame)}
 }
 
 export function openRun(plan:Plan,saved?:Snapshot){

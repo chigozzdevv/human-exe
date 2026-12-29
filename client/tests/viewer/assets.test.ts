@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { loadDataset, loadPack } from '../../src/config.ts'
+import { connection, loadDataset, loadPack } from '../../src/config.ts'
 
 test('event data uses the app origin, shares transfers and rejects a corrupt response before retry', async t => {
   const text = JSON.stringify({ recordings: { sample: [1.25, 3.75] } })
@@ -136,4 +136,25 @@ test('changing reference cancels its active and queued packs without retrying or
     streams.get(name)!.close()
   }
   assert.deepEqual(await Promise.all([shared,selected]),[bytes,bytes])
+})
+
+test('parallel anatomy transfers contribute to the same bandwidth estimate', async t => {
+  const bytes = new Uint8Array(300_000)
+  const hash = createHash('sha256').update(bytes).digest('hex')
+  let now = 0
+  const original = connection().bytesPerSecond
+  t.mock.method(performance, 'now', () => now)
+  const downloads = [Promise.withResolvers<Response>(), Promise.withResolvers<Response>()]
+  let next = 0
+  t.mock.method(globalThis, 'fetch', () => downloads[next++].promise)
+  const first = loadPack('first', hash, null)
+  const second = loadPack('second', hash, null)
+  now = 450
+  downloads[0].resolve(new Response(bytes))
+  await first
+  assert.equal(connection().bytesPerSecond, original)
+  now = 600
+  downloads[1].resolve(new Response(bytes))
+  await second
+  assert.equal(connection().bytesPerSecond, 1_000_000)
 })

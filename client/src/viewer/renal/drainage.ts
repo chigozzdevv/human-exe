@@ -83,7 +83,7 @@ function renalLayer(name:string,layer:number){
   return layer===5||layer===6?start+channel.vessel:-1
 }
 
-export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
+export async function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer,pause?:()=>Promise<void>) {
   const scene=new Scene()
   const tissue=parenchyma(scan)
   scene.add(tissue.mesh)
@@ -203,6 +203,7 @@ export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
   }
   add(renal.urethra,'urethra',3,0xd78576,.57)
   for(const s of renal.sides) {
+    await pause?.()
     for(const [part,layer,color,film] of [
       ['inlet',6,0xd3443d,.76],['outlet',6,0xb8323f,.78],
       ['capillaries',6,0xb32c35,.86],['podocytes',7,0xd79670,.73],['tubule',8,0xecac79,.35],
@@ -210,8 +211,11 @@ export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
       const shell=renal.filter.get(part)!.geometry.clone().applyMatrix4(s.world)
       add(shell,part+'_'+s.code,layer,color,film)
     }
+    await pause?.()
     add(conduit(s,'inlet'),'vessel_inlet_'+s.code,5,0xc33a36,.94)
+    await pause?.()
     add(conduit(s,'outlet'),'vessel_outlet_'+s.code,5,0x9f3443,.89)
+    await pause?.()
     add(conduit(s,'tubule'),'tubule_'+s.code,5,0xefbb78,.97)
   }
   const p=new Vector3()

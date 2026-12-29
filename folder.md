@@ -250,6 +250,7 @@ Human.exe/
 │   │   ├── serve.ts
 │   │   ├── sites.ts
 │   │   ├── subdivide.ts
+│   │   ├── surfaces.ts
 │   │   ├── tract.ts
 │   │   ├── urinary.ts
 │   │   ├── verify.ts
@@ -389,6 +390,7 @@ Human.exe/
 │   │   │   │   ├── blend.ts
 │   │   │   │   ├── camera.ts
 │   │   │   │   ├── catalog.ts
+│   │   │   │   ├── decode.ts
 │   │   │   │   ├── focus.ts
 │   │   │   │   ├── index.ts
 │   │   │   │   ├── journey.ts
@@ -403,8 +405,10 @@ Human.exe/
 │   │   │   │   ├── resolution.ts
 │   │   │   │   ├── restore.ts
 │   │   │   │   ├── state.ts
+│   │   │   │   ├── stream.ts
 │   │   │   │   ├── surface.glsl
-│   │   │   │   └── tissue.ts
+│   │   │   │   ├── tissue.ts
+│   │   │   │   └── worker.ts
 │   │   │   ├── chest/
 │   │   │   │   ├── acini.ts
 │   │   │   │   ├── aerosol.ts
@@ -612,6 +616,7 @@ Human.exe/
 │   │   │   │   ├── index.ts
 │   │   │   │   ├── joints.ts
 │   │   │   │   ├── layers.ts
+│   │   │   │   ├── lens.ts
 │   │   │   │   ├── lumen.ts
 │   │   │   │   ├── resistance.ts
 │   │   │   │   ├── sheath.ts
@@ -752,6 +757,7 @@ Human.exe/
 │   │       ├── rims.ts
 │   │       ├── sites.test.ts
 │   │       ├── skin.test.ts
+│   │       ├── stream.test.ts
 │   │       ├── stride.test.ts
 │   │       ├── transport.test.ts
 │   │       ├── vessels.test.ts

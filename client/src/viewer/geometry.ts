@@ -1,4 +1,5 @@
 import { config, loadPack } from '../config.ts'
+import { inflate } from './atlas/restore.ts'
 import { archive } from '#data'
 import type { Material } from 'three'
 import { BufferGeometry, BufferAttribute, Group, Mesh } from 'three'
@@ -15,7 +16,7 @@ interface Layer {
   index: number
   delta: number | null
 }
-export const geometryPacks: Record<string, { bytes: number, sha256: string, layers: Layer[] }> = manifest
+export const geometryPacks: Record<string, { bytes: number, transfer: number, sha256: string, layers: Layer[] }> = manifest
 export interface MeshGroup<T extends Material> extends Group {
   children: Mesh<BufferGeometry, T>[]
 }
@@ -37,13 +38,8 @@ export async function loadGeometry(id: string, signal?: AbortSignal) {
   return unpack(id, packed)
 }
 
-export function inflate(packed: Uint8Array<ArrayBuffer>) {
-  const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
-  return new Response(stream).arrayBuffer()
-}
-
 export async function unpack(id: string, packed: Uint8Array<ArrayBuffer>) {
-  const buffer = await inflate(packed)
+  const buffer = await inflate(new Blob([packed]))
   const { bytes, layers } = geometryPacks[id]
   if (buffer.byteLength !== bytes) throw Error('Incomplete geometry for ' + id)
   return layers.map(layer => {

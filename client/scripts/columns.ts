@@ -2,9 +2,10 @@ import { gzipSync,gunzipSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
 import { restore,retain } from '../src/viewer/atlas/restore.ts'
 
+type Block = { buffer:number, byteOffset?:number, byteLength:number }
 interface Layout {
   accessors:{bufferView?:number,count:number,type:string,componentType:number,byteOffset?:number}[]
-  bufferViews:{buffer:number,byteOffset?:number,byteLength:number,byteStride?:number,extensions?:unknown}[]
+  bufferViews:(Block & {byteStride?:number,extensions?:{EXT_meshopt_compression?:Block}})[]
 }
 
 function ranges(source:Buffer) {
@@ -26,7 +27,8 @@ function sharedViews(source:Buffer,overview:Buffer) {
   function views(data:Buffer) {
     const end=20+data.readUInt32LE(12)
     const {bufferViews}:Layout=JSON.parse(data.toString('utf8',20,end))
-    return bufferViews.flatMap(({buffer,byteOffset=0,byteLength:size})=>{
+    return bufferViews.flatMap(view=>{
+      const {buffer,byteOffset=0,byteLength:size}=view.extensions?.EXT_meshopt_compression??view
       const offset=end+8+byteOffset
       if(buffer!==0||size<512||offset+size>data.length)return []
       const block=data.subarray(offset,offset+size)

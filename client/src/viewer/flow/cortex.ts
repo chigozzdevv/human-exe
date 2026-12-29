@@ -3,11 +3,10 @@ import { BufferAttribute, CatmullRomCurve3, Vector3, type Mesh } from 'three'
 export const cellSurface = Object.freeze(new Vector3(1.588541,7.203126,-9.930132))
 export const capillary = Object.freeze(new Vector3(8.104167,13.5625,1.041667))
 
-type Segment = [number,number,number,number]
-
-function clearance(section:Segment[],x:number,y:number) {
+function clearance(section:number[],x:number,y:number) {
   let inside=false,nearest=Infinity
-  for(const [a,b,c,d] of section) {
+  for(let i=0;i<section.length;i+=4) {
+    const a=section[i],b=section[i+1],c=section[i+2],d=section[i+3]
     if((b>y)!==(d>y) && x<(c-a)*(y-b)/(d-b)+a) inside=!inside
     const dx=c-a,dy=d-b
     const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)))
@@ -17,7 +16,7 @@ function clearance(section:Segment[],x:number,y:number) {
 }
 
 // Fit the centre of each cross-section to the open space inside the segmented wall.
-function disk(section:Segment[],previous:Vector3,h:number) {
+function disk(section:number[],previous:Vector3,h:number) {
   const v=previous.clone()
   let score=-Infinity,radius=0
   for(const step of [1,.25,.0625]) {
@@ -64,7 +63,8 @@ export function fitCapillary(mesh:Mesh,routes:ReturnType<typeof tissuePath>[]=[]
   const x=new Vector3().crossVectors(y,z)
   const {position}=mesh.geometry.attributes
   const index=mesh.geometry.index!.array
-  const parent=Uint32Array.from({length:position.count},(_,i)=>i)
+  const parent=new Uint32Array(position.count)
+  for(let i=0;i<parent.length;i++)parent[i]=i
   function root(i:number) {
     while(i!==parent[i]) {parent[i]=parent[parent[i]];i=parent[i]}
     return i
@@ -83,20 +83,21 @@ export function fitCapillary(mesh:Mesh,routes:ReturnType<typeof tissuePath>[]=[]
     }
   }
   if(target<0) throw Error('Missing H01 exchange site')
-  const points=new Map<number,Vector3>()
+  const points=new Array<Vector3 | undefined>(position.count)
+  const bed=new Uint8Array(position.count)
   for(let i=0;i<position.count;i++) if(root(i)===target) {
     p.fromBufferAttribute(position,i).applyMatrix4(mesh.matrixWorld).sub(capillary)
-    points.set(i,new Vector3(x.dot(p),y.dot(p),z.dot(p)))
+    points[i]=new Vector3(x.dot(p),y.dot(p),z.dot(p))
+    bed[i]=1
   }
-  const bed=new Uint8Array(position.count)
-  for(const id of points.keys())bed[id]=1
   mesh.geometry.setAttribute('bed',new BufferAttribute(bed,1))
-  const sections=Array.from({length:81},():Segment[]=>[])
+  // Keep segment endpoints contiguous for the repeated wall and clearance queries.
+  const sections=Array.from({length:81},():number[]=>[])
   const u=new Vector3(),v=new Vector3()
   for(let i=0;i<index.length;i+=3) {
-    const a=points.get(index[i])
+    const a=points[index[i]]
     if(!a) continue
-    const b=points.get(index[i+1])!,c=points.get(index[i+2])!
+    const b=points[index[i+1]]!,c=points[index[i+2]]!
     const [lo,mid,hi]=[a,b,c].sort((a,b)=>a.z-b.z)
     const first=Math.max(0,Math.floor(2*lo.z)+41),end=Math.min(80,Math.floor(2*hi.z)+40)
     for(let j=first;j<=end;j++) {
@@ -104,7 +105,7 @@ export function fitCapillary(mesh:Mesh,routes:ReturnType<typeof tissuePath>[]=[]
       u.lerpVectors(lo,hi,(h-lo.z)/(hi.z-lo.z))
       if(h<=mid.z) v.lerpVectors(lo,mid,(h-lo.z)/(mid.z-lo.z))
       else v.lerpVectors(mid,hi,(h-mid.z)/(hi.z-mid.z))
-      sections[j].push([u.x,u.y,v.x,v.y])
+      sections[j].push(u.x,u.y,v.x,v.y)
     }
   }
   const rings=sections.map(()=>({v:new Vector3(),radius:0}))
@@ -122,8 +123,9 @@ export function fitCapillary(mesh:Mesh,routes:ReturnType<typeof tissuePath>[]=[]
     const {v}=rings[i]
     const dx=Math.cos(angle),dy=Math.sin(angle)
     let radius=Infinity
-    for(const [a,b,c,d] of sections[i]){
-      const u=c-a,w=d-b
+    const section=sections[i]
+    for(let j=0;j<section.length;j+=4){
+      const a=section[j],b=section[j+1],u=section[j+2]-a,w=section[j+3]-b
       const cross=dx*w-dy*u
       if(Math.abs(cross)<1e-13)continue
       const f=((a-v.x)*dy-(b-v.y)*dx)/cross

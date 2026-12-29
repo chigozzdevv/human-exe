@@ -1,5 +1,6 @@
 import { Vector3, type WebGLRenderer, type WebGLRenderTarget } from 'three'
-import type { Body, Frame } from '#player'
+import type { Body, Frame, Player } from '#player'
+import { connection } from '../../config.ts'
 import type { Transport } from '../../simulation/transport.ts'
 import type { Observation } from '../../simulation/activity.ts'
 import { liverSection } from '../liver/reticulum.ts'
@@ -10,8 +11,8 @@ import { captureLigand,type Projection } from '../molecular/isolation.ts'
 import type { Snapshot } from '../molecular/inspection.ts'
 import { transitions } from './rejoin.ts'
 import { specimenFocus } from '../molecular/solution.ts'
-import { molecularView } from '../molecular/index.ts'
-import { microscope } from '../micro/index.ts'
+import type { molecularView } from '../molecular/index.ts'
+import type { microscope } from '../micro/index.ts'
 import { cranial, detail as magnification, medicinePose, neuralPose, weights } from '../medicine/camera.ts'
 import { resistanceVisit } from '../muscle/resistance.ts'
 import { circuitLight,circuitPose,plasmaAxis,plasmaPose } from '../medicine/circuit.ts'
@@ -24,8 +25,8 @@ import { adiposePose,adiposeView } from '../skin/adipose.ts'
 import { surfaceFit,skinPose,windowAtSkin } from '../skin/fit.ts'
 import { neuralView,peripheral } from '../neural/index.ts'
 import { posture } from '../muscle/joints.ts'
-import { locomotion, muscleSample, muscleWindow, approachMuscle } from '../muscle/index.ts'
-import { decodeMuscle } from '../muscle/fit.ts'
+import type { locomotion } from '../muscle/index.ts'
+import { muscleSample, muscleWindow, approachMuscle } from '../muscle/lens.ts'
 import { aerosolSample } from '../chest/aerosol.ts'
 import { breathing, chestPose, airWindow,cellAngle } from '../chest/index.ts'
 import { decodeChest, installChest, pulmonaryFrame, pulmonaryPart } from '../chest/fit.ts'
@@ -36,35 +37,38 @@ import { tracerField } from '../flow/tracer.ts'
 import { gestures, type Point } from '../gestures.ts'
 import { arteriole } from '../flow/arteriole.ts'
 import { ventricles } from '../flow/ventricles.ts'
-import { cerebral, cortexLayer } from '../flow/cerebral.ts'
+import { cerebral, cerebralStages, cortexLayer } from '../flow/cerebral.ts'
 import { streams } from '../flow/streams.ts'
 import { vitals } from '../../simulation/vitals.ts'
 import { digestiveScene, reveal } from '../gut/index.ts'
-import { decodeNode } from '../lymph/fit.ts'
-import { lymphatic } from '../lymph/index.ts'
+import type { lymphatic } from '../lymph/index.ts'
 import { windowAt } from '../pelvis/axis.ts'
 import { localPerfusion } from '../pelvis/vessels.ts'
 import { localView } from '../pelvis/fit.ts'
 import { drainage, filtrationFlow, renalView, urinaryPart } from '../renal/drainage.ts'
 import { renalVisit } from '../renal/visit.ts'
-import { glomerulus,renalWindow } from '../renal/tuft.ts'
+import type { glomerulus } from '../renal/tuft.ts'
+import { renalWindow } from '../renal/lens.ts'
 import { onAtlas,renalSite,sampleSite } from '../molecular/sampling.ts'
 import { decodeRenal } from '../renal/fit.ts'
 import { cardiacOrigin,respiratoryPose } from '../heart/motion.ts'
 import { cardiacScene } from '../heart/index.ts'
 import { decodeHeart, epicardium, type Heart } from '../heart/surface.ts'
-import { type Anatomy, loadAtlas, packBuffer } from './assets.ts'
+import { type Anatomy, installMuscles, loadAtlas, packBuffer, transferSize } from './assets.ts'
+import { stream } from './stream.ts'
 import { orbit, type Navigation } from './camera.ts'
 import { resolution } from './resolution.ts'
-import { warmup } from './prime.ts'
+import { afterFrame, warmup, yieldTask } from './prime.ts'
 import { compositor } from './render.ts'
-import { cranialExposure } from './layers.ts'
+import { cranialExposure, showMuscles } from './layers.ts'
 import { cranialExit, tourDepth, depthOf, ease, journey, registerHead, stops, visibleStop } from './journey.ts'
 import { withdrawal } from '../flow/descent.ts'
 import { guided, passage, pocketDepth } from './passage.ts'
 import { home, retreat, selectSystem, setView, toDepth, useAtlas, view, type View } from './state.ts'
 
 type ScaleIndex = 0 | 1 | 5
+type Preview = Snapshot & { player: Player }
+const warming = (id: string) => /^(opening|flow|playback|tour)-/.test(id)
 export function createAtlas(renderer: WebGLRenderer) {
   const canvas = renderer.domElement
   const render = compositor(renderer)
@@ -74,8 +78,8 @@ export function createAtlas(renderer: WebGLRenderer) {
   const breathingMotion=respiratoryPose()
   const field=tracerField(renderer)
   const blood = streams(render.inner)
-  const slides=microscope(renderer)
-  const molecules=molecularView()
+  let slides: ReturnType<typeof microscope>
+  let molecules: ReturnType<typeof molecularView>
   const travel=transitions()
   function syncReturn(){
     if(view().rejoining!==travel.holding)setView({rejoining:travel.holding})
@@ -85,7 +89,7 @@ export function createAtlas(renderer: WebGLRenderer) {
   const cache = new Map<string,Anatomy>()
   const required=new Set<string>()
   let reference=new AbortController()
-  const pending = new Set<string>(), failed = new Set<string>()
+  const pending = new Set<string>(), failed = new Set<string>(), deferred = new Set<string>()
   let active = false, disposed = false
   let body: Body = 'female'
   let elapsed = 0, last = 0, raf = 0, dismiss = 0
@@ -111,14 +115,18 @@ export function createAtlas(renderer: WebGLRenderer) {
   let hepatocyte=false
   let tuft:Awaited<ReturnType<typeof glomerulus>>|undefined
   let lymph:ReturnType<typeof lymphatic>|undefined
-  let urine:ReturnType<typeof drainage>|undefined
+  let urine:Awaited<ReturnType<typeof drainage>>|undefined
   let chambers: Heart | undefined
   let pump: ReturnType<typeof cardiacScene> | undefined
   let tracer: Transport | undefined
   let primed:Anatomy|undefined
+  let opened:Anatomy|undefined
+  let circulated:Anatomy|undefined
   let staged:{atlas:Anatomy,run:Frame['run']}|undefined
   let film: Frame | undefined
-  let forecast:Snapshot|undefined
+  let forecast:Preview|undefined
+  let player:Player|undefined
+  let openingSpeed: number | undefined
   let activePlace:string|undefined
   let returning = false
   const portraits = new Map<ScaleIndex,View>()
@@ -136,7 +144,7 @@ export function createAtlas(renderer: WebGLRenderer) {
     return false
   }
   function needed(id: string) {
-    if(film && required.has(id))return true
+    if (required.has(id)) return true
     if (id==='chambers') return view().focus==='heart' || film?.view==='blood'
     return id === 'overview-'+body || id==='brain' && Math.max(flight.position,flight.goal)>=1 ||
       id==='cortical' && Math.max(flight.position,flight.goal)>=5
@@ -151,14 +159,18 @@ export function createAtlas(renderer: WebGLRenderer) {
   async function request(id: string,guess?:Snapshot,needs=required) {
     const scene=guess?.frame??film
     const reading=guess?guess.observation:observation
-    const warming=id.startsWith('tour-')||id.startsWith('playback-')
-    if(warming&&(!scene||!get(0)||Array.from(needs).some(key=>pending.has(key)||failed.has(key))))return
+    if (deferred.has(id) && (guess || !needed(id))) return
+    if(warming(id)&&(!scene||!get(0)||Array.from(needs).some(key=>pending.has(key)||failed.has(key))))return
+    if(id.startsWith('opening-') && opened===get(0))return
+    if(id.startsWith('flow-') && (!chambers || !respiration || circulated===get(0)))return
     if(id.startsWith('playback-')&&(!reading||staged?.run===scene?.run&&staged?.atlas===get(0)))return
     if(id.startsWith('tour-')&&(!get(1)||!get(5)||!cache.has('anatomy-'+body)||primed===get(0)))return
     if(id.startsWith('anatomy-')&&!get(0))return
-    if(id==='hepatocyte'&&hepatocyte)return
+    if (id === 'optics' && slides) return
+    if(id==='hepatocyte'&&(hepatocyte || !slides))return
     if(id==='glomerulus' && tuft) return
-    if(id.startsWith('muscle-') && (locomotor || !get(0)))return
+    if(id.startsWith('layers-') && cache.get(id.slice(7))?.muscles !== false)return
+    if(id.startsWith('muscle-') && (locomotor || !get(0)?.muscles))return
     if(id.startsWith('chest-') && (respiration || !get(0))) return
     if(id.startsWith('lymph-') && (lymph || !get(0)?.digestive))return
     if(id.startsWith('renal-') && (urine || !get(0))) return
@@ -166,7 +178,49 @@ export function createAtlas(renderer: WebGLRenderer) {
     pending.add(id)
     const owner=id.includes('-')?reference.signal:undefined
     const stale=()=>disposed||!!owner?.aborted
+    const background = () => !!film?.playing && !buffering() && !needed(id)
+    const pause = () => background() ? afterFrame() : yieldTask()
     try {
+      if (id === 'optics') {
+        const [tissue, chemistry] = await Promise.all([import('../micro/index.ts'), import('../molecular/index.ts')])
+        if (stale()) return
+        slides = tissue.microscope(renderer)
+        molecules = chemistry.molecularView()
+        return
+      }
+      if (id.startsWith('opening-')) {
+        const a = get(0)!
+        const valid = () => !stale() && active && (film ?? forecast?.frame)?.run === scene!.run && get(0) === a
+        if (await warmup(renderer,cameras[0].camera,valid,[
+          ['both',()=>slides.villus(a)],
+          ['display',()=>digest(a)],
+          ['display',()=>({scene:digest(a).surface})],
+          ['linear',()=>slides.hepatic(a).prepare((guess?.tracer??tracer)?.enzyme)],
+          ['linear',slides.product],
+          ['linear',()=>tuft],
+          ['linear',()=>({scene:render.panel})],
+          ['display',crossing.prepare],
+        ])) opened = a
+        return
+      }
+      if (id.startsWith('flow-')) {
+        const a = get(0)!
+        const valid = () => !stale() && active && (film ?? forecast?.frame)?.run === scene!.run && get(0) === a
+        if (await warmup(renderer,cameras[0].camera,valid,[
+          ['both',()=>respiration],
+          ['display',()=>respiration&&{scene:respiration.detail()}],
+          ['display',()=>heart(a)],
+          ['linear',()=>pump?.wall&&{scene:pump.wall}],
+          ['linear',()=>a.vessels?.fluid.material===blood.material?{scene:a.vessels.fluid}:undefined],
+        ],background)) circulated = a
+        return
+      }
+      if (id.startsWith('layers-')) {
+        const atlas = cache.get(id.slice(7))!
+        const bytes = await packBuffer(id, owner, atlas)
+        if (!stale()) await installMuscles(atlas, bytes, owner)
+        return
+      }
       if(id.startsWith('playback-')&&reading){
         const a=get(0)!,run=scene!.run
         const valid=()=>!stale()&&active&&(film??forecast?.frame)?.run===run&&get(0)===a
@@ -208,12 +262,20 @@ export function createAtlas(renderer: WebGLRenderer) {
       if(id.startsWith('tour-')) {
         const a=get(0)!,brain=get(1)!,cortex=get(5)!
         const valid=()=>!stale()&&active&&(film??forecast?.frame)?.run===scene!.run&&get(0)===a
+        const stages = cerebralStages(a, brain, cortex.capillary, cortex.cortex?.volume)
+        while (head?.network !== a.vessels || head?.sampled !== cortex.capillary) {
+          if (!valid()) return
+          const step = stages.next()
+          if (step.done) {
+            head?.dispose()
+            head = step.value
+            break
+          }
+          await pause()
+        }
         const complete=await warmup(renderer,cameras[0].camera,valid,[
-          ['both',()=>slides.villus(a)],
-          ['linear',()=>slides.hepatic(a).prepare((guess?.tracer??tracer)?.enzyme)],
           ['linear',()=>slides.cerebral(cortex)],
           ['linear',()=>pocket??=receptor(renderer)],
-          ['linear',slides.product],
           ['both',()=>{
             const bed=cerebralBed(a,brain,cortex)
             detail?.mount(bed,cortex.cortex)
@@ -221,23 +283,12 @@ export function createAtlas(renderer: WebGLRenderer) {
           }],
           ['both',()=>detail],
           ['both',()=>detail?.optics.prepare(renderer)],
-          ['display',()=>a.digestive?digest(a):undefined],
-          ['display',()=>alimentary&&{scene:alimentary.surface}],
-          ['both',()=>respiration],
-          ['display',()=>respiration&&{scene:respiration.detail()}],
-          ['display',()=>chambers?heart(a):undefined],
-          ['linear',()=>pump?.wall&&{scene:pump.wall}],
-          ['display',()=>urine],
-          ['linear',()=>tuft],
-          ['linear',()=>({scene:render.panel})],
-          ['display',crossing.prepare],
-          ['linear',()=>a.vessels?.fluid.material===blood.material?{scene:a.vessels.fluid}:undefined],
-        ])
+        ],background)
         if(complete)primed=a
         return
       }
       if(id.startsWith('muscle-')) {
-        const buffer=await packBuffer(id,owner)
+        const [buffer, { decodeMuscle, locomotion }] = await Promise.all([packBuffer(id,owner), import('../muscle/index.ts')])
         if(stale() || !get(0))return
         const model=await decodeMuscle(buffer,get(0)!)
         if(stale())return model.dispose()
@@ -262,14 +313,16 @@ export function createAtlas(renderer: WebGLRenderer) {
         return
       }
       if(id==='glomerulus') {
-        const model=await glomerulus(await packBuffer(id))
+        const [buffer, { glomerulus }] = await Promise.all([packBuffer(id), import('../renal/tuft.ts')])
+        if (disposed) return
+        const model=await glomerulus(buffer)
         if(disposed) return model.dispose()
         tuft=model
         urine?.fit(model)
         return
       }
       if(id.startsWith('lymph-')) {
-        const buffer=await packBuffer(id,owner)
+        const [buffer, { decodeNode, lymphatic }] = await Promise.all([packBuffer(id,owner), import('../lymph/index.ts')])
         if(stale()||!get(0)?.digestive)return
         const model=await decodeNode(buffer,get(0)!)
         if(stale())return model.dispose()
@@ -280,10 +333,14 @@ export function createAtlas(renderer: WebGLRenderer) {
         const a=get(0)!
         const [buffer,scan]=await Promise.all([packBuffer(id,owner),packBuffer('kidney')])
         if(stale()) return
-        const model=await decodeRenal(buffer,a.parts,a.vessels!)
+        const model=await decodeRenal(buffer,a.parts,a.vessels!,pause)
+        if (background()) await afterFrame()
         if(stale()) return model.dispose()
-        urine=drainage(model,breathingMotion,scan)
-        if(tuft)urine.fit(tuft)
+        const drainageModel = await drainage(model,breathingMotion,scan,pause)
+        if (tuft && background()) await afterFrame()
+        if (stale()) return drainageModel.dispose()
+        if (tuft) drainageModel.fit(tuft)
+        urine = drainageModel
         return
       }
       if(id==='chambers') {
@@ -291,7 +348,7 @@ export function createAtlas(renderer: WebGLRenderer) {
           packBuffer(id),
           packBuffer('myocardium').then(epicardium).catch(e=>{console.warn('Detailed muscle wall unavailable',e);return undefined}),
         ])
-        const decoded=await decodeHeart(source,wall)
+        const decoded=await decodeHeart(source,wall,pause)
         if(disposed) return decoded.dispose()
         chambers=decoded
         return
@@ -301,13 +358,13 @@ export function createAtlas(renderer: WebGLRenderer) {
       cache.set(id,found)
       if(found.scale==='body') {
         if(respiration) installChest(found,respiration.chest)
-        else void request('chest-'+body)
       }
       if (active && id==='overview-'+body) setView({ loading:false, error:'' })
     } catch (error) {
       if(stale())return
-      if(guess&&!needed(id)){
-        if(forecast===guess)forecast=undefined
+      if (!needed(id)) {
+        deferred.add(id)
+        if (guess && forecast === guess) forecast = undefined
         return
       }
       failed.add(id)
@@ -317,7 +374,10 @@ export function createAtlas(renderer: WebGLRenderer) {
       if(!stale())pending.delete(id)
       if(active&&!stale()){
         if(film)prepare(observation?0:5)
-        else if(forecast)prepare(0,forecast)
+        else {
+          prepare(depthOf(view()))
+          if(forecast)prepare(0,forecast)
+        }
       }
       schedule()
     }
@@ -343,14 +403,14 @@ export function createAtlas(renderer: WebGLRenderer) {
   function ready(n: number) {
     if (!get(0)) return false
     if (n===1) return !!get(1)
-    if (n===5) return !!get(5)
+    if (n===5) return !!get(5) && !!slides
     return true
   }
-  function anticipate(shot?:Snapshot){
+  function anticipate(shot?:Preview){
     forecast=active&&!film&&shot?.frame.body===body?shot:undefined
     if(forecast)prepare(0,forecast)
   }
-  function prepare(target: number,guess?:Snapshot) {
+  function prepare(target: number,guess?:Preview) {
     const needs=guess?new Set<string>():required
     const subject=guess?.frame??film
     const reading=guess?guess.observation:observation
@@ -361,39 +421,64 @@ export function createAtlas(renderer: WebGLRenderer) {
       void request(id,guess,needs)
     }
     include('overview-'+body)
+    if (subject || target >= 2) include('optics')
+    const atlas = get(0)
+    if (!subject && atlas && !atlas.muscles && showMuscles(atlas, view())) include('layers-' + atlas.id)
     const m=reading?.medicine
     const areas=reading?.exposure?.spec.areas
     const guided=subject&&!reading
-    if(target>0||guided||m||areas||reading?.mode==='effort'||reading?.gut||reading?.axis)include('anatomy-'+body)
-    if(subject)include('chest-'+body)
-    if((subject||view().focus==='heart')&&!chambers)include('chambers')
-    if(guided||target>0||areas?.includes('brain')||m?.targets?.includes('barrier')||reading?.axis||view().focus==='pituitary')include('brain')
-    if(guided||target>=2||areas?.includes('barrier')||m?.targets?.includes('barrier'))include('cortical')
-    if(m) {
-      if(m.effect==='diuresis')include('glomerulus')
-      if(m.effect==='block'||m.route==='muscular')include('muscle-'+body)
-      if(m.renal||m.site==='kidney'||m.site==='bladder')include('renal-'+body)
-    }
-    if(areas) {
-      if(areas.includes('kidney'))include('renal-'+body)
-      if(areas.includes('glomerulus'))include('glomerulus')
-      if(areas.some(s=>s==='joint'||s==='muscle'||s==='adipose'))include('muscle-'+body)
-    }
-    if(reading?.gut?.serving||areas?.includes('lymph'))include('lymph-'+body)
-    if(reading?.mode==='effort')include('muscle-'+body)
+    const inspecting = !subject && (view().focus || view().system === 'nerves' || view().head)
+    if(target>0||inspecting||guided||m||areas||reading?.mode==='effort'||reading?.gut||reading?.axis)include('anatomy-'+body)
+    if(!subject && view().focus==='heart')include('chambers')
+    if(!subject && pulmonaryPart(view().focus))include('chest-'+body)
+    if(!subject && (target>0||view().focus==='pituitary'))include('brain')
+    if(!subject && target>=2)include('cortical')
     const field=subject&&(subject.volume??subject.via)
     const site=field&&sampleSite({frame:subject!,observation:reading},field.key)
-    if(site?.organ.startsWith('kidney_'))include('renal-'+body)
-    if(subject&&!subject.run.track&&subject.run.field||m?.product||m?.microscope||areas?.includes('sinusoid')||
-      site&&!site.blood&&site.medium==='hepatic')include('hepatocyte')
-    if (subject && !subject.run.track && subject.run.field || reading?.filtration) include('glomerulus')
-    if (subject && !subject.run.track && subject.run.field || reading?.filtration || urinaryPart(view().focus)) include('renal-'+body)
+    const current = guess?.player ?? player
+    let ahead: string[] = []
+    if (subject && current) {
+      const network = connection()
+      if (!guess && subject.playing && subject.film === 0) {
+        openingSpeed ??= network.bytesPerSecond
+        network.bytesPerSecond = openingSpeed
+      }
+      const plan = stream(current, subject, reading, network, transferSize, !!guess)
+      plan.now.forEach(include)
+      plan.prepare.forEach(include)
+      ahead = plan.ahead
+      if ((guided && tourDepth(subject) > 0) || cranial(reading) > 0) {
+        include('brain')
+        if (plan.candidates.has('cortical')) include('cortical')
+      }
+      if (site && !site.blood && site.medium === 'cortical') { include('brain'); include('cortical') }
+      if (site && !site.blood && site.medium === 'hepatic') include('hepatocyte')
+      if ((site && !site.blood && site.medium === 'muscle') || muscleWindow(reading)?.weight) include('muscle-' + body)
+    }
+    if (site?.organ.startsWith('kidney_') || urinaryPart(view().focus) || m?.site === 'kidney' || m?.site === 'bladder') include('renal-' + body)
+    if (atlas && !atlas.muscles && needs.has('muscle-' + body) &&
+        (!needs.has('anatomy-' + body) || atlas.id === 'anatomy-' + body)) include('layers-' + atlas.id)
     if ((guided || target>=2 && (target<5 || !flight.direct)) && !detail) detail = arteriole(renderer,() =>
       active && !film && !flight.moving && flight.position>=2 && flight.position<=4 && Number.isInteger(flight.position),schedule,nav)
-    if(guided&&!subject.run.track&&subject.run.field)include('tour-'+body)
+    if(guided&&!subject.run.track&&subject.run.field){
+      include('opening-'+body)
+      if (needs.has('chambers') && needs.has('chest-' + body)) include('flow-' + body)
+      else if (chambers && respiration) void request('flow-' + body, guess, needs)
+      if (needs.has('cortical')) include('tour-'+body)
+      else if (get(1) && get(5)) void request('tour-'+body,guess,needs)
+    }
     if(subject&&reading)include('playback-'+body)
+    if (atlas && ahead.length && !Array.from(needs).some(id => !warming(id) && (pending.has(id) || failed.has(id)))) {
+      for (const id of ahead) {
+        if (pending.size >= 2 && Array.from(pending).filter(key => !warming(key)).length >= 2) break
+        if (id === 'muscle-' + body && !atlas.muscles) void request('layers-' + atlas.id, guess, needs)
+        else void request(id, guess, needs)
+      }
+    }
     if(guess)return
     const missing = Array.from(failed).some(needed)
+    const loading = !missing && (!atlas || needs.has('layers-' + atlas.id) && !film)
+    if (view().loading !== loading) setView({ loading })
     if(film && buffering() && !view().buffering)setView({buffering:true})
     if (missing && !view().error) setView({loading:false,error:'Could not load this anatomy. Retry'})
   }
@@ -469,13 +554,10 @@ export function createAtlas(renderer: WebGLRenderer) {
     } else schedule()
   })
 
-  let waitingFrame:Frame|undefined
   function draw(time: number) {
     raf = 0
-    if(film&&get(0)&&view().buffering&&buffering()){
-      if(waitingFrame?.run===film.run&&waitingFrame.body===film.body&&waitingFrame.film===film.film)return
-      waitingFrame=film
-    }else waitingFrame=undefined
+    if (!film && view().loading) return
+    if (film && (buffering() || view().error)) return
     const path=travel.sample(time,reduced.matches)
     if(!path){
       delete canvas.dataset.magnifying
@@ -610,8 +692,6 @@ export function createAtlas(renderer: WebGLRenderer) {
     const nutrients=observation?.gut?.serving
     const areas=observation?.exposure?.spec.areas
     const fat=nutrients?.fat.relative??(areas?.includes('lymph')?observation?.gut?.absorption:undefined)
-    if(fat!=null&&!lymph&&!required.has('lymph-'+body))void request('lymph-'+body)
-    if(!urine&&!required.has('renal-'+body)&&(areas?.includes('kidney')||macro?.route.destination?.organ.startsWith('kidney_')))void request('renal-'+body)
     const renalFocus=renalSite(sampleField?.site,urine?.renal)
     const samplingMuscle=sampleField&&!sampleField.site.blood&&sampleField.site.medium==='muscle'?sampleField:undefined
     if(gland&&get(0)&&(hormonal?.region.id!==get(0)!.id||hormonal.region.organ!==gland.organ)) {
@@ -656,7 +736,6 @@ export function createAtlas(renderer: WebGLRenderer) {
     const stance=posture(body,observation?.vital.stride)
     const recruitment=samplingMuscle?ease(samplingMuscle.focus,0,.31):tissue?.muscle
     const effort=auto && (recruitment?{weight:recruitment,arm:false,phase:-.61,knee:0}:muscleWindow(observation))
-    if(effort && !locomotor)void request('muscle-'+body)
     const ratio=display.ratio(w,h,devicePixelRatio,dt,!!auto?.playing,animate,traveling)
     if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio)||renderer.getPixelRatio()!==ratio)
       renderer.setDrawingBufferSize(w,h,ratio)
@@ -675,7 +754,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       }
       return
     }
-    if(!movement)molecules.solution.release()
+    if(!movement)molecules?.solution.release()
     if(pump && pump.network!==get(0)?.vessels){
       pump.dispose()
       pump=undefined
@@ -698,10 +777,10 @@ export function createAtlas(renderer: WebGLRenderer) {
       const frame = control.step(a,reduced.matches?1:1-Math.exp(-Math.max(dt,.016)*12),promptSpace,current)
       animating ||= frame.unsettled
       if (n===0 && (current.focus || current.system==='nerves' || frame.zoom>1.55)) void request('anatomy-'+body)
-      if (n===0 && frame.zoom>1.8) void request('brain')
-      if (n===1) void request('cortical')
+      if (!auto && n===0 && frame.zoom>1.8 && current.head) void request('brain')
+      if (!auto && n===1 && !connection().limited) void request('cortical')
       if(n===0 && urinaryPart(current.focus)) void request('renal-'+body)
-      if(n===0 && !respiration) void request('chest-'+body)
+      if(!auto && n===0 && !respiration && (pulmonaryPart(current.focus) || frame.zoom>1.8 || !connection().limited)) void request('chest-'+body)
       if(macro&&n===0){
         const base=crossingPose(a,frame.framing,w/h,macro.route,macro.t,stance,breathingMotion)
         if(skin?.kind==='adipose'&&cuticle){
@@ -834,6 +913,7 @@ export function createAtlas(renderer: WebGLRenderer) {
         ease(transfer.hepatic,.018,.093)*(1-ease(transfer.hepatic,.778,.836)):n===0&&action&&tissue?tissue.hepatic:0
       const opening=hepatic?{organ:'liver',weight:hepatic}:undefined
       const skull=n===0&&!opening?cranialExposure(surface,depth,camera,a.bounds.get('brain')):0
+      if (!auto && skull > .05 && !get(1) && !connection().limited) void request('brain')
       const layer=skull?{organ:'skull',weight:skull}:opening??landmark
       const link=n===0?vascular:undefined
       const light=link?circuitLight(a.vessels!,link):transit!=null?passageLight(a.vessels!,transit):opening?organLight(a.vessels!,opening):undefined
@@ -858,7 +938,7 @@ export function createAtlas(renderer: WebGLRenderer) {
         if(attention)viewHeart*=attention.heart
         if(viewHeart>.001||dye) {
           if(chambers) pump??=cardiacScene(chambers,a.vessels!)
-          else void request('chambers')
+          else if (!auto) void request('chambers')
         }
       }
       const detailWall=viewHeart>.001 && (across||pose.span<.61) ? pump?.wall:undefined
@@ -1050,7 +1130,7 @@ export function createAtlas(renderer: WebGLRenderer) {
   const preference = () => { setView({moving:!reduced.matches}); schedule() }
   reduced.addEventListener('change',preference)
   document.addEventListener('visibilitychange',visibility)
-  function show(next: Body,exposure?: Transport,playback?: Frame,reading?:Observation,place?:string) {
+  function show(next: Body,exposure?: Transport,playback?: Frame,reading?:Observation,place?:string,session?:Player) {
     const changed = body!==next
     const resume = active && !changed && !film && !playback
     const previous = film
@@ -1059,6 +1139,8 @@ export function createAtlas(renderer: WebGLRenderer) {
     travel.select(previous&&{frame:previous,tracer,observation,place:activePlace},playback&&{frame:playback,tracer:exposure,observation:reading,place})
     syncReturn()
     activePlace=place
+    if (player !== session || changed || !playback?.playing || playback.film !== 0) openingSpeed = undefined
+    player=session
     film = playback
     if(film||changed)forecast=undefined
     tracer = exposure
@@ -1070,6 +1152,9 @@ export function createAtlas(renderer: WebGLRenderer) {
       reference=new AbortController()
       for(const id of pending)if(id.includes('-'))pending.delete(id)
       primed=undefined
+      opened=undefined
+      circulated=undefined
+      deferred.clear()
       staged=undefined
       setView({error:'',loading:true})
       locomotor?.dispose()
@@ -1097,8 +1182,8 @@ export function createAtlas(renderer: WebGLRenderer) {
       lymph=undefined
       alimentary?.dispose()
       alimentary=undefined
-      slides.release()
-      molecules.release()
+      slides?.release()
+      molecules?.release()
       body = next
       for (const [id,a] of cache) if (id.includes('-')) { a.dispose(); cache.delete(id) }
       initialized.clear()
@@ -1130,6 +1215,7 @@ export function createAtlas(renderer: WebGLRenderer) {
     if(view().buffering)setView({buffering:false})
     returning=false
     film=undefined
+    player=undefined
     activePlace=undefined
     tracer=undefined
     observation=undefined
@@ -1169,8 +1255,8 @@ export function createAtlas(renderer: WebGLRenderer) {
     chambers?.dispose()
     pocket?.dispose()
     field.dispose()
-    slides.dispose()
-    molecules.release()
+    slides?.dispose()
+    molecules?.release()
     blood.dispose()
     crossing.dispose()
     render.dispose()

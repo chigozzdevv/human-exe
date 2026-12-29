@@ -10,6 +10,9 @@ import { taper } from '../flow/taper.ts'
 import { fraction,particles,scatter,seed } from '../flow/particles.ts'
 
 import { collection,feederRadius } from './entry.ts'
+
+export { decodeNode } from './fit.ts'
+
 const outletRadius=(t:number)=>.00051+.00066*t
 const ductRadius=(t:number)=>.00124+.00185*Math.exp(-(((t-.028)/.03)**2))+.00013*Math.cos(87*t)
 

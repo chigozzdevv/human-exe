@@ -127,7 +127,7 @@ function pack(row: ManifestRow) {
   const id = basename(row.file, '.glb')
   const data = gzipSync(Buffer.concat(chunks), { level: 6 })
   writeFileSync('assets/' + id + '.bin.gz', data)
-  return [id, { bytes, sha256: createHash('sha256').update(data).digest('hex'), layers }] as const
+  return [id, { bytes, transfer: data.length, sha256: createHash('sha256').update(data).digest('hex'), layers }] as const
 }
 
 export function packAssets() {

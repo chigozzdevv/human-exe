@@ -75,11 +75,21 @@ export function cerebralRoute(body:Anatomy,brain:Anatomy,sampled?:Sample) {
   return {bed,core,transform,site,tissueSite,world,tangent,start,end,paths,projection,capillary,zoomRange,ring}
 }
 
-export function cerebral(body:Anatomy,brain:Anatomy,sampled?:Sample,volume?:ReturnType<typeof scan>) {
+export function cerebral(...args: Parameters<typeof cerebralStages>) {
+  const stages = cerebralStages(...args)
+  let step = stages.next()
+  while (!step.done) step = stages.next()
+  return step.value
+}
+
+// Build one junction at a time and publish only the fully connected vascular bed.
+export function* cerebralStages(body:Anatomy,brain:Anatomy,sampled?:Sample,volume?:ReturnType<typeof scan>) {
+  const route = cerebralRoute(body,brain,sampled)
+  yield
   const network=body.vessels!
-  const route=cerebralRoute(body,brain,sampled)
   const areas=[true,false].map(left=>territory(network,brain.parts.get('cortex')!,route,left))
-  const map=perforator(network,route,areas)
+  const map=yield* perforator(network,route,areas)
+  yield
   const stem=capillaryMarkers(route)
   const start=network.branches.length
   const capillaries=start+areas.length

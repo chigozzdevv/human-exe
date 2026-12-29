@@ -48,6 +48,10 @@ catalog.set('pelvic',{key:'pelvic',label:'Reproductive system',color:'#dd9289',s
 catalog.set('synapse',{key:'synapse',label:'Cortical synapse',color:'#9ab2b9',system:'organs',category:'Nervous'})
 export const brainNames = regions.map(r => r.key)
 
+// These muscle surfaces support the arterial wall, respiration and pelvic registration even when hidden.
+const anchors = new Set(['abdominal_muscles', 'diaphragm', 'pelvic_floor'])
+export const muscleLayers = new Set(parts.filter(p => p.system === 'muscles' && !anchors.has(p.key)).map(p => p.key))
+
 const central = new Set(['brain', 'cerebellum', 'brainstem', 'eye_l', 'eye_r', 'pituitary'])
 export const belongs = (key: string, system: System) => {
   const group = catalog.get(key)?.system

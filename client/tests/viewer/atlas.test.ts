@@ -11,9 +11,10 @@ import atlas from '../../assets/atlas.json' with { type: 'json' }
 import { restore,retain,type AtlasFile } from '../../src/viewer/atlas/restore.ts'
 import { packCortex } from '../../scripts/pial/pack.ts'
 import { aligned } from '../../scripts/alignment/pack.ts'
-import { prepare } from '../../src/viewer/atlas/assets.ts'
+import { installMuscles, prepare } from '../../src/viewer/atlas/assets.ts'
+import { splitSurfaces } from '../../scripts/surfaces.ts'
 import { layer } from '../../src/viewer/atlas/layers.ts'
-import { structures } from '../../src/viewer/atlas/catalog.ts'
+import { muscleLayers, structures } from '../../src/viewer/atlas/catalog.ts'
 import { baseline, motion } from '../../src/viewer/atlas/tissue.ts'
 import { destination } from '../../src/viewer/atlas/request.ts'
 import { goBack, inspect, level, overview, selectSystem, setView, view, visit } from '../../src/viewer/atlas/state.ts'
@@ -22,6 +23,7 @@ import source from '../../../studio/assets/atlas/manifest.json' with { type: 'js
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
 
 function decode(payload:Buffer,record:AtlasFile,overview?:Uint8Array[]){
+  assert.equal(payload.length,record.transfer)
   assert.equal(sha(payload),record.sha256)
   const input=Uint8Array.from(gunzipSync(payload))
   return Buffer.from(restore(input.buffer,record,overview))
@@ -50,9 +52,10 @@ test('published interior packs match the source inventory and prepared geometry'
   }
 })
 
-test('the six published atlas packs decode to the registered source geometry', async () => {
+test('the streamed atlas and its muscle layers preserve all six registered references', async () => {
   assert.equal(Object.keys(source).length, 6)
-  assert.deepEqual(Object.keys(atlas).sort(), Object.keys(source).sort())
+  const expected = Object.keys(source).flatMap(id => /^(overview|anatomy)-/.test(id) ? [id, 'layers-' + id] : [id])
+  assert.deepEqual(Object.keys(atlas).sort(), expected.sort())
   const glomerulus=readFileSync('../studio/assets/interiors/glomerulus.glb')
   assert.equal(sha(glomerulus),details.glomerulus)
   const renal=await corpuscle(glomerulus)
@@ -71,8 +74,36 @@ test('the six published atlas packs decode to the registered source geometry', a
     const input = readFileSync('../studio/assets/atlas/' + id + '.glb')
     assert.equal(sha(input), hash)
     const registered = id==='brain' ? await packCortex(input) : /^(overview|anatomy)-/.test(id) ? aligned(input,id,hash,{renal}) : input
-    assert.equal(sha(raw), sha(registered))
-    const model = await prepare(Uint8Array.from(raw).buffer, id)
+    const split = /^(overview|anatomy)-/.test(id)
+    const model = await prepare(Uint8Array.from(raw).buffer, id, undefined, { core:split })
+    if (split) {
+      const { core, muscles } = splitSurfaces(registered)
+      assert.equal(sha(raw), sha(core))
+      const extra: AtlasFile = atlas[('layers-' + id) as keyof typeof atlas]
+      const packet = readFileSync('dist/models/layers-' + id + '.' + extra.sha256 + '.bin')
+      const extension = decode(packet, extra, extra.shared && retain(Uint8Array.from(raw).buffer,extra.shared))
+      assert.equal(sha(extension), sha(muscles))
+      assert.ok(model.vessels && !model.muscles)
+      assert.ok([...muscleLayers].every(key => !model.parts.has(key)))
+      for (const key of ['diaphragm', 'pelvic_floor', 'abdominal_muscles']) assert.ok(model.parts.has(key))
+      const complete = await prepare(Uint8Array.from(registered).buffer, id)
+      const network = model.vessels
+      assert.ok(model.box.equals(complete.box))
+      assert.ok([...muscleLayers].every(key => !layer(key, complete, { ...view(), focus:null, system:'all', surface:'glass' })))
+      await installMuscles(model, Uint8Array.from(extension).buffer)
+      assert.equal(model.vessels, network)
+      assert.ok(model.muscles)
+      for (const [key, ref] of complete.parts) {
+        const part = model.parts.get(key)!
+        assert.ok(ref.matrix.equals(part.matrix), id + '/' + key)
+        assert.ok(complete.bounds.get(key)!.equals(model.bounds.get(key)!), id + '/' + key)
+        const bytes = (v: ArrayBufferView) => Buffer.from(v.buffer, v.byteOffset, v.byteLength)
+        assert.ok(bytes(ref.geometry.index!.array).equals(bytes(part.geometry.index!.array)), key)
+        for (const name of Object.keys(ref.geometry.attributes))
+          assert.ok(bytes(ref.geometry.attributes[name].array).equals(bytes(part.geometry.attributes[name].array)), key + '/' + name)
+      }
+      complete.dispose()
+    } else assert.equal(sha(raw), sha(registered))
     const keys = structures(id.endsWith('female') ? 'female' : 'male', model.scale)
     assert.deepEqual(new Set(model.parts.keys()), new Set(keys.map(k => k.key)))
     const n = id === 'brain' ? 12 : id === 'cortical' ? 2 : id.endsWith('female') ? 136 : 137

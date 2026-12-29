@@ -61,7 +61,7 @@ function cavity(map:Map<string,Mesh>,reservoir:Vector3) {
   return positions
 }
 
-export async function urinaryAtlas(buffer:ArrayBuffer,parts:Map<string,Mesh>,body:Body) {
+export async function urinaryAtlas(buffer:ArrayBuffer,parts:Map<string,Mesh>,body:Body,pause?:()=>Promise<void>) {
   const {scene}=await new GLTFLoader().parseAsync(buffer,'')
   const map=new Map<string,Mesh>()
   const filter=new Map<string,Mesh>()
@@ -77,7 +77,7 @@ export async function urinaryAtlas(buffer:ArrayBuffer,parts:Map<string,Mesh>,bod
   const fit=pelvicFrame(body)
   const reservoir=chamberOrigin(parts.get('bladder')!,body)
   for(const [name,m] of map) if(name.includes('urinary_bladder')||name.startsWith('ureteral_orifice')) m.geometry.applyMatrix4(fit)
-  const sides=(['r','l'] as const).map((side,k)=>{
+  function fitSide(side:'r'|'l',k:number){
     const code=side.toUpperCase()
     const kidney=bounds(parts.get('kidney_'+side)!)
     const organ=center(kidney)
@@ -114,7 +114,12 @@ export async function urinaryAtlas(buffer:ArrayBuffer,parts:Map<string,Mesh>,bod
     const canal=drain(reservoir)
     const pelvis=new CatmullRomCurve3([papilla,minor,major,hilum,course[0]])
     return {side,k,code,papilla,organ,opening,openings,canal,pelvis,course}
-  })
+  }
+  await pause?.()
+  const right=fitSide('r',0)
+  await pause?.()
+  const sides=[right,fitSide('l',1)]
+  await pause?.()
   for(const m of map.values()) surfaceNormals(m.geometry)
   const outlet=parts.get('urethra')!
   const urethra=outlet.geometry.clone().applyMatrix4(outlet.matrixWorld)
@@ -123,10 +128,11 @@ export async function urinaryAtlas(buffer:ArrayBuffer,parts:Map<string,Mesh>,bod
     for(const m of map.values())m.geometry.dispose()
     for(const m of filter.values())m.geometry.dispose()
   }
+  await pause?.()
   return {sides,filter,reservoir,fluid:cavity(map,reservoir),map,urethra,dispose}
 }
-export async function decodeRenal(buffer:ArrayBuffer,parts:Map<string,Mesh>,vessels:VascularModel) {
-  const atlas=await urinaryAtlas(buffer,parts,vessels.body)
+export async function decodeRenal(buffer:ArrayBuffer,parts:Map<string,Mesh>,vessels:VascularModel,pause?:()=>Promise<void>) {
+  const atlas=await urinaryAtlas(buffer,parts,vessels.body,pause)
   try {
     const sides=atlas.sides.map(side=>{
       const connected=vessels.kidneys.find(k=>k.side===side.side)

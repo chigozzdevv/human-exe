@@ -8,6 +8,7 @@ import { controls } from './orbit.ts'
 import { Zoom } from './atlas.tsx'
 import type { Elements } from './elements.ts'
 import { step } from './playback.tsx'
+import { connection } from '../config.ts'
 import { act, redraw, state, update, useHuman } from './store.ts'
 
 function mountScene() {
@@ -87,7 +88,7 @@ function mountScene() {
       ui.view.textContent = 'Chart'
       ui.scale.textContent = ''
       ui.notice.textContent = ''
-      atlas.show(frame.body,player.event.journey?.sample(frame),frame,player.event.depiction?.sample(frame),player.event.journey?.place?.(frame))
+      atlas.show(frame.body,player.event.journey?.sample(frame),frame,player.event.depiction?.sample(frame),player.event.journey?.place?.(frame),player)
       return
     }
     if (atlas?.hide()) stage?.resize()
@@ -122,9 +123,7 @@ function mountScene() {
   }
   function anticipate() {
     const { mode, exploring, preview, body } = state()
-    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean, effectiveType?: string } }
-    const enabled = mode === 'choose' && !exploring && preview?.body === body &&
-      !connection?.saveData && !connection?.effectiveType?.includes('2g')
+    const enabled = mode === 'choose' && !exploring && preview?.body === body && !connection().limited
     atlas?.anticipate(prepareRun(enabled ? preview : undefined))
   }
   const unsubscribe = useHuman.subscribe((s, prev) => {

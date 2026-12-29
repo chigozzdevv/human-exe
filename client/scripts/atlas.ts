@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { compress } from './columns.ts'
+import { splitSurfaces } from './surfaces.ts'
 import { airwayPack } from './alignment/airways.ts'
 import { packCortex } from './pial/pack.ts'
 import { aligned } from './alignment/pack.ts'
@@ -25,14 +26,23 @@ export async function packAtlas(group:'atlas'|'interiors',folder:string) {
       /^(overview|anatomy)-/.test(id)?aligned(raw,id,expected,{renal}):raw
     return [id,content] as const
   })))
-  const atlas=Object.fromEntries(Object.entries(contents).map(([id,content])=>{
+  const payloads: Record<string,Buffer> = {}
+  for (const [id, content] of Object.entries(contents)) {
+    writeFileSync('assets/' + id + '.bin.gz', gzipSync(content, { level: 6 }))
+    if (/^(overview|anatomy)-/.test(id)) {
+      const { core, muscles } = splitSurfaces(content)
+      payloads[id] = core
+      payloads['layers-' + id] = muscles
+    } else payloads[id] = content
+  }
+  const atlas=Object.fromEntries(Object.entries(payloads).map(([id,content])=>{
     const original = gzipSync(content, { level: 6 })
-    writeFileSync('assets/' + id + '.bin.gz', original)
-    const overview=id.startsWith('anatomy-')?contents[id.replace('anatomy-','overview-')]:undefined
-    const {buffer,columns,shared}=compress(content,original,overview)
+    const base=id.startsWith('anatomy-')?payloads[id.replace('anatomy-','overview-')]:
+      id.startsWith('layers-')?payloads[id.slice(7)]:undefined
+    const {buffer,columns,shared}=compress(content,original,base)
     const sha256=digest(buffer)
     writeFileSync(folder+'/'+id+'.'+sha256+'.bin',buffer)
-    return [id, { bytes: content.length, sha256, columns,shared }] as const
+    return [id, { bytes: content.length, transfer:buffer.length, sha256, columns,shared }] as const
   }))
   writeFileSync('assets/'+group+'.json', JSON.stringify(atlas))
   return atlas

@@ -41,6 +41,7 @@ function set(id: InputId, value: number | string, action = 'input') {
 let pending: Decision | undefined
 const eventFiles = new Set(eventIds.flatMap(id => (datasets.groups as Record<string, string[]>)['event-' + id]))
 const requested = new Set<string>()
+const anatomy = new Set<string>()
 let eventRequests = 0
 function checkDownloads() {
   assert(requested.size === eventFiles.size, 'Missing event files')
@@ -50,6 +51,8 @@ const fetchAsset = window.fetch.bind(window)
 window.fetch = async (input, init) => {
   if (input === '/api/config') return Response.json({ assistant: true, assets: null, sync: false })
   if (input !== '/api/assistant') {
+    const pack = String(input).match(/\/models\/([a-z0-9-]+)\.[a-f0-9]{64}\.bin$/)?.[1]
+    if (pack) anatomy.add(pack)
     const hash = String(input).match(/\/data-([a-f0-9]{64})\.json$/)?.[1]
     if (hash && eventFiles.has(hash)) {
       requested.add(hash)
@@ -444,6 +447,7 @@ async function verify() {
   const gpu = !el('scene').hidden
   report('WebGL ' + gpu + ' · ' + el('scene').width + '×' + el('scene').height)
   assert(requested.size === 0, 'Event data downloaded before selection')
+  if (gpu) assert([...anatomy].every(id => id === 'tract' || id.startsWith('overview-') || id.startsWith('chest-')), 'Unexpected model on the opening screen')
   if(window.checkMolecules)return checkMolecules()
   if(window.webkit.messageHandlers.frame) return frames()
   if(gpu) {
@@ -475,9 +479,11 @@ async function verify() {
   assert(!document.querySelector('#choose .load, #seek'),'Prompt preparation started playback')
   assert(requested.size === 0, 'Drafting and correcting a prompt fetched a simulation')
   await play('Coffee', 'coffee', 30, !gpu)
+  if (gpu) assert(![...anatomy].some(id => id.startsWith('layers-')), 'Unrelated muscle surfaces downloaded during coffee')
   const coffee = datasets.groups['event-coffee']
   assert(requested.size === coffee.length && coffee.every(hash => requested.has(hash)), 'Unexpected event files for coffee')
   await play('Exercise in 10 seconds', 'exercise', 10, !gpu)
+  if (gpu) assert(anatomy.has('layers-anatomy-' + (selected ? 'male' : 'female')), 'Selected muscle surfaces were missing during exercise')
   await play('Deep breathing in 10 seconds', 'breath', 10, !gpu)
   await play('Losartan in 10 seconds', 'losartan', 10, !gpu)
   if(gpu){

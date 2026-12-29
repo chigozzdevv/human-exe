@@ -70,7 +70,7 @@ Run the following commands in `client/`. The MongoDB integration suite requires 
 | `npm run test:anatomy` | Check fitted stomach and organ surfaces throughout filling. |
 | `npm run catalog` | Compare both public event indexes and the project tree with the current files. Add `-- --write` to regenerate those sections. |
 | `npm run check` | Build and run the client, catalog, anatomical, sync and Rust verification suites. |
-| `npm run bench` | Measure total JavaScript size, event downloads, seeking and asset decoding after a build. |
+| `npm run bench` | Measure initial and total JavaScript, body and event downloads, seeking and asset decoding after a build. |
 
 On macOS, run `npm run test:browser` after building. It serves `dist/` on a temporary local port and opens an isolated WebKit window. The test supplies structured assistant responses locally, so it consumes no inference credits. Use `npm run test:browser -- --frames` for visual checks. Add `--male` and `--phone` to inspect the other reference in a narrow viewport. A resized browser covers layout only. Repeat on physical phones before setting a mobile performance claim.
 
@@ -91,6 +91,8 @@ For Vite development, build once, then run `HUMAN_APP_ORIGIN=http://127.0.0.1:51
 - **Sessions.** Set `MONGODB_URI` and optionally `MONGODB_DATABASE`. Use `npm run sync -- issue` and Pair device. See [session behavior](#sessions).
 - **Assistant.** The browser sends text only on submission. The [Axum handler](server/src/assistant.rs) packages the submitted text, body, current view, scene identifiers and labels, playback time, allowed actions and up to four recent operation names. The [generated catalogue](client/scripts/intents.ts) supplies the supported events and preparations. [Boundless tool calling](https://inference.boundless.network/docs/tool-calling) proposes one action or identifies text that needs correcting. The server and player validate the result. The player supplies readings and explanations from the selected run. If chat is unavailable, the draft stays editable and camera and playback controls remain available.
 - **Geometry.** Set `R2_PUBLIC_URL` to the HTTPS origin of a [public R2 bucket](https://developers.cloudflare.com/r2/buckets/public-buckets/) with GET allowed from the app origin. The build uses `models/<name>.<sha256>.bin`. Each object is an opaque, compressed byte stream. Serve it as `application/octet-stream` without a Content-Encoding header. The app checks the digest before decompression and retries with a local copy if necessary.
+
+Keep each release's overview, detailed anatomy and muscle packs together. The viewer restores shared geometry from the matching body and detail level. Deploy the full `dist/assets/` directory as well. It includes the decoder worker and the renderers loaded when a scene needs them.
 
 The explicit `cargo run --locked -p human-server -- upload` command from the root publishes only the verified geometry packs in `client/dist/models` using the [R2 upload endpoint](https://developers.cloudflare.com/api/r2/objects/methods/put/). Supply `CLOUDFLARE_ACCOUNT_ID`, `R2_BUCKET` and a scoped `CLOUDFLARE_API_TOKEN` only to that process. The server and browser need no upload token. A normal build stays local.
 

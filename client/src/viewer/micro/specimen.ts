@@ -1,4 +1,5 @@
 import { surfaceNormals } from '../normals.ts'
+import { yieldTask } from '../atlas/prime.ts'
 import { Box3,BufferAttribute,type BufferGeometry,Mesh,Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { micrographs } from './micrograph.ts'
@@ -26,7 +27,13 @@ export async function specimen(tissue:ArrayBuffer|Promise<ArrayBuffer>,field?:Ar
   const layers=new Map<string,BufferGeometry>()
   const {neuron,site,excitatory,contacts,routes}=scene.userData as {neuron:number,site:Contact,excitatory:Contact,contacts:Contact[],routes:number[][][]}
   if(neuron!==751294744||!contacts?.length||site?.kind!==1||excitatory?.kind!==2||!routes?.length)throw Error('Incomplete cortical reference')
+  let deadline=performance.now()+6
   for(const item of scene.children)if(item instanceof Mesh) {
+    if(performance.now()>=deadline){
+      await yieldTask()
+      signal?.throwIfAborted()
+      deadline=performance.now()+6
+    }
     if(layers.has(item.name))throw Error('Duplicate cortical surface')
     layers.set(item.name,item.geometry)
     surfaceNormals(item.geometry)
@@ -41,6 +48,8 @@ export async function specimen(tissue:ArrayBuffer|Promise<ArrayBuffer>,field?:Ar
   const junctions={inhibitory:pair(site),excitatory:pair(excitatory)}
   const {pre,post,contact}=junctions.inhibitory
   const box=new Box3().setFromCenterAndSize(contact,new Vector3(1.3,1.42,1.35))
+  if(slice)await yieldTask()
+  signal?.throwIfAborted()
   const volume=slice&&scan(slice)
   const dispose=()=>{
     volume?.dispose()

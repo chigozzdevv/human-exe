@@ -8,7 +8,7 @@ export type Patch = { index:Chamber, region:number, geometry:BufferGeometry }
 export type Rim = { index:Chamber, region:number, points:Vector3[], center:Vector3, normal:Vector3, radius:number }
 export type Heart = Awaited<ReturnType<typeof decodeHeart>>
 
-const address=(p:Vector3)=>p.toArray().map(x=>Math.round(x*1e8)).join('/')
+const address=({x,y,z}:Vector3)=>Math.round(x*1e8)+'/'+Math.round(y*1e8)+'/'+Math.round(z*1e8)
 
 function boundary(geometry:BufferGeometry) {
   const triangles=geometry.index!, pos=geometry.attributes.position
@@ -88,11 +88,12 @@ export async function epicardium(buffer:ArrayBuffer) {
   return geometry
 }
 
-export async function decodeHeart(buffer:ArrayBuffer,exterior?:BufferGeometry) {
+export async function decodeHeart(buffer:ArrayBuffer,exterior?:BufferGeometry,pause?:()=>Promise<void>) {
   const {scene}=await new GLTFLoader().parseAsync(buffer,'')
   const patches:Patch[]=[], rims:Rim[]=[]
   const centers=new Map<Chamber,Vector3>()
   for (const part of scene.children) {
+    await pause?.()
     const index=cavity[part.name as keyof typeof cavity]
     if (!(part instanceof Group) || index==null || centers.has(index)) throw Error('Unknown cardiac cavity')
     const walls=new Set<string>()

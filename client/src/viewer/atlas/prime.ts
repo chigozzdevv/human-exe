@@ -56,12 +56,18 @@ export function yieldTask(){
   return scheduler?.yield?.()??new Promise<void>(resolve=>setTimeout(resolve,0))
 }
 
-export async function warmup(renderer:WebGLRenderer,camera:Camera,required:()=>boolean,stages:Prepare[]){
+export async function afterFrame() {
+  if (!document.hidden) await new Promise<number>(resolve => requestAnimationFrame(resolve))
+  await yieldTask()
+}
+
+export async function warmup(renderer:WebGLRenderer,camera:Camera,required:()=>boolean,stages:Prepare[],background?:()=>boolean){
   const queue:{pass:Pass,scene:Object3D,camera:Camera}[]=[]
   const target=new WebGLRenderTarget(2,2)
   let deadline=0
   async function pause(){
-    await yieldTask()
+    if (background?.()) await afterFrame()
+    else await yieldTask()
     deadline=performance.now()+7
   }
   try {
@@ -71,14 +77,23 @@ export async function warmup(renderer:WebGLRenderer,camera:Camera,required:()=>b
       if(!required())return false
       const item=build()
       if(!item)continue
+      if(background?.() && performance.now()>=deadline){
+        await pause()
+        if(!required())return false
+      }
       const eye=item.camera??camera
       passes(renderer,item.scene,eye,pass,target,true)
       queue.push({pass,scene:item.scene,camera:eye})
     }
     for(const item of queue){
-      if(performance.now()>=deadline)await pause()
+      if(background?.() || performance.now()>=deadline)await pause()
       if(!required())return false
-      passes(renderer,item.scene,item.camera,item.pass,target)
+      if (item.pass === 'both' && background?.()) {
+        passes(renderer,item.scene,item.camera,'linear',target)
+        await pause()
+        if (!required()) return false
+        passes(renderer,item.scene,item.camera,'display',target)
+      } else passes(renderer,item.scene,item.camera,item.pass,target)
     }
     return required()
   } finally {

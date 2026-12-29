@@ -7,7 +7,7 @@ import { enclose,extension } from './plexus.ts'
 import { neck,type Area } from './pial.ts'
 import { joinWalls } from './seam.ts'
 
-export function perforator(network:VascularModel,route:ReturnType<typeof cerebralRoute>,trees:Area[]) {
+export function* perforator(network:VascularModel,route:ReturnType<typeof cerebralRoute>,trees:Area[]) {
   const cerebral=new Set(network.branches.filter(b=>[b.from,b.to].some(x=>x==='rBrain'||x==='lBrain')).map(b=>b.index))
   const original=network.fluid.geometry
   const triangles=original.index!.array
@@ -37,27 +37,38 @@ export function perforator(network:VascularModel,route:ReturnType<typeof cerebra
   const {core,paths,zoomRange}=route
   const {inlet}=core.userData.pial
   let wall=geometry
-  const collars=zoomRange.map((index,k)=>{
+  const collars:BufferGeometry[]=[]
+  for(const [k,index] of zoomRange.entries()){
+    yield
     const path=k===0?paths[0].slice(0,index+1):paths[0].slice(index)
     const stem=extension(path,k===0,core,inlet[k])
     const cut=joinWalls(wall,stem,false)
     stem.dispose()
     wall.dispose()
     wall=cut.wall
-    return cut.tube
-  })
+    collars.push(cut.tube)
+  }
+  yield
   const absolute=new Matrix4().makeScale(1e6,1e6,1e6).multiply(route.world)
   wall.applyMatrix4(absolute)
-  const tube=enclose(core,collars,inlet).applyMatrix4(absolute)
+  const tube=enclose(core,collars,inlet)
   collars.forEach(s=>s.dispose())
-  const ends=trees.map(tree=>[false,true].map(venous=>{
-    const branch=neck(tree,venous)
-    const junction=joinWalls(wall,branch,false)
-    wall.dispose()
-    branch.dispose()
-    wall=junction.wall
-    return junction.tube
-  }))
+  yield
+  tube.applyMatrix4(absolute)
+  const ends:BufferGeometry[][]=[]
+  for(const tree of trees){
+    const branches:BufferGeometry[]=[]
+    for(const venous of [false,true]){
+      yield
+      const branch=neck(tree,venous)
+      const junction=joinWalls(wall,branch,false)
+      wall.dispose()
+      branch.dispose()
+      wall=junction.wall
+      branches.push(junction.tube)
+    }
+    ends.push(branches)
+  }
   const address=wall.attributes.address
   const flow=new Float32BufferAttribute(new Float32Array(address.count*4),4)
   wall.setAttribute('blood',flow)

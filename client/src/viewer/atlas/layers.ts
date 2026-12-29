@@ -2,7 +2,7 @@ import { Vector3,type Box3,type OrthographicCamera } from 'three'
 import { ease } from './journey.ts'
 import { urinaryPart } from '../renal/drainage.ts'
 import { localView,reproductive } from '../pelvis/fit.ts'
-import { belongs, catalog } from './catalog.ts'
+import { belongs, catalog, muscleLayers } from './catalog.ts'
 import type { Anatomy } from './assets.ts'
 import type { View } from './state.ts'
 
@@ -65,6 +65,12 @@ export function layer(key: string, model: Anatomy, state: View) {
     if (surface === 'glass' && enclosing.has(key)) return null
   }
   return 'inner'
+}
+
+export function showMuscles(model: Anatomy, state: View) {
+  if (state.scale !== 'body' || (!state.focus && state.system !== 'muscles')) return false
+  for (const key of muscleLayers) if (layer(key, model, state)) return true
+  return false
 }
 
 export function sectionOrder(key: string) {

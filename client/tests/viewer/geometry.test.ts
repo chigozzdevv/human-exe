@@ -42,6 +42,7 @@ for (const source of sources) {
     const end = file.readUInt32LE(12) + 20
     const gltf: GeometryFile = JSON.parse(file.toString('utf8', 20, end))
     const packed = bytes(id)
+    assert.equal(packed.length, assets[id].transfer)
     assert.equal(createHash('sha256').update(packed).digest('hex'), assets[id].sha256)
     const layers = await unpack(id, packed)
     const group = assemble(layers, () => new MeshBasicMaterial())

@@ -1,6 +1,7 @@
 import {
-  BufferGeometry, Float32BufferAttribute, Matrix4, Vector3,
+  BufferAttribute, BufferGeometry, Float32BufferAttribute, Matrix4, Vector3,
 } from 'three'
+import { surfaceNormals } from '../normals.ts'
 import type { Station } from './capillaries.ts'
 import type { fitCapillary } from './cortex.ts'
 
@@ -77,12 +78,18 @@ export function extension(path:Station[],start:boolean,mesh:BufferGeometry,rim:n
 export function enclose(core:BufferGeometry,openings:BufferGeometry[],inlet:number[][]){
   const {position}=core.attributes
   const values=core.attributes._territory
-  const vertices=Array.from(position.array),faces=Array.from(core.index!.array)
-  const colors=new Array<number>(position.count*4)
   const rims=new Map<string,number>()
   const p=new Vector3()
   const key=(xs:BufferGeometry['attributes'][string],j:number)=>p.fromBufferAttribute(xs,j).toArray().join(',')
   for(const i of inlet.flat())rims.set(key(position,i),i)
+  const count = position.count + openings.reduce((n, g) => n + g.attributes.position.count, 0) - rims.size
+  const indices = core.index!.count + openings.reduce((n, g) => n + g.index!.count, 0)
+  const vertices = new Float32Array(count * 3)
+  const colors = new Float32Array(count * 4)
+  const faces = count > 65535 ? new Uint32Array(indices) : new Uint16Array(indices)
+  vertices.set(position.array)
+  faces.set(core.index!.array)
+  let vertex = position.count, offset = core.index!.count
   for(let i=0;i<position.count;i++){
     colors[i*4]=position.getX(i)*1e-6
     colors[i*4+1]=values.getY(i)
@@ -99,18 +106,21 @@ export function enclose(core:BufferGeometry,openings:BufferGeometry[],inlet:numb
         ids[i]=shared
         rims.delete(k)
       }else{
-        ids[i]=vertices.length/3
-        vertices.push(p.x,p.y,p.z)
-        colors.push(blood.getX(i),blood.getY(i),blood.getZ(i),0)
+        ids[i] = vertex
+        p.toArray(vertices, vertex * 3)
+        colors[vertex*4] = blood.getX(i)
+        colors[vertex*4+1] = blood.getY(i)
+        colors[vertex*4+2] = blood.getZ(i)
+        vertex++
       }
     }
-    for(const id of sleeve.index!.array)faces.push(ids[id])
+    for(const id of sleeve.index!.array)faces[offset++] = ids[id]
   }
-  if(rims.size)throw Error('Open end at the cortical exchange')
+  if(rims.size || vertex !== count || offset !== indices)throw Error('Open end at the cortical exchange')
   const mesh=new BufferGeometry()
-  mesh.setAttribute('position',new Float32BufferAttribute(vertices,3))
-  mesh.setAttribute('blood',new Float32BufferAttribute(colors,4))
-  mesh.setIndex(faces)
-  mesh.computeVertexNormals()
+  mesh.setAttribute('position',new BufferAttribute(vertices,3))
+  mesh.setAttribute('blood',new BufferAttribute(colors,4))
+  mesh.setIndex(new BufferAttribute(faces,1))
+  surfaceNormals(mesh)
   return mesh
 }
