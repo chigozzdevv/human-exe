@@ -164,5 +164,5 @@ export interface Playback {
   defaultRun?: number
 }
 
-export type Definition = TourSpec | Playback | { kind: 'evidence', missing: string }
+export type Definition = TourSpec | Playback
 export type EventFile = Omit<Entry, 'tracks'> & { order?: number, playback: Definition }

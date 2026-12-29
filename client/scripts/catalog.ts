@@ -23,7 +23,6 @@ function fileFor(entry:Entry) {
 
 function mechanism(rule:Definition) {
   if(rule.kind==='directed')return 'Caffeine and metabolites'
-  if(rule.kind==='evidence')throw Error('Missing physiological run')
   if(rule.rhythm)return 'Serum hormones'
   if(rule.transport)return 'Drug delivery and response'
   if(rule.pathway)return 'Exposure and tissue context'
@@ -34,7 +33,6 @@ function mechanism(rule:Definition) {
 }
 
 function inputs(e:Entry,rule:Definition) {
-  if(rule.kind==='evidence')throw Error('Missing run for '+e.id)
   const record=rule.recording
   const sources:string[]=[]
   const link=(path:string)=>sources.push('['+path.slice(5)+']('+path+')')

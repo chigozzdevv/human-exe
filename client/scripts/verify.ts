@@ -24,14 +24,15 @@ for (const id of ids) {
   assert.ok(entry.evidence && entry.limit && entry.terms && Object.keys(entry.refs).length)
   const playback = find(id)
   const meal = playback.kind === 'recorded' && playback.model === 'meal'
+  assert.ok(entry.tracks.length > 0, id)
   if (meal) {
-    assert.ok(entry.tracks.length > 0 && entry.tracks.length === playback.portions?.length)
+    assert.equal(entry.tracks.length, playback.portions?.length)
     assert.ok(entry.tracks.every(t => t.kind === 'Nutrient model' && t.time.at(-1) === 480))
-  } else if (entry.tracks.length) {
+  } else {
     assert.ok(playback.kind === 'recorded' && playback.recording)
     const raw=recordings[playback.recording] as {id:string,tracks:Track[]}
     assert.ok(isDeepStrictEqual({...raw,tracks:pairedTracks(raw.tracks)}, { id, tracks: entry.tracks }), id)
-  } else assert.equal(playback.kind, 'evidence')
+  }
   for (const file of sources[id].files) {
     assert.match(file.sha256, /^[0-9a-f]{64}$/)
     if (process.argv.length <= 2) continue
@@ -47,10 +48,6 @@ for (const id of ids) {
     }))
     assert.ok(found, file.file)
     totals.hashes++
-  }
-  if (!entry.tracks.length) {
-    assert.throws(() => resolve(id))
-    continue
   }
   totals.playable++
   assert.ok(sources[id].files.length)

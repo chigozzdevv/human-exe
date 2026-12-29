@@ -60,11 +60,6 @@ function bind(file: EventFile, recordings: Recordings): Entry {
   const { id } = entry
   if (!id || !entry.name || !entry.category || !Array.isArray(entry.aliases) || !playback)
     throw Error('Incomplete event definition ' + id)
-  if (playback.kind === 'evidence') {
-    if (!entry.gap || !playback.missing || 'recording' in playback || 'model' in playback)
-      throw Error('Invalid evidence record for ' + id)
-    return { ...entry, tracks: [] }
-  }
   if (playback.kind !== 'directed' && playback.kind !== 'recorded') throw Error('Unknown playback for ' + id)
   if (playback.kind === 'recorded' && playback.model && (!['ibuprofen','meal'].includes(playback.model) || playback.recording))
     throw Error('Unsupported model or conflicting inputs for ' + id)

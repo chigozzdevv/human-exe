@@ -37,7 +37,7 @@ export const workloads = Array.from(tours.values()).map(t=>t.journey.warm).filte
 
 export function initialRun() {
   for (const entry of library.values()) {
-    if (!entry.tracks.length || find(entry.id).kind!=='recorded') continue
+    if (find(entry.id).kind !== 'recorded') continue
     const event = resolve(entry.id)
     return { event, plan: { body:'female' as const, event:event.id, route:event.route, seconds:30,
       selection:event.selection,horizon:entry.tracks[event.selection??0].time.at(-1)! } }
@@ -90,7 +90,6 @@ export function resolve(id: string, selection?: number): Experience {
       ? recorded(entry,selection,{kind:'recorded',primary,recording:definition.recording})
       : tour.revision(source) }
   }
-  if (definition.kind !== 'recorded') throw RangeError('Unavailable run')
   return recorded(entry,selection,definition)
 }
 

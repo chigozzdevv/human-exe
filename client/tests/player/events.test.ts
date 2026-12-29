@@ -13,21 +13,14 @@ test('one event definition owns every catalog row and preserves the catalog orde
   assert.equal(new Set(files.map(row => row.category)).size, 10)
   assert.deepEqual([...library.keys()], files.sort((a, b) => a.order! - b.order!).map(row => row.id))
   const used = new Set<string>()
-  const coverage = { directed: 0, animated: 0, static: 0, chart: 0, evidence: 0 }
+  const coverage = { directed: 0, animated: 0, static: 0, chart: 0 }
   let runs = 0
   for (const { id, playback: definition } of files) {
     const entry = library.get(id)!
     const { tracks } = entry
     assert.equal(find(id), definition)
-    if (definition.kind !== 'evidence' && definition.recording) used.add(definition.recording)
-    if (definition.kind === 'evidence') {
-      coverage.evidence++
-      assert.equal(tracks.length, 0)
-      assert.ok(entry.gap && Object.keys(entry.refs).length)
-      assert.throws(() => planFor({ event: id }, 'female'), /no playback/)
-      assert.throws(() => resolve(id))
-      continue
-    }
+    assert.ok(tracks.length, id)
+    if (definition.recording) used.add(definition.recording)
     const first = resolve(id)
     if (definition.kind === 'directed') coverage.directed++
     else if (first.depiction) coverage.animated++
@@ -46,7 +39,7 @@ test('one event definition owns every catalog row and preserves the catalog orde
       runs++
     }
   }
-  assert.deepEqual(coverage, { directed: 2, animated: 115, static: 0, chart: 0, evidence: 0 })
+  assert.deepEqual(coverage, { directed: 2, animated: 115, static: 0, chart: 0 })
   assert.equal(runs, 146)
   assert.deepEqual(used, new Set(Object.keys(recordings)))
 })
@@ -67,7 +60,8 @@ test('a new recording and definition register without a client module', () => {
   assert.throws(() => add({ defaultRun: 99 }), /Invalid default preparation/)
   assert.throws(() => add({ scene: { type: 'unknown' } }), /Unknown scene/)
   assert.throws(() => add({ model: 'unavailable' }), /Unsupported model/)
-  assert.throws(() => add({ kind: 'evidence', missing: 'no data' }), /Invalid evidence/)
+  const unplayable = { ...example, gap: 'No data', playback: { kind: 'evidence', missing: 'No data' } }
+  assert.throws(() => register({ [key]: unplayable }, data), /Unknown playback/)
   assert.throws(() => find('unknown'), /Unknown event/)
 })
 

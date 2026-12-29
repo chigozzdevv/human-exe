@@ -95,7 +95,6 @@ export function suggestions(issue: Issue, body: Body, player?: Player): Option[]
   if (!choices.size) {
     for (const [key, entry] of library) {
       const definition = find(key)
-      if (definition.kind === 'evidence') continue
       const name = definition.kind === 'directed' ? definition.title : entry.name
       add(key, name)
     }

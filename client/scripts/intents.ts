@@ -9,7 +9,6 @@ function catalog(body: Body) {
   const routes: { focus: string[], chapters: string[] }[] = []
   const events = Object.fromEntries([...library].map(([id, entry]) => {
     const spec = find(id)
-    if (spec.kind === 'evidence') throw Error('Missing playback for ' + id)
     const runs = entry.tracks.map((track, selection) => {
       const event = resolve(id, selection)
       const plan = planFor({ event: id, selection }, body)

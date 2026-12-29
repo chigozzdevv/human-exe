@@ -17,7 +17,6 @@ export function planFor(input: Start, body: Body): Plan {
   if (!entry || !['female', 'male'].includes(body)) throw RangeError('Choose an available event and body.')
   if (!Number.isInteger(seconds) || seconds < 10 || seconds > 120) throw RangeError('Choose 10–120 whole seconds of film.')
   const definition = find(event)
-  if (definition.kind === 'evidence') throw RangeError('This event has no playback.')
   if (definition.kind === 'directed') {
     const tour = directed(event)
     if (input.selection != null && input.selection !== 0) throw RangeError('Choose an available preparation.')
