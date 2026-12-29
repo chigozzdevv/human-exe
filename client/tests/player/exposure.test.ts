@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { library,find,resolve } from '#events'
 import { session,type Body } from '#player'
-import { interpret,reply } from '#assistant'
+import { planFor, execute } from '#assistant'
 import { sumAmounts } from '../../src/simulation/exposure/amounts.ts'
 import { tissueSignal } from '../../src/viewer/flow/exchange.ts'
 import { trace } from '../../src/simulation/exposure/signals.ts'
@@ -19,7 +19,7 @@ function open(id:string,index=0,body:Body='female'){
   assert.ok(def.kind==='recorded'&&def.pathway)
   const path=Array.isArray(def.pathway)?def.pathway[index]:def.pathway
   const event=resolve(id,index)
-  const {plan}=interpret(id,body,index)
+  const plan = planFor({ event: id, selection: index }, body)
   assert.ok(plan&&event.track&&event.depiction?.timing,id)
   const player=session(event,plan)
   const run=event.model()
@@ -103,12 +103,12 @@ test('the paired tissue ledger reconciles every sample and reverses net exchange
     assert.ok(entering&&leaving)
     at(1)
     const state=player.snapshot()
-    assert.match(reply(player,'Which organ has the most?',0),/Largest named tissue/)
-    assert.match(reply(player,'Mass balance',0),/parent equivalents/)
+    assert.match(execute(player, { op: 'largest' }, 0),/Largest named tissue/)
+    assert.match(execute(player, { op: 'balance' }, 0),/parent equivalents/)
     if(id==='ethanol'){
-      assert.match(reply(player,'How much acetaldehyde is in my brain?',0),/Acetaldehyde .* mmol.*limits entry/)
-      assert.match(reply(player,'How much is in the stomach?',0),/wall.*Separate contents/)
-      assert.match(reply(player,'Where is acetaldehyde now?',0),/tissue amounts of acetaldehyde/)
+      assert.match(execute(player, { op: 'location', target: 'brain', species: 'Acetaldehyde' }, 0),/Acetaldehyde .* mmol.*limits entry/)
+      assert.match(execute(player, { op: 'location', target: 'stomach' }, 0),/wall.*Separate contents/)
+      assert.match(execute(player, { op: 'largest', species: 'Acetaldehyde' }, 0),/tissue amounts of acetaldehyde/)
     }
     assert.deepEqual(player.snapshot(),state)
   }
@@ -181,7 +181,7 @@ test('every anatomical route can be taken apart, replayed and resumed at the exa
         assert.deepEqual(locked.exposure?.at,o.exposure.at,key)
         assert.deepEqual(locked.gut,o.gut,key)
         assert.deepEqual(locked.colorant,o.colorant,key)
-        assert.match(reply(player,'Replay the '+depiction.places[site]+' at half speed',0),/^Replaying/,key)
+        assert.match(execute(player, { op: 'replay', target: site, rate: .5 }, 0),/^Replaying/,key)
         assert.equal(player.current().clip?.chapter,site,key)
         assert.equal(player.current().rate,.5,key)
         const snapshot=player.snapshot()

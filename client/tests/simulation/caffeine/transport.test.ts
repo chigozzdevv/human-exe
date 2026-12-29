@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { directed } from '#events'
 import { session } from '#player'
-import { interpret,reply } from '#assistant'
+import { planFor, execute } from '#assistant'
 import { drink,input } from '../../../src/simulation/caffeine/model.ts'
 import { swallow,oral,settings } from '../../../src/simulation/oral.ts'
 import { networkRevision,solve,stride } from '../../../src/simulation/kinetics.ts'
@@ -55,7 +55,7 @@ test('native and WebAssembly agree for the same default input, including peak an
 
 test('camera, reference, pause, playback speed, comparisons and replay cannot change the sampled physiology',()=>{
   const event=directed('coffee')
-  const p=session(event,interpret('Coffee','female').plan!)
+  const p=session(event,planFor({ event: 'coffee' }, 'female'))
   p.jump(38)
   const expected=event.journey.sample(p.current())
   p.reference('male')
@@ -66,12 +66,12 @@ test('camera, reference, pause, playback speed, comparisons and replay cannot ch
   p.restore()
   p.seek(19.2)
   const held=p.current()
-  assert.match(reply(p,'Replay where it entered the blood at half speed.',0),/0.5×/)
+  assert.match(execute(p, { op: 'replay', target: 'absorption', rate: .5 }, 0),/0.5×/)
   p.clock.tick(12000)
   p.restore()
   assert.deepEqual(p.current(),held)
-  assert.match(reply(p,'How much is in the bladder?',0),/equivalent/)
-  assert.match(reply(p,'Show me the kidneys',0),/Inspecting/)
+  assert.match(execute(p, { op: 'clearance' }, 0),/equivalent/)
+  assert.match(execute(p, { op: 'inspect', target: 'kidney' }, 0),/kidney filters .*mg\/min/)
   assert.equal(p.current().view,'kidney')
   p.restore()
   assert.deepEqual(p.current(),held)
@@ -79,10 +79,10 @@ test('camera, reference, pause, playback speed, comparisons and replay cannot ch
 
 test('the two drink definitions share transport, with a separate primary product in the same vessels',()=>{
   for (const event of ['coffee','energy-drink-caffeine']){
-    const p=session(directed(event),interpret(event==='coffee'?'coffee':'energy drink','female').plan!)
+    const p=session(directed(event),planFor({ event }, 'female'))
     p.seek(30)
-    assert.match(reply(p,'How much paraxanthine is left?',0),/17.22 mg of paraxanthine/)
-    assert.match(reply(p,'How much paraxanthine is in urine?',0),/0.66 mg of paraxanthine/)
+    assert.match(execute(p, { op: 'products' }, 0),/17.22 mg of paraxanthine/)
+    assert.match(execute(p, { op: 'location', species: 'paraxanthine', target: 'bladder' }, 0),/0.66 mg of paraxanthine/)
     const b=p.current(),s=directed(event).journey.sample(b)
     near(b.values.primaryMass!,17.21853603,1e-6)
     const field=s.field!
@@ -97,7 +97,7 @@ test('the two drink definitions share transport, with a separate primary product
 
 test('pre-split substance checkpoints select their own solver and clock and reject edited inputs',()=>{
   const event=directed('coffee')
-  const p=session(event,interpret('coffee','male').plan!)
+  const p=session(event,planFor({ event: 'coffee' }, 'male'))
   p.seek(30)
   const source='caffeine.oral.2.5.49.13.18.0.6.540.80.0.015.12.4.5.23.2.9.45.12.100.240.35.360.0.8'
   const saved={...p.snapshot(),source}
@@ -112,7 +112,7 @@ test('an earlier registration replays from its own lumen volumes on either refer
   const event=directed('coffee')
   const source='caffeine.oral.3.94447ec9.5.42.13.18.0.6.1620.80.0.00745.12.4.5.23.2.9.45.12.3.0.8.3.1.0.09.1.194.19.180.16.100.240.35.360.0.8'
   for(const body of ['female','male'] as const){
-    const run=session(event,interpret('coffee',body).plan!)
+    const run=session(event,planFor({ event: 'coffee' }, body))
     run.seek(30)
     assert.ok(run.snapshot().source.startsWith('caffeine.oral.4.'))
     const saved={...run.snapshot(),source}
@@ -127,7 +127,7 @@ test('an earlier registration replays from its own lumen volumes on either refer
 
 test('a saved transport run requires the same circulation and tissue inputs',()=>{
   const event=directed('coffee')
-  const p=session(event,interpret('coffee','female').plan!)
+  const p=session(event,planFor({ event: 'coffee' }, 'female'))
   p.jump(28)
   p.inspect('brain')
   const saved=p.snapshot()
@@ -152,7 +152,7 @@ test('every tissue exchanges through a named bed and the directed hold uses the 
   }
   for(const halfLife of [3,5,8]){
     const r=drink(halfLife)
-    const p=session(directed('coffee'),{...interpret('coffee','male').plan!,halfLife})
+    const p=session(directed('coffee'),{...planFor({ event: 'coffee' }, 'male'),halfLife})
     p.seek(19)
     near(p.current().minutes,r.brainPeak!)
     const peak=r.at(r.brainPeak!).brain

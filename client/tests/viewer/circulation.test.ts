@@ -114,12 +114,12 @@ test('organ readouts preserve recorded units and only appear on bound signals', 
   assert.deepEqual(mapped,new Set(['metronidazole','azithromycin','nicotine-patch','cigarette-nicotine','nicotine-gum']))
 })
 
-test('vessel prompts and the H01 specimen preserve the way back', () => {
+test('vessel destinations and the H01 specimen preserve the way back', () => {
   selectSystem('all')
-  visit(destination('Show me the blood flow','female')!)
+  visit(destination('vessels', 'female')!)
   assert.equal(view().system,'vessels')
-  for (const [request,mode] of [['cerebral artery','cutaway'],['inside the artery','lumen'],['artery wall','wall']]) {
-    visit(destination(request,'male')!)
+  for (const mode of ['cutaway', 'lumen', 'wall']) {
+    visit(destination(mode, 'male')!)
     assert.equal(view().artery,mode)
     level('cortical')
     assert.equal(view().artery,null)

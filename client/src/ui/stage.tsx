@@ -1,5 +1,4 @@
 import { memo, useLayoutEffect, useRef } from 'react'
-import { interpret } from '#assistant'
 import { prepareRun } from './prepare.ts'
 import { createStage } from '#viewer'
 import { createAtlas } from '../viewer/atlas/index.ts'
@@ -17,9 +16,7 @@ function mountScene() {
   let stage: ReturnType<typeof createStage> | undefined
   let atlas:ReturnType<typeof createAtlas>|undefined
   let unavailable = '',recovering=false,timeout=0
-  let timer=0
   function release() {
-    clearTimeout(timer)
     prepareRun()
     atlas?.dispose()
     stage?.dispose()
@@ -123,33 +120,16 @@ function mountScene() {
       text(ui.distance, info.label)
     }
   }
-  function anticipate(){
-    clearTimeout(timer)
-    const {mode,exploring,prompt,selection,frame}=state()
-    function clear(){
-      prepareRun()
-      atlas?.anticipate()
-    }
-    const {connection}=navigator as Navigator & {connection?:{saveData?:boolean,effectiveType?:string}}
-    if(!atlas||mode!=='choose'||exploring||!prompt.trim()||connection?.saveData||connection?.effectiveType?.includes('2g')){
-      clear()
-      return
-    }
-    const boundary=/[\s.,?!]$/.test(prompt)
-    timer=window.setTimeout(()=>{
-      try {
-        const {plan}=interpret(prompt,frame.body,selection)
-        if(boundary&&!plan)timer=window.setTimeout(clear,210)
-        else atlas?.anticipate(prepareRun(plan))
-      } catch {
-        clear()
-      }
-    },boundary?0:210)
+  function anticipate() {
+    const { mode, exploring, preview, frame } = state()
+    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean, effectiveType?: string } }
+    const enabled = mode === 'choose' && !exploring && preview?.body === frame.body &&
+      !connection?.saveData && !connection?.effectiveType?.includes('2g')
+    atlas?.anticipate(prepareRun(enabled ? preview : undefined))
   }
   const unsubscribe = useHuman.subscribe((s, prev) => {
     if (s.frame !== prev.frame || s.mode !== prev.mode) draw()
-    if(s.prompt!==prev.prompt||s.mode!==prev.mode||s.exploring!==prev.exploring||
-      s.selection!==prev.selection||s.frame.body!==prev.frame.body)anticipate()
+    if (s.preview !== prev.preview || s.mode !== prev.mode || s.exploring !== prev.exploring || s.frame.body !== prev.frame.body) anticipate()
   })
   draw()
   anticipate()

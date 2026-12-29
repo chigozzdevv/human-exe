@@ -81,18 +81,6 @@
         ],
         "liquid": true
       }
-    ],
-    "preparations": {
-      "raw apple with skin": 0,
-      "whole apple": 0,
-      "raw apple": 0,
-      "apples": 0,
-      "unsweetened applesauce": 1,
-      "applesauce": 1,
-      "apple purée": 1,
-      "apple puree": 1,
-      "unsweetened apple juice": 2,
-      "apple juice": 2
-    }
+    ]
   }
 }

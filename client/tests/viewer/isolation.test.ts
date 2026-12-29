@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { InstancedMesh,Matrix4,MeshBasicMaterial,OrthographicCamera,PerspectiveCamera,Quaternion,Scene,SphereGeometry,Vector3,type Camera,Group,type WebGLRenderer } from 'three'
 import { library,resolve } from '#events'
 import { session } from '#player'
-import { interpret,reply } from '#assistant'
+import { planFor, execute } from '#assistant'
 import { coordinates } from '../../src/viewer/molecular/atoms.ts'
 import { captureLigand,registerLigand,releaseCamera } from '../../src/viewer/molecular/isolation.ts'
 import { specimenBasis,specimenLayout } from '../../src/viewer/molecular/solution.ts'
@@ -91,7 +91,7 @@ test('registration requires the same source, atom count and reference hash in th
 
 test('a bound selection returns through the original registered protein on both bodies',()=>{
   for(const body of ['female','male']as const)for(const [id,entry]of library)for(const i of entry.tracks.keys()){
-    const p=session(resolve(id,i),interpret(id,body,i).plan!)
+    const p=session(resolve(id,i),planFor({ event: id, selection: i }, body))
     p.seek(p.cut.seconds*.29)
     const shot=()=>{
       const frame=p.current()
@@ -103,7 +103,7 @@ test('a bound selection returns through the original registered protein on both 
     for(const view of Object.keys(places).filter(k=>/^(protein\d*|binding|receptor|adenosine|cyp)$/.test(k))){
       p.inspect(view)
       const host=shot()
-      reply(p,'Isolate the bound ligand',0)
+      execute(p, { op: 'bound' }, 0)
       const detail=shot()
       p.restore()
       if(!detail.frame.solute)continue

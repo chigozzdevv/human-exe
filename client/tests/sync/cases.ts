@@ -7,7 +7,7 @@ import { resolve as resolvePath } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { randomUUID, randomBytes } from 'node:crypto'
 import { bindSync, createSync } from '../../src/sync/index.ts'
-import { interpret, reply } from '#assistant'
+import { planFor, execute } from '#assistant'
 import { directed, library, resolve } from '#events'
 import { session, type Player, type Plan } from '#player'
 
@@ -16,7 +16,7 @@ const coffee = directed('coffee')
 const origin = 'https://human.example'
 
 function checkpoint(film: number) {
-  const plan = interpret('coffee', 'female').plan
+  const plan = planFor({ event: 'coffee' }, 'female')
   assert.ok(plan)
   const player = session(coffee, plan)
   player.seek(film)
@@ -235,7 +235,7 @@ test('an unpaired local session never silently replaces an existing remote sessi
 test('the player binding restores a paused hold, protects unflushed edits and handles a remote clear', async t => {
   const key = randomUUID()
   const { url, code } = await service(t)
-  const plan = interpret('coffee', 'female').plan
+  const plan = planFor({ event: 'coffee' }, 'female')
   assert.ok(plan)
   let player: Player | null = session(coffee, plan)
   const reset = () => { player = null }
@@ -311,7 +311,7 @@ test('a second player restores an ongoing chapter paused, then returns to the or
   const { url, code } = await service(t)
   const a = client(t)
   const b = client(t)
-  const player = session(coffee, interpret('coffee', 'female').plan!)
+  const player = session(coffee, planFor({ event: 'coffee' }, 'female'))
   player.seek(19.25)
   player.clock.speed(2)
   player.signal('plasma')
@@ -340,13 +340,13 @@ test('the free cofactor keeps its enzyme and bookmark across synchronized player
   const { url, code } = await service(t)
   const a = client(t)
   const b = client(t)
-  const player = session(resolve('ethanol'), interpret('ethanol', 'male').plan!)
+  const player = session(resolve('ethanol'), planFor({ event: 'ethanol' }, 'male'))
   player.seek(8.75)
   player.orbit(0.32, -0.18, 1.3)
   const before = player.snapshot()
-  reply(player, 'Show me ALDH2', 0)
-  reply(player, 'Isolate the bound ligand', 0)
-  reply(player, 'Show me the free molecule', 0)
+  execute(player, { op: 'inspect', target: 'protein2' }, 0)
+  execute(player, { op: 'bound' }, 0)
+  execute(player, { op: 'free' }, 0)
   assert.equal(player.current().solute?.name, 'nad')
   a.save(player.snapshot())
   await a.connect(url, code)
@@ -355,9 +355,9 @@ test('the free cofactor keeps its enzyme and bookmark across synchronized player
   assert.ok(saved)
   const other = session(resolve(saved.plan.event, saved.plan.selection), saved.plan, saved)
   assert.deepEqual(other.snapshot(), player.snapshot())
-  assert.match(reply(other, 'Isolate the bound ligand', 0), /PDB 1O00/)
+  assert.match(execute(other, { op: 'bound' }, 0), /PDB 1O00/)
   other.reference('female')
   assert.equal(other.current().solute?.model.deposit?.source, '1O00')
-  reply(other, 'Go back', 0)
+  execute(other, { op: 'restore' }, 0)
   assert.deepEqual(other.snapshot(), before)
 })

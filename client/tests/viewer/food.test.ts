@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { Mesh,Vector3 } from 'three'
 import { find,library,resolve } from '#events'
-import { interpret,reply } from '#assistant'
+import { planFor, execute } from '#assistant'
 import { session } from '#player'
 import { surface,triangles } from '../../scripts/alignment/surface.ts'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
@@ -55,7 +55,7 @@ test('every food preparation conserves nutrient equivalents through eight hours'
 
 for(const body of ['female','male'] as const) {
   test(body+' ingestion changes gastric volume and the portal signal follows intestinal return',async()=>{
-    const plan=interpret('Eat boiled yam in 30 seconds',body).plan!
+    const plan=planFor({ event: 'yam' }, body)
     assert.equal(plan.event,'yam')
     const event=resolve(plan.event),player=session(event,plan)
     const at=(seconds:number)=>{
@@ -71,7 +71,7 @@ for(const body of ['female','male'] as const) {
     const before=at(2400)
     close(before.colorant!.levels[mesh.index]*mesh.flow,later.colorant!.levels[portal.index]*portal.flow,.001)
     assert.deepEqual(at(7),early)
-    assert.match(reply(player,'Show me the thoracic duct',0),/duct|fat/i)
+    assert.match(execute(player, { op: 'inspect', target: 'duct' }, 0),/duct|fat/i)
     const id='anatomy-'+body
     const a=await prepare(bytes(id),id,unpack(bytes('tract')))
     try{

@@ -17,7 +17,7 @@ function dataFor(id: string, file: string | undefined, recordings: Recordings): 
 }
 
 function validate(id: string, options: Playback, tracks: Track[]) {
-  const { primary, scene, chapter, preparations, signals } = options
+  const { primary, scene, chapter } = options
   if(Array.isArray(options.solutes)&&options.solutes.length!==tracks.length)
     throw Error('Unmatched solute signals for '+id)
   if(Array.isArray(options.molecular)&&options.molecular.length!==tracks.length)
@@ -52,13 +52,7 @@ function validate(id: string, options: Playback, tracks: Track[]) {
       if (!['brain', 'vessels', 'muscles'].includes(region) || !track.groups.some(g => g.name === label))
         throw Error('Invalid anatomical signal ' + label + ' for ' + id)
     }
-    for (const signal of Object.values(signals ?? {})) {
-      if (!track.groups.some(g => g.series.some(s => s.name?.toLowerCase() === signal) || g.name.toLowerCase() === signal))
-        throw Error('Missing named signal for ' + id)
-    }
   }
-  for (const [label, i] of Object.entries(preparations ?? {}))
-    if (!Number.isInteger(i) || !tracks[i]) throw Error('Invalid preparation ' + label)
 }
 
 function bind(file: EventFile, recordings: Recordings): Entry {

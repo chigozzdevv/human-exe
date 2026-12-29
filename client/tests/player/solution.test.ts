@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { reply,interpret } from '#assistant'
+import { planFor, execute } from '#assistant'
 import { library,resolve } from '#events'
 import { session,type Body } from '#player'
 import { protein,compound,correspondence } from '../../src/simulation/molecular/library.ts'
@@ -10,7 +10,7 @@ import { specimenLayout } from '../../src/viewer/molecular/solution.ts'
 import type { Vector3 } from 'three'
 
 function open(id:string,body:Body='female',selection=0){
-  const {plan}=interpret(id,body,selection)
+  const plan = planFor({ event: id, selection }, body)
   assert.ok(plan,id)
   return session(resolve(id,selection),plan)
 }
@@ -86,24 +86,24 @@ test('distinct samples, an isolated structure and the original journey each keep
   const p=open('ethanol')
   p.seek(7)
   const saved=p.snapshot()
-  assert.match(reply(p,'How many molecules of acetaldehyde are in my liver?',0),/^Liver acetaldehyde/)
+  assert.match(execute(p, { op: 'count', target: '4-0' }, 0),/^Liver acetaldehyde/)
   assert.equal(p.marked,false)
-  assert.match(reply(p,'Show me a sample of ethanol in the brain',0),/^Brain ethanol/)
+  assert.match(execute(p, { op: 'sample', target: '1-0' }, 0),/^Brain ethanol/)
   assert.equal(p.current().volume?.name,'ethanol')
-  assert.match(reply(p,'Show me the closest atoms',0),/No protein contact/)
-  assert.match(reply(p,'What do the colors mean?',0),/red oxygen/)
-  assert.match(reply(p,'Show one molecule of acetaldehyde',0),/Acetaldehyde.*PubChem/)
+  assert.match(execute(p, { op: 'atoms' }, 0),/No protein contact/)
+  assert.match(execute(p, { op: 'colors' }, 0),/red oxygen/)
+  assert.match(execute(p, { op: 'single', target: 'acetaldehyde' }, 0),/Acetaldehyde.*PubChem/)
   assert.equal(p.current().volume,undefined)
   const still=p.snapshot()
   assert.equal(session(p.event,still.plan,still).current().solute?.name,'acetaldehyde')
-  assert.match(reply(p,'Replay the liver acetaldehyde sample at half speed',0),/0.5×/)
+  assert.match(execute(p, { op: 'replaySample', target: '4-0', rate: .5 }, 0),/0.5×/)
   assert.equal(p.current().rate,.5)
   assert.equal(p.current().volume?.label,'Liver acetaldehyde')
   p.reference('male')
   assert.equal(p.current().volume?.label,'Liver acetaldehyde')
-  reply(p,'Go back',0)
+  execute(p, { op: 'restore' }, 0)
   assert.deepEqual(p.snapshot(),saved)
-  assert.match(reply(p,'Show a sample of morphine',0),/Available samples/)
+  assert.match(execute(p, { op: 'sample', target: 'morphine' }, 0),/Available samples/)
   assert.deepEqual(p.snapshot(),saved)
   assert.throws(()=>p.sample('constructor'))
   assert.throws(()=>p.sample('constructor',true))
@@ -114,20 +114,20 @@ test('distinct samples, an isolated structure and the original journey each keep
 
 test('chemical identity stays distinct from the measured analyte and a plotted relative change',()=>{
   const meal=open('rice')
-  assert.match(reply(meal,'Show me a molecular sample',0),/no absolute concentration/)
-  assert.match(reply(meal,'Show me one molecule of glucose',0),/Glucose.*PubChem/)
+  assert.match(execute(meal, { op: 'sample' }, 0),/no absolute concentration/)
+  assert.match(execute(meal, { op: 'single', target: 'glucose' }, 0),/Glucose.*PubChem/)
   assert.equal(meal.current().solute?.name,'glucose')
   const water=open('water')
-  assert.match(reply(water,'Show me one molecule',0),/^Water/)
-  assert.match(reply(water,'How many molecules?',0),/no concentration for Water/)
-  assert.match(reply(water,'Show me a sample of sodium',0),/ions per cubic micrometre/)
+  assert.match(execute(water, { op: 'single' }, 0),/^Water/)
+  assert.match(execute(water, { op: 'count' }, 0),/no concentration for Water/)
+  assert.match(execute(water, { op: 'sample', target: '2-0' }, 0),/ions per cubic micrometre/)
   const p=open('furosemide')
-  reply(p,'Show a molecular sample',0)
+  execute(p, { op: 'sample' }, 0)
   assert.equal(p.current().volume?.name,'furosemide')
-  assert.match(reply(p,'Show a sample of sodium in the left kidney tubule',0),/^Left kidney tubule/)
+  assert.match(execute(p, { op: 'sample', target: 'region.tubuleL' }, 0),/^Left kidney tubule/)
   assert.equal(p.current().volume?.name,'sodium')
   const caffeine=open('coffee')
-  assert.match(reply(caffeine,'Show a molecular sample',0),/0 molecules/)
+  assert.match(execute(caffeine, { op: 'sample' }, 0),/0 molecules/)
   caffeine.seek(16)
   assert.ok(caffeine.current().volume!.count!>1)
   caffeine.inspect('receptor')
@@ -167,15 +167,15 @@ test('every preparation has an explorable chemical structure even without a conc
 test('breathing preserves bound oxygen, chloride exchange and the enzyme that releases carbon dioxide',()=>{
   for(const id of ['breath','altitude'])for(const body of ['female','male'] as const){
     const p=open(id,body),original=p.snapshot()
-    for(const [key,code] of [['oxygen loading','2DN1'],['reverse chloride shift','7TY7'],['carbonic anhydrase','3D92']]){
-      reply(p,'Show me '+key,0)
+    for(const [key,code] of [['protein2','2DN1'],['protein3','7TY7'],['protein4','3D92']]){
+      execute(p, { op: 'inspect', target: key }, 0)
       const scene=p.event.depiction!.sample(p.current()).molecular
       assert.equal(scene?.script.structure,code)
       assert.ok(!p.current().solute)
       if(code==='2DN1')assert.equal(scene.script.compounds,undefined)
       p.restore()
     }
-    assert.match(reply(p,'Show me one molecule of oxygen',0),/PubChem CID 977/)
+    assert.match(execute(p, { op: 'single', target: 'oxygen' }, 0),/PubChem CID 977/)
     p.restore()
     assert.deepEqual(p.snapshot(),original)
   }
@@ -185,10 +185,10 @@ test('a metabolic product at a named enzyme follows its own measured field',()=>
   for(const body of ['female','male'] as const){
     const p=open('dapagliflozin',body)
     p.seek(12)
-    reply(p,'Show me UGT1A9',0)
+    execute(p, { op: 'inspect', target: 'protein' }, 0)
     const view=p.event.depiction!.sample(p.current())
     assert.match(view.detail,/Liver vessels · Dapagliflozin .*Liver vessels · D3G/)
-    reply(p,'Show me a sample of D3G in the liver',0)
+    execute(p, { op: 'sample', target: 'region.met.liver' }, 0)
     assert.equal(p.current().volume?.value,view.medicine!.at['met.liver'])
     assert.notEqual(p.current().volume?.value,view.medicine!.at.liver)
   }
@@ -222,14 +222,14 @@ test('modeled peptide extensions retain the molecular formula and every atom is 
       const player=open(key==='insulin'?'regular-human-insulin':key,body)
       player.seek(7)
       const before=player.snapshot()
-      reply(player,'Show me a molecular sample',0)
+      execute(player, { op: 'sample' }, 0)
       assert.equal(player.current().volume?.name,key)
-      if(key==='insulin')assert.match(reply(player,'How was this calculated?',0),/6 pmol\/L/)
-      reply(player,'Show me one molecule',0)
+      if(key==='insulin')assert.match(execute(player, { op: 'calculation' }, 0),/6 pmol\/L/)
+      execute(player, { op: 'single' }, 0)
       assert.equal(player.current().solute?.name,key)
-      assert.ok(reply(player,'What is the chemical formula?',0).includes(formula))
-      if(p.modeled)assert.match(reply(player,'Where does the structure come from?',0),/modeled lipid extension/)
-      reply(player,'Go back',0)
+      assert.ok(execute(player, { op: 'formula' }, 0).includes(formula))
+      if(p.modeled)assert.match(execute(player, { op: 'evidence' }, 0),/modeled lipid extension/)
+      execute(player, { op: 'restore' }, 0)
       assert.deepEqual(player.snapshot(),before)
     }
   }
@@ -248,16 +248,16 @@ test('sample requests distinguish organ, vessel, side and chemical across both r
       ['ethanol in the kidney vein','19-0'],['acetaldehyde in the pulmonary vein','29-0'],
       ['acetaldehyde in the portal vein','30-0'],['acetaldehyde in the hepatic vein','25-0'],
     ]){
-      reply(player,'Show me a sample of '+sought,0)
+      execute(player, { op: 'sample', target: key }, 0)
       assert.equal(player.current().volume?.key,key,sought)
     }
     const renal=open('furosemide',body)
     renal.seek(.51*renal.cut.seconds)
     for(const [side,id] of [['left','L'],['right','R']]){
-      reply(renal,'Show me a sample of sodium in the '+side+' renal tubule',0)
+      execute(renal, { op: 'sample', target: side === 'left' ? 'region.tubuleL' : 'region.tubuleR' }, 0)
       assert.equal(renal.current().volume?.key,'region.tubule'+id)
     }
-    assert.match(reply(renal,'Show me a sample of sodium in the brain stem',0),/available samples/i)
+    assert.match(execute(renal, { op: 'sample', target: 'brainstem' }, 0),/available samples/i)
     assert.equal(renal.current().volume?.key,'region.tubuleR')
   }
 })
@@ -267,34 +267,34 @@ test('a contextual sample stays on its linked substance and compartment',()=>{
     const p=open('ethanol',body)
     p.seek(9)
     const original=p.snapshot()
-    for(const [chapter,key] of [['ALDH2','4-0'],['NMDA receptor','1-0'],['alcohol dehydrogenase','2-0']]){
-      reply(p,'Show me '+chapter,0)
+    for(const [chapter,key] of [['protein2','4-0'],['protein3','1-0'],['protein','2-0']]){
+      execute(p, { op: 'inspect', target: chapter }, 0)
       const value=p.current().values[key]
-      reply(p,'Show me a molecular sample here',0)
+      execute(p, { op: 'sample', local: true }, 0)
       assert.equal(p.current().volume?.key,key)
       assert.equal(p.current().volume?.value,value)
-      reply(p,'Go back',0)
+      execute(p, { op: 'restore' }, 0)
       assert.deepEqual(p.snapshot(),original)
     }
-    reply(p,'Show me alcohol dehydrogenase',0)
-    assert.match(reply(p,'How many molecules of acetaldehyde are here?',0),/Liver acetaldehyde/)
+    execute(p, { op: 'inspect', target: 'protein2' }, 0)
+    assert.match(execute(p, { op: 'count', target: '4-0', local: true }, 0),/Liver acetaldehyde/)
     assert.equal(p.current().volume,undefined)
-    reply(p,'Replay the acetaldehyde sample here at half speed',0)
+    execute(p, { op: 'replaySample', target: '4-0', local: true, rate: .5 }, 0)
     assert.equal(p.current().volume?.key,'4-0')
     assert.equal(p.current().rate,.5)
     const d=open('dapagliflozin',body)
     d.seek(12)
-    reply(d,'Show me UGT1A9',0)
-    reply(d,'Show a sample of D3G here',0)
+    execute(d, { op: 'inspect', target: 'protein' }, 0)
+    execute(d, { op: 'sample', target: 'region.met.liver', local: true }, 0)
     assert.equal(d.current().volume?.key,'region.met.liver')
     const a=open('paracetamol',body)
     a.seek(5)
-    reply(a,'Show me NAPQI',0)
-    assert.match(reply(a,'Show me a sample here',0),/no concentration for NAPQI/)
+    execute(a, { op: 'inspect', target: 'product3' }, 0)
+    assert.match(execute(a, { op: 'sample', local: true }, 0),/no concentration for NAPQI/)
     assert.equal(a.current().volume,undefined)
-    reply(a,'Show me this molecule',0)
+    execute(a, { op: 'single', local: true }, 0)
     assert.equal(a.current().solute?.name,'napqi')
-    assert.match(reply(a,'What is the formula?',0),/C8H7NO2/)
+    assert.match(execute(a, { op: 'formula' }, 0),/C8H7NO2/)
   }
 })
 test('a deposited component keeps its coordinates and cannot be used to infer a chemical formula or a count',()=>{
@@ -312,7 +312,7 @@ test('a deposited component keeps its coordinates and cannot be used to infer a 
       const guide=p.event.depiction?.guide?.(body)
       if(guide&&!Object.hasOwn(guide.places,view))continue
       p.inspect(view)
-      const answer=reply(p,'Isolate the bound ligand',0)
+      const answer=execute(p, { op: 'bound' }, 0)
       const pose=p.current().solute
       if(!pose){p.restore();continue}
       const {model,name}=pose,deposit=model.deposit!
@@ -326,14 +326,14 @@ test('a deposited component keeps its coordinates and cannot be used to infer a 
       assert.ok(model.bonds.every(([a,b])=>a<model.atoms.length&&b<model.atoms.length))
       assert.throws(()=>chemicalFormula(model))
       assert.throws(()=>moleculesPerFl(model,'mol/L'))
-      assert.match(reply(p,'What is the molecular formula?',0),/may omit atoms/)
+      assert.match(execute(p, { op: 'formula' }, 0),/may omit atoms/)
       unique.add(name)
-      const response=reply(p,'Show me the free molecule',0)
+      const response=execute(p, { op: 'free' }, 0)
       if(deposit.chemical){
         linked.add(name)
         assert.equal(p.current().solute?.name,deposit.chemical)
         assert.equal(p.current().clip?.deposit,name)
-        reply(p,'Show me the deposited atoms',0)
+        execute(p, { op: 'bound' }, 0)
         assert.equal(p.current().solute?.name,name)
       }else{
         assert.match(response,/no matching/)
@@ -352,13 +352,13 @@ test('the selected enzyme stays paired with its cofactor after saving and reopen
     const p=open('ethanol',body)
     p.seek(5)
     const before=p.snapshot()
-    reply(p,'Show me ALDH2',0)
-    assert.match(reply(p,'Isolate the cofactor',0),/Magnesium and NAD⁺.*coordination/)
-    reply(p,'Show me the free molecule',0)
+    execute(p, { op: 'inspect', target: 'protein2' }, 0)
+    assert.match(execute(p, { op: 'bound' }, 0),/Magnesium and NAD⁺.*coordination/)
+    execute(p, { op: 'free' }, 0)
     const snap=p.snapshot()
     const restored=session(p.event,snap.plan,snap)
     assert.equal(restored.current().solute?.name,'nad')
-    assert.match(reply(restored,'Isolate the bound ligand',0),/PDB 1O00/)
+    assert.match(execute(restored, { op: 'bound' }, 0),/PDB 1O00/)
     restored.restore()
     assert.deepEqual(restored.snapshot(),before)
     const bad=structuredClone(snap)
@@ -371,29 +371,29 @@ test('an intact inhibitor, rearranged oligosaccharide and empty enzyme stay dist
   for(const body of ['female','male']as const){
     const p=open('acarbose',body)
     p.inspect('binding')
-    assert.match(reply(p,'Isolate the bound ligand',0),/Acarbose-derived oligosaccharide.*1B2Y/)
-    assert.match(reply(p,'Show me the free molecule',0),/no matching/)
+    assert.match(execute(p, { op: 'bound' }, 0),/Acarbose-derived oligosaccharide.*1B2Y/)
+    assert.match(execute(p, { op: 'free' }, 0),/no matching/)
     p.inspect('protein')
-    assert.match(reply(p,'Isolate the bound ligand',0),/α-Acarbose.*2QMJ/)
-    assert.match(reply(p,'Show me the free molecule',0),/α-Acarbose · PDB 2QMJ/)
+    assert.match(execute(p, { op: 'bound' }, 0),/α-Acarbose.*2QMJ/)
+    assert.match(execute(p, { op: 'free' }, 0),/α-Acarbose · PDB 2QMJ/)
     assert.equal(p.current().solute?.name,'acarbose')
     p.inspect('protein2')
-    assert.match(reply(p,'Isolate the bound ligand',0),/No deposited/)
+    assert.match(execute(p, { op: 'bound' }, 0),/No deposited/)
     assert.equal(p.current().solute,undefined)
   }
 })
 test('carrier and channel structures distinguish the resolved chemical from the event input',()=>{
   for(const body of ['female','male']as const){
-    for(const [id,request,key] of [
-      ['rice','occluded SGLT1','beta-fluoroglucose'],['olive-oil','oleate binding','oleate'],
-      ['butter','palmitate binding','palmitate'],['cold-water','TRPM8 calcium','calcium'],
-      ['ciprofloxacin','NaDC3','ketoglutarate'],['cefuroxime-axetil','secretory gradient','ketoglutarate'],
+    for(const [id,target,key] of [
+      ['rice','protein4','beta-fluoroglucose'],['olive-oil','protein5','oleate'],
+      ['butter','protein5','palmitate'],['cold-water','protein4','calcium'],
+      ['ciprofloxacin','protein3','ketoglutarate'],['cefuroxime-axetil','protein3','ketoglutarate'],
     ]){
       const p=open(id,body)
-      reply(p,'Show me '+request,0)
-      reply(p,'Isolate the bound ligand',0)
-      assert.equal(p.current().solute?.model.deposit?.chemical,key,request+' '+body)
-      reply(p,'Show the free molecule',0)
+      execute(p, { op: 'inspect', target }, 0)
+      execute(p, { op: 'bound' }, 0)
+      assert.equal(p.current().solute?.model.deposit?.chemical,key,id+' '+target+' '+body)
+      execute(p, { op: 'free' }, 0)
       assert.equal(p.current().solute?.name,key)
     }
   }
@@ -412,9 +412,9 @@ test('metal coordination stays distinct from covalent bonds and an unspecified n
   for(const body of ['female','male']as const){
     const p=open('coffee',body)
     p.inspect('cyp')
-    assert.match(reply(p,'Isolate the cofactor',0),/Heme.*2HI4/)
-    assert.match(reply(p,'Show the free molecule',0),/metal coordination/)
-    assert.match(reply(p,'What is the chemical formula?',0),/net charge unspecified/)
+    assert.match(execute(p, { op: 'bound' }, 0),/Heme.*2HI4/)
+    assert.match(execute(p, { op: 'free' }, 0),/metal coordination/)
+    assert.match(execute(p, { op: 'formula' }, 0),/net charge unspecified/)
   }
 })
 test('fat digestion keeps the retained glyceride coordinates through two hydrolysis steps and reaches the lacteal',()=>{
@@ -432,12 +432,12 @@ test('fat digestion keeps the retained glyceride coordinates through two hydroly
     }
     for(const body of ['female','male']as const){
       const p=open(id,body)
-      for(const [name,key] of [['lipase','1N8S'],['second ester','1N8S'],['DGAT1','6VP0'],['LPL','6E7K']]){
-        reply(p,'Show me '+name,0)
+      for(const [name,key] of [['protein','1N8S'],['protein2','1N8S'],['protein3','6VP0'],['protein4','6E7K']]){
+        execute(p, { op: 'inspect', target: name }, 0)
         const current=p.event.depiction?.sample(p.current()).molecular
         assert.equal(current?.script.structure,key,name)
         if(key==='6VP0'){
-          reply(p,'Isolate the bound ligand',0)
+          execute(p, { op: 'bound' }, 0)
           assert.equal(p.current().solute?.model.deposit?.chemical,'oleoyl-coa')
         }
         p.restore()

@@ -109,10 +109,6 @@
         }
       }
     ],
-    "defaultRun": 1,
-    "preparations": {
-      "Vonoprazan plasma": 1,
-      "Vonoprazan pH study": 0
-    }
+    "defaultRun": 1
   }
 }

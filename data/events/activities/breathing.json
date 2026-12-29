@@ -22,15 +22,6 @@
     "kind": "recorded",
     "recording": "activities/breathing.json",
     "primary": ["Lung volume", "Surface EMG"],
-    "preparations": {
-      "pulse breathing": 0,
-      "diaphragm emg": 1,
-      "surface emg": 1,
-      "recorded breathing": 1,
-      "breathing with emg": 1,
-      "diaphragm and airflow": 1,
-      "emg": 1
-    },
     "molecular": {
       "at": "alveolus",
       "scene": "unloaded",

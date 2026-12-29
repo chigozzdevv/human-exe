@@ -10,7 +10,7 @@ import type { GeometryFile } from '../../scripts/gltf.ts'
 import sources from '../../../studio/exports/manifest.json' with { type: 'json' }
 import { session } from '#player'
 import { directed } from '#events'
-import { interpret } from '#assistant'
+import { planFor } from '#assistant'
 
 const coffee = directed('coffee')
 
@@ -86,7 +86,7 @@ test('both references and all four scales are in frame at landscape and portrait
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.01, 30)
   const scales = new Set()
   for (const body of coffee.references) {
-    const player = session(coffee, interpret('coffee', body).plan!)
+    const player = session(coffee, planFor({ event: 'coffee' }, body))
     assert.equal(models.get(body)!.children.length, 13)
     for (const view of Object.keys(coffee.views)) {
       player.inspect(view)

@@ -9,7 +9,7 @@ import { closeup,endocrine } from '../../src/viewer/endocrine/index.ts'
 import { granules,secretoryBed } from '../../src/viewer/endocrine/granules.ts'
 import { fraction,seed } from '../../src/viewer/flow/particles.ts'
 import type { Observation } from '../../src/simulation/activity.ts'
-import { interpret,reply } from '#assistant'
+import { planFor, execute } from '#assistant'
 import { session } from '#player'
 import { library,resolve } from '#events'
 
@@ -19,7 +19,7 @@ test('endocrine tissue stays behind the molecular lens across magnification chan
     const event=resolve(id,i),scene=event.depiction
     if(!scene?.places.islet&&!scene?.places.medulla)continue
     for(const body of ['female','male'] as const){
-      const player=session(event,interpret(id,body,i).plan!)
+      const player=session(event,planFor({ event: id, selection: i }, body))
       for(let k=0;k<=240;k++){
         player.seek(k*player.cut.seconds/240)
         const reading:Observation=scene.sample(player.current())
@@ -39,7 +39,7 @@ test('endocrine tissue stays behind the molecular lens across magnification chan
 })
 
 function open(id:string) {
-  const plan=interpret(id,'female').plan!
+  const plan=planFor({ event: id }, 'female')
   const event=resolve(plan.event)
   const p=session(event,plan)
   const at=(t:number)=>{
@@ -101,7 +101,7 @@ for(const body of ['female','male'])test(body+' adrenal and pancreatic capillari
 })
 
 test('pancreatic close-up distinguishes absorption from glucose and synthesis from insulin level',()=>{
-  const {at,p}=open('Standard meal')
+  const {at,p}=open('standard-meal')
   const start=at(0)
   assert.equal(start.gut?.water,50)
   assert.equal(start.gut?.carbohydrate,1)
@@ -119,12 +119,12 @@ test('pancreatic close-up distinguishes absorption from glucose and synthesis fr
   assert.equal(at(1200).gut?.absorption,0)
   close(at(21600).physiology!.at.absorptionTotal!,59.9775)
   assert.deepEqual(at(720),peak)
-  assert.match(reply(p,'Show me the pancreatic islet',0),/beta cells/)
+  assert.match(execute(p, { op: 'inspect', target: 'islet' }, 0),/beta cells/)
 })
 
 test('water and sodium recordings preserve missing volume, independent ureter flow and urine production',()=>{
-  for(const name of ['Plain water','Salt water']){
-    const challenge=name==='Salt water'
+  for(const name of ['water','water-with-sodium']){
+    const challenge=name==='water-with-sodium'
     const {at}=open(name)
     const start=at(0)
     close(start.gut!.water!,1049.992)
@@ -148,7 +148,7 @@ test('water and sodium recordings preserve missing volume, independent ureter fl
 })
 
 test('stress replay uses the original activation intervals and keeps both epinephrine readings',()=>{
-  const {at}=open('Acute stress')
+  const {at}=open('stress')
   const early=at(100)
   assert.equal(early.hormone?.organ,'adrenal')
   close(early.hormone!.activity,.3)

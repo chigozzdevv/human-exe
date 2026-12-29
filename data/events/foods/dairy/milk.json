@@ -34,11 +34,6 @@
       "Plasma leucine",
       "Change in serum glucose"
     ],
-    "preparations": {
-      "370 ml of 2% fairlife milk": 0,
-      "600 ml of full fat uht milk": 1
-    },
-    "drinkable": true,
     "molecular": [
       {
         "at": "absorption",

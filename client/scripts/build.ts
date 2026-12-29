@@ -23,8 +23,12 @@ const offline = html.replace(script[0], '')
   .replace('</body>', () => data.join('\n') + '<script type="module">' + bundle + '</script></body>')
 writeFileSync('index.html', offline)
 const { library } = await import('#events')
+const { intentCatalog } = await import('./intents.ts')
+writeFileSync('dist/intents.json', JSON.stringify(intentCatalog()))
 const probe = await build({
-  configFile: false, logLevel: 'warn', define: { eventIds: JSON.stringify([...library.keys()]) },
+  configFile: false, logLevel: 'warn', define: {
+    preparations: JSON.stringify(Object.fromEntries([...library].map(([id, entry]) => [id, entry.tracks.length]))),
+  },
   build: { write: false, lib: { entry: 'scripts/browser.ts', formats: ['iife'], name: 'browserCheck' } },
 })
 const output = (Array.isArray(probe) ? probe[0] : probe)

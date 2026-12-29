@@ -8,7 +8,6 @@ import { compartment,compound,protein,residue,scene,type CorticalTarget,type Sce
 import { allocation } from './partition.ts'
 import { cortex,neuralInterval } from './cortex.ts'
 import { slowMotion,entry,departure,bindingFocus,registeredWindow } from './timing.ts'
-import { term } from './terms.ts'
 import { difference,firstMolecule,fragments,presentation,sequenceSpan,splitPhase } from './changes.ts'
 
 interface Action {
@@ -169,13 +168,10 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
   const stops=new Map<string,{group:number,position:number,interval:[number,number]}>()
   const labels:Record<string,string>={}
   const comparisons=new Map<string,{index:number,description:string}>()
-  const terms:Record<string,string>=Object.create(null)
-  const native=new Set(Object.values(base.places).map(term))
-  function indexTerms(place:string,keys:string[]){
-    for(const name of keys){
-      const key=term(name)
-      if(!native.has(key))terms[key]??=place
-    }
+  const details:Record<string,string>={...base.details}
+  function describe(key:string,items:(string|undefined)[]){
+    const names=[...new Set(items.filter(name=>name&&name!==labels[key]))].join(' · ')
+    if(names)details[key]=names
   }
   const windows=anchors.map((anchor,group)=>{
     const {at}=anchor
@@ -210,16 +206,14 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
       const context=compartment(script)
       if(context){
         const tag=stop('organelle',context.title,index+.078,index+.213,index+.092)
-        indexTerms(tag,[context.title,script.section,...context.aliases])
+        describe(tag,[script.section,...context.aliases])
       }
       const key=stop('protein',script.title,index+.16,index+.484)
       stages[index].protein=key
       const stage=stages.length===1?chapter:stop('stage',script.title+' · Sequence',index+.045,index+.955,index+.372)
       stages[index].stage=stage
-      indexTerms(stage,[script.title,...script.aliases??[]])
-      indexTerms(key,[structure.id,structure.name,structure.name.replace(/^Human /,'')])
-      if(!structure.link)indexTerms(key,['PDB '+structure.id])
-      if(marker)indexTerms(key,[marker.label,marker.label.split(' ')[0]])
+      describe(stage,[script.title,...script.aliases??[]])
+      describe(key,[structure.id,structure.name,marker?.label])
       const split=script.mode==='cleavage'
       const period=sequenceSpan/(split?4:molecules.length)
       if(split){
@@ -231,20 +225,13 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
         const description='The highlighted C–'+element+' bond splits during hydrolysis. Water supplies the extra oxygen. The two products illustrate the resulting fragments.'
         changes.push(tag)
         comparisons.set(tag,{index:0,description})
-        indexTerms(tag,['bond change','bond changes','before and after','reaction center','reaction centre','compare molecules',
-          'both '+products,'products','both products','cleavage','hydrolysis',parent.name+' products',parent.name+' cleavage'])
+        describe(tag,[script.title,products])
       }
       for(const [i,m] of molecules.entries()){
         const slot=split&&i?i+1:i
         const name=i?(split||script.mode==='conversion'?'product':'partner'):'substrate'
         const compound=stop(name,m.name,index+firstMolecule+slot*period,index+firstMolecule+(slot+1)*period)
-        indexTerms(compound,[m.name,script.compounds![i],...m.aliases??[],'free '+m.name,m.name+' molecule'])
-        if(split&&i){
-          const product=m.name.replace(/^(?:[αβ]-)?[LD]-/,'')
-          const ordinal=i===1?'first ':'second '
-          indexTerms(compound,[ordinal+product,ordinal+m.name,ordinal+'product'])
-          if(!script.compounds!.includes(product.toLowerCase()))indexTerms(compound,[product])
-        }
+        describe(compound,[script.compounds![i],...m.aliases??[],script.title])
         if(i>0&&script.mode==='conversion'){
           const left=molecules[i-1].name
           const center=index+firstMolecule+i*period
@@ -252,9 +239,7 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
           const delta=difference(script.compounds![i-1],script.compounds![i])
           changes.push(tag)
           comparisons.set(tag,{index:i-1,description:delta.description})
-          const tags=script.comparisons?.[i-1]??[]
-          indexTerms(tag,[...tags,...tags.map(s=>s+' comparison'),'bond change','bond changes','before and after','reaction center','reaction centre','compare molecules',
-            left+' to '+m.name,'compare '+left+' and '+m.name,...(script.aliases??[]).filter(s=>!script.comparisons?.some(list=>list.includes(s))).map(s=>s+' comparison')])
+          describe(tag,[script.title,...script.comparisons?.[i-1]??[]])
         }
       }
     }
@@ -320,8 +305,8 @@ export function magnify(base:Depiction,run:RecordedRun,selection:Selection,shots
     previous=frame
     return result={...o,hormone,cue,detail:description,molecular,inspection:lock?frame.view:o.inspection}
   }
-  const guide=base.guide?(body:Body)=>({...locations(base.guide!(body),labels),terms}):undefined
-  const depiction={...base,...locations(base,labels),guide,terms,clips,timing:points,source,sample:detail,nativeSections:base.sections}
+  const guide=base.guide?(body:Body)=>({...locations(base.guide!(body),labels),details}):undefined
+  const depiction={...base,...locations(base,labels),guide,details,clips,timing:points,source,sample:detail,nativeSections:base.sections}
   if(passage&&target)return cortex(depiction,target,passage.from,passage.start,passage.end,passage.end,retime)
   const neural=windows.find(w=>w.cortical)
   if(!neural?.cortical)return depiction

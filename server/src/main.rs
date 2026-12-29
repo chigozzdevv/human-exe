@@ -88,10 +88,10 @@ fn api(app: App) -> Router {
     Router::new()
         .route("/api/config",get(|State(s):State<App>| async move {Json(json!({"assistant":s.provider.is_some(),"assets":s.assets,"sync":s.db.is_some()}))}))
         .route("/api/session",get(session::route).put(session::route).options(||async{}))
-        .route("/api/assistant",axum::routing::post(assistant::route).options(||async{}))
+        .route("/api/assistant",axum::routing::post(assistant::route).options(||async{}).layer(DefaultBodyLimit::max(49152)))
         .layer(DefaultBodyLimit::max(8192))
         .layer(middleware::from_fn_with_state(app.clone(),guard))
-        .layer(TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT,Duration::from_secs(18)))
+        .layer(TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT,Duration::from_secs(26)))
         .with_state(app)
 }
 
@@ -154,7 +154,8 @@ async fn main() -> Result<()> {
             "Use a public HTTPS R2 base URL without credentials or query parameters"
         );
     }
-    let provider = assistant::Provider::configured()?;
+    let (active, previous) = release::resolve(dir)?;
+    let provider = assistant::Provider::configured(&active)?;
     let app = App {
         db,
         provider,
@@ -162,7 +163,6 @@ async fn main() -> Result<()> {
         assets,
     };
 
-    let (active, previous) = release::resolve(dir)?;
     let serve = |dir| ServeDir::new(dir).precompressed_br().precompressed_gzip();
     let site = serve(active);
     let router = api(app).route("/health", get(|| async { "ok" }));

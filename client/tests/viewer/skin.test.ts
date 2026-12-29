@@ -20,7 +20,7 @@ import { fraction,scatter } from '../../src/viewer/flow/particles.ts'
 import { readings } from '../../src/simulation/physiology.ts'
 import { library,find,resolve } from '#events'
 import { transports } from '#data'
-import { interpret,reply } from '#assistant'
+import { planFor, execute } from '#assistant'
 import { session } from '#player'
 
 const len=(a:Vector3,b:Vector3)=>assert.ok(a.distanceTo(b)<1e-7)
@@ -225,7 +225,7 @@ test('physiology profiles match the source identity, clock, interventions and ga
 
 test('exposure, transport and interrupted playback follow the original source seconds',()=>{
   function open(id:string) {
-    const plan=interpret(id,'male').plan!
+    const plan=planFor({ event: id }, 'male')
     const event=resolve(plan.event)
     const p=session(event,plan)
     const at=(t:number)=>{
@@ -234,26 +234,26 @@ test('exposure, transport and interrupted playback follow the original source se
     }
     return {at,p}
   }
-  const high=open('High altitude')
+  const high=open('altitude')
   assert.equal(high.at(50).physiology!.at.ambient,760)
   const intake=high.at(50.02)
   assert.equal(intake.physiology!.at.ambient,525)
   assert.ok(intake.vital.measured!.oxygen!<0)
   assert.equal(high.at(950).vital.measured!.saturation,.913)
-  const cold=open('Cold water')
+  const cold=open('cold-water')
   assert.equal(cold.at(50).surface?.contact,false)
   assert.equal(cold.at(50.02).surface?.contact,true)
   assert.equal(cold.at(3650.02).surface?.contact,false)
   const skin=cold.at(500)
   assert.equal(skin.surface?.sweat,undefined)
   assert.ok(skin.surface!.skin!<skin.surface!.core!)
-  const fluid=open('sweating')
+  const fluid=open('fluid-loss')
   const early=fluid.at(46)
   const end=fluid.at(14520)
   assert.ok(Math.abs(end.surface!.released!-256.85674674)<1e-6)
   assert.ok(end.surface!.perfused!>early.surface!.perfused!)
   assert.deepEqual(fluid.at(46),early)
-  assert.match(reply(fluid.p,'Show me the sweat gland',0),/whole-body/i)
+  assert.match(execute(fluid.p, { op: 'inspect', target: 'sweat' }, 0),/whole-body/i)
   const cough=open('cough')
   assert.equal(cough.at(31).vital.lung.airflow,-5464.1)
 })
@@ -288,7 +288,7 @@ test('the adipose sample shares a perfused branch and leaves the depot and fluid
 
 test('only absolute readings colour the plasma and fluid between fat cells',()=>{
   for(const body of ['male','female'] as const)for(const id of ['azithromycin','tirzepatide']){
-    const p=session(resolve(id),interpret(id,body).plan!)
+    const p=session(resolve(id),planFor({ event: id }, body))
     const d=p.event.depiction!
     const [start,end]=d.sections.adipose
     p.seek(15*(start+end))
@@ -297,7 +297,7 @@ test('only absolute readings colour the plasma and fluid between fat cells',()=>
     assert.equal(skin.concentration,data.exposure!.strength.plasma)
     assert.equal(skin.interstitial,id==='azithromycin'?data.exposure!.strength.fat:undefined)
     p.seek(0)
-    reply(p,'Inspect fat tissue',0)
+    execute(p, { op: 'inspect', target: 'adipose' }, 0)
     const selected=adiposeView(d.sample(p.current()))
     assert.equal(selected?.kind,'adipose')
     assert.equal(selected?.inspect,true)
@@ -307,7 +307,7 @@ test('only absolute readings colour the plasma and fluid between fat cells',()=>
 
 test('the subcutaneous display follows its own input separately from circulating material',()=>{
   for(const id of ['liraglutide','semaglutide','regular-human-insulin','tirzepatide']){
-    const p=session(resolve(id),interpret(id,'female').plan!)
+    const p=session(resolve(id),planFor({ event: id }, 'female'))
     const d=p.event.depiction!
     const [start,end]=d.sections.skin
     let last=0

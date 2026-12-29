@@ -5,7 +5,7 @@ import { gunzipSync } from 'node:zlib'
 import { OrthographicCamera, Quaternion, Triangle, Vector3 } from 'three'
 import { directed } from '#events'
 import { session, type Body } from '#player'
-import { reply } from '#assistant'
+import { execute } from '#assistant'
 import { bloodVolume, models } from '../../src/simulation/circulation.ts'
 import { coffeeCue, coffeeDetail, coffeeTransport } from '../../src/simulation/caffeine/transport.ts'
 import { edgeIndex } from '../../src/simulation/transport.ts'
@@ -287,16 +287,16 @@ test('edited close-up replays round-trip through persistence and restore the ori
       const p=session(coffee,input)
       p.seek(48)
       const original=coffeeTransport(p.current())
-      assert.match(reply(p,'Replay the '+name+' at half speed',0),/0.5×/)
+      assert.match(execute(p, { op: 'replay', target: key, rate: .5 }, 0),/0.5×/,name)
       const f=p.current()
       assert.equal(f.rate,.5)
       assert.equal(f.clip?.chapter,key)
       const duration=f.clip!.end-f.film
       p.clock.tick(duration*1000)
       if (key==='barrier') assert.equal(closeup(p.current())?.weight,1)
-      if(key==='arteriole')assert.match(reply(p,'What is happening here?',0),/arteriole carries/)
-      if(key==='capillary')assert.match(reply(p,'What is happening here?',0),/capillaries lead/)
-      if(key==='cerebral-return')assert.match(reply(p,'What is happening here?',0),/Venules collect/)
+      if(key==='arteriole')assert.match(execute(p, { op: 'explain' }, 0),/arteriole carries/)
+      if(key==='capillary')assert.match(execute(p, { op: 'explain' }, 0),/capillaries lead/)
+      if(key==='cerebral-return')assert.match(execute(p, { op: 'explain' }, 0),/Venules collect/)
       const saved=structuredClone(p.snapshot())
       const restored=session(coffee,input,saved)
       assert.deepEqual(restored.current().clip,p.current().clip)
@@ -310,7 +310,7 @@ test('edited close-up replays round-trip through persistence and restore the ori
     }
   }
   const short=session(coffee,{...plan(),horizon:60})
-  assert.match(reply(short,'replay metabolism',0),/outside this edit/)
+  assert.throws(()=>execute(short, { op: 'replay', target: 'liver' }, 0),/outside this edit/)
 })
 
 test('A₂A comparisons use intact independent ligand coordinates in a shared local frame',()=>{

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import { Vector3 } from 'three'
-import { interpret } from '#assistant'
+import { planFor } from '#assistant'
 import { library,resolve } from '#events'
 import { session } from '#player'
 import { replayRange } from '../../src/player/replay.ts'
@@ -27,7 +27,7 @@ for(const body of ['female','male'] as const)test(body+' intake follows the rend
     for(const [id,entry] of library)for(const i of entry.tracks.keys()){
       const event=resolve(id,i)
       if(!event.depiction?.sections.swallow)continue
-      const plan=interpret(id,body,i).plan!
+      const plan=planFor({ event: id, selection: i }, body)
       const player=session(event,plan)
       const throat=replayRange(event,player.cut,'swallow',body)!
       const stomach=replayRange(event,player.cut,'stomach',body)!

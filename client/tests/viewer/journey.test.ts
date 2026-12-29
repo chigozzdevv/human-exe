@@ -148,15 +148,15 @@ test('both brain centers coincide on screen across camera angles and scales', ()
 })
 
 test('the round trip can be interrupted by a new destination or a manual step', () => {
-  for (const text of ['Show me the cells and back', 'Zoom from the whole body down to the cells and back.']) {
-    visit(destination(text,'male')!)
+  for (const body of ['female','male'] as const) {
+    visit(destination('trip', body)!)
     assert.ok(view().roundTrip)
     assert.equal(depthOf(view()),5)
     retreat()
     assert.equal(view().roundTrip,false)
     assert.equal(depthOf(view()),4)
-    visit(destination(text,'female')!)
-    visit(destination('cells','female')!)
+    visit(destination('trip', body)!)
+    visit(destination('cortical', 'female')!)
     assert.equal(view().roundTrip,false)
     assert.equal(depthOf(view()),5)
   }
@@ -165,13 +165,13 @@ test('the round trip can be interrupted by a new destination or a manual step', 
 
 test('head, brain and tissue are explicit destinations with their own return path', () => {
   selectSystem('all')
-  for (const term of ['head','brain','cells']) visit(destination(term,'female')!)
+  for (const term of ['head','brain','cortical']) visit(destination(term, 'female')!)
   assert.equal(view().scale,'cortical')
   assert.equal(view().trail.length,3)
   retreat()
   assert.equal(view().scale,'brain')
   assert.equal(view().artery,null)
-  for (const term of ['brain vessel','inside the vessel','view wall','cells']) visit(destination(term,'female')!)
+  for (const term of ['cutaway','lumen','wall','cortical']) visit(destination(term, 'female')!)
   for (const place of ['wall','lumen','cutaway','brain','head','body']) {
     retreat()
     const s=view()
@@ -228,9 +228,9 @@ test('the guided sequence can be retraced one stop at a time', () => {
     retreat()
     assert.equal(depthOf(view()),i)
   }
-  visit(destination('Show me the cells','female')!)
+  visit(destination('cortical', 'female')!)
   assert.equal(depthOf(view()),5)
-  visit(destination('left kidney','female')!)
+  visit(destination('kidney_l', 'female')!)
   assert.equal(depthOf(view()),0)
   assert.equal(view().focus,'kidney_l')
   selectSystem('all')
@@ -248,7 +248,7 @@ test('the directed coffee journey uses source time and is reproducible on revers
     frames.reverse().forEach((n,i)=>assert.equal(depth((600-i)/20),n))
     p.seek(14)
     const before = p.current()
-    visit(destination('inside the artery',body)!)
+    visit(destination('lumen', body)!)
     travel(1)
     retreat()
     assert.deepEqual(p.current(),before)

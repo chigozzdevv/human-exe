@@ -67,12 +67,6 @@
       ]
     },
     "rhythm": "cycle",
-    "signals": {
-      "progesterone": "progesterone",
-      "luteinizing hormone": "luteinizing hormone",
-      "lh surge": "luteinizing hormone",
-      "estradiol": "estradiol"
-    },
     "poses": {
       "2-0": "1A28"
     }

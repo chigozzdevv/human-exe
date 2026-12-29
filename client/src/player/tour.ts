@@ -72,7 +72,7 @@ export function createTour(entry: CatalogEntry, spec: TourSpec, version:1|2|3|4=
     specimens:version===4?structures(tour.solutes,undefined,Object.values(directedSites)):undefined,
     solutes:version===4?tour.solutes:undefined,
     references: tour.references, signals: tour.signals, chapters: tour.chapters,
-    focuses: tour.focuses, focusAliases: tour.focusAliases, replayThrough: tour.replayThrough,
+    focuses: tour.focuses, replayThrough: tour.replayThrough,
     revision, substance:tour.model, journey:{
       edit, arrivals:tour.arrivals, warm:legacy ? undefined : settings(input(undefined,formula)),
       sample:(frame:Parameters<typeof coffeeTransport>[0])=>coffeeTransport(frame,spec.liquid),

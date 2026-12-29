@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { performance } from 'node:perf_hooks'
 import { OrthographicCamera } from 'three'
 import { directed } from '#events'
-import { interpret } from '#assistant'
+import { planFor } from '#assistant'
 import { session } from '#player'
 import { unpack } from '../src/viewer/geometry.ts'
 import { orient } from '../src/viewer/camera.ts'
@@ -10,8 +10,7 @@ import assets from '../assets/geometry.json' with { type: 'json' }
 
 const coffee = directed('coffee')
 
-const { plan } = interpret('coffee', 'male')
-if (!plan) throw Error('Benchmark requires the coffee plan')
+const plan = planFor({ event: 'coffee' }, 'male')
 const player = session(coffee, plan)
 const camera = new OrthographicCamera(-1, 1, 1, -1, 0.01, 30)
 player.compare(8)

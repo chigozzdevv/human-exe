@@ -27,10 +27,6 @@
       "Simvastatin",
       "Circulating LDL"
     ],
-    "preparations": {
-      "simvastatin first day": 0,
-      "simvastatin two weeks": 1
-    },
     "binding": "1HW9",
     "molecular": [
       {

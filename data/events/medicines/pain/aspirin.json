@@ -28,10 +28,6 @@
     "solutes": {"0-0": "aspirin", "1-0": "salicylate"},
     "recording": "medicines/pain/aspirin.json",
     "primary": "Plasma aspirin",
-    "preparations": {
-      "enteric coated tablet": 0,
-      "enteric coated capsule": 1
-    },
     "binding": "5F1A",
     "molecular": {
       "at": "absorption",

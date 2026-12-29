@@ -7,14 +7,14 @@ import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { transitions } from '../../src/viewer/atlas/rejoin.ts'
 import { ease } from '../../src/viewer/atlas/journey.ts'
 import { crossingFocus,crossingFrame,crossingPose,landing,samplePose } from '../../src/viewer/atlas/relocate.ts'
-import { interpret,reply } from '#assistant'
+import { planFor, execute } from '#assistant'
 import { library,resolve } from '#events'
 import { session,type Player } from '#player'
 import { specimenFocus,specimenLayout } from '../../src/viewer/molecular/solution.ts'
 import { inspection,type Snapshot } from '../../src/viewer/molecular/inspection.ts'
 
 function start(){
-  const player=session(resolve('ethanol',0),interpret('ethanol','female',0).plan!)
+  const player=session(resolve('ethanol',0),planFor({ event: 'ethanol', selection: 0 }, 'female'))
   player.seek(4)
   player.orbit(.52,-.37,1.64,.12,.14)
   return player
@@ -25,11 +25,11 @@ function capture(player:Player):Snapshot{
   return {frame,observation:player.event.depiction?.sample(frame),tracer:player.event.journey?.sample(frame),place:player.event.journey?.place?.(frame)}
 }
 
-for(const request of ['Show me what happens at the molecular level','Show me a molecular sample','Show me a single molecule']){
-  test('reversing a magnification preserves the live pose and exact clock for '+request,()=>{
+for(const op of ['molecular', 'sample', 'single'] as const){
+  test('reversing a magnification preserves the live pose and exact clock for '+op,()=>{
     const player=start(),travel=inspection()
     const host=capture(player)
-    reply(player,request,0)
+    execute(player, { op }, 0)
     const detail=capture(player)
     travel.select(host,detail)
     const first=travel.sample(0,false)!
@@ -43,7 +43,7 @@ for(const request of ['Show me what happens at the molecular level','Show me a m
     if(part.crossing)assert.ok(part.base.frame.pose.zoom<host.frame.pose.zoom)
     else assert.ok(part.base.frame.pose.zoom>host.frame.pose.zoom)
     assert.equal(part.base.frame.pose.yaw,host.frame.pose.yaw)
-    reply(player,'Go back',moment)
+    execute(player, { op: 'restore' }, moment)
     const back=capture(player)
     travel.select(detail,back)
     const reversed=travel.sample(moment,false)!
@@ -63,7 +63,7 @@ test('play, seek, model, gesture, event and reduced-motion changes cancel an ins
   for(const action of ['play','seek','reference','orbit','replace','reduce','hide']){
     const player=start(),travel=inspection()
     const host=capture(player)
-    reply(player,'Show me the molecular level',0)
+    execute(player, { op: 'molecular' }, 0)
     const detail=capture(player)
     travel.select(host,detail)
     assert.ok(travel.sample(0,false),action)
@@ -83,7 +83,7 @@ test('following from a manual pose recenters before the first new reading and ca
   for(const action of ['complete','orbit','seek','pause','reduce']){
     const player=start(),move=transitions()
     const before=capture(player)
-    reply(player,'Follow it from here',20)
+    execute(player, { op: 'follow' }, 20)
     const target=capture(player)
     move.select(before,target)
     assert.ok(move.holding)
@@ -114,17 +114,17 @@ test('following from a manual pose recenters before the first new reading and ca
     player.clock.advance(1200)
     player.clock.advance(1210)
     assert.ok(Math.abs(player.clock.film-before.frame.film-.01)<1e-8)
-    reply(player,'Go back',1300)
+    execute(player, { op: 'restore' }, 1300)
     assert.deepEqual(player.current(),before.frame)
   }
 })
 
 test('the run follows the reverse sampling route without releasing the clock inside the tissue',()=>{
-  for(const text of ['Show me a molecular sample','Show me a single molecule','Show me the molecular level']){
+  for(const op of ['molecular', 'sample', 'single'] as const){
     const player=start(),move=transitions()
-    reply(player,text,0)
+    execute(player, { op }, 0)
     const sample=capture(player)
-    reply(player,'Follow it from here',100)
+    execute(player, { op: 'follow' }, 100)
     const host=capture(player)
     assert.ok(host.frame.playing)
     move.select(sample,host)
@@ -157,11 +157,11 @@ test('the run follows the reverse sampling route without releasing the clock ins
 
 test('a direct request uses the current measured fluid before isolating a molecule on either atlas',()=>{
   for(const body of ['female','male'] as const)for(const target of ['reverse','complete']){
-    const player=session(resolve('ethanol',0),interpret('ethanol',body,0).plan!)
+    const player=session(resolve('ethanol',0),planFor({ event: 'ethanol', selection: 0 }, body))
     const travel=inspection()
     player.seek(player.cut.seconds*.19)
     const host=capture(player)
-    reply(player,'Show me a single molecule',0)
+    execute(player, { op: 'single' }, 0)
     const molecule=capture(player)
     const source=molecule.frame.via
     assert.ok(source?.count&&source.model===molecule.frame.solute?.model)
@@ -202,8 +202,8 @@ test('a direct request uses the current measured fluid before isolating a molecu
 
 test('zero and unavailable concentrations keep a single example separate from the fluid',()=>{
   for(const id of ['paracetamol','exercise']){
-    const player=session(resolve(id,0),interpret(id,'female',0).plan!)
-    reply(player,'Show me a single molecule',0)
+    const player=session(resolve(id,0),planFor({ event: id, selection: 0 }, 'female'))
+    execute(player, { op: 'single' }, 0)
     assert.ok(player.current().solute)
     assert.equal(player.current().via,undefined)
     assert.equal(player.current().clip?.field,undefined)
@@ -213,7 +213,7 @@ test('zero and unavailable concentrations keep a single example separate from th
 test('a completed inspection returns from full magnification without changing sample time',()=>{
   const player=start(),travel=inspection()
   const host=capture(player)
-  reply(player,'Show me the molecular level',0)
+  execute(player, { op: 'molecular' }, 0)
   const detail=capture(player)
   travel.select(host,detail)
   let last=0
@@ -282,7 +282,7 @@ for(const body of ['female','male'] as const)test(body+' atlas resolves every gu
   const runs=new Set<string>()
   try{
     for(const [id,record]of library)for(const index of record.tracks.keys()){
-      const player=session(resolve(id,index),interpret(id,body,index).plan!)
+      const player=session(resolve(id,index),planFor({ event: id, selection: index }, body))
       const local=player.event.depiction?.guide?.(body)
       player.seek(.19*player.cut.seconds)
       const host=capture(player)
@@ -359,10 +359,10 @@ for(const body of ['female','male'] as const)test(body+' atlas resolves every gu
 })
 
 test('the cerebral approach crosses the registered brain and cortex on the way to a membrane',()=>{
-  const player=session(resolve('coffee',0),interpret('coffee','male',0).plan!)
+  const player=session(resolve('coffee',0),planFor({ event: 'coffee', selection: 0 }, 'male'))
   player.seek(.102*player.cut.seconds)
   const host=capture(player)
-  reply(player,'Show me the receptor',0)
+  execute(player, { op: 'inspect', target: 'receptor' }, 0)
   const target=capture(player),travel=inspection()
   travel.select(host,target)
   const steps:number[]=[]
@@ -389,7 +389,7 @@ test('isolation keeps the same centred specimen across concentration fields and 
     const event=resolve(id,index)
     const fields=Object.entries(event.solutes??{})
     if(!fields.length)continue
-    const player=session(event,interpret(id,body,index).plan!)
+    const player=session(event,planFor({ event: id, selection: index }, body))
     player.seek(.51*player.cut.seconds)
     for(const [key,name]of fields){
       player.sample(key)
@@ -435,7 +435,7 @@ test('returning from a molecule retraces its moving field before restoring the b
   for(const body of ['female','male'] as const)for(const [id,record]of library)for(const index of record.tracks.keys()){
     const event=resolve(id,index)
     if(!event.solutes)continue
-    const player=session(event,interpret(id,body,index).plan!)
+    const player=session(event,planFor({ event: id, selection: index }, body))
     player.seek(.51*player.cut.seconds)
     player.orbit(.3,-.36,1.72)
     for(const [key,name]of Object.entries(event.solutes)){
@@ -486,7 +486,7 @@ test('returning from a molecule retraces its moving field before restoring the b
 test('reversing and interrupting isolation never carries a sample across times or bodies',()=>{
   for(const cancel of ['reverse','seek','body','reduced','cancel']){
     const player=start(),travel=inspection()
-    reply(player,'Show me a molecular sample',0)
+    execute(player, { op: 'sample' }, 0)
     const cloud=capture(player)
     player.sample(cloud.frame.volume!.name,true)
     const single=capture(player)
@@ -512,18 +512,18 @@ test('reversing and interrupting isolation never carries a sample across times o
 
 test('a sample inside the visible tissue keeps the registered microscope on both bodies',()=>{
   const cases=[
-    ['metronidazole',.44,'brain extracellular fluid','cortical'],
-    ['azithromycin',.503,'adipose interstitial fluid','adipose'],
-    ['azithromycin',.8019,'white-cell cytosol','leukocyte'],
-    ['tirzepatide',.276,'plasma','plasma'],
+    ['metronidazole',.44,'1-0','cortical'],
+    ['azithromycin',.503,'2-0','adipose'],
+    ['azithromycin',.8019,'3-0','leukocyte'],
+    ['tirzepatide',.276,'2-0','plasma'],
   ] as const
   for(const body of ['female','male'] as const)for(const [id,at,area,place] of cases){
-    const player=session(resolve(id),interpret(id,body).plan!)
+    const player=session(resolve(id),planFor({ event: id }, body))
     player.seek(at*player.cut.seconds)
     if(place==='plasma')player.inspect(place)
     player.orbit(.12,-.09,1.15)
     const host=capture(player),travel=inspection()
-    reply(player,'Show me a sample in '+area,0)
+    execute(player, { op: 'sample', target: area }, 0)
     const target=capture(player)
     assert.ok(target.frame.volume,area)
     travel.select(host,target)
@@ -553,16 +553,16 @@ test('a sample inside the visible tissue keeps the registered microscope on both
 
 test('a second tissue request exits the original molecule, fluid and organ in order',()=>{
   for(const body of ['female','male'] as const){
-    const player=session(resolve('azithromycin'),interpret('azithromycin',body).plan!)
+    const player=session(resolve('azithromycin'),planFor({ event: 'azithromycin' }, body))
     player.seek(.503*player.cut.seconds)
-    reply(player,'Show me a sample in adipose interstitial fluid',0)
+    execute(player, { op: 'sample', target: '2-0' }, 0)
     const volume=capture(player)
-    reply(player,'Show me a single molecule',0)
+    execute(player, { op: 'single' }, 0)
     const solute=capture(player)
     const travel=inspection()
     travel.select(volume,solute)
     for(let i=0;i<20;i++)travel.sample(i*70,false)
-    reply(player,'Show me a sample in white-cell cytosol',1500)
+    execute(player, { op: 'sample', target: '3-0' }, 1500)
     const next=capture(player)
     travel.select(solute,next)
     const stages=new Set<string>()
@@ -595,7 +595,7 @@ test('a second tissue request exits the original molecule, fluid and organ in or
 })
 
 test('switching compounds in the same vascular sample stays in the same field',()=>{
-  const player=session(resolve('coffee'),interpret('coffee','male').plan!)
+  const player=session(resolve('coffee'),planFor({ event: 'coffee' }, 'male'))
   player.seek(14.6)
   player.sample('plasma')
   const parent=capture(player)
@@ -609,9 +609,9 @@ test('switching compounds in the same vascular sample stays in the same field',(
 })
 
 test('a different chemical never inherits the previous sample geometry',()=>{
-  const player=session(resolve('furosemide',0),interpret('furosemide','male',0).plan!)
+  const player=session(resolve('furosemide',0),planFor({ event: 'furosemide', selection: 0 }, 'male'))
   player.seek(.48*player.cut.seconds)
-  reply(player,'Show me a sample of sodium in the left kidney tubule',0)
+  execute(player, { op: 'sample', target: 'region.tubuleL' }, 0)
   const sample=capture(player)
   assert.equal(sample.frame.volume?.name,'sodium')
   player.sample('furosemide',true)
@@ -627,7 +627,7 @@ test('focusing atoms on a visible protein stays in its molecular frame on both b
   for(const body of ['female','male'] as const)for(const [id,record]of library)for(const index of record.tracks.keys()){
     const event=resolve(id,index)
     if(!event.depiction?.clips)continue
-    const player=session(event,interpret(id,body,index).plan!)
+    const player=session(event,planFor({ event: id, selection: index }, body))
     for(const [key,[a,b]]of Object.entries(event.depiction.clips)){
       if(!/^protein\d*$/.test(key))continue
       player.seek((a+b)*.5*player.cut.seconds)

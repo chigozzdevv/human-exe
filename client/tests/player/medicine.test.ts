@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { library,find,resolve } from '#events'
 import { transports } from '#data'
-import { interpret, reply } from '#assistant'
+import { planFor, execute } from '#assistant'
 import { session, type Body } from '#player'
 import { edgeIndex } from '../../src/simulation/transport.ts'
 import { models } from '../../src/simulation/circulation.ts'
@@ -11,7 +11,7 @@ import type { Selection } from '../../src/simulation/molecular/program.ts'
 import { output } from '../../src/viewer/renal/urine.ts'
 
 function open(id:string,body:Body='female'){
-  const {plan}=interpret(id,body)
+  const plan = planFor({ event: id }, body)
   assert.ok(plan,id)
   const player=session(resolve(id),plan)
   const scene=player.event.depiction
@@ -146,8 +146,8 @@ test('Pulse injection timing, renal rates and integrals remain distinct',()=>{
   assert.ok(Math.abs(end.at.sodiumTotal-.28949133)<1e-7)
   assert.equal(end.at.production,2.474)
   assert.equal(end.at.sodium,19.03)
-  assert.match(reply(player,'Show me the glomerulus',0),/filtration/i)
-  assert.match(reply(player,'Replay the tubule at half speed',0),/replaying/i)
+  assert.match(execute(player, { op: 'inspect', target: 'glomerulus' }, 0),/filtration/i)
+  assert.match(execute(player, { op: 'replay', target: 'tubule', rate: .5 }, 0),/replaying/i)
   assert.equal(player.current().clip?.chapter,'tubule')
   assert.equal(player.current().rate,.5)
   assert.equal(open('naloxone').at(329).at.venous,0)
@@ -217,23 +217,23 @@ test('inhaler measurements distinguish airborne, deposited and circulating mater
   const regions=['mouth','trachea','airwayL','airwayR','alveoliL','alveoliR']
   assert.ok(Math.abs(regions.reduce((v,k)=>v+last.at[k],0)-72.0383)<1e-5)
   for(const k of regions)assert.equal(last.at['air.'+k],0)
-  assert.match(reply(player,'Show me the air sac',0),/airborne/i)
-  assert.match(reply(player,'Show me the receptor',0),/7DHI/i)
+  assert.match(execute(player, { op: 'inspect', target: 'alveolus' }, 0),/airborne/i)
+  assert.match(execute(player, { op: 'inspect', target: 'binding' }, 0),/7DHI/i)
 })
 
 test('kidney targets support inspection and replay without replacing the reference run',()=>{
   const f=open('furosemide')
   const snapshot=f.player.current().source
-  assert.match(reply(f.player,'Show me NKCC2',0),/AlphaFold prediction/i)
+  assert.match(execute(f.player, { op: 'inspect', target: 'carrier' }, 0),/AlphaFold prediction/i)
   assert.equal(f.player.current().view,'carrier')
   assert.equal(f.player.current().source,snapshot)
-  assert.match(reply(f.player,'Replay NKCC2 at half speed',0),/replaying/i)
+  assert.match(execute(f.player, { op: 'replay', target: 'carrier', rate: .5 }, 0),/replaying/i)
   assert.equal(f.player.current().clip?.chapter,'carrier')
   assert.equal(f.player.current().rate,.5)
   for(const [id,key]of [['dapagliflozin','8HEZ'],['empagliflozin','7VSI']]){
-    const player=session(resolve(id),interpret(id,'female').plan!)
+    const player=session(resolve(id),planFor({ event: id }, 'female'))
     const initial=player.current()
-    assert.match(reply(player,'Show the SGLT2',0),new RegExp('PDB '+key))
+    assert.match(execute(player, { op: 'inspect', target: 'binding' }, 0),new RegExp('PDB '+key))
     assert.equal(player.current().view,'binding')
     assert.equal(player.current().source,initial.source)
   }

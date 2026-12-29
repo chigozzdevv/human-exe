@@ -116,10 +116,6 @@
         }
       }
     ],
-    "defaultRun": 1,
-    "preparations": {
-      "Naproxen plasma": 1,
-      "Naproxen pain study": 0
-    }
+    "defaultRun": 1
   }
 }

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import { Mesh,Vector3 } from 'three'
-import { interpret, reply } from '#assistant'
+import { planFor, execute } from '#assistant'
 import { resolve } from '#events'
 import { session } from '#player'
 import { excitation, kinds, conduction, type Cable } from '../../src/simulation/nerves.ts'
@@ -23,7 +23,7 @@ const bytes=(s:string)=>Uint8Array.from(gunzipSync(readFileSync('assets/'+s+'.bi
 const close=(a:number,b:number,limit=1e-6)=>assert.ok(Math.abs(a-b)<limit,a+' differs from '+b)
 
 test('surface EMG, adjusted flow and relative volume replay on their acquisition clock',()=>{
-  const {plan}=interpret('Show me recorded breathing in 30 seconds','female')
+  const plan = planFor({ event: 'breath', selection: 1 }, 'female')
   assert.ok(plan)
   assert.equal(plan.selection,1)
   const event=resolve('breath',plan.selection)
@@ -57,15 +57,15 @@ test('surface EMG, adjusted flow and relative volume replay on their acquisition
   close(total,0,.006)
   player.seek(player.cut.seek(1.14))
   const old=player.snapshot(),first=sample()
-  assert.match(reply(player,'Show me the phrenic nerve',0),/Surface EMG/)
+  assert.match(execute(player, { op: 'inspect', target: 'phrenic' }, 0),/Surface EMG/)
   assert.equal(player.current().view,'phrenic')
-  reply(player,'return',0)
-  reply(player,'replay diaphragm at half speed',0)
+  execute(player, { op: 'restore' }, 0)
+  execute(player, { op: 'replay', target: 'diaphragm', rate: .5 }, 0)
   assert.equal(player.current().clip?.chapter,'diaphragm')
-  reply(player,'return',0)
+  execute(player, { op: 'restore' }, 0)
   assert.deepEqual(player.snapshot(),old)
   assert.deepEqual(sample(),first)
-  assert.equal(interpret('deep breathing','male').plan?.selection,0)
+  assert.equal(planFor({ event: 'breath' }, 'male')?.selection,0)
 })
 
 test('invalid junctions cannot form apparently continuous cables',()=>{
@@ -86,8 +86,7 @@ for(const body of ['female','male'] as const){
     assert.equal(new Set(fibres.flatMap(t=>t.source)).size,474)
     assert.deepEqual(new Set(fibres.map(t=>t.kind)),new Set(kinds))
     for(const s of fibres) {
-      const label=catalog.get('nerve_'+s.kind)!.label
-      assert.deepEqual(destination('Inspect the '+label,body),{scale:'body',key:'nerve_'+s.kind})
+      assert.deepEqual(destination('nerve_' + s.kind, body),{scale:'body',key:'nerve_'+s.kind})
       assert.deepEqual(nodes.get(s.from),s.path.slice(0,3))
       assert.deepEqual(nodes.get(s.to),s.path.slice(-4,-1))
       close(s.positions[0],rank.get(s.from)!)

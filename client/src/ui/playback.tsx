@@ -1,30 +1,20 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { reply } from '#assistant'
-import { direct } from '../assistant/boundless.ts'
+import { useEffect, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { Icon } from './icon.tsx'
-import { act, redraw, state, update, useHuman } from './store.ts'
-
-const views = { body: 'Body', gut: 'Intestine', blood: 'Circulation', brain: 'Brain', cell: 'Cell', surface: 'Cell surface', receptor: 'A₂A receptor', liver: 'Liver' }
-const recorded = [['Current value', 'What is the current value?'], ['Compare', 'Compare'], ['Replay 0.5×', 'Replay run at half speed']]
-const directed = [['Last 30 min', 'What changed in the last 30 minutes?'], ['Replay brain 0.5×', 'Replay brain 0.5×'],
-  ['Go to 2 h', 'Go to two hours'], ['Inside this cell?', 'How much is inside that neuron?']]
+import { act, cinematic, state, update, useHuman } from './store.ts'
+import { useChat } from './chat.ts'
+import { MarkedInput } from './marked.tsx'
 
 function Questions() {
   const player = useHuman(s => s.player)
-  const asking = useHuman(s => s.asking)
-  const assistant = useHuman(s => s.assistant)
-  const answer = useHuman(s => s.answer)
+  const asking = useHuman(s => s.asking && s.mode === 'readings' && (s.details || !cinematic(s)))
   const view = useHuman(s => s.frame.view)
-  const [detail, select] = useState('body')
-  const question = useRef<HTMLInputElement>(null)
-  const request = useRef<AbortController|null>(null)
-  useEffect(()=>()=>request.current?.abort(),[asking,player])
-  const isTrack = !!player.event.track
-  useEffect(() => { if (Object.hasOwn(views, view)) select(view) }, [view])
+  const [detail, select] = useState(view)
+  const { input, prompt, spans, change, submit, loading, answer, entry, selection, choose } = useChat(asking)
+  const views = Object.entries(player.event.views)
+  useEffect(() => { select(view) }, [view])
   useEffect(() => {
-    if (asking) question.current?.focus({ preventScroll: true })
-    else if (question.current) question.current.value = ''
-  }, [asking])
+    if (asking) input.current?.focus({ preventScroll: true })
+  }, [asking, input])
   useEffect(() => {
     if (!asking) return
     const id = requestAnimationFrame(() => {
@@ -32,56 +22,33 @@ function Questions() {
     })
     return () => cancelAnimationFrame(id)
   }, [asking, answer])
-  async function ask(value: string, remote = false) {
-    if (!value.trim()) return
-    request.current?.abort()
-    const id = request.current = new AbortController()
-    act(p => p.clock.pause())
-    question.current!.value = value
-    const captured = player.snapshot()
-    if (remote) update({ answer: 'Checking the scene…' })
-    try {
-      const command = remote ? await direct(value, player,id.signal) : value
-      if (id.signal.aborted || id !== request.current || player !== state().player || !state().asking) return
-      if (remote && JSON.stringify(captured) !== JSON.stringify(player.snapshot())) {
-        update({ answer: 'The scene changed. Ask again at the new position.' })
-        return
-      }
-      const answer = reply(player, command, performance.now())
-      update({ answer, frame: player.current() })
-      redraw()
-    } catch (error) {
-      if (!id.signal.aborted && id === request.current && player === state().player && state().asking) update({ answer: error instanceof Error ? error.message : 'That action is unavailable.' })
-    }
-  }
+
   return <>
     <div className="row">
-      <button id="inspect" onClick={() => { act(p => p.bookmark()); update({ asking: true }); question.current?.focus() }}>Inspect &amp; ask</button>
+      <button id="inspect" onClick={() => { act(p => p.bookmark()); update({ asking: true }); input.current?.focus() }}>Inspect &amp; ask</button>
       <button id="restore" className="primary" hidden={!player.marked} onClick={() => {
-        request.current?.abort()
+        change('')
         act(p => p.restore())
         update({ asking: false })
         document.getElementById('inspect')?.focus({ preventScroll: true })
       }}>Return</button>
     </div>
     <section id="questions" hidden={!asking}>
-      <div className="row" hidden={isTrack}>
+      <div className="row" hidden={!!player.event.track}>
         <select id="detail" aria-label="Inspect a view" value={detail} onChange={e => select(e.target.value)}>
-          {Object.entries(views).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          {views.map(([id, [name]]) => <option key={id} value={id}>{name}</option>)}
         </select>
         <button id="open-view" onClick={() => act(p => p.inspect(detail))}>Inspect</button>
       </div>
-      <form id="ask" className="row" onSubmit={e => { e.preventDefault(); void ask(question.current!.value) }}>
-        <input id="question" ref={question} aria-label="Ask about this moment" required maxLength={240}
-          placeholder={isTrack ? 'What is the current value?' : 'Where is the caffeine now?'} />
-        <button>Ask</button>
+      {entry && <select aria-label="Choose a preparation" value={selection} onChange={e => choose(Number(e.target.value))}>
+        {entry.tracks.map((t, i) => <option key={i} value={i}>{t.title}</option>)}
+      </select>}
+      <form id="ask" className="row" onSubmit={e => { e.preventDefault(); void submit() }}>
+        <MarkedInput id="question" input={input} value={asking ? prompt : ''} spans={spans}
+          change={change} submit={submit} label="Ask about this moment" placeholder="Ask about this moment…" />
+        <button disabled={!prompt.trim() || loading || !!spans.length} title="Send to Boundless with the current scene">{loading ? 'Asking…' : 'Ask'}</button>
       </form>
       <p id="answer" role="status">{answer}</p>
-      {assistant && <button className="mt-2 text-xs" onClick={() => ask(question.current!.value, true)}
-        title="Share this question, event, time, view and signal names with Boundless">Ask with Boundless</button>}
-      {[recorded, directed].map((group, i) => <div key={i} className="row examples" id={i ? 'directed' : 'recorded'} hidden={isTrack === !!i}>
-        {group.map(([text, query]) => <button key={text} data-ask={query} onClick={() => ask(query)}>{text}</button>)}
-      </div>)}
     </section>
   </>
 }

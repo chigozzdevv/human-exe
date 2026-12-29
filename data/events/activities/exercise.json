@@ -26,10 +26,6 @@
       "Work rate level",
       "Heart rate"
     ],
-    "preparations": {
-      "exercise stages": 0,
-      "exercise vo2max": 1
-    },
     "molecular": [
       {
         "at": "alveolus",

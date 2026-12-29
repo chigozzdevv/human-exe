@@ -1,6 +1,6 @@
 type Config = { assets: string | null, assistant: boolean, sync: boolean }
 const offline: Config = { assets: null, assistant: false, sync: false }
-async function configure(): Promise<Config> {
+export async function configure(): Promise<Config> {
   if (!globalThis.location || location.protocol === 'file:') return offline
   try {
     const response = await fetch('/api/config', { signal: AbortSignal.timeout(2000) })

@@ -7,11 +7,6 @@ import { separation } from '../simulation/molecular/contacts.ts'
 import type { Observation } from '../simulation/activity.ts'
 import type { Frame,Player } from '#player'
 
-const distance=/\b(?:how (?:close|far)|distance|angstroms?|closest (?:atoms?|contact)|dotted (?:lines?|links?)|what (?:are|do) (?:these |the |those )?(?:lines|dots|contacts))\b/
-const evidence=/^(?:is (?:this|that|it) (?:real|accurate|measured|an? (?:real |measured )?(?:structure|binding pose|interaction|prediction))|what (?:is|was) (?:real|measured|observed|modeled|modelled)(?: here)?|where (?:does|did) (?:this|the) (?:structure|model) come from|which structure is this|what is bound(?: here)?|is (?:it|the drug) (?:actually )?bound)$/
-
-const atomic=/^(?:(?:show|find|inspect|highlight|focus on|zoom in on|zoom into|take me to)(?: me)? )?(?:the )?(?:closest atoms?|closest (?:pair|contact)|atoms|atomic contact|atomic detail|active residue|contact atoms|contact pair|interacting atoms|coordinating atoms|highlighted residue|highlighted atoms|binding contact)$/
-
 export function activeReference(f:Frame){
   if(f.run.track)return
   const place=coffeePlace(f)
@@ -26,8 +21,7 @@ export function directedFocus(player:Player){
   return activeReference(frame)??'receptor'
 }
 
-export function inspectAtoms(player:Player,text:string){
-  if(!atomic.test(text))return
+export function inspectAtoms(player:Player){
   const f=player.current(),event=player.event
   if(f.volume||f.solute)return 'This view shows an isolated solute. No protein contact is present. Ask to go back to the tissue first.'
   const state=event.depiction?.sample(f)
@@ -49,15 +43,11 @@ export function inspectAtoms(player:Player,text:string){
   return pose.name+' · '+pose.target+'. '+separation(pose)
 }
 
-const reference=/^(?:is (?:this|it|that|the (?:protein|structure|receptor|model|enzyme)) (?:human|(?:a )?human (?:protein|structure|receptor|enzyme)|from a human|an? (?:animal|prediction|human model))|(?:what|which) (?:animal|species|organism|source|resolution|method|experiment|pdb(?: id)?)(?: is (?:this|it|that)(?: from)?| was used)?|(?:what(?:'s| is) the |show (?:me )?(?:the )?)?(?:species|resolution|protein source|structure source|experimental method|pdb(?: id)?))$/
-const glossary=/^(?:what (?:are|do) (?:those |the |these )?colou?rs(?: mean| represent)?|explain (?:the )?colou?rs)$/
-
-export function molecularAnswer(text:string,frame:Frame,state?:Observation){
+export function molecularAnswer(op:'distance'|'colors'|'reference'|'evidence',frame:Frame,state?:Observation){
   if(frame.volume||frame.solute)return
-  const measure=distance.test(text)
-  const palette=glossary.test(text)
-  const origin=reference.test(text)
-  if(!measure&&!palette&&!origin&&!evidence.test(text))return
+  const measure=op==='distance'
+  const palette=op==='colors'
+  const origin=op==='reference'
   const sample=state?.molecular
   if(palette&&frame.pose.atomic)return 'The brighter atoms mark the selected contact or residue. Oxygen is red, nitrogen blue and sulfur yellow. Dots indicate proximity or metal coordination.'
   if(state?.cortical?.place){

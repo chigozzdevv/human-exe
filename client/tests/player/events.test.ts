@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { interpret } from '#assistant'
+import { planFor } from '#assistant'
+import { intentCatalog } from '../../scripts/intents.ts'
 import { find, library, resolve, type EventFile } from '#events'
 import { definitions, recordings } from '#data'
 import type { Pathway } from '../../src/simulation/exposure/path.ts'
@@ -23,7 +24,7 @@ test('one event definition owns every catalog row and preserves the catalog orde
       coverage.evidence++
       assert.equal(tracks.length, 0)
       assert.ok(entry.gap && Object.keys(entry.refs).length)
-      assert.ok(interpret(id, 'female').error?.includes(definition.missing))
+      assert.throws(() => planFor({ event: id }, 'female'), /no playback/)
       assert.throws(() => resolve(id))
       continue
     }
@@ -63,7 +64,7 @@ test('a new recording and definition register without a client module', () => {
   assert.throws(() => register({ a: { ...example, id: 'wrong' } }, data), /mismatched recording/)
   assert.throws(() => add({ recording: 'no-file' }), /Missing/)
   assert.throws(() => add({ primary: 'Unknown signal' }), /Missing Unknown signal/)
-  assert.throws(() => add({ preparations: { bad: 99 } }), /Invalid preparation/)
+  assert.throws(() => add({ defaultRun: 99 }), /Invalid default preparation/)
   assert.throws(() => add({ scene: { type: 'unknown' } }), /Unknown scene/)
   assert.throws(() => add({ model: 'unavailable' }), /Unsupported model/)
   assert.throws(() => add({ kind: 'evidence', missing: 'no data' }), /Invalid evidence/)
@@ -71,22 +72,20 @@ test('a new recording and definition register without a client module', () => {
 })
 
 test('preparations and signal names apply only to their own events', () => {
-  for (const id of library.keys()) {
-    const event = find(id)
-    if (event.kind !== 'recorded') continue
-    for (const [term, index] of Object.entries(event.preparations ?? {})) {
-      const result = interpret(term, 'male', 99)
-      assert.equal(result.plan?.event, id, term)
-      assert.equal(result.plan?.selection, index, term)
-      assert.equal(result.fixed, true)
+  const { male } = intentCatalog()
+  for (const [id, entry] of library) {
+    if (find(id).kind !== 'recorded') continue
+    const runs = male.events[id].runs
+    assert.equal(runs.length, entry.tracks.length)
+    for (const [index, track] of entry.tracks.entries()) {
+      assert.equal(planFor({event: id, selection: index}, 'male').selection, index)
+      if (runs.length > 1) assert.equal(runs[index].name, track.title)
+      assert.deepEqual(Object.keys(runs[index].signals), Object.keys(resolve(id, index).signals))
     }
   }
-  assert.equal(interpret('Show me immediate release', 'female').plan?.signal, '0-1')
-  assert.equal(interpret('sustained release', 'male').plan?.signal, '0-0')
-  assert.equal(interpret('Track oxygen saturation during high altitude', 'male').plan?.signal, '2-0')
-  assert.equal(interpret('Track core temperature during cold-water immersion', 'female').plan?.signal, '1-0')
-  assert.equal(interpret('Drink aspirin', 'male').plan, undefined)
-  assert.equal(interpret('rice', 'female').plan?.event, 'rice')
-  assert.equal(interpret('Drink rice', 'male').plan,undefined)
-  assert.equal(interpret('rice and beans', 'female').plan?.event, 'rice-beans')
+  for (const [event, signal] of [['melatonin','0-1'], ['melatonin','0-0'], ['altitude','2-0'], ['cold-water','1-0']]) {
+    assert.equal(planFor({event, signal}, 'female').signal, signal)
+    assert.throws(() => planFor({event, signal: 'missing'}, 'male'))
+  }
+  assert.equal(planFor({event: 'rice-beans'}, 'female').event, 'rice-beans')
 })

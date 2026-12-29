@@ -5,7 +5,7 @@ import { gunzipSync } from 'node:zlib'
 import { Vector3,OrthographicCamera } from 'three'
 import { directed } from '#events'
 import { session } from '#player'
-import { reply } from '#assistant'
+import { execute } from '#assistant'
 import { coffeeTransport,coffeePlace,coffeeDetail,coffeeCue } from '../../src/simulation/caffeine/transport.ts'
 import { vitals } from '../../src/simulation/vitals.ts'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
@@ -284,13 +284,13 @@ test('directed circulatory replays use the named segment of the current edit',()
   for(const focus of ['blood','brain',null]){
     const player=session(directed('coffee'),{event:'coffee',route:'oral',body:'female',horizon:480,seconds:45,halfLife:5,focus})
     let before=0
-    for(const [name,detail]of [['right heart',/right ventricle/],['lungs',/oxygen/],['left heart',/left ventricle/],['carotid artery',/left carotid/]] as const){
-      assert.match(reply(player,'Replay the '+name+' at half speed',0),/0.5×/)
+    for(const [name,detail]of [['right-heart',/right ventricle/],['lungs',/oxygen/],['left-heart',/left ventricle/],['carotid',/left carotid/]] as const){
+      assert.match(execute(player, { op: 'replay', target: name, rate: .5 }, 0),/0.5×/)
       const {film,clip}=player.current()
       assert.ok(clip&&clip.end>film&&film>=before-1e-10)
       before=clip.end
       player.clock.tick((clip.end-film)*1000)
-      assert.match(reply(player,'What is happening here?',0),detail)
+      assert.match(execute(player, { op: 'explain' }, 0),detail)
       player.restore()
     }
   }
@@ -301,7 +301,7 @@ test('both caffeine drinks can replay the liver to kidney circuit and resume the
     const player=session(directed(event),{event,route:'oral',body:'female',horizon:480,seconds:30,halfLife:5,focus:'brain'})
     player.seek(11.3)
     const before=player.snapshot()
-    assert.match(reply(player,'Replay how it gets from the liver to the kidneys at half speed',100),/0.5×/)
+    assert.match(execute(player, { op: 'replay', target: 'recirculation', rate: .5 }, 100),/0.5×/)
     const {film,clip}=player.current()
     assert.ok(clip&&clip.end>film)
     const order:string[]=[]

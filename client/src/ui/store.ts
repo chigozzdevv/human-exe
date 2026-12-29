@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { reply } from '#assistant'
+import { execute, type Intent } from '#assistant'
 import { initialRun } from '#events'
 import { sceneAt } from '../player/place.ts'
 import { session, type Body, type Frame, type Plan, type Player, type Snapshot } from '#player'
@@ -16,7 +16,7 @@ type State = {
   details: boolean
   submitted: string
   prompt: string
-  selection?: number
+  preview?: Plan
   player: Player
   frame: Frame
   asking: boolean
@@ -56,11 +56,12 @@ export function redraw() {
   })
 }
 
-export function act(change: (p: Player) => void, clear = true) {
+export function act<T>(change: (p: Player) => T, clear = true) {
   const { player } = state()
-  change(player)
+  const result = change(player)
   update({ frame: player.current(), ...(clear ? { answer: '' } : {}) })
   redraw()
+  return result
 }
 
 export function choose(body: Body) {
@@ -106,23 +107,22 @@ export function edit() {
   if (current === 'readings') sync?.capture()
   player.seek(0)
   player.chart(false)
-  update({ mode: 'choose', exploring: false, details:false, prompt:state().submitted, frame: player.current(), asking: false, answer: '' })
+  update({ mode: 'choose', exploring: false, details:false, preview:undefined, prompt:state().submitted, frame: player.current(), asking: false, answer: '' })
   redraw()
 }
 
-export function start(plan: Plan, saved?: Snapshot, follow?: string) {
+export function start(plan: Plan, saved?: Snapshot, travel?: Intent) {
   const player=openRun(plan,saved)
   const {event}=player
-  if(!saved&&follow){
-    const answer=reply(player,follow,performance.now())
-    if(!player.clock.playing)return answer
+  if (!saved && travel && (travel.target || travel.rate)) {
+    execute(player, { ...travel, op: 'follow' }, performance.now())
     player.clearBookmark()
-  }else if(!saved)player.play(performance.now())
+  } else if (!saved) player.play(performance.now())
   const prompt = !saved ? state().prompt : !event.track
     ? event.name + ' for ' + plan.horizon + ' min in ' + plan.seconds + ' s' + (plan.focus ? ' focus on ' + plan.focus : '')
     : event.name + ' in ' + plan.seconds + ' s' + (plan.focus ? ' focus on ' + plan.focus : '')
   if (view().scale !== 'body' || view().system !== 'all' || view().focus || view().head) selectSystem('all')
-  update({ player, frame: player.current(), exploring: false, details:false, asking: false, answer: '', mode: 'readings', submitted:prompt, prompt:'', selection: plan.selection ?? 0 })
+  update({ player, frame: player.current(), exploring: false, details:false, asking: false, answer: '', mode: 'readings', submitted:prompt, prompt:'', preview:undefined })
   if (!saved) sync?.capture()
   redraw()
 }

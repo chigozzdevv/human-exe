@@ -74,8 +74,10 @@ window.contentView = page
 window.title = "Human.exe playback check"
 window.center()
 window.makeKeyAndOrderFront(nil)
-let url = URL(fileURLWithPath: "index.html")
-page.loadFileURL(url, allowingReadAccessTo: url)
+let html = try Data(contentsOf: URL(fileURLWithPath: "index.html"), options: .mappedIfSafe)
+let url = URL(string: "https://human.invalid/")!
+let response = URLResponse(url: url, mimeType: "text/html", expectedContentLength: html.count, textEncodingName: "utf-8")
+page.loadSimulatedRequest(URLRequest(url: url), response: response, responseData: html)
 DispatchQueue.main.asyncAfter(deadline: .now() + (molecules ? 1800 : 140)) {
     print("failure: browser test timed out")
     exit(1)

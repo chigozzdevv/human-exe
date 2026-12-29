@@ -27,10 +27,6 @@
       "Plasma ascorbate change",
       "Urinary ascorbate change"
     ],
-    "preparations": {
-      "vitamin c plasma": 0,
-      "vitamin c urine": 1
-    },
     "binding": "8JEW",
     "molecular": [
       {

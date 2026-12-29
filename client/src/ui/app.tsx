@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Body } from '#player'
-import { Prompt, useInterpretation } from './prompt.tsx'
+import { Prompt } from './prompt.tsx'
+import { library } from '#events'
 import { Atlas, BodyPicker, Surfaces } from './atlas.tsx'
 import { cameraAction, selectSystem, setView, useAtlas } from '../viewer/atlas/state.ts'
 import { Icon } from './icon.tsx'
@@ -14,10 +15,10 @@ function Evidence() {
   const ref = useRef<HTMLElement>(null)
   const mode = useHuman(s => s.mode)
   const event = useHuman(s => s.player.event)
-  const result = useInterpretation()
+  const preview = useHuman(s => s.preview)
   const exploring = useHuman(s => s.exploring)
-  const entry = mode === 'readings' || exploring ? event.entry : result.entry
-  const track = mode === 'readings' || exploring ? event.track : entry?.tracks[result.plan?.selection ?? 0]
+  const entry = mode === 'readings' || exploring ? event.entry : preview && library.get(preview.event)
+  const track = mode === 'readings' || exploring ? event.track : entry?.tracks[preview?.selection ?? 0]
   useLayoutEffect(() => { sources(ref.current!, entry, track) }, [entry, track])
   return <>
     <dialog id="table-dialog">

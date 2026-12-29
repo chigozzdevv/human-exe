@@ -1,4 +1,3 @@
-import { molecularRequest,term } from './molecular/terms.ts'
 import type { Contents,Filtration } from './nutrition.ts'
 import type { Visit } from './itinerary.ts'
 import type { BindingSite } from './sites.ts'
@@ -28,6 +27,7 @@ export interface Observation {
   binding?:BindingSite
   hormone?:{organ:'adrenal'|'pancreas',activity:number,concentration:number,glucose?:number}
   physiology?:Physiology
+  alveolar?:boolean
   surface?:Surface
   vital: Vitals
   progress:number
@@ -39,7 +39,7 @@ export interface Observation {
 
 export interface Places {
   stops?:readonly {id:string,from:number,to:number,arrival?:number}[]
-  terms?:Record<string,string>
+  details?:Record<string,string>
   places:Record<string,string>
   sections:Record<string,[number,number]>
 }
@@ -180,46 +180,8 @@ export function thoracic(run:RecordedRun,file:string,id:string,index:number,key?
       if(exchangeAtSkin.skin.kind==='thermal')vital.temperature=at.skin!
     }
     last=f
-    return previous={mode,vital,progress,inspection,cue,detail,effort,physiology,surface:exchangeAtSkin?.skin}
+    return previous={mode,vital,progress,inspection,cue,detail,effort,physiology,
+      alveolar:!!alveolar&&!exchangeAtSkin,surface:exchangeAtSkin?.skin}
   }
   return {sample,places:challenge?.places??places,sections:challenge?.sections??sections,stops:challenge?.stops,timing,source}
-}
-
-export function requestedPlace(depiction:Places|undefined,text:string) {
-  if(!depiction) return
-  const target=text.trim().toLowerCase().replace(/[!?.]+$/,'').replace(/(?<=[a-z])[-‐‑‒–—](?=[a-z])/g,' ')
-    .replace(/^(?:(?:show|follow|see|focus on|go to|zoom into|zoom in on|highlight|inspect|take me to)(?: me)? )?(?:the )?/,'')
-  if(molecularRequest(target)){
-    if(depiction.places.molecule)return 'molecule'
-    if(depiction.places.binding)return 'binding'
-  }
-  if(['enzyme','protein','protein structure','molecular target','active site','structural landmark'].includes(target)){
-    if(depiction.places.protein)return 'protein'
-    if(depiction.places.binding)return 'binding'
-  }
-  const aliases:Record<string,string>={
-    'pituitary gland':'pituitary',ovaries:'ovary',testes:'testis',testicle:'testis','prostate gland':'prostate',womb:'uterus',
-    'leydig cell':'steroid','leydig cells':'steroid','theca cells':'steroid','steroidogenic cells':'steroid','hormone release':'steroid',
-    'phrenic nerve':'phrenic','vagal nerve':'vagus','vagus nerves':'vagus','vagal nerves':'vagus','pulmonary nerves':'vagus',
-    'motor nerve':'motor','motor nerves':'motor','femoral nerve':'motor','femoral nerves':'motor','respiratory muscles':'diaphragm',
-    bbb:'barrier','brain capillary':'barrier','blood brain barrier':'barrier','white blood cells':'leukocyte','white blood cell':'leukocyte','white cell':'leukocyte','immune cells':'leukocyte','white cells':'leukocyte',
-    'immune cell':'leukocyte',neutrophil:'leukocyte','blood plasma':'plasma',blood:'plasma',bloodstream:'plasma',
-    'fat cells':'adipose','body fat':'adipose','adipose tissue':'adipose','fat tissue':'adipose',
-    'subcutaneous fat':'adipose','subcutaneous tissue':'adipose',fat:'adipose',knee:'joint',
-    'cerebrospinal fluid':'csf',ventricles:'csf','peripheral vein':'infusion','injection site':'skin',patch:'skin',
-    ldl:'lipoprotein',cholesterol:'lipoprotein','ldl particle':'lipoprotein','aorta':'artery','adipocytes':'adipose',
-    swallowing:'swallow','intestinal absorption':'absorption','intestinal villi':'absorption','intestinal wall':'absorption','oesophagus':'swallow','esophagus':'swallow','small bowel':'gut','villi':'absorption','villus':'absorption','lymphatic vessel':'duct','thoracic duct':'duct','lymph node':'lymph','lacteals':'lacteal','adrenal gland':'adrenal','adrenal medulla':'medulla','beta cells':'islet','pancreatic islets':'islet','pancreatic islet':'islet','beta cell':'islet','sweat glands':'sweat','sweat gland':'sweat',sweating:'sweat',dermis:'skin',epidermis:'skin',airways:'airway',lung:'lungs',alveoli:'alveolus','gas exchange':'alveolus',
-    'binding site':'binding',molecule:'binding',receptor:'binding',kidneys:'kidney',liver:'liver','vena cava':'vein','portal vein':'portal','blood pressure':'pressure','gastric gland':'gland',
-    'proton pump':'gland','proton pumps':'gland','gastric pumps':'gland','small intestine':'gut',filtration:'glomerulus',
-    'liver sinusoid':'sinusoid',conversion:'sinusoid','kidney tubule':'tubule','loop of henle':'tubule','thick ascending limb':'tubule','salt transporter':'carrier','neuromuscular junction':'junction',
-    'air sac':'alveolus','lung capillary':'alveolus','muscle fibre':'fibre','muscle fiber':'fibre',fiber:'fibre','working muscle':'muscle',thigh:'muscle',quadriceps:'muscle'}
-  if(target==='nerves'&&depiction.places.phrenic)return depiction.places.motor?'motor':'phrenic'
-  if(depiction.places.channel&&['acetylcholine','acetylcholine receptor','receptor','binding site','muscle receptor'].includes(target))return 'channel'
-  if(Object.hasOwn(depiction.places,target))return target
-  const id=Object.hasOwn(aliases,target)?aliases[target]:target
-  if(Object.hasOwn(depiction.places,id)) return id
-  if(['villi','villus','intestinal villi','intestinal wall'].includes(target)&&depiction.places.villus)return 'villus'
-  const key=term(target)
-  if(depiction.terms&&Object.hasOwn(depiction.terms,key))return depiction.terms[key]
-  return Object.keys(depiction.places).find(key=>depiction.places[key].toLowerCase().replace(/[–-]/g,' ')===target)
 }

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import { Mesh,MeshBasicMaterial,OrthographicCamera,Vector3 } from 'three'
-import { interpret } from '#assistant'
+import { planFor } from '#assistant'
 import { library,resolve } from '#events'
 import { session } from '#player'
 import { surface,triangles } from '../../scripts/alignment/surface.ts'
@@ -54,7 +54,7 @@ test('the arteriolar cutaway has two intact rims and no self-intersections',()=>
 })
 
 for(const body of ['female','male'] as const)test(body+' keeps the same forearm wall, blood cells and receptor through replay',async()=>{
-  const plan=interpret('Losartan in 30 seconds',body).plan!
+  const plan=planFor({ event: 'losartan' }, body)
   const event=resolve(plan.event),player=session(event,plan)
   const motion=respiratoryPose()
   const start={span:1.97,center:new Vector3(0,.9,0),yaw:.25,pitch:.05,shift:0}
@@ -89,7 +89,7 @@ for(const body of ['female','male'] as const)test(body+' keeps the same forearm 
         const subject=resolve(key)
         const depiction=subject.depiction
         if(!depiction?.sections.pressure||!depiction.sections.artery)continue
-        const take=session(subject,interpret(key,body).plan!)
+        const take=session(subject,planFor({ event: key }, body))
         const [startTime,endTime]=depiction.sections.artery
         const reading=(progress:number)=>{
           take.seek(take.cut.seconds*progress)

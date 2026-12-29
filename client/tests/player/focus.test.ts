@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { interpret,reply } from '#assistant'
+import { planFor, execute } from '#assistant'
 import { library,resolve } from '#events'
 import { session } from '#player'
 import { replayChapters,replayRange } from '../../src/player/replay.ts'
@@ -10,9 +10,8 @@ test('a molecular focus lengthens the selected view on every preparation and kee
   for(const [id,entry] of library)for(const i of entry.tracks.keys())for(const body of ['female','male'] as const){
     const event=resolve(id,i)
     const label=[id,i,body].join('/')
-    const query='Follow '+id+' through my body in 30 seconds'
-    const plain=interpret(query,body,i).plan
-    const focused=interpret(query+', slow down at the molecular level',body,i).plan
+    const plain=planFor({ event: id, selection: i }, body)
+    const focused=planFor({ event: id, focus: event.journey ? 'receptor' : 'molecule', selection: i }, body)
     assert(plain&&focused?.focus,label)
     const player=session(event,focused)
     const normal=event.direct(plain),edited=player.cut
@@ -45,7 +44,7 @@ test('a molecular focus lengthens the selected view on every preparation and kee
     const copy=session(event,focused,saved)
     assert.deepEqual(copy.snapshot(),saved,label)
     assert.equal(copy.current().clip?.end,now.end,label)
-    reply(copy,'Go back',50)
+    execute(copy, { op: 'restore' }, 50)
     assert.deepEqual(copy.snapshot(),before,label)
     runs++
   }
@@ -53,30 +52,24 @@ test('a molecular focus lengthens the selected view on every preparation and kee
 })
 
 test('requested anatomical slowdowns respect the actual route and selected body',()=>{
-  for(const [prompt,key] of [
-    ['Show me what happens after drinking coffee. Slow down at the stomach','stomach'],
-    ['Follow paracetamol from the stomach to the kidneys in 28s, slow down at the liver','liver'],
-    ['Follow alcohol in 24 seconds, slow down when it reaches the brain','brain'],
-    ['Exercise in 30s, focus on the working muscle','muscle'],
-    ['Rice in thirty seconds, slow down at the intestinal villi','absorption'],
-    ['Salbutamol in 30s, slow down at the airways','airway'],
+  for(const [event,focus] of [
+    ['coffee','stomach'], ['paracetamol','liver'], ['ethanol','brain'],
+    ['exercise','muscle'], ['rice','absorption'], ['salbutamol','airway'],
   ]){
-    const result=interpret(prompt,'female')
-    assert.equal(result.plan?.focus,key,prompt)
-    if(result.follow){
-      const plan=result.plan!
-      const p=session(resolve(plan.event,plan.selection),plan)
-      assert.match(reply(p,result.follow,0),/^Following/)
-      assert.equal(p.clock.film,replayRange(p.event,p.cut,'stomach','female')?.start)
-      assert.equal(p.current().clip?.chapter,'kidney')
-    }
+    const plan=planFor({event,focus},'female')
+    assert.equal(plan.focus,focus,event)
   }
-  const other='Follow testosterone through the body, slow down at the prostate'
-  assert.equal(interpret(other,'male').plan?.focus,'prostate')
-  assert.equal(interpret(other,'female').plan,undefined)
-  for(const phrase of ['rice focus on the kidneys','exercise slow down at the stomach','rice focus on liver and heart']){
-    assert.equal(interpret(phrase,'male').plan,undefined)
+  const start=planFor({event:'paracetamol',seconds:28,focus:'liver'},'female')
+  const p=session(resolve(start.event,start.selection),start)
+  assert.match(execute(p, { op: 'follow',from:'stomach',target:'kidney' }, 0),/^Following/)
+  assert.equal(p.clock.film,replayRange(p.event,p.cut,'stomach','female')?.start)
+  assert.equal(p.current().clip?.chapter,'kidney')
+  const other={event:'testosterone',focus:'prostate'}
+  assert.equal(planFor(other,'male').focus,'prostate')
+  assert.throws(()=>planFor(other,'female'))
+  for(const [event,focus] of [['rice','kidney'],['exercise','stomach'],['rice','liver and heart']]){
+    assert.throws(()=>planFor({event,focus},'male'))
   }
-  const plan=interpret('exercise','female').plan!
+  const plan=planFor({ event: 'exercise' }, 'female')
   assert.throws(()=>session(resolve(plan.event),{...plan,focus:'stomach'}),/outside this run/)
 })

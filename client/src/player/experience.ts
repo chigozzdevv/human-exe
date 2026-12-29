@@ -23,10 +23,6 @@ export interface Entry extends CatalogEntry {
   terms?: string
 }
 
-export type Interpretation = { entry?: Entry, fixed?: boolean } & (
-  | { plan: Plan, follow?: string, error?: never }
-  | { plan?: never, follow?: never, error: string }
-)
 export type ViewMap = Record<string, readonly [title: string, caption: string]>
 export type Subject = { asset: string, scale: string, source: string, units: number, unit: string }
 export type Lens = [x: number, y: number, z: number, span: number, yaw: number, pitch: number]
@@ -70,7 +66,7 @@ export interface DirectedEvent extends Presentation {
   entry?: never
   selection?: never
   model: (halfLife?: number, horizon?: number) => AnalyticRun
-  explain: (text: string, frame: Frame) => string
+  explain: (intent: import('../assistant/intent.ts').Intent, frame: Frame) => string
 }
 export type Region = 'brain' | 'vessels' | 'muscles'
 export interface RecordedEvent extends Presentation {
@@ -135,7 +131,6 @@ export interface Tour extends TourSpec {
   signals: Signals
   chapters: Record<string, string>
   focuses: string[]
-  focusAliases: Record<string, string>
   arrivals?: Record<string,[string,number]>
   replayThrough: Record<string, string>
   explanations: Record<string, string>
@@ -166,10 +161,7 @@ export interface Playback {
   pathway?: import('../simulation/exposure/path.ts').Pathway | import('../simulation/exposure/path.ts').Pathway[]
   transport?: import('../simulation/medicine/traces.ts').Binding
   chapter?: Cue
-  preparations?: Record<string, number>
   defaultRun?: number
-  signals?: Record<string, string>
-  drinkable?: boolean
 }
 
 export type Definition = TourSpec | Playback | { kind: 'evidence', missing: string }

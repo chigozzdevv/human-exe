@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { interpret } from '#assistant'
+import { planFor } from '#assistant'
 import { library,resolve } from '#events'
 import { session,type Body } from '#player'
 import type { Observation } from '../../src/simulation/activity.ts'
@@ -96,11 +96,11 @@ test('plasma preparations use their own clock and never borrow a pain or pH valu
     ['lansoprazole','pH study',22,321.46,24,'granules'],
     ['vonoprazan','pH study',15,16.9,48,'tablet'],
   ] as const)for(const body of bodies){
-    const {plan}=interpret(id,body)
+    const plan = planFor({ event: id }, body)
     assert.ok(plan)
     assert.equal(plan.selection,1)
-    assert.equal(interpret(id+' plasma',body).plan?.selection,1)
-    assert.equal(interpret(id,body,0).plan?.selection,0)
+    assert.equal(planFor({ event: id }, body)?.selection,1)
+    assert.equal(planFor({ event: id, selection: 0 }, body)?.selection,0)
     const recording=resolve(id)
     assert.ok(recording.track)
     const p=session(recording,plan),run=recording.model()
@@ -119,7 +119,7 @@ test('plasma preparations use their own clock and never borrow a pain or pH valu
       near(sum(body,blood.levels),d.at.plasma!/peak)
       if(t===run.time[1])assert.ok(blood.levels[index('gut')]>blood.levels[index('rBrain')])
     }
-    const original=interpret(id+' '+study,body).plan!
+    const original=planFor({ event: id, selection: 0 }, body)
     assert.equal(original.selection,0)
     const studyRun=resolve(id,original.selection)
     const studyPlayer=session(studyRun,original)
@@ -138,7 +138,7 @@ test('every preparation can seek and replay on both bodies without converting no
   for(const [id,{tracks}]of library)for(const selection of tracks.keys()){
     const event=resolve(id,selection)
     const active=bodies.map(body=>{
-      const {plan}=interpret(id,body,selection)
+      const plan = planFor({ event: id, selection }, body)
       assert.ok(plan,id)
       const player=session(event,plan)
       const at=(phase:number):Concentrations|undefined=>{

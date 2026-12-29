@@ -2,14 +2,14 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { timeline, transport, session } from '#player'
 import { directed } from '#events'
-import { interpret } from '#assistant'
+import { planFor } from '#assistant'
 
 const coffee = directed('coffee')
 
-const create = (text: string) => session(coffee, interpret(text, 'female').plan!)
+const create = (settings: { focus?: string, minutes?: number } = {}) => session(coffee, planFor({ event: coffee.id, ...settings }, 'female'))
 
 test('reference edit pins source anchors, including two hold shots', () => {
-  const fresh=create('coffee')
+  const fresh=create()
   const saved=fresh.snapshot()
   const original={...saved,source:saved.source.replace(/-flow1$/,'')}
   const reference=session(coffee,original.plan,original)
@@ -48,8 +48,8 @@ test('every whole-minute window, reachable focus, monotonicity and inverse mappi
 })
 
 test('focus extends the selected shot without changing the model or endpoint', () => {
-  const base = create('coffee')
-  const brain = create('coffee focus on brain')
+  const base = create()
+  const brain = create({ focus: 'brain' })
   const duration = (p: ReturnType<typeof session>) => {
     const s = p.cut.intervals.find(s => s.id === 'brain')
     assert.ok(s)
@@ -81,7 +81,7 @@ test('wall clock rebases on speed, pause, resume and backward seek', () => {
 })
 
 test('return restores camera, time, chart, signal, branch, body and rate and stays paused', () => {
-  const p = create('coffee')
+  const p = create()
   p.seek(19.25)
   p.signal('plasma')
   p.orbit(0.28, -0.15, 1.4)
@@ -109,7 +109,7 @@ test('return restores camera, time, chart, signal, branch, body and rate and sta
 })
 
 test('inspection on a playing run restores the displayed frame paused; chart shares the 2 h cursor', () => {
-  const p = create('coffee')
+  const p = create()
   p.play(0)
   p.clock.tick(p.cut.seek(120)*1000)
   p.chart(true)
@@ -127,7 +127,7 @@ test('inspection on a playing run restores the displayed frame paused; chart sha
 })
 
 test('manual inspection centers the requested organ even while the directed shot is moving', () => {
-  const p = create('coffee')
+  const p = create()
   p.seek(1.9)
   const directed = coffee.lens(p.current())
   p.inspect('body')
@@ -138,7 +138,7 @@ test('manual inspection centers the requested organ even while the directed shot
 })
 
 test('a two-hour edit omits the liver chapter and invalid windows cannot create a cut', () => {
-  const player = create('coffee 2h')
+  const player = create({ minutes: 120 })
   assert.equal(player.cut.intervals.some(s => s.id === 'liver'), false)
   assert.equal(player.cut.frame(30).minutes, 120)
   for (const horizon of [-1, 0, 59, 90.5, 1441, NaN])
@@ -146,7 +146,7 @@ test('a two-hour edit omits the liver chapter and invalid windows cannot create 
 })
 
 test('render stalls cannot skip short coffee cues, normal speed and explicit seeks remain exact',()=>{
-  const p=create('coffee focus on brain')
+  const p=create({ focus: 'brain' })
   const cap=p.cut.seconds/60
   p.clock.play(0)
   for (let i=1;i<=3;i++) p.clock.tick(i*2000,cap)
@@ -214,8 +214,8 @@ test('waiting for anatomy preserves a bounded replay and its rate across a long 
 })
 
 test('brain focus also slows the crossing and both structures while older bookmarks retain their timing',()=>{
-  const plain=create('coffee')
-  const brain=create('coffee focus on brain')
+  const plain=create()
+  const brain=create({ focus: 'brain' })
   for(const id of ['brain','cell','receptor']){
     const duration=(p:typeof brain)=>{
       const shot=p.cut.intervals.find(i=>i.id===id)!
@@ -242,14 +242,14 @@ test('brain focus also slows the crossing and both structures while older bookma
 })
 
 test('clearance has time for both cardiac passages without changing the biological samples',()=>{
-  const fresh=create('coffee')
+  const fresh=create()
   const {cut}=fresh
   const f=coffee.referencePeak
   for(const [film,minutes]of [[0,0],[3.25,.1],[5.625,1],[9.125,8],[12.375,18],[15.875,f],[17.625,f],[19.375,f],[22.625,120],[27.5,420],[30,480]])
     assert.equal(cut.frame(film).minutes,minutes)
-  for(const subject of ['coffee','energy drink']){
-    for(const focus of ['',' focus on brain']){
-      const plan=interpret(subject+focus,'female').plan!
+  for(const subject of ['coffee','energy-drink-caffeine']){
+    for(const focus of [undefined, 'brain']){
+      const plan=planFor({ event: subject, focus }, 'female')
       const p=session(directed(plan.event),plan)
       const liver=p.cut.intervals.find(s=>s.id==='liver')!
       assert.ok(liver.end-liver.start>4.3)

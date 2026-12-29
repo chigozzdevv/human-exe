@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { Vector3, Raycaster, DoubleSide } from 'three'
 import { resolve } from '#events'
-import { interpret,reply } from '#assistant'
+import { planFor, execute } from '#assistant'
 import { session } from '#player'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { liverUnit, liverSample, route } from '../../src/viewer/liver/lobule.ts'
@@ -54,18 +54,18 @@ for(const body of ['female','male'] as const) {
 
 test('replaying or inspecting the hepatic exchange keeps intake, metabolism and drainage on the same clock',()=>{
   const event=resolve('coffee')
-  const player=session(event,interpret('coffee','male').plan!)
+  const player=session(event,planFor({ event: 'coffee' }, 'male'))
   const source=event.journey!
   player.jump(0)
   assert.equal(liverSample(source.sample(player.current())).formation,0)
   player.jump(120)
   const first=liverSample(source.sample(player.current()))
   assert.ok(first.formation>0&&first.outgoing[1]>0)
-  assert.match(reply(player,'Show the hepatic sinusoid',0),/Inspecting/)
+  assert.match(execute(player, { op: 'inspect', target: 'sinusoid' }, 0),/Portal and arterial blood/)
   assert.equal(player.current().view,'sinusoid')
   assert.deepEqual(liverSample(source.sample(player.current())),first)
   player.restore()
-  assert.match(reply(player,'Replay the liver sinusoid at half speed',0),/replay/i)
+  assert.match(execute(player, { op: 'replay', target: 'sinusoid', rate: .5 }, 0),/replay/i)
   assert.equal(player.current().clip?.chapter,'sinusoid')
 })
 
@@ -98,7 +98,7 @@ test('motor block changes transmission separately from the natural transmitter s
   assert.throws(()=>transmission(1.01))
   for(const id of ['rocuronium','succinylcholine']){
     const ref=resolve(id)
-    const p=session(ref,interpret(id,'female').plan!)
+    const p=session(ref,planFor({ event: id }, 'female'))
     p.jump(0)
     const sample=()=>ref.depiction!.sample(p.current()).medicine!
     assert.equal(transmission(sample().at.block),1)
@@ -106,10 +106,10 @@ test('motor block changes transmission separately from the natural transmitter s
     p.jump(250)
     const current=sample()
     assert.ok(transmission(current.at.block)<.9)
-    assert.match(reply(p,'Show the acetylcholine receptor',0),/natural transmitter/)
+    assert.match(execute(p, { op: 'inspect', target: 'channel' }, 0),/natural transmitter/)
     assert.equal(p.current().view,'channel')
     assert.deepEqual(sample().at,current.at)
-    assert.match(reply(p,'Replay neuromuscular junction at half speed',0),/replay/i)
+    assert.match(execute(p, { op: 'replay', target: 'junction', rate: .5 }, 0),/replay/i)
     assert.equal(p.current().clip?.chapter,'junction')
   }
 })
@@ -136,13 +136,13 @@ test('21 liver sections retain depth, shared scale and a surface point on the re
 
 test('the enzyme view is separate from the molecular comparison and preserves the original clock',()=>{
   const event=resolve('coffee')!
-  const p=session(event,interpret('coffee','female').plan!)
+  const p=session(event,planFor({ event: 'coffee' }, 'female'))
   p.seek(p.cut.seek(126))
   const frame=p.current()
   for(const [name,view,hint] of [
     ['a liver cell','hepatocyte',/mitochondria/],['CYP1A2','cyp',/2HI4/],['paraxanthine','conversion',/products/],
   ] as const){
-    assert.match(reply(p,'Show me '+name,0),hint)
+    assert.match(execute(p, { op: 'inspect', target: view }, 0),hint,name)
     const current=p.current()
     assert.equal(current.view,view)
     assert.deepEqual(current.values,frame.values)
@@ -150,7 +150,7 @@ test('the enzyme view is separate from the molecular comparison and preserves th
     p.restore()
     assert.equal(p.current().view,frame.view)
   }
-  assert.match(reply(p,'Replay CYP1A2 at half speed',0),/replay/i)
+  assert.match(execute(p, { op: 'replay', target: 'transformation', rate: .5 }, 0),/replay/i)
   assert.equal(p.current().clip?.chapter,'transformation')
   assert.equal(p.current().rate,.5)
 })

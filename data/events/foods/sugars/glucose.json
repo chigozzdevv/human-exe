@@ -34,12 +34,6 @@
       "Blood glucose",
       "Plasma glucose"
     ],
-    "preparations": {
-      "glucose model": 0,
-      "glucose two sugars": 1,
-      "glucose four groups": 2
-    },
-    "drinkable": true,
     "molecular": [
       {
         "at": "absorption",

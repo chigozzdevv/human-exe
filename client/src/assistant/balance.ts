@@ -24,26 +24,23 @@ export function tissueAmounts(data:Amounts,site:string,subject?:string){
   return labels[site]+scope+' · '+values.join(' · ')+'.'+tube
 }
 
-export function amountsAnswer(data:Amounts,text:string){
+export function amountsAnswer(data:Amounts,op:'balance'|'products'|'largest',speciesName?:string){
   const {total,species,contents,losses,unit}=data
   const share=(x:number)=>fraction(x/total)
   const parent=species[0].name
   const prefix='Of the '+amount(total,unit)+' modeled '+parent.toLowerCase()+' input, '
-  if(/^(?:mass balance|how much (?:is left|remains)|where did it go|what is left|how much (?:has been|is|was) (?:cleared|removed|eliminated))$/.test(text)){
+  if(op==='balance'){
     const parts=species.map(s=>share(s.amount)+' as '+s.name.toLowerCase()).join(' and ')
     return prefix+share(sumAmounts(contents))+' remains in digestive contents. Blood and tissues hold '+parts+
       '. '+share(sumAmounts(losses))+' has left those pools. All shares use parent equivalents.'
   }
-  if(/^(?:(?:show|explain) (?:me )?(?:the )?)?(?:clearance pathways|metabolism breakdown|products|metabolites|where did the rest go|product breakdown|what did it turn into)$/.test(text)){
+  if(op==='products'){
     const list=losses.map(s=>s.site+' '+share(s.amount)).join(' · ')
     const product=species.slice(1).map(s=>' The model still tracks '+amount(s.amount,unit)+' of '+s.name.toLowerCase()+' in blood and tissues.').join('')
     return list+'. These are cumulative shares of the available input.'+product+' The model cannot give amounts for further products.'
   }
-  const where=text.replace(/ (?:right )?now$/,'')
-  const rank=where.match(/^(?:which (?:tissue|organ) (?:holds|has|contains) the most|where is (?:most of|the most))(?: (?:the )?(.+?))?$/)
-  const target=rank?rank[1]?.replace(/^it$/,''):where.match(/^where(?: is|'s) (?:the )?(.+)$/)?.[1]
-  const focus=target?species.find(s=>s.name.toLowerCase()===target):species[0]
-  if(!focus||!rank&&focus===species[0])return
+  const focus=speciesName?species.find(s=>s.name===speciesName):species[0]
+  if(!focus)return
   const tissue=focus.tissues.filter(c=>c.amount>0&&c.site!=='blood'&&c.site!=='other')
     .sort((a,b)=>b.amount-a.amount).slice(0,3)
   if(!tissue.length)return 'There is no '+focus.name.toLowerCase()+' in the modeled tissues at this time.'

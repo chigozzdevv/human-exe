@@ -7,11 +7,6 @@ import { names } from '../simulation/itinerary.ts'
 import { compound,type Scene } from '../simulation/molecular/library.ts'
 import { activeReference,molecularAnswer } from './molecular.ts'
 
-const place=/^(?:where (?:am i|are we)(?: in the body)?|what am i (?:seeing|looking at)|what (?:part of the body|organ|structure|scale) is this|which (?:organ|tissue|part of the body) (?:am i|are we) in)(?: (?:right )?now)?$/
-export const asksWhere=(text:string)=>place.test(text)
-const markers=/^(?:what(?:'s| is| are| do)|explain) (?:(?:the|those|these|that|this) )?(?:(?:gold(?:en)?|yellow|purple|violet|glowing|bright|colou?red) )?(?:particles?|markers?|tracers?|dots?|specks?|trails?|gold|gold stuff|gold like stuff|colou?rs?)(?: (?:mean|show|represent|here|doing here))?$/
-const discs=/^what (?:are|do) (?:the |those |these )?red (?:dis[ck]s|cells|blood cells|circles)(?: (?:mean|represent|do|here))?$/
-
 const surroundings:Record<NonNullable<Scene['vicinity']>,string>={
   brush:'The projections are microvilli on the cell surface.',
   lumen:'This view is in the fluid inside the gut.',
@@ -71,22 +66,28 @@ function current(event:Experience,frame:Frame,state:Observation){
   return title&&!cue.toLowerCase().includes(title.toLowerCase())?title+' · '+cue+'.':cue+'.'
 }
 
-export function orientation(text:string,event:Experience,frame:Frame,state?:Observation){
-  if(frame.volume||frame.solute||frame.chart)return
+export function showsRedCells(event:Experience,frame:Frame,state?:Observation) {
+  if(frame.chart||frame.volume||frame.solute||state?.cortical?.place||(state?.molecular?.weight??0)>.5)return false
+  const here=(state?.medicine??state?.visit)?.site??event.journey?.place?.(frame)
+  return !!here&&['plasma','infusion','leukocyte','sinusoid','capillary','glomerulus','barrier','blood'].includes(here)
+}
+
+export function orientation(op:'position'|'markers'|'redCells',event:Experience,frame:Frame,state?:Observation){
+  if(frame.volume||frame.solute)return
+  if(op==='redCells')return showsRedCells(event,frame,state)?
+    'The red discs represent red blood cells carried by the plasma. Their motion illustrates the flow direction.':undefined
+  if(frame.chart)return op==='position'?time(frame)+' · '+event.signals[frame.signal][0]+'.':undefined
   const tour=event.journey
-  if(asksWhere(text)){
+  if(op==='position'){
     if(state)return time(frame)+' · '+current(event,frame,state)
     if(tour)return time(frame)+' · '+tour.cue(frame)+'.'
   }
-  if(!markers.test(text)&&!discs.test(text))return
+  if(op==='position')return
   const visit=state?.medicine??state?.visit
   const here=visit?.site??tour?.place?.(frame)
   if(state?.cortical?.place||here==='micrograph'||here==='synapse')return state?.detail??tour?.detail(frame)
   if((state?.molecular?.weight??0)>.5||here==='binding'||activeReference(frame))
-    return molecularAnswer('what do the colours mean',frame,state)
-  if(discs.test(text)&&here&&['plasma','infusion','leukocyte','sinusoid','capillary','glomerulus','barrier','blood'].includes(here))
-    return 'The red discs represent red blood cells carried by the plasma. Their motion illustrates the flow direction.'
-  if(discs.test(text))return
+    return molecularAnswer('colors',frame,state)
   if(tour)return 'Gold tracks '+tour.substance+'. Violet tracks its breakdown products. The dots illustrate transport. Each dot can stand for many molecules.'
   if(!state)return
   if(state.axis)return 'The tracers follow the selected serum signal. Density is relative and the study has no measurements for individual vessels.'
@@ -105,9 +106,9 @@ export function orientation(text:string,event:Experience,frame:Frame,state?:Obse
     const {main,product}=tracerChannels(labels,channel==='second',frame.signal)
     if(!main||state.colorant?.unavailable)return 'There is no usable blood concentration at this time. The marks illustrate the pathway.'
     const other=products?'combined breakdown products':product?.label
-    const gold=main.label.toLowerCase().includes('concentration')?event.name+' · '+main.label:main.label
+    const gold=main.label===event.name?main.label:event.name+' · '+main.label
     return 'Gold · '+gold+'. '+(other?'Violet · '+other+'. ':'')+'Marker density shows relative levels. The dots have no fixed molecule count.'
   }
-  if(here==='alveolus'||state.cue.startsWith('Alveolus'))return 'Cyan tracks oxygen and amber tracks carbon dioxide across the air sac wall.'
+  if(here==='alveolus'||state.alveolar)return 'Cyan tracks oxygen and amber tracks carbon dioxide across the air sac wall.'
   return state.detail
 }

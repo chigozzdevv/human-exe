@@ -159,7 +159,7 @@ export function coffeeDetail(frame:Frame) {
       return 'The branching capillaries lead into a human tissue sample from H01. The model distributes blood across fitted branches. The scan records vessel shape, with no speed or caffeine measurement.'
     if(view==='wide'&&!inspecting&&p>=.201&&p<.626)
       return 'Venules collect the blood leaving this capillary network. Gold follows dissolved caffeine in blood returning toward the heart. Model brain tissue still holds '+fmt(b.brain)+' mg.'
-    if(coffeePlace(frame)==='barrier'||view==='brain'||view==='cell'&&p<.44) return 'Model brain tissue holds '+fmt(b.brain)+' mg. Net transfer is '+Math.abs(b.exchange).toFixed(4)+' mg/min '+(b.exchange>=0 ? 'into tissue.' : 'back to blood.')+' There is no brain concentration measured in this person.'
+    if(coffeePlace(frame)==='barrier'||view==='brain'||view==='cell'&&!inspecting&&p<.44) return 'Model brain tissue holds '+fmt(b.brain)+' mg. Net transfer is '+Math.abs(b.exchange).toFixed(4)+' mg/min '+(b.exchange>=0 ? 'into tissue.' : 'back to blood.')+' There is no brain concentration measured in this person.'
     const liver=view==='liver'&&!inspecting?coffeePlace(frame):view
     if(liver==='hepatocyte')return 'Teal marks the endoplasmic reticulum, where CYP1A2 is found. Copper marks mitochondria. The shapes come from 21 sections of human liver. The route to one enzyme is illustrative.'
     if(liver==='cyp')return 'The heme group holds iron inside human CYP1A2. PDB 2HI4 was measured with another compound. We omit it and compare the caffeine and paraxanthine structures separately.'

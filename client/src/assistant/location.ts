@@ -1,11 +1,10 @@
-import { library,terms,type Experience,type RecordedEvent } from '#events'
+import { type RecordedEvent } from '#events'
 import type { Frame } from '#player'
 import type { Observation } from '../simulation/activity.ts'
 import type { Role } from '../simulation/exposure/path.ts'
 import type { Exposure } from '../simulation/exposure/index.ts'
 import type { Medicine } from '../simulation/medicine/index.ts'
 import { tissueAmounts } from './balance.ts'
-import { normalize } from './normalize.ts'
 
 const decimal=(n:number)=>Number(n.toPrecision(4)).toString()
 const compartments:Role[]=['stomach','gut','wall','portal','plasma','arterial','liver','brain','csf','kidney','cell','muscle','fat',
@@ -15,11 +14,6 @@ const sites:Record<string,Role[]>={
   portal:['portal'],stomach:['stomach','ph'],gut:['gut','jejunum','ileum','wall'],muscle:['muscle'],skin:['skin'],
   blood:['plasma','arterial','glucose','insulin','lipid','amino','second','product'],fat:['fat'],leukocyte:['cell'],
   bowel:['colon'],spleen:['spleen'],pancreas:[],
-}
-const alias:Record<string,string>={
-  'cerebrospinal fluid':'csf','white blood cells':'leukocyte','portal vein':'portal',intestine:'gut','small intestine':'gut',
-  'large intestine':'bowel',kidneys:'kidney',lung:'lungs',plasma:'blood',bloodstream:'blood','adipose tissue':'fat',
-  'subcutaneous fat':'fat','fat tissue':'fat',
 }
 const missing='This run has no separate reading for that location.'
 const kinds:Partial<Record<NonNullable<Exposure['spec']['process']>,string>>={
@@ -44,8 +38,8 @@ function readings(d:Exposure,frame:Frame,site?:string){
     d.spec.process==='relative'?' Each series is relative to its own peak.':
     site==='brain'&&!d.labels.brain&&d.labels.csf?' This is fluid, separate from brain tissue.':
     !site&&fields.length===1&&fields[0]==='plasma'?' No organ concentrations are available.':''
-  if(!text)return missing+limit
-  return (d.model?'Model':'Sample')+' at '+time+' · '+text+'.'+limit
+  const result=text?(d.model?'Model':'Sample')+' at '+time+' · '+text+'.'+limit:missing+limit
+  return {result,available:fields.length>0}
 }
 
 function medicine(m:Medicine,site?:string){
@@ -70,42 +64,24 @@ function medicine(m:Medicine,site?:string){
   return at+(site&&site!=='blood'?' These are vascular samples.':'')
 }
 
-export function currentSubject(event:Experience,subject:string){
-  const entry=event.entry??library.get(event.id)
-  if(!entry)return false
-  const choices=['it','this','the substance','substance',...terms(entry).map(normalize)]
-  if(event.journey)choices.push(normalize(event.journey.substance))
-  if(entry.category==='Medicines')choices.push('drug','medicine','medication')
-  if(entry.category==='Foods and meals')choices.push('meal','food')
-  return choices.includes(subject)
-}
+export const tissues = Object.keys(sites)
 
-export function location(event:RecordedEvent,text:string,frame:Frame,o:Observation){
-  const request=text.replace(/ (?:right )?now$/,'')
-  const where=request.match(/^(?:where is|where's|show me where|locate) (?:the )?(.+?)(?: is)?$/)
-  const amount=request.replace(/^how much (?:is |remains )?in /,'how much it is in ').match(/^how much(?: of)? (?:the )?(.+?) (?:is |remains |is left )?in (?:the |my )?(.+)$/)
-  const subject=where?.[1]??amount?.[1]
-  if(!subject)return
+export function location(event:RecordedEvent,frame:Frame,o:Observation,site?:string,subject?:string,signal?:string){
   const inventory=o.exposure?.amounts
-  const product=inventory?.species.slice(1).find(s=>s.name.toLowerCase()===subject)
-  if(!product&&!currentSubject(event,subject))return
-  const area=amount?.[2]
-  const place=area&&Object.hasOwn(alias,area)?alias[area]:area
-  const site=place==='body'?undefined:place
+  const product=inventory?.species.slice(1).find(s=>s.name===subject)
   if(o.axis){
     if(site&&!['blood','serum'].includes(site))return missing
-    const fields=frame.run.track?frame.run.fields:[]
-    const id=fields.find(f=>normalize(f.name??'')===subject)?.key
+    const id=signal
     const state=id?event.depiction!.sample({...frame,signal:id}).axis!:o.axis
     return 'Study serum · '+state.summary+'. '+state.qualifier
   }
   if(site&&!Object.hasOwn(sites,site))return missing
   if(o.medicine)return medicine(o.medicine,site)
   if(o.exposure){
-    const result=readings(o.exposure,frame,site)
+    const {result,available}=readings(o.exposure,frame,site)
     if(!inventory||!site)return product?missing:result
-    if(!product&&inventory.species.length===1&&!result.startsWith(missing)&&!inventory.contents.some(a=>a.site===site))return result
-    const local=tissueAmounts(inventory,site,product&&subject)
+    if(!product&&inventory.species.length===1&&available&&!inventory.contents.some(a=>a.site===site))return result
+    const local=tissueAmounts(inventory,site,product&&subject?.toLowerCase())
     if(!local)return product?missing:result
     const measured=sites[site].some(role=>o.exposure!.labels[role]?.unit.includes('/'))
     const lead=product||!measured?'Model at '+decimal(frame.sampled)+' '+frame.run.unit+' · ':result+' '

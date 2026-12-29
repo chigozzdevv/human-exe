@@ -14,7 +14,7 @@ import { microscope } from '../../src/viewer/microscope.ts'
 import { unpack } from '../../src/viewer/gut/format.ts'
 import { frameCamera } from '../../src/viewer/atlas/journey.ts'
 import { cardiacOrigin, chestPoint } from '../../src/viewer/heart/motion.ts'
-import { interpret } from '#assistant'
+import { planFor } from '#assistant'
 import { resolve } from '#events'
 import { session } from '#player'
 import { models } from '../../src/simulation/circulation.ts'
@@ -66,7 +66,7 @@ test('alveolar supply crosses one balanced capillary bed and returns to the same
 })
 
 for(const body of ['female','male'] as const) test(body+' airway, gas interface and pulmonary return stay attached over a breath',async()=>{
-  const {plan}=interpret('Deep breathing in 10 seconds',body)
+  const plan = planFor({ event: 'breath', seconds: 10 }, body)
   assert.ok(plan)
   const event=resolve(plan.event)
   const playback=session(event,plan)

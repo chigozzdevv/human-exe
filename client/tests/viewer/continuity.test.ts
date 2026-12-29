@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { interpret } from '#assistant'
+import { planFor } from '#assistant'
 import { library,find,resolve } from '#events'
 import { session } from '#player'
 import { protein,scene,type Scene } from '../../src/simulation/molecular/library.ts'
@@ -58,7 +58,7 @@ test('the registered host, focus and sample clock survive reverse seeks across b
     events++
     for(const seq of item.tracks.keys())for(const body of ['female','male'] as const){
       const event=resolve(id,seq)
-      const plan=interpret(id,body,seq).plan!
+      const plan=planFor({ event: id, selection: seq }, body)
       const player=session(event,plan)
       references++
       if(def.kind==='directed'){

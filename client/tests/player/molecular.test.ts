@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { interpret,reply } from '#assistant'
+import { planFor, execute } from '#assistant'
 import { find,library,resolve } from '#events'
 import { session,type Body } from '#player'
 import { compound,protein,residue,scene } from '../../src/simulation/molecular/library.ts'
@@ -10,7 +10,7 @@ import { partition } from '../../src/simulation/molecular/partition.ts'
 const references:Body[]=['female','male']
 function open(id:string,body:Body,selection=0) {
   const event=resolve(id,selection)
-  const {plan}=interpret(id,body,selection)
+  const plan = planFor({ event: id, selection }, body)
   assert.ok(plan&&event.depiction?.clips&&event.previous,id)
   const p=session(event,plan)
   const d=event.depiction
@@ -83,14 +83,14 @@ test('every molecular sequence uses a real host, a pinned structure and its own 
         assert.equal(d.sample(p.current()).molecular?.id,item.scene,key)
         assert.equal(p.current().source,f.source,key)
         const marker=residue(model,script.omitLigand)
-        if(marker)assert.ok(reply(p,'Which residue is highlighted?',0).includes(marker.label),key)
-        const separation=reply(p,'How close are they?',0)
+        if(marker)assert.ok(execute(p, { op: 'explain' }, 0).includes(marker.label),key)
+        const separation=execute(p, { op: 'distance' }, 0)
         if(marker){
           assert.ok(separation.includes(marker.label),key)
           assert.doesNotMatch(separation,/ Å/,key)
         }else assert.match(separation,/ Å apart/,key)
-        assert.ok(reply(p,'Is this measured?',0).includes(model.id),key)
-        const source=reply(p,'What species is this from?',0)
+        assert.ok(execute(p, { op: 'evidence' }, 0).includes(model.id),key)
+        const source=execute(p, { op: 'reference' }, 0)
         assert.ok(source.includes(model.id),key)
         if(model.link)assert.match(source,/prediction.*no experimental resolution/)
         else assert.match(source,/Å by (?:electron microscopy|X-ray diffraction)/)
@@ -98,7 +98,7 @@ test('every molecular sequence uses a real host, a pinned structure and its own 
         assert.deepEqual(p.snapshot(),saved,key)
       }
       const current=d.sample(p.current()).molecular!
-      assert.match(reply(p,'Replay the molecular level at half speed',0),/^Replaying/,key)
+      assert.match(execute(p, { op: 'replayMolecular', rate: .5 }, 0),/^Replaying/,key)
       assert.equal(p.current().clip?.chapter,current.chapter,key)
       assert.equal(p.current().rate,.5,key)
       const saved=p.snapshot()
@@ -128,34 +128,34 @@ test('every preparation on either body can inspect, identify, restore and replay
     for(const selection of entry.tracks.keys())for(const body of references){
       const key=id+'/'+selection+'/'+body
       const event=resolve(id,selection),d=event.depiction
-      const plan=interpret(id,body,selection).plan!
+      const plan=planFor({ event: id, selection }, body)
       const player=session(event,plan)
       player.seek(player.cut.seconds*.31)
       const saved=player.snapshot()
       const live=d?.sample(player.current()),m=live?.molecular
       const atPocket=(live?.medicine??live?.visit)?.site==='binding'&&(live?.medicine?.binding??live?.binding)
-      const answer=reply(player,'Show me what happens at the molecular level',0)
+      const answer=execute(player, { op: 'molecular' }, 0)
       const f=player.current(),state=d?.sample(f)
       const target=event.journey?'receptor':m&&m.weight>.5?m.stage:atPocket?'binding':m?.nearby?.chapter??'molecule'
       if(m&&m.weight>.5)assert.equal(state?.molecular?.id,m.id,key)
       assert.ok(f.inspecting&&answer.length>0,key)
       assert.equal(f.view,target,key)
       assert.equal(f.source,session(event,plan,saved).current().source,key)
-      const detail=reply(player,'What molecule am I looking at?',0)
+      const detail=execute(player, { op: 'explain' }, 0)
       const site=state?.medicine?.binding??state?.binding
       if(state?.molecular&&target!=='binding'){
         assert.equal(state.molecular.weight,1,key)
-        assert.match(reply(player,'Where does the structure come from?',0),/PDB |AlphaFold prediction /,key)
+        assert.match(execute(player, { op: 'evidence' }, 0),/PDB |AlphaFold prediction /,key)
         assert.ok(detail.includes(state.molecular.script.evidence),key)
       }else if(site){
         assert.ok(detail.includes(site.name),key+' '+detail)
       }else assert.match(detail,/A₂A|Caffeine|5MZP/i,key)
-      assert.match(reply(player,'How close are they?',0),/ Å apart|no bound ligand/,key)
+      assert.match(execute(player, { op: 'distance' }, 0),/ Å apart|no bound ligand/,key)
       const fresh=session(event,plan,player.snapshot())
       assert.equal(fresh.current().view,target,key)
-      reply(fresh,'Back',0)
+      execute(fresh, { op: 'restore' }, 0)
       assert.deepEqual(fresh.snapshot(),saved,key)
-      assert.match(reply(fresh,'Replay the molecular level at half speed',0),/^Replaying /,key)
+      assert.match(execute(fresh, { op: 'replayMolecular', rate: .5 }, 0),/^Replaying /,key)
       assert.equal(fresh.current().rate,.5,key)
       const replay=target==='receptor'||target==='binding'?'binding':state!.molecular!.chapter
       assert.equal(fresh.current().clip?.chapter,replay,key)
@@ -169,11 +169,11 @@ test('atom inspection uses the active structure and restores source time after r
   let count=0
   for(const [id,entry] of library)for(const selection of entry.tracks.keys())for(const body of references){
     const event=resolve(id,selection)
-    const plan=interpret(id,body,selection).plan!
+    const plan=planFor({ event: id, selection }, body)
     const p=session(event,plan)
     p.seek(p.cut.seconds*.23)
     const saved=p.snapshot()
-    const answer=reply(p,'Show me the closest atoms',0)
+    const answer=execute(p, { op: 'atoms' }, 0)
     const f=p.current()
     assert.ok(f.inspecting&&f.pose.atomic,id)
     assert.match(answer,/Å apart|structural landmark/,id)
@@ -182,8 +182,8 @@ test('atom inspection uses the active structure and restores source time after r
     const reopened=session(event,plan,p.snapshot())
     assert.equal(reopened.current().pose.atomic,true)
     assert.equal(reopened.current().pose.zoom,1.2)
-    assert.match(reply(reopened,'How close are they?',0),/Å apart|no bound ligand/,id)
-    reply(reopened,'Back',0)
+    assert.match(execute(reopened, { op: 'distance' }, 0),/Å apart|no bound ligand/,id)
+    execute(reopened, { op: 'restore' }, 0)
     assert.deepEqual(reopened.snapshot(),saved)
     count++
   }
@@ -232,20 +232,20 @@ test('named molecules and reactions keep the current body, preparation and sourc
       const {p,d}=open(id,body,selection)
       p.seek(8)
       const saved=p.snapshot()
-      reply(p,'Show me '+name,0)
+      execute(p, { op: 'inspect', target: view }, 0)
       assert.equal(p.current().view,view,name)
       assert.equal(d.sample(p.current()).molecular?.id,expected,name)
       if(view==='organelle'){
         assert.ok(d.sample(p.current()).molecular!.camera<.1,name)
-        assert.match(reply(p,'Is this real?',0),/cutaway/i)
+        assert.match(execute(p, { op: 'evidence' }, 0),/cutaway/i)
       }
-      if(name==='CYP3A4')assert.match(reply(p,'How close are they?',0),/SER119.+2\.64 Å/)
-      reply(p,'Go back',0)
+      if(name==='CYP3A4')assert.match(execute(p, { op: 'distance' }, 0),/SER119.+2\.64 Å/)
+      execute(p, { op: 'restore' }, 0)
       assert.deepEqual(p.snapshot(),saved)
-      assert.match(reply(p,'Replay '+name+' at half speed',0),/^Replaying/,name)
+      assert.match(execute(p, { op: 'replay', target: view, rate: .5 }, 0),/^Replaying/,name)
       assert.equal(p.current().clip?.chapter,view,name)
       assert.equal(p.current().rate,.5,name)
-      reply(p,'Go back',0)
+      execute(p, { op: 'restore' }, 0)
       assert.deepEqual(p.snapshot(),saved)
     }
   }
@@ -264,15 +264,15 @@ test('the bond comparison follows the active step and leaves the two free struct
         assert.equal(original?.change,key)
         assert.ok(original?.pair!=null&&original.free==null)
         assert.match(d.sample(p.current()).cue,/→/)
-        assert.match(reply(p,'How far apart are they?',0),/no physical meaning/)
-        const message=reply(p,'Show me before and after',0)
+        assert.match(execute(p, { op: 'distance' }, 0),/no physical meaning/)
+        const message=execute(p, { op: 'inspect', target: key }, 0)
         assert.match(message,/→.*bond changes/)
         assert.equal(p.current().view,key)
         const result=d.sample(p.current()).molecular
         assert.equal(result?.id,original?.id)
         assert.ok(result?.pair!=null&&result.free==null)
-        assert.match(reply(p,'How far apart are they?',0),/no physical meaning/)
-        reply(p,'Go back',0)
+        assert.match(execute(p, { op: 'distance' }, 0),/no physical meaning/)
+        execute(p, { op: 'restore' }, 0)
         assert.deepEqual(p.snapshot(),saved)
       }
     }
@@ -280,11 +280,11 @@ test('the bond comparison follows the active step and leaves the two free struct
 })
 
 test('free molecules cannot be queried as though their distance to an enzyme had been measured',()=>{
-  for(const [event,name] of [['ethanol','acetaldehyde'],['paracetamol','paracetamol glucuronide'],['rice','glucose']]){
+  for(const event of ['ethanol','paracetamol','rice']){
     const {p}=open(event,'female')
-    reply(p,'Show me '+name,0)
-    assert.match(reply(p,'How far apart are they?',0),/shown separately/)
-    assert.match(reply(p,'Is this a measured structure?',0),/PubChem CID/)
+    execute(p, { op: 'inspect', target: 'product' }, 0)
+    assert.match(execute(p, { op: 'distance' }, 0),/shown separately/)
+    assert.match(execute(p, { op: 'evidence' }, 0),/PubChem CID/)
   }
 })
 
@@ -334,7 +334,7 @@ test('charged compounds retain their formal charges and the hydroxylated metabol
 
 test('each directed preparation can return from microscopy without moving its peak',()=>{
   for(const [id] of library)if(resolve(id).journey)for(const body of references){
-    const {plan}=interpret(id,body)
+    const plan = planFor({ event: id }, body)
     const event=resolve(id)
     const p=session(event,plan!)
     const cut=p.cut.intervals.find(i=>i.id==='cell')!
@@ -342,12 +342,12 @@ test('each directed preparation can return from microscopy without moving its pe
     const frame=p.current()
     assert.equal(event.journey!.place!(frame),'micrograph')
     const mark=p.snapshot()
-    assert.match(reply(p,'Show me the electron micrograph',0),/4 nm per pixel/)
+    assert.match(execute(p, { op: 'inspect', target: 'micrograph' }, 0),/4 nm per pixel/)
     assert.equal(p.current().source,frame.source)
     assert.equal(p.current().view,'micrograph')
     p.restore()
     assert.deepEqual(p.snapshot(),mark)
-    assert.match(reply(p,'Replay the micrograph at half speed',0),/^Replaying/)
+    assert.match(execute(p, { op: 'replay', target: 'micrograph', rate: .5 }, 0),/^Replaying/)
     assert.equal(p.current().clip!.chapter,'micrograph')
     assert.equal(p.current().rate,.5)
     p.restore()
@@ -368,16 +368,16 @@ test('both atlases keep the micrograph inside its own cellular visit and restore
         Math.abs(clips.micrograph[1]-clips.molecule[0])<1e-8,key)
       p.seek(plan.seconds*.27)
       const original=p.snapshot(),time=p.current().source
-      const surface=reply(p,'Show me the neuron',0)
+      const surface=execute(p, { op: 'inspect', target: 'neuron' }, 0)
       assert.match(surface,/H01/,key)
       assert.equal(p.current().view,'neuron',key)
       assert.equal(p.current().source,time,key)
       p.restore()
-      assert.ok(reply(p,'Show me the electron micrograph',0).includes('4 nm per pixel'),key)
+      assert.ok(execute(p, { op: 'inspect', target: 'micrograph' }, 0).includes('4 nm per pixel'),key)
       assert.equal(p.current().source,time,key)
       const o=d.sample(p.current())
       assert.equal(o.cortical?.place,'micrograph',key)
-      assert.match(reply(p,'Is this measured?',0),/separate reference/,key)
+      assert.match(execute(p, { op: 'evidence' }, 0),/separate reference/,key)
       const target=o.cortical!.target
       const list=types.get(target)??new Set<string>()
       list.add(id)
@@ -386,12 +386,12 @@ test('both atlases keep the micrograph inside its own cellular visit and restore
       p.restore()
       assert.deepEqual(p.snapshot(),original,key)
       if(target!=='neuron'){
-        const value=reply(p,'Show the synapse',0)
+        const value=execute(p, { op: 'inspect', target: 'contact' }, 0)
         assert.ok(value.includes(target==='excitatory'?'excitatory':'inhibitory'),key)
         assert.equal(p.current().view,'contact',key)
         p.restore()
       }
-      assert.match(reply(p,'Replay the micrograph at half speed',0),/^Replaying/,key)
+      assert.match(execute(p, { op: 'replay', target: 'micrograph', rate: .5 }, 0),/^Replaying/,key)
       assert.equal(p.current().clip?.chapter,'micrograph',key)
       assert.equal(p.current().rate,.5,key)
       p.restore()
@@ -416,16 +416,16 @@ test('alcohol keeps the aldehyde and acetate steps distinct across replay and in
   for(const body of references){
     const {p,d}=open('ethanol',body)
     p.seek(12)
-    for(const [name,stage]of [['Ethanol','oxidation'],['Acetaldehyde','oxidation'],['Acetate','aldehyde']]){
+    for(const [name,stage,target]of [['Ethanol','oxidation','substrate'],['Acetaldehyde','oxidation','product'],['Acetate','aldehyde','product2']]){
       const time=p.current().source
-      reply(p,'Inspect '+name,0)
+      execute(p, { op: 'inspect', target }, 0)
       const state=d.sample(p.current())
       assert.equal(state.cue,name)
       assert.equal(state.molecular?.id,stage)
       assert.equal(p.current().source,time)
       p.restore()
     }
-    const text=reply(p,'Show me Phe639',0)
+    const text=execute(p, { op: 'inspect', target: 'protein3' }, 0)
     assert.match(text,/6IRA/)
     assert.match(text,/no bound ethanol position/)
     assert.equal(p.current().view,'protein3')
@@ -493,26 +493,26 @@ test('both paracetamol arms conserve the modeled input and only partition cleare
       last=b.cleared
     }
     assert.ok(last>.8&&last<1)
-    assert.match(reply(p,'How much was cleared?',0),/Earlier doses are excluded/)
-    assert.match(reply(p,'Metabolites',0),/separate cohort/)
-    assert.match(reply(p,'Show me the product breakdown',0),/Glucuronide.*Sulfate.*Cysteine and mercapturate/)
-    assert.match(reply(p,'How much reached the bladder?',0),/neither measured urine recovery/)
-    assert.match(reply(p,'Product model',0),/intravenous dose/)
-    assert.match(reply(p,'Show me NAPQI',0),/no free NAPQI concentration/)
+    assert.match(execute(p, { op: 'balance' }, 0),/Earlier doses are excluded/)
+    assert.match(execute(p, { op: 'allocation' }, 0),/separate cohort/)
+    assert.match(execute(p, { op: 'products' }, 0),/Glucuronide.*Sulfate.*Cysteine and mercapturate/)
+    assert.match(execute(p, { op: 'clearance' }, 0),/neither measured urine recovery/)
+    assert.match(execute(p, { op: 'method' }, 0),/intravenous dose/)
+    assert.match(execute(p, { op: 'inspect', target: 'product3' }, 0),/no free NAPQI concentration/)
     assert.equal(d.sample(p.current()).molecular?.free,'napqi')
-    assert.match(reply(p,'Focus on the closest atoms',0),/CYS437.*HEM500.*2\.00 Å.*metal coordination/)
+    assert.match(execute(p, { op: 'atoms' }, 0),/CYS437.*HEM500.*2\.00 Å.*metal coordination/)
     assert.equal(d.sample(p.current()).molecular?.id,'bioactivation')
-    assert.match(reply(p,'Show me GSTA1',0),/spontaneously/)
+    assert.match(execute(p, { op: 'inspect', target: 'protein4' }, 0),/spontaneously/)
     const state=d.sample(p.current())
     const oxidation=state.exposure?.products?.rows.find(r=>r.route==='Oxidation')!
     assert.deepEqual(state.molecular?.levels,[oxidation.fraction])
-    assert.match(reply(p,'Show me GGT1',0),/A peptidase/)
+    assert.match(execute(p, { op: 'inspect', target: 'protein5' }, 0),/A peptidase/)
     assert.deepEqual(d.sample(p.current()).molecular?.levels,[oxidation.level])
-    assert.match(reply(p,'Show me acetylation comparison',0),/C–N added/)
+    assert.match(execute(p, { op: 'inspect', target: 'change6' }, 0),/C–N added/)
     assert.equal(d.sample(p.current()).molecular?.pair,1)
-    assert.match(reply(p,'Show me MRP4',0),/inward-facing human MRP4/)
+    assert.match(execute(p, { op: 'inspect', target: 'protein6' }, 0),/inward-facing human MRP4/)
     assert.equal(d.sample(p.current()).molecular?.id,'conjugate-efflux')
-    assert.match(reply(p,'Show me the cysteine conjugate',0),/cysteine/)
+    assert.match(execute(p, { op: 'inspect', target: 'product5' }, 0),/cysteine/)
     assert.equal(d.sample(p.current()).molecular?.free,'apap-cys')
     assert.deepEqual(Object.keys(d.sections).slice(-5),['kidney','glomerulus','tubule','ureter','bladder'])
   }
@@ -523,25 +523,25 @@ test('a recorded binding site stays addressable alongside metabolism and transpo
   for(const [id,entry] of library)for(const selection of entry.tracks.keys())for(const body of references){
     const event=resolve(id,selection),d=event.depiction
     if(!d?.sections.binding||!d.clips?.protein)continue
-    const p=session(event,interpret(id,body,selection).plan!)
+    const p=session(event,planFor({ event: id, selection }, body))
     p.seek(4)
     const start=p.snapshot()
     const state=d.sample(p.current())
     const target=state.medicine?.binding??state.binding
     assert.ok(target,id)
-    reply(p,'Show me PDB '+target.id,0)
+    execute(p, { op: 'inspect', target: 'binding' }, 0)
     assert.equal(p.current().view,'binding',id)
     assert.equal(d.sample(p.current()).molecular!.weight,0,id)
-    assert.ok(reply(p,'Show me the closest atoms',0).includes(target.id),id)
+    assert.ok(execute(p, { op: 'atoms' }, 0).includes(target.id),id)
     assert.equal(p.current().view,'binding',id)
-    assert.ok(reply(p,'Which species?',0).includes(target.id),id)
-    reply(p,'Go back',0)
+    assert.ok(execute(p, { op: 'reference' }, 0).includes(target.id),id)
+    execute(p, { op: 'restore' }, 0)
     assert.deepEqual(p.snapshot(),start,id)
     const [a,b]=d.clips.protein
     p.seek(p.cut.seconds*(a+b)/2)
     const specimen=d.sample(p.current()).molecular!
     assert.equal(specimen.weight,1)
-    reply(p,'Show me the closest atoms',0)
+    execute(p, { op: 'atoms' }, 0)
     assert.equal(p.current().view,specimen.protein,id)
     assert.equal(d.sample(p.current()).molecular?.id,specimen.id,id)
     visits++
@@ -557,23 +557,23 @@ test('two sugar products are individually inspectable and have their own paired 
   ] as const)for(const body of references){
     const {p,d}=open(id,body,seq)
     const entry=p.snapshot()
-    const message=reply(p,'Show me both products',0)
+    const message=execute(p, { op: 'inspect', target: 'change' }, 0)
     assert.match(message,/→.+\+.+water/i)
     const pair=d.sample(p.current()).molecular!
     assert.equal(pair.id,stage)
     assert.equal(pair.pair,0)
     assert.equal(pair.free,undefined)
-    assert.match(reply(p,'How far apart are they?',0),/no physical meaning/)
-    for(const name of [first,second]){
-      reply(p,'Show me '+name,0)
+    assert.match(execute(p, { op: 'distance' }, 0),/no physical meaning/)
+    for(const [name,target] of [[first,'product'],[second,'product2']]){
+      execute(p, { op: 'inspect', target }, 0)
       const state=d.sample(p.current()).molecular!
       assert.equal(state.id,stage)
       assert.equal(state.free,name)
       assert.equal(state.pair,undefined)
     }
-    reply(p,'Go back',0)
+    execute(p, { op: 'restore' }, 0)
     assert.deepEqual(p.snapshot(),entry)
-    assert.match(reply(p,'Replay cleavage at half speed',0),/^Replaying /)
+    assert.match(execute(p, { op: 'replay', target: 'change', rate: .5 }, 0),/^Replaying /)
     assert.ok(p.current().clip?.chapter.startsWith('change'))
   }
 })
@@ -584,16 +584,16 @@ test('the active glucose study arm drives the molecular reading without dropping
     p.seek(13)
     for(let i=0;i<4;i++){
       p.signal('1-'+i)
-      const answer=reply(p,'Show me SGLT1',0)
+      const answer=execute(p, { op: 'inspect', target: 'protein' }, 0)
       assert.ok(answer.includes('Group '+(i+1)),answer)
-      reply(p,'Back',0)
+      execute(p, { op: 'restore' }, 0)
     }
     const {p:model,d:script}=open('glucose',body,0)
-    reply(model,'Show me glucose phosphorylation',0)
+    execute(model, { op: 'inspect', target: 'protein3' }, 0)
     assert.equal(script.sample(model.current()).molecular?.id,'glucoseKinase')
-    reply(model,'Show me the neuron',0)
+    execute(model, { op: 'inspect', target: 'neuron' }, 0)
     assert.equal(script.sample(model.current()).cortical?.place,'neuron')
-    reply(model,'Show me PDB 4ZW9',0)
+    execute(model, { op: 'inspect', target: 'binding' }, 0)
     assert.equal(model.current().view,'binding')
     assert.deepEqual(d.sample(p.current()).exposure?.labels.glucose?.key,'0-3')
   }
@@ -606,11 +606,11 @@ test('nicotine reaches both receptor subtypes and a liver comparison without inv
     for(const selection of entry.tracks.keys())for(const body of references){
       const {p,d,clips}=open(id,body,selection)
       const initial=p.snapshot()
-      reply(p,'Show me PDB 5KXI',0)
+      execute(p, { op: 'inspect', target: 'protein' }, 0)
       assert.equal(d.sample(p.current()).molecular?.script.structure,'5KXI')
       p.restore()
       assert.deepEqual(p.snapshot(),initial)
-      reply(p,'Show me PDB 9LH9',0)
+      execute(p, { op: 'inspect', target: 'binding' }, 0)
       assert.equal(d.sample(p.current()).binding?.id,'9LH9')
       p.restore()
       p.inspect('sinusoid')
@@ -619,7 +619,7 @@ test('nicotine reaches both receptor subtypes and a liver comparison without inv
       assert.equal(liver.exposure?.formation,null)
       p.restore()
       assert.ok(clips.change[0]>clips.protein[1])
-      reply(p,'Show me cotinine',0)
+      execute(p, { op: 'inspect', target: 'product' }, 0)
       const reaction=d.sample(p.current())
       assert.equal(reaction.molecular?.free,'cotinine')
       assert.equal(reaction.molecular?.script.structure,'4EJJ')
@@ -635,8 +635,8 @@ test('two inhibitors share transport states without borrowing a urine signal fro
     const recorded=id==='dapagliflozin'
     p.seek(p.cut.seconds*.43)
     const snapshot=p.snapshot()
-    for(const [stage,code]of [['occluded','9KKQ'],['inward','9KMN']]){
-      reply(p,'Show me SGLT2 '+stage,0)
+    for(const [stage,code]of [[recorded?'protein2':'protein','9KKQ'],[recorded?'protein3':'protein2','9KMN']]){
+      execute(p, { op: 'inspect', target: stage }, 0)
       const o=d.sample(p.current())
       assert.equal(o.molecular?.script.structure,code)
       assert.equal(o.molecular.levels.length,recorded?3:1)
@@ -651,11 +651,12 @@ test('ACE inhibition keeps the two products of peptide hydrolysis distinct from 
   for(const id of ['lisinopril','enalapril'])for(const body of references){
     const {p,d}=open(id,body)
     const saved=p.snapshot()
-    assert.match(reply(p,'Show me both peptides',0),/Angiotensin II.*Histidyl-leucine.*C–N/)
-    for(const name of ['angiotensin-i','angiotensin-ii','his-leu']){
-      reply(p,'Show me '+name,0)
+    const activated=id==='enalapril'
+    assert.match(execute(p, { op: 'inspect', target: activated?'change2':'change' }, 0),/Angiotensin II.*Histidyl-leucine.*C–N/)
+    for(const [name,target] of [['angiotensin-i',activated?'substrate2':'substrate'],['angiotensin-ii',activated?'product2':'product'],['his-leu',activated?'product3':'product2']]){
+      execute(p, { op: 'inspect', target }, 0)
       assert.equal(d.sample(p.current()).molecular?.free,name)
-      assert.match(reply(p,'Where does the structure come from?',0),/6I3F residues .*modeled terminal oxygen/)
+      assert.match(execute(p, { op: 'evidence' }, 0),/6I3F residues .*modeled terminal oxygen/)
     }
     p.restore()
     assert.deepEqual(p.snapshot(),saved)
@@ -667,7 +668,7 @@ test('the histamine receptor depends on the tissue and both stomach recordings k
     for(const id of ['famotidine','vonoprazan'])for(const selection of [0,1]){
       const {p,d}=open(id,body,selection)
       for(const [key,site,structure]of [['protein','gland','8POK'],['protein2','binding','6JXH']]){
-        reply(p,'show me '+key,0)
+        execute(p, { op: 'inspect', target: key }, 0)
         const o=d.sample(p.current())
         assert.equal(o.visit?.site,site)
         assert.equal(o.molecular?.script.structure,structure)
@@ -675,7 +676,7 @@ test('the histamine receptor depends on the tissue and both stomach recordings k
       }
     }
     const {p,d}=open('fexofenadine',body)
-    reply(p,'show me H1',0)
+    execute(p, { op: 'inspect', target: 'protein2' }, 0)
     assert.equal(d.sample(p.current()).molecular?.script.structure,'8X63')
   }
 })
@@ -693,9 +694,9 @@ test('the vascular and cardiac receptor views have separate visits and a clear r
     assert.equal(signal.medicine?.binding?.id,'7BTS')
     assert.equal(signal.medicine?.site,'binding')
     assert.equal(signal.molecular?.weight,0)
-    reply(p,'show me PDB 8THL',0)
+    execute(p, { op: 'inspect', target: 'protein' }, 0)
     assert.equal(d.sample(p.current()).medicine?.site,'pressure')
-    reply(p,'show me PDB 5KJX',0)
+    execute(p, { op: 'inspect', target: 'binding' }, 0)
     assert.equal(d.sample(p.current()).medicine?.site,'binding')
   }
 })
@@ -705,8 +706,8 @@ test('both morphine conjugates begin with the same parent and use the liver bloo
     const {p,d}=open('morphine',body)
     p.seek(p.cut.seconds*.68)
     const saved=p.snapshot()
-    for(const tag of ['M3G','M6G']){
-      reply(p,'show me '+tag+' formation',0)
+    for(const [tag,target,change] of [['M3G','product','change'],['M6G','product2','change2']]){
+      execute(p, { op: 'inspect', target: change }, 0)
       const o=d.sample(p.current())
       assert.equal(o.medicine?.site,'sinusoid')
       assert.deepEqual(o.molecular?.script.compounds,['morphine',tag.toLowerCase()])
@@ -714,10 +715,10 @@ test('both morphine conjugates begin with the same parent and use the liver bloo
       assert.equal(o.molecular?.pair,0)
       p.restore()
       assert.deepEqual(p.snapshot(),saved)
-      reply(p,'Replay '+tag+' at half speed',0)
+      execute(p, { op: 'replay', target, rate: .5 }, 0)
       const active=p.current().clip!
       assert.equal(p.current().rate,.5)
-      assert.equal(active.chapter,tag==='M3G'?'product':'product2')
+      assert.equal(active.chapter,target)
       p.restore()
     }
   }

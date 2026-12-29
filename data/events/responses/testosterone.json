@@ -43,10 +43,6 @@
       ],
       "duration": 0.171
     },
-    "rhythm": "daytime",
-    "signals": {
-      "testosterone age 30": "age 30",
-      "testosterone age 70": "age 70"
-    }
+    "rhythm": "daytime"
   }
 }

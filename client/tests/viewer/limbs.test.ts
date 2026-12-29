@@ -3,7 +3,7 @@ import test from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import { readFileSync } from 'node:fs'
 import { Vector3, Mesh } from 'three'
-import { interpret,reply } from '#assistant'
+import { planFor, execute } from '#assistant'
 import { session } from '#player'
 import { resolve } from '#events'
 import { outerShell, surface, triangles, vertices } from '../../scripts/alignment/surface.ts'
@@ -26,7 +26,7 @@ for(const body of ['female','male'] as const) {
     const low=await prepare(unpack('overview-'+body),'overview-'+body)
     const highShell=surface(outerShell(triangles(high.parts.get('skin')!)))
     const paths=capillaryBed()
-    const plan=interpret('Exercise in 30 seconds',body).plan!
+    const plan=planFor({ event: 'exercise' }, body)
     const event=resolve(plan.event)
     const player=session(event,plan)
     const landmarks:Vector3[]=[]
@@ -126,7 +126,7 @@ for(const body of ['female','male'] as const) {
   })
 
   test(body+' recovery keeps oxygen use above rest after mechanical work has stopped',()=>{
-    const plan=interpret('exercise',body).plan!
+    const plan=planFor({ event: 'exercise' }, body)
     const e=resolve(plan.event)
     const p=session(e,plan)
     const at=(time:number)=>{
@@ -139,13 +139,13 @@ for(const body of ['female','male'] as const) {
     assert.ok(recovery.vital.work!.use>rest.vital.work!.use)
     assert.equal(at(2130).vital.heart.rate.toFixed(2),'105.83')
     assert.deepEqual(at(1720),active)
-    for(const target of ['alveolus','forearm','working muscle','muscle fibre']){
-      reply(p,'show me the '+target,0)
+    for(const target of ['alveolus','forearm','muscle','fibre']){
+      execute(p, { op: 'inspect', target }, 0)
       assert.ok(p.current().inspecting)
       near(p.current().source,1720)
       p.restore()
     }
-    reply(p,'replay muscle fibre at half speed',1)
+    execute(p, { op: 'replay', target: 'fibre', rate: .5 }, 1)
     assert.equal(p.current().clip?.chapter,'fibre')
     assert.equal(p.current().rate,.5)
     const resumed=session(e,plan,p.snapshot())

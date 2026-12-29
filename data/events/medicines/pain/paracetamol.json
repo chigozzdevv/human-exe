@@ -27,12 +27,6 @@
     "solutes": {"0-0": "paracetamol"},
     "recording": "medicines/pain/paracetamol.json",
     "primary": "Plasma concentration",
-    "preparations": {
-      "fasted paracetamol": 0,
-      "paracetamol fasted": 0,
-      "fed paracetamol": 1,
-      "paracetamol fed": 1
-    },
     "molecular": {
       "at": "sinusoid",
       "after": "liver",

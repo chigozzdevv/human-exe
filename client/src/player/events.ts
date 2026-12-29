@@ -35,10 +35,6 @@ export function directed(id: string) {
 
 export const workloads = Array.from(tours.values()).map(t=>t.journey.warm).filter(v=>v!=null)
 
-export function tourFor(term: string) {
-  return Array.from(tours.values()).find(tour => tour.aliases.some(alias=>term===alias||term.startsWith(alias+' ')))
-}
-
 export function initialRun() {
   for (const entry of library.values()) {
     if (!entry.tracks.length || find(entry.id).kind!=='recorded') continue
@@ -50,13 +46,6 @@ export function initialRun() {
   if (!event) throw RangeError('No available events')
   return { event, plan: { body:'female' as const, event:event.id, route:event.route, seconds:30,
     horizon:event.parameters.defaultMinutes,halfLife:event.parameters.default } }
-}
-
-export function terms(entry: Entry): string[] {
-  const definition = find(entry.id)
-  const options = definition.kind === 'recorded' ? definition : undefined
-  return [entry.id, entry.name, ...entry.aliases, ...(entry.substance ? [entry.substance] : []),
-    ...Object.keys(options?.preparations ?? {}), ...Object.keys(options?.signals ?? {})]
 }
 
 function boundary(run: RecordedRun, cue?: Cue) {

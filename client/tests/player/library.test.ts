@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { interpret, reply } from '#assistant'
+import { planFor, execute } from '#assistant'
+import { intentCatalog } from '../../scripts/intents.ts'
 import { find, library, resolve } from '#events'
 import { session, type Body } from '#player'
 import { plasmaStation,transitAt,type Handoff } from '../../src/player/transit.ts'
@@ -9,21 +10,27 @@ import { recording } from '#simulation'
 import { encode } from '../../src/sync/storage.ts'
 
 function open(id: string, selection = 0, body: Body = 'female') {
-  const { plan } = interpret(id, body, selection)
+  const plan = planFor({ event: id, selection }, body)
   assert.ok(plan)
   return session(resolve(id, selection), plan)
 }
 
-test('all 117 events resolve by ID and alias with a body experience for each run', () => {
+test('the model sees the full catalogue with names, aliases and supported routes on both bodies', () => {
   assert.equal(library.size, 117)
+  const catalog = intentCatalog()
   let runs=0,fields=0
   for (const [id, e] of library) {
-    const definition=find(id)
-    const terms = new Set([id,definition.kind==='directed'?definition.title:e.name,...e.aliases])
-    for (const term of terms) {
-      const result = interpret(term, 'female')
-      assert.equal(result.plan?.event ?? result.entry?.id, id, term)
-      assert.ok(result.plan, term)
+    for (const body of ['female', 'male'] as const) {
+      const { events, routes } = catalog[body]
+      assert.equal(events[id].name, e.name)
+      assert.equal(events[id].route, e.route)
+      for (const alias of e.aliases) assert.ok(alias === id || events[id].aliases.includes(alias), alias)
+      assert.equal(events[id].runs.length, e.tracks.length)
+      for (const [selection, run] of events[id].runs.entries()) {
+        const plan = planFor({ event: id, selection }, body)
+        assert.equal(plan.event, id)
+        assert.ok(routes[run.path].chapters.length, id)
+      }
     }
     assert.ok(e.tracks.length, id)
     for(const selection of e.tracks.keys()) {
@@ -38,7 +45,7 @@ test('all 117 events resolve by ID and alias with a body experience for each run
   assert.equal(fields,892)
   for (const term of ['water with coffee', 'IV ibuprofen', '200 mg losartan', 'exercise and coffee',
     'exercise 3 times', 'deep breathing plus exercise', 'show me aspirin and alcohol', 'smoking with subtitles'])
-    assert.ok(!interpret(term, 'male').plan, term)
+    assert.throws(() => planFor({ event: term }, 'male'), RangeError, term)
 })
 
 test('every timeline round trips through the clock, including every stored row and gap', t => {
@@ -75,21 +82,21 @@ test('every timeline round trips through the clock, including every stored row a
 
 test('missing readings, source units and nonzero starts survive questions and seeking', () => {
   const p = open('water')
-  reply(p, 'Go to 2517.98 seconds', 0)
+  execute(p, { op: 'seek', amount: 2517.98, unit: 'seconds' }, 0)
   assert.ok(Number.isFinite(p.current().values['0-0']))
-  reply(p, 'Go to 2518 seconds', 0)
-  assert.match(reply(p, 'What is the current value?', 0), /Unavailable/)
+  execute(p, { op: 'seek', amount: 2518, unit: 'seconds' }, 0)
+  assert.match(execute(p, { op: 'current' }, 0), /Unavailable/)
   const f = p.current()
   p.signal('1-0')
   assert.equal(p.current().source, f.source)
   assert.ok(Number.isFinite(p.current().values['1-0']))
   const sugar = open('glucose', 1)
   assert.equal(sugar.current().source, 15)
-  assert.match(reply(sugar, 'Compare', 0), /Sucrose/)
-  assert.match(reply(sugar, 'Go to 0 min', 0), /Outside/)
+  assert.match(execute(sugar, { op: 'compare' }, 0), /Sucrose/)
+  assert.throws(() => execute(sugar, { op: 'seek', amount: 0, unit: 'minutes' }, 0), /Outside/)
   const nicotine = open('nicotine-patch')
-  assert.match(reply(nicotine, 'Go to 10 min', 0), /percent/)
-  reply(nicotine, 'Go to 70%', 0)
+  assert.match(execute(nicotine, { op: 'seek', amount: 10, unit: 'minutes' }, 0), /percent/)
+  execute(nicotine, { op: 'seek', amount: 70, unit: 'percent' }, 0)
   assert.equal(nicotine.current().source, 70)
 })
 
@@ -151,12 +158,12 @@ test('motion comes only from absolute rates and lung volume, and is reversible',
 })
 
 test('preparations, signal selection and recorded chapter boundaries', () => {
-  const exercise = interpret('Track heart rate during exercise in 60 seconds', 'female').plan
+  const exercise = planFor({ event: 'exercise', signal: '2-0', seconds: 60 }, 'female')
   assert.ok(exercise)
   const p = session(resolve('exercise'), exercise)
   assert.equal(p.current().signal, '2-0')
   assert.equal(p.current().values['2-0'], 72.05)
-  reply(p, 'Replay recovery at half speed', 0)
+  execute(p, { op: 'replay', target: 'recovery', rate: .5 }, 0)
   assert.equal(p.current().source, 1830.02)
   assert.equal(p.current().values['0-0'], 0)
   p.clock.tick(60000)
@@ -164,22 +171,22 @@ test('preparations, signal selection and recorded chapter boundaries', () => {
   p.restore()
   assert.equal(p.current().source, 0)
   const breath = open('breath')
-  reply(breath, 'Replay peak', 0)
+  execute(breath, { op: 'replay', target: 'peak' }, 0)
   assert.equal(breath.current().source, 1.04)
-  for (const [request, expected] of [
-    ['Show me paracetamol', 'paracetamol'], ['Boiled eggs after exercise in 30 seconds', 'eggs'],
-    ['What happens if I drink milk?', 'milk'], ['What happens during a deep breath?', 'breath'],
-  ]) assert.equal(interpret(request, 'male').plan?.event, expected)
-  assert.equal(interpret('Enteric-coated capsule', 'male').plan?.selection, 1)
-  assert.equal(interpret('600 ml of full-fat uht milk', 'male').plan?.selection, 1)
-  assert.ok(!interpret('Drink aspirin', 'male').plan)
+  for (const event of ['paracetamol', 'eggs', 'milk', 'breath']) {
+    assert.equal(planFor({ event }, 'male').event, event)
+  }
+  for (const event of ['aspirin', 'milk']) {
+    assert.equal(planFor({ event, selection: 1 }, 'male').selection, 1)
+    assert.throws(() => planFor({ event, selection: 99 }, 'male'))
+  }
 })
 
 test('each recording enters and leaves the vascular camera on the same branch',()=>{
   const routed=new Set(),arms=new Set<string>(),runs=new Set<string>()
   const onward=new Set<string>(),returns=new Set<string>(),destinations=new Set<string>()
   for(const [id,e] of library)for(const index of e.tracks.keys()){
-    const {plan}=interpret(id,'female',index)
+    const plan = planFor({ event: id, selection: index }, 'female')
     assert.ok(plan)
     const p=session(resolve(id,index),plan)
     const scene=p.event.depiction

@@ -1,6 +1,10 @@
 import type { Elements, InputId } from '../src/ui/elements.ts'
 import { checkLumen } from './graphics.ts'
-declare const eventIds: readonly string[]
+import type { Decision, Intent } from '../src/assistant/intent.ts'
+import type { Scene } from '../src/assistant/scene.ts'
+
+declare const preparations: Record<string, number>
+const eventIds = Object.keys(preparations)
 declare global {
   interface Window {
     referenceMale:boolean
@@ -32,6 +36,59 @@ function checkGraphics(stage:string) {
 function set(id: InputId, value: number | string, action = 'input') {
   el(id).value = String(value)
   el(id).dispatchEvent(new Event(action, { bubbles: true }))
+}
+let pending: Decision | undefined
+const fetchAsset = window.fetch.bind(window)
+window.fetch = async (input, init) => {
+  if (input === '/api/config') return Response.json({ assistant: true, assets: null, sync: false })
+  if (input !== '/api/assistant') return fetchAsset(input, init)
+  if (!pending) throw Error('Unexpected assistant request')
+  const { prompt, scene } = JSON.parse(String(init?.body)) as { prompt: string, scene?: Scene }
+  assert(prompt === el('prompt').value, 'Prompt changed before dispatch')
+  const reply = pending
+  pending = undefined
+  if (reply.intent?.op === 'bound' && !scene?.operations.includes('bound')) {
+    return Response.json({issues:[{text:prompt, kind:'operation', options:['molecular']}]})
+  }
+  return Response.json(reply)
+}
+async function submit(decision: Decision) {
+  assert(!pending && !el('run').disabled, 'Request unavailable')
+  pending = decision
+  el('run').click()
+  const start = performance.now()
+  do {
+    await next()
+    assert(performance.now() - start < 4500, 'Chat did not return')
+  } while (pending || document.querySelector('.prompt-pending'))
+  await next()
+}
+async function preparation(event: string, selection: number) {
+  await editPrompt()
+  set('prompt', event)
+  await next()
+  await submit({intent:{op:'start',event}})
+  if (preparations[event] === 1) return
+  assert(el('selection').options.length === preparations[event], 'Preparation count for '+event)
+  set('selection', selection, 'change')
+  await next()
+  el('run').click()
+  await next()
+}
+async function correction() {
+  set('prompt','Show me kombucha in 30 seconds')
+  await next()
+  await submit({issues:[{text:'kombucha', kind:'event', options:['coffee','water']}]})
+  assert(document.querySelector('.prompt-ink mark')?.textContent === 'kombucha', 'Missing underline')
+  assert(el('run').disabled, 'An unresolved issue must not start a simulation')
+  el('prompt').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}))
+  await next()
+  const choices = document.querySelectorAll<HTMLElement>('.prompt-options [role=option]')
+  assert(choices.length === 2, 'Unrelated correction options')
+  choices[0].click()
+  await next()
+  assert(el('prompt').value === 'Show me Coffee in 30 seconds', 'The correction changed the rest of the prompt')
+  assert(!document.querySelector('.prompt-options, .prompt-ink, #seek'), 'Correction should leave the draft editable')
 }
 function summarize(values: number[]) {
   values.sort((a, b) => a - b)
@@ -72,14 +129,18 @@ async function checkPlaybackChat() {
   await next()
   assert(el('seek').value === position && dock.contains(el('transport')), 'Chat preserves playback position')
 }
-async function send(message:string){
+async function send(message:string, intent: Intent){
   document.querySelector<HTMLButtonElement>('#open-chat')!.click()
   await next()
   set('prompt',message)
   await next()
-  assert(!el('run').disabled,'Replay message')
-  el('run').click()
-  await next()
+  await submit({intent})
+  if (document.querySelector('.prompt-ink mark')) {
+    assert(intent.op === 'bound', 'Unexpected correction for ' + intent.op)
+    el('prompt').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))
+    await next()
+    return 'Unsupported'
+  }
   const result=document.querySelector('#describe .response span')?.textContent
   if(result){
     document.querySelector<HTMLButtonElement>('#close-chat')!.click()
@@ -92,41 +153,39 @@ async function passageCheck(drink=false) {
   const prompt=drink?'Coffee in 30 seconds':'Nicotine patch in 30 seconds'
   set('prompt',prompt)
   await next()
-  assert(!el('run').disabled,prompt)
-  el('run').click()
-  await next()
+  await submit({intent:{op:'start', event: drink ? 'coffee' : 'nicotine-patch', selection:0, seconds:30}})
   await ready()
   if(el('play').textContent==='Pause')el('play').click()
   set('seek',6.32)
   await next()
   const original=Number(el('seek').value)
-  const explanation=await send(drink?'How does caffeine reach my brain?':'How does nicotine reach my brain?')
+  const explanation=await send(drink?'How does caffeine reach my brain?':'How does nicotine reach my brain?', {op:'passage',target:'brain'})
   assert(explanation?.includes('left carotid')&&Number(el('seek').value)===original,'Explanation moved playback. '+explanation)
-  const message=await send('Replay how it reaches the brain at half speed')
+  const chapter=drink?'gut-to-brain':'arm-to-brain'
+  const message=await send('Replay how it reaches the brain at half speed', {op:'replay',target:chapter,rate:.5})
   assert(!message&&el('rate').value==='0.5','Replay should start at half speed. '+message)
   await ready()
   const position=Number(el('seek').value)
   window.humanSync?.capture()
   const clip=window.humanSync?.load()?.position.clip
-  const chapter=drink?'gut-to-brain':'arm-to-brain'
   assert(clip?.chapter===chapter&&position>0&&position<clip.end&&el('play').textContent==='Pause','Wrong replay position '+position)
-  const result=await send('Go back')
+  const result=await send('Go back', {op:'restore'})
   assert(result?.includes('Returned')&&Number(el('seek').value)===original,'Return after replay. '+result)
   if(drink){
     const time=el('seek').value
-    await send('Show me the cell surface')
+    await send('Show me the cell surface', {op:'inspect',target:'surface'})
     await settleInspection('cell surface',time)
     assert(el('scene').dataset.scale==='cortical'&&el('stage-bottom').hidden,'Cell surface left the atlas')
-    await send('Go back')
+    await send('Go back', {op:'restore'})
     await settleInspection('cell surface return',time)
     assert(el('scene').dataset.scale==='body','Cell surface did not return to the body')
   }
   const time=el('seek').value
-  const nextPlace=await send('Where does it go next?')
+  const nextPlace=await send('Where does it go next?', {op:'next'})
   assert(nextPlace?.startsWith('The next view is ')&&el('seek').value===time,'Lost the current location')
-  await send('Show me the molecular level')
+  await send('Show me the molecular level', {op:'molecular'})
   await settleInspection('active molecule',time)
-  const tracking=await send('Follow it to the brain at half speed')
+  const tracking=await send('Follow it to the brain at half speed', {op:'follow',target:'brain',rate:.5})
   assert(!tracking&&el('rate').value==='0.5','Tracking did not resume at the requested speed')
   const start=performance.now()
   while(el('scene').dataset.magnifying){
@@ -139,7 +198,7 @@ async function passageCheck(drink=false) {
     await next()
   }
   assert(Number(el('seek').value)>original&&Number(el('seek').value)<original+.6,'Unexpected jump on return')
-  const back=await send('Go back')
+  const back=await send('Go back', {op:'restore'})
   assert(back?.includes('Returned')&&el('seek').value===time,'Lost the saved time after following the route')
   report('Verified chat replay, tracking and exact return for '+prompt)
 }
@@ -155,16 +214,13 @@ async function ready(checkStart=false) {
   await next()
   return Math.round(performance.now()-start)
 }
-async function play(request: string, chart: boolean) {
+async function play(request: string, expected: string, seconds: number, chart: boolean) {
   await editPrompt()
   set('prompt', request)
   await next()
-  assert(!el('run').disabled, el('review').textContent)
-  el('run').click()
-  await next()
-  const expected = request === 'Coffee' ? 'coffee' : request === 'Deep breathing in 10 seconds' ? 'breath' : request.split(' ')[0].toLowerCase()
+  await submit({intent:{op:'start',event:expected,selection:0,seconds}})
   assert(window.humanSync?.load()?.plan.event === expected, 'wrong event for ' + request)
-  assert(Number(el('seek').max) === (expected === 'coffee' ? 30 : 10), 'wrong duration for ' + request)
+  assert(Number(el('seek').max) === seconds, 'wrong duration for ' + request)
   if (!chart) {
     checkPicker()
     assert(el('edit').closest('#app-menu'), 'Edit prompt belongs in the playback menu')
@@ -219,7 +275,7 @@ async function play(request: string, chart: boolean) {
   await next()
   assert(el('time').textContent === time && el('value').textContent === value, 'bookmark')
   if(!chart)checkGraphics(request+' seeking')
-  if(request==='Coffee')report(JSON.stringify({views:[...sections.entries()].map(([name,v])=>[name,summarize(v)])}))
+  if(expected==='coffee')report(JSON.stringify({views:[...sections.entries()].map(([name,v])=>[name,summarize(v)])}))
   report(JSON.stringify({ request, setupMs, duration, fps: +(intervals.length * 1000 / duration).toFixed(2),
     frameMs: summarize(intervals), cadenceMs: cadence.length?summarize(cadence):null, seekMs: summarize(seeks), scale: el('scale').textContent }))
 }
@@ -237,19 +293,16 @@ async function frames() {
     await next()
   }
   await capture('body')
-  for (const organ of ['Heart','Stomach','Small intestine']) {
+  for (const [organ,target] of [['Heart','heart'],['Stomach','stomach'],['Small intestine','small_intestine']]) {
     set('prompt',organ)
     await next()
-    assert(!el('run').disabled,'Unsupported anatomy '+organ)
-    el('run').click()
+    await submit({intent:{op:'anatomy',target}})
     await wait(810)
     await capture(organ.toLowerCase().replace(' ','-'))
   }
   set('prompt','Show me what happens inside my body after drinking coffee. Compress eight hours into 30 seconds and slow down at the brain.')
   await next()
-  assert(!el('run').disabled,'Tour request')
-  el('run').click()
-  await next()
+  await submit({intent:{op:'start',event:'coffee',seconds:30,minutes:480,focus:'brain'}})
   await ready(true)
   await wait(600)
   if (el('play').textContent==='Pause') el('play').click()
@@ -280,15 +333,8 @@ async function checkMolecules(){
   }
   const body=window.referenceMale?'male':'female'
   for(const id of eventIds){
-    await editPrompt()
-    set('prompt',id)
-    await next()
-    const count=Math.max(1,el('selection').options.length)
-    for(let i=0;i<count;i++){
-      await editPrompt()
-      if(count>1){set('selection',i,'change');await next()}
-      el('run').click()
-      await next()
+    for(let i=0;i<preparations[id];i++){
+      await preparation(id,i)
       await ready()
       if(el('play').textContent==='Pause')el('play').click()
       await next()
@@ -298,15 +344,15 @@ async function checkMolecules(){
       set('seek',Number(el('seek').max)*.199)
       await next()
       const time=el('seek').value
-      await send('Show me what happens at the molecular level')
+      await send('Show me what happens at the molecular level', {op:'molecular'})
       await settleInspection(key,time)
       const molecule=el('scene').dataset.molecule
       assert(molecule,'Molecular inspection '+key)
-      const location=await send('Where am I?')
+      const location=await send('Where am I?', {op:'position'})
       assert(location&&el('scene').dataset.molecule===molecule,'Lost molecular location '+key)
-      const label=await send('What molecule is this?')
+      const label=await send('What molecule is this?', {op:'explain'})
       assert(label&&el('scene').dataset.molecule===molecule,'Molecular explanation '+key)
-      const ligand=await send('Isolate the bound ligand')
+      const ligand=await send('Isolate the bound ligand', {op:'bound'})
       await settleInspection('ligand '+key,time)
       window.humanSync?.capture()
       const clip=window.humanSync?.load()?.position.clip
@@ -315,15 +361,15 @@ async function checkMolecules(){
         assert(el('scene').dataset.molecule===selected&&/^(bound|component)-/.test(selected),'Mismatched bound atoms '+key)
         isolated++
       }else{
-        assert(ligand?.includes('No deposited ligand')&&el('scene').dataset.molecule===molecule,'Unavailable ligand changed the scene '+key)
+        assert(ligand==='Unsupported'&&el('scene').dataset.molecule===molecule,'Unavailable ligand changed the scene '+key)
       }
-      await send('Go back')
+      await send('Go back', {op:'restore'})
       await settleInspection('return '+key,time)
-      await send('Replay the molecular level at half speed')
+      await send('Replay the molecular level at half speed', {op:'replayMolecular',rate:.5})
       assert(el('rate').value==='0.5'&&el('play').textContent==='Pause','Molecular replay '+key)
-      await send('Go back')
+      await send('Go back', {op:'restore'})
       assert(time===el('seek').value,'Return from replay '+key)
-      await send('Follow it from here at half speed')
+      await send('Follow it from here at half speed', {op:'follow',rate:.5})
       assert(el('rate').value==='0.5'&&el('play').textContent==='Pause','Follow '+key)
       const started=performance.now()
       while(el('seek').value===time){
@@ -332,7 +378,7 @@ async function checkMolecules(){
       }
       const advance=Number(el('seek').value)-Number(time)
       assert(advance>0&&advance<.6,'Following jumped to another time '+key)
-      await send('Go back')
+      await send('Go back', {op:'restore'})
       assert(time===el('seek').value,'Return from follow '+key)
       checkGraphics(key)
       runs++
@@ -384,19 +430,22 @@ async function verify() {
     await ready()
     assert(picker[0].getAttribute('aria-pressed')==='true','Body changed after a delayed load')
   }
+  await correction()
+  set('prompt','')
+  await next()
   const bottom = el('run').getBoundingClientRect().bottom
   const line = el('prompt').clientHeight
   set('prompt', 'Follow coffee for eight hours in thirty seconds.\nSlow down at the brain.')
   await next()
   assert(el('prompt').clientHeight > line && !el('run').disabled, 'Multiline prompt')
-  assert(el('review').hidden && !el('review').textContent && !el('review').parentElement?.offsetHeight, 'No prompt summary')
+  assert(!document.querySelector('#review'), 'No prompt summary')
   assert(Math.abs(el('run').getBoundingClientRect().bottom - bottom) < 1, 'Stationary send button')
   await wait(360)
   assert(!document.querySelector('#choose .load, #seek'),'Prompt preparation started playback')
-  await play('Coffee', !gpu)
-  await play('Exercise in 10 seconds', !gpu)
-  await play('Deep breathing in 10 seconds', !gpu)
-  await play('Losartan in 10 seconds', !gpu)
+  await play('Coffee', 'coffee', 30, !gpu)
+  await play('Exercise in 10 seconds', 'exercise', 10, !gpu)
+  await play('Deep breathing in 10 seconds', 'breath', 10, !gpu)
+  await play('Losartan in 10 seconds', 'losartan', 10, !gpu)
   if(gpu){
     document.querySelector<HTMLButtonElement>('.dismiss-details')!.click()
     await menuAction('Chart')
@@ -410,18 +459,8 @@ async function verify() {
   assert(eventIds.length === 117, 'catalog size')
   let runs = 0, signals = 0
   for (const id of eventIds) {
-    await editPrompt()
-    set('prompt', id)
-    await next()
-    assert(!el('run').disabled,id+' · '+el('review').textContent)
-    assert(el('review').hidden && !el('review').textContent, 'No automatic summary for ' + id)
-    const count = Math.max(1, el('selection').options.length)
-    if (count > 1) assert(el('selection').getClientRects().length, 'Available runs for ' + id)
-    for (let i = 0; i < count; i++) {
-      await editPrompt()
-      if (count > 1) { set('selection', i, 'change'); await next() }
-      el('run').click()
-      await next()
+    for (let i = 0; i < preparations[id]; i++) {
+      await preparation(id,i)
       set('seek', 15)
       await next()
       assert(el('readings').hidden === false, id + ' did not start')

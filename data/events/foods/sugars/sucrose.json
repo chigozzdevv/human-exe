@@ -24,7 +24,6 @@
     "kind": "recorded",
     "recording": "foods/sugars/sucrose.json",
     "primary": "Blood glucose",
-    "drinkable": true,
     "binding": "3FGU",
     "molecular": {
       "at": "absorption",

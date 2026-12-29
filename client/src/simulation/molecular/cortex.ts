@@ -3,7 +3,6 @@ import type { Depiction,Observation,Places } from '../activity.ts'
 import { revision } from '../revision.ts'
 import type { CorticalTarget } from './library.ts'
 import { slowMotion } from './timing.ts'
-import { term } from './terms.ts'
 
 export interface CorticalView {
   target:CorticalTarget
@@ -28,22 +27,20 @@ export function cortex(base:Depiction,target:CorticalTarget,from:number,start:nu
   const choices=new Map<string,{phase:number,label:string,detail:string}>()
   const labels:Record<string,string>={}
   const clips={...base.clips}
-  const terms:Record<string,string>=Object.assign(Object.create(null),base.terms)
   const at=(x:number)=>retime(from+x*(start-from))
-  function stop(id:string,name:string,a:number,b:number,phase:number,description:string,aliases:string[]){
+  function stop(id:string,name:string,a:number,b:number,phase:number,description:string){
     if(base.places[id]||clips[id])throw Error('Duplicate cortical location '+id)
     choices.set(id,{phase,label:name,detail:description+limit})
     labels[id]=name
     clips[id]=[at(a),at(b)]
-    for(const alias of [name,...aliases])terms[term(alias)]??=id
   }
-  stop('neuron','Cortical neuron',0,synaptic?.371:.677,synaptic?.372:.708,neuron,
-    ['neurons','brain cell','neuronal membrane','nerve cell','cellular level','cells','cell','brain cells','cell surface'])
-  if(synaptic)stop('contact',label,.371,.677,.723,contact,
-    ['synapse','a synapse','synaptic contact','synaptic cleft','bouton','axon terminal','presynaptic membrane',kind+' synapse'])
-  stop('micrograph','Electron micrograph',.677,1,1,section+' '+(synaptic?contact:neuron),
-    ['microscopy','electron microscopy','EM','electron microscope','synaptic section','H01','tissue section','microscope image'])
-  function locations(guide:Places){return {...guide,places:{...guide.places,...labels},terms}}
+  stop('neuron','Cortical neuron',0,synaptic?.371:.677,synaptic?.372:.708,neuron)
+  if(synaptic)stop('contact',label,.371,.677,.723,contact)
+  stop('micrograph','Electron micrograph',.677,1,1,section+' '+(synaptic?contact:neuron))
+  function locations(guide:Places){
+    const details={...guide.details,neuron, micrograph:section,...(synaptic?{contact}:{})}
+    return {...guide,places:{...guide.places,...labels},details}
+  }
   const guide=base.guide?(body:Body)=>locations(base.guide!(body)):undefined
   let previous:Frame|undefined,result:Observation
   function sample(frame:Frame):Observation {

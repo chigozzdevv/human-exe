@@ -1,7 +1,6 @@
 import complexes from '../../../data/parameters/receptor.json' with {type:'json'}
 import { profile } from './oral.ts'
 import type { Reference } from './molecular/reference.ts'
-import { term } from './molecular/terms.ts'
 import type { Scene,Protein } from './molecular/library.ts'
 import sites from '../../../data/parameters/sites.json' with {type:'json'}
 
@@ -32,13 +31,6 @@ export function bindingSite(key?:string):BindingSite|undefined {
   if(!key)return
   if(!Object.hasOwn(sites,key)) throw RangeError('Unsupported binding site '+key)
   return sites[key as keyof typeof sites] as BindingSite
-}
-
-export function namesSite(site:BindingSite,request:string){
-  const name=term(request.replace(/^(?:(?:show|follow|focus on|go to|zoom into|zoom in on|highlight|inspect|take me to)(?: me)? )?(?:the )?/,''))
-  const target=site.target.replace(/^(?:(?:human|murine|porcine|rabbit|stabilized|hamster) )+/,'')
-  return [site.id,'pdb '+site.id,'structure '+site.id,site.target,target,site.name+' molecule',
-    site.name+' binding','bound '+site.name,site.name+' binding site',site.name+' structure'].some(s=>term(s)===name)
 }
 
 export const directedSites={

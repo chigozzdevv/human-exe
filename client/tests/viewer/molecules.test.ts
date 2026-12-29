@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Quaternion,Vector3 } from 'three'
 import { cleavage } from '../../scripts/molecules/cleavage.ts'
 import { matchAtoms } from '../../scripts/molecules/mapping.ts'
-import { interpret } from '#assistant'
+import { planFor } from '#assistant'
 import { library,resolve } from '#events'
 import { session } from '#player'
 import { detail } from '../../src/viewer/medicine/camera.ts'
@@ -65,7 +65,7 @@ test('each binding pocket gets an uninterrupted close-up during normal playback 
     const event=resolve(id,track),d=event.depiction
     if(!d?.sections.binding)continue
     for(const body of ['female','male'] as const){
-      const player=session(event,interpret(id,body,track).plan!)
+      const player=session(event,planFor({ event: id, selection: track }, body))
       const [start,end]=d.guide?.(body).sections.binding??d.sections.binding
       const seconds=player.cut.seconds*(end-start)
       const steps=Math.ceil(seconds*16)
