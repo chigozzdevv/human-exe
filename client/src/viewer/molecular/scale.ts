@@ -29,6 +29,16 @@ function glide(t:number,start:number,end:number){
   return u<.5?distance/(1-margin):1-distance/(1-margin)
 }
 
+export const sectionSpan=6900
+export const pocketSpan=67
+export function sectionZoom(progress:number){
+  return (pocketSpan/sectionSpan)**membraneApproach(progress)
+}
+
+export function membraneApproach(progress:number){
+  return glide(Math.min(progress,1-progress),.081,.303)
+}
+
 export function magnification(environment:Environment,phase:number,broad:number,aspect:number,local=false){
   const organelle=environment==='mitochondrion'||environment==='reticulum'||environment==='microsome'
   const cover=environment==='mitochondrion'?Math.max(1,1.57/Math.max(aspect,1/aspect)):1

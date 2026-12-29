@@ -38,5 +38,8 @@ export function leaflet(s:Slide,backbone:number[][],align:Quaternion) {
     surround(t,span)
     layer(span,t)
   }
-  return {update}
+  const yaw=Math.atan2(z.x,z.z)
+  const right=new Vector3(Math.cos(yaw),0,-Math.sin(yaw))
+  const roll=Math.atan2(x.dot(new Vector3().crossVectors(z,right)),x.dot(right))
+  return {update,center,yaw,pitch:Math.asin(z.y),roll}
 }

@@ -3,6 +3,7 @@ import type { Anatomy } from '../atlas/assets.ts'
 import { liningMesh } from './lining.ts'
 import type { Frame } from '#player'
 import type { CorticalView } from '../../simulation/molecular/cortex.ts'
+import { sectionSpan } from '../molecular/scale.ts'
 import { sections } from './micrograph.ts'
 import { capillary,cellSurface } from '../flow/cortex.ts'
 import { suspension,scatter,seed } from '../flow/particles.ts'
@@ -68,21 +69,18 @@ export function neuronCamera(start:Framing,cortex:NonNullable<Anatomy['cortex']>
   const portrait=1/Math.min(1,aspect**.62)
   const middle=capillary.clone().lerp(cellSurface,.63)
   const wide=approach(start,middle,36.8*portrait,ease(phase,0,.373),2.72,.34)
-  const t=ease(phase,.35,.702)
-  const focus=ease(phase,.735,.973)
+  const t=ease(phase,.307,.753)
+  const focus=ease(phase,target==='neuron'?.493:.651,.965)
   const plane=cortex.images[target==='terminal'?'inhibitory':target]
-  const micrograph=(pose:Framing,roll=0)=>{
-    const magnified=approach(pose,plane.center,.69*portrait,focus,Math.PI,0)
-    return {...magnified,roll}
-  }
-  if(target==='neuron')return micrograph(approach(wide,cellSurface,3.75*portrait,t,1.987,.71))
+  const angle=plane.roll+(target==='terminal'?Math.PI:0)
+  const roll=Math.atan2(Math.sin(angle),Math.cos(angle))*ease(phase,.378,.806)
+  const micrograph=(pose:Framing)=>({...approach(pose,plane.center,sectionSpan*1e-4*portrait,focus,Math.PI,0),roll})
+  if(target==='neuron')return micrograph(approach(wide,cellSurface,3.75*portrait,t,2.49,.415))
   const {pre,post,contact}=cortex.junctions[target==='excitatory'?'excitatory':'inhibitory']
   const normal=pre.clone().sub(post).normalize()
   const center=target==='terminal'?contact.clone().addScaledVector(normal,.12):contact
-  const angle=Math.atan2(normal.y,-normal.x)+(target==='terminal'?1:-1)*Math.PI/2
   const orbit=Math.sign(normal.x)*.64*ease(phase,.39,.59)*(1-ease(phase,.64,.887))
-  const roll=Math.atan2(Math.sin(angle),Math.cos(angle))*ease(phase,.478,.745)
-  return micrograph(approach(wide,center,(target==='terminal'?2.06:1.53)*portrait,t,Math.PI-orbit,.064),roll)
+  return micrograph(approach(wide,center,(target==='terminal'?2.06:1.53)*portrait,t,Math.PI-orbit,.064))
 }
 
 export function barrier(sample:Sample,a:Anatomy){

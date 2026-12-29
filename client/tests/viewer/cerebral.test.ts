@@ -5,9 +5,11 @@ import { checkFeed, checkTree } from './pial.ts'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { DoubleSide, Raycaster, Vector3 } from 'three'
+import { DoubleSide, OrthographicCamera, Raycaster, Vector3 } from 'three'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
-import { corticalSample } from '../../src/viewer/micro/barrier.ts'
+import { corticalSample,neuronCamera } from '../../src/viewer/micro/barrier.ts'
+import { frameCamera } from '../../src/viewer/atlas/journey.ts'
+import { sectionSpan,sectionZoom,pocketSpan } from '../../src/viewer/molecular/scale.ts'
 import { territory } from '../../src/viewer/flow/pial.ts'
 import { capillaryMarkers } from '../../src/viewer/flow/markers.ts'
 import { cerebral } from '../../src/viewer/flow/cerebral.ts'
@@ -279,6 +281,22 @@ test('the vessel, contact and neuron share micrometre coordinates through all re
       assert.ok(data instanceof Uint8Array)
       assert.equal(n,640)
       assert.equal(width/n,.004)
+      const first={center:capillary,span:27,yaw:2.6,pitch:.4,shift:0}
+      const eye=new OrthographicCamera()
+      const view=neuronCamera(first,cell,1,{target:type,phase:1})
+      frameCamera(eye,view,1,120)
+      assert.ok(view.center.distanceTo(center)<1e-9)
+      assert.ok(Math.abs(view.span*10000-sectionSpan)<1e-7)
+      const sample=new Vector3()
+      let postBelow=0,postAbove=0
+      for(let y=-48;y<48;y+=2)for(let x=-48;x<48;x+=2){
+        if(x*x+y*y>48**2)continue
+        if(!data[4*((y+n/2)*n+x+n/2)+2])continue
+        sample.set((x+.5)*width/n,(y+.5)*width/n,0).add(center).project(eye)
+        if(sample.y<0)postBelow++
+        else postAbove++
+      }
+      assert.ok(postBelow>postAbove*8,type)
       let pre=0,post=0
       const gray=new Set<number>()
       for(let i=0;i<data.length;i+=4){
@@ -289,6 +307,17 @@ test('the vessel, contact and neuron share micrometre coordinates through all re
       assert.ok(gray.size>220&&post>1200&&pre>=(type==='neuron'?0:1200),type)
     }
   } finally {cell.dispose();m.dispose()}
+})
+
+test('the membrane approach moves at the same scale in both directions',()=>{
+  let last=sectionSpan
+  for(let i=0;i<=500;i++){
+    const span=sectionSpan*sectionZoom(i/1000)
+    assert.ok(span<=last&&span>last*.97)
+    assert.ok(Math.abs(span-sectionSpan*sectionZoom(1-i/1000))<1e-8)
+    last=span
+  }
+  assert.equal(last,pocketSpan)
 })
 
 test('the H01 cortical field registers vessel labels at all 81 microscope stations',async()=>{

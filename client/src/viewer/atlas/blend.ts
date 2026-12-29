@@ -4,17 +4,18 @@ export function blend(renderer:WebGLRenderer) {
   const layers = [new WebGLRenderTarget(2,2)]
   let active=0
   const camera = new OrthographicCamera()
-  const uniforms = { focus:{value:false}, linear:{value:false}, image: {value: layers[0].texture}, opacity: {value:1} }
+  const uniforms = { aspect:{value:1}, focus:{value:false}, linear:{value:false}, image: {value: layers[0].texture}, opacity: {value:1} }
   const quad = new Mesh(new PlaneGeometry(2,2),new ShaderMaterial({
     uniforms,transparent:true,depthTest:false,depthWrite:false,
     vertexShader:'varying vec2 st; void main(){ st=uv; gl_Position=vec4(position.xy,0.,1.); }',
-    fragmentShader:`varying vec2 st; uniform sampler2D image; uniform float opacity; uniform bool linear,focus;
+    fragmentShader:`varying vec2 st; uniform sampler2D image; uniform float opacity,aspect; uniform bool linear,focus;
       void main(){
         vec4 pixel=texture2D(image,st);
         float alpha=opacity;
         if(focus){
-          float radial=1.-smoothstep(.032,.58,length(st-.5));
-          alpha=smoothstep(.09,.91,opacity+(radial-.5)*.52*sin(3.14159265*opacity));
+          vec2 position=(st-.5)*vec2(aspect,1.)/sqrt(aspect);
+          float radial=1.-smoothstep(.065,.59,length(position));
+          alpha=opacity+(radial-.5)*.36*sin(3.14159265*opacity);
         }
         gl_FragColor=vec4(linear?linearToOutputTexel(pixel).rgb:pixel.rgb,alpha);
       }`,
@@ -41,6 +42,7 @@ export function blend(renderer:WebGLRenderer) {
       uniforms.image.value=layer.texture
       uniforms.linear.value=linear||space==='linear'
       uniforms.opacity.value=weight
+      uniforms.aspect.value=layer.width/layer.height
       uniforms.focus.value=focus
       overlay(quad,null)
     }finally{

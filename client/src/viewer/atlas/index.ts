@@ -940,7 +940,7 @@ export function createAtlas(renderer: WebGLRenderer) {
         const ligand=auto.inspecting||reduced.matches?Number(receptorPose(auto)==='adenosine'):1-ease(auto.progress,.448,.532)
         const inspect=()=>crossing.mix(()=>pocket!.draw(auto,reduced.matches,false,null,advance),
           out=>pocket!.draw(auto,reduced.matches,true,out,advance),ligand,true)
-        crossing.mix(inspect,out => paint(5,out),1-ease(t,.241,.759))
+        crossing.mix(inspect,out => paint(5,out),1-ease(t,.168,.832),true,true)
       } else crossing.mix(vessel,out => paint(5,out),ease(depth,4.43,4.57))
     }
     try {

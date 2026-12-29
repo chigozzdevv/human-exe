@@ -8,6 +8,22 @@ import type { Slide } from './slide.ts'
 
 type Section={start:number[],pitch:number[],side:number,bufferView:number,sha256:string}
 type Layers=Record<Exclude<CorticalTarget,'terminal'>,Section>
+// In the rear view the section's X axis is reversed, with the labelled cell below the membrane.
+function membraneRoll(pixels:Uint8Array,side:number){
+  const center=side/2,radius=Math.floor(side/10)
+  let dx=0,dy=0
+  for(let y=Math.floor(center-radius);y<center+radius;y++)for(let x=Math.floor(center-radius);x<center+radius;x++){
+    const u=(x+.5-center)/radius,v=(y+.5-center)/radius
+    const weight=1-u*u-v*v
+    if(weight<=0)continue
+    const i=(y*side+x)*4
+    const mass=(pixels[i+2]-pixels[i+1])*weight*weight
+    dx+=u*mass
+    dy+=v*mass
+  }
+  return Math.hypot(dx,dy)>1?Math.atan2(-dx,-dy):0
+}
+
 export async function micrographs(parser:GLTFParser,anchor:number[],layers:Layers){
   async function read(layer:Section){
     const {start,pitch,side,bufferView,sha256}=layer
@@ -26,7 +42,7 @@ export async function micrographs(parser:GLTFParser,anchor:number[],layers:Layer
     texture.generateMipmaps=true
     texture.needsUpdate=true
     const center=new Vector3().fromArray(start.map((n,i)=>((n+(i===2?.5:side*.5))*pitch[i]-anchor[i])*.001))
-    return {texture,center,width:side*pitch[0]*.001,sha256}
+    return {texture,center,width:side*pitch[0]*.001,sha256,roll:membraneRoll(pixels,side)}
   }
   const [inhibitory,excitatory,neuron]=await Promise.all([read(layers.inhibitory),read(layers.excitatory),read(layers.neuron)])
   return {inhibitory,excitatory,neuron}
@@ -71,7 +87,7 @@ export function sections(s:Slide,images:Awaited<ReturnType<typeof micrographs>>)
   mesh.renderOrder=10
   s.scene.add(mesh)
   function update(target?:CorticalTarget,phase=0){
-    gain.value=target?ease(phase,.78,.912):0
+    gain.value=target==='neuron'?ease(phase,.476,.842):target?ease(phase,.684,.916):0
     mesh.visible=gain.value>0
     if(!target||!mesh.visible)return
     const plane=images[target==='terminal'?'inhibitory':target]

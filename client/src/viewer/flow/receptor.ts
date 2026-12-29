@@ -5,6 +5,7 @@ import { bindingSite,receptorPose } from '../../simulation/sites.ts'
 import { ease } from '../atlas/journey.ts'
 import { slide,point } from '../micro/slide.ts'
 import { leaflet } from '../micro/lipid.ts'
+import { membraneApproach,sectionSpan,pocketSpan } from '../molecular/scale.ts'
 import { complex } from '../micro/site.ts'
 
 type Complex = typeof structures.caffeine
@@ -52,21 +53,22 @@ export function receptor(renderer:WebGLRenderer) {
     const {clientWidth:w,clientHeight:h}=renderer.domElement
     const ratio=w/h
     const still=reduced||frame.inspecting
-    const approach=advance!=null?1-ease(advance,.115,.723):still?0:1-ease(p,.094,.279)*(1-ease(p,.72,.906))
+    const approach=advance!=null?1-ease(advance,.115,.723):still?0:1-membraneApproach(p)
     const close=(advance!=null?ease(advance,.606,.971):still?1:ease(p,.249,.367)*(1-ease(p,.635,.759)))*ease(pose.zoom,.4,.94)
-    const turn=still?0:.51*(p-.48)-.34*(1-close)
-    const pitch=still?0:.094*Math.cos(5.68*p)-.18*(1-close)
+    const align=ease(approach,.22,.87)
+    const turn=still?0:(.51*(p-.48)-.34*(1-close))*(1-align)+bilayer.yaw*align
+    const pitch=still?0:(.094*Math.cos(5.68*p)-.18*(1-close))*(1-align)+(bilayer.pitch+.061)*align
     normal.setFromSphericalCoords(1,Math.PI/2-pitch-pose.pitch,turn+pose.yaw)
     adenosine.group.visible=bound
     caffeine.group.visible=!bound
     const item=bound?adenosine:caffeine
     item.expose.value=.368+.632*close
     item.eye.copy(normal)
-    const span=67*(16.3/67)**close*(6900/67)**approach
+    const span=pocketSpan*(16.3/pocketSpan)**close*(sectionSpan/pocketSpan)**approach
     bilayer.update(close,reduced?0:frame.film,span)
-    const wide=Math.min(1,ratio**.64)/Math.min(1,ratio**.84)
-    center.set(.26*close,-10.3*(1-close)-.52,0)
-    s.render(renderer,out,frame,center,span*wide,turn,pitch)
+    const wide=Math.min(1,ratio**.64)/Math.min(1,ratio**(.84-.22*align))
+    center.set(.26*close,-10.3*(1-close)-.52,0).lerp(bilayer.center,align)
+    s.render(renderer,out,frame,center,span*wide,turn,pitch,bilayer.roll*align)
   }
   return {draw,structure:(frame:Frame)=>structures[receptorPose(frame)].id,scene:s.scene,camera:s.camera,dispose(){s.dispose();adenosine.dispose();caffeine.dispose()}}
 }
