@@ -1,3 +1,4 @@
+import { surfaceNormals } from '../normals.ts'
 import {Group,Mesh,SphereGeometry,Vector3,type BufferGeometry} from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {lobules} from '../texture.ts'
@@ -13,7 +14,7 @@ export async function liverSection(data:ArrayBuffer){
   const shapes=new Map<string,BufferGeometry>()
   for(const m of scene.children)if(m instanceof Mesh){
     shapes.set(m.name,m.geometry)
-    m.geometry.computeVertexNormals()
+    surfaceNormals(m.geometry)
     for(const material of [m.material].flat())material.dispose()
   }
   const network=shapes.get('reticulum'),mitochondria=shapes.get('mitochondria')

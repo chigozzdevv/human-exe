@@ -1,3 +1,4 @@
+import { surfaceNormals } from '../normals.ts'
 import {
   Box3, BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, Mesh, Vector3,
 } from 'three'
@@ -50,7 +51,7 @@ export async function decodeChest(data:ArrayBuffer,a:Anatomy) {
   const surfaces:{key:string,geometry:BufferGeometry}[]=[]
   for(const m of scene.children)if(m instanceof Mesh){
     for(const mat of [m.material].flat())mat.dispose()
-    m.geometry.computeVertexNormals()
+    surfaceNormals(m.geometry)
     surfaces.push({key:m.name,geometry:m.geometry})
   }
   const segments=['left','right'].map(name=>{
@@ -76,7 +77,7 @@ export async function decodeChest(data:ArrayBuffer,a:Anatomy) {
   }
   muscle.setAttribute('position',positions)
   muscle.setIndex(diaphragm.geometry.index!.clone())
-  muscle.computeVertexNormals()
+  surfaceNormals(muscle)
   surfaces.push({key:'diaphragm',geometry:muscle})
   const oral=new CatmullRomCurve3(upper.map(p=>new Vector3().fromArray(p)))
   const start=a.digestive?.swallow.getPointAt(0)

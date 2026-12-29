@@ -1,3 +1,4 @@
+import { surfaceNormals } from '../normals.ts'
 import { Box3, CatmullRomCurve3, Mesh, Vector3,type BufferGeometry } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import settings from '../../../../data/parameters/lymph.json' with {type:'json'}
@@ -22,7 +23,7 @@ export async function decodeNode(buffer:ArrayBuffer,a:Anatomy) {
     const delta=site.clone().sub(bounds.getCenter(new Vector3()))
     for(const g of layers.values()){
       g.translate(delta.x,delta.y,delta.z)
-      g.computeVertexNormals()
+      surfaceNormals(g)
     }
     const at=(name:string,i:number)=>{
       const attr=layers.get(name)!.getAttribute('position')

@@ -1,3 +1,4 @@
+import { surfaceNormals } from '../normals.ts'
 import { Box3, BufferGeometry, Group, Mesh, Vector3, type Material } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
@@ -60,7 +61,7 @@ function rim(patch:Patch,walls:Set<string>,patches:Patch[]):Rim {
       small.some(p=>p.distanceTo(small[0])>.002) || !points.some(p=>small.some(q=>p.equals(q))))
       throw Error('Unexpected cardiac opening '+region)
     const seal=new BufferGeometry().setFromPoints(small)
-    seal.computeVertexNormals()
+    surfaceNormals(seal)
     patches.push({index,region,geometry:seal})
   }
   const normal=new Vector3(), center=new Vector3()
@@ -83,7 +84,7 @@ export async function epicardium(buffer:ArrayBuffer) {
   if(position.count!==67395||_fibre?.count!==position.count||_region?.count!==position.count||
     !geometry.index || geometry.index.count!==134806*3 || geometry.index.array.some(i=>i>=position.count))
     throw Error('Incomplete myocardium')
-  geometry.computeVertexNormals()
+  surfaceNormals(geometry)
   return geometry
 }
 

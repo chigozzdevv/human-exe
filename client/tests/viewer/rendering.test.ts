@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  Box3,Mesh,OrthographicCamera,PlaneGeometry,Scene,TorusGeometry,Vector3,Vector4,WebGLRenderTarget,type WebGLRenderer,
+  Box3,BufferGeometry,InterleavedBuffer,InterleavedBufferAttribute,Mesh,OrthographicCamera,PlaneGeometry,
+  Scene,TorusGeometry,Vector3,Vector4,WebGLRenderTarget,type WebGLRenderer,
 } from 'three'
 import { chestMargin,chestPoint } from '../../src/viewer/heart/motion.ts'
 import { finish } from '../../src/viewer/chest/tissue.ts'
@@ -14,7 +15,33 @@ import { passage } from '../../src/viewer/atlas/passage.ts'
 import { prime } from '../../src/viewer/atlas/prime.ts'
 import { column } from '../../src/viewer/flow/routes.ts'
 import { objective } from '../../src/viewer/micro/lens.ts'
-import { dynamicNormals } from '../../src/viewer/normals.ts'
+import { dynamicNormals,surfaceNormals } from '../../src/viewer/normals.ts'
+
+test('the atlas preserves normals for quantized, interleaved and floating point surfaces',()=>{
+  const vertices=new InterleavedBuffer(new Int16Array([
+    9,-32768,4000,-12000,9,17304,-321,21000,9,-2248,4501,631,9,5292,-19372,-328,
+  ]),4)
+  const surface=new BufferGeometry()
+  surface.setAttribute('position',new InterleavedBufferAttribute(vertices,3,1,true))
+  surface.setIndex([0,1,2,2,1,3,3,3,1])
+  const shape=new TorusGeometry(.2,.047,13,24)
+  const separate=shape.toNonIndexed()
+  for(const mesh of [surface,shape,separate]){
+    const source=mesh.getAttribute('position')
+    mesh.computeVertexNormals()
+    const normals=mesh.getAttribute('normal').array.slice()
+    mesh.deleteAttribute('normal')
+    surfaceNormals(mesh)
+    const attribute=mesh.getAttribute('normal')
+    assert.deepEqual(attribute.array,normals)
+    attribute.array.fill(1)
+    surfaceNormals(mesh)
+    assert.equal(mesh.getAttribute('position'),source)
+    assert.equal(mesh.getAttribute('normal'),attribute)
+    assert.deepEqual(attribute.array,normals)
+    mesh.dispose()
+  }
+})
 
 test('a tissue transition retains its own image while the underlying camera blends between scales',()=>{
   const viewport={width:64,height:48}

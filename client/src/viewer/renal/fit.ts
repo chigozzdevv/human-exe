@@ -1,3 +1,4 @@
+import { surfaceNormals } from '../normals.ts'
 import { Box3, CatmullRomCurve3, Matrix4, Mesh, Ray, Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { VascularModel } from '../flow/routes.ts'
@@ -72,7 +73,7 @@ export async function urinaryAtlas(buffer:ArrayBuffer,parts:Map<string,Mesh>,bod
   if(filter.size!==5)throw Error('Incomplete renal corpuscle')
   const gate=(name:string)=>boundaries(filter.get(name)!.geometry)[0]
   const openings={inlet:gate('inlet'),outlet:gate('outlet'),tubule:gate('tubule')}
-  for(const m of filter.values())m.geometry.computeVertexNormals()
+  for(const m of filter.values())surfaceNormals(m.geometry)
   const fit=pelvicFrame(body)
   const reservoir=chamberOrigin(parts.get('bladder')!,body)
   for(const [name,m] of map) if(name.includes('urinary_bladder')||name.startsWith('ureteral_orifice')) m.geometry.applyMatrix4(fit)
@@ -114,7 +115,7 @@ export async function urinaryAtlas(buffer:ArrayBuffer,parts:Map<string,Mesh>,bod
     const pelvis=new CatmullRomCurve3([papilla,minor,major,hilum,course[0]])
     return {side,k,code,papilla,organ,opening,openings,canal,pelvis,course}
   })
-  for(const m of map.values()) m.geometry.computeVertexNormals()
+  for(const m of map.values()) surfaceNormals(m.geometry)
   const outlet=parts.get('urethra')!
   const urethra=outlet.geometry.clone().applyMatrix4(outlet.matrixWorld)
   const dispose=()=>{

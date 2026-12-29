@@ -1,3 +1,4 @@
+import { surfaceNormals } from '../normals.ts'
 import { Box3, Group, Mesh, Uint8BufferAttribute, type BufferGeometry, type ShaderMaterial, Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
@@ -117,7 +118,7 @@ export async function prepare(buffer: ArrayBuffer, id: string, scaffold?:ReturnT
       registerFrame(body,key,geometry,object.matrixWorld)
       if(options.incremental)batches(geometry)
     }
-    if (!geometry.hasAttribute('normal')) geometry.computeVertexNormals()
+    if (!geometry.hasAttribute('normal')) surfaceNormals(geometry)
     if (!geometry.boundingBox) geometry.computeBoundingBox()
     const box = geometry.boundingBox!.clone().applyMatrix4(object.matrixWorld)
     const lower=scale==='body'&&attach(body,geometry,key,object.matrixWorld)

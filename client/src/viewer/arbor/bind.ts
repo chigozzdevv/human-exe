@@ -1,3 +1,4 @@
+import { surfaceNormals } from '../normals.ts'
 import { BufferAttribute,BufferGeometry,Float32BufferAttribute,Matrix4,Mesh,Uint8BufferAttribute,Vector3 } from 'three'
 import { decode } from '../geometry.ts'
 import type { WallRegion,walls } from '../flow/walls.ts'
@@ -141,7 +142,7 @@ export function bind(packed:Arbor,parts:Map<string,Mesh>,circuit:Circuit,high:bo
     tube.setAttribute('supply',new Uint8BufferAttribute(supply,1))
     tube.userData.regions=fittings
     for(const r of fittings)surfaces.set(r,tube)
-    tube.computeVertexNormals()
+    surfaceNormals(tube)
     const graft=new Mesh(tube,wall.material)
     graft.name=key
     graft.renderOrder=wall.renderOrder

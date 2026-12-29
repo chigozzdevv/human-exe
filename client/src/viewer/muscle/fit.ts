@@ -1,3 +1,4 @@
+import { surfaceNormals } from '../normals.ts'
 import {
   Box3, BufferGeometry, DoubleSide, Float32BufferAttribute,
   Mesh, MeshBasicMaterial, Raycaster, Vector3,
@@ -21,7 +22,7 @@ function lift(mesh:Part) {
   }
   geometry.setAttribute('position',out)
   geometry.setIndex(mesh.geometry.index!.clone())
-  geometry.computeVertexNormals()
+  surfaceNormals(geometry)
   geometry.computeBoundingBox()
   return geometry
 }
@@ -82,7 +83,7 @@ function register(a:Anatomy,parts:Map<string,BufferGeometry>,side:string) {
     seat(a,side,to,name,g)
     g.computeBoundingBox()
     g.computeBoundingSphere()
-    g.computeVertexNormals()
+    surfaceNormals(g)
     return g
   })
   return partsForSide
@@ -113,7 +114,7 @@ function secondary(model:Anatomy,side:'l'|'r',parts:Map<string,BufferGeometry>){
     'fibular_collateral_ligament','meniscus','articular_cartilage_of_knee']){
     const geometry=parts.get(name+'_'+side.toUpperCase())!
     if(!geometry)throw Error('Missing knee detail '+name+' '+side)
-    geometry.computeVertexNormals()
+    surfaceNormals(geometry)
     const material=name==='meniscus'?'meniscus':name.includes('cartilage')?'cartilage':'ligament'
     items.push({geometry,key:name,material})
   }
@@ -139,7 +140,7 @@ function connection(model:Anatomy,region:Location,side:'l'|'r',walls:BufferGeome
     }
     shell.setAttribute('position',new Float32BufferAttribute(position,3))
     shell.setIndex(index)
-    shell.computeVertexNormals()
+    surfaceNormals(shell)
     return shell
   })
   return {...tissue,vessels,transit:traffic(tissue),depth,key:(tissue.arm?'forearm_muscles_':'quadriceps_')+side,bounds:walls[0].boundingBox!,walls,details}

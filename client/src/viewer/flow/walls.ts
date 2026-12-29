@@ -1,6 +1,7 @@
+import { surfaceNormals } from '../normals.ts'
 import { renalBed,type Lumen } from '../renal/connection.ts'
 import { attachMuscles } from '../muscle/connection.ts'
-import { BufferGeometry, Float32BufferAttribute, Mesh, Uint8BufferAttribute, Vector3 } from 'three'
+import { BufferAttribute, BufferGeometry, Float32BufferAttribute, Mesh, Uint8BufferAttribute, Vector3 } from 'three'
 import { extend,type AcinarSite,type AcinarConnection } from '../chest/connection.ts'
 import type { IntestinalBed } from '../gut/mesentery.ts'
 import { palette, type Exchange } from './palette.ts'
@@ -260,7 +261,7 @@ export function walls(parts: Map<string, Mesh>, main: Channel[],beds=new Map<num
     }))
     geometry.setAttribute('position',new Float32BufferAttribute(position,3))
     if(owner.geometry.hasAttribute('supply'))geometry.setAttribute('supply',new Uint8BufferAttribute([...ids.keys()].map(i=>supply[i]),1))
-    geometry.computeVertexNormals()
+    surfaceNormals(geometry)
     const graft = new Mesh(geometry,owner.material)
     graft.name = name
     graft.renderOrder = owner.renderOrder
@@ -270,8 +271,10 @@ export function walls(parts: Map<string, Mesh>, main: Channel[],beds=new Map<num
   }
   const geometry = new BufferGeometry()
   geometry.setIndex(cells)
-  geometry.setAttribute('position',new Float32BufferAttribute(vertices.flatMap(p=>p.toArray()),3))
-  geometry.computeVertexNormals()
+  const positions=new Float32Array(vertices.length*3)
+  for(let i=0;i<vertices.length;i++)vertices[i].toArray(positions,i*3)
+  geometry.setAttribute('position',new BufferAttribute(positions,3))
+  surfaceNormals(geometry)
   const flow=palette(sections,main.length,exchange,vertices.length)
   geometry.setAttribute('currentAddress',flow.address)
   const respiratory=new Uint8Array(vertices.length)
