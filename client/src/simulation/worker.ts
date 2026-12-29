@@ -1,6 +1,10 @@
-import { solve, type SolverInput } from './kinetics.ts'
+import type { engine } from './engine.ts'
+import { solveOral, type SolverInput } from './solver.ts'
 
-self.onmessage=({data:input}:MessageEvent<SolverInput>)=>{
-  const data=solve(input)
-  self.postMessage({input,data},{transfer:[data.buffer]})
+type Task = { input: SolverInput, kernel: WebAssembly.Module }
+
+self.onmessage = ({ data: { input, kernel } }: MessageEvent<Task>) => {
+  const instance = new WebAssembly.Instance(kernel)
+  const data = solveOral(instance.exports as typeof engine, input)
+  self.postMessage({ input, data }, { transfer: [data.buffer] })
 }

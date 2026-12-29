@@ -27,7 +27,8 @@ interface Engine {
 }
 
 const bytes = Uint8Array.from(atob(binary.wasm), ch => ch.charCodeAt(0))
-const instance = new WebAssembly.Instance(new WebAssembly.Module(bytes))
+export const kernel = new WebAssembly.Module(bytes)
+const instance = new WebAssembly.Instance(kernel)
 export const engine = instance.exports as WebAssembly.Exports & Engine
 
 export function firstOrder(ka: number, ke: number) {

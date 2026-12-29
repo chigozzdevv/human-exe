@@ -1,4 +1,5 @@
 import Solver from '../simulation/worker.ts?worker'
+import { kernel } from '../simulation/engine.ts'
 import { resolve,workloads } from '#events'
 import { session,type Plan,type Player,type Snapshot } from '#player'
 import { cached, remember, type SolverInput } from '../simulation/kinetics.ts'
@@ -28,8 +29,8 @@ export function warmModels() {
   try { worker=new Solver() } catch { return }
   function next() {
     const item=queue.shift()
-    if(item) worker.postMessage(item)
-    else worker.terminate()
+    if (!item) return worker.terminate()
+    try { worker.postMessage({ input: item, kernel }) } catch { worker.terminate() }
   }
   worker.onmessage=({data:{input,data}}:MessageEvent<{input:SolverInput,data:Float64Array}>)=>{
     try { remember(input,data) } finally {next()}

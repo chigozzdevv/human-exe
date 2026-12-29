@@ -1,4 +1,5 @@
 import { engine } from './engine.ts'
+import { solveOral, type SolverInput } from './solver.ts'
 import { circuit,models } from './circulation.ts'
 import { revision } from './revision.ts'
 import distribution from '../../../data/parameters/distribution.json' with {type:'json'}
@@ -10,16 +11,13 @@ export function previousNetwork(){
   return revision([tissues,circuit.map(({from,to,pool,flow},i)=>[from,to,pool,flow,engine.archived_volume(i,3)])])
 }
 
-export type SolverInput = readonly number[]
+export type { SolverInput }
 export const summary=58+3*tissues.length
 export const stride=summary+circuit.length*3
 const cache=new Map<string,Float64Array>()
 
 export function solve(input:SolverInput) {
-  const pointer=engine.oral(...input)
-  if(!pointer) throw RangeError('Invalid intake settings')
-  const size=engine.oral_length()
-  return new Float64Array(engine.memory.buffer,pointer,size).slice()
+  return solveOral(engine, input)
 }
 
 export function remember(input:SolverInput, data:Float64Array) {
