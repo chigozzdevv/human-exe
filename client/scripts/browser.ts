@@ -251,7 +251,7 @@ async function settleInspection(key:string,time:string){
   checkGraphics(key)
 }
 async function checkMolecules(){
-  let runs=0
+  let runs=0,isolated=0
   assert(!el('scene').hidden,'Molecular verification requires WebGL')
   if(window.referenceMale){
     document.querySelectorAll<HTMLButtonElement>('.body-picker button')[1].click()
@@ -286,6 +286,17 @@ async function checkMolecules(){
       assert(location&&el('scene').dataset.molecule===molecule,'Lost molecular location '+key)
       const label=await send('What molecule is this?')
       assert(label&&el('scene').dataset.molecule===molecule,'Molecular explanation '+key)
+      const ligand=await send('Isolate the bound ligand')
+      await settleInspection('ligand '+key,time)
+      window.humanSync?.capture()
+      const clip=window.humanSync?.load()?.position.clip
+      if(clip?.chapter.startsWith('solute-')){
+        const selected=clip.chapter.slice('solute-'.length)
+        assert(el('scene').dataset.molecule===selected&&/^(bound|component)-/.test(selected),'Mismatched bound atoms '+key)
+        isolated++
+      }else{
+        assert(ligand?.includes('No deposited ligand')&&el('scene').dataset.molecule===molecule,'Unavailable ligand changed the scene '+key)
+      }
       await send('Go back')
       await settleInspection('return '+key,time)
       await send('Replay the molecular level at half speed')
@@ -297,7 +308,8 @@ async function checkMolecules(){
       if(runs%10===0)report('Inspected and replayed '+runs+' runs on '+body)
     }
   }
-  report(JSON.stringify({body,runs,events:eventIds.length}))
+  assert(isolated>0,'No bound atoms were isolated on '+body)
+  report(JSON.stringify({body,runs,events:eventIds.length,isolated}))
   report('complete')
 }
 async function verify() {
