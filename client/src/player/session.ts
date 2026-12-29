@@ -32,6 +32,7 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
   const sampling=()=>!!(volumeKey()||solute())
   const storage = persistence(event,plan,run,cut,edit?.edition)
   let mark: Bookmark | null = null
+  let rejoinAt:number|undefined
   if (saved) {
     const restored = storage.load(saved)
     const { film, rate, ...position } = restored.position
@@ -53,6 +54,7 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
       inspecting: state.view !== null,
       values,solute:solute(),volume:key?sampler?.read(key,values,source):undefined,
       other: state.comparison?.at(source),
+      ...clock.playing&&clock.film===rejoinAt?{rejoin:true}:{},
       playing: clock.playing,
       rate: clock.rate,
     }
@@ -88,6 +90,7 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
     seek(cut.seek(run.time[next]))
   }
   function play(now: number) {
+    rejoinAt=undefined
     if (state.clip && !sampling() && clock.film >= state.clip.end) state.clip = null
     if (state.view) state.pose = neutral
     state.view = null
@@ -118,6 +121,7 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
     clock.seek(at)
     clock.speed(rate)
     play(now)
+    if(!restart)rejoinAt=at
     return 'playing'
   }
   function sample(key:string,single=false,deposit?:string) {

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { Vector3 } from 'three'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
+import { transitions } from '../../src/viewer/atlas/rejoin.ts'
 import { ease } from '../../src/viewer/atlas/journey.ts'
 import { crossingFocus,crossingFrame,crossingPose,landing,samplePose } from '../../src/viewer/atlas/relocate.ts'
 import { interpret,reply } from '#assistant'
@@ -75,6 +76,73 @@ test('play, seek, model, gesture, event and reduced-motion changes cancel an ins
     const next=action==='replace'?start():player
     travel.select(detail,action==='hide'?undefined:capture(next))
     assert.ok(!travel.sample(60,action==='reduce'),action)
+  }
+})
+
+test('following from a manual pose recenters before the first new reading and cancels on user input',()=>{
+  for(const action of ['complete','orbit','seek','pause','reduce']){
+    const player=start(),move=transitions()
+    const before=capture(player)
+    reply(player,'Follow it from here',20)
+    const target=capture(player)
+    move.select(before,target)
+    assert.ok(move.holding)
+    let prior=before.frame.pose.zoom
+    for(let i=0;i<40;i++){
+      const time=20+i*26
+      if(move.holding)player.clock.defer(time)
+      else player.clock.advance(time)
+      const same=capture(player)
+      move.select(target,same)
+      move.sample(time,action==='reduce')
+      const pose=move.recenter(same.frame,time).pose
+      if(!move.holding)break
+      assert.ok(pose.zoom<=prior&&pose.zoom>=1)
+      assert.equal(player.clock.film,before.frame.film)
+      prior=pose.zoom
+      if(i===4&&action!=='complete'){
+        if(action==='orbit')player.orbit(.09,.11,1.32)
+        if(action==='seek')player.seek(17)
+        if(action==='pause')player.clock.pause()
+        move.select(same,capture(player))
+        break
+      }
+    }
+    assert.equal(move.holding,false,action)
+    if(action!=='complete')continue
+    assert.ok(prior<1.01)
+    player.clock.advance(1200)
+    player.clock.advance(1210)
+    assert.ok(Math.abs(player.clock.film-before.frame.film-.01)<1e-8)
+    reply(player,'Go back',1300)
+    assert.deepEqual(player.current(),before.frame)
+  }
+})
+
+test('the run follows the reverse sampling route without releasing the clock inside the tissue',()=>{
+  for(const text of ['Show me a molecular sample','Show me a single molecule','Show me the molecular level']){
+    const player=start(),move=transitions()
+    reply(player,text,0)
+    const sample=capture(player)
+    reply(player,'Follow it through the bloodstream',100)
+    if(!player.clock.playing)reply(player,'Follow it from here',100)
+    const host=capture(player)
+    assert.ok(host.frame.playing)
+    move.select(sample,host)
+    let last=1,steps=0
+    for(let t=100;t<9000;t+=40){
+      player.clock.defer(t)
+      move.select(host,capture(player))
+      const step=move.sample(t,false)
+      if(!step)break
+      assert.equal(step.entering,false)
+      assert.ok(step.progress<=last)
+      assert.equal(step.base.frame.film,sample.frame.film)
+      last=step.progress
+      steps++
+    }
+    assert.ok(steps>14&&last<.08)
+    assert.equal(move.holding,false)
   }
 })
 

@@ -7,7 +7,8 @@ import type { CellFrame } from '../molecular/compartment.ts'
 import { corticalSample } from '../micro/barrier.ts'
 import { crossingFocus,crossingPose,landing,samplePose,tissuePose,type Crossing,type RouteFrame } from './relocate.ts'
 import { captureLigand,type Projection } from '../molecular/isolation.ts'
-import { inspection,type Snapshot } from '../molecular/inspection.ts'
+import type { Snapshot } from '../molecular/inspection.ts'
+import { transitions } from './rejoin.ts'
 import { specimenFocus } from '../molecular/solution.ts'
 import { molecularView } from '../molecular/index.ts'
 import { microscope } from '../micro/index.ts'
@@ -75,7 +76,10 @@ export function createAtlas(renderer: WebGLRenderer) {
   const blood = streams(render.inner)
   const slides=microscope(renderer)
   const molecules=molecularView()
-  const travel=inspection()
+  const travel=transitions()
+  function syncReturn(){
+    if(view().rejoining!==travel.holding)setView({rejoining:travel.holding})
+  }
   const captures=new WeakMap<Snapshot,{width:number,height:number,source?:Projection}>()
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const cache = new Map<string,Anatomy>()
@@ -476,7 +480,10 @@ export function createAtlas(renderer: WebGLRenderer) {
     const path=travel.sample(time,reduced.matches)
     if(!path){
       delete canvas.dataset.magnifying
-      return renderFrame(time,{frame:film,tracer,observation})
+      const frame=film&&travel.recenter(film,time)
+      syncReturn()
+      if(travel.holding)schedule()
+      return renderFrame(time,{frame,tracer,observation})
     }
     if(!active||document.hidden||!get(0)||!canvas.clientWidth||!canvas.clientHeight)return
     const {base,host,arrived,target,entering,position,weight,immersion}=path
@@ -556,6 +563,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       schedule()
     }catch(error){
       travel.cancel()
+      syncReturn()
       console.warn('Unable to animate inspection',error)
       schedule()
     }
@@ -1048,6 +1056,7 @@ export function createAtlas(renderer: WebGLRenderer) {
     if (!playback || changed || playback.playing || previous && playback.film!==previous.film) returning=false
     else if (!previous && active) returning = true
     travel.select(previous&&{frame:previous,tracer,observation,place:activePlace},playback&&{frame:playback,tracer:exposure,observation:reading,place})
+    syncReturn()
     activePlace=place
     film = playback
     if(film||changed)forecast=undefined
@@ -1114,6 +1123,7 @@ export function createAtlas(renderer: WebGLRenderer) {
     cancelReturn()
     active=false
     travel.cancel()
+    syncReturn()
     delete canvas.dataset.magnifying
     if(view().buffering)setView({buffering:false})
     returning=false

@@ -32,13 +32,14 @@ export interface View {
   error: string
   loading: boolean
   buffering: boolean
+  rejoining: boolean
   revision: number
 }
 
 export const home = { head:false, trail:[] as Place[], roundTrip: false, route: null, artery: null, fromArtery: null, system: 'all', scale: 'body', focus: null, surface: 'glass', opacity: 26, depth: 50, previous: null, whole: false } as const
 export const useAtlas = create<View>(() => ({
   ...home, displayed:'body', movingCamera: false, hint: null, moving: !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
-  error: '', loading: true, buffering: false, revision: 0,
+  error: '', loading: true, buffering: false, rejoining:false, revision: 0,
 }))
 export const view = useAtlas.getState
 export const setView = useAtlas.setState

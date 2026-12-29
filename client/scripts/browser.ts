@@ -121,7 +121,27 @@ async function passageCheck(drink=false) {
     await settleInspection('cell surface return',time)
     assert(el('scene').dataset.scale==='body','Cell surface did not return to the body')
   }
-  report('Verified chat replay and exact return for '+prompt)
+  const time=el('seek').value
+  const nextPlace=await send('Where does it go next?')
+  assert(nextPlace?.startsWith('The next view is ')&&el('seek').value===time,'Lost the current location')
+  await send('Show me the molecular level')
+  await settleInspection('active molecule',time)
+  const tracking=await send('Follow it to the brain at half speed')
+  assert(!tracking&&el('rate').value==='0.5','Tracking did not resume at the requested speed')
+  const start=performance.now()
+  while(el('scene').dataset.magnifying){
+    assert(el('seek').value===time,'Skipped the start of the route')
+    assert(performance.now()-start<16000,'Camera did not return from the molecule')
+    await next()
+  }
+  while(Number(el('seek').value)===original){
+    assert(performance.now()-start<17000,'Clock did not resume')
+    await next()
+  }
+  assert(Number(el('seek').value)>original&&Number(el('seek').value)<original+.6,'Unexpected jump on return')
+  const back=await send('Go back')
+  assert(back?.includes('Returned')&&el('seek').value===time,'Lost the saved time after following the route')
+  report('Verified chat replay, tracking and exact return for '+prompt)
 }
 async function ready(checkStart=false) {
   const start=performance.now()

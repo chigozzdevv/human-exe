@@ -45,7 +45,7 @@ export function redraw() {
     const viewer = state()
     const { player, mode } = viewer
     const guided = cinematic(viewer) && !!(player.event.journey || player.event.depiction)
-    if(guided&&(view().buffering||view().error))player.clock.defer(now)
+    if(guided&&(view().buffering||view().rejoining||view().error))player.clock.defer(now)
     else if(guided)player.clock.advance(now)
     else player.clock.tick(now)
     const frame = player.current()
