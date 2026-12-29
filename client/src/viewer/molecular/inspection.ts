@@ -66,9 +66,9 @@ function linkedSample(shot:Snapshot){
 }
 
 function fieldPhase(site:SampleSite,t:number){
-  const position=Math.max(0,(t-.435)/.565)
+  const position=Math.max(0,(t-.396)/.604)
   const immersion=ease(t,onAtlas(site)?0:.196,.77)
-  return {site,position,immersion,arrived:ease(t,.032,.24),weight:ease(position,.088,.552)}
+  return {site,position,immersion,arrived:ease(t,.032,.24),weight:ease(position,.071,.537)}
 }
 
 export function inspection(){

@@ -91,8 +91,7 @@ export function visibleSample({frame,observation}:Snapshot,site:SampleSite){
   if(lens.site==='leukocyte'&&!site.blood&&site.medium==='leukocyte')return 'leukocyte'
 }
 
-export function sampleSite({frame,observation,tracer}:Snapshot){
-  const key=frame.volume?.key
+export function sampleSite({frame,observation,tracer}:Snapshot,key=frame.volume?.key){
   if(!key)return
   if(key.startsWith('region.'))return regions[key.slice(7).replace(/^met\./,'')]
   const pathway=observation?.exposure?.spec

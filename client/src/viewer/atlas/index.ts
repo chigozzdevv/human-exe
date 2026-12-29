@@ -48,7 +48,7 @@ import { localView } from '../pelvis/fit.ts'
 import { drainage, filtrationFlow, renalView, urinaryPart } from '../renal/drainage.ts'
 import { renalVisit } from '../renal/visit.ts'
 import { glomerulus,renalWindow } from '../renal/tuft.ts'
-import { onAtlas,renalSite } from '../molecular/sampling.ts'
+import { onAtlas,renalSite,sampleSite } from '../molecular/sampling.ts'
 import { decodeRenal } from '../renal/fit.ts'
 import { cardiacOrigin,respiratoryPose } from '../heart/motion.ts'
 import { cardiacScene } from '../heart/index.ts'
@@ -380,7 +380,10 @@ export function createAtlas(renderer: WebGLRenderer) {
     }
     if(reading?.axis||view().focus==='pituitary')include('brain')
     if(reading?.gut||reading?.axis)include('anatomy-'+body)
-    if(subject&&!subject.run.track&&subject.run.field||m?.product||m?.microscope||areas?.includes('sinusoid'))include('hepatocyte')
+    const field=subject&&(subject.volume??subject.via)
+    const site=field&&sampleSite({frame:subject!,observation:reading},field.key)
+    if(subject&&!subject.run.track&&subject.run.field||m?.product||m?.microscope||areas?.includes('sinusoid')||
+      site&&!site.blood&&site.medium==='hepatic')include('hepatocyte')
     if (subject && !subject.run.track && subject.run.field || reading?.filtration) include('glomerulus')
     if (subject && !subject.run.track && subject.run.field || reading?.filtration || urinaryPart(view().focus)) include('renal-'+body)
     if ((subject || view().focus==='heart') && !chambers) include('chambers')
@@ -515,7 +518,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       crossing.mix(follow,out=>slides.sampleVolume(out,frame,vital,roll,dive,site,net,renalSite(site,urine?.renal)?.wall),weight,true,true)
     }
     function solution(frame:Frame,progress:number,out:WebGLRenderTarget|null){
-      const zoom=frame.pose.zoom*.093**(1-ease(progress,.09,1))
+      const zoom=frame.pose.zoom*.143**(1-ease(progress,0,.845))
       molecules.solution.show(renderer,{...frame,pose:{...frame.pose,zoom}},out)
     }
     function drawBase(){

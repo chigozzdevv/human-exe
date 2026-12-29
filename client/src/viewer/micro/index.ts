@@ -395,9 +395,10 @@ export function microscope(renderer:WebGLRenderer) {
     if(!frame.volume)throw Error('A sample requires a volume')
     const span=sampleWidth(frame.volume.fl)
     if(!site.blood&&site.medium!=='leukocyte'){
-      if(localSample?.medium!==site.medium||localSample.net!==net||localSample.wall!==wall){
+      const tissue=site.medium==='hepatic'?slice:undefined
+      if(localSample?.medium!==site.medium||localSample.net!==net||localSample.wall!==wall||localSample.slice!==tissue){
         localSample?.dispose()
-        localSample=compartmentView(site.medium,net,wall)
+        localSample=compartmentView(site.medium,net,wall,tissue)
       }
       return localSample.draw(renderer,out,frame,vital.seconds,weight,span)
     }
