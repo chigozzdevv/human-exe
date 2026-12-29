@@ -5,6 +5,9 @@ import { gunzipSync } from 'node:zlib'
 import { scatter } from '../../src/viewer/flow/particles.ts'
 import { Box3, DoubleSide, Mesh, MeshBasicMaterial, OrthographicCamera, Raycaster, Vector3 } from 'three'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
+import { renalSampleWindow } from '../../src/viewer/micro/contour.ts'
+import { renalSite,type SampleSite } from '../../src/viewer/molecular/sampling.ts'
+import { tissuePose } from '../../src/viewer/atlas/relocate.ts'
 import { frameCamera } from '../../src/viewer/atlas/journey.ts'
 import { respiratoryPose } from '../../src/viewer/heart/motion.ts'
 import type { VascularModel } from '../../src/viewer/flow/routes.ts'
@@ -92,6 +95,40 @@ async function checkLinks(s:Renal['sides'][number]){
       }
     }
   }finally{joined.dispose();g.dispose()}
+}
+
+function renalSample(body:Awaited<ReturnType<typeof prepare>>,renal:Renal,side:Renal['sides'][number]){
+  const motion=respiratoryPose()
+  const base={center:side.organ,span:.21,yaw:side.yaw,pitch:0,shift:0}
+  for(const medium of ['tubule','interstitium'] as const){
+    const site:SampleSite={organ:'kidney_'+side.side,medium,blood:false}
+    const location=renalSite(site,renal)!
+    const lumen=medium==='tubule'
+    const {wall,kidney}=location
+    assert.equal(kidney,side)
+    assert.equal(wall,lumen?side.wall.ascending:side.wall.proximal)
+    const {target,origin,span}=renalSampleWindow(lumen,wall)
+    const capillary=wall.blood[Math.floor(wall.blood.length/2)]
+    const axis=wall.lining[Math.floor(wall.lining.length/2)]
+    assert.ok(capillary.distanceTo(target)>6.8)
+    assert.ok(lumen?axis.distanceTo(target)<10:axis.distanceTo(target)>26)
+    for(const breath of [-1,.645,2.217]){
+      motion.update(body.vessels,breath)
+      for(const aspect of [.47,1.65]){
+        let last=base.span
+        for(let n=0;n<=36;n++){
+          const tissue={site,focus:n/36}
+          const pose=tissuePose(body,base,{tissue},aspect,motion,renal)
+          assert.ok(Number.isFinite(pose.center.length()+pose.yaw+pose.pitch+(pose.roll??0)))
+          assert.ok(pose.span<=last+1e-10)
+          last=pose.span
+          if(n<36)continue
+          assert.ok(pose.center.distanceTo(motion.point(origin.clone().applyMatrix4(wall.world)))<1e-10)
+          assert.ok(Math.abs(pose.span*Math.min(1,aspect**.64)-span*1e-6)<1e-10)
+        }
+      }
+    }
+  }
 }
 
 function wallProjection(side:Renal['sides'][number],network:VascularModel){
@@ -344,6 +381,7 @@ for(const sex of ['female','male']){
         assert.ok(s.course.at(-1)!.distanceTo(s.opening)<.0002)
         checkBed(s,body.parts.get('kidney_'+s.side)!,r.map.get('outer_cortex_of_kidney_'+s.code)!)
         renalProjection(s,body.vessels!)
+        renalSample(body,r,s)
         wallProjection(s,body.vessels!)
         carrierProjection(s,body.vessels!)
         if(resolution==='anatomy')separation(s)

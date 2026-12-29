@@ -193,7 +193,8 @@ for(const body of ['female','male'] as const)test(body+' atlas resolves every gu
         assert.equal(route.shot.frame.volume,undefined)
         assert.equal(route.shot.frame.source,host.frame.source)
         assert.equal(route.to,route.destination?.organ)
-        assert.equal(entry.immersion!=null,route.destination?.blood)
+        assert.ok(route.destination,label)
+        assert.equal(entry.immersion,0)
         const {t}=crossingFrame(route,route.duration+86)
         for(const aspect of [.47,1.6]){
           const arrival=crossingPose(atlas,base,aspect,route,t)

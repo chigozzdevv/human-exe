@@ -5,7 +5,12 @@ import { approach,ease,type Framing } from './journey.ts'
 import type { RespiratoryPose } from '../heart/motion.ts'
 import { posePoint,type Posture } from '../muscle/joints.ts'
 import { plasmaPort } from '../medicine/circuit.ts'
-import { samplePort,sampleSite,type SampleSite } from '../molecular/sampling.ts'
+import { renalSite,samplePort,sampleSite,type SampleSite } from '../molecular/sampling.ts'
+import { renalSampleWindow } from '../micro/contour.ts'
+import { orientation } from '../micro/window.ts'
+import type { Renal } from '../renal/fit.ts'
+import type { Chest } from '../chest/fit.ts'
+import { landmark } from '../liver/lobule.ts'
 
 const regions:Record<string,string>={
   mouth:'tongue',swallow:'esophagus',airway:'bronchi',alveolus:'lung_l',lungs:'lung_l',
@@ -80,16 +85,24 @@ export function crossingFocus(route:Crossing,t:number){
   return {reveal,gut:gut?weight:0,heart:heart?weight:0}
 }
 
+function tissueTime(site?:SampleSite){
+  if(!site||site.blood)return 0
+  return site.medium==='tubule'||site.medium==='interstitium'?817:543
+}
+
 export function crossingFrame(route:Crossing,ms:number){
   const {from,to,start,end,duration}=route
   const same=from===to&&(start===end&&start===1||!route.destination&&!route.origin)
-  const t=same?0:ease(ms,116+(start>1?835:0),duration-(end>1?835:0)+64)
+  const head=tissueTime(route.origin),tail=tissueTime(route.destination)
+  const t=same?0:ease(ms,head+116+(start>1?835:0),duration-tail-(end>1?835:0)+64)
+  const tissue=tail&&ms>duration-tail?{site:route.destination!,focus:ease(ms,duration-tail,duration+176)}:
+    head&&ms<head+116?{site:route.origin!,focus:1-ease(ms,69,head+116)}:undefined
   const enter=end>1?ease(ms,duration-855,duration+41):0
   const leave=start>1?1-ease(ms,85,912):0
   const depth=same?start+(end-start)*ease(ms,121,duration+60):
     start?1-ease(t,.04,.37)+(start-1)*leave:
     end?ease(t,.655,.96)+(end-1)*enter:0
-  return {route,t,depth,weight:ease(ms,36,309)}
+  return {route,t,depth,tissue,weight:ease(ms,36,309)}
 }
 
 export function relocate(source:Snapshot,target:Snapshot):Crossing|undefined {
@@ -98,12 +111,50 @@ export function relocate(source:Snapshot,target:Snapshot):Crossing|undefined {
   if(!from||!to)return
   const start=origin?.blood?0:cranialDepth(from,source),end=destination?.blood?0:cranialDepth(to,target)
   if(from===to&&start===end&&!destination&&!origin)return
-  const duration=(from===to?948:1160)+(from!==to&&(start>1||end>1)?835:0)
+  const duration=(from===to?948:1160)+(from!==to&&(start>1||end>1)?835:0)+tissueTime(origin)+tissueTime(destination)
   const {frame,tracer,observation:o}=source
   const observation=o&&{mode:o.mode,progress:o.progress,inspection:'body',vital:o.vital,gut:o.gut,
     colorant:o.medicine??o.colorant,cue:o.cue,detail:o.detail}
   const body={...frame,volume:undefined,solute:undefined,view:'body',inspecting:true,pose:{pitch:0,yaw:0,zoom:1}}
   return {from,to,start,end,duration,origin,destination,shot:{frame:body,tracer,observation}}
+}
+
+export type RouteFrame=ReturnType<typeof crossingFrame>
+
+export function tissuePose(a:Anatomy,base:Framing,surface:Pick<RouteFrame,'tissue'>,aspect:number,breathing:RespiratoryPose,
+  renal?:Renal,chest?:Chest):Framing{
+  const {tissue}=surface
+  if(!tissue)return base
+  const {site,focus}=tissue
+  if(site.blood)return base
+  const {medium,organ}=site
+  const cover=1/Math.min(1,aspect**.64)
+  if(a.scale==='brain'){
+    if(medium!=='csf')return base
+    const bounds=a.bounds.get('ventricles')
+    if(!bounds)return base
+    return approach(base,bounds.getCenter(new Vector3()),bounds.getSize(new Vector3()).length()*.62*cover,focus)
+  }
+  if(a.scale!=='body'||organ==='brain')return base
+  const location=renalSite(site,renal)
+  if(location){
+    const {wall,kidney,lumen}=location
+    const enter=ease(focus,0,.69)
+    const open=ease(focus,.45,1)
+    const nephron=approach(base,breathing.point(wall.center),.0059*cover,enter,kidney.yaw,.071)
+    const {origin,span,pitch}=renalSampleWindow(lumen,wall)
+    const p=origin.applyMatrix4(wall.world)
+    const ready=approach(nephron,breathing.point(p),span*1e-6*cover,open)
+    return orientation(ready,wall.world,0,pitch,ease(open,.018,.9))
+  }
+  const lung=chest?.sides.find(l=>organ==='lung_'+l.side[0])
+  if(lung){
+    const sac=medium==='alveolus'
+    const p=sac?lung.site:lung.airway.path.getPointAt(.5)
+    return approach(base,breathing.point(p),cover*(sac?.009:.021),focus)
+  }
+  const point=medium==='hepatic'&&a.vessels?breathing.point(landmark(a.vessels)):base.center
+  return approach(base,point,Math.min(base.span*.19,.026*cover),focus)
 }
 
 function region(a:Anatomy,id:string,aspect:number,base:Framing,stance?:Posture,breathing?:RespiratoryPose){

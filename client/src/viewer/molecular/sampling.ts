@@ -1,15 +1,25 @@
 import { cerebralBed,plasmaPort,samplingPoint } from '../medicine/circuit.ts'
+import type { Renal } from '../renal/fit.ts'
 import type { VascularModel } from '../flow/routes.ts'
 import type { Snapshot } from './inspection.ts'
 
 type Port=ReturnType<typeof samplingPoint>
-export type SampleSite={organ:string,blood:false}|{organ:string,blood:true,port:Port|((net:VascularModel)=>Port)}
+export type Medium='interstitium'|'tubule'|'mouth'|'bronchus'|'alveolus'|'cortical'|'csf'|'hepatic'|'muscle'|'adipose'|'leukocyte'
+export type SampleSite={organ:string,blood:false,medium:Medium}|{organ:string,blood:true,port:Port|((net:VascularModel)=>Port)}
 
-const tissue=(organ:string):SampleSite=>({organ,blood:false})
+const tissue=(organ:string,medium:Medium):SampleSite=>({organ,blood:false,medium})
 const blood=(organ:string,port:Port|((net:VascularModel)=>Port)):SampleSite=>({organ,blood:true,port})
 
 export function samplePort(site:SampleSite|undefined,net:VascularModel){
   if(site?.blood)return typeof site.port==='function'?site.port(net):site.port
+}
+
+export function renalSite(site?:SampleSite,renal?:Renal){
+  if(!site||site.blood||site.medium!=='interstitium'&&site.medium!=='tubule')return
+  const kidney=renal?.sides.find(k=>site.organ==='kidney_'+k.side)
+  if(!kidney)return
+  const lumen=site.medium==='tubule'
+  return {kidney,lumen,wall:lumen?kidney.wall.ascending:kidney.wall.proximal}
 }
 
 const muscle=blood('quadriceps_l',net=>{
@@ -34,11 +44,11 @@ const regions:Record<string,SampleSite>={
   muscle,other:blood('forearm_muscles_l',samplingPoint('lSub','lHand',.74)),
   kidney,kidneyL:kidney,kidneyR:blood('kidney_r',samplingPoint('rKidney','rHilum')),
   lung,lungL:lung,lungR:blood('lung_r',samplingPoint('rLung','rAlveoli')),
-  interstitialL:tissue('kidney_l'),interstitialR:tissue('kidney_r'),
-  tubuleL:tissue('kidney_l'),tubuleR:tissue('kidney_r'),
-  'air.mouth':tissue('tongue'),'air.trachea':tissue('trachea'),
-  'air.airwayL':tissue('lung_l'),'air.airwayR':tissue('lung_r'),
-  'air.alveoliL':tissue('lung_l'),'air.alveoliR':tissue('lung_r'),
+  interstitialL:tissue('kidney_l','interstitium'),interstitialR:tissue('kidney_r','interstitium'),
+  tubuleL:tissue('kidney_l','tubule'),tubuleR:tissue('kidney_r','tubule'),
+  'air.mouth':tissue('tongue','mouth'),'air.trachea':tissue('trachea','bronchus'),
+  'air.airwayL':tissue('lung_l','bronchus'),'air.airwayR':tissue('lung_r','bronchus'),
+  'air.alveoliL':tissue('lung_l','alveolus'),'air.alveoliR':tissue('lung_r','alveolus'),
 }
 
 // A pooled venous signal uses one representative branch of the measured drainage bed.
@@ -55,8 +65,9 @@ const drainage:Record<string,SampleSite>={
   rAlveoli:blood('lung_r',samplingPoint('rAlveoli','la')),
 }
 const signals:Record<string,SampleSite>={
-  arterial,portal,brain:tissue('brain'),csf:tissue('brain'),liver:tissue('liver'),productLiver:tissue('liver'),
-  muscle:tissue('quadriceps_l'),fat:tissue('quadriceps_l'),cell:tissue('plasma'),
+  arterial,portal,brain:tissue('brain','cortical'),csf:tissue('brain','csf'),
+  liver:tissue('liver','hepatic'),productLiver:tissue('liver','hepatic'),
+  muscle:tissue('quadriceps_l','muscle'),fat:tissue('quadriceps_l','adipose'),cell:tissue('plasma','leukocyte'),
 }
 
 export function sampleSite({frame,observation,tracer}:Snapshot){

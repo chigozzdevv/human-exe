@@ -1,6 +1,9 @@
 
 import type { WebGLRenderer,WebGLRenderTarget } from 'three'
 import type { Frame } from '#player'
+import { compartmentView } from './compartments.ts'
+import type { SampleSite } from '../molecular/sampling.ts'
+import type { VascularModel } from '../flow/routes.ts'
 import { hepaticSite } from '../../player/transit.ts'
 import type { Transport } from '../../simulation/transport.ts'
 import type { Prepare } from '../atlas/prime.ts'
@@ -64,6 +67,7 @@ export function microscope(renderer:WebGLRenderer) {
   let reaction:ReturnType<typeof demethylationView>|undefined
   let liver:ReturnType<typeof sinusoid>|undefined
   let vein:ReturnType<typeof plasma>|undefined
+  let localSample:ReturnType<typeof compartmentView>|undefined
   let lipid:ReturnType<typeof lipoprotein>|undefined
   let fat:ReturnType<typeof adipose>|undefined
   let gland:ReturnType<typeof steroidView>|undefined
@@ -73,6 +77,8 @@ export function microscope(renderer:WebGLRenderer) {
   let elastic:ReturnType<typeof artery>|undefined
 
   function release() {
+    localSample?.dispose()
+    localSample=undefined
     fold?.dispose()
     fold=undefined
     liver?.dispose()
@@ -388,12 +394,20 @@ export function microscope(renderer:WebGLRenderer) {
     receptor?.dispose()
     motor?.dispose()
   }
-  function plasmaSample(out:WebGLRenderTarget|null,frame:Frame,vital:Vitals,angle:number,weight:number,fl:number){
-    const side=Math.cbrt(fl)
+  function sampleVolume(out:WebGLRenderTarget|null,frame:Frame,vital:Vitals,angle:number,weight:number,site:SampleSite,net:VascularModel,wall?:TissueFrame){
+    if(!frame.volume)throw Error('A sample requires a volume')
+    const side=Math.cbrt(frame.volume.fl)
     const span=Math.max(.045,Math.min(2.5,side*1.4))
+    if(!site.blood){
+      if(localSample?.medium!==site.medium||localSample.net!==net||localSample.wall!==wall){
+        localSample?.dispose()
+        localSample=compartmentView(site.medium,net,wall)
+      }
+      return localSample.draw(renderer,out,frame,vital.seconds,weight,span)
+    }
     vein??=plasma()
     vein.draw(renderer,out,frame,{strength:{},release:null},vital,'plasma',.46,undefined,angle,undefined,{span,weight})
   }
 
-  return {focus,stages,villus,hepatic,corpus,install,product,cerebral,plasmaSample,release,dispose}
+  return {focus,stages,villus,hepatic,corpus,install,product,cerebral,sampleVolume,release,dispose}
 }

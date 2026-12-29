@@ -215,7 +215,7 @@ export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
     add(conduit(s,'tubule'),'tubule_'+s.code,5,0xefbb78,.97)
   }
   const p=new Vector3()
-  function draw(renderer:WebGLRenderer,camera:OrthographicCamera,out:WebGLRenderTarget|null,view:View,weight:number,clock:number,s?:Transport,medicine?:Medicine,fluid?:Filtration,highDetail=false,blood?:Concentrations,ratio?:number,removal?:number) {
+  function draw(renderer:WebGLRenderer,camera:OrthographicCamera,out:WebGLRenderTarget|null,view:View,weight:number,clock:number,s?:Transport,medicine?:Medicine,fluid?:Filtration,highDetail=false,blood?:Concentrations,ratio?:number,removal?:number,side?:'l'|'r') {
     const zoom=1-ease(camera.top-camera.bottom,.017,.11)
     const focus=view.focus
     time.value=clock/(s?.field?.serving.ureterSeconds??12)
@@ -236,7 +236,7 @@ export function drainage(renal:Renal,pose:RespiratoryPose,scan:ArrayBuffer) {
       mesh.material.uniforms.strength.value=section*(paired&&!same&&!adjacent?.46:1)
     }
     const span=camera.top-camera.bottom
-    if(s||medicine||fluid||removal!=null)tissue.show(camera,renal.sides[1],pose,weight)
+    if(side||s||medicine||fluid||removal!=null)tissue.show(camera,renal.sides[side==='r'?0:1],pose,weight)
     else tissue.mesh.visible=false
     const coverage=ease(span,.00045,.0041)
     const sizeFactor=.011+.989*ease(span,.0016,.068)

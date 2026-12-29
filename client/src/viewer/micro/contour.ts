@@ -35,3 +35,11 @@ export function contour(kind:Segment,frame?:TissueFrame){
   }
   return {n,half,cavity,height,width,wall,lining,bend,surface}
 }
+
+export function renalSampleWindow(lumen:boolean,wall?:TissueFrame){
+  const segment=lumen?'diuresis':'proximal'
+  const {cavity,height}=contour(segment)
+  const capillary=wall?.blood[Math.floor(wall.blood.length/2)]??point(0,-cavity-height-9.4,0)
+  const target=lumen?point(0,-.68*cavity,1):point(0,-cavity-height,0).lerp(capillary,.21)
+  return {segment,origin:point(0,lumen?-7:-14,0),target,span:61,pitch:.125} as const
+}

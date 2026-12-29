@@ -94,18 +94,18 @@ export function inspection(){
     const elapsed=travel.elapsed==null?0:Math.min(86,Math.max(0,now-travel.elapsed))
     travel.elapsed=now
     const flight=route?.duration??0
-    const vascular=route?.destination?.blood
-    const descent=contact?620:pair==='isolate'?835:pair?385:vascular?1550:
+    const sampled=route?.destination
+    const descent=contact?620:pair==='isolate'?835:pair?385:sampled?1550:
       (target.sample?590:target.name?920:680)+(host?490:0)
     const duration=flight+descent
     const p=travel.progress+=(entering?1:-1)*elapsed/duration
     if(entering?p>=1:p<=0)return cancel()
     const ms=duration*p
     const near=Math.max(0,(ms-flight)/descent)
-    const position=vascular?Math.max(0,(near-.435)/.565):host?Math.max(0,(near-.34)/.66):near
+    const position=sampled?Math.max(0,(near-.435)/.565):host?Math.max(0,(near-.34)/.66):near
     const weight=contact?ease(position,.24,.74):pair==='isolate'?ease(position,.49,.88):pair?ease(position):ease(position,.088,.552)
-    const arrived=vascular?ease(near,.032,.24):host?ease(near,.036,.331):0
-    const immersion=vascular?ease(near,.196,.77):undefined
+    const arrived=sampled?ease(near,.032,.24):host?ease(near,.036,.331):0
+    const immersion=sampled?ease(near,.196,.77):undefined
     const approach=1+1.32*ease(position,0,.58)
     const crossing=route&&crossingFrame(route,ms)
     const origin=pair||contact?base:zoom(base,crossing?1-.48*crossing.weight:host?1+.48*arrived:approach)
