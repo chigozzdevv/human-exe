@@ -1,6 +1,6 @@
-import { CatmullRomCurve3,Matrix4,Raycaster,Vector3,type BufferGeometry } from 'three'
+import { Matrix4,Raycaster,Vector3,type BufferGeometry } from 'three'
 import type { Anatomy } from '../atlas/assets.ts'
-import type { VascularModel } from '../flow/routes.ts'
+import { port,connector } from './connection.ts'
 import { contour } from './section.ts'
 import type { Surface } from '../../simulation/surface.ts'
 import { approach,ease,type Framing } from '../atlas/journey.ts'
@@ -23,18 +23,6 @@ export function matchRim(link:BufferGeometry,section:BufferGeometry,enter:boolea
   }
 }
 
-function atHeight(branch:VascularModel['branches'][number],height:number) {
-  let gap=Infinity,t=0
-  const p=new Vector3()
-  for(let i=1;i<400;i++) {
-    branch.sample(i/400,p)
-    const distance=Math.abs(p.y-height)
-    if(distance<gap){gap=distance;t=i/400}
-  }
-  const r=branch.sample(t,p)
-  return {p,r,t,branch}
-}
-
 export function surfaceFit(a:Anatomy,thigh=false) {
   const network=a.vessels!
   const anchor=new Vector3().fromArray(references[network.body][thigh?'thigh':'forearm'].l)
@@ -49,15 +37,13 @@ export function surfaceFit(a:Anatomy,thigh=false) {
   const y=z.clone().cross(x)
   const frame=new Matrix4().makeBasis(x,y,z).scale(new Vector3(1e-6,1e-6,1e-6)).setPosition(site)
   const local=(d:number,h:number,v=0)=>new Vector3(d,h,v).applyMatrix4(frame)
-  const arterial=atHeight(network.branches.find(b=>b.to===(thigh?'lFoot':'lHand'))!,site.y+.019)
-  const venous=atHeight(network.branches.find(b=>b.from===(thigh?'lAnkle':'lPalm'))!,site.y-.017)
+  const arterial=port(network,network.branches.find(b=>b.to===(thigh?'lFoot':'lHand'))!,anchor.clone().setY(site.y+.019))
+  const venous=port(network,network.branches.find(b=>b.from===(thigh?'lAnkle':'lPalm'))!,anchor.clone().setY(site.y-.017))
   function vessel(enter:boolean){
     const node=enter?arterial:venous,k=enter?1:-1
-    const p=[node.p,node.p.clone().lerp(anchor,.66).addScaledVector(y,k*.004),
+    const p=[node.p.clone().lerp(anchor,.66).addScaledVector(y,k*.004),
       anchor.clone().lerp(site,.57).addScaledVector(y,k*.005),local(-5600,k*1520),local(-3050,k*457),local(-2210,k*338)]
-    const curve=new CatmullRomCurve3(enter?p:p.reverse())
-    curve.arcLengthDivisions=580
-    return curve
+    return connector(node,p,enter)
   }
   return {id:a.id,frame,site,outline:contour(mesh,frame),anchor,x,z,arterial,venous,local,thigh,inlet:vessel(true),outlet:vessel(false)}
 }
@@ -71,7 +57,7 @@ export function windowAtSkin({phase:u,inspect,kind}:Surface) {
   }
   const introduced=kind==='patch'||kind==='injection'
   const weight=inspect?1:ease(u,-.24,.088)*(1-(introduced?ease(u,.86,1):ease(u,.926,1.298)))
-  const detail=inspect?1:ease(u,.219,.344)*(1-ease(u,.688,.795))
+  const detail=inspect?1:ease(u,.185,.302)*(1-ease(u,.721,.837))
   return {weight,detail}
 }
 

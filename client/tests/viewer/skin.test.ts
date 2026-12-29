@@ -15,6 +15,7 @@ import { depotCenter,depotRadii,depotRipple } from '../../src/viewer/skin/depot.
 import { cutaneous } from '../../src/viewer/skin/index.ts'
 import { gland } from '../../src/viewer/skin/gland.ts'
 import { slide } from '../../src/viewer/micro/slide.ts'
+import { rings,meshData } from '../../src/viewer/flow/collar.ts'
 import { fraction,scatter } from '../../src/viewer/flow/particles.ts'
 import { readings } from '../../src/simulation/physiology.ts'
 import { library,find,resolve } from '#events'
@@ -113,6 +114,22 @@ for(const sex of ['female','male'])test(sex+' skin surface, gland supply, dermal
         assert.ok(Math.abs(site.outline(0))<.01)
         for(let y=-32000;y<=32000;y+=31)assert.ok(Math.abs(site.outline(y))<5000)
         for(const {mesh,link,end,enter,sides} of tissue.seams){
+          const cut=meshData(mesh.geometry)
+          const borders=rings(cut)
+          assert.equal(borders.length,3,'Only the two parent ends and the skin bed are open')
+          const port=enter?arterial:venous
+          const position=a.vessels!.fluid.geometry.attributes.position
+          const parent=new Set(a.vessels!.sections[port.branch.index].flat().map(i=>new Vector3().fromBufferAttribute(position,i).toArray().join()))
+          const trunk=borders.filter(row=>row.every(i=>parent.has(cut.points[i].toArray().join())))
+          assert.equal(trunk.length,2,'Both ends share the original vessel wall')
+          const branch=borders.find(row=>!trunk.includes(row))!
+          assert.equal(branch.length,sides)
+          const rim=branch.map(i=>cut.points[i])
+          const local=end.getAttribute('position')
+          for(let i=0;i<sides;i++){
+            const anchor=new Vector3().fromBufferAttribute(local,(enter?0:local.count-sides)+i).applyMatrix4(frame)
+            assert.ok(rim.some(v=>v.distanceTo(anchor)<1e-7),'Mismatched capillary entrance')
+          }
           const faces=triangles(mesh)
           const vessel=surface(faces),near=new Vector3(),normal=new Vector3()
           for(const {center,radius} of tissue.cells){

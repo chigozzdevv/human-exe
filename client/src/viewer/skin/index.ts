@@ -3,7 +3,6 @@ import type { Surface } from '../../simulation/surface.ts'
 import { ease } from '../atlas/journey.ts'
 import { slide,point } from '../micro/slide.ts'
 import { microscope } from '../microscope.ts'
-import { taper } from '../flow/taper.ts'
 import { attenuation,density,fraction,particles,seed } from '../flow/particles.ts'
 import { parcelField,sampleLumen } from '../flow/volume.ts'
 import { local,type Concentrations } from '../../simulation/regional.ts'
@@ -19,19 +18,22 @@ export function cutaneous(site:Skin){
   const macroscopic=new Scene(),lens=microscope()
   const volume=parcelField(2800,.001),light=parcelField(720,1000)
   const range={value:1},strength={value:1}
-  const inlet=(t:number)=>38e-6+.00064*(1-t)**1.54
-  const outlet=(t:number)=>38e-6+.00069*t**1.54
-  function channel(index:number,tint:number){
+  const inlet=site.inlet.width,outlet=site.outlet.width
+  function channel(index:number,tint:number,attached=false){
     return new ShaderMaterial({
       transparent:true,
       uniforms:{...volume.uniforms,range,strength,tint:{value:new Color(tint)},channel:{value:index}},
       vertexShader:`
+        ${attached?'attribute float junction;':''}
+        varying float weight;
         varying vec3 N;
         void main(){
+          weight=${attached?'junction':'1.'};
           N=normalMatrix*normal;
           gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
         }`,
       fragmentShader:sampleLumen+`
+        varying float weight;
         varying vec3 N;
         uniform vec3 tint;
         uniform float strength,range,channel;
@@ -40,9 +42,12 @@ export function cutaneous(site:Skin){
           float edge=pow(1.-abs(n.z),2.);
           vec2 sampleAt=suspended(range,channel);
           float dye=sampleAt.x*(1.-edge);
-          vec3 color=tint*(.69+.39*dot(n,normalize(vec3(-.36,.4,.84))));
-          color=mix(color,mix(vec3(.43,.018,.052),vec3(.96,.43,.087),sampleAt.y),dye);
-          gl_FragColor=vec4(color+.11*edge,strength*(.71+.19*edge+.25*dye));
+          vec3 light=normalize(vec3(-.42,.59,.79));
+          float specular=pow(max(dot(n,normalize(light+vec3(0.,0.,1.))),0.),27.);
+          vec3 color=tint*(.51+.49*dot(n,light));
+          color=mix(color,mix(vec3(.41,.026,.037),vec3(.97,.58,.19),sampleAt.y),dye);
+          color+=edge*vec3(.17,.093,.077)+.21*specular;
+          gl_FragColor=vec4(color,strength*weight*(.79+.17*edge+.19*dye));
           #include <colorspace_fragment>
         }`,
     })
@@ -56,11 +61,14 @@ export function cutaneous(site:Skin){
     const index=plexus.transport.paths.findIndex(section=>section.path===route)
     const {sides,tint,alpha}=plexus.transport.paths[index]
     const branch=enter?site.inlet:site.outlet
-    const link=taper(branch,enter?inlet:outlet,128,sides,enter?2.6:-2.6).applyMatrix4(invert)
+    const link=branch.tube(sides).applyMatrix4(invert)
     const end=plexus.sections[index].geometry
     matchRim(link,end,enter,sides)
     s.put(link,plexus.lining(enter?0:1,tint,alpha))
-    const mesh=new Mesh(link.clone().applyMatrix4(site.frame),channel(enter?0:1,enter?0xc7443c:0x416797))
+    const mounted=link.clone().applyMatrix4(site.frame)
+    const wall=(enter?site.arterial:site.venous).fit(mounted,enter,sides)
+    mounted.dispose()
+    const mesh=new Mesh(wall,channel(enter?0:1,tint,true))
     return {mesh,link,end,enter,sides}
   }
   const seams=[join(true),join(false)]

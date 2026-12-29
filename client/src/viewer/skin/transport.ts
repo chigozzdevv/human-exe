@@ -20,8 +20,8 @@ export function dermalTransport(network:Network) {
   const depot=branches.map(path=>section(path,140,12,t=>6.3+4.6*(2*t-1)**4,0xd16557,.65))
   const loops=bed.map(({path})=>section(path,168,10,t=>5.2+4.5*(2*t-1)**2,0xf38176,.57))
   const gland=coil.map(path=>section(path,108,10,t=>6.8+2.4*(t-.5)**2,0xf38176,.59))
-  const supply=section(feed,rings,16,t=>38-16*t,0xdd4844,.72)
-  const vein=section(drain,rings,16,t=>25+13*t,0x497ec2,.68)
+  const supply=section(feed,rings,16,t=>38-16*t,0xc34642,.72)
+  const vein=section(drain,rings,16,t=>25+13*t,0x754265,.68)
   for(const [i,channel] of gland.entries()){
     channel.nodes[0].v=supply.nodes[fork(i)].v
     channel.nodes[channel.steps].v=vein.nodes[join(i)].v
