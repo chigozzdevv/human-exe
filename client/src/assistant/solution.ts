@@ -154,8 +154,14 @@ export function sampleAnswer(player:Player,text:string,now:number){
     const selected=specimens.find(matches)??match??(!sought?(visible??
       (!local?primary??specimens.find(sameKind)??specimens[0]:undefined)):undefined)
     if(!selected)return 'Available structures include '+list(specimens)
-    player.sample(selected.name,true)
-    return singleText(selected)
+    const candidates=fields.filter(f=>f.model===selected.model)
+    const locations=links(frame,state??depiction?.sample(frame))
+    const field=candidates.find(f=>f===selected)??locations.map(key=>candidates.find(f=>f.key===key)).find(Boolean)??
+      (!local&&(candidates.find(f=>f.key===frame.signal)??(candidates.length===1?candidates[0]:undefined)))
+    const sample=field&&!frame.volume&&!frame.solute&&!frame.chart?player.sampler?.read(field.key,frame.values,frame.source):undefined
+    const via=sample?.count?sample:undefined
+    player.sample(selected.name,true,undefined,via?.key)
+    return (via?via.label+' · ':'')+singleText(selected)
   }
   if(!player.sampler)return 'This run has no absolute concentration linked to a single chemical structure. A molecule count would be speculative.'
   if(!fields.length)return 'No absolute concentration is linked to this view. Available samples include '+list(all)

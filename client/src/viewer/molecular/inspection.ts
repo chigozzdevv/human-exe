@@ -56,6 +56,15 @@ function journey(base:Snapshot,target:Target,entering:boolean):Travel{
   return {base,target,host:environment(base,target),route:relocate(base,target.shot),progress:entering?0:1,entering}
 }
 
+function linkedSample(shot:Snapshot){
+  const {frame}=shot
+  const volume=frame.via
+  if(!volume?.count||volume.model!==frame.solute?.model||!frame.clip)return
+  const clip={chapter:'sample-'+volume.key,end:frame.clip.end}
+  const origin={...shot,frame:{...frame,clip,volume,via:undefined,solute:undefined,pose:{yaw:0,pitch:0,zoom:1}}}
+  if(sampleSite(origin))return {origin,pair:'isolate' as const}
+}
+
 function fieldPhase(site:SampleSite,t:number){
   const position=Math.max(0,(t-.435)/.565)
   const immersion=ease(t,onAtlas(site)?0:.196,.77)
@@ -78,8 +87,14 @@ export function inspection(){
       if(from.frame.pose!==to.frame.pose)travel=undefined
       return
     }
-    const returnPath=link
+    const returnPath=link??linkedSample(from)
     link=undefined
+    if(travel?.continuation?.pair==='isolate'&&travel.continuation.target.key===previous?.key&&!next){
+      travel.continuation=undefined
+      travel.entering=false
+      travel.base=to
+      return
+    }
     if(returnPath&&previous&&from.frame.solute&&(!next||!next.shot.frame.solute&&
       (!to.frame.volume||returnPath.origin.frame.volume?.key!==to.frame.volume.key))){
       const {origin,pair}=returnPath
@@ -87,6 +102,13 @@ export function inspection(){
       const through=focus(origin)
       travel={base:origin,target:previous,pair,entering:false,progress:reverse?.progress??1,elapsed:reverse?.elapsed,
         continuation:next?journey(origin,next,true):through&&journey(to,through,false)}
+      return
+    }
+    const source=!previous?.sample&&next?linkedSample(to):undefined
+    if(next&&source){
+      link=source
+      travel=journey(from,focus(source.origin)!,true)
+      travel.continuation={base:source.origin,target:next,pair:'isolate',entering:true,progress:0}
       return
     }
     if(!previous?.sample&&next&&to.frame.solute?.model.deposit){

@@ -115,6 +115,10 @@ export function comparison(chapter:string,deposit:string,list?:Specimen[]){
   return !!model&&!!source&&source.model.deposit?.chemical===model.name
 }
 
+export function matchesField(chapter:string,field:unknown,solutes?:Solutes){
+  return !!solutes&&typeof field==='string'&&Object.hasOwn(solutes,field)&&chapter==='solute-'+solutes[field]
+}
+
 export function sampleKey(chapter:string|undefined,solutes?:Solutes){
   if(!solutes||!chapter?.startsWith('sample-'))return
   const key=chapter.slice(7)

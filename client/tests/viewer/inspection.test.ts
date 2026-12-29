@@ -124,25 +124,89 @@ test('the run follows the reverse sampling route without releasing the clock ins
     const player=start(),move=transitions()
     reply(player,text,0)
     const sample=capture(player)
-    reply(player,'Follow it through the bloodstream',100)
-    if(!player.clock.playing)reply(player,'Follow it from here',100)
+    reply(player,'Follow it from here',100)
     const host=capture(player)
     assert.ok(host.frame.playing)
     move.select(sample,host)
-    let last=1,steps=0
+    let last=sample.frame.via?2:1,steps=0,separated=false,returned=false
     for(let t=100;t<9000;t+=40){
       player.clock.defer(t)
       move.select(host,capture(player))
       const step=move.sample(t,false)
       if(!step)break
       assert.equal(step.entering,false)
-      assert.ok(step.progress<=last)
+      const isolation=step.pair==='isolate'
+      const distance=step.progress+Number(isolation)
+      assert.ok(distance<=last&&last-distance<.09)
+      if(sample.frame.via){
+        const volume=isolation?step.base.frame.volume:step.target.shot.frame.volume
+        assert.equal(volume?.key,sample.frame.via.key)
+        assert.equal(volume?.model,sample.frame.solute?.model)
+        if(isolation)separated=true
+        else returned=true
+      }
       assert.equal(step.base.frame.film,sample.frame.film)
-      last=step.progress
+      last=distance
       steps++
     }
+    if(sample.frame.via)assert.ok(separated&&returned)
     assert.ok(steps>14&&last<.08)
     assert.equal(move.holding,false)
+  }
+})
+
+test('a direct request uses the current measured fluid before isolating a molecule on either atlas',()=>{
+  for(const body of ['female','male'] as const)for(const target of ['reverse','complete']){
+    const player=session(resolve('ethanol',0),interpret('ethanol',body,0).plan!)
+    const travel=inspection()
+    player.seek(player.cut.seconds*.19)
+    const host=capture(player)
+    reply(player,'Show me a single molecule',0)
+    const molecule=capture(player)
+    const source=molecule.frame.via
+    assert.ok(source?.count&&source.model===molecule.frame.solute?.model)
+    assert.equal(source.value,host.frame.values[source.key])
+    const saved=player.snapshot()
+    const restored=session(player.event,saved.plan,saved)
+    assert.deepEqual(restored.current().via,source)
+    const invalid=structuredClone(saved)
+    invalid.position.clip!.field='missing'
+    assert.throws(()=>session(player.event,saved.plan,invalid))
+    travel.select(host,molecule)
+    let distance=0,field=false,isolated=false
+    for(let t=0;t<=8500;t+=40){
+      const step=travel.sample(t,false)
+      if(!step)break
+      const progress=step.progress+Number(step.pair==='isolate')
+      assert.ok(progress>=distance&&progress-distance<.09)
+      distance=progress
+      if(step.pair==='isolate'){
+        assert.equal(step.base.frame.volume?.key,source.key)
+        isolated=true
+      }else if(step.crossing?.route.destination)field=true
+      if(target==='reverse'&&progress>.48){
+        player.restore()
+        travel.select(molecule,capture(player))
+        const back=travel.sample(t,false)!
+        assert.equal(back.progress,step.progress)
+        assert.equal(back.entering,false)
+        assert.equal(back.target.shot.frame.volume?.key,source.key)
+        break
+      }
+    }
+    assert.ok(field)
+    assert.equal(isolated,target==='complete')
+    if(isolated)assert.ok(distance>1.93)
+  }
+})
+
+test('zero and unavailable concentrations keep a single example separate from the fluid',()=>{
+  for(const id of ['paracetamol','exercise']){
+    const player=session(resolve(id,0),interpret(id,'female',0).plan!)
+    reply(player,'Show me a single molecule',0)
+    assert.ok(player.current().solute)
+    assert.equal(player.current().via,undefined)
+    assert.equal(player.current().clip?.field,undefined)
   }
 })
 

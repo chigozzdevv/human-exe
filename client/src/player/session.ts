@@ -1,4 +1,4 @@
-import { comparison,isolated,sampleKey,volumeSampler } from '../simulation/molecular/solution.ts'
+import { comparison,isolated,matchesField,sampleKey,volumeSampler } from '../simulation/molecular/solution.ts'
 import type { Experience } from '#events'
 import type { Readings } from '#simulation'
 import type { Bookmark, Plan, Playback, Snapshot, Tracking } from './types.ts'
@@ -53,6 +53,7 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
       view: state.view ?? frame.shot.id,
       inspecting: state.view !== null,
       values,solute:solute(),volume:key?sampler?.read(key,values,source):undefined,
+      via:state.clip?.field?sampler?.read(state.clip.field,values,source):undefined,
       other: state.comparison?.at(source),
       ...clock.playing&&clock.film===rejoinAt?{rejoin:true}:{},
       playing: clock.playing,
@@ -124,14 +125,15 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
     if(!restart)rejoinAt=at
     return 'playing'
   }
-  function sample(key:string,single=false,deposit?:string) {
+  function sample(key:string,single=false,deposit?:string,field?:string) {
     const chapter=(single?'solute-':'sample-')+key
+    if(field!==undefined&&(deposit!==undefined||!matchesField(chapter,field,event.solutes)))throw RangeError('Mismatched sample field')
     if(deposit!==undefined&&!comparison(chapter,deposit,event.specimens))throw RangeError('Mismatched molecular comparison')
     if(!sampleKey(chapter,event.solutes)&&!isolated(chapter,event.specimens))throw RangeError('No sample for this signal')
     bookmark()
     state.view=null
     state.chart=false
-    state.clip=Object.freeze({chapter,end:cut.seconds,...deposit?{deposit}:{}})
+    state.clip=Object.freeze({chapter,end:cut.seconds,...deposit?{deposit}:{},...field?{field}:{}})
     state.pose=neutral
   }
   function inspect(view: string, atomic=false) {
