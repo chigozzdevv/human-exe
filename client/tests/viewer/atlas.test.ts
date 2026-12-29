@@ -6,6 +6,8 @@ import { gunzipSync } from 'node:zlib'
 import { corpuscle } from '../../scripts/renal/corpuscle.ts'
 import details from '../../../studio/assets/interiors/manifest.json' with { type: 'json' }
 import interiors from '../../assets/interiors.json' with { type: 'json' }
+import atlas from '../../assets/atlas.json' with { type: 'json' }
+import { restore,type AtlasFile } from '../../src/viewer/atlas/restore.ts'
 import { packCortex } from '../../scripts/pial/pack.ts'
 import { aligned } from '../../scripts/alignment/pack.ts'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
@@ -19,6 +21,19 @@ import source from '../../../studio/assets/atlas/manifest.json' with { type: 'js
 const html = readFileSync('index.html', 'utf8')
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
 
+function decode(payload:Buffer,record:AtlasFile){
+  assert.equal(sha(payload),record.sha256)
+  const input=Uint8Array.from(gunzipSync(payload))
+  return Buffer.from(restore(input.buffer,record))
+}
+
+test('reconstruction rejects truncated and overlapping geometry ranges',()=>{
+  const buffer=new ArrayBuffer(128)
+  for(const columns of [[[0,8,3,4],[64,12,1,4]],[[96,15,1,4]],[[1,3,1,2]],[[0,1,1,8]],[[0,2,0,2]]])
+    assert.throws(()=>restore(buffer,{bytes:128,columns}),/column/)
+  assert.throws(()=>restore(buffer,{bytes:160}),/Incomplete/)
+})
+
 test('embedded interior assets match the source inventory and the hosted, integrity-checked files',()=>{
   assert.deepEqual(Object.keys(interiors).sort(),Object.keys(details).sort())
   assert.equal(html.match(/id="interior-/g)?.length,Object.keys(details).length)
@@ -30,8 +45,8 @@ test('embedded interior assets match the source inventory and the hosted, integr
     const start=html.indexOf(entry)
     assert.ok(start>0)
     const packed=Buffer.from(html.slice(start+entry.length,html.indexOf('</script>',start)),'base64')
-    assert.equal(sha(packed),record.sha256)
-    assert.equal(gunzipSync(packed).length,record.bytes)
+    const restored=decode(packed,record)
+    assert.ok(restored.equals(gunzipSync(readFileSync('assets/'+id+'.bin.gz'))),id)
     const hosted=readFileSync('dist/models/'+id+'.'+record.sha256+'.bin')
     assert.ok(packed.equals(hosted))
   }
@@ -49,7 +64,7 @@ test('the six embedded atlas packs decode to the credited sources and published 
     const position = html.indexOf(start)
     assert.ok(position > 0)
     const bytes = Buffer.from(html.slice(position + start.length, html.indexOf('</script>', position)), 'base64')
-    const raw = gunzipSync(bytes)
+    const raw = decode(bytes,atlas[id as keyof typeof atlas])
     const input = readFileSync('../studio/assets/atlas/' + id + '.glb')
     assert.equal(sha(input), hash)
     const registered = id==='brain' ? await packCortex(input) : /^(overview|anatomy)-/.test(id) ? aligned(input,id,hash,{renal}) : input

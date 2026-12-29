@@ -1,5 +1,5 @@
 declare module '*/assets/atlas.json' {
-  const atlas: ReturnType<typeof import('../scripts/atlas.ts').packAtlas>
+  const atlas: Awaited<ReturnType<typeof import('../scripts/atlas.ts').packAtlas>>
   export default atlas
 }
 

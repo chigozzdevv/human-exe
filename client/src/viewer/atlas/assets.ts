@@ -1,4 +1,5 @@
 import { yieldTask } from './prime.ts'
+import { restore,type AtlasFile } from './restore.ts'
 import { surfaceNormals } from '../normals.ts'
 import { Box3, Group, Mesh, Uint8BufferAttribute, type BufferGeometry, type ShaderMaterial, Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -26,18 +27,17 @@ import { tissue } from './tissue.ts'
 
 export type Part = Mesh<BufferGeometry, ShaderMaterial>
 export type Anatomy = Awaited<ReturnType<typeof prepare>>
-const packs: Record<string, { sha256: string, bytes: number }> = manifest
+const packs: Record<string,AtlasFile> = {...manifest,...interiors}
 export async function packBuffer(id: string, signal?:AbortSignal) {
   signal?.throwIfAborted()
   const detail=Object.hasOwn(interiors,id)
-  const {sha256,bytes}=detail ? interiors[id as keyof typeof interiors] : packs[id]
+  const pack=packs[id]
   const data = document.getElementById((detail?'interior-':'atlas-') + id)?.textContent
-  const packed = data ? decode(data) : await loadPack(id, sha256, (await config).assets, signal)
+  const packed = data ? decode(data) : await loadPack(id, pack.sha256, (await config).assets, signal)
   const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
   const buffer = await new Response(stream).arrayBuffer()
   signal?.throwIfAborted()
-  if (buffer.byteLength !== bytes) throw Error('Incomplete atlas ' + id)
-  return buffer
+  return restore(buffer,pack)
 }
 
 let shared:Promise<ReturnType<typeof unpack>> | undefined

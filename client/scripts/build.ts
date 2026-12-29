@@ -10,8 +10,9 @@ const script = html.match(/<script [^>]*src="\.\/([^"]+\.js)"[^>]*><\/script>/)
 const style = html.match(/<link [^>]*href="\.\/([^"]+\.css)"[^>]*>/)
 if (!script || !style) throw Error('Expected one JavaScript module and a stylesheet')
 function embedded(manifest: string, prefix: string) {
-  return Object.keys(JSON.parse(read('assets/' + manifest + '.json'))).map(id => {
-    const encoded = readFileSync('assets/' + id + '.bin.gz', 'base64')
+  const packs:Record<string,{sha256:string}>=JSON.parse(read('assets/'+manifest+'.json'))
+  return Object.entries(packs).map(([id,{sha256}]) => {
+    const encoded = readFileSync('public/models/'+id+'.'+sha256+'.bin', 'base64')
     return '<script type="application/octet-stream" id="' + prefix + '-' + id + '">' + encoded + '</script>'
   })
 }
