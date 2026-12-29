@@ -30,13 +30,14 @@ export interface Pose {
   panX?: number
   panY?: number
 }
+export type Tracking = 'to' | 'through'
 interface Position {
   signal: string
   body: Body
   pose: Pose
   view: string | null
   chart: boolean
-  clip: { chapter: string, end: number, deposit?:string } | null
+  clip: { chapter: string, end: number, deposit?:string, tracking?:Tracking } | null
 }
 export interface Playback extends Position {
   run: Run

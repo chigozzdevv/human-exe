@@ -1,7 +1,7 @@
 import { isolated,sampleKey } from '../simulation/molecular/solution.ts'
 import type { Experience } from '#events'
 import { hepaticShare, inflow, outflow, pulmonary, returning } from './transit.ts'
-import type { Film, Body } from './types.ts'
+import type { Film, Body, Tracking } from './types.ts'
 
 const details = new Map<string,[string,number,string,number]>([
   ['transformation',['liver',.263*hepaticShare,'liver',.75]],
@@ -42,7 +42,34 @@ export function replayChapters(event:Experience,cut:Film,body?:Body){
   return [...new Set(ids)].filter(id=>!!replayRange(event,cut,id,body))
 }
 
-export function replayRange(event:Experience,cut:Film,chapter:string,body?:Body) {
+export function stops(event:Experience,cut:Film,body:Body) {
+  if(event.journey)return cut.intervals.map(({id,start,end})=>({
+    id,start,end,label:event.views[id]?.[0]??event.chapters[id]??id,
+  }))
+  const recording=guide(event,body)
+  if(!recording)return []
+  const chapters=new Set(Object.keys(recording.sections))
+  for(const id of Object.keys(event.depiction?.clips??{}))if(/^molecule\d*$/.test(id))chapters.add(id)
+  return [...chapters].flatMap(id=>{
+    const range=replayRange(event,cut,id,body)
+    const label=recording.places[id]
+    return range&&range.end>range.start&&label?[{id,label,...range}]:[]
+  }).sort((a,b)=>a.start-b.start||b.end-a.end)
+}
+
+export function replayRange(event:Experience,cut:Film,chapter:string,body?:Body,tracking?:Tracking) {
+  if(tracking!==undefined){
+    if(!body||tracking!=='to'&&tracking!=='through'||chapter==='run'||
+      sampleKey(chapter,event.solutes)||isolated(chapter,event.specimens))return
+    const shot=event.journey&&cut.intervals.find(s=>s.id===chapter)
+    const range=shot??chapterRange(event,cut,chapter,body)
+    if(!range)return
+    return {start:0,end:tracking==='through'?range.end:range.start+(range.end-range.start)*.28}
+  }
+  return chapterRange(event,cut,chapter,body)
+}
+
+function chapterRange(event:Experience,cut:Film,chapter:string,body?:Body) {
   if(chapter==='run'||sampleKey(chapter,event.solutes)||isolated(chapter,event.specimens)) return {start:0,end:cut.seconds}
   const clips=event.depiction?.clips
   const sections=clips&&Object.hasOwn(clips,chapter)?clips:guide(event,body)?.sections

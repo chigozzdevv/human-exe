@@ -17,7 +17,7 @@ export function persistence(event: Experience, plan: Plan, run: Run, cut: Film, 
   function decode(value: SavedPosition): Bookmark {
     const { body, signal, pose, view, chart, clip, film, rate, comparison } = value
     const { yaw, pitch, zoom, panX = 0, panY = 0 } = pose
-    const range = clip && typeof clip.chapter==='string' && replayRange(event,cut,clip.chapter,body)
+    const range = clip && typeof clip.chapter==='string' && replayRange(event,cut,clip.chapter,body,clip.tracking)
     if (!event.references.includes(body) || typeof signal !== 'string' || !Object.hasOwn(event.signals, signal) ||
         (view !== null && (typeof view !== 'string' || !Object.hasOwn(event.views, view) ||
           event.depiction?.guide && !Object.hasOwn(event.depiction.guide(body).places,view))) ||
@@ -31,7 +31,7 @@ export function persistence(event: Experience, plan: Plan, run: Run, cut: Film, 
         (clip !== null && (!range || clip.end !== range.end || film < range.start || film > range.end)))
       throw RangeError('Invalid saved position')
     return { body, signal, pose: Object.freeze({ yaw, pitch, zoom, ...pose.atomic?{atomic:true}:{}, ...(panX || panY ? { panX, panY } : {}) }), view, chart, film, rate, run,
-      clip: clip && Object.freeze({ chapter: clip.chapter, end: clip.end, ...clip.deposit?{deposit:clip.deposit}:{} }),
+      clip: clip && Object.freeze({ chapter: clip.chapter, end: clip.end, ...clip.deposit?{deposit:clip.deposit}:{},...clip.tracking?{tracking:clip.tracking}:{} }),
       comparison: comparison == null || event.track ? null : event.model(comparison, horizon) }
   }
   function upgrade(saved:Snapshot,prior:Experience) {
@@ -41,7 +41,7 @@ export function persistence(event: Experience, plan: Plan, run: Run, cut: Film, 
       const {clip,body}=position
       let film=cut.seek(before.frame(position.film).minutes)
       if(!clip)return {...position,film}
-      const range=replayRange(event,cut,clip.chapter,body)
+      const range=replayRange(event,cut,clip.chapter,body,clip.tracking)
       if(!range)throw RangeError('Recording no longer includes this chapter')
       film=Math.max(range.start,Math.min(range.end,film))
       return {...position,film,clip:Object.freeze({...clip,end:range.end})}

@@ -1,6 +1,7 @@
 import { tourHelp } from '../assistant/tour.ts'
 import { recordingHelp } from '../assistant/recording.ts'
 import { directedView,returning } from '../assistant/reply.ts'
+import { followRequest } from '../assistant/follow.ts'
 import { asksWhere } from '../assistant/orientation.ts'
 import { sampleRequest } from '../assistant/solution.ts'
 import { requestedPlace } from '../simulation/activity.ts'
@@ -80,7 +81,9 @@ export function Prompt() {
   const graphics = useHuman(s => s.graphics)
   const assistant = useHuman(s => s.assistant)
   const result = useInterpretation()
-  const local=playback&&(sampleRequest(prompt)||/^(?:show|follow|replay) /i.test(prompt.trim())&&requestedPlace(player.event.depiction,
+  const otherRun=result.fixed&&result.plan&&result.plan.selection!==player.event.selection
+  const tracking=playback&&!otherRun&&followRequest(player.event,prompt)
+  const local=tracking||playback&&(sampleRequest(prompt)||/^(?:show|follow|replay) /i.test(prompt.trim())&&requestedPlace(player.event.depiction,
     prompt.trim().replace(/^replay /i,'').replace(/ (?:at )?half speed[!?.]*$/i,'')))
   const { entry, plan } = local ? {entry:undefined,plan:undefined} : result
   const [status, setStatus] = useState('')
@@ -88,7 +91,7 @@ export function Prompt() {
   const input = useRef<HTMLTextAreaElement>(null)
   const place=useHuman(s=>s.mode==='readings'||s.exploring?
     requestedPlace(s.player.event.depiction,prompt)??directedView(s.player,prompt):undefined)
-  const target = graphics && !place && !plan ? destination(prompt, body) : null
+  const target = graphics && !tracking && !place && !plan ? destination(prompt, body) : null
   const command = prompt.toLowerCase().trim().replace(/[!?.]+$/,'')
   const info = /^(?:where am i|what is this|what's this|show readings|what am i looking at|identify|what am i seeing|explain this|what(?:'s| is) (?:going on|happening)(?: here)?)$/.test(command)
   const navigate = /^(?:(?:go |take me )?back|zoom in|zoom out|reset view|go home|back to (?:the )?(?:whole )?body|return to (?:the )?body)$/.test(command)

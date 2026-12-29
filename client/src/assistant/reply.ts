@@ -6,6 +6,7 @@ import { identifyStructure,molecularRequest } from '../simulation/molecular/term
 import type { Player } from '#player'
 import { replayChapters,replayRange } from '../player/replay.ts'
 import { answerRecording } from './recording.ts'
+import { follow,followRequest } from './follow.ts'
 import { passage } from './routes.ts'
 import { normalize, minutes } from './normalize.ts'
 
@@ -21,7 +22,7 @@ const views = new Map(Object.entries({
   'blood brain barrier':'barrier',barrier:'barrier',bbb:'barrier','brain capillary':'barrier',
   'whole body':'body','small intestine':'gut','intestinal lining':'enterocyte','brain cells':'cell',cells:'cell',
   body: 'body', intestine: 'gut', gut: 'gut', brain: 'brain', liver: 'liver', blood: 'blood',
-  circulation: 'blood', 'blood vessels': 'blood', 'blood flow': 'blood',
+  bloodstream:'blood', circulation: 'blood', 'blood vessels': 'blood', 'blood flow': 'blood',
   'electron micrograph':'micrograph', 'electron microscopy':'micrograph', em:'micrograph', 'tissue section':'micrograph',
   'a synapse':'synapse', 'synaptic contact':'synapse', 'synaptic cleft':'synapse', 'cortical synapse':'synapse', neuron:'cell',
   'adenosine bound':'adenosine', 'caffeine bound':'receptor', 'caffeine receptor':'receptor',
@@ -88,6 +89,8 @@ export function reply(player: Player, raw: string, now: number): string {
     player.clock.speed(rate, now)
     return 'Film speed is ' + rate + '×. Press Play to continue.'
   }
+  const tracking=followRequest(event,text)
+  if(tracking)return follow(player,tracking,now,tracking.destination?directedView(player,tracking.destination):undefined)
   const response=sampleAnswer(player,text,now)??inspectAtoms(player,text)
   if(response)return response
   const state=event.depiction?.sample(frame)

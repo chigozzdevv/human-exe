@@ -1,7 +1,7 @@
 import { comparison,isolated,sampleKey,volumeSampler } from '../simulation/molecular/solution.ts'
 import type { Experience } from '#events'
 import type { Readings } from '#simulation'
-import type { Bookmark, Plan, Playback, Snapshot } from './types.ts'
+import type { Bookmark, Plan, Playback, Snapshot, Tracking } from './types.ts'
 import { replayRange } from './replay.ts'
 import { persistence } from './snapshot.ts'
 import { transport } from './clock.ts'
@@ -103,6 +103,23 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
     clock.speed(rate)
     play(now)
   }
+  function follow(now:number,options:{chapter?:string,tracking?:Tracking,rate?:number,restart?:boolean}={}){
+    const {chapter,rate=clock.rate,tracking='through',restart=false}=options
+    if(![.5,1,2].includes(rate))throw RangeError('Invalid follow speed')
+    const range=chapter?replayRange(event,cut,chapter,state.body,tracking):undefined
+    if(chapter&&!range)return 'missing'
+    const at=restart?0:clock.film
+    if(at>=(range?.end??cut.seconds))return 'past'
+    bookmark()
+    state.clip=chapter&&range?Object.freeze({chapter,end:range.end,tracking}):null
+    state.view=null
+    state.pose=neutral
+    state.chart=false
+    clock.seek(at)
+    clock.speed(rate)
+    play(now)
+    return 'playing'
+  }
   function sample(key:string,single=false,deposit?:string) {
     const chapter=(single?'solute-':'sample-')+key
     if(deposit!==undefined&&!comparison(chapter,deposit,event.specimens))throw RangeError('Mismatched molecular comparison')
@@ -161,7 +178,7 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
     })
   }
   return {
-    event, cut, clock, current, step, bookmark, restore, seek, jump, play, replay,
+    event, cut, clock, current, step, bookmark, restore, seek, jump, play, replay, follow,
     inspect, compare, reference, signal, orbit, sampler, sample,
     snapshot() { return storage.save({ ...state, film: clock.film, rate: clock.rate }, mark) },
     get marked() { return mark != null },

@@ -18,8 +18,7 @@ test('all 117 events resolve by ID and alias with a body experience for each run
   assert.equal(library.size, 117)
   let runs=0,fields=0
   for (const [id, e] of library) {
-    const terms = new Set([id, ...e.aliases])
-    if (id !== 'coffee') terms.add(e.name)
+    const terms = new Set([id,e.name,...e.aliases])
     for (const term of terms) {
       const result = interpret(term, 'female')
       assert.equal(result.plan?.event ?? result.entry?.id, id, term)

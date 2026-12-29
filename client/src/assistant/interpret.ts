@@ -15,7 +15,8 @@ function tourPlan(raw: string, body: Body, selected?: ReturnType<typeof directed
   const request = text.replace(prefix, '')
   const drink = request.match(intake)
   const tour = selected ?? (drink && tourFor(drink[2]))
-  const alias=drink && tour && [...tour.aliases].sort((a,b)=>b.length-a.length)
+  const label=tour&&library.get(tour.id)?.name
+  const alias=drink && tour && [...tour.aliases,...label?[normalize(label)]:[]].sort((a,b)=>b.length-a.length)
     .find(term=>drink[2]===term||drink[2].startsWith(term+' '))
   if (!tour || !drink || !alias) return { error: 'Use one event name or alias. Combinations, custom routes and unsupported outcomes require an edit.' }
   if (drink[1] && alias !== tour.substance)
@@ -67,7 +68,11 @@ const actions:Record<string,string>={drinking:'drink',eating:'eat',taking:'take'
 export function interpret(raw: string, body: string, selection?: number): Interpretation {
   if (typeof raw !== 'string' || raw.length > 480 || (body !== 'female' && body !== 'male'))
     return { error: 'Choose a body and describe one event in up to 480 characters.' }
-  const text = normalize(raw)
+  const command=normalize(raw)
+  const text=/^(?:please )?(?:follow|track|trace) /.test(command)?
+    command.replace(/^(please )?trace /,'$1follow ')
+      .replace(/ (?:all the way )?through (?:the |my )?(?:whole |human )?body(?= |$)/,'')
+      .replace(/ from (?:the )?start to (?:the )?finish(?= |$)/,''):command
   const base = text.replace(lead, '')
   const duration = base.match(/ (?:in|into|over) (\d+) *(?:s|secs?|seconds?)$/)
   const request = duration ? base.slice(0, duration.index) : base
@@ -78,11 +83,11 @@ export function interpret(raw: string, body: string, selection?: number): Interp
   const accepts = !names.has(name)&&Object.hasOwn(verbs,verb)&&verbs[verb]
   const term = accepts ? name.slice(action.length + 1).replace(/^(a|an|the|my) /, '') : name
   const matches = names.get(term)
-  if (!matches) return tourPlan(raw, body)
+  if (!matches) return tourPlan(text, body)
   if (matches.size !== 1) return { error: 'Several events match. Use one full event name.' }
   const [entry] = matches
   const definition = find(entry.id)
-  if (definition.kind === 'directed') return tourPlan(raw, body, directed(entry.id))
+  if (definition.kind === 'directed') return tourPlan(text, body, directed(entry.id))
   const options = definition.kind === 'recorded' ? definition : null
   if (accepts && (!accepts(entry) ||
       (verb.startsWith('drink') && entry.category !== 'Drinks' && !options?.drinkable && !options?.portions)))
