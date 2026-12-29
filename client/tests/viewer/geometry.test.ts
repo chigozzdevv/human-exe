@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { basename } from 'node:path'
 import { Frustum, Matrix4, MeshBasicMaterial, OrthographicCamera, Raycaster, Vector2 } from 'three'
@@ -14,29 +14,36 @@ import { planFor } from '#assistant'
 
 const coffee = directed('coffee')
 
-const html = readFileSync('index.html', 'utf8')
-const bytes = (id: string) => html.split('id="mesh-' + id + '">')[1].split('</script>')[0]
+const bytes = (id: string) => readFileSync('dist/models/' + id + '.' + assets[id].sha256 + '.bin')
 const models = new Map<string, MeshGroup<MeshBasicMaterial>>()
 
-test('offline entry has embedded fonts, executable and notices with no external runtime resources', () => {
-  const resources=html.match(/<(?:script|link|img|source|iframe|video|audio)\b[^>]*\s(?:src|href|srcset)\s*=[^>]*>/gi)??[]
-  assert.equal(resources.length,1)
-  assert.match(resources[0],/^<link rel="icon" type="image\/svg\+xml" href="data:image\/svg\+xml,[^"]+">$/)
-  assert.equal(/url\(\s*['"]?(?:https?:)?\/\//i.test(html),false)
-  assert.equal(html.match(/data:font\/woff2/g)?.length, 2)
+test('the web entry loads local scripts, styles and fonts and includes the license notices', () => {
+  const html = readFileSync('dist/index.html', 'utf8')
+  assert.doesNotMatch(html, /application\/octet-stream|(?:src|href)="(?:https?:)?\/\//i)
   assert.match(html, /three.js authors/)
   assert.match(html, /SIL OPEN FONT LICENSE/i)
-  assert.equal(html.match(/id="mesh-/g)?.length, sources.length)
+  const links = Array.from(html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g), m => m[1])
+  assert.ok(links.some(path => path.endsWith('.js')))
+  assert.ok(links.some(path => path.endsWith('.css')))
+  for (const path of links) assert.ok(statSync('dist' + path).size > 0, path)
+  const css = links.filter(path => path.endsWith('.css')).map(path => readFileSync('dist' + path, 'utf8')).join('\n')
+  assert.doesNotMatch(css, /url\(\s*['"]?(?:https?:)?\/\//i)
+  const fonts = readdirSync('dist/assets').filter(path => path.endsWith('.woff2'))
+  assert.equal(fonts.length, 2)
+  for (const font of fonts) assert.ok(css.includes(font))
+  assert.deepEqual(Object.keys(assets).sort(), sources.map(s => basename(s.file, '.glb')).sort())
 })
 
 for (const source of sources) {
   const id = basename(source.file, '.glb')
-  test(id + ' loads from final HTML and agrees with archived GLB vertices and faces', async () => {
+  test(id + ' loads from the release and agrees with archived GLB vertices and faces', async () => {
     const file = readFileSync('../' + source.file)
     assert.equal(createHash('sha256').update(file).digest('hex'), source.geometrySha256)
     const end = file.readUInt32LE(12) + 20
     const gltf: GeometryFile = JSON.parse(file.toString('utf8', 20, end))
-    const layers = await unpack(id, bytes(id))
+    const packed = bytes(id)
+    assert.equal(createHash('sha256').update(packed).digest('hex'), assets[id].sha256)
+    const layers = await unpack(id, packed)
     const group = assemble(layers, () => new MeshBasicMaterial())
     models.set(id, group)
     const names = new Set<string>()
@@ -115,5 +122,5 @@ test('both references and all four scales are in frame at landscape and portrait
 
 test('broken payloads fail explicitly', async () => {
   await assert.rejects(() => unpack('male', bytes('female')))
-  await assert.rejects(() => unpack('male', ''))
+  await assert.rejects(() => unpack('male', new Uint8Array()))
 })

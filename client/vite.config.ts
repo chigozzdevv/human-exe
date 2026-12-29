@@ -16,27 +16,18 @@ const playbackFiles = ['events', 'recordings', 'transport', 'parameters']
 
 export default defineConfig({
   root: 'src',
-  base: './',
   publicDir: '../public',
   plugins: [react(), tailwindcss(), {
     name: 'human-credits',
-    configureServer(server) {
-      if (!process.env.HUMAN_API) server.middlewares.use('/api/config', (_, res) => {
-        res.setHeader('Content-Type', 'application/json')
-        res.end(JSON.stringify({ assistant: false, assets: null, sync: false }))
-      })
-    },
     transformIndexHtml: html => html.replace('</body>', () =>
       '<script id="licenses" type="text/plain">' + licenses.replaceAll('</script', '<\\/script') + '</script></body>'),
   }],
   build: {
-    target: 'es2022', outDir: '../dist', emptyOutDir: true, modulePreload: false,
-    assetsInlineLimit: 100_000, cssCodeSplit: false,
-    rolldownOptions: { output: { codeSplitting: false } },
+    target: 'es2022', outDir: '../dist', emptyOutDir: true,
   },
   server: {
     host: '127.0.0.1', port: 5173, strictPort: true,
     fs: { allow: [resolve('.'), ...playbackFiles, resolve('../studio/assets/atlas/catalog.json')] },
-    proxy: process.env.HUMAN_API ? { '/api': process.env.HUMAN_API } : undefined,
+    proxy: { '/api': process.env.HUMAN_API || 'http://127.0.0.1:8787' },
   },
 })

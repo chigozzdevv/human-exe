@@ -252,7 +252,8 @@ Human.exe/
 │   │   ├── tract.ts
 │   │   ├── urinary.ts
 │   │   ├── verify.ts
-│   │   └── volume.ts
+│   │   ├── volume.ts
+│   │   └── webkit.ts
 │   ├── src/
 │   │   ├── assistant/
 │   │   │   ├── balance.ts
@@ -1609,5 +1610,5 @@ A run is a selectable protocol or preparation. The definition and input columns 
 
 - The client registers event IDs and validates playback choices in [catalog.ts](client/src/player/catalog.ts). The [event resolver](client/src/player/events.ts) selects a run. The [intent catalogue](client/scripts/intents.ts) exports available actions and per-body routes to `dist/intents.json`. The [server](server/src/assistant/catalog.rs) checks its event IDs against the [server build](server/build.rs).
 - [Body landmarks](client/src/viewer/atlas/assets.ts) and the [vessel graph](client/src/viewer/flow/routes.ts) apply to every event on the selected reference. [The Rust engine](engine/src/lib.rs) computes state independently of the camera.
-- The [asset preparation script](client/scripts/prepare.ts) creates `client/assets/` manifests, WebAssembly and compressed geometry plus versioned files in `client/public/models/`. The [production build](client/scripts/build.ts) creates `client/dist/` and the standalone `client/index.html`. Cargo uses `target/`. These paths are reproducible outputs.
+- The [asset preparation script](client/scripts/prepare.ts) creates `client/assets/` manifests, WebAssembly and compressed geometry plus versioned files in `client/public/models/`. The [production build](client/scripts/build.ts) writes the web app and release manifest to `client/dist/`. Cargo uses `target/`. These paths are reproducible outputs.
 - [Regenerate the project tree and event indexes](client/scripts/catalog.ts) from `client/` with `npm run catalog -- --write`. Run `npm run catalog` to check them without writing.

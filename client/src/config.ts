@@ -1,14 +1,14 @@
 type Config = { assets: string | null, assistant: boolean, sync: boolean }
-const offline: Config = { assets: null, assistant: false, sync: false }
+const unavailable: Config = { assets: null, assistant: false, sync: false }
 export async function configure(): Promise<Config> {
-  if (!globalThis.location || location.protocol === 'file:') return offline
+  if (!globalThis.location) return unavailable
   try {
     const response = await fetch('/api/config', { signal: AbortSignal.timeout(2000) })
-    if (!response.ok) return offline
+    if (!response.ok) return unavailable
     const value = await response.json()
     const assets = typeof value.assets === 'string' && value.assets.startsWith('https://') ? value.assets.replace(/\/+$/, '') : null
     return { assets, assistant: value.assistant === true, sync: value.sync === true }
-  } catch { return offline }
+  } catch { return unavailable }
 }
 export const config = configure()
 

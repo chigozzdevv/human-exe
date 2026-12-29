@@ -288,10 +288,6 @@ async function frames() {
     report(await window.webkit.messageHandlers.frame!.postMessage(key))
   }
   assert(!el('scene').hidden,'Frame test requires WebGL 2')
-  if(window.referenceMale){
-    document.querySelectorAll<HTMLButtonElement>('.body-picker button')[1].click()
-    await next()
-  }
   await capture('body')
   for (const [organ,target] of [['Heart','heart'],['Stomach','stomach'],['Small intestine','small_intestine']]) {
     set('prompt',organ)
@@ -326,11 +322,6 @@ async function settleInspection(key:string,time:string){
 async function checkMolecules(){
   let runs=0,isolated=0
   assert(!el('scene').hidden,'Molecular verification requires WebGL')
-  if(window.referenceMale){
-    document.querySelectorAll<HTMLButtonElement>('.body-picker button')[1].click()
-    await next()
-    await ready()
-  }
   const body=window.referenceMale?'male':'female'
   for(const id of eventIds){
     for(let i=0;i<preparations[id];i++){
@@ -402,6 +393,12 @@ async function verify() {
   assert(document.querySelectorAll('.zoom button').length === (el('scene').hidden ? 0 : 2), 'Zoom controls')
   assert(!document.querySelector('#finder, #matches, .prompt-field button[type="button"]'), 'Event menu should be absent')
   checkPicker()
+  const picker = document.querySelectorAll<HTMLButtonElement>('.body-picker button')
+  const selected = window.referenceMale ? 1 : 0
+  if (selected) {
+    picker[selected].click()
+    await next()
+  }
   assert(!document.querySelector('#app-menu')?.textContent?.includes('Inspect body'), 'Duplicate body control')
   assert(el('sources').textContent === 'Credits', 'Credits menu item')
   el('sources').click()
@@ -417,18 +414,17 @@ async function verify() {
   if(gpu) {
     checkLumen()
     report('Verified vessel depth, channel isolation, attenuation, containment, foreground focus, scale transitions and red cell coverage')
-    const picker=document.querySelectorAll<HTMLButtonElement>('.body-picker button')
     set('prompt','Exercise in 10 seconds')
     await next()
     await wait(350)
     assert(!document.querySelector('#choose .load, #seek'),'Preparing a prompt must leave exploration active')
-    for(const n of [1,0,1,0]) {
+    for(const n of [1-selected,selected,1-selected,selected]) {
       picker[n].click()
       await next()
     }
     set('prompt','')
     await ready()
-    assert(picker[0].getAttribute('aria-pressed')==='true','Body changed after a delayed load')
+    assert(picker[selected].getAttribute('aria-pressed')==='true','Body changed after a delayed load')
   }
   await correction()
   set('prompt','')
@@ -464,7 +460,8 @@ async function verify() {
       set('seek', 15)
       await next()
       assert(el('readings').hidden === false, id + ' did not start')
-      assert(window.humanSync?.load()?.plan.event === id, 'saved event ' + id)
+      const saved = window.humanSync?.load()?.plan
+      assert(saved?.event === id && saved.body === (window.referenceMale ? 'male' : 'female'), 'saved event and body for ' + id)
       const time = el('time').textContent
       for (const item of el('signal').options) {
         set('signal', item.value, 'change')
@@ -474,6 +471,7 @@ async function verify() {
       }
       if(gpu)checkGraphics(id+' option '+(i+1))
       runs++
+      if (runs % 20 === 0) report('Checked ' + runs + ' runs through ' + id)
     }
   }
   assert(runs===146,'All 146 runs')

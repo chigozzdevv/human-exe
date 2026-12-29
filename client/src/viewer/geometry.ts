@@ -28,10 +28,18 @@ export function decode(text: string): Uint8Array<ArrayBuffer> {
   return bytes
 }
 
-export async function unpack(id: string, encoded?: string) {
-  const packed = encoded === undefined ? await loadPack(id, geometryPacks[id].sha256, (await config).assets) : decode(encoded)
+export async function loadGeometry(id: string, signal?: AbortSignal) {
+  const packed = await loadPack(id, geometryPacks[id].sha256, (await config).assets, signal)
+  return unpack(id, packed)
+}
+
+export function inflate(packed: Uint8Array<ArrayBuffer>) {
   const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
-  const buffer = await new Response(stream).arrayBuffer()
+  return new Response(stream).arrayBuffer()
+}
+
+export async function unpack(id: string, packed: Uint8Array<ArrayBuffer>) {
+  const buffer = await inflate(packed)
   const { bytes, layers } = geometryPacks[id]
   if (buffer.byteLength !== bytes) throw Error('Incomplete geometry for ' + id)
   return layers.map(layer => {

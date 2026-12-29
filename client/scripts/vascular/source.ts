@@ -23,7 +23,7 @@ export async function load(id: string, packed=false, split=packed) {
       if (m instanceof Mesh) parts.set(m.name === 'skin_1' ? 'skin' : m.name, m)
     })
   } else {
-    const data = readFileSync('assets/' + id + '.bin.gz').toString('base64')
+    const data = readFileSync('assets/' + id + '.bin.gz')
     const model = assemble(await unpack(id, data), () => new MeshBasicMaterial())
     for (const mesh of model.children) parts.set(mesh.name, mesh)
   }

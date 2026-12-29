@@ -3,7 +3,7 @@ import type { Experience, Subject, Lens } from '#events'
 import type { Frame, Pose } from '#player'
 import type { MeshGroup } from './geometry.ts'
 import { Scene, OrthographicCamera, WebGLRenderer, Raycaster, Vector2, Box3 } from 'three'
-import { unpack, assemble } from './geometry.ts'
+import { loadGeometry, assemble } from './geometry.ts'
 import { orient, scaleBar } from './camera.ts'
 import { connect, type VascularModel } from './flow/routes.ts'
 import { streams } from './flow/streams.ts'
@@ -40,8 +40,7 @@ export function createStage(canvas: HTMLCanvasElement, changed: () => void) {
   function load(id: string): Asset {
     const cached = cache.get(id)
     if (cached) return cached
-    const source = document.getElementById('mesh-' + id)
-    const ready = unpack(id, source?.textContent ?? undefined)
+    const ready = loadGeometry(id)
       .then(parts => {
         if(disposed)return
         const group = assemble(parts,material)

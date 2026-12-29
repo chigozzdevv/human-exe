@@ -17,7 +17,7 @@ import { abdominalWall } from '../arbor/attachment.ts'
 import { epigastricBeds } from '../arbor/epigastric.ts'
 import { unpack } from '../gut/format.ts'
 import { bowelVolume, storage } from '../gut/storage.ts'
-import { decode } from '../geometry.ts'
+import { inflate } from '../geometry.ts'
 import { pigment, structures, type Scale } from './catalog.ts'
 import { pelvicBounds } from '../pelvis/fit.ts'
 import { nerveBounds } from '../neural/paths.ts'
@@ -31,12 +31,9 @@ const packs: Record<string,AtlasFile> = {...manifest,...interiors}
 const geometry=new WeakMap<Anatomy,Uint8Array[]>()
 export async function packBuffer(id: string, signal?:AbortSignal, overview?:Anatomy) {
   signal?.throwIfAborted()
-  const detail=Object.hasOwn(interiors,id)
-  const pack=packs[id]
-  const data = document.getElementById((detail?'interior-':'atlas-') + id)?.textContent
-  const packed = data ? decode(data) : await loadPack(id, pack.sha256, (await config).assets, signal)
-  const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
-  const buffer = await new Response(stream).arrayBuffer()
+  const pack = packs[id]
+  const packed = await loadPack(id, pack.sha256, (await config).assets, signal)
+  const buffer = await inflate(packed)
   signal?.throwIfAborted()
   return restore(buffer,pack,overview&&geometry.get(overview))
 }
@@ -53,7 +50,7 @@ export async function loadAtlas(id:string,overview?:Anatomy,signal?:AbortSignal)
     throw error
   })
   const [data,scaffold,cortex]=await Promise.all([packBuffer(id,signal,overview),body ? shared : undefined,
-    id==='cortical'?specimen(packBuffer('neuropil'),key=>document.getElementById('mesh-'+key)?.textContent??undefined,packBuffer('cortex')):undefined])
+    id==='cortical'?specimen(packBuffer('neuropil',signal),packBuffer('cortex',signal),signal):undefined])
   try {
     const reuse=id.startsWith('overview-')?packs[id.replace('overview-','anatomy-')].shared:undefined
     const ranges=reuse&&retain(data,reuse)

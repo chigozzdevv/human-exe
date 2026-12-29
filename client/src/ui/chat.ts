@@ -90,10 +90,6 @@ export function useChat(active: boolean) {
 
   async function submit() {
     if (!active || pending.current || spans.length || !prompt.trim()) return
-    if (location.protocol === 'file:') {
-      respond('Open Human.exe through the local server to use chat.')
-      return
-    }
     const request = new AbortController()
     pending.current = request
     const { mode, exploring } = state()

@@ -416,7 +416,7 @@ An event describes what enters or changes. The anatomy describes where it can ha
 | [Studio](studio/) | Editable art, reference geometry, motion captures, fitted anatomy and the processing record for the 3D assets. |
 | [Engine](engine/src/) | Shared Rust calculations compiled for the browser and native checks. |
 | [Tools](tools/src/) | Reproducible conversions and independent comparisons that can run without a browser. |
-| [Client](client/src/) | React and TypeScript, Zustand, Tailwind CSS, Three.js, the player and structured command handling. Vite builds the hosted and offline versions. |
+| [Client](client/src/) | React and TypeScript, Zustand, Tailwind CSS, Three.js, the player and structured command handling. Vite builds the web client served by Axum. |
 | [Server](server/src/) | Rust and Axum for hosting, releases, storage, optional pairing and constrained inference. |
 
 ### From a request to a frame
@@ -442,9 +442,9 @@ The [stage](client/src/ui/stage.tsx) can prepare a validated plan while the view
 
 The [atlas builder](client/scripts/columns.ts) rearranges geometry for lossless compression. A detailed body can reuse byte-identical geometry from its own overview. The [decoder](client/src/viewer/atlas/restore.ts) restores the original buffers before rendering. [Downloads](client/src/config.ts) share a bounded queue and time out on inactivity, allowing a slow transfer to continue while bytes arrive.
 
-The hosted build can fetch versioned geometry from Cloudflare R2. It verifies the expected digest before decoding a pack and can retry the matching local copy. The offline build embeds the assets and WebAssembly. A failed anatomy load must leave an explanation and a way back. Measurements remain useful when 3D is unavailable.
+The client loads versioned geometry from Axum or Cloudflare R2. It verifies the expected digest before decoding each pack. If a remote download fails, it retries the same version through Axum. A failed anatomy load must leave an explanation and a way back. Measurements remain useful when 3D is unavailable.
 
-Pairing is optional. The browser keeps a local checkpoint. Paired devices read and conditionally update a MongoDB record through Axum. A revision conflict requires an explicit choice of which copy to keep. Credentials stay out of the checkpoint. Chat requires the server and a configured Boundless account. The standalone build keeps the anatomy and local controls available without a chat connection. Navigation and time controls remain local. See [hosting and session behavior](readme.md#hosted-configuration) for the data sent, deployment requirements and rollback procedure.
+Pairing is optional. The browser keeps a local checkpoint. Paired devices read and conditionally update a MongoDB record through Axum. A revision conflict requires an explicit choice of which copy to keep. Credentials stay out of the checkpoint. Chat requires the server and a configured Boundless account. The browser handles navigation and time controls even if chat loses its connection. See [hosting and session behavior](readme.md#hosted-configuration) for the data sent, deployment requirements and rollback procedure.
 
 <a id="research"></a>
 
@@ -760,12 +760,12 @@ The [director](client/src/player/) may change the screen time spent on a process
 | Quantities | Test units, non-negative amounts, balance, known zeros, missing data, source clocks and valid comparison intervals. Check duration, peak, integrated exposure and recovery where available. Record model disagreement separately from numerical tolerance. |
 | Anatomy | Rebuild both detail levels. Check attachments, direction, laterality, shared openings, tissue clearance, volume and motion across the supported range. Review reconstructed joins and local specimen placement with an anatomist. |
 | Interaction | Play by keyboard, touch and pointer. Check focus, reduced motion, text alternatives, resizing, close inspection and cancellation. Ask about a measured quantity, an illustrative cue and an unavailable result. |
-| Failure recovery | Exercise a missing asset, interrupted request, absent graphics context, offline replay and an incompatible save. Preserve available readings and local interaction. Verify recovery without silently switching runs. |
+| Failure recovery | Exercise a missing asset, interrupted request, absent graphics context, interrupted sync and an incompatible save. Preserve available readings and local interaction. Verify recovery without silently switching runs. |
 | Performance | Measure first usable view, seek latency, high-detail transfer, frame time and memory on named hardware. The target 95th-percentile frame times are 16.7 ms on desktop and 33.3 ms on a mid-range phone. A narrow desktop viewport is a layout check. Physical phones require separate measurements. |
 | Publication | Verify source versions, modifications, attribution, redistribution rights and interpretation. Have new viewers identify the entry into blood, the site of conversion and how to return to each without instructions. Confirm these tasks on the intended devices. |
 | Release and recovery | Build the client, WebAssembly and manifests together. Verify hashes and staged assets before activation. Exercise a previous release and restore the selected one. Keep private service credentials on the server. |
 
-[Build and verification commands](readme.md) cover local reproducibility. The [browser harness](client/scripts/browser.ts) exercises the running product. A local result cannot certify production storage, service configuration, third-party permissions, clinical validity or usability with new viewers.
+[Build and verification commands](readme.md) cover local reproducibility. The [WebKit check](client/scripts/webkit.ts) exercises the production build with [scripted interactions](client/scripts/browser.ts). A local result cannot certify production storage, service configuration, third-party permissions, clinical validity or usability with new viewers.
 
 <a id="systems-plan"></a>
 
@@ -3322,7 +3322,7 @@ After installing the app dependencies, run `npm run verify` in `client/` to repl
 | digestion.glb | Separate reference | Blender import, no registration | 3 organs, 4,248 triangles | Pass |
 | GLB compatibility | Baked transforms and uncompressed geometry | Blender and Three.js GLTFLoader, studio/exports/manifest.json | All 8 opened, identity transforms, uint32 indices, float32 positions | Pass |
 | Real inputs | Archived source rows | SHA-256 vs data/sources/pulse/inputs.json and heart-cycle.csv, numeric comparison to data/recordings/activities/breathing.json, data/recordings/responses/cough.json and data/recordings/activities/exercise.json | 4 Pulse runs match, including signed flows. 201 left-heart rows match the component run | Pass |
-| Browser packs | Preserve geometry and morphs | Decompress client/assets/*.bin.gz and compare values to GLBs | 8 packs, 13 layers per body, body, lungs and heart carry deltas. Maximum rounding error ≤0.5 quantization step | Pass |
+| Browser packs | Preserve geometry and morphs | Decompress versioned files in client/dist/models/ and compare values to GLBs | 8 packs, 13 layers per body, body, lungs and heart carry deltas. Maximum rounding error ≤0.5 quantization step | Pass |
 | File naming | Lowercase kebab-case | Review studio paths | All names pass | Pass |
 
 #### Reverse seek in Three.js

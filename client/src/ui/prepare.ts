@@ -1,4 +1,4 @@
-import Solver from '../simulation/worker.ts?worker&inline'
+import Solver from '../simulation/worker.ts?worker'
 import { resolve,workloads } from '#events'
 import { session,type Plan,type Player,type Snapshot } from '#player'
 import { cached, remember, type SolverInput } from '../simulation/kinetics.ts'

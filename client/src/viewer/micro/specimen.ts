@@ -4,14 +4,14 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { micrographs } from './micrograph.ts'
 import { scan } from '../flow/scan.ts'
 import { tissuePath } from '../flow/cortex.ts'
-import { unpack } from '../geometry.ts'
+import { loadGeometry } from '../geometry.ts'
 
 type Contact={id:string,kind:number,pre:number[],post:number[]}
 export type Specimen=Awaited<ReturnType<typeof specimen>>
 
-export async function specimen(tissue:ArrayBuffer|Promise<ArrayBuffer>,encoded:(id:string)=>string|undefined,field?:ArrayBuffer|Promise<ArrayBuffer>){
+export async function specimen(tissue:ArrayBuffer|Promise<ArrayBuffer>,field?:ArrayBuffer|Promise<ArrayBuffer>,signal?:AbortSignal){
   async function cell(id:string) {
-    const [{geometry,scale}]=await unpack(id,encoded(id))
+    const [{geometry,scale}]=await loadGeometry(id,signal)
     const input=geometry.attributes.position.array
     const positions=new Float32Array(input.length)
     for(let i=0;i<input.length;i++)positions[i]=input[i]*scale*100

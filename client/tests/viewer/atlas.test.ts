@@ -18,7 +18,6 @@ import { destination } from '../../src/viewer/atlas/request.ts'
 import { goBack, inspect, level, overview, selectSystem, setView, view, visit } from '../../src/viewer/atlas/state.ts'
 import source from '../../../studio/assets/atlas/manifest.json' with { type: 'json' }
 
-const html = readFileSync('index.html', 'utf8')
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
 
 function decode(payload:Buffer,record:AtlasFile,overview?:Uint8Array[]){
@@ -38,37 +37,28 @@ test('reconstruction rejects truncated and overlapping geometry ranges',()=>{
   assert.throws(()=>restore(buffer,{bytes:128,shared:[[4,16,64]],columns:[[0,8,1,4]]},[parts[0]]),/Overlapping/)
 })
 
-test('embedded interior assets match the source inventory and the hosted, integrity-checked files',()=>{
+test('published interior packs match the source inventory and prepared geometry',()=>{
   assert.deepEqual(Object.keys(interiors).sort(),Object.keys(details).sort())
-  assert.equal(html.match(/id="interior-/g)?.length,Object.keys(details).length)
   for(const [id,record]of Object.entries(interiors)){
     const ext=id==='tract'?'vtk':id==='kidney'||id==='cortex'?'vol':'glb'
     const source=readFileSync('../studio/assets/interiors/'+id+'.'+ext)
     assert.equal(sha(source),details[id as keyof typeof details])
-    const entry='id="interior-'+id+'">'
-    const start=html.indexOf(entry)
-    assert.ok(start>0)
-    const packed=Buffer.from(html.slice(start+entry.length,html.indexOf('</script>',start)),'base64')
+    const packed=readFileSync('dist/models/'+id+'.'+record.sha256+'.bin')
     const restored=decode(packed,record)
     assert.ok(restored.equals(gunzipSync(readFileSync('assets/'+id+'.bin.gz'))),id)
-    const hosted=readFileSync('dist/models/'+id+'.'+record.sha256+'.bin')
-    assert.ok(packed.equals(hosted))
   }
 })
 
-test('the six embedded atlas packs decode to the credited sources and published objects', async () => {
+test('the six published atlas packs decode to the registered source geometry', async () => {
   assert.equal(Object.keys(source).length, 6)
-  assert.equal(html.match(/id="atlas-/g)?.length, 6)
+  assert.deepEqual(Object.keys(atlas).sort(), Object.keys(source).sort())
   const glomerulus=readFileSync('../studio/assets/interiors/glomerulus.glb')
   assert.equal(sha(glomerulus),details.glomerulus)
   const renal=await corpuscle(glomerulus)
   const triangles = new Map<string, number>()
   for (const [id, hash] of Object.entries(source)) {
-    const start = 'id="atlas-' + id + '">'
-    const position = html.indexOf(start)
-    assert.ok(position > 0)
-    const bytes = Buffer.from(html.slice(position + start.length, html.indexOf('</script>', position)), 'base64')
     const record:AtlasFile=atlas[id as keyof typeof atlas]
+    const bytes=readFileSync('dist/models/'+id+'.'+record.sha256+'.bin')
     const overview=id.replace('anatomy-','overview-') as keyof typeof atlas
     const base=atlas[overview]
     const shared=record.shared&&retain(Uint8Array.from(decode(readFileSync('dist/models/'+overview+'.'+base.sha256+'.bin'),base)).buffer,record.shared)
@@ -81,7 +71,6 @@ test('the six embedded atlas packs decode to the credited sources and published 
     assert.equal(sha(input), hash)
     const registered = id==='brain' ? await packCortex(input) : /^(overview|anatomy)-/.test(id) ? aligned(input,id,hash,{renal}) : input
     assert.equal(sha(raw), sha(registered))
-    assert.ok(readFileSync('dist/models/' + id + '.' + sha(bytes) + '.bin').equals(bytes))
     const model = await prepare(Uint8Array.from(raw).buffer, id)
     const keys = structures(id.endsWith('female') ? 'female' : 'male', model.scale)
     assert.deepEqual(new Set(model.parts.keys()), new Set(keys.map(k => k.key)))

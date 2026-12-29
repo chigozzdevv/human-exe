@@ -11,7 +11,6 @@ coverage/
 .vite/
 *.tsbuildinfo
 /target/
-/client/index.html
 /client/assets/
 /client/dist/
 /client/public/models/

@@ -46,7 +46,7 @@ test('registered landmarks fall within the matching atlas and playback organ bou
     const model = await prepare(Uint8Array.from(raw).buffer,id)
     check(model.vessels!,model.bounds,atlas)
     model.dispose()
-    const data = readFileSync('assets/'+body+'.bin.gz').toString('base64')
+    const data = readFileSync('assets/'+body+'.bin.gz')
     const meshes = assemble(await unpack(body,data),()=>new MeshBasicMaterial())
     const bounds = new Map(meshes.children.map(m=>[m.name,new Box3().setFromObject(m)]))
     const network = connect(body,new Map(meshes.children.map(m=>[m.name,m])))

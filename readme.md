@@ -19,8 +19,6 @@ npm run serve
 
 Open [Human.exe](http://127.0.0.1:8787/). Axum loads the app from `client/dist/` and sends chat requests to Boundless. Rebuild and restart after changing event definitions, available actions or anatomy.
 
-The build also creates a standalone [client/index.html](client/index.html) with embedded models, fonts, event data and WebAssembly. Double-click it to explore anatomy offline or resume a checkpoint saved in that browser for that file. To start a run by text or ask questions, use the server link above.
-
 ## Try it
 
 Choose **Female** or **Male**. Enter the following request and press Enter or the paper plane.
@@ -61,8 +59,8 @@ Run the following commands in `client/`. The MongoDB integration suite requires 
 
 | Command in `client/` | Result |
 |---|---|
-| `npm run dev` | Run Vite on `http://127.0.0.1:5173`. Rebuild after changing the Rust engine or source geometry. |
-| `npm run build` | Compile the engine to WebAssembly, verify and pack the models, build `dist/`, and assemble the standalone `index.html`. |
+| `npm run dev` | Run Vite on `http://127.0.0.1:5173` and forward API requests to Axum. Rebuild after changing the Rust engine or source geometry. |
+| `npm run build` | Compile the engine to WebAssembly, verify the models and create the web release in `dist/`. |
 | `npm run serve` | Run Axum on `http://127.0.0.1:8787` with the site from `dist/`. |
 | `npm run typecheck` | Check strict TypeScript, React components, build scripts and tests. |
 | `npm run molecules -- /path/to/structures` | Regenerate the [molecular library](data/parameters/molecular/) from the pinned source cache. Add `--fetch` after the directory to fetch missing source files. The built library is included in the project. |
@@ -74,9 +72,9 @@ Run the following commands in `client/`. The MongoDB integration suite requires 
 | `npm run check` | Build and run the client, catalog, anatomical, sync and Rust verification suites. |
 | `npm run bench` | Measure seeking and asset decoding after a build. |
 
-On macOS, `swift scripts/browser.swift` opens an isolated WebKit window and exercises the built app. The browser checks supply structured assistant responses locally, so they do not consume inference credits. Use `--frames` for visual checks. Add `--male` and `--phone` to inspect the other reference in a narrow viewport. A resized browser covers layout only. Repeat on physical phones before setting a mobile performance claim.
+On macOS, run `npm run test:browser` after building. It serves `dist/` on a temporary local port and opens an isolated WebKit window. The test supplies structured assistant responses locally, so it consumes no inference credits. Use `npm run test:browser -- --frames` for visual checks. Add `--male` and `--phone` to inspect the other reference in a narrow viewport. A resized browser covers layout only. Repeat on physical phones before setting a mobile performance claim.
 
-Run `swift scripts/browser.swift --molecules` for inspection, explanation, return and replay across every preparation. Use `swift scripts/browser.swift --molecules --male --phone` for the male reference at a narrow width. The check waits for the camera to settle and verifies that an inspection leaves the clock unchanged. It isolates the ligand where the selected view includes resolved atoms and checks that an unavailable selection leaves the view intact.
+Run `npm run test:browser -- --molecules` for inspection, explanation, return and replay across every preparation. Use `npm run test:browser -- --molecules --male --phone` for the male reference at a narrow width. The check waits for the camera to settle and verifies that an inspection leaves the clock unchanged. It isolates the ligand where the selected view includes resolved atoms and checks that an unavailable selection leaves the view intact.
 
 ### Adding an event
 
@@ -86,7 +84,9 @@ The [molecular tests](client/tests/player/molecular.test.ts) check time, sources
 
 ## Hosted configuration
 
-Axum reads the process environment. The root `.env.example` lists the variables. The `npm run serve` launcher also reads `BOUNDLESS_API_KEY` and `BOUNDLESS_MODEL` from the root `.env` if the process environment does not define them. Supply other variables through the shell or process manager. Keep credentials out of the client and source control. When developing against Axum, start the service with `HUMAN_APP_ORIGIN=http://127.0.0.1:5173` and start Vite with `HUMAN_API=http://127.0.0.1:8787 npm run dev`. For the hosted build, use the exact public origin of the page. Configure TLS, access limits and request budgets before exposing inference publicly.
+Axum reads the process environment. The root `.env.example` lists the variables. The `npm run serve` launcher also reads `BOUNDLESS_API_KEY` and `BOUNDLESS_MODEL` from the root `.env` if the process environment does not define them. Supply other variables through the shell or process manager. Keep credentials out of the client and source control. For the hosted build, use the exact public origin of the page. Configure TLS, access limits and request budgets before exposing inference publicly.
+
+For Vite development, build once, then run `HUMAN_APP_ORIGIN=http://127.0.0.1:5173 npm run serve` in `client/`. In another terminal in `client/`, run `npm run dev`. Vite forwards `/api` to `http://127.0.0.1:8787` by default. Set `HUMAN_API` when Axum listens elsewhere.
 
 - **Sessions.** Set `MONGODB_URI` and optionally `MONGODB_DATABASE`. Use `npm run sync -- issue` and Pair device. See [session behavior](#sessions).
 - **Assistant.** The browser sends text only on submission. The [Axum handler](server/src/assistant.rs) packages the submitted text, body, current view, scene identifiers and labels, playback time, allowed actions and up to four recent operation names. The [generated catalogue](client/scripts/intents.ts) supplies the supported events and preparations. [Boundless tool calling](https://inference.boundless.network/docs/tool-calling) proposes one action or identifies text that needs correcting. The server and player validate the result. The player supplies readings and explanations from the selected run. If chat is unavailable, the draft stays editable and camera and playback controls remain available.

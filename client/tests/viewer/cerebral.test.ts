@@ -232,11 +232,16 @@ test('red cells deform inside each registered section and rewind deterministical
   }finally{tissue.dispose();s.dispose()}
 })
 
-test('the vessel, contact and neuron share micrometre coordinates through all resolutions',async()=>{
+test('the vessel, contact and neuron share micrometre coordinates through all resolutions',async t=>{
   const {specimen}=await import('../../src/viewer/micro/specimen.ts')
   const {Mesh,MeshBasicMaterial}=await import('three')
   const block=Uint8Array.from(gunzipSync(readFileSync('assets/neuropil.bin.gz'))).buffer
-  const cell=await specimen(block,k=>readFileSync('assets/'+k+'.bin.gz').toString('base64'))
+  const fetch = t.mock.method(globalThis,'fetch',async (url:string)=>{
+    assert.match(url,/^\.\/models\/(neuron|detail)\.[a-f0-9]{64}\.bin$/)
+    return new Response(readFileSync('dist/'+url))
+  })
+  const cell=await specimen(block)
+  assert.equal(fetch.mock.callCount(),2)
   const m=new MeshBasicMaterial({side:DoubleSide})
   try {
     const direction=cellSurface.clone().sub(capillary).normalize()

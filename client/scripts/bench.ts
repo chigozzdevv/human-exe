@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { performance } from 'node:perf_hooks'
 import { OrthographicCamera } from 'three'
 import { directed } from '#events'
@@ -32,10 +32,9 @@ sample(20000)
 const times = Array.from({ length: 9 }, () => sample(100000)).sort((a, b) => a - b)
 console.log(process.version, process.platform, process.arch, '· CPU only, no DOM or GPU')
 console.log('100,000 reverse/random seeks + two runs + camera, median of 9:', times[4].toFixed(3), 'µs/frame')
-const html = readFileSync('index.html', 'utf8')
-console.log('HTML:', Buffer.byteLength(html), 'bytes')
-for (const [id, { bytes, layers }] of Object.entries(assets)) {
-  const data = html.split('id="mesh-' + id + '">')[1].split('</script>')[0]
+console.log('HTML:', statSync('dist/index.html').size, 'bytes')
+for (const [id, { bytes, layers, sha256 }] of Object.entries(assets)) {
+  const data = readFileSync('dist/models/' + id + '.' + sha256 + '.bin')
   const elapsed = []
   for (let i = 0; i < 6; i++) {
     const start = performance.now()

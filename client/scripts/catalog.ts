@@ -159,7 +159,7 @@ function contents() {
 function projectTree() {
   const root=new URL('../../',import.meta.url)
   const folders=new Set(['client','data','engine','server','studio','tools'])
-  const skip=new Set(['client/index.html','client/public','client/assets','client/dist'])
+  const skip=new Set(['client/public','client/assets','client/dist'])
   const entries=['```text','Human.exe/']
   function collect(path:string,prefix:string){
     const rows=readdirSync(new URL(path,root),{withFileTypes:true}).filter(file=>{

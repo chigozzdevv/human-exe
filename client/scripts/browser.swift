@@ -2,6 +2,7 @@ import Metal
 import AppKit
 import WebKit
 
+let timeout = DispatchSource.makeTimerSource(queue: .main)
 let options = ProcessInfo.processInfo.arguments
 let captures = options.contains("--frames")
 let molecules = options.contains("--molecules")
@@ -37,6 +38,7 @@ final class Frame: NSObject, WKScriptMessageHandlerWithReply {
 
 final class Probe: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        timeout.schedule(deadline: .now() + 140)
         let output = message.body as? String ?? "invalid result"
         print(output)
         fflush(stdout)
@@ -63,7 +65,10 @@ config.userContentController.add(probe, name: "probe")
 if captures {
     config.userContentController.addScriptMessageHandler(Frame(), contentWorld: .page, name: "frame")
 }
-let script = try String(contentsOfFile: "assets/browser.js", encoding: .utf8)
+guard options.count > 1, let url = URL(string: options[1]), url.host == "127.0.0.1", url.scheme == "http" else {
+    fatalError("Run npm run test:browser from the client directory")
+}
+let script = String(decoding: FileHandle.standardInput.readDataToEndOfFile(), as: UTF8.self)
 let flags = "window.referenceMale=\(male);window.checkMolecules=\(molecules);"
 config.userContentController.addUserScript(WKUserScript(source: flags + script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
 let frame = NSRect(x: 0, y: 0, width: phone ? 390 : 1140, height: phone ? 800 : 760)
@@ -74,12 +79,11 @@ window.contentView = page
 window.title = "Human.exe playback check"
 window.center()
 window.makeKeyAndOrderFront(nil)
-let html = try Data(contentsOf: URL(fileURLWithPath: "index.html"), options: .mappedIfSafe)
-let url = URL(string: "https://human.invalid/")!
-let response = URLResponse(url: url, mimeType: "text/html", expectedContentLength: html.count, textEncodingName: "utf-8")
-page.loadSimulatedRequest(URLRequest(url: url), response: response, responseData: html)
-DispatchQueue.main.asyncAfter(deadline: .now() + (molecules ? 1800 : 140)) {
-    print("failure: browser test timed out")
+timeout.setEventHandler {
+    print("failure: no browser test progress for 140 seconds")
     exit(1)
 }
+timeout.schedule(deadline: .now() + 140)
+timeout.resume()
+page.load(URLRequest(url: url))
 app.run()

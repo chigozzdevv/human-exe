@@ -49,6 +49,7 @@
     "compare": "node --experimental-strip-types scripts/compare.ts",
     "catalog": "node --experimental-strip-types scripts/catalog.ts",
     "bench": "node --experimental-strip-types scripts/bench.ts",
+    "test:browser": "node --experimental-strip-types scripts/webkit.ts",
     "verify": "cargo test --locked --workspace && cargo run --locked --bin hormones && cargo run --locked --bin heldt && node --experimental-strip-types scripts/verify.ts && node --experimental-strip-types ../studio/scripts/check-engine.ts",
     "sync": "cargo run --locked -p human-server --",
     "test:sync": "cargo build --locked -p human-server && node --experimental-strip-types --test \"tests/sync/*.test.ts\"",

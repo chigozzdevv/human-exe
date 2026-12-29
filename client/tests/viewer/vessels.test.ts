@@ -90,7 +90,7 @@ for (const body of ['female', 'male'] as const) {
   })
 
   test(body + ' playback vessels and flow stay enclosed at both ends of the breathing cycle', async () => {
-    const packed = readFileSync('assets/' + body + '.bin.gz').toString('base64')
+    const packed = readFileSync('assets/' + body + '.bin.gz')
     const model = assemble(await unpack(body, packed), () => new MeshBasicMaterial())
     const skin = model.children.find(m => m.name === 'body')!
     const vessels = model.children.filter(m => m.name === 'circulation' || m.name === 'portal')
