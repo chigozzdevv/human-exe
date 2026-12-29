@@ -5,7 +5,7 @@ import type {Balance} from '../../simulation/oral.ts'
 import {ease} from '../atlas/journey.ts'
 import {point,type Slide} from '../micro/slide.ts'
 import {fraction,particles,scatter,seed,suspension} from '../flow/particles.ts'
-import {erythrocyte} from '../flow/erythrocyte.ts'
+import { discPaint,erythrocyte } from '../flow/erythrocyte.ts'
 import {fluidColor} from './urine.ts'
 import {amount,renalTracer} from './drainage.ts'
 import {reach,type Site} from './site.ts'
@@ -28,7 +28,7 @@ export function passage(s:Slide,model:Nephron){
   const {start,cap,length,place,count}=renalTransit(model)
   const margin=Math.floor(reach*count/length)
   const capacity=count+2*margin
-  const red=s.group(capacity,s.membrane(0xbd1123,.074,1,.8),erythrocyte(16))
+  const red=s.group(capacity,discPaint(s,0xbd1123),erythrocyte(16))
   const markers=suspension(capacity+3*openings.length)
   const filtrate=particles(3*openings.length,true,fluidColor,undefined,true)
   s.scene.add(markers.points,filtrate.points)

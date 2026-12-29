@@ -18,7 +18,7 @@ import { edgeIndex, type Transport } from '../../simulation/transport.ts'
 import { perivascular } from './glial.ts'
 import { objective } from '../micro/lens.ts'
 import type { Specimen } from '../micro/specimen.ts'
-import { noise } from '../texture.ts'
+import { noise,endothelium } from '../texture.ts'
 import { suspension, seed, scatter, sampleSolute } from './particles.ts'
 import wall from './wall.glsl?raw'
 
@@ -54,7 +54,7 @@ function vessel(closure:{value:number},interior:{value:number},glass:{value:numb
   }
   function band(inner: number, outer: number, layer: number, color: number[]) {
     const shader = new ShaderMaterial({
-      vertexShader: vertex, fragmentShader: noise+wall, side: DoubleSide,transparent:true,forceSinglePass:true,
+      vertexShader: vertex, fragmentShader: noise+endothelium+wall, side: DoubleSide,transparent:true,forceSinglePass:true,
       uniforms: { layer: { value: layer }, dye: { value: color }, inside: interior, closure,glass },
     })
     const patch = (f: (s: number, t: number, v: Vector3) => void, u: number, v: number) =>

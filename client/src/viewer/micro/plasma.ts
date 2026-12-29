@@ -1,10 +1,10 @@
 import { Color,SphereGeometry, type WebGLRenderer, type WebGLRenderTarget } from 'three'
-import { ParametricGeometry } from 'three/examples/jsm/geometries/ParametricGeometry.js'
+import { endothelium } from './endothelium.ts'
 import type { Frame } from '#player'
 import type { Exposure } from '../../simulation/exposure/index.ts'
 import type { Vitals } from '../../simulation/vitals.ts'
 import { capacity,plasmaGap,suspension } from './suspension.ts'
-import { erythrocyte } from '../flow/erythrocyte.ts'
+import { discPaint,erythrocyte } from '../flow/erythrocyte.ts'
 import { attenuation,density,fraction,seed,scatter,suspension as dissolved } from '../flow/particles.ts'
 import { ease } from '../atlas/journey.ts'
 import { slide,point } from './slide.ts'
@@ -30,36 +30,27 @@ export function plasma(){
   const s=slide(0x280d19,true,.669)
   const mist=s.scene.background as Color
   const blood=mist.clone(),solvent=new Color(0x244258)
-  const r=24.8
-  const endothelium=s.membrane(0xa55a55,.37,1,.78)
-  const edge=Math.PI*1.12
-  const tube=new ParametricGeometry((u,v,p)=>{
-    const x=(u-.5)*190,theta=Math.PI*1.5+(v-.5)*edge
-    const h=1.02*Math.sin(theta*21+.23*x)+.43*Math.sin(46*theta+.215*x)
-    p.set(x,(r+h)*Math.cos(theta),(r+h)*Math.sin(theta))
-  },184,82)
-  s.put(tube,endothelium)
-  const lining=s.group(276,s.membrane(0xca7765,.39),new SphereGeometry(1,15,11))
-  const stain=s.group(276,s.membrane(0x883948,.54,1,.58),new SphereGeometry(1,13,9))
-  for(let j=-9;j<=9;j++)for(let i=0;i<14;i++) {
-    const a=Math.PI*1.5+j*.183+.031*Math.sin(i*.87+j*.15)
-    const x=(i-7)*14+6.95*(j%2)
-    const y=Math.cos(a),z=Math.sin(a)
-    lining.add(x,y*r,z*r,11.3,1.42,2.64,a,.09,.01)
-    stain.add(x+2.7*scatter(i+j),y*(r-1.31),z*(r-1.31),3.74,.58,1.37,a,.084,.013)
-  }
+  const wall=endothelium(s)
   const stream=suspension()
   const proteins=crowding(s,false)
   const target=point()
-  const RBC=s.group(capacity,s.membrane(0xc5182c,.085,1,1.73,{
+  const RBC=s.group(capacity,discPaint(s,0xbe1927),erythrocyte(26))
+  const fragment=new SphereGeometry(1,22,14)
+  const positions=fragment.attributes.position
+  for(let i=0;i<positions.count;i++){
+    const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i)
+    const size=.929+.039*Math.sin(6*x+4*y+7*z)+.028*Math.cos(4*y-5*x+8*z)
+    positions.setXYZ(i,x*size,y*size,z*size)
+  }
+  fragment.computeVertexNormals()
+  const platelets=s.group(stream.platelets.length,s.membrane(0xd6a27e,.41,1,1.3,{
     local:true,
     color:`
-      float face=abs(dot(n,normalize(vec3(.3,.26,.75))));
-      color*=vec3(1.,.73,.69)*(.64+.32*face);
-      color+=vec3(.137,.014,.025)*rim+vec3(.267,.102,.077)*gleam;
+      float granular=fleck(P*8.54);
+      color*=.63+.48*granular+.37*rim;
+      color+=vec3(.153,.053,.028)*smoothstep(.58,.73,granular);
     `,
-  }),erythrocyte(26))
-  const platelets=s.group(stream.platelets.length,s.membrane(0xe7bc8b,.82,1,1.75),new SphereGeometry(1,16,12))
+  }),fragment)
   const cargo=dissolved(740)
   s.scene.add(cargo.points)
   const p=point(),center=point()
@@ -75,24 +66,27 @@ export function plasma(){
     const clock=vital.seconds
     const position=clock*1.04+.007*Math.sin(6.283*vital.heart.phase)
     const close=ease(phase,0,.39)*(1-ease(phase,.69,1))
+    wall(close,weight)
     RBC.reset()
     platelets.reset()
     cargo.begin(renderer.domElement.height,renderer.getPixelRatio(),0,14.4)
     const cells=stream.update(position,white)
     for(const c of cells)if(c.radius){
       const scale=c.radius/3.8
-      RBC.add(c.x,c.y,c.z,scale,.94*scale,scale,c.turn,c.yaw,c.roll)
+      const shear=.022+.065*Math.hypot(c.y,c.z)/20
+      const width=1-shear*(.54+.46*Math.sin(c.yaw+c.turn))
+      RBC.add(c.x,c.y,c.z,scale*width,.94*scale/width,scale,c.turn,c.yaw,c.roll)
     }
     for(const [i,b] of stream.platelets.entries()){
       if(b.radius)platelets.add(b.x,b.y,b.z,b.radius,.43,1.04,b.x*.061+i,i*.29,b.x*.13)
     }
     for(let i=0;i<616;i++){
+      if(!strength||weight>=1)break
       const r=20.7*Math.sqrt(scatter(i+1834))
       const theta=2.4*i+.13*clock
       const x=156*(fraction(seed(i+195)+position*.33*(1-(r/24)**2))-.5)
       p.set(x,r*Math.sin(theta),r*Math.cos(theta))
       const second=scatter(i+97)*(parent+product)<product
-      if(!strength||weight>=1)continue
       const r0=.52+.49*scatter(i+537)
       const opacity=stream.clearance(p.x,p.y,p.z,r0)
       if(opacity)cargo.add(p,r0,density(strength,i)*opacity*(1-weight),Number(second))

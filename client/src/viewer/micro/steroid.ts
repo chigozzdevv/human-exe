@@ -5,7 +5,7 @@ import type { Vitals } from '../../simulation/vitals.ts'
 import type { Axis } from '../../simulation/rhythm.ts'
 import type { anchor } from '../pelvis/axis.ts'
 import { ease } from '../atlas/journey.ts'
-import { erythrocyte } from '../flow/erythrocyte.ts'
+import { discPaint,erythrocyte } from '../flow/erythrocyte.ts'
 import { fraction, suspension, scatter, seed } from '../flow/particles.ts'
 import { cellular } from './tissue.ts'
 import { liningMesh } from './lining.ts'
@@ -121,7 +121,7 @@ export function steroidView(kind:Tissue,{bed,link}:ReturnType<typeof anchor>){
     })
     s.line(line,.067+.097*seed(j),reticular,72,5)
   }
-  const red=s.group(22,s.membrane(0xb91128,.12,1,.64),erythrocyte(21))
+  const red=s.group(22,discPaint(s,0xb91128),erythrocyte(21))
   const solute=suspension(570)
   const center=point(),p=point()
   s.scene.add(solute.points)

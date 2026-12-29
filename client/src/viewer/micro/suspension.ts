@@ -1,6 +1,7 @@
 import { Vector3 } from 'three'
 import { fraction,scatter } from '../flow/particles.ts'
 
+export const wallRadius=24.8
 const tau=Math.PI*2
 const depth=166
 const leukocyte=15.8
@@ -14,7 +15,7 @@ const streams=Array.from({length:19},(_,i)=>{
   const radius=8.67*ring
   const offset=ring===2?.17:.51
   const azimuth=i?offset+tau*(i-1)/(6*ring):0
-  const speed=(38+5*scatter(213+i))*(1-(radius/24.6)**2)
+  const speed=(38+5*scatter(213+i))*(1-(radius/(wallRadius-.2))**2)
   const count=12+Math.floor(4*scatter(31+i))
   return {radius,azimuth,count,speed,start:depth*scatter(i+401),adjacent:nearCell(radius,azimuth,11.1)}
 })

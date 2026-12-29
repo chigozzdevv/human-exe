@@ -9,7 +9,7 @@ import type { Medicine } from '../../simulation/medicine/index.ts'
 import { density,fraction,scatter,suspension,seed } from '../flow/particles.ts'
 import { mixture,type Concentrations } from '../flow/markers.ts'
 import { resistanceRadius } from '../muscle/connection.ts'
-import { erythrocyte } from '../flow/erythrocyte.ts'
+import { discPaint,erythrocyte } from '../flow/erythrocyte.ts'
 import { point,slide } from './slide.ts'
 import { ease } from '../atlas/journey.ts'
 
@@ -101,7 +101,7 @@ export function artery() {
       }
     }
   }
-  const cells=s.group(500,s.membrane(0xcd2632,.13,1,.85,{local:true}),erythrocyte(22))
+  const cells=s.group(500,discPaint(s,0xcd2632),erythrocyte(22))
   const parcel=suspension(492)
   s.scene.add(parcel.points)
   const center=point()

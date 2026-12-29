@@ -1,6 +1,6 @@
 import {SphereGeometry,Vector3,type WebGLRenderer} from 'three'
 import {ease} from '../atlas/journey.ts'
-import {erythrocyte} from '../flow/erythrocyte.ts'
+import { discPaint,erythrocyte } from '../flow/erythrocyte.ts'
 import {fraction,sampleSolute,suspension,scatter,seed} from '../flow/particles.ts'
 import {approachTime,streamline} from '../flow/streamline.ts'
 import type {Slide} from '../micro/slide.ts'
@@ -48,7 +48,7 @@ export function perfusion(s:Slide,unit:Lobule,vessels:Channels) {
     const n=Math.ceil(34*path.cycle*path.share)
     return Array.from({length:n},(_,j)=>({path,offset:(j+.34*scatter(j+i*22)+seed(i))/n}))
   })
-  const blood=s.group(packets.length,s.membrane(0xbb1529,.13,1,.8),erythrocyte(18))
+  const blood=s.group(packets.length,discPaint(s,0xbb1529),erythrocyte(18))
   const far=s.group(packets.length,s.membrane(0x961935,.14,1,.18),new SphereGeometry(1,7,5))
   const solute=suspension(packets.length*3+372)
   s.scene.add(solute.points)

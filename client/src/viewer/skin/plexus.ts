@@ -1,6 +1,6 @@
 import { CatmullRomCurve3, Vector3 } from 'three'
 import { point,type Slide } from '../micro/slide.ts'
-import { erythrocyte } from '../flow/erythrocyte.ts'
+import { discPaint,erythrocyte } from '../flow/erythrocyte.ts'
 import { seed,scatter } from '../flow/particles.ts'
 import { taper } from '../flow/taper.ts'
 import { rings,fork,join,dermalTransport } from './transport.ts'
@@ -62,7 +62,7 @@ export function circulation(s:Slide,field:ReturnType<typeof parcelField>) {
   }
   const sections=transport.paths.map(({path,width,steps,sides,tint,alpha},i)=>
     s.put(taper(path,width,steps,sides),lining(i+2,tint,alpha)))
-  const material=s.membrane(0xb52c22,.07,1,.15)
+  const material=discPaint(s,0xb52c22)
   const cells=s.group(2000,material,erythrocyte(10))
   const close=s.group(2000,material,erythrocyte(26))
   const p=new Vector3()

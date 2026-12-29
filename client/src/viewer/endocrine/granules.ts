@@ -1,5 +1,5 @@
 import { CatmullRomCurve3,DodecahedronGeometry,IcosahedronGeometry,SphereGeometry } from 'three'
-import { erythrocyte } from '../flow/erythrocyte.ts'
+import { discPaint,erythrocyte } from '../flow/erythrocyte.ts'
 import { density,fraction,scatter,seed,suspension } from '../flow/particles.ts'
 import { point,slide } from '../micro/slide.ts'
 import type { Organ } from './fit.ts'
@@ -96,7 +96,7 @@ export function granules(organ:Organ) {
       ends.add(q.x,q.y,q.z,1.53,1.82,1.81)
     }
   }
-  const flow=s.group(91,s.membrane(0xc53028,.08,1,.96),erythrocyte(15))
+  const flow=s.group(91,discPaint(s,0xc53028),erythrocyte(15))
   const signals=suspension(1240)
   signals.points.renderOrder=-1
   s.scene.add(signals.points)

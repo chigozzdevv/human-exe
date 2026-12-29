@@ -22,6 +22,23 @@ export const noise=`
     return normalize(n+vec3(-dFdx(h),-dFdy(h),.0)/(1.+g));
   }`
 
+export const endothelium=`
+  vec2 wallCell(vec2 coordinate){
+    vec2 base=floor(coordinate);
+    vec2 f=coordinate-base;
+    vec2 distances=vec2(9.);
+    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+      vec2 offset=vec2(float(i),float(j));
+      vec2 id=offset+base;
+      vec2 seed=.18+.64*vec2(hash(vec3(id,3.)),hash(vec3(id,8.)));
+      vec2 delta=offset+seed-f;
+      float d=dot(delta,delta);
+      distances=vec2(min(distances.x,d),min(distances.y,max(distances.x,d)));
+    }
+    return sqrt(distances);
+  }
+`
+
 export const lobules=`
   vec3 seed3(vec3 p) {
     p=fract(p*vec3(.1031,.103,.0973));

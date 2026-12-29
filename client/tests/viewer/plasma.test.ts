@@ -3,9 +3,39 @@ import assert from 'node:assert/strict'
 import { Vector3 } from 'three'
 import { slide } from '../../src/viewer/micro/slide.ts'
 import { leukocyte } from '../../src/viewer/micro/leukocyte.ts'
-import { redHeight,redRadius } from '../../src/viewer/flow/erythrocyte.ts'
+import { vesselSurface } from '../../src/viewer/micro/endothelium.ts'
+import { erythrocyte,redHeight,redRadius } from '../../src/viewer/flow/erythrocyte.ts'
 import { cellSites,plasmaSites,proteinPosition } from '../../src/viewer/molecular/crowding.ts'
-import { capacity,plasmaGap,suspension } from '../../src/viewer/micro/suspension.ts'
+import { capacity,plasmaGap,suspension,wallRadius } from '../../src/viewer/micro/suspension.ts'
+
+test('the two halves of the vessel share a surface around every plasma lane',()=>{
+  const step=Math.PI*2
+  for(let x=-98;x<=98;x+=.71)for(let i=0;i<180;i++){
+    const angle=i*step/180
+    const radius=vesselSurface(x,angle)
+    assert.ok(Math.abs(radius-vesselSurface(x,angle-step))<1e-9)
+    assert.ok(radius>wallRadius-1.22)
+  }
+})
+
+test('the disc profile and its surface normals meet smoothly across the rim and seam',()=>{
+  for(const detail of [10,15,26,38]){
+    const disc=erythrocyte(detail)
+    const {normal,position}=disc.attributes
+    const p=new Vector3(),n=new Vector3()
+    for(let i=0;i<position.count;i++){
+      p.fromBufferAttribute(position,i)
+      n.fromBufferAttribute(normal,i)
+      assert.ok(Math.abs(n.length()-1)<1e-6)
+      const radius=Math.hypot(p.x,p.z)/redRadius
+      assert.ok(Math.abs(redHeight(radius)-Math.abs(p.y))<.0015)
+      if(radius<.5)assert.ok(n.y*p.y>.2)
+      if(radius>.99)assert.ok(n.dot(p)>3)
+      if(i<detail+1)assert.ok(n.distanceTo(p.fromBufferAttribute(normal,position.count-detail-1+i))<1e-5)
+    }
+    disc.dispose()
+  }
+})
 
 test('a white-cell sampling volume clears the nucleus, granules and rotating membrane',()=>{
   const s=slide(0),white=leukocyte(s)
@@ -47,7 +77,7 @@ test('the sampling ray stays inside clear fluid and passes through a gap between
     const time=i*.25+.221
     const cells=stream.update(time,false)
     stream.sampleWindow(time,(phase-.5)*27,p)
-    assert.ok(Math.hypot(p.y,p.z)+1<24.8-1.02-.43)
+    assert.ok(Math.hypot(p.y,p.z)+1<vesselSurface(p.x,Math.atan2(p.y,-p.z)))
     for(const c of [...cells,...stream.platelets]){
       delta.set(c.x,c.y,c.z).sub(p)
       const depth=delta.dot(ray)

@@ -2,7 +2,7 @@ import { Group,IcosahedronGeometry,SphereGeometry,Vector3 } from 'three'
 import type { Scene } from '../../simulation/molecular/library.ts'
 import { ease } from '../atlas/journey.ts'
 import { scatter } from '../flow/particles.ts'
-import { erythrocyte } from '../flow/erythrocyte.ts'
+import { discPaint,erythrocyte } from '../flow/erythrocyte.ts'
 import { point,type Slide } from '../micro/slide.ts'
 import { bilayerSurface,midplane } from './boundary.ts'
 import { brush,contractile,junction,organelle } from './tissue.ts'
@@ -27,13 +27,7 @@ function corpuscles(s:Slide,root:Group,inside:boolean){
     return point(x,r*Math.sin(a),-r*Math.cos(a))
   })
   root.add(s.put(wall,bed))
-  const red=s.membrane(0xc41b2f,.074,1,.00036,{
-    color:`
-      float dimple=abs(n.z);
-      color*=.68+.28*dimple+.18*light;
-      color+=vec3(.25,.039,.012)*(rim+.3*gleam);
-    `,
-  })
+  const red=discPaint(s,0xc41b2f)
   const cell=erythrocyte(38)
   const cells=s.group(8,red,cell)
   const focus=inside?s.put(cell,s.membrane(0xc42533,.13,1,.00051,{

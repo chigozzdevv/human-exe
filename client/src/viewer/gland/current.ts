@@ -1,6 +1,6 @@
 import { SphereGeometry,Vector3,type WebGLRenderer } from 'three'
 import { ease } from '../atlas/journey.ts'
-import { erythrocyte } from '../flow/erythrocyte.ts'
+import { discPaint,erythrocyte } from '../flow/erythrocyte.ts'
 import { attenuation,density,fraction,suspension,scatter,seed } from '../flow/particles.ts'
 import type { Slide } from '../micro/slide.ts'
 import type { Supply } from './join.ts'
@@ -13,7 +13,7 @@ export function current(s:Slide,bed:Bed,connector:Supply){
     const count=Math.ceil(87*path.share*path.duration)
     return Array.from({length:count},(_,k)=>({path,start:(k+.58*scatter(k+71*i)+.4*seed(i))/count}))
   })
-  const red=s.membrane(0xb71027,.13,1,.57)
+  const red=discPaint(s,0xb71027)
   const cells=s.group(parcels.length,red,erythrocyte(18))
   const distant=s.group(parcels.length,red,new SphereGeometry(1,8,5))
   const solute=suspension(parcels.length)

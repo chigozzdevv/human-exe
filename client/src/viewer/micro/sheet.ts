@@ -1,5 +1,5 @@
 import { BufferGeometry,Float32BufferAttribute,SphereGeometry,Vector3 } from 'three'
-import { erythrocyte } from '../flow/erythrocyte.ts'
+import { discPaint,erythrocyte } from '../flow/erythrocyte.ts'
 import { fraction,scatter,seed } from '../flow/particles.ts'
 import type { TissueFrame } from './window.ts'
 import { brush as brushBorder } from './brush.ts'
@@ -98,7 +98,7 @@ export function epithelialSheet(s:Slide,kind:Segment,frame?:TissueFrame){
   const origin=frame?.blood.length?frame.blood:Array.from({length:35},(_,i)=>point(
     (i-17)*7,-cavity-height-9.4+.91*Math.cos(i*.36),1.48*Math.sin(i*.47)))
   const vein=s.line(origin,5.68,s.membrane(0x973642,.23,.38,.77),128,22)
-  const red=s.group(49,s.membrane(0xbe1831,.12,1,.875),erythrocyte(18))
+  const red=s.group(49,discPaint(s,0xbe1831),erythrocyte(18))
   const q=new Vector3()
   function blood(clock:number) {
     red.reset()

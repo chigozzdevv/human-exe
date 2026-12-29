@@ -1,7 +1,7 @@
 import type { Vector3,WebGLRenderer,WebGLRenderTarget } from 'three'
 import type { Frame } from '#player'
 import { ease } from '../atlas/journey.ts'
-import { erythrocyte } from '../flow/erythrocyte.ts'
+import { discPaint,erythrocyte } from '../flow/erythrocyte.ts'
 import { fraction,scatter } from '../flow/particles.ts'
 import type { VascularModel } from '../flow/routes.ts'
 import { liverUnit } from '../liver/lobule.ts'
@@ -28,7 +28,7 @@ function renal(s:Slide,lumen:boolean,wall?:TissueFrame):Field{
 function parenchyma(s:Slide,net:VascularModel):Field{
   const unit=liverUnit(net)
   const {focus,opening}=plates(s,unit)
-  const cells=s.group(unit.rows.length*14,s.membrane(0xc52137,.08,1,1.5),erythrocyte(19))
+  const cells=s.group(unit.rows.length*14,discPaint(s,0xc52137),erythrocyte(19))
   const p=point()
   function animate(_:WebGLRenderer,time:number,weight:number){
     cells.reset()
