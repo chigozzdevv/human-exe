@@ -9,6 +9,11 @@ import { ridge } from './layers.ts'
 type Plexus=ReturnType<typeof circulation>
 type Emit=(p:Vector3,diameter:number,radius:number,strength:number,channel:number)=>void
 
+export const depotCenter=point(-2650,0,200)
+export const depotRadii=point(132,272,122)
+const swell=.12, ripple=.067
+export const depotRipple=swell+ripple
+
 export function depot(s:Slide,plexus:Plexus) {
   const patch=new Group(),liquid=new Group()
   s.scene.add(patch,liquid)
@@ -24,11 +29,11 @@ export function depot(s:Slide,plexus:Plexus) {
     const material=s.membrane([0xf6ce8d,0xca8f5c,0x84b4c1][i],.12,.86,.063)
     patch.add(s.put(film,material),s.put(side,material))
   }
-  const center=point(-2650,0,200)
+  const center=depotCenter
   const motion={value:0}
   const envelope=s.membrane(0xdda456,.055,.36,1.7,{
     local:true,
-    vertex:'p.xyz*=1.+.12*sin(5.*p.z+2.*p.y)*cos(3.*p.x+p.y)+.067*cos(p.z*13.23+2.*p.x);',
+    vertex:`p.xyz*=1.+${swell}*sin(5.*p.z+2.*p.y)*cos(3.*p.x+p.y)+${ripple}*cos(p.z*13.23+2.*p.x);`,
     library:'uniform float motion;',
     color:`float suspendedDose=fleck(1.58*p+vec3(a,motion,-.6*motion));
       color=mix(color,vec3(.94,.54,.135),.16+.53*suspendedDose);
@@ -54,7 +59,7 @@ export function depot(s:Slide,plexus:Plexus) {
     }
     const remaining=value.released==null?1:Math.max(0,1-value.released)
     const size=Math.cbrt(remaining)
-    pool.scale.set(132*size,272*size,122*size)
+    pool.scale.copy(depotRadii).multiplyScalar(size)
     pool.visible=remaining>.001
     motion.value=clock*.37
     const supply=active?film:interstitial

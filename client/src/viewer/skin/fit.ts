@@ -64,6 +64,11 @@ export function surfaceFit(a:Anatomy,thigh=false) {
 
 export type Skin=ReturnType<typeof surfaceFit>
 export function windowAtSkin({phase:u,inspect,kind}:Surface) {
+  if(kind==='adipose'){
+    const weight=inspect?1:ease(u,.01,.194)*(1-ease(u,.816,1))
+    const detail=inspect?1:ease(u,.217,.319)*(1-ease(u,.674,.806))
+    return {weight,detail}
+  }
   const introduced=kind==='patch'||kind==='injection'
   const weight=inspect?1:ease(u,-.24,.088)*(1-(introduced?ease(u,.86,1):ease(u,.926,1.298)))
   const detail=inspect?1:ease(u,.219,.344)*(1-ease(u,.688,.795))

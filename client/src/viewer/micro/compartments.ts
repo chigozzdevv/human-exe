@@ -1,4 +1,4 @@
-import { SphereGeometry,type Vector3,type WebGLRenderer,type WebGLRenderTarget } from 'three'
+import type { Vector3,WebGLRenderer,WebGLRenderTarget } from 'three'
 import type { Frame } from '#player'
 import { ease } from '../atlas/journey.ts'
 import { erythrocyte } from '../flow/erythrocyte.ts'
@@ -6,14 +6,14 @@ import { fraction,scatter } from '../flow/particles.ts'
 import type { VascularModel } from '../flow/routes.ts'
 import { liverUnit } from '../liver/lobule.ts'
 import { plates } from '../liver/plates.ts'
-import type { Medium } from '../molecular/sampling.ts'
+import type { SlideSite } from '../molecular/sampling.ts'
 import type { TissueFrame } from './window.ts'
 import { airSac,lining } from './mucosa.ts'
 import { epithelialSheet } from './sheet.ts'
 import { renalSampleWindow } from './contour.ts'
 import { point,slide,type Slide } from './slide.ts'
 
-type LocalMedium=Exclude<Medium,'leukocyte'|'muscle'|'cortical'>
+type LocalMedium=Exclude<Extract<SlideSite,{blood:false}>['medium'],'leukocyte'>
 type Field={
   origin:Vector3,target:Vector3,span:number,pitch?:number,yaw?:number,
   animate?:(renderer:WebGLRenderer,clock:number,weight:number)=>void,dispose?:()=>void
@@ -43,26 +43,11 @@ function parenchyma(s:Slide,net:VascularModel):Field{
   return {origin:point(),target:focus,span:138,pitch:.092,animate}
 }
 
-function adipocytes(s:Slide):Field{
-  const shell=s.group(98,s.membrane(0xeaa879,.312,.69,.048),new SphereGeometry(1,32,20))
-  const oil=s.group(98,s.membrane(0xe29944,.38,1,.053))
-  const nuclei=s.group(98,s.membrane(0x773267,.17))
-  for(let k=0;k<2;k++)for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){
-    const x=66*i+33*(j%2),y=59*j+33,z=-53*k
-    const r=31+1.4*scatter(shell.mesh.count+65)
-    shell.add(x,y,z,r,r,r)
-    oil.add(x,y+.75,z-.51,r-1.88,r-1.78,r-2.16)
-    nuclei.add(x+1,y-.75*r,z+.57*r,6.45,1.84,2.8,-.75)
-  }
-  return {origin:point(),target:point(-9,0,0),span:159,pitch:.063}
-}
-
 function surrounding(s:Slide,medium:LocalMedium,net:VascularModel,wall?:TissueFrame):Field{
   switch(medium){
     case 'tubule':case 'interstitium':return renal(s,medium==='tubule',wall)
     case 'csf':case 'mouth':case 'bronchus':return lining(s,medium)
     case 'alveolus':return airSac(s)
-    case 'adipose':return adipocytes(s)
     case 'hepatic':return parenchyma(s,net)
   }
 }

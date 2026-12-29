@@ -49,6 +49,10 @@ const particlesPerFemtolitre=6.02214076e23*1e-15
 
 export { molarMass }
 
+export function concentrationUnit(unit:string){
+  return Object.hasOwn(moles,unit)||Object.hasOwn(grams,unit)
+}
+
 export function moleculesPerFl(model:Compound,unit:string){
   if(model.deposit)throw RangeError('A deposited selection cannot stand in for a complete chemical structure')
   const equivalence=model.equivalence

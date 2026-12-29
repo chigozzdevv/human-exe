@@ -4,13 +4,14 @@ import { ease } from '../atlas/journey.ts'
 import { slide,point } from '../micro/slide.ts'
 import { microscope } from '../microscope.ts'
 import { taper } from '../flow/taper.ts'
-import { attenuation,fraction,particles,seed } from '../flow/particles.ts'
+import { attenuation,density,fraction,particles,seed } from '../flow/particles.ts'
 import { parcelField,sampleLumen } from '../flow/volume.ts'
 import { local,type Concentrations } from '../../simulation/regional.ts'
 import { windowSection } from './section.ts'
 import { circulation } from './plexus.ts'
-import { depot } from './depot.ts'
+import { depot,depotCenter } from './depot.ts'
 import { gland } from './gland.ts'
+import { adiposeLayer,adiposeSite } from './adipose.ts'
 import { layers } from './layers.ts'
 import { matchRim,windowAtSkin,type Skin } from './fit.ts'
 
@@ -46,7 +47,7 @@ export function cutaneous(site:Skin){
         }`,
     })
   }
-  const s=slide(0x341b21)
+  const s=slide(0x341b21,true,.71)
   const wall=layers(s)
   const invert=site.frame.clone().invert()
   const plexus=circulation(s,light)
@@ -63,6 +64,8 @@ export function cutaneous(site:Skin){
     return {mesh,link,end,enter,sides}
   }
   const seams=[join(true),join(false)]
+  const fat=adiposeSite(plexus,seams)
+  const tissue=adiposeLayer(s,fat)
   const [supply,drain]=seams.map(s=>s.mesh)
   const section=windowSection(site.frame,site.outline)
   macroscopic.add(section.tissue,supply,drain)
@@ -90,6 +93,15 @@ export function cutaneous(site:Skin){
       path.getPointAt(t,p)
       const r=(j%2?outlet:inlet)(t)
       add(.86*r,r,.68,0,j%2)
+    }
+    if(v.kind==='adipose'&&v.concentration){
+      const strength=attenuation(v.concentration)
+      plexus.transport.perfuse(flow+.017,p,(p,r,id,i)=>{
+        if(i%4||!fat.channels.has(id))return
+        const weight=density(strength,i)
+        if(detail)field.add(p,4.6,r,weight,1,id)
+        else field.add(q.copy(p).applyMatrix4(site.frame),4.6e-6,r*1e-6,weight,1,id)
+      })
     }
     if(blood&&(v.kind==='patch'||v.kind==='injection')){
       const sample=local(blood,site.venous.branch.index,site.venous.t)
@@ -128,7 +140,8 @@ export function cutaneous(site:Skin){
     const local=lens.mount(camera,site.frame,17000)
     wall.uniforms.tint.value.lerpColors(cold,warm,v.kind==='thermal'?ease(v.skin!,13,33):1)
     const flow=turns(v,clock)
-    plexus.flow(flow,local.far-local.near)
+    const span=local.top-local.bottom
+    plexus.flow(flow,local.far-local.near,v.kind==='adipose'&&span<640?fat.center:undefined)
     shared(v,flow,blood,true)
     coil.draw(v,renderer,local,out)
     entry.draw(v,clock,(p,d,r,w,id)=>light.add(p,d,r,w,1,id),renderer.domElement.height,renderer.getPixelRatio())
@@ -140,9 +153,13 @@ export function cutaneous(site:Skin){
       beads.add(p.set(x,y,580*Math.sin(i*2.38+clock*.41)),10+16*seed(7*i),.41,seed(i+4))
     }
     beads.end()
-    s.mounted(renderer,out,local,8250,1300)
+    tissue.draw(v,clock,renderer.domElement.height,renderer.getPixelRatio())
+    const target=v.kind==='adipose'?fat.center:v.kind==='injection'?depotCenter:undefined
+    const depth=target?Math.max(48,Math.min(span,1800)):1300
+    const focal=target?-p.copy(target).applyMatrix4(local.matrixWorldInverse).z:8744
+    s.mounted(renderer,out,local,focal-.38*depth,depth)
   }
-  return {site,seams,draw,detail,dispose(){
+  return {site,seams,field:fat,cells:tissue.sites,scene:s.scene,camera:s.camera,draw,detail,dispose(){
     for(const m of [supply,drain,...connections]){m.geometry.dispose();m.material.dispose()}
     light.dispose()
     beads.dispose()
@@ -150,6 +167,7 @@ export function cutaneous(site:Skin){
     volume.dispose()
     coil.dispose()
     entry.dispose()
+    tissue.dispose()
     s.dispose()
   }}
 }

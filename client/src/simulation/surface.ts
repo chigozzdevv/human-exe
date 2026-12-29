@@ -1,7 +1,7 @@
 import type { Physiology } from './physiology.ts'
 
 export type Surface={
-  kind:'thermal'|'sweat'|'patch'|'injection'
+  kind:'thermal'|'sweat'|'patch'|'injection'|'adipose'
   phase:number
   inspect?:boolean
   contact?:boolean
@@ -12,6 +12,7 @@ export type Surface={
   sweat?:number
   released?:number
   concentration?:number
+  interstitial?:number
   rate?:number
   available?:boolean
 }

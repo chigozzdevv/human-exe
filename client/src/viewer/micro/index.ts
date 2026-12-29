@@ -2,7 +2,7 @@
 import type { WebGLRenderer,WebGLRenderTarget } from 'three'
 import type { Frame } from '#player'
 import { compartmentView } from './compartments.ts'
-import type { SampleSite } from '../molecular/sampling.ts'
+import type { SlideSite } from '../molecular/sampling.ts'
 import type { VascularModel } from '../flow/routes.ts'
 import { hepaticSite } from '../../player/transit.ts'
 import type { Transport } from '../../simulation/transport.ts'
@@ -37,7 +37,6 @@ import { plasma } from './plasma.ts'
 import { lipoprotein } from './lipoprotein.ts'
 import { anchor } from '../pelvis/axis.ts'
 import { steroidView } from './steroid.ts'
-import { adipose } from './adipose.ts'
 import { protonPump } from '../gland/pump.ts'
 import { gastric } from '../gland/index.ts'
 import { cotransporter } from '../renal/cotransporter.ts'
@@ -69,7 +68,6 @@ export function microscope(renderer:WebGLRenderer) {
   let vein:ReturnType<typeof plasma>|undefined
   let localSample:ReturnType<typeof compartmentView>|undefined
   let lipid:ReturnType<typeof lipoprotein>|undefined
-  let fat:ReturnType<typeof adipose>|undefined
   let gland:ReturnType<typeof steroidView>|undefined
   let branch:ReturnType<typeof arteriole>|undefined
   let salt:ReturnType<typeof cotransporter>|undefined
@@ -278,10 +276,6 @@ export function microscope(renderer:WebGLRenderer) {
           lipid??=lipoprotein()
           return select(weight,out=>lipid!.draw(renderer,out,frame,phase),previous)
         }
-        if(site==='adipose'){
-          fat??=adipose()
-          return select(weight,out=>fat!.draw(renderer,out,frame,d,phase,clock))
-        }
         if(site==='sinusoid'&&reading.colorant){
           const field={...reading.colorant,formation:d.formation??0,microscope:!!reading.molecular}
           return select(weight,out=>hepatic(a).draw(renderer,out,frame,field,phase,clock,mount))
@@ -389,17 +383,15 @@ export function microscope(renderer:WebGLRenderer) {
     vein?.dispose()
     lipid?.dispose()
     gland?.dispose()
-    fat?.dispose()
     elastic?.dispose()
     receptor?.dispose()
     motor?.dispose()
   }
-  function sampleVolume(out:WebGLRenderTarget|null,frame:Frame,vital:Vitals,angle:number,weight:number,site:SampleSite,net:VascularModel,wall?:TissueFrame){
+  function sampleVolume(out:WebGLRenderTarget|null,frame:Frame,vital:Vitals,angle:number,weight:number,site:SlideSite,net:VascularModel,wall?:TissueFrame){
     if(!frame.volume)throw Error('A sample requires a volume')
     const side=Math.cbrt(frame.volume.fl)
     const span=Math.max(.045,Math.min(2.5,side*1.4))
     if(!site.blood&&site.medium!=='leukocyte'){
-      if(site.medium==='cortical'||site.medium==='muscle')throw Error('The registered specimen is already inside the atlas')
       if(localSample?.medium!==site.medium||localSample.net!==net||localSample.wall!==wall){
         localSample?.dispose()
         localSample=compartmentView(site.medium,net,wall)

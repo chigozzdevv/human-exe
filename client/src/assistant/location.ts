@@ -19,6 +19,7 @@ const sites:Record<string,Role[]>={
 const alias:Record<string,string>={
   'cerebrospinal fluid':'csf','white blood cells':'leukocyte','portal vein':'portal',intestine:'gut','small intestine':'gut',
   'large intestine':'bowel',kidneys:'kidney',lung:'lungs',plasma:'blood',bloodstream:'blood','adipose tissue':'fat',
+  'subcutaneous fat':'fat','fat tissue':'fat',
 }
 const missing='This run has no separate reading for that location.'
 const kinds:Partial<Record<NonNullable<Exposure['spec']['process']>,string>>={

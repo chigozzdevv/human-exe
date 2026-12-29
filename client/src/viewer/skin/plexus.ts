@@ -62,14 +62,18 @@ export function circulation(s:Slide,field:ReturnType<typeof parcelField>) {
   }
   const sections=transport.paths.map(({path,width,steps,sides,tint,alpha},i)=>
     s.put(taper(path,width,steps,sides),lining(i+2,tint,alpha)))
-  const cells=s.group(2000,s.membrane(0xb52c22,.07,1,.15),erythrocyte(10))
+  const material=s.membrane(0xb52c22,.07,1,.15)
+  const cells=s.group(2000,material,erythrocyte(10))
+  const close=s.group(2000,material,erythrocyte(26))
   const p=new Vector3()
-  function flow(time:number,range:number) {
+  function flow(time:number,range:number,focus?:Vector3) {
     microns.value=range
     cells.reset()
+    close.reset()
     transport.perfuse(time,p,(p,r,_,j,phase)=>{
       const offset=Math.max(0,r-4)*.53
-      cells.add(p.x+offset*Math.sin(j*31),p.y,p.z+offset*Math.cos(j),1,1.2,.93,seed(j)*6,phase*9,j+phase)
+      const group=focus&&p.distanceToSquared(focus)<410**2?close:cells
+      group.add(p.x+offset*Math.sin(j*31),p.y,p.z+offset*Math.cos(j),1,1.2,.93,seed(j)*6,phase*9,j+phase)
     })
   }
   return {network,transport,sections,lining,flow}

@@ -90,7 +90,7 @@ export function crossingFocus(route:Crossing,t:number){
 
 function tissueTime(site?:SampleSite){
   if(!site||site.blood||site.medium==='cortical'||site.medium==='leukocyte')return 0
-  if(site.medium==='muscle')return 920
+  if(site.medium==='muscle'||site.medium==='adipose')return 920
   return site.medium==='tubule'||site.medium==='interstitium'?817:543
 }
 

@@ -28,17 +28,6 @@ export function layers(s:Slide) {
     const y=(v-.5)*7600
     p.set(ridge(y,477)-u*26,y,474+3*Math.sin(y*.04))
   },4,266),cornified)
-  const fat=s.group(2840,s.membrane(0xf6bd6d,.096,.75,.018),new DodecahedronGeometry(1,1))
-  const edges=s.group(2840,s.membrane(0x9e645d,.117,.86,.034),new SphereGeometry(1,7,5))
-  for(let i=0;i<2810;i++){
-    const x=-2260-2520*scatter(i)
-    const y=(seed(i)-.5)*6880,z=scatter(i+18)*752-553
-    const lumen=Math.abs(y)<424&&x>-3240&&z>-110
-    if(lumen)continue
-    const d=51+31*scatter(i+234)
-    fat.add(x,y,z,d,d*1.1,d*.95,i,2.791*i,3.98*i)
-    edges.add(x+d*.58,y+d*.36,z+d*.58,5,8,4,1+i*.63,.51,3.98*i)
-  }
   const cells=s.group(3130,s.membrane(0xffffff,.17,.88,.067),new DodecahedronGeometry(1,1))
   const nuclei=s.group(2800,s.membrane(0x823855,.17,1,.098),new SphereGeometry(1,9,6))
   for(let i=-185;i<=185;i++) {

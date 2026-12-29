@@ -10,6 +10,8 @@ import { microscope } from '../../src/viewer/microscope.ts'
 import { surfaceFit,skinPose } from '../../src/viewer/skin/fit.ts'
 import { dermalLoop } from '../../src/viewer/skin/plexus.ts'
 import { dermalTransport } from '../../src/viewer/skin/transport.ts'
+import { adiposePose,adiposeView,adipocytes,adiposeSite,interstitialSites } from '../../src/viewer/skin/adipose.ts'
+import { depotCenter,depotRadii,depotRipple } from '../../src/viewer/skin/depot.ts'
 import { cutaneous } from '../../src/viewer/skin/index.ts'
 import { gland } from '../../src/viewer/skin/gland.ts'
 import { slide } from '../../src/viewer/micro/slide.ts'
@@ -112,6 +114,11 @@ for(const sex of ['female','male'])test(sex+' skin surface, gland supply, dermal
         for(let y=-32000;y<=32000;y+=31)assert.ok(Math.abs(site.outline(y))<5000)
         for(const {mesh,link,end,enter,sides} of tissue.seams){
           const faces=triangles(mesh)
+          const vessel=surface(faces),near=new Vector3(),normal=new Vector3()
+          for(const {center,radius} of tissue.cells){
+            const gap=vessel.nearest(p.copy(center).applyMatrix4(frame),near,normal,(radius+2)*1e-6)
+            assert.ok(gap>=(radius+1.5)*1e-6,'fat cell intersects a supply or drainage vessel')
+          }
           assert.equal(faces.some(t=>skin.intersects(t)),false,'skin')
           for(const {name,wall}of structures)assert.equal(faces.some(t=>wall.intersects(t)),false,name)
           for(const attribute of ['position','normal']){
@@ -153,6 +160,17 @@ for(const sex of ['female','male'])test(sex+' skin surface, gland supply, dermal
             const v=point.clone().project(local)
             assert.ok(Math.abs(u.x-v.x)+Math.abs(u.y-v.y)<1e-7)
           }
+        }
+        if(thigh)for(const aspect of [.48,1.69]){
+          const {field}=tissue
+          const enter=adiposePose(base,aspect,site,field,.5)
+          const fluid=adiposePose(base,aspect,site,field,.5,1)
+          len(enter.center,field.center.clone().applyMatrix4(frame))
+          len(fluid.center,field.pocket.clone().applyMatrix4(frame))
+          assert.ok(fluid.span<enter.span)
+          frameCamera(camera,fluid,aspect,4)
+          const projection=field.pocket.clone().project(lens.mount(camera,frame,17000))
+          assert.ok(Math.hypot(projection.x,projection.y)<1e-7)
         }
         tissue.dispose()
       }
@@ -221,6 +239,53 @@ test('exposure, transport and interrupted playback follow the original source se
   assert.match(reply(fluid.p,'Show me the sweat gland',0),/whole-body/i)
   const cough=open('cough')
   assert.equal(cough.at(31).vital.lung.airflow,-5464.1)
+})
+
+test('the adipose sample shares a perfused branch and leaves the depot and fluid clear',()=>{
+  const network=dermalLoop(),transport=dermalTransport(network)
+  const field=adiposeSite({network,transport},[])
+  assert.ok(network.branches.includes(field.branch.path))
+  assert.equal(field.channels.size,network.branches.length)
+  assert.ok(transport.routes.some(route=>route.main.path===field.branch))
+  assert.ok(field.clearance(field.pocket)>2.1)
+  const radii=depotRadii.clone().multiplyScalar(1+depotRipple)
+  const cells=adipocytes(field).sort((a,b)=>a.center.y-b.center.y)
+  assert.ok(cells.length>0)
+  const p=new Vector3()
+  for(const [i,{center,radius}] of cells.entries()){
+    assert.ok(center.distanceTo(field.pocket)>radius+2)
+    assert.ok(field.clearance(center)>radius+1.7)
+    const margin=(p.copy(center).sub(depotCenter).divide(radii).length()-1)*Math.min(...radii.toArray())
+    assert.ok(margin>=radius-1e-9)
+    for(let j=i+1;j<cells.length&&cells[j].center.y<center.y+160;j++){
+      assert.ok(center.distanceTo(cells[j].center)>radius+cells[j].radius+1.7)
+    }
+  }
+  const fluid=interstitialSites(field,cells)
+  assert.ok(fluid.length>0)
+  for(const point of fluid){
+    assert.ok(field.clearance(point)>1.5)
+    assert.ok(cells.every(({center,radius})=>point.distanceTo(center)>radius+1.5))
+  }
+})
+
+test('only absolute readings colour the plasma and fluid between fat cells',()=>{
+  for(const body of ['male','female'] as const)for(const id of ['azithromycin','tirzepatide']){
+    const p=session(resolve(id),interpret(id,body).plan!)
+    const d=p.event.depiction!
+    const [start,end]=d.sections.adipose
+    p.seek(15*(start+end))
+    const data=d.sample(p.current()),skin=adiposeView(data)!
+    assert.equal(skin.kind,'adipose')
+    assert.equal(skin.concentration,data.exposure!.strength.plasma)
+    assert.equal(skin.interstitial,id==='azithromycin'?data.exposure!.strength.fat:undefined)
+    p.seek(0)
+    reply(p,'Inspect fat tissue',0)
+    const selected=adiposeView(d.sample(p.current()))
+    assert.equal(selected?.kind,'adipose')
+    assert.equal(selected?.inspect,true)
+    assert.equal(adiposeView(data,0)?.phase,0)
+  }
 })
 
 test('the subcutaneous display follows its own input separately from circulating material',()=>{

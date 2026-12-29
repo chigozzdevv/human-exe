@@ -4,6 +4,7 @@ import type { Transport } from '../../simulation/transport.ts'
 import { directedSites } from '../../simulation/sites.ts'
 import { crossingFrame,relocate,type Crossing } from '../atlas/relocate.ts'
 import { ease } from '../atlas/journey.ts'
+import { onAtlas } from './sampling.ts'
 
 export type Snapshot={frame:Frame,place?:string,tracer?:Transport,observation?:Observation}
 
@@ -136,7 +137,7 @@ export function inspection(){
     const weight=contact?ease(position,.24,.74):pair==='isolate'?ease(position,.49,.88):
       pair==='extract'?ease(position,.037,.344):pair?ease(position):ease(position,.088,.552)
     const arrived=sampled?ease(near,.032,.24):host?ease(near,.036,.331):0
-    const within=sampled&&!sampled.blood&&(sampled.medium==='cortical'||sampled.medium==='muscle')
+    const within=sampled&&onAtlas(sampled)
     const immersion=sampled?ease(near,within?0:.196,.77):undefined
     const approach=1+1.32*ease(position,0,.58)
     const crossing=route&&crossingFrame(route,ms,immersion)

@@ -5,7 +5,14 @@ import type { Snapshot } from './inspection.ts'
 
 type Port=ReturnType<typeof samplingPoint>
 export type Medium='interstitium'|'tubule'|'mouth'|'bronchus'|'alveolus'|'cortical'|'csf'|'hepatic'|'muscle'|'adipose'|'leukocyte'
-export type SampleSite={organ:string,blood:false,medium:Medium}|{organ:string,blood:true,port:Port|((net:VascularModel)=>Port)}
+type Tissue={[K in Medium]:{organ:string,blood:false,medium:K}}[Medium]
+export type SampleSite=Tissue|{organ:string,blood:true,port:Port|((net:VascularModel)=>Port)}
+type AtlasSite=Extract<Tissue,{medium:'muscle'|'cortical'|'adipose'}>
+export type SlideSite=Exclude<SampleSite,AtlasSite>
+
+export function onAtlas(site:SampleSite):site is AtlasSite{
+  return !site.blood&&(site.medium==='muscle'||site.medium==='cortical'||site.medium==='adipose')
+}
 
 const tissue=(organ:string,medium:Medium):SampleSite=>({organ,blood:false,medium})
 const blood=(organ:string,port:Port|((net:VascularModel)=>Port)):SampleSite=>({organ,blood:true,port})

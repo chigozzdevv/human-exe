@@ -18,6 +18,7 @@ import { passageLight,organLight,renalLight } from '../flow/course.ts'
 import { endocrine,endocrinePose,closeup } from '../endocrine/index.ts'
 import { locate } from '../endocrine/fit.ts'
 import { cutaneous } from '../skin/index.ts'
+import { adiposePose,adiposeView } from '../skin/adipose.ts'
 import { surfaceFit,skinPose,windowAtSkin } from '../skin/fit.ts'
 import { neuralView,peripheral } from '../neural/index.ts'
 import { posture } from '../muscle/joints.ts'
@@ -45,7 +46,7 @@ import { localView } from '../pelvis/fit.ts'
 import { drainage, filtrationFlow, renalView, urinaryPart } from '../renal/drainage.ts'
 import { renalVisit } from '../renal/visit.ts'
 import { glomerulus,renalWindow } from '../renal/tuft.ts'
-import { renalSite } from '../molecular/sampling.ts'
+import { onAtlas,renalSite } from '../molecular/sampling.ts'
 import { decodeRenal } from '../renal/fit.ts'
 import { cardiacOrigin,respiratoryPose } from '../heart/motion.ts'
 import { cardiacScene } from '../heart/index.ts'
@@ -174,6 +175,10 @@ export function createAtlas(renderer: WebGLRenderer) {
           ['linear',()=>pump?.wall&&{scene:pump.wall}],
           ['display',()=>gut&&a.digestive?digest(a):undefined],
           ['display',()=>gut&&alimentary?{scene:alimentary.surface}:undefined],
+          ['linear',()=>{
+            const thigh=reading.surface?.kind==='injection'||reading.exposure?.spec.areas.includes('adipose')
+            if(thigh||reading.surface)return skinLayer(a,!!thigh)
+          }],
           ...slides.stages(a,reading,urine?.renal,get(5)),
           ...molecules.stages(reading.molecular),
           ['linear',()=>({scene:render.panel})],
@@ -305,6 +310,13 @@ export function createAtlas(renderer: WebGLRenderer) {
       alimentary=digestiveScene(a.digestive!,breathingMotion,a.vessels!)
     }
     return alimentary!
+  }
+  function skinLayer(a:Anatomy,thigh:boolean){
+    if(cuticle?.site.id!==a.id||cuticle.site.thigh!==thigh){
+      cuticle?.dispose()
+      cuticle=cutaneous(surfaceFit(a,thigh))
+    }
+    return cuticle
   }
   function ready(n: number) {
     if (!get(0)) return false
@@ -460,7 +472,7 @@ export function createAtlas(renderer: WebGLRenderer) {
       breathingMotion.update(net,vital.lung.breath)
       const aspect=canvas.clientWidth/canvas.clientHeight
       const site=macro.route.destination
-      if(!site||!frame.volume||!site.blood&&(site.medium==='cortical'||site.medium==='muscle'))return follow()
+      if(!site||!frame.volume||onAtlas(site))return follow()
       const pose=samplePose(a,aspect,site,breathingMotion)
       const roll=pose?plasmaAxis(net,crossing.place(a,pose,0,aspect,false,pose.center),breathingMotion,pose.port):0
       crossing.mix(follow,out=>slides.sampleVolume(out,frame,vital,roll,immersion,site,net,renalSite(site,urine?.renal)?.wall),arrived,true,true)
@@ -521,14 +533,12 @@ export function createAtlas(renderer: WebGLRenderer) {
       reduced.matches?1:molecular?.hostZoom??1
     const auto=film&&zoom!==1&&(!molecular||molecular.weight<1)?{...film,pose:{...film.pose,zoom:film.pose.zoom*zoom}}:film
     const med=observation?.medicine
-    const skin=observation?.surface
+    const sampleField=macro?.tissue
+    const samplingFat=sampleField&&!sampleField.site.blood&&sampleField.site.medium==='adipose'?sampleField.focus:undefined
+    const skin=adiposeView(observation,samplingFat)
     const dermal=skin&&windowAtSkin(skin)
     if(skin&&dermal&&(dermal.weight>0||observation?.visit?.from==='skin')&&get(0)) {
-      const thigh=skin.kind==='injection'
-      if(cuticle?.site.id!==get(0)!.id || cuticle.site.thigh!==thigh) {
-        cuticle?.dispose()
-        cuticle=cutaneous(surfaceFit(get(0)!,thigh))
-      }
+      skinLayer(get(0)!,skin.kind==='injection'||skin.kind==='adipose')
     }
     const action=med??observation?.visit
     const transfer=auto?.view==='liver'&&!auto.inspecting&&tracer?.field?clearanceAt(auto.progress):undefined
@@ -547,7 +557,6 @@ export function createAtlas(renderer: WebGLRenderer) {
     const fat=nutrients?.fat.relative??(areas?.includes('lymph')?observation?.gut?.absorption:undefined)
     if(fat!=null&&!lymph)void request('lymph-'+body)
     if(!urine&&(areas?.includes('kidney')||macro?.route.destination?.organ.startsWith('kidney_')))void request('renal-'+body)
-    const sampleField=macro?.tissue
     const renalFocus=renalSite(sampleField?.site,urine?.renal)
     const samplingMuscle=sampleField&&!sampleField.site.blood&&sampleField.site.medium==='muscle'?sampleField:undefined
     if(gland&&get(0)&&(hormonal?.region.id!==get(0)!.id||hormonal.region.organ!==gland.organ)) {
@@ -640,6 +649,10 @@ export function createAtlas(renderer: WebGLRenderer) {
       if(n===0 && !respiration) void request('chest-'+body)
       if(macro&&n===0){
         const base=crossingPose(a,frame.framing,w/h,macro.route,macro.t,stance,breathingMotion)
+        if(skin?.kind==='adipose'&&cuticle){
+          const pose=adiposePose(base,w/h,cuticle.site,cuticle.field,skin.phase,macro.immersion)
+          return {a,current,frame,pose}
+        }
         const pose=samplingMuscle&&locomotor&&observation?
           muscleSample(base,w/h,locomotor.select(false),observation,samplingMuscle.focus,macro.immersion,stance):
           tissuePose(a,base,macro,w/h,breathingMotion,urine?.renal,respiration?.chest)
@@ -677,7 +690,8 @@ export function createAtlas(renderer: WebGLRenderer) {
         pose=slides.hepatic(a).guided(pose,auto,liverFlow,w/h,action.phase,breathingMotion)
       if(n===0 && !action && effort && locomotor)pose=approachMuscle(pose,w/h,effort,locomotor.select(effort.arm),stance)
       if(n===0&&gland&&action&&hormonal)pose=endocrinePose(pose,w/h,action,hormonal.region,breathingMotion)
-      if(n===0&&skin&&cuticle)pose=skinPose(pose,w/h,skin,cuticle.site)
+      if(n===0&&skin&&cuticle)pose=skin.kind==='adipose'?
+        adiposePose(pose,w/h,cuticle.site,cuticle.field,skin.phase):skinPose(pose,w/h,skin,cuticle.site)
       const nephron=n===0&&action&&urine&&(action.site!=='glomerulus'&&action.from!=='glomerulus'||tuft)?
         renalVisit(pose,urine.renal.sides[1],action,w/h,breathingMotion,med?.binding??observation?.binding,advance):undefined
       const gastric=n===0&&auto&&!auto.inspecting&&action?.site==='gland'&&!action.locked&&
