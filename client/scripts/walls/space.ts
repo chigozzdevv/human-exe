@@ -25,6 +25,8 @@ export async function space(body:Body) {
   add('swallow',triangles(high.parts.get('esophagus')!,tube.map(p=>p.multiplyScalar(1000))))
   for(const key of ['diaphragm','stomach','small_intestine','colon','ureter_l','ureter_r'])add(key,triangles(high.parts.get(key)!))
   const lungs=pleura(id)
+  const {position,index}=lungs.frame.costal_cartilage
+  add('costal_cartilage',facets({positions:Float32Array.from(position,x=>x*1e-7),indices:Uint32Array.from(index)},1000))
   for(const {key,geometry}of chest.surfaces)if(key==='cartilage')add(key,triangles(new Mesh(geometry)))
   for(const [key,bytes]of Object.entries(lungs.airway.walls))add(key,facets(unpack(Buffer.from(bytes,'base64')),1000))
   const nerves=new Mesh(fascicles(body))

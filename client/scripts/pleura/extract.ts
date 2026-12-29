@@ -1,3 +1,4 @@
+import { costalFrame } from './cartilage.ts'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Box3,Mesh,Triangle,Vector3 } from 'three'
@@ -6,7 +7,7 @@ import type { Body } from '#player'
 import { referenceAtlas } from '../alignment/pack.ts'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { registerChest,sourceChest } from '../alignment/airways.ts'
-import { lumen } from './lumen.ts'
+import { facets,lumen } from './lumen.ts'
 import { seedTract } from '../tract.ts'
 import { openings } from '../../src/viewer/gut/storage.ts'
 import { cardiacPoint } from '../../src/viewer/heart/motion.ts'
@@ -60,7 +61,7 @@ function lobes(segments:Mesh[]){
   return Array.from(map.values()).sort((a,b)=>centroid(b)-centroid(a))
 }
 
-export async function extract(dir:string,body:Body){
+export async function extract(dir:string,body:Body,directory:string){
   const tract=seedTract()
   const load=(id:string)=>prepare(referenceAtlas(id),id,tract)
   const high=await load('anatomy-'+body),low=await load('overview-'+body)
@@ -94,6 +95,9 @@ export async function extract(dir:string,body:Body){
   }))
   const boundaries=[high,low].flatMap(a=>bones.flatMap(k=>triangles(a.parts.get(k)!)))
   const skin=outerShell(triangles(high.parts.get('skin')!))
+  const frame=await costalFrame(directory,high,low,nerve,circulation,skin)
+  const cartilage=frame.costal_cartilage
+  const costal=facets({positions:Float32Array.from(cartilage.position,x=>x*1e-7),indices:Uint32Array.from(cartilage.index)},1000)
   const viscera=['liver','spleen','kidney_l','kidney_r','stomach'].flatMap(k=>triangles(high.parts.get(k)!))
   const parts:Record<string,number[]>={}
   try {
@@ -124,6 +128,7 @@ export async function extract(dir:string,body:Body){
       records('beat',contracted)
       records('viscera',viscera,true)
       records('bone',boundaries,true)
+      records('cartilage',costal,true)
       records('esophagus',oesophagus,true)
       records('vessels',blood,true)
       records('nerves',[...nerve,...leads],true)
@@ -137,5 +142,5 @@ export async function extract(dir:string,body:Body){
     high.dispose()
     low.dispose()
   }
-  return {bounds:parts,airways:chest.airways,blood:pulmonaryWall,exchange,taps,shell,wall,swallow,common:chest.common}
+  return {bounds:parts,frame,airways:chest.airways,blood:pulmonaryWall,exchange,taps,shell,wall,swallow,common:chest.common}
 }

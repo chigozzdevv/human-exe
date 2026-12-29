@@ -12,6 +12,8 @@ import { attachThroat,regions } from './larynx.ts'
 import { facets } from './lumen.ts'
 import { lobe } from './wall.ts'
 
+const directory=process.argv[2]
+if(!directory)throw Error('Supply the BodyParts3D 4.0 is_a OBJ directory')
 const bodies=['female','male'] as const
 const lungs=['lung_l','lung_r'] as const
 
@@ -36,7 +38,7 @@ try {
   const files:string[]=[]
   const references:Awaited<ReturnType<typeof extract>>[]=[]
   for(const body of bodies) {
-    references.push(await extract(dir,body))
+    references.push(await extract(dir,body,directory))
     for(const id of lungs)files.push(join(dir,body+'-'+id+'.input'))
   }
   execFileSync('cargo',['run','--locked','--release','--bin','pleura','--',...files],{stdio:'inherit'})
@@ -54,7 +56,7 @@ try {
     seal(throat.mesh,inlets.length)
     const airway=regions(throat,airways[0].markers[common-1])
     console.log(body,inlets.length,'airway outlets',throat.mesh.index.length/3,'faces')
-    const fit:Fit={bounds,source:signature(body),meshes,airway}
+    const fit:Fit={bounds,source:signature(body),frame:reference.frame,meshes,airway}
     return gzipSync(JSON.stringify(fit),{level:9})
   })
   mkdirSync(folder,{recursive:true})

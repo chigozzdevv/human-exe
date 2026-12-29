@@ -80,6 +80,7 @@ fn boundaries(grid: &Grid, walls: &BTreeMap<String, Vec<Face>>, field: &[f32]) -
         ("beat", 0.95),
         ("viscera", 1.15),
         ("vessels", 1.1),
+        ("cartilage", 1.1),
         ("nerves", 1.35),
         ("esophagus", 1.1),
         ("skin", 1.15),

@@ -12,7 +12,7 @@ export function facets({points,faces}:Patch) {
 
 type Anchor={ref:Vector3,shift:Vector3,d:number,w:number}
 
-export function warp(anchors:Anchor[]) {
+export function warp(anchors:Anchor[],spread?:number) {
   const offset=new Vector3(),m=new Vector3(),mean=new Vector3()
   const point=new Vector3(),axis=new Vector3()
   const matrix=new Matrix3()
@@ -21,6 +21,7 @@ export function warp(anchors:Anchor[]) {
     near.length=0
     for(const a of anchors){
       a.d=a.ref.distanceToSquared(p)
+      if(spread){near.push(a);continue}
       if(a.d<1e-9)return p.clone().add(a.shift)
       if(near.length===14&&a.d>=near[13].d)continue
       let i=near.length
@@ -32,14 +33,14 @@ export function warp(anchors:Anchor[]) {
     mean.setScalar(0)
     let sum=0
     for(const a of near){
-      a.w=1/(.08+a.d)**1.35
+      a.w=spread?Math.exp(-.5*a.d/(spread*spread)):1/(.08+a.d)**1.35
       offset.addScaledVector(a.shift,a.w)
       mean.addScaledVector(a.ref,a.w)
       sum+=a.w
     }
     offset.divideScalar(sum)
     mean.divideScalar(sum)
-    let xx=.08*sum,xy=0,xz=0,yy=xx,yz=0,zz=xx
+    let xx=(spread?2:.08)*sum,xy=0,xz=0,yy=xx,yz=0,zz=xx
     for(const a of near){
       const {x,y,z}=m.subVectors(a.ref,mean)
       xx+=a.w*x*x;xy+=a.w*x*y;xz+=a.w*x*z

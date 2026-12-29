@@ -39,9 +39,8 @@ export function components(points:Vector3[],faces:Iterable<number>&ArrayLike<num
   return [...groups.values()]
 }
 
-function labels(mesh:Mesh) {
-  const g=mesh.geometry,index=g.index!.array
-  const adjacency=Array.from({length:g.attributes.position.count},()=>[] as [number,number][])
+function labels(count:number,index:ArrayLike<number>) {
+  const adjacency=Array.from({length:count},()=>[] as [number,number][])
   for(let i=0;i<index.length;i+=3){
     const a=index[i],b=index[i+1],c=index[i+2]
     adjacency[a].push([b,c])
@@ -58,8 +57,16 @@ function labels(mesh:Mesh) {
 
 // The fitted references share the source faces but assign different indices to their vertices.
 export function pairs(base:Mesh,other:Mesh) {
-  const a=labels(base),b=labels(other)
-  if(a.length!==b.length)throw Error('Incompatible vessel mesh '+base.name)
+  const label=(m:Mesh)=>labels(m.geometry.attributes.position.count,m.geometry.index!.array)
+  return correspondence(label(base),label(other))
+}
+
+export function patchPairs(base:Patch,other:Patch) {
+  return correspondence(labels(base.points.length,base.faces),labels(other.points.length,other.faces))
+}
+
+function correspondence(a:number[],b:number[]){
+  if(a.length!==b.length)throw Error('Incompatible reference surfaces')
   const ids=new Map<number,number>()
   for(const [i,value] of a.entries())ids.set(value,ids.has(value)?-1:i)
   return b.map(value=>ids.get(value)??-1)

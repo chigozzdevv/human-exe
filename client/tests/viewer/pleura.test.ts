@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { Mesh,Vector3 } from 'three'
+import { components } from '../../scripts/walls/regions.ts'
+import { facets } from '../../scripts/walls/restore.ts'
 import { outerShell,surface,triangles,vertices } from '../../scripts/alignment/surface.ts'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { smallerAirways } from '../../src/viewer/chest/branches.ts'
@@ -64,14 +66,35 @@ function verify(mesh:Mesh,expected:number){
   assert.equal(faces.findIndex(surface(faces).intersects),-1)
 }
 
+function sternocostal(parts:Map<string,Mesh>,cartilage:Mesh){
+  const points=vertices(cartilage)
+  const faces=cartilage.geometry.index!.array
+  const ribs=['ribs_l','ribs_r'].map(id=>surface(triangles(parts.get(id)!)))
+  const sternum=surface(triangles(parts.get('sternum')!))
+  for(const group of components(points,faces)){
+    const piece=facets({points,faces:group})
+    assert.equal(ribs.filter(r=>piece.some(r.intersects)).length,1,'attachment to one side of the rib cage')
+    assert.ok(piece.some(sternum.intersects),'attachment to sternum')
+  }
+}
+
 for(const body of ['female','male'] as const) test(body+' lobes are closed and clear the thorax, heart and diaphragm at both resolutions',async()=>{
   const saved=new Map<string,ArrayLike<number>>()
+  let costal:ArrayLike<number>|undefined
   for(const tier of ['anatomy','overview']){
     const id=tier+'-'+body
     const a=await prepare(load(id),id)
     const chest=await decodeChest(load('chest-'+body),a)
     try{
-      const rigid=['ribs_l','ribs_r','sternum','scapula_l','scapula_r','clavicle_l','clavicle_r','spine_thoracic','diaphragm','liver','spleen']
+      const cartilage=a.parts.get('costal_cartilage')!
+      const position=cartilage.geometry.attributes.position.array
+      if(costal)assert.deepEqual(position,costal)
+      else{
+        verify(cartilage,13)
+        costal=position
+      }
+      sternocostal(a.parts,cartilage)
+      const rigid=['ribs_l','ribs_r','sternum','costal_cartilage','scapula_l','scapula_r','clavicle_l','clavicle_r','spine_thoracic','diaphragm','liver','spleen']
       const heart=a.parts.get('heart')!,center=a.bounds.get('heart')!.getCenter(new Vector3())
       const points=vertices(heart)
       const beats=[0,.5,1].flatMap(t=>triangles(heart,points.map(v=>

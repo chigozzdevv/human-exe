@@ -51,7 +51,7 @@ export async function territories(directory:string,body:Body) {
   const central=chest.surfaces.filter(s=>['carina','trachea','bronchi','cartilage'].includes(s.key))
     .map(s=>new Mesh(s.geometry,muscle.material))
   for(const name of ['bronchi','trachea'])central.push(a.parts.get(name)!)
-  const bones=['ribs_l','ribs_r','scapula_l','scapula_r','sternum','spine_thoracic','clavicle_l','clavicle_r']
+  const bones=['ribs_l','ribs_r','costal_cartilage','scapula_l','scapula_r','sternum','spine_thoracic','clavicle_l','clavicle_r']
   const obstacles=[...bones,'esophagus','liver','spleen','diaphragm','heart'].map(key=>a.parts.get(key)!)
   try{
     for(const s of chest.sides){

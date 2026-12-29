@@ -8,11 +8,13 @@ import sources from '../../../studio/assets/atlas/manifest.json' with {type:'jso
 import type { Body } from '#player'
 
 type Tissue={position:number[],index:number[],branches:string}
-export type Fit={source:string,bounds:Record<string,number[]>,meshes:Record<string,Tissue>,airway:ReturnType<typeof regions>}
+export const costalSource='3ab5ed8b5c4386c6581b027d0994c930764aba88ab80a60bf1296cdba049f129'
+export type Surface={position:number[],index:number[]}
+export type Fit={source:string,frame:{costal_cartilage:Surface,larynx:Surface},bounds:Record<string,number[]>,meshes:Record<string,Tissue>,airway:ReturnType<typeof regions>}
 export const folder='../studio/assets/alignment/pleura'
 
 export function signature(body:Body) {
-  const hash=createHash('sha256').update('lobes-v4')
+  const hash=createHash('sha256').update('lobes-v5').update(costalSource)
   hash.update(readFileSync(location(body)))
   hash.update(catalog[`chest-${body}`]).update(catalog.tract)
   const directory='../studio/assets/alignment/'

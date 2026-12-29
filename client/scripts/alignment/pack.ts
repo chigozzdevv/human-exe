@@ -108,7 +108,7 @@ export function aligned(raw:Buffer,id:string,digest:string,options:FitOptions={}
   const perfusion=vascular&&id.startsWith('anatomy-')?lungSupply(id.endsWith('female')?'female':'male'):undefined
   const region=pelvic(id)
   const tissue=viscera?organs(id.endsWith('female')?'female':'male'):{}
-  const parts={...spinal(id,digest),...thorax(id),...lungs?.meshes,...region,...muscle,...tissue}
+  const parts={...spinal(id,digest),...thorax(id),...lungs?.meshes,...lungs?.frame,...region,...muscle,...tissue}
   const append=(data:Buffer)=>{
     const view=info.bufferViews.length
     edits.set(view,data)
@@ -117,8 +117,9 @@ export function aligned(raw:Buffer,id:string,digest:string,options:FitOptions={}
   }
   for(const [key,{position,index}]of Object.entries(parts)){
     let node=info.nodes.find((n:{name:string})=>n.name===key)
-    if(!node && Object.hasOwn(region,key)){
-      const parent=info.nodes.findIndex((n:{name:string})=>n.name==='bladder')
+    if(!node && (Object.hasOwn(region,key)||key==='costal_cartilage')){
+      const neighbor=key==='costal_cartilage'?'larynx':'bladder'
+      const parent=info.nodes.findIndex((n:{name:string})=>n.name===neighbor)
       const siblings=info.nodes.find((n:{children?:number[]})=>n.children?.includes(parent))?.children??info.scenes[0].nodes
       const material=info.meshes[info.nodes[parent].mesh].primitives[0].material
       node={name:key,mesh:info.meshes.length}

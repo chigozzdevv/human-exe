@@ -12,7 +12,8 @@ import { seedTract } from '../tract.ts'
 import { surface,triangles } from '../alignment/surface.ts'
 import { load,positions } from '../vascular/source.ts'
 import { pairs,type Patch } from '../walls/regions.ts'
-import { refine,weld } from '../walls/refine.ts'
+import { refine } from '../walls/refine.ts'
+import { bodyPart } from '../alignment/part.ts'
 import { facets,warp } from '../walls/restore.ts'
 import { barrier,gland } from './shape.ts'
 import { organSource,organFile,type OrganPack } from './archive.ts'
@@ -23,21 +24,6 @@ const ids=[1895,2630,2817,3079,3080,3129,3130,3145,3147,2561]
 const files=ids.map(id=>readFileSync(join(directory,'FJ'+id+'.obj')))
 const digest=createHash('sha256').update(Buffer.concat(files)).digest('hex')
 if(digest!=='656afba98788a4737c1098f7083c305cf7615c2c7c85f2a32d53746c4628e522')throw Error('Unknown abdominal organ inputs')
-
-function original(id:number) {
-  const points:Vector3[]=[],faces:number[]=[]
-  for(const line of files[ids.indexOf(id)].toString().split('\n')){
-    if(line.startsWith('v ')){
-      const [,x,y,z]=line.split(/\s+/).map(Number)
-      points.push(new Vector3(x+.648,z+78.111,-y-100.768))
-    }
-    if(line.startsWith('f ')){
-      const row=line.trim().split(/\s+/).slice(1).map(t=>parseInt(t,10)-1)
-      for(let i=2;i<row.length;i++)faces.push(row[0],row[i-1],row[i])
-    }
-  }
-  return weld(points,faces)
-}
 
 function gut(tract:Tract) {
   const {axis,positions,groups,sweep}=tract
@@ -77,7 +63,7 @@ for(const body of ['female','male'] as const) {
   function fit(key:string,id:number){
     const source=male.get(key)!,target=base.get(key)!
     const p=positions(source),q=positions(parts.get(key)!),linked=pairs(source,target)
-    const mesh=original(id)
+    const mesh=bodyPart(files[ids.indexOf(id)])
     const anchors=new Map<Vector3,Vector3>()
     for(const [k,i]of linked.entries()){
       if(i<0)continue
