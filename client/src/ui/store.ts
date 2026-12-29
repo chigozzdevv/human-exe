@@ -120,7 +120,7 @@ export function start(plan: Plan, saved?: Snapshot, follow?: string) {
   }else if(!saved)player.play(performance.now())
   const prompt = !saved ? state().prompt : !event.track
     ? event.name + ' for ' + plan.horizon + ' min in ' + plan.seconds + ' s' + (plan.focus ? ' focus on ' + plan.focus : '')
-    : event.name + ' in ' + plan.seconds + ' s'
+    : event.name + ' in ' + plan.seconds + ' s' + (plan.focus ? ' focus on ' + plan.focus : '')
   if (view().scale !== 'body' || view().system !== 'all' || view().focus || view().head) selectSystem('all')
   update({ player, frame: player.current(), exploring: false, details:false, asking: false, answer: '', mode: 'readings', submitted:prompt, prompt:'', selection: plan.selection ?? 0 })
   if (!saved) sync?.capture()

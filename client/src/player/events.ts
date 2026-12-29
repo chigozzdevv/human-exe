@@ -15,7 +15,9 @@ import { compartments,structures } from '../simulation/molecular/solution.ts'
 import { timeline } from './clock.ts'
 import { createTour } from './tour.ts'
 import type { Cue, Entry, Experience, ViewMap } from './experience.ts'
-import type { Shot } from './types.ts'
+import type { Direction,Shot } from './types.ts'
+import { recordedRange } from './replay.ts'
+import { slowMotion } from '../simulation/molecular/timing.ts'
 export type * from './experience.ts'
 
 export const { library, find } = register(definitions, recordings)
@@ -103,6 +105,20 @@ export function resolve(id: string, selection?: number): Experience {
   return recorded(entry,selection,definition)
 }
 
+function emphasis(scene:Experience['depiction'],{body,focus}:Direction) {
+  if(focus==null)return
+  const range=recordedRange(scene,focus,body)
+  if(!scene?.timing||!range)throw RangeError('That focus is outside this run.')
+  const [start,end]=range,width=end-start
+  const extra=Math.min(.226,2.18*width)
+  const enter=start+.16*width,leave=end-.16*width
+  return slowMotion(scene.timing,[],[
+    {start,end:enter,extra:.08*extra},
+    {start:enter,end:leave,extra:.84*extra},
+    {start:leave,end,extra:.08*extra},
+  ])
+}
+
 function recorded(entry:Entry,selection:number,definition:import('./experience.ts').Playback,prior=false):Experience {
   const {id}=entry
   const { primary, chapter, scene } = definition
@@ -136,15 +152,17 @@ function recorded(entry:Entry,selection:number,definition:import('./experience.t
     specimens:structures(solutes,molecular,[site?.id,...Object.values(definition.poses??{})]),
     name: entry.name, signals, solutes, initialSignal, model: () => run,
     views, chapters, replayThrough,
-    direct({ seconds }) {
+    direct(direction) {
+      const {seconds}=direction
       if (!Number.isInteger(seconds) || seconds < 10 || seconds > 120) throw RangeError('Invalid film length')
-      const timing=depiction?.timing
+      const focus=emphasis(depiction,direction)
+      const timing=focus?.points??depiction?.timing
       const layout=timing?timing.slice(1).map(([fraction,to],i)=>({
         ...shots.find(s=>s.to>=to)!,weight:fraction-timing[i][0],to,
       })):shots
       const cut = timeline(layout, seconds, run.start)
       const exact = new Map(run.time.map(t => [cut.seek(t), t]))
-      return { ...cut, frame(film: number) {
+      return { ...cut, ...focus?{retime:focus.retime}:{}, frame(film: number) {
         const frame = cut.frame(film)
         frame.minutes = exact.get(film) ?? frame.minutes
         return frame

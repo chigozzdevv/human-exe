@@ -4,6 +4,7 @@ import type { timeline } from './clock.ts'
 
 export type Body = 'female' | 'male'
 export interface Direction {
+  body?: Body
   seconds: number
   horizon: number
   focus?: string | null
@@ -59,6 +60,6 @@ export interface Snapshot {
   position: SavedPosition
   mark: SavedPosition | null
 }
-export type Film = ReturnType<typeof timeline>
+export type Film = ReturnType<typeof timeline> & {retime?:(fraction:number)=>number}
 export type Player = ReturnType<typeof session>
 export type Frame = ReturnType<Player['current']>

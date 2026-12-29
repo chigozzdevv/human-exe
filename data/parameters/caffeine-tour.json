@@ -184,6 +184,8 @@
     "liver": "Liver"
   },
   "focuses": [
+    "body",
+    "stomach",
     "gut",
     "blood",
     "brain",
@@ -821,6 +823,13 @@
   "returnMinutes": 120,
   "closingMinutes": 60,
   "focusAliases": {
+    "body": "body",
+    "swallow": "body",
+    "swallowing": "body",
+    "oesophagus": "body",
+    "esophagus": "body",
+    "stomach": "stomach",
+    "molecule": "receptor",
     "gut": "gut",
     "intestine": "gut",
     "small intestine": "gut",

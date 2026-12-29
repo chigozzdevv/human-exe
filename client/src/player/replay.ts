@@ -1,4 +1,5 @@
 import { isolated,sampleKey } from '../simulation/molecular/solution.ts'
+import type { Depiction } from '../simulation/activity.ts'
 import type { Experience } from '#events'
 import { hepaticShare, inflow, outflow, pulmonary, returning } from './transit.ts'
 import type { Film, Body, Tracking } from './types.ts'
@@ -33,6 +34,13 @@ const details = new Map<string,[string,number,string,number]>([
 export function guide(event:Experience,body?:Body){
   const depiction=event.depiction
   return body&&depiction?.guide?depiction.guide(body):depiction
+}
+
+export function recordedRange(depiction:Depiction|undefined,chapter:string,body?:Body) {
+  const clips=depiction?.clips
+  const guide=body&&depiction?.guide?depiction.guide(body):depiction
+  const table=clips&&Object.hasOwn(clips,chapter)?clips:guide?.sections
+  if(table&&Object.hasOwn(table,chapter))return table[chapter]
 }
 
 export function replayChapters(event:Experience,cut:Film,body?:Body){
@@ -71,11 +79,10 @@ export function replayRange(event:Experience,cut:Film,chapter:string,body?:Body,
 
 function chapterRange(event:Experience,cut:Film,chapter:string,body?:Body) {
   if(chapter==='run'||sampleKey(chapter,event.solutes)||isolated(chapter,event.specimens)) return {start:0,end:cut.seconds}
-  const clips=event.depiction?.clips
-  const sections=clips&&Object.hasOwn(clips,chapter)?clips:guide(event,body)?.sections
-  if(sections && Object.hasOwn(sections,chapter)) {
-    const [start,end]=sections[chapter]
-    return {start:start*cut.seconds,end:end*cut.seconds}
+  const range=recordedRange(event.depiction,chapter,body)
+  if(range) {
+    const display=(t:number)=>(cut.retime?.(t)??t)*cut.seconds
+    return {start:display(range[0]),end:display(range[1])}
   }
   const detail=event.journey && details.get(chapter)
   const shot=(id:string)=>cut.intervals.find(s=>s.id===id)

@@ -1,15 +1,19 @@
 import type { Entry, Interpretation } from '#events'
 import type { Body } from '#player'
-import { directed, find, library, terms, tourFor } from '#events'
+import { requestedPlace } from '../simulation/activity.ts'
+import { molecularRequest } from '../simulation/molecular/terms.ts'
+import { guide,recordedRange } from '../player/replay.ts'
+import { directed, find, library, resolve, terms, tourFor } from '#events'
 import { normalize, minutes } from './normalize.ts'
 
 const question = /^(?:(?:show me|tell me|explain) )?what (?:happens|would happen) (?:(?:in|inside|to) (?:the |my )?(?:human )?body )?(?:after|during|when|if) /
 const instruction = /^(?:show (?:me )?|simulate |watch |follow |track |explore |play |replay |trace )/
 const intake = /^(?:drinking |drank |had |drink |oral )?(?:(?:a|1) cup of |(?:an?|the) |(100 mg (?:of )?))?(.+)$/
 const filmLength = / (?:in|into|over) (\d+) *(?:s|secs?|seconds?)$/
-const windowPattern = /^(?:(?:fit |compress |over |for |during )?(?:the )?(?:next )?(\d+) *(hours?|hrs?|h|minutes?|mins?|m)\b *)?(?:(?:into |in |play in )?(\d+) *(seconds?|secs?|s)\b *)?(?:(?:but |and )?(?:slow down (?:when we reach |at |on )|focus on |zoom (?:in )?on |highlight )(?:the )?([a-z ]+))?$/
+const emphasis = / (?:but |and )?(?:slow down (?:when we reach |when it reaches |at |in |on )|focus on |zoom (?:in )?on |highlight )(?:the )?(.+)$/
+const windowPattern = /^(?:(?:fit |compress |over |for |during )?(?:the )?(?:next )?(\d+) *(hours?|hrs?|h|minutes?|mins?|m)\b *)?(?:(?:into |in |play in )?(\d+) *(seconds?|secs?|s)\b *)?$/
 
-function tourPlan(text: string, body: Body, selected?: ReturnType<typeof directed>, label?: string): Interpretation {
+function tourPlan(text: string, body: Body, target?:string, selected?: ReturnType<typeof directed>, label?: string): Interpretation {
   if (/[+\-−]|\d[.,]\d/.test(text)) return { error: 'Use unsigned whole durations.' }
   if (/\b(music|subtitles|sound effects)\b/.test(text))
     return { error: 'Only the built-in captions are available. Edit the request to continue.' }
@@ -23,9 +27,10 @@ function tourPlan(text: string, body: Body, selected?: ReturnType<typeof directe
   const remaining = drink[2].slice(alias.length).trim()
   const match = remaining.match(windowPattern)
   if (!match) return { error: 'Unsupported request after “' + alias + '”. Use one time window, film length and focus.' }
-  const [, amount, unit, length, , target] = match
-  const focus = target && Object.hasOwn(tour.focusAliases, target) ? tour.focusAliases[target] : null
-  if (target && !focus) return { error: 'Choose one focus from gut, blood, brain, cell or liver.' }
+  const [, amount, unit, length] = match
+  const key=target&&molecularRequest(target)?'molecule':target
+  const focus = key && Object.hasOwn(tour.focusAliases, key) ? tour.focusAliases[key] : null
+  if (target && !focus) return { error: 'Choose one organ or molecular stage shown in this run.' }
   const plan = Object.freeze({
     body, event: tour.id, route: tour.route, halfLife: tour.parameters.default,
     horizon: amount ? minutes(amount, unit) : tour.parameters.defaultMinutes, seconds: length ? Number(length) : 30, focus,
@@ -70,7 +75,7 @@ const actions:Record<string,string>={
 }
 
 function describe(raw:string){
-  const command=normalize(raw).replace(/^(?:please )?(?:(?:can|could|would) you (?:please )?)?/,'')
+  const command=raw.replace(/^(?:please )?(?:(?:can|could|would) you (?:please )?)?/,'')
   const text=command.replace(question,'').replace(instruction,'')
     .replace(/^(?:the )?(?:effects? of|journey of) /,'')
     .replace(/^i(?:'m|'ve| am| have)? (?:just )?/,'')
@@ -93,12 +98,14 @@ function describe(raw:string){
 export function interpret(raw: string, body: string, selection?: number): Interpretation {
   if (typeof raw !== 'string' || raw.length > 480 || (body !== 'female' && body !== 'male'))
     return { error: 'Choose a body and describe one event in up to 480 characters.' }
-  const {text,whole,follow}=describe(raw)
-  const result=eventPlan(text,body,whole,selection)
+  const request=normalize(raw)
+  const focus=request.match(emphasis)
+  const {text,whole,follow}=describe(focus?request.slice(0,focus.index):request)
+  const result=eventPlan(text,body,whole,selection,focus?.[1])
   return follow&&result.plan?{...result,follow}:result
 }
 
-function eventPlan(text:string,body:Body,whole:boolean,selection?:number):Interpretation{
+function eventPlan(text:string,body:Body,whole:boolean,selection?:number,emphasize?:string):Interpretation{
   const base=text.replace(/^(?:an?|the) /,'')
   const duration = base.match(filmLength)
   const request = duration ? base.slice(0, duration.index) : base
@@ -109,11 +116,11 @@ function eventPlan(text:string,body:Body,whole:boolean,selection?:number):Interp
   const accepts = !names.has(name)&&Object.hasOwn(verbs,verb)&&verbs[verb]
   const term = accepts ? name.slice(action.length + 1).replace(/^(a|an|the|my|some) /, '') : name
   const matches = names.get(term)
-  if (!matches) return tourPlan(text, body)
+  if (!matches) return tourPlan(text, body, emphasize)
   if (matches.size !== 1) return { error: 'Several events match. Use one full event name.' }
   const [entry] = matches
   const definition = find(entry.id)
-  if (definition.kind === 'directed') return tourPlan(text, body, directed(entry.id), whole ? entry.name : undefined)
+  if (definition.kind === 'directed') return tourPlan(text, body, emphasize, directed(entry.id), whole ? entry.name : undefined)
   const options = definition.kind === 'recorded' ? definition : null
   if (accepts && (!accepts(entry) ||
       (verb.startsWith('drink') && entry.category !== 'Drinks' && !options?.drinkable && !options?.portions)))
@@ -130,6 +137,13 @@ function eventPlan(text:string,body:Body,whole:boolean,selection?:number):Interp
     return {entry,error:'Choose a liquid preparation for this request.'}
   const track = entry.tracks[selection]
   if (!Number.isInteger(selection) || !track) return { entry, error: 'Choose an available run.' }
+  let chapter:string|undefined
+  if(emphasize){
+    const event=resolve(entry.id,selection)
+    chapter=requestedPlace(guide(event,body),emphasize)
+    if(!chapter||!recordedRange(event.depiction,chapter,body))
+      return {entry,error:'That focus is outside this run.'}
+  }
   const focus = name !== request ? target![1] : matchTerm(signals, term)
   let signal
   if (focus) {
@@ -145,5 +159,6 @@ function eventPlan(text:string,body:Body,whole:boolean,selection?:number):Interp
   }
   return { entry, fixed: specified != null, plan: {
     signal, event: entry.id, body, route: entry.route, seconds, selection, horizon: track.time.at(-1)!,
+    ...chapter?{focus:chapter}:{},
   } }
 }
