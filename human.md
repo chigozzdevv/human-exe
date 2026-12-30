@@ -2,7 +2,7 @@
 
 **Choose a body, describe an event and follow the change from the whole human down to the structures involved.** The same event stays in progress as you move between organs, vessels, cells and molecules. A pause freezes the selected moment so you can inspect it, ask a question or go back.
 
-> Show me what happens inside my body after drinking coffee. Compress eight hours into 30 seconds and slow down at the brain.
+> I just had my morning coffee. Show me the next eight hours in 90 seconds. Slow down when the caffeine reaches my brain.
 
 The drink travels through the digestive tract. Caffeine enters portal blood. The camera follows the circulation and moves closer at the brain. While that happens, the liver keeps processing caffeine and the kidneys keep collecting material for excretion. Asking “Where is the caffeine now?” should account for these simultaneous processes, even when the camera shows a single receptor.
 
@@ -16,7 +16,7 @@ Human.exe is an educational model for people who want to see where a change star
 
 | Action | Visible behavior | Contract |
 |---|---|---|
-| Choose | A full-screen body, reference selector, zoom controls and one prompt. | Use that body's geometry, landmarks, organs, attachments and registered routes. |
+| Choose | A centered, editable example over the reference body. Choosing a different body keeps the draft. | Use that body's geometry, landmarks, organs, attachments and registered routes. |
 | Describe | A request, a name or an alias. The prompt can offer a choice of preparation. | Resolve one supported event and input protocol. Keep the request visible if it needs editing. |
 | Watch | The camera follows the process. The prompt becomes a playback control. | All visible changes, elapsed time and measurements refer to one selected run. |
 | Interrupt | Pause, drag, pan, zoom, select a structure or ask a question. | Manual movement gives the viewer camera control. The camera has no authority to alter the physical state. |
@@ -104,6 +104,8 @@ A single experience can combine all of these. For example, a deposited receptor 
 
 ### Starting a run
 
+The opening prompt is an editable example. Switch reference bodies without losing a draft. When speech is available, the speaker controls narration before and during playback. Moving the camera reveals the body at full contrast and moves the prompt to the bottom. A saved session reopens at its checkpoint.
+
 Submitting the prompt sends it to the [assistant service](server/src/assistant.rs). GPT-6 Luna receives the selected body, the [available events, preparations and signals](client/scripts/intents.ts) and the operations available in the current view. It proposes one structured action or identifies the text that needs changing. The [event definition](data/events/) owns the route and permitted preparations. The [planner](client/src/assistant/plan.ts) validates the chosen settings before playback.
 
 Click a red underline to choose a [supported replacement](client/src/assistant/corrections.ts). The arrow keys move through the list, Enter inserts a choice and Escape closes the list. A correction changes only that fragment. Review and send the updated draft to continue. If the event has several preparations and the request leaves the choice open, select a preparation and confirm it.
@@ -120,7 +122,7 @@ Click a red underline to choose a [supported replacement](client/src/assistant/c
 | “Brain” | Focus on the structure without inventing an event. |
 | “Coffee and exercise”, “coffee IV” or “two cups of coffee” | Keep the request editable. The combination, route or amount exceeds the supported input. |
 
-The directed caffeine experience accepts a horizon of 60–1,440 whole minutes and a film duration of 10–120 whole seconds. The default is eight hours in 30 seconds. A focus can allocate extra time to the gut, blood, brain, cell, receptor or liver. A recording keeps its own time origin and range. Choosing another signal in the same run preserves the timestamp. Changing preparation selects a different run.
+The directed caffeine experience accepts a horizon of 60–1,440 whole minutes and a film duration of 10–120 whole seconds. A request for “Coffee” alone defaults to eight hours in 30 seconds. The opening prompt requests 90 seconds and a brain focus. A focus can allocate extra time to the gut, blood, brain, cell, receptor or liver. A recording keeps its own time origin and range. Choosing another signal in the same run preserves the timestamp. Changing preparation selects a different run.
 
 A [focus request](client/src/player/events.ts) redistributes screen time across the views available for the selected body and preparation. “Slow down at the molecular level” works across the catalog. A named destination must be on that route. For a request with both a duration and a pair of locations, the duration applies to the full run and the selected passage plays within it. The [replay ranges](client/src/player/replay.ts) move with the edit so each view still opens at its original source time.
 
@@ -195,22 +197,22 @@ The [timeline](client/src/player/clock.ts) validates forward source intervals an
 
 **Reversibility.** The [session](client/src/player/session.ts) keeps a bookmark before inspection or chapter replay. Return restores it. Timeline seeking pauses at a selected position. A late reply or download belongs to the request that started it. The player defers guided playback while a required scene loads, caps catch-up after a stall and pauses when the document becomes hidden. Slow hardware and loading can extend the actual viewing time.
 
-### The 30-second edit
+### Timing the coffee journey
 
-These are the boundaries produced by the [current edit](data/parameters/caffeine-tour.json) for the opening example, rounded to hundredths of a second. The drink uses a five-hour reference half-life. The brain peak anchors the hold. Changing the focus, duration, horizon or model parameters can change the boundaries. Long edits allocate extra time to clearance and the two cardiac passages after the liver. Saved runs carry the edit identifier so an earlier bookmark still maps to its original source time.
+The opening example follows eight hours in 90 seconds. Requesting the same brain focus in 30 seconds keeps the same model timeline. The table shows [camera timings](data/parameters/caffeine-tour.json) in seconds, rounded to two decimal places. The reference half-life is five hours. The brain peak anchors the hold. Changing the focus, duration, horizon or model parameters can change the boundaries. Saved runs carry the edit identifier so an earlier bookmark still maps to its original source time.
 
-| Film seconds | Model time | Camera subject |
-|---|---|---|
-| 0–2.91 | 0–6 s | Approach the first swallow, follow the liquid through a moving oesophagus. |
-| 2.91–5.04 | 6–60 s | Follow repeated sips into the stomach and see the liquid mix. |
-| 5.04–8.17 | 1–8 min | Trace gastric outflow, intestinal folds and passage through a representative villus. |
-| 8.17–11.08 | 8–18 min | Follow portal delivery, hepatic return, the heart and pulmonary circulation. |
-| 11.08–15.67 | 18–27.25 min | Move along the cerebral supply towards a smaller vessel and the blood–brain interface. |
-| 15.67–17.80 | 27.25 min, held | Inspect cortical tissue and the cellular context. |
-| 17.80–20.49 | 27.25 min, held | Inspect a receptor and its binding pocket. |
-| 20.49–23.40 | 27.25–120 min | Pull back from the sample and re-establish the whole body. |
-| 23.40–27.76 | 120–420 min | Follow metabolism and venous return through the heart and lungs, then enter the renal supply. |
-| 27.76–30 | 420–480 min | Follow filtration, tubular return and drainage, then pull back to the whole body. |
+| 90-second film | 30-second film | Model time | Camera subject |
+|---|---|---|---|
+| 0–8.73 | 0–2.91 | 0–6 s | Approach the first swallow, follow the liquid through a moving oesophagus. |
+| 8.73–15.11 | 2.91–5.04 | 6–60 s | Follow repeated sips into the stomach and see the liquid mix. |
+| 15.11–24.51 | 5.04–8.17 | 1–8 min | Trace gastric outflow, intestinal folds and passage through a representative villus. |
+| 24.51–33.25 | 8.17–11.08 | 8–18 min | Follow portal delivery, hepatic return, the heart and pulmonary circulation. |
+| 33.25–47.01 | 11.08–15.67 | 18–27.25 min | Move along the cerebral supply towards a smaller vessel and the blood–brain interface. |
+| 47.01–53.40 | 15.67–17.80 | 27.25 min, held | Inspect cortical tissue and the cellular context. |
+| 53.40–61.46 | 17.80–20.49 | 27.25 min, held | Inspect a receptor and its binding pocket. |
+| 61.46–70.19 | 20.49–23.40 | 27.25–120 min | Pull back from the sample and re-establish the whole body. |
+| 70.19–83.28 | 23.40–27.76 | 120–420 min | Follow metabolism and venous return through the heart and lungs, then enter the renal supply. |
+| 83.28–90 | 27.76–30 | 420–480 min | Follow filtration, tubular return and drainage, then pull back to the whole body. |
 
 The camera order is editorial. Caffeine can enter circulation before the camera visits a vessel. Processing in the liver continues long before the liver close-up. Holding the brain frame makes the structural explanation legible without assigning the animation a measured binding time.
 
@@ -436,7 +438,7 @@ The [server](server/src/assistant/narration.rs) asks Boundless to tell one story
 
 The [speech service](server/src/assistant/speech.rs) applies a shared [pronunciation dictionary](data/parameters/pronunciation.json). It records up to four adjacent sentences together so the voice can carry a thought across a scene change. The [audio alignment](server/src/assistant/narration/voice.rs) matches sentence lengths to pauses in the recording. If those boundaries are unclear, the service requests individual lines. The [player](client/src/narration/index.ts) prepares upcoming audio, pauses when the camera waits for anatomy, seeks with the film and reuses recordings on replay.
 
-The film clock controls each sentence. Before either of two neighboring lines starts, the player can move their boundary by up to 350 milliseconds to fit a longer phrase into a nearby pause. Words appear progressively using timings estimated from the recording and its pauses. Reduced motion displays the full sentence. If speech fails, captions remain visible. If script generation fails, the current scene label opens the simulation's own explanation. The speaker button retries narration at the current position.
+The film clock controls each sentence. Before either of two neighboring lines starts, the player can move their boundary by up to 350 milliseconds to fit a longer phrase into a nearby pause. Words appear progressively using timings estimated from the recording and its pauses. Reduced motion displays the full sentence. If speech fails, captions remain visible. If script generation fails, the film continues without captions. The speaker button retries narration at the current position. The viewer can ask about the current moment from the Human.exe menu.
 
 ### Extending the body
 

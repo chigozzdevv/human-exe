@@ -21,9 +21,9 @@ Open [Human.exe](http://127.0.0.1:8787/). Axum loads the app from `client/dist/`
 
 ## Try it
 
-Choose **Female** or **Male**. Enter the following request and press Enter or the paper plane.
+Choose **Female** or **Male**. Keep the opening prompt, edit it or replace it with your own. When voice is available, the speaker toggles narration. Press Enter or select the paper plane to start.
 
-> Show me what happens inside my body after drinking coffee. Compress eight hours into 30 seconds and slow down at the brain.
+> I just had my morning coffee. Show me the next eight hours in 90 seconds. Slow down when the caffeine reaches my brain.
 
 If the request contains something unsupported, click the red underline to see replacements. With the caret on the word, press Down, use the arrow keys and press Enter. Escape closes the list. Choosing a replacement edits the draft. Send it when ready.
 
