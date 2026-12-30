@@ -126,12 +126,15 @@ impl Voice {
 }
 
 fn pronounce(line: &str) -> String {
+    const DIGITS: [&str; 10] = [
+        "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+    ];
     let mut text = String::new();
     for c in line.chars() {
         match c {
             '₀'..='₉' => {
                 text.push(' ');
-                text.push(char::from(b'0' + (c as u32 - '₀' as u32) as u8));
+                text.push_str(DIGITS[c as usize - '₀' as usize]);
                 text.push(' ');
             }
             'α' => text.push_str("alpha"),
@@ -216,7 +219,7 @@ mod tests {
     fn subscripts_are_spoken() {
         assert_eq!(
             pronounce("At the A₂A receptor, β cells."),
-            "At the A 2 A receptor, beta cells."
+            "At the A two A receptor, beta cells."
         );
     }
 }
