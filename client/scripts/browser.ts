@@ -139,8 +139,8 @@ async function checkPlaybackChat() {
   const dock = el('describe')
   const position = el('seek').value
   assert(dock.contains(el('transport')) && !dock.querySelector('textarea'), 'One playback control')
-  dock.querySelector<HTMLButtonElement>('#open-chat')!.click()
-  await next()
+  assert(dock.querySelector('#edit') && !dock.querySelector('#open-chat'), 'Prompt editing belongs in playback')
+  await menuAction('Ask about this moment')
   assert(document.activeElement === el('prompt') && !dock.querySelector('#transport'), 'Chat replaces playback')
   assert(dock.contains(el('play')), 'Playback is available inside chat')
   dock.querySelector<HTMLButtonElement>('#close-chat')!.click()
@@ -241,7 +241,7 @@ async function play(request: string, expected: string, seconds: number, chart: b
   assert(Number(el('seek').max) === seconds, 'wrong duration for ' + request)
   if (!chart) {
     checkPicker()
-    assert(el('edit').closest('#app-menu'), 'Edit prompt belongs in the playback menu')
+    assert(el('edit').closest('#transport'), 'Edit prompt belongs in the playback bar')
   }
   const setupMs=chart?0:await ready(true)
   const start = performance.now()
@@ -262,7 +262,7 @@ async function play(request: string, expected: string, seconds: number, chart: b
   }
   const duration = previous - start
   if(!chart)checkGraphics(request)
-  assert(el('play').textContent === 'Restart', 'playback stopped')
+  assert(el('play').textContent === 'Restart', request + ' stopped at ' + el('seek').value + 's (' + document.visibilityState + ')')
   assert(el('chart').hidden !== chart, request + ' unexpected presentation ' + el('scale').textContent)
   if (!chart) await checkPlaybackChat()
   if (!chart && expected==='losartan') {
@@ -278,7 +278,7 @@ async function play(request: string, expected: string, seconds: number, chart: b
     const t = (i * 37 % 61) * Number(el('seek').max) / 60
     set('seek', t)
     await next()
-    assert(el('film').textContent?.startsWith(t.toFixed(1)), 'seek ' + t + ' ' + el('film').textContent)
+    assert(el('seek').getAttribute('aria-valuetext')?.startsWith(t.toFixed(2)), 'seek ' + t + ' ' + el('seek').value)
     seeks.push(performance.now() - before)
   }
   const time = el('time').textContent, value = el('value').textContent

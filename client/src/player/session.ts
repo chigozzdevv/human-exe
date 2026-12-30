@@ -41,25 +41,28 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
     clock.speed(rate)
     mark = restored.mark
   }
-  function current() {
-    const frame = cut.frame(clock.film, clock.film === state.clip?.end)
+  function read(film: number, guided: boolean) {
+    const clip = guided ? null : state.clip
+    const frame = cut.frame(film, film === clip?.end)
     const source = frame.minutes
     const row = run.index?.(source) ?? 0
     const values=run.at(source) as Readings
-    const key=volumeKey()
+    const key=clip && volumeKey()
     return {
       ...frame, source, row, sampled: run.time?.[row] ?? source,
-      ...state,
-      view: state.view ?? frame.shot.id,
-      inspecting: state.view !== null,
-      values,solute:solute(),volume:key?sampler?.read(key,values,source):undefined,
-      via:state.clip?.field?sampler?.read(state.clip.field,values,source):undefined,
+      ...state, clip,
+      view: guided ? frame.shot.id : state.view ?? frame.shot.id,
+      inspecting: !guided && state.view !== null,
+      values,solute:guided ? undefined : solute(),volume:key?sampler?.read(key,values,source):undefined,
+      via:clip?.field?sampler?.read(clip.field,values,source):undefined,
       other: state.comparison?.at(source),
-      ...clock.playing&&clock.film===rejoinAt?{rejoin:true}:{},
+      ...clock.playing&&film===rejoinAt?{rejoin:true}:{},
       playing: clock.playing,
       rate: clock.rate,
     }
   }
+  const current = () => read(clock.film, false)
+  const frameAt = (film: number) => read(film, true)
   function bookmark() {
     clock.pause()
     mark ??= { ...state, film: clock.film, rate: clock.rate }
@@ -187,7 +190,7 @@ export function session(event: Experience, plan: Plan, saved?: Snapshot) {
     })
   }
   return {
-    event, cut, clock, current, step, bookmark, restore, seek, jump, play, replay, follow,
+    event, cut, clock, current, frameAt, step, bookmark, restore, seek, jump, play, replay, follow,
     inspect, compare, reference, signal, orbit, sampler, sample,
     snapshot() { return storage.save({ ...state, film: clock.film, rate: clock.rate }, mark) },
     get marked() { return mark != null },

@@ -1,12 +1,13 @@
-import { useEffect, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { memo, useEffect, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { Icon } from './icon.tsx'
-import { act, cinematic, state, update, useHuman } from './store.ts'
+import { act, cinematic, edit, primeVoice, state, toggleVoice, update, useHuman } from './store.ts'
+import type { Caption } from '../narration/index.ts'
 import { useChat } from './chat.ts'
 import { MarkedInput } from './marked.tsx'
 
 function Questions() {
   const player = useHuman(s => s.player)
-  const asking = useHuman(s => s.asking && s.mode === 'readings' && (s.details || !cinematic(s)))
+  const asking = useHuman(s => s.asking === 'details' && s.mode === 'readings' && (s.details || !cinematic(s)))
   const view = useHuman(s => s.frame?.view ?? '')
   const [detail, select] = useState(view)
   const { input, prompt, spans, change, submit, loading, answer, entry, selection, choose } = useChat(asking)
@@ -26,7 +27,7 @@ function Questions() {
   const views = Object.entries(player.event.views)
   return <>
     <div className="row">
-      <button id="inspect" onClick={() => { act(p => p.bookmark()); update({ asking: true }); input.current?.focus() }}>Inspect &amp; ask</button>
+      <button id="inspect" onClick={() => { act(p => p.bookmark()); update({ asking: 'details' }); input.current?.focus() }}>Inspect &amp; ask</button>
       <button id="restore" className="primary" hidden={!player.marked} onClick={() => {
         change('')
         act(p => p.restore())
@@ -70,11 +71,12 @@ function Chapters() {
 }
 
 export function Readings() {
-  const { player, frame, mode, graphics } = useHuman()
+  const { player, frame, mode, graphics, details } = useHuman()
   if (!player) return null
   const { event } = player
   const { run, signal, values, comparison } = frame
   const [title, caption] = event.views[frame.view]
+  const explanation = details && !frame.chart ? event.journey?.detail(frame) ?? event.depiction?.sample(frame).detail : undefined
   const unit = event.signals[signal][1]
   const digits = unit === 'mg/L' ? 3 : 2
   const recorded = !!run.track
@@ -88,7 +90,7 @@ export function Readings() {
     <button className="dismiss-details" onClick={() => update({details:false})}>Close</button>
     <small id="kind">{event.track ? event.name + ' / ' + event.track.kind : event.name + ' / ' + event.route + ' · Model'}</small>
     <h1 id="title" tabIndex={-1}>{title}</h1>
-    <p id="caption">{caption}{!frame.chart && graphics && event.explanation && ' ' + event.explanation}</p>
+    <p id="caption">{explanation ?? caption}{!explanation && !frame.chart && graphics && event.explanation && ' ' + event.explanation}</p>
     <div className="metrics">
       <select id="signal" aria-label="Quantity" value={signal} onChange={e => act(p => p.signal(e.target.value))}>
         {Object.entries(event.signals).map(([key, [label]]) => <option key={key} value={key}>{label}</option>)}
@@ -107,11 +109,10 @@ export function Readings() {
   </section>
 }
 
-function clock(minutes: number, compact = false) {
+function clock(minutes: number) {
   const seconds = Math.round(minutes * 60)
   const h = Math.floor(seconds / 3600), m = Math.floor(seconds / 60) % 60, s = seconds % 60
   const pad = (n: number) => String(n).padStart(2, '0')
-  if (compact) return h ? `${h}h ${pad(m)}m` : `${m}m ${pad(s)}s`
   return [h, m, s].map(pad).join(':')
 }
 export function step(e: KeyboardEvent<HTMLInputElement>) {
@@ -124,6 +125,7 @@ export function PlaybackButton({ compact }: { compact: boolean }) {
   const action = useHuman(({ frame, player }) =>
     frame?.playing ? 'Pause' : frame && frame.film === player.cut.seconds ? 'Restart' : 'Play')
   function toggle() {
+    if (!state().frame?.playing) primeVoice()
     if (state().exploring) update({mode:'readings', exploring:false})
     act(p => p.clock.playing ? p.clock.pause() : p.play(performance.now()))
   }
@@ -135,39 +137,68 @@ export function PlaybackButton({ compact }: { compact: boolean }) {
   </button>
 }
 
-export function Transport({ onChat }: { onChat?: () => void }) {
-  const { player, frame } = useHuman()
+export function Speed() {
+  const rate = useHuman(s => s.frame?.rate ?? 1)
+  return <select id="rate" aria-label="Playback speed" value={rate}
+    onChange={e => act(p => p.clock.speed(Number(e.target.value), performance.now()), false)}>
+    <option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option>
+  </select>
+}
+
+const Narration = memo(function Narration({ text, focus, words, preparing, spoken }: Caption & { spoken: boolean }) {
+  const start = text.indexOf(focus)
+  const end = start + focus.length
+  return <p className="narration">
+    <span className="sr-only" aria-live={spoken && !preparing ? 'off' : 'polite'}>{text}</span>
+    <span aria-hidden="true" key={text}>
+      {Array.from(text.matchAll(/\S+/g), ({ 0: word, index }, i) => {
+        const from = Math.max(0, start - index)
+        const to = Math.min(word.length, end - index)
+        return <span key={index} data-pending={i >= words || undefined}>
+          {i > 0 && ' '}{from < to ? <>{word.slice(0, from)}<em>{word.slice(from, to)}</em>{word.slice(to)}</> : word}
+        </span>
+      })}
+    </span>
+  </p>
+})
+
+function filmTime(seconds: number) {
+  return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
+}
+
+export function Transport({ compact = false }: { compact?: boolean }) {
+  const { player, frame, caption, speech, muted, silent, exploring } = useHuman()
   if (!player) return null
-  const compact = !!onChat
   const { film, shot, minutes, run } = frame
   const time = run.track ? +frame.source.toFixed(3) + ' ' + run.unit : clock(minutes)
-  const longRun=run.track&&run.clock!=='percent'&&(run.clock!=='seconds'||run.horizon>=120)&&!!player.event.depiction
-  const elapsed=longRun?frame.source*(run.clock==='days'?1440:run.clock==='hours'?60:run.clock==='minutes'?1:1/60):0
-  const visibleTime=elapsed>=1440?Math.floor(elapsed/1440)+'d '+Math.floor(elapsed/60)%24+'h':clock(elapsed)
   const progress = { '--played': 100 * film / player.cut.seconds + '%' } as CSSProperties
+  const volume = silent ? 'Retry narration' : muted ? 'Unmute narration' : 'Mute narration'
+  const slider = <label className="grow"><span className="sr-only">Film position in seconds</span>
+    <input id="seek" type="range" value={film} min="0" max={player.cut.seconds} step="any" onKeyDown={step} style={compact ? progress : undefined}
+      aria-valuetext={film.toFixed(2) + ' seconds, source ' + time} onInput={e => act(p => p.seek(Number(e.currentTarget.value)))} />
+  </label>
   return <footer id="transport" data-compact={compact}>
     {!compact && <Chapters />}
+    {compact && caption && !exploring && <Narration {...caption} spoken={speech && !muted && !silent} />}
     <div className="line">
+      {compact && slider}
       <PlaybackButton compact={compact} />
       <div id="elapsed">
-        <span id="time" title={compact && !run.track ? time + ' since intake' : compact && longRun ? time : undefined}>
-          {compact && !run.track ? clock(minutes, true) : compact && longRun ? visibleTime : time}
+        <span id="time" title={compact ? time + (run.track ? ' in source' : ' since intake') : undefined}>
+          {compact ? <>{filmTime(film)}<span> / {filmTime(player.cut.seconds)}</span></> : time}
         </span>
-        <small id="hold">{run.track ? 'Source position' : shot.hold ? 'Hold · ' + minutes.toFixed(2) + ' min' : 'Since intake'}</small>
+        {!compact && <small id="hold">{run.track ? 'Source position' : shot.hold ? 'Hold · ' + minutes.toFixed(2) + ' min' : 'Since intake'}</small>}
       </div>
-      <label className="grow"><span className="sr-only">Film position in seconds</span>
-        <input id="seek" type="range" value={film} min="0" max={player.cut.seconds} step="any" onKeyDown={step} style={compact ? progress : undefined}
-          aria-valuetext={film.toFixed(2) + ' seconds, source ' + time} onInput={e => act(p => p.seek(Number(e.currentTarget.value)))} />
-      </label>
-      <span id="film">{film.toFixed(1)} / {player.cut.seconds} s</span>
-      <select id="rate" aria-label="Playback speed" title={compact ? 'Playback speed' : undefined} value={frame.rate} onChange={e => act(p => p.clock.speed(Number(e.target.value), performance.now()), false)}>
-        <option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option>
-      </select>
-      {onChat && <button type="button" id="open-chat" onClick={onChat} title="Ask about this moment" aria-label="Ask about this moment">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
-          <path d="M21 11.5C21 16.2 17.1 20 12 20a10 10 0 0 1-4.1-.9L3 21l1.3-4.8A8 8 0 0 1 3 11.5C3 6.8 6.9 3 12 3s9 3.8 9 8.5Z" />
-        </svg>
-      </button>}
+      {compact ? <>
+        {speech && !exploring && <button type="button" id="sound" onClick={toggleVoice} aria-label={volume} title={volume}>
+          <Icon name={muted || silent ? 'muted' : 'sound'} size={18}/>
+        </button>}
+        <button type="button" id="edit" onClick={edit} title="Edit prompt" aria-label="Edit prompt"><Icon name="edit" size={18}/></button>
+      </> : <>
+        {slider}
+        <span id="film">{film.toFixed(1)} / {player.cut.seconds} s</span>
+        <Speed />
+      </>}
     </div>
   </footer>
 }

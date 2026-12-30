@@ -8,7 +8,7 @@ import { marks, type Mark } from '../assistant/corrections.ts'
 import type { Player } from '#player'
 import { destination } from '../viewer/atlas/request.ts'
 import { cameraAction, retreat, selectSystem, useAtlas, view, visit } from '../viewer/atlas/state.ts'
-import { act, explore, start, state, update, useHuman } from './store.ts'
+import { act, explore, primeVoice, start, state, update, useHuman } from './store.ts'
 import { identify } from './atlas.tsx'
 
 const recent = new WeakMap<Player, Operation[]>()
@@ -90,6 +90,7 @@ export function useChat(active: boolean) {
 
   async function submit() {
     if (!active || pending.current || spans.length || !prompt.trim()) return
+    primeVoice()
     const request = new AbortController()
     pending.current = request
     const { mode, exploring } = state()
@@ -104,10 +105,11 @@ export function useChat(active: boolean) {
     mark([])
     try {
       if (!ready) {
-        const { assistant } = await configure()
+        const { assistant, narration, speech } = await configure()
         if (request.signal.aborted) return
         if (!assistant) throw Error('Chat is offline. Check the server connection.')
-        update({ assistant })
+        update({ assistant, narration, speech })
+        primeVoice()
       }
       const result = confirmation ? { intent: confirmation } :
         await direct(prompt, body, place, run, history, request.signal)

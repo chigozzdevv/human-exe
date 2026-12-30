@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { act, cinematic, useHuman } from './store.ts'
+import { cinematic, update, useHuman } from './store.ts'
 import { overview, useAtlas } from '../viewer/atlas/state.ts'
 import { Icon } from './icon.tsx'
 import { PlaybackButton, Transport } from './playback.tsx'
@@ -34,28 +34,26 @@ export function Prompt() {
   const active = useHuman(s => s.mode === 'choose' || cinematic(s))
   const event = useHuman(s => s.exploring || s.mode === 'readings')
   const playing = useHuman(s => !!s.frame?.playing)
+  const preparing = useHuman(s => !!s.caption?.preparing)
+  const buffering = useAtlas(s => s.loading || s.buffering || s.rejoining)
   const details = useHuman(s => s.details)
-  const [chat, setChat] = useState(false)
+  const chat = useHuman(s => s.asking === 'dock')
   const chatting = active && event && chat && !playing
   const bar = active && event && !chatting
-  const faded = useIdlePlayback(bar && playing && !details)
+  const faded = useIdlePlayback(bar && playing && !details && !preparing && !buffering)
   const home = useAtlas(overview)
   const { input, prompt, spans, change, submit, loading, answer, respond, entry, selection, choose, ready } = useChat(active && !bar && !details)
   const hasText = !!prompt.trim()
-  function openChat() {
-    act(p => p.clock.pause(), false)
-    setChat(true)
-  }
   function closeChat() {
     change('')
-    setChat(false)
-    requestAnimationFrame(() => document.getElementById('open-chat')?.focus({ preventScroll: true }))
+    update({ asking: false })
+    requestAnimationFrame(() => document.getElementById('play')?.focus({ preventScroll: true }))
   }
   useLayoutEffect(() => {
     if (chatting) {
       const field = answer && !hasText ? document.getElementById('close-chat') : input.current
       field?.focus({ preventScroll: true })
-    } else if (chat) setChat(false)
+    } else if (chat) update({ asking: false })
   }, [chatting, chat, answer, input, hasText])
   return <form id="describe" data-dock={bar ? 'bar' : chatting ? 'chat' : undefined} data-idle={faded || undefined}
     onKeyDown={e => {
@@ -65,7 +63,7 @@ export function Prompt() {
       else { change(''); input.current?.blur() }
     }}
     hidden={!active} onSubmit={e => { e.preventDefault(); if (!bar) void submit() }}>
-    {bar ? <Transport onChat={openChat} /> : <>
+    {bar ? <Transport compact /> : <>
       {answer && <div className="response" role="status"><span>{answer}</span>
         <button type="button" aria-label="Dismiss" onClick={() => respond('')}><Icon name="close" size={16}/></button>
       </div>}

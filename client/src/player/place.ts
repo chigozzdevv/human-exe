@@ -1,12 +1,13 @@
 import type { Experience } from '#events'
+import type { Observation } from '../simulation/activity.ts'
 import type { Frame } from './types.ts'
 
-export function sceneAt(event:Experience,frame:Frame) {
+export function sceneAt(event:Experience,frame:Frame,sample?:Observation) {
   const scene=event.depiction
   if(frame.inspecting)return frame.view
   if(event.journey?.place)return event.journey.place(frame)
   if(!scene)return frame.view
-  const o=scene.sample(frame)
+  const o=sample ?? scene.sample(frame)
   if(o.molecular&&o.molecular.weight>.5)return o.molecular.chapter
   if(o.cortical?.place)return o.cortical.place
   if(o.medicine)return o.medicine.site

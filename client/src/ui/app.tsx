@@ -3,10 +3,10 @@ import type { Body } from '#player'
 import { Prompt } from './prompt.tsx'
 import { library } from '#events'
 import { Atlas, BodyPicker, Surfaces } from './atlas.tsx'
-import { cameraAction, selectSystem, setView, useAtlas } from '../viewer/atlas/state.ts'
+import { cameraAction, setView, useAtlas } from '../viewer/atlas/state.ts'
 import { Icon } from './icon.tsx'
 import { Stage } from './stage.tsx'
-import { Readings, Transport } from './playback.tsx'
+import { Readings, Speed, Transport } from './playback.tsx'
 import { Credits } from './credits.tsx'
 import { sources } from './evidence.ts'
 import { act, bind, choose, cinematic, edit, explore, update, useHuman } from './store.ts'
@@ -40,12 +40,6 @@ function Evidence() {
   </>
 }
 
-function editPrompt() {
-  selectSystem('all')
-  edit()
-  requestAnimationFrame(() => document.getElementById('prompt')?.focus({ preventScroll: true }))
-}
-
 function AppMenu() {
   const menu = useRef<HTMLDivElement>(null)
   const mode = useHuman(s => s.mode)
@@ -54,6 +48,7 @@ function AppMenu() {
   const moving = useAtlas(s => s.moving)
   const artery = useAtlas(s => s.artery)
   const movie = useHuman(cinematic)
+  const exploring = useHuman(s => s.exploring)
   const animated = useAtlas(s => s.scale === 'body' || !!s.artery)
   const [message, show] = useState('')
   async function connect() {
@@ -80,9 +75,15 @@ function AppMenu() {
         <button onClick={() => cameraAction('reset')}><Icon name="reset" />Reset view</button>
         {!artery && <details onClick={e => e.stopPropagation()}><summary>Display</summary><Surfaces /></details>}
       </>}
+      {(movie || exploring) && <>
+        <button id="open-chat" onClick={() => {
+          act(p => p.clock.pause(), false)
+          update({ asking: 'dock', details: false })
+        }}>Ask about this moment</button>
+        <label className="playback-speed">Playback speed<Speed /><Icon name="down" size={14}/></label>
+      </>}
       {movie && <>
         <button onClick={explore}>Explore</button>
-        <button id="edit" onClick={editPrompt}>Edit prompt</button>
         <button onClick={() => update({details:true})}><Icon name="info" />Measurements</button>
         <button onClick={() => act(p => p.chart(true))}>Chart</button>
         <button onClick={() => act(p => p.reset())}>Reset view</button>
@@ -100,7 +101,7 @@ function ChartActions() {
     <select id="reference" aria-label="Reference body" value={body} onChange={e => choose(e.target.value as Body)}>
       <option value="female">Female</option><option value="male">Male</option>
     </select>
-    <button id="edit" onClick={editPrompt}>Edit prompt</button>
+    <button id="edit" onClick={edit}>Edit prompt</button>
   </div>
 }
 

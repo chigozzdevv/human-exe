@@ -1,5 +1,5 @@
-type Config = { assets: string | null, assistant: boolean, sync: boolean }
-const unavailable: Config = { assets: null, assistant: false, sync: false }
+type Config = { assets: string | null, assistant: boolean, narration: boolean, speech: boolean, sync: boolean }
+const unavailable: Config = { assets: null, assistant: false, narration: false, speech: false, sync: false }
 export async function configure(): Promise<Config> {
   if (!globalThis.location) return unavailable
   try {
@@ -7,7 +7,8 @@ export async function configure(): Promise<Config> {
     if (!response.ok) return unavailable
     const value = await response.json()
     const assets = typeof value.assets === 'string' && value.assets.startsWith('https://') ? value.assets.replace(/\/+$/, '') : null
-    return { assets, assistant: value.assistant === true, sync: value.sync === true }
+    return { assets, assistant: value.assistant === true, narration: value.narration === true,
+      speech: value.speech === true, sync: value.sync === true }
   } catch { return unavailable }
 }
 export const config = configure()

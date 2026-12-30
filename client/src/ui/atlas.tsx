@@ -103,9 +103,9 @@ function SceneCue({label}:{label:string}) {
 function Location() {
   const s = useAtlas()
   const movie = useHuman(h => h.mode==='readings')
-  const cue = useHuman(h => h.mode==='readings' && h.player ? h.player.event.journey?.cue(h.frame) ?? h.player.event.depiction?.sample(h.frame).cue ?? '' : '')
+  const cue = useHuman(h => h.mode==='readings' && h.player && !h.caption ? h.player.event.journey?.cue(h.frame) ?? h.player.event.depiction?.sample(h.frame).cue ?? '' : '')
   if (s.loading || s.error) return null
-  if (movie) return <SceneCue label={cue}/>
+  if (movie) return cue ? <SceneCue label={cue}/> : null
   if (s.roundTrip) {
     const label = cues[s.displayed]
     return <div className="location guided" role="status">
@@ -141,12 +141,13 @@ function Location() {
 export function Atlas() {
   const { hint,error,loading,buffering,revision,movingCamera } = useAtlas()
   const mode = useHuman(s => s.mode)
+  const preparing = useHuman(s => !!s.caption?.preparing)
   const graphics = useHuman(s => s.graphics)
   const tour = useHuman(s => !!s.player && !!(s.player.event.journey || s.player.event.depiction) && !s.frame.chart)
   if (!graphics || mode==='readings' && !tour) return null
   return <section id="choose" aria-label="Explore anatomy" aria-busy={loading || buffering || movingCamera}>
     <Location />
-    {(loading || buffering || error) && <div className="load" role="status">
+    {((loading || buffering) && !preparing || error) && <div className="load" role="status">
       {error ? <button onClick={() => setView({ revision:revision+1 })}>{error}</button> : 'Preparing anatomy…'}
     </div>}
     {hint && !movingCamera && <div className="identify" role="status" style={{

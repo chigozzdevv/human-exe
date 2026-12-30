@@ -7,6 +7,7 @@ import { tourDepth } from '../viewer/atlas/journey.ts'
 import { inspect, level, selectSystem, toDepth, view } from '../viewer/atlas/state.ts'
 import { bindSync } from '#sync'
 import { config } from '../config.ts'
+import { narrator, type Caption } from '../narration/index.ts'
 import { openRun, warmModels } from './prepare.ts'
 import type { Mode } from './elements.ts'
 
@@ -19,16 +20,21 @@ type State = (Session | { player?: undefined, frame?: undefined }) & {
   submitted: string
   prompt: string
   preview?: Plan
-  asking: boolean
+  asking: 'dock' | 'details' | false
   answer: string
   graphics: boolean
   assistant: boolean
+  narration: boolean
+  speech: boolean
+  muted: boolean
+  silent: boolean
+  caption?: Caption
   sync: boolean
 }
 
 export const useHuman = create<State>(() => ({
   body:'female', submitted:'', details: false, mode: 'choose', exploring: false, asking: false, answer: '', graphics: false,
-  assistant: false, sync: false, prompt: '',
+  assistant: false, narration: false, speech: false, muted: false, silent: false, sync: false, prompt: '',
 }))
 export function cinematic(s: State) {
   return s.mode === 'readings' && s.graphics && !!s.player && !s.frame.chart && !!(s.player.event.subject || s.player.event.depiction)
@@ -37,6 +43,21 @@ export const state = useHuman.getState
 export const update = useHuman.setState
 let scheduled = 0
 let sync: ReturnType<typeof bindSync> | undefined
+const voice = narrator(redraw, () => update({ muted: true }))
+
+export function primeVoice() {
+  if (state().speech && !state().muted) voice.prime()
+}
+
+export function toggleVoice() {
+  const { silent, muted: wasMuted } = state()
+  if (silent) voice.retry()
+  const muted = !silent && !wasMuted
+  update({ muted, silent: false })
+  if (muted) voice.pause()
+  else primeVoice()
+  redraw()
+}
 
 export function redraw() {
   if (!scheduled) scheduled = requestAnimationFrame(now => {
@@ -45,11 +66,17 @@ export function redraw() {
     const { player, mode } = viewer
     if (!player) return
     const guided = cinematic(viewer) && !!(player.event.journey || player.event.depiction)
-    if(guided&&(view().buffering||view().rejoining||view().error))player.clock.defer(now)
+    const narrating = guided && viewer.narration && !viewer.frame.inspecting && !viewer.frame.solute && !viewer.frame.volume
+    const speak = viewer.speech && !viewer.muted
+    const waiting = narrating && voice.prepare(player, viewer.frame, viewer.submitted, speak)
+    const stalled = guided && !!(view().buffering || view().rejoining || view().error)
+    if (stalled || waiting) player.clock.defer(now)
     else if(guided)player.clock.advance(now)
     else player.clock.tick(now)
     const frame = player.current()
-    update({ frame })
+    const caption = narrating ? voice.sync(frame, speak, stalled) : undefined
+    if (!narrating) voice.pause()
+    update({ frame, caption, silent: narrating && voice.unavailable })
     if (mode === 'readings') sync?.checkpoint(frame.playing)
     if (frame.playing) redraw()
   })
@@ -107,11 +134,13 @@ export function explore() {
 export function edit() {
   const { player, mode: current } = state()
   if (!player) return
+  selectSystem('all')
   player.clock.pause()
   if (current === 'readings') sync?.capture()
   player.seek(0)
   player.chart(false)
   update({ mode: 'choose', exploring: false, details:false, preview:undefined, prompt:state().submitted, frame: player.current(), asking: false, answer: '' })
+  requestAnimationFrame(() => document.getElementById('prompt')?.focus({ preventScroll: true }))
   redraw()
 }
 
@@ -127,7 +156,7 @@ export function start(plan: Plan, saved?: Snapshot, travel?: Intent) {
     : event.name + ' in ' + plan.seconds + ' s' + (plan.focus ? ' focus on ' + plan.focus : '')
   if (view().scale !== 'body' || view().system !== 'all' || view().focus || view().head) selectSystem('all')
   const frame = player.current()
-  update({ body: frame.body, player, frame, exploring: false, details:false, asking: false, answer: '', mode: 'readings', submitted:prompt, prompt:'', preview:undefined })
+  update({ body: frame.body, player, frame, exploring: false, details:false, asking: false, answer: '', mode: 'readings', submitted:prompt, prompt:'', preview:undefined, caption: undefined, silent: false })
   if (!saved) sync?.capture()
   redraw()
 }
@@ -140,18 +169,25 @@ export function bind() {
     restore: snapshot => { start(snapshot.plan, snapshot) },
     reset: () => { state().player?.clock.pause(); update({ mode: 'choose', exploring: false, asking: false }); redraw() },
   })
-  void config.then(({ assistant, sync }) => update({ assistant, sync }))
+  void config.then(({ assistant, sync, speech, narration }) => update({ assistant, sync, speech, narration }))
   const unsubscribe = useHuman.subscribe((current, previous) => {
     if (current.body !== previous.body || current.prompt !== previous.prompt) sync?.cancelRestore()
+    const left = current.mode === 'choose' && !current.exploring && (previous.mode === 'readings' || previous.exploring)
+    if (current.player !== previous.player || current.body !== previous.body || left) voice.reset()
+    else if (previous.frame?.playing && (!current.frame?.playing || !cinematic(current))) voice.pause()
   })
   const visibility = () => {
-    if (document.hidden) state().player?.clock.pause()
+    if (document.hidden) {
+      voice.pause()
+      state().player?.clock.pause()
+    }
     redraw()
   }
   document.addEventListener('visibilitychange', visibility)
   redraw()
   return () => {
     unsubscribe()
+    voice.reset()
     stop?.()
     sync?.destroy()
     document.removeEventListener('visibilitychange', visibility)
