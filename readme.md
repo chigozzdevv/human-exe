@@ -6,7 +6,7 @@ Explore a reference body, describe an event and follow it through the anatomy. P
 
 ## Start
 
-Use the Rust server for chat. Set `BOUNDLESS_API_KEY` in a local `.env` at the project root or in the server environment. The default model is `openai/gpt-6-luna`. A submitted request uses the configured Boundless account.
+Set `BOUNDLESS_API_KEY` in the root `.env` or server environment for prompt interpretation and narrated captions. The default model is `openai/gpt-6-luna`. Add a usage-only `DEEPGRAM_API_KEY` for spoken narration with [Aura-2 Athena](https://developers.deepgram.com/docs/tts-models). Each provider bills the configured account. Both keys stay on the Rust server.
 
 For a fresh checkout, install Node.js 22.13 or later, npm and rustup. The repository pins Rust 1.93.0 and the `wasm32-unknown-unknown` target. Run these commands from the project root.
 
@@ -27,11 +27,12 @@ Choose **Female** or **Male**. Enter the following request and press Enter or th
 
 If the request contains something unsupported, click the red underline to see replacements. With the caret on the word, press Down, use the arrow keys and press Enter. Escape closes the list. Choosing a replacement edits the draft. Send it when ready.
 
-Follow the liquid through the oesophagus, watch the stomach empty and follow the amber signal from the intestine into the portal vein. Pause at the brain and open the conversation. Try “Where is the caffeine now?”, “What changed in the last 30 minutes?” or “Replay where it entered the blood at half speed.”
+Follow the liquid through the oesophagus and watch the stomach empty. The amber signal follows caffeine from the intestine into the portal vein. At the brain, open **Human.exe** and choose **Ask about this moment**. Try “Where is the caffeine now?”, “What changed in the last 30 minutes?” or “Replay where it entered the blood at half speed.”
 
 - Ask “Where am I?” to identify the current view, or “What are the gold dots?” to explain the active tracer.
 - Drag to orbit, scroll or Shift-drag to pan, and pinch at the cursor to zoom. The zoom buttons operate on the current view.
-- In the **Human.exe** menu, use **Explore** to inspect anatomy, **Measurements** for the numerical timeline, **Edit prompt** for a different request and **Credits** for sources. Return brings back a paused checkpoint.
+- The playback bar shows elapsed film time and total duration. Use the speaker to mute the voice or retry interrupted narration, and the pencil to edit the original prompt. Captions remain visible when the controls fade.
+- In the **Human.exe** menu, change playback speed, choose **Explore** to inspect anatomy, open **Measurements** for the numerical timeline or **Credits** for sources. Return brings back a paused checkpoint.
 - For a second example, try “Exercise in 10 seconds”, “Deep breathing”, “Losartan” or “Rice”. Select a preparation when the prompt offers a choice. Shift+Enter inserts a line break.
 - Use the timeline or the arrow keys on its slider. A change of camera, playback rate or anatomical reference preserves the underlying protocol. The data table keeps missing values separate from zero.
 
@@ -84,12 +85,13 @@ The [molecular tests](client/tests/player/molecular.test.ts) check time, sources
 
 ## Hosted configuration
 
-Axum reads the process environment. The root `.env.example` lists the variables. The `npm run serve` launcher also reads `BOUNDLESS_API_KEY` and `BOUNDLESS_MODEL` from the root `.env` if the process environment does not define them. Supply other variables through the shell or process manager. Keep credentials out of the client and source control. For the hosted build, use the exact public origin of the page. Configure TLS, access limits and request budgets before exposing inference publicly.
+Axum reads the process environment. The root `.env.example` lists the variables. The `npm run serve` launcher also reads `BOUNDLESS_API_KEY`, `BOUNDLESS_MODEL`, `DEEPGRAM_API_KEY` and `HUMAN_SPEECH_CHARS_PER_HOUR` from the root `.env` when the process environment omits them. Supply other variables through the shell or process manager. Keep credentials out of the client and source control. For the hosted build, use the exact public origin of the page. Configure TLS, access limits and request budgets before exposing inference publicly.
 
 For Vite development, build once, then run `HUMAN_APP_ORIGIN=http://127.0.0.1:5173 npm run serve` in `client/`. In another terminal in `client/`, run `npm run dev`. Vite forwards `/api` to `http://127.0.0.1:8787` by default. Set `HUMAN_API` when Axum listens elsewhere.
 
 - **Sessions.** Set `MONGODB_URI` and optionally `MONGODB_DATABASE`. Use `npm run sync -- issue` and Pair device. See [session behavior](#sessions).
-- **Assistant.** The browser sends text only on submission. The [Axum handler](server/src/assistant.rs) packages the submitted text, body, current view, scene identifiers and labels, playback time, allowed actions and up to four recent operation names. The [generated catalogue](client/scripts/intents.ts) supplies the supported events and preparations. [Boundless tool calling](https://inference.boundless.network/docs/tool-calling) proposes one action or identifies text that needs correcting. The server and player validate the result. The player supplies readings and explanations from the selected run. If chat is unavailable, the draft stays editable and camera and playback controls remain available.
+- **Assistant.** The [Axum handler](server/src/assistant.rs) packages the submitted text, body, current view, scene identifiers and labels, playback time, allowed actions and up to four recent operation names. The [generated catalogue](client/scripts/intents.ts) supplies the supported events and preparations. [Boundless tool calling](https://inference.boundless.network/docs/tool-calling) proposes one action or identifies text that needs correcting. The server and player validate the result. The player supplies readings and explanations from the selected run. If chat is unavailable, the draft stays editable and camera and playback controls remain available.
+- **Narration.** When a guided film plays, Boundless receives the submitted prompt and a short sequence of scene descriptions, readings and times for the selected run. The [speech service](server/src/assistant/speech.rs) sends only the resulting lines to [Deepgram](https://developers.deepgram.com/reference/text-to-speech/speak-request). The server keeps up to ten scripts and their recordings in memory for reuse for up to one hour. The speaking budget defaults to 30,000 characters per rolling hour per server process. Set `HUMAN_SPEECH_CHARS_PER_HOUR=0` to disable speech. Restarts clear the cache and the process budget.
 - **Geometry.** Set `R2_PUBLIC_URL` to the HTTPS origin of a [public R2 bucket](https://developers.cloudflare.com/r2/buckets/public-buckets/) with GET allowed from the app origin. The build uses `models/<name>.<sha256>.bin`. Each object is an opaque, compressed byte stream. Serve it as `application/octet-stream` without a Content-Encoding header. The app checks the digest before decompression and retries with a local copy if necessary.
 
 Keep each release's overview, detailed anatomy and muscle packs together. The viewer restores shared geometry from the matching body and detail level. Deploy the full `dist/assets/` directory as well. It includes the decoder worker and the renderers loaded when a scene needs them.

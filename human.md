@@ -428,6 +428,16 @@ An event describes what enters or changes. The anatomy describes where it can ha
 5. **Draw and explain.** The [viewer](client/src/viewer/) uses the reference atlas, active channels, motion, scale and camera. The assistant can find a named structure, select a measurement or invoke a replay. It reads values from the run and identifies unsupported quantities.
 6. **Return.** The [checkpoint](client/src/player/snapshot.ts) records the run and source revision, selection, signal, pose, position, comparison and inspection state. A bookmark protects the original moment while the viewer examines a detail. Replaying an older compatible result preserves its original calculation and timing.
 
+### Spoken narration
+
+The [narration sampler](client/src/narration/score.ts) reads the guided camera path without moving the viewer. It groups nearby frames into short speaking windows, giving close-ups time to explain a molecular interaction. Each window draws evidence from a single anatomical site and carries the selected signal, unit and source time. A film second can represent minutes or hours in the underlying run.
+
+The [server](server/src/assistant/narration.rs) asks Boundless for one caption per window. It checks the run, timing, sentence format and permitted numerical identifiers. Missing or invalid lines get one rewrite using only their own evidence. Generated explanations can contain errors. The model or recording remains the source for measurements. Speech and captions cannot alter the simulation.
+
+The [speech service](server/src/assistant/speech.rs) applies the shared [pronunciation dictionary](data/parameters/pronunciation.json) before requesting audio. The original scientific terms stay visible in the captions. The [player](client/src/narration/index.ts) prepares the next recordings during playback. It pauses the voice when the camera waits for anatomy, seeks with the film and reuses recordings on replay.
+
+Each sentence starts on the film clock. Words appear progressively using timings estimated from the recording and its pauses. Reduced motion displays the full sentence. If speech fails, captions remain visible. If script generation fails, the current scene label opens the simulation's own explanation. The speaker button retries narration at the current position.
+
 ### Extending the body
 
 The same reference can swallow a liquid, inhale an aerosol or begin exercise. These inputs enter through different mechanisms. A new beverage can reuse the liquid transit and blood-flow model when its parameters meet that model's assumptions. A new inhaler needs evidence about its delivery route and affected sites. Exercise can change perfusion without introducing a substance. Adding an event must preserve the resting state and every unrelated run.

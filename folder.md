@@ -15,7 +15,7 @@ An event has one stable ID. Its definition selects a protocol, a calculation or 
 | `client/scripts/` | Atlas registration, exports, geometry checks, WebAssembly build, packaging and browser verification |
 | `client/tests/` | Model, playback, rendering, interaction and hosted integration tests |
 | `data/events/` | Requests, aliases, source limits, route and selection definitions |
-| `data/parameters/` | Model assumptions, site registries, landmarks and playback directions |
+| `data/parameters/` | Model assumptions, site registries, landmarks, playback directions and speech pronunciation |
 | `data/recordings/` | Typed timelines with units, sample times, group definitions and provenance |
 | `data/transport/` | Matched movement or physiological signals that accompany a recording |
 | `data/sources/` | Public source identifiers, checksums and protocol metadata |
@@ -275,6 +275,10 @@ Human.exe/
 │   │   │   ├── solution.ts
 │   │   │   ├── tour.ts
 │   │   │   └── validate.ts
+│   │   ├── narration/
+│   │   │   ├── audio.ts
+│   │   │   ├── index.ts
+│   │   │   └── score.ts
 │   │   ├── player/
 │   │   │   ├── catalog.ts
 │   │   │   ├── clock.ts
@@ -701,6 +705,7 @@ Human.exe/
 │   │   │   ├── library.test.ts
 │   │   │   ├── medicine.test.ts
 │   │   │   ├── molecular.test.ts
+│   │   │   ├── narration.test.ts
 │   │   │   ├── regional.test.ts
 │   │   │   ├── rhythm.test.ts
 │   │   │   └── solution.test.ts
@@ -969,6 +974,7 @@ Human.exe/
 │   │   ├── pelvis.json
 │   │   ├── pial.json
 │   │   ├── plexus.json
+│   │   ├── pronunciation.json
 │   │   ├── protocols.json
 │   │   ├── pump.json
 │   │   ├── receptor.json
@@ -1207,6 +1213,8 @@ Human.exe/
 │   │   ├── assistant/
 │   │   │   ├── catalog.rs
 │   │   │   ├── decision.rs
+│   │   │   ├── narration.rs
+│   │   │   ├── speech.rs
 │   │   │   └── tests.rs
 │   │   ├── assets.rs
 │   │   ├── assistant.rs
