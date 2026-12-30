@@ -97,7 +97,7 @@ test('word timing follows the recorded duration and excludes leading silence', (
 
 const flush = () => new Promise<void>(resolve => setImmediate(resolve))
 
-test('a finished recording stays silent until playback actually moves back', async t => {
+test('dropped frames keep words in sync with audio and only a rewind repeats a line', async t => {
   const clip = recording(sound(), 'Oxygen enters the blood.', 4)
   const audio = {
     paused: true, currentTime: 0, ended: false, playbackRate: 1,
@@ -114,7 +114,11 @@ test('a finished recording stays silent until playback actually moves back', asy
   })
   output.play(clip, 0, 1)
   await flush()
+  audio.currentTime = .65
+  assert.equal(output.play(clip, .11, 1), .65)
+  assert.equal(audio.currentTime, .65)
   Object.assign(audio, { ended: true, paused: true, currentTime: clip.duration })
+  assert.equal(output.play(clip, .23, 1), clip.duration)
   output.play(clip, clip.duration - .005, 1)
   assert.equal(audio.play.mock.callCount(), 1)
   output.play(clip, 0, 1)

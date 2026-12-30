@@ -79,6 +79,7 @@ export function speaker(blocked: () => void) {
   let unlocked = false
   let requested = 0
   let attempt = 0
+  let position = 0
 
   function pause() {
     if (!audio || audio.paused && !pending) return
@@ -92,6 +93,7 @@ export function speaker(blocked: () => void) {
     if (url) URL.revokeObjectURL(url)
     url = ''
     source = undefined
+    position = 0
     audio?.removeAttribute('src')
     audio?.load()
   }
@@ -107,11 +109,12 @@ export function speaker(blocked: () => void) {
     }
     if (pending) return
     if (audio.playbackRate !== rate) audio.playbackRate = rate
-    const drift = Math.abs(audio.currentTime - offset)
-    // A media element at its end would replay from zero while the film clock catches up.
-    if (audio.ended && drift < .32) return
-    if (drift > (audio.paused ? .04 : .32)) audio.currentTime = offset
-    if (!audio.paused) return
+    // Slow frames must never rewind words that the listener already heard.
+    const rewind = offset < position
+    position = offset
+    if (audio.ended && !rewind) return audio.currentTime
+    if (rewind || audio.paused && Math.abs(audio.currentTime - offset) > .04) audio.currentTime = offset
+    if (!audio.paused) return audio.currentTime
     pending = true
     requested = performance.now()
     const token = ++attempt
@@ -143,7 +146,8 @@ export function speaker(blocked: () => void) {
       if (offset * clip.speed >= clip.duration) pause()
       else {
         const start = source !== clip.blob && offset < .12 ? 0 : offset * clip.speed
-        play(clip.blob, start, Math.min(4, rate * clip.speed))
+        const at = play(clip.blob, start, Math.min(4, rate * clip.speed))
+        if (at != null) return at / clip.speed
       }
     },
     pause, reset,

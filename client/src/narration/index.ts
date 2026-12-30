@@ -146,9 +146,9 @@ export function narrator(redraw: () => void, blocked: () => void, output: Output
         output.pause()
         return waiting ? { text: 'Preparing narration…', focus: '', words: 2, preparing: true } : undefined
       }
-      const offset = Math.max(0, frame.film - line.start)
+      let offset = Math.max(0, frame.film - line.start)
       if (!speak || !frame.playing || stalled || !line.clip) output.pause()
-      else output.play(line.clip, offset, frame.rate)
+      else offset = output.play(line.clip, offset, frame.rate) ?? offset
       const next = frame.playing ? line.times.findIndex(time => time > offset) : -1
       return { text: line.text, focus: line.focus, words: next < 0 ? line.times.length : next }
     },
