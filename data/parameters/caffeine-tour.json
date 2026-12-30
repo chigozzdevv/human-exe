@@ -213,6 +213,23 @@
     "brain": "receptor",
     "gut": "blood"
   },
+  "molecular": {
+    "micrograph": "The peach area is a neuron in an H01 electron micrograph at 4 nm per pixel. A separate structure shows the A₂A receptor. This image cannot locate it or measure caffeine.",
+    "hepatocyte": "Teal marks the endoplasmic reticulum, where CYP1A2 is found. Copper marks mitochondria. The shapes come from 21 sections of human liver. The route to one enzyme is illustrative.",
+    "enzyme": "The heme group holds iron inside human CYP1A2. PDB 2HI4 was measured with another compound. We omit it and compare the caffeine and paraxanthine structures separately.",
+    "surface": "This is a region of one H01 neuron. The A₂A structures come from separate experiments.",
+    "adenosine": "Teal marks adenosine in structure 2YDO. The dotted gaps mark close nitrogen and oxygen contacts. Its N6 sits 3.11 Å from an oxygen on Asn253.",
+    "membrane": "The camera moves between the cell membrane and a separate molecular model of the A₂A receptor.",
+    "activation": "Adenosine (teal) activates A₂A. The dotted gaps mark close nitrogen and oxygen contacts in structure 2YDO.",
+    "inhibition": "Caffeine (gold) can block the same pocket. One oxygen sits 2.89 Å from Asn253 in structure 5MZP. These are two structural snapshots. Occupancy in this brain is unknown.",
+    "conversion": "The liver enzyme CYP1A2 removes a methyl group from caffeine to form paraxanthine, shown in violet.",
+    "exchange": "Caffeine can cross the blood–brain barrier into brain tissue.",
+    "barrier": "Caffeine can pass from blood across the thin lining of a brain capillary into tissue. This close-up illustrates the crossing. The model has no brain concentration.",
+    "enzymeLabel": "CYP1A2 · Heme",
+    "agonist": "A₂A · Adenosine",
+    "antagonist": "A₂A · Caffeine",
+    "reaction": "Liver · Removing a methyl group"
+  },
   "explanations": {
     "brain": "The cerebral capillaries exchange caffeine with a model tissue compartment. There is no measured brain concentration or personal prediction.",
     "receptor": "Adenosine activates A₂A. Caffeine can occupy the same pocket and block activation. The viewer compares structures 2YDO and 5MZP. Occupancy is unknown.",

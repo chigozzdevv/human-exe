@@ -2,7 +2,7 @@ import { Color, Euler, Matrix4 } from 'three'
 import type { CellFrame } from './compartment.ts'
 import type { WebGLRenderer,WebGLRenderTarget } from 'three'
 import type { Frame } from '#player'
-import { bindingSite,directedSites,type BindingSite } from '../../simulation/sites.ts'
+import { bindingSite,siteId,type BindingSite } from '../../simulation/sites.ts'
 import { protein,type Scene,type Protein } from '../../simulation/molecular/library.ts'
 import type { Prepare } from '../atlas/prime.ts'
 import type { Molecular,Specimen } from '../../simulation/molecular/program.ts'
@@ -138,8 +138,7 @@ export function molecularView(){
   let embedded:ReturnType<typeof pocket>|undefined
   function detail(frame:Frame,site?:BindingSite){
     if(!frame.pose.atomic||!frame.inspecting)return
-    const model=frame.view==='binding'?site:Object.hasOwn(directedSites,frame.view)?
-      bindingSite(directedSites[frame.view as keyof typeof directedSites]):undefined
+    const model=frame.view==='binding'?site:bindingSite(siteId(frame))
     if(!model||model.environment)return
     if(embedded?.site!==model){embedded?.dispose();embedded=pocket(model)}
     return embedded

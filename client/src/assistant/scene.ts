@@ -2,11 +2,9 @@ import type { Body, Player } from '#player'
 import type { Experience } from '#events'
 import { guide, replayChapters } from '../player/replay.ts'
 import { sceneAt } from '../player/place.ts'
-import { directedSites } from '../simulation/sites.ts'
 import type { Operation } from './intent.ts'
 import { tissues } from './location.ts'
 import { showsRedCells } from './orientation.ts'
-import { activeReference } from './molecular.ts'
 import { selectedPose } from './solution.ts'
 
 export function viewLabels(event: Experience, body: Body) {
@@ -38,7 +36,7 @@ export function context(player: Player) {
     if (event.journey?.route || event.depiction?.clips) operations.push('passage')
   }
   if (event.journey) {
-    for (const [place, id] of Object.entries(directedSites)) {
+    for (const [place, id] of Object.entries(event.journey.sites)) {
       if (Object.hasOwn(labels, place)) structures[id] = place
     }
     operations.push('peak', 'faster', 'slower', 'balance')
@@ -61,19 +59,19 @@ export function context(player: Player) {
     .filter(([key]) => Object.hasOwn(labels, key)))
   if (event.journey || molecular || binding) operations.push('molecular', 'replayMolecular', 'protein', 'atoms')
   const atBinding = binding && (sample?.visit ?? sample?.medicine)?.site === 'binding'
-  const structural = (molecular?.weight ?? 0) > .5 || sample?.cortical?.place || atBinding || activeReference(frame)
+  const structural = (molecular?.weight ?? 0) > .5 || sample?.cortical?.place || atBinding || event.journey?.reference(frame)
   if (!frame.chart && !frame.solute && !frame.volume && structural) operations.push('distance', 'reference', 'evidence')
   if (player.sampler?.fields.length) operations.push('sample', 'count', 'replaySample')
   if (Object.keys(specimens).length) operations.push('single')
   if (frame.volume || frame.solute) operations.push('formula', 'calculation', 'colors', 'reference', 'evidence')
-  const selected = frame.clip?.deposit ?? selectedPose(frame, sample)
+  const selected = frame.clip?.deposit ?? selectedPose(event, frame, sample)
   const deposited = frame.solute?.model.deposit ?? event.specimens?.find(s => s.name === selected)?.model.deposit
   if (deposited) operations.push('bound')
   if (deposited?.chemical && Object.hasOwn(specimens, deposited.chemical)) operations.push('free')
   const species = exposure?.amounts?.species.map(s => s.name) ?? []
   if (event.journey) {
     species.push(event.journey.substance)
-    if (Object.hasOwn(signals, 'primaryMass')) species.push('paraxanthine')
+    if (Object.hasOwn(signals, 'primaryMass')) species.push(event.journey.product)
   }
   return {
     event: event.id, selection: event.selection ?? 0, time: frame.source, unit: run.track ? run.clock : 'minutes',

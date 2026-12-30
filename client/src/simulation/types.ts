@@ -1,5 +1,4 @@
-import type { drink } from './caffeine/model.ts'
-import type { caffeine } from './caffeine/model.ts'
+import type { DrinkRun } from './drink/model.ts'
 import type { recording, units } from './recording.ts'
 
 export type Samples = (number | null)[]
@@ -49,7 +48,7 @@ export interface Track {
   reference?: string
 }
 
-export type AnalyticRun = (ReturnType<typeof drink> | (ReturnType<typeof caffeine> & { field?:never, brainPeak?:never })) & {
+export type AnalyticRun = DrinkRun & {
   track?: never
   time?: never
   start?: never

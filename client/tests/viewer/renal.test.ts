@@ -27,8 +27,10 @@ import { surface,triangles,vertices } from '../../scripts/alignment/surface.ts'
 import { amount } from '../../src/viewer/renal/drainage.ts'
 import { collect,papillaryExit,pelvicExit,urinaryMarkers } from '../../src/viewer/renal/urine.ts'
 import { volume } from '../../src/viewer/renal/tissue.ts'
-import { input } from '../../src/simulation/caffeine/model.ts'
+import { drinkModel } from '../../src/simulation/drink/model.ts'
 import { oral } from '../../src/simulation/oral.ts'
+
+const { input } = drinkModel('caffeine')
 
 function renalProjection(side:Renal['sides'][number],network:VascularModel){
   const lens=localCamera(unit)

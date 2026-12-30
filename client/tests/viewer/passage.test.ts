@@ -6,7 +6,7 @@ import { Vector3,OrthographicCamera } from 'three'
 import { directed } from '#events'
 import { session } from '#player'
 import { execute } from '#assistant'
-import { coffeeTransport,coffeePlace,coffeeDetail,coffeeCue } from '../../src/simulation/caffeine/transport.ts'
+import { drinkTransport,drinkPlace,drinkDetail,drinkCue } from '../../src/simulation/drink/transport.ts'
 import { vitals } from '../../src/simulation/vitals.ts'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { cardiacScene } from '../../src/viewer/heart/index.ts'
@@ -212,7 +212,7 @@ for(const body of ['female','male'] as const)test(body+' carries the view and tr
       for(let n=0;n<=300;n++){
         const t=n/300
         player.seek(time(t))
-        const vital=vitals(coffeeTransport(player.current()).motion)
+        const vital=vitals(drinkTransport(player.current()).motion)
         const motion={vital,heart}
         heart.align(vital)
         const {center,span}=course.camera(junction,t,1,motion)
@@ -252,7 +252,7 @@ for(const body of ['female','male'] as const)test(body+' carries the view and tr
       function inspect(){
         const t=step.start+.5*(step.end-step.start)
         player.seek(time(t))
-        const state=coffeeTransport(player.current()),vital=vitals(state.motion)
+        const state=drinkTransport(player.current()),vital=vitals(state.motion)
         heart.align(vital)
         course.point(t,p,{vital,heart})
         bed.sample(region,.5,q)
@@ -307,10 +307,10 @@ test('both caffeine drinks can replay the liver to kidney circuit and resume the
     const order:string[]=[]
     for(let i=0;i<200;i++){
       player.clock.tick(100+(clip.end-film)*10*i)
-      const f=player.current(),site=coffeePlace(f)
+      const f=player.current(),site=drinkPlace(f)
       if(order.at(-1)!==site)order.push(site)
-      assert.doesNotMatch(coffeeDetail(f),/carotid/)
-      if(['blood','heart','lungs'].includes(site))assert.match(coffeeCue(f),/Liver to kidneys/)
+      assert.doesNotMatch(drinkDetail(f),/carotid/)
+      if(['blood','heart','lungs'].includes(site))assert.match(drinkCue(f),/Liver to kidneys/)
     }
     assert.deepEqual(order,['conversion','blood','heart','lungs','heart','blood','kidney','glomerulus'])
     player.restore()

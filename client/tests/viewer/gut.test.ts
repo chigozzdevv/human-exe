@@ -30,7 +30,9 @@ import { perfusion } from '../../src/viewer/flow/pressure.ts'
 import { gastric } from '../../src/viewer/gut/pour.ts'
 import { peristalsis } from '../../src/viewer/gut/swallow.ts'
 import { swallow,profile,oral } from '../../src/simulation/oral.ts'
-import { input } from '../../src/simulation/caffeine/model.ts'
+import { drinkModel } from '../../src/simulation/drink/model.ts'
+
+const { input } = drinkModel('caffeine')
 
 const load=(id:string)=>Uint8Array.from(gunzipSync(readFileSync('assets/'+id+'.bin.gz'))).buffer
 const scaffold=unpack(load('tract'))

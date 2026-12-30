@@ -4,9 +4,11 @@ import {Vector3} from 'three'
 import {region,space,mm} from '../../scripts/pelvis/space.ts'
 import {outerShell,surface,triangles} from '../../scripts/alignment/surface.ts'
 import {regionalParts} from '../../src/viewer/pelvis/fit.ts'
-import {drink} from '../../src/simulation/caffeine/model.ts'
+import { drinkModel } from '../../src/simulation/drink/model.ts'
 import {models} from '../../src/simulation/circulation.ts'
 import vascular from '../../../data/parameters/viscera.json' with {type:'json'}
+
+const { drink } = drinkModel('caffeine')
 
 for(const body of ['female','male'] as const){
   const organ=body==='female'?'uterus':'prostate'

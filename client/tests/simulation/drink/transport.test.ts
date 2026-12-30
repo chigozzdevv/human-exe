@@ -3,9 +3,11 @@ import assert from 'node:assert/strict'
 import { directed } from '#events'
 import { session } from '#player'
 import { planFor, execute } from '#assistant'
-import { drink,input } from '../../../src/simulation/caffeine/model.ts'
+import { drinkModel } from '../../../src/simulation/drink/model.ts'
 import { swallow,oral,settings } from '../../../src/simulation/oral.ts'
 import { networkRevision,solve,stride } from '../../../src/simulation/kinetics.ts'
+
+const { drink, input } = drinkModel('caffeine')
 
 const near=(x:number,y:number,tolerance=1e-8)=>assert.ok(Math.abs(x-y)<tolerance,x+' ≠ '+y)
 

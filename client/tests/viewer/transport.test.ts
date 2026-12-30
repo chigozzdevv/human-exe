@@ -7,7 +7,7 @@ import { directed } from '#events'
 import { session, type Body } from '#player'
 import { execute } from '#assistant'
 import { bloodVolume, models } from '../../src/simulation/circulation.ts'
-import { coffeeCue, coffeeDetail, coffeeTransport } from '../../src/simulation/caffeine/transport.ts'
+import { drinkCue, drinkDetail, drinkTransport } from '../../src/simulation/drink/transport.ts'
 import { edgeIndex } from '../../src/simulation/transport.ts'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { unpack } from '../../src/viewer/gut/format.ts'
@@ -39,7 +39,7 @@ for(const body of ['female','male'] as const) {
     const id='anatomy-'+body
     const a=await prepare(Uint8Array.from(gunzipSync(readFileSync('assets/'+id+'.bin.gz'))).buffer,id,scaffold)
     const sample=(p:ReturnType<typeof session>)=>{
-      const f=p.current(), s=coffeeTransport(f)
+      const f=p.current(), s=drinkTransport(f)
       const points:number[][]=[]
       digestiveTrace(a.digestive!,s,(q,size,alpha,region)=>{
         assert.ok(size>0&&alpha>0&&alpha<=1)
@@ -105,7 +105,7 @@ for(const body of ['female','male'] as const) {
         const course=circulationView(a.vessels!)
         const steps=course.steps
         const drainage=course.drainage
-        const source=coffeeTransport(frame)
+        const source=drinkTransport(frame)
         const dyes={levels:source.levels,products:source.field!.products}
         const light=passageLight(a.vessels!,-.09)
         assert.ok(light[drainage.index]>1)
@@ -133,7 +133,7 @@ for(const body of ['female','male'] as const) {
           if(i%10)continue
           player.seek(bowel.start+progress*(bowel.end-bowel.start))
           const current=player.current()
-          const signal=coffeeTransport(current)
+          const signal=drinkTransport(current)
           const amount=uptake(a.digestive!,signal)
           const lead=front(a.digestive!,signal)
           assert.ok(lead+1e-6>=reach)
@@ -232,7 +232,7 @@ test('archived one-compartment runs retain the original mass balance and seeking
     assert.deepEqual(restored.current().values,p.current().values)
     for(const film of [0,.05,.5,1.9,2,4,6,7,8,10,13,16,19,21,23,25,28,30]){
       p.seek(film)
-      const s=coffeeTransport(p.current())
+      const s=drinkTransport(p.current())
       assert.ok(s.levels.every(x=>Number.isFinite(x) && x>=0))
       near(s.gut+s.systemic+s.removed,s.dose)
       const delivered=s.levels.reduce((sum,x,i)=>sum+x*models[body][i].ml/bloodVolume,0)
@@ -250,7 +250,7 @@ test('barrier spans the vessel to tissue transition and survives seeks and holds
   const at=(film:number)=>{
     p.seek(film)
     const frame=p.current()
-    return {state:coffeeTransport(frame),detail:closeup(frame),label:coffeeCue(frame)}
+    return {state:drinkTransport(frame),detail:closeup(frame),label:drinkCue(frame)}
   }
   function point(id:string,progress:number){
     const shot=p.cut.intervals.find(s=>s.id===id)!
@@ -273,7 +273,7 @@ test('barrier spans the vessel to tissue transition and survives seeks and holds
   assert.equal(at(point('gut',.5)).detail?.tissue,'gut')
   p.inspect('brain')
   assert.equal(closeup(p.current()),undefined)
-  assert.match(coffeeDetail(p.current()),/no brain concentration/)
+  assert.match(drinkDetail(p.current()),/no brain concentration/)
 })
 
 test('edited close-up replays round-trip through persistence and restore the original moment',()=>{
@@ -286,7 +286,7 @@ test('edited close-up replays round-trip through persistence and restore the ori
       ['binding','binding'],['metabolism','liver'],['kidney','kidney'],['glomerulus','filtration'],['urine','drainage']]){
       const p=session(coffee,input)
       p.seek(48)
-      const original=coffeeTransport(p.current())
+      const original=drinkTransport(p.current())
       assert.match(execute(p, { op: 'replay', target: key, rate: .5 }, 0),/0.5×/,name)
       const f=p.current()
       assert.equal(f.rate,.5)
@@ -306,7 +306,7 @@ test('edited close-up replays round-trip through persistence and restore the ori
       assert.equal(p.current().playing,false)
       near(p.current().film,f.clip!.end)
       restored.restore()
-      assert.deepEqual(coffeeTransport(restored.current()),original)
+      assert.deepEqual(drinkTransport(restored.current()),original)
     }
   }
   const short=session(coffee,{...plan(),horizon:60})
@@ -349,7 +349,7 @@ for(const body of ['female','male'] as const) {
     try{
       for(const t of [.2,.77,1.21,1.96,2.84,4.72,5.76,6.34,6.53,7.23,9.1,14.4,19,32,45,59,120,480]){
         const minutes=t/60
-        const s=coffeeTransport({...frame,minutes,source:minutes,values:run.at(minutes)})
+        const s=drinkTransport({...frame,minutes,source:minutes,values:run.at(minutes)})
         const b=s.balance!,field=s.field!
         throat.update(field.boluses)
         const fill=gastric(tract,b,field)

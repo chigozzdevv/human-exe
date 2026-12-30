@@ -1,8 +1,7 @@
 import type { Frame,Player } from '#player'
 import type { Intent } from './intent.ts'
-import { activeReference } from './molecular.ts'
-import { directedSites } from '../simulation/sites.ts'
-import { coffeePlace } from '../simulation/caffeine/transport.ts'
+import type { Experience } from '#events'
+import { sceneAt } from '../player/place.ts'
 import type { Role } from '../simulation/exposure/path.ts'
 import type { Observation } from '../simulation/activity.ts'
 import { chemicalFormula,molarMass } from '../simulation/molecular/composition.ts'
@@ -19,22 +18,22 @@ function palette(elements:Set<string>){
 
 const vascularSites:Record<string,string>={vein:'venous',artery:'arterial',sinusoid:'liver',lungs:'lung',barrier:'brain'}
 
-function links(frame:Frame,state?:Observation){
+function links(event:Experience,frame:Frame,state?:Observation){
   if(frame.volume)return [frame.volume.key]
   if(state?.molecular&&state.molecular.weight>.5)return state.molecular.readings
-  const place=frame.run.track?state?.medicine?.site??state?.visit?.site??frame.view:coffeePlace(frame)
+  const place=state?.medicine?.site??state?.visit?.site??sceneAt(event,frame,state)
   const site=vascularSites[place]??place
   const role=site==='lung'?'lungs':site
   const key=state?.exposure?.labels[role as Role]?.key
   return [...(key?[key]:[]),'region.'+site,'region.met.'+site,site]
 }
 
-export function selectedPose(frame:Frame,state?:Observation){
+export function selectedPose(event:Experience,frame:Frame,state?:Observation){
   if(frame.volume||frame.solute||state?.cortical?.place)return
   const stage=state?.molecular
   if(stage&&stage.weight>.5)return stage.script.omitLigand?undefined:'component-'+stage.script.structure
-  const place=activeReference(frame)
-  if(place)return 'bound-'+directedSites[place]
+  const place=event.journey?.reference(frame)
+  if(place&&event.journey)return 'bound-'+event.journey.sites[place]
   if((state?.visit??state?.medicine)?.site==='binding'){
     const site=state?.medicine?.binding??state?.binding
     if(site)return 'bound-'+site.id
@@ -76,7 +75,7 @@ export function sampleAnswer(player:Player,request:Intent,now:number){
   const specimens=library.filter(s=>!s.model.deposit)
   const state=depiction?.sample(frame)
   const stage=state?.molecular&&state.molecular.weight>.5?state.molecular:undefined
-  const pose=frame.clip?.deposit??selectedPose(frame,state)
+  const pose=frame.clip?.deposit??selectedPose(player.event,frame,state)
   const resolved=frame.solute?.model.deposit?frame.solute:library.find(s=>s.name===pose)
   const free=specimens.find(s=>s.name===resolved?.model.deposit?.chemical)
   if(bound||separate){
@@ -86,7 +85,7 @@ export function sampleAnswer(player:Player,request:Intent,now:number){
     if(frame.solute!==selected)player.sample(selected.name,true,separate?resolved?.name:undefined)
     return singleText(selected)
   }
-  const related=local||frame.inspecting||frame.volume?links(frame,state).flatMap(k=>all.filter(f=>f.key===k)):[]
+  const related=local||frame.inspecting||frame.volume?links(player.event,frame,state).flatMap(k=>all.filter(f=>f.key===k)):[]
   const fields=local?related:[...related,...all.filter(f=>!related.includes(f))]
   const shown=frame.solute??frame.volume??specimens.find(s=>s.name===stage?.free)
   const match=target?fields.find(f=>f.key===target):undefined
@@ -98,7 +97,7 @@ export function sampleAnswer(player:Player,request:Intent,now:number){
       (!local?specimens.find(s=>s.name===player.event.id)??specimens[0]:undefined)
     if(!selected)return 'Available structures include '+list(specimens)
     const candidates=fields.filter(f=>f.model===selected.model)
-    const locations=links(frame,state??depiction?.sample(frame))
+    const locations=links(player.event,frame,state??depiction?.sample(frame))
     const field=candidates.find(f=>f===selected)??locations.map(key=>candidates.find(f=>f.key===key)).find(Boolean)??
       (!local&&(candidates.find(f=>f.key===frame.signal)??(candidates.length===1?candidates[0]:undefined)))
     const sample=field&&!frame.volume&&!frame.solute&&!frame.chart?player.sampler?.read(field.key,frame.values,frame.source):undefined

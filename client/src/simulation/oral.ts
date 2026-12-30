@@ -6,7 +6,7 @@ const bed=Object.fromEntries(tissues.map((t,i)=>[t.id,58+3*i]))
 const arm=summary+edgeIndex('lPalm','lConfluence')
 
 type Serving = typeof profile.serving
-type Solute = typeof profile.solutes.caffeine
+type Solute = (typeof profile.solutes)[keyof typeof profile.solutes]
 export type OralInput = { version:string, dose:number, litres:number, halfLife:number, serving:Serving, solute:Solute }
 
 export function settings({version,halfLife,litres,serving:s,solute:m}:OralInput): SolverInput {

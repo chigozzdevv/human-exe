@@ -33,7 +33,7 @@ pub extern "C" fn remaining(ka: f64, hours: f64) -> f64 {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn caffeine(
+pub extern "C" fn oral_signal(
     signal: u32,
     minutes: f64,
     half_life: f64,
@@ -96,11 +96,11 @@ mod tests {
         for half in [3.0, 5.0, 8.0] {
             for t in 0..1441 {
                 let sum: f64 = (0..3)
-                    .map(|i| caffeine(i, t as f64, half, 4.0, 100.0, 49.0))
+                    .map(|i| oral_signal(i, t as f64, half, 4.0, 100.0, 49.0))
                     .sum();
                 assert!((sum - 100.0).abs() < 1e-10);
             }
         }
-        assert!(caffeine(0, 0.0, 0.0, 4.0, 100.0, 49.0).is_nan());
+        assert!(oral_signal(0, 0.0, 0.0, 4.0, 100.0, 49.0).is_nan());
     }
 }

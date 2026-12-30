@@ -5,7 +5,7 @@ import { transitAt } from '../player/transit.ts'
 import { tracerChannels } from '../simulation/exposure/distribution.ts'
 import { names } from '../simulation/itinerary.ts'
 import { compound,type Scene } from '../simulation/molecular/library.ts'
-import { activeReference,molecularAnswer } from './molecular.ts'
+import { molecularAnswer } from './molecular.ts'
 
 const surroundings:Record<NonNullable<Scene['vicinity']>,string>={
   brush:'The projections are microvilli on the cell surface.',
@@ -86,8 +86,8 @@ export function orientation(op:'position'|'markers'|'redCells',event:Experience,
   const visit=state?.medicine??state?.visit
   const here=visit?.site??tour?.place?.(frame)
   if(state?.cortical?.place||here==='micrograph'||here==='synapse')return state?.detail??tour?.detail(frame)
-  if((state?.molecular?.weight??0)>.5||here==='binding'||activeReference(frame))
-    return molecularAnswer('colors',frame,state)
+  if((state?.molecular?.weight??0)>.5||here==='binding'||tour?.reference(frame))
+    return molecularAnswer('colors',event,frame,state)
   if(tour)return 'Gold tracks '+tour.substance+'. Violet tracks its breakdown products. The dots illustrate transport. Each dot can stand for many molecules.'
   if(!state)return
   if(state.axis)return 'The tracers follow the selected serum signal. Density is relative and the study has no measurements for individual vessels.'

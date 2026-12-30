@@ -5,12 +5,15 @@ import { readFileSync } from 'node:fs'
 import { Box3, MeshBasicMaterial } from 'three'
 import { assemble, unpack } from '../../src/viewer/geometry.ts'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
-import { engine, parameters } from '#simulation'
+import { engine } from '#simulation'
+import { drinkModel } from '../../src/simulation/drink/model.ts'
 import { library, resolve } from '#events'
 import { bloodVolume, circuit, exposure, loops, locate, models, circulation } from '../../src/simulation/circulation.ts'
 import { connect, type VascularModel } from '../../src/viewer/flow/routes.ts'
 import { destination } from '../../src/viewer/atlas/request.ts'
 import { goBack, level, selectSystem, view, visit } from '../../src/viewer/atlas/state.ts'
+
+const { parameters } = drinkModel('caffeine')
 
 test('each body conserves flow and volume through the same connected network', () => {
   for (const body of ['female','male'] as const) {
@@ -90,7 +93,7 @@ test('WebAssembly transport starts in the gut, reaches the liver first and prese
       const mass = Array.from({length:n+2},(_,i)=>engine.tracer(i,minutes,half,parameters.absorptionPerHour))
       assert.ok(mass.every(v=>Number.isFinite(v) && v>=0))
       assert.ok(Math.abs(mass.reduce((s,v)=>s+v,0)-1)<1e-9)
-      const systemic = engine.caffeine(1,minutes,half,parameters.absorptionPerHour,1,parameters.volumeLitres)
+      const systemic = engine.oral_signal(1,minutes,half,parameters.absorptionPerHour,1,parameters.volumeLitres)
       assert.ok(Math.abs(mass.slice(0,n).reduce((s,v)=>s+v,0)-systemic)<1e-8)
     }
   }

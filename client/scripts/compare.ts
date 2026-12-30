@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { input } from '../src/simulation/caffeine/model.ts'
+import { drinkModel } from '../src/simulation/drink/model.ts'
 import { checkpoints, summary } from '../src/simulation/kinetics.ts'
 import { settings } from '../src/simulation/oral.ts'
 import { edgeIndex } from '../src/simulation/transport.ts'
+
+const { input } = drinkModel('caffeine')
 
 type Series={Values:number[],Unit:string}
 type Observations={Name:string,BaseGrid:Series,Columns:Series[]}

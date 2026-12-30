@@ -1,4 +1,5 @@
-import { bindingSite,directedSites } from '../simulation/sites.ts'
+import { drinkFor } from '../simulation/drink/model.ts'
+import { bindingSite } from '../simulation/sites.ts'
 import { compoundCredits,credits } from '../simulation/molecular/library.ts'
 import { meals } from '../simulation/food/kernel.ts'
 import { pairedTracks } from '../simulation/recording.ts'
@@ -57,7 +58,7 @@ function validate(id: string, options: Playback, tracks: Track[]) {
 }
 
 export function bindingKeys(playback: Definition) {
-  if (playback.kind === 'directed') return Object.values(directedSites)
+  if (playback.kind === 'directed') return Object.values(drinkFor(playback).chemistry.sites)
   return [playback.binding, ...Object.values(playback.poses ?? {}), ...[playback.pathway].flat().map(p => p?.binding)]
     .filter(key => key != null)
 }

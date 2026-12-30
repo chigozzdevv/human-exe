@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { definitions,transports } from './data.ts'
 import { library,resolve,type Definition,type Entry,type EventFile } from '#events'
 import type { Track } from '#simulation'
-import { bindingSite,directedSites } from '../src/simulation/sites.ts'
+import { bindingSite } from '../src/simulation/sites.ts'
 import { compound,protein,scene } from '../src/simulation/molecular/library.ts'
 
 const paths=new Map(Object.entries(definitions as Record<string,EventFile>).map(([file,e])=>[e.id,file]))
@@ -22,7 +22,7 @@ function fileFor(entry:Entry) {
 }
 
 function mechanism(rule:Definition) {
-  if(rule.kind==='directed')return 'Caffeine and metabolites'
+  if(rule.kind==='directed')return compound(rule.solutes.plasma).name + ' and metabolites'
   if(rule.rhythm)return 'Serum hormones'
   if(rule.transport)return 'Drug delivery and response'
   if(rule.pathway)return 'Exposure and tissue context'
@@ -38,7 +38,7 @@ function inputs(e:Entry,rule:Definition) {
   const link=(path:string)=>sources.push('['+path.slice(5)+']('+path+')')
   if(record)link('data/recordings/'+record)
   if(record&&Object.hasOwn(transports,record))link('data/transport/'+record)
-  if(rule.kind==='directed')link('data/parameters/caffeine.json')
+  if(rule.kind==='directed')link('data/parameters/'+rule.solutes.plasma+'.json')
   else if(rule.model==='meal')link('data/parameters/foods.json')
   else if(rule.model==='ibuprofen')link('data/parameters/ibuprofen.json')
   else if(rule.rhythm)link('data/parameters/hormones.json')
@@ -76,7 +76,7 @@ function molecular(e:Entry,playback:Definition,links:Map<string,string>){
       solutes.add(m.name+(m.equivalence?' (activity equivalent)':''))
     }
     if(playback.kind==='directed'){
-      for(const id of Object.values(directedSites))site(id)
+      for(const id of Object.values(run.journey!.sites))site(id)
     }else if(playback.kind==='recorded'){
       const program=Array.isArray(playback.molecular)?playback.molecular[selection]:playback.molecular
       if(!program)throw Error('Missing molecular sequence for '+e.id)
@@ -106,13 +106,13 @@ function reference(e:Entry) {
   const {file,playback,order}=fileFor(e)
   const links=new Map<string,string>()
   for(const [title,href]of Object.entries(e.refs))if(href&&!links.has(href))links.set(href,title)
-  if(playback.kind==='directed')links.set('data/parameters/caffeine.json','Transport assumptions')
+  if(playback.kind==='directed')links.set('data/parameters/'+playback.solutes.plasma+'.json','Transport assumptions')
   const views=molecular(e,playback,links)
   const summary=[mechanism(playback),e.route, '[Definition](data/events/'+file+')'].filter(Boolean).join(' · ')
   const runs=e.tracks.map((track,i)=>{
     const run=resolve(e.id,i)
     if(!run.depiction&&!run.journey)throw Error('Missing anatomy for '+e.id)
-    if(run.journey)return '- **'+run.name+'** · '+Object.keys(run.signals).length+' model outputs · [Reference time course](data/parameters/caffeine-tour.json)'
+    if(run.journey)return '- **'+run.name+'** · '+Object.keys(run.signals).length+' model outputs · [Reference time course](data/parameters/'+run.journey.substance+'-tour.json)'
     return sample(track)
   })
   const lines=['<a id="event-'+e.id+'"></a>','##### '+order+' · '+e.name,summary,runs.join('\n')]

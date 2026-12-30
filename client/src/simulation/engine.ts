@@ -21,7 +21,7 @@ interface Engine {
   peak(ka: number, ke: number): number
   systemic(ka: number, ke: number, hours: number): number
   remaining(ka: number, hours: number): number
-  caffeine(signal: number, minutes: number, half: number, ka: number, dose: number, litres: number): number
+  oral_signal(signal: number, minutes: number, half: number, ka: number, dose: number, litres: number): number
   cycle(phase: number, dt: number, first: number, last: number, span: number): number
   source_time(from: number, to: number, progress: number): number
 }

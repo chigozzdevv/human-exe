@@ -220,7 +220,9 @@ mod tests {
                     assert!(v.iter().all(|x| x.is_finite() && *x >= 0.));
                     assert!((v.iter().sum::<f64>() - 1.).abs() < 1e-10);
                     for (i, x) in [v[GUT], v[..N].iter().sum(), v[SINK]].iter().enumerate() {
-                        assert!((x - crate::caffeine(i as u32, t, half, 4., 1., 49.)).abs() < 1e-8);
+                        assert!(
+                            (x - crate::oral_signal(i as u32, t, half, 4., 1., 49.)).abs() < 1e-8
+                        );
                     }
                 }
             }

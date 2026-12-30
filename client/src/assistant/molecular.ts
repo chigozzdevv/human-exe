@@ -1,25 +1,11 @@
 import { chemicalSource } from '../simulation/molecular/solution.ts'
 import { sourceLabel } from '../simulation/molecular/reference.ts'
-import { coffeePlace } from '../simulation/caffeine/transport.ts'
-import { bindingSite,receptorPose,directedSites } from '../simulation/sites.ts'
+import type { Experience } from '#events'
+import { bindingSite } from '../simulation/sites.ts'
 import { compartment,compound,protein,residue } from '../simulation/molecular/library.ts'
 import { separation } from '../simulation/molecular/contacts.ts'
 import type { Observation } from '../simulation/activity.ts'
 import type { Frame,Player } from '#player'
-
-export function activeReference(f:Frame){
-  if(f.run.track)return
-  const place=coffeePlace(f)
-  if(place==='cyp')return 'cyp'
-  if(place==='receptor'||place==='adenosine')return receptorPose(f)==='adenosine'?'adenosine':'receptor'
-}
-
-export function directedFocus(player:Player){
-  const frame=player.current()
-  const site=player.event.journey?.place?.(frame)
-  if(site&&['liver','sinusoid','hepatocyte','conversion'].includes(site)&&player.event.views.cyp)return 'cyp'
-  return activeReference(frame)??'receptor'
-}
 
 export function inspectAtoms(player:Player){
   const f=player.current(),event=player.event
@@ -36,14 +22,14 @@ export function inspectAtoms(player:Player){
     if(mark)return mark.label+' is highlighted as a structural landmark. No bound ligand is displayed here. '+selected.script.evidence
     return separation(model)+' '+selected.script.evidence
   }
-  const view=directedFocus(player)
-  const pose=event.journey?bindingSite(directedSites[view]):state?.binding??state?.medicine?.binding
+  const view=event.journey?.focus(f)??'binding'
+  const pose=event.journey?bindingSite(event.journey.sites[view]):state?.binding??state?.medicine?.binding
   if(!pose)return
-  player.inspect(event.journey?view:'binding',true)
+  player.inspect(view,true)
   return pose.name+' · '+pose.target+'. '+separation(pose)
 }
 
-export function molecularAnswer(op:'distance'|'colors'|'reference'|'evidence',frame:Frame,state?:Observation){
+export function molecularAnswer(op:'distance'|'colors'|'reference'|'evidence',event:Experience,frame:Frame,state?:Observation){
   if(frame.volume||frame.solute)return
   const measure=op==='distance'
   const palette=op==='colors'
@@ -91,13 +77,13 @@ export function molecularAnswer(op:'distance'|'colors'|'reference'|'evidence',fr
   }
   const site=state?.medicine?.binding??state?.binding
   const here=state?.visit?.site??state?.medicine?.site
-  const place=activeReference(frame)
-  const current=here==='binding'?site:place?bindingSite(directedSites[place]):undefined
+  const place=event.journey?.reference(frame)
+  const current=here==='binding'?site:place?bindingSite(event.journey?.sites[place]):undefined
   if(!current)return
   if(measure)return separation(current)
   if(palette)return 'The atom colours distinguish elements. Red marks oxygen and blue marks nitrogen. Colour does not measure concentration or binding strength.'
   const label=current.name+' · '+current.target+' · PDB '+current.id+'. '+sourceLabel(current.reference)
   if(origin)return label
-  return label+(place==='cyp'?' The heme position is deposited. Caffeine is shown separately.':
+  return label+(place==='cyp'&&!frame.run.track?` The heme position is deposited. ${frame.run.chemistry.name} is shown separately.`:
     ' The binding pose comes from a deposited structure. This run does not measure occupancy in a person.')
 }

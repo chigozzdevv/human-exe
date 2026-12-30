@@ -50,6 +50,10 @@ interface Presentation extends Anatomy {
     cue: (frame:Frame) => string
     detail: (frame:Frame) => string
     substance: string
+    product: string
+    sites: Readonly<Record<string, string>>
+    reference: (frame:Frame) => string | undefined
+    focus: (frame:Frame,replay?:boolean) => string
   }
   id: string
   name: string
@@ -113,10 +117,10 @@ export interface TourView {
   camera: CameraMove
 }
 export interface TourSpec {
-  solutes?:import('../simulation/molecular/solution.ts').Solutes
+  solutes: Record<string,string> & { plasma: string, venous: string, primaryPlasma: string }
   kind: 'directed'
   title: string
-  model: 'caffeine'
+  model: 'drink'
   recording: string
   previousPrimary?:string
   liquid?:{dark:string,light:string}

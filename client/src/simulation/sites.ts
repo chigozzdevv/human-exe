@@ -1,5 +1,4 @@
-import complexes from '../../../data/parameters/receptor.json' with {type:'json'}
-import { profile } from './oral.ts'
+import type { Frame } from '#player'
 import type { Reference } from './molecular/reference.ts'
 import type { Scene,Protein } from './molecular/library.ts'
 import { archive } from '#data'
@@ -33,14 +32,14 @@ export function bindingSite(key?:string):BindingSite|undefined {
   return archive.sites[key]
 }
 
-export const directedSites={
-  receptor:complexes.caffeine.id,
-  adenosine:complexes.adenosine.id,
-  cyp:profile.solutes.caffeine.enzyme,
+export function siteId({run,view}:Frame) {
+  if(run.track)return
+  const sites:Readonly<Record<string,string>>=run.chemistry.sites
+  if(Object.hasOwn(sites,view))return sites[view]
 }
 
 export function receptorPose(frame:{view:string,progress:number,inspecting:boolean}) {
-  return frame.view==='adenosine'||!frame.inspecting&&frame.progress<.49?'adenosine':'caffeine'
+  return frame.view==='adenosine'||!frame.inspecting&&frame.progress<.49?'adenosine':'receptor'
 }
 
 export function describeSite(site:BindingSite):[string,string] {

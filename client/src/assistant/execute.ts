@@ -1,7 +1,7 @@
 import type { Player } from '#player'
 import type { Intent } from './intent.ts'
 import { follow } from './follow.ts'
-import { directedFocus, inspectAtoms, molecularAnswer } from './molecular.ts'
+import { inspectAtoms, molecularAnswer } from './molecular.ts'
 import { orientation } from './orientation.ts'
 import { measurement, timeAction } from './recording.ts'
 import { passage } from './routes.ts'
@@ -22,10 +22,7 @@ function detail(player: Player) {
 
 function molecularTarget(player: Player, protein = false, replay = false) {
   const { event } = player
-  if (event.journey) {
-    const key = directedFocus(player)
-    return replay ? key === 'cyp' ? 'transformation' : 'binding' : key
-  }
+  if (event.journey) return event.journey.focus(player.current(), replay)
   const frame = player.current()
   const state = event.depiction?.sample(frame)
   const current = state?.molecular
@@ -90,7 +87,7 @@ export function execute(player: Player, intent: Intent, now: number): string {
       break
     }
     case 'colors': case 'evidence': case 'reference': case 'distance': {
-      const answer = molecularAnswer(op, frame, state) ?? (op === 'colors' ? orientation('markers', event, frame, state) : undefined)
+      const answer = molecularAnswer(op, event, frame, state) ?? (op === 'colors' ? orientation('markers', event, frame, state) : undefined)
       if (answer) return answer
       break
     }

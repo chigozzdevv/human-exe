@@ -12,25 +12,26 @@ export function explainTour(tour: Tour) {
   return function explain({ op, target, species }: Intent, frame: Frame): string {
     const { minutes, run } = frame
     if (run.track) throw TypeError('Expected an analytic run')
+    const { product, substance } = run.chemistry
     const values = run.at(minutes)
     const fmt = (v: number) => v.toFixed(2)
     if (op === 'peak') return 'The ' + run.halfLife + ' h model reaches peak ' + (run.field ? 'arterial concentration' : 'plasma proxy') +
       ' at ' + fmt(run.peak) + ' min, independent of the camera hold.'
     if (op === 'source') return tour.explanations[tour.views[frame.view].explanation]
     if (!run.field) return fmt(values.systemic) + ' mg systemic, ' + fmt(values.gut) + ' mg in the gut and ' + fmt(values.removed) + ' mg removed.'
-    if (op === 'products' || species === 'paraxanthine') {
-      if (target === 'bladder') return 'The bladder holds ' + fmt(values.primaryBladder) + ' mg of paraxanthine. ' +
+    if (op === 'products' || species === product) {
+      if (target === 'bladder') return 'The bladder holds ' + fmt(values.primaryBladder) + ` mg of ${product}. ` +
         fmt(values.primaryVoided) + ' mg has left the body.'
-      return 'Blood and tissues hold ' + fmt(values.primaryMass) + ' mg of paraxanthine. Of the ' +
+      return 'Blood and tissues hold ' + fmt(values.primaryMass) + ` mg of ${product}. Of the ` +
         fmt(values.primaryFormed) + ' µmol formed, ' + fmt(values.primaryCleaved) + ' µmol has undergone further metabolism.'
     }
     if (op === 'clearance' || target === 'bladder') return 'The bladder holds ' + fmt(values.bladderParent) +
-      ' mg caffeine and ' + fmt(values.bladderProduct) + ' mg equivalent of products. ' + fmt(values.outside) +
+      ` mg ${substance} and ` + fmt(values.bladderProduct) + ' mg equivalent of products. ' + fmt(values.outside) +
       ' mg equivalent has left the body.'
     if (target === 'venous') return 'The arm vein model gives ' + values.venous.toFixed(3) +
       ' mg/L, compared with ' + values.plasma.toFixed(3) + ' mg/L at the aortic outlet.'
     if (target && Object.hasOwn(compartments, target) && Object.hasOwn(values, target)) return 'The model estimates ' +
-      values[target].toFixed(3) + ' mg of caffeine in ' + compartments[target] + ', excluding blood in the vessels.'
+      values[target].toFixed(3) + ` mg of ${substance} in ` + compartments[target] + ', excluding blood in the vessels.'
     if (target && Object.hasOwn(tour.signals, target)) {
       const [name, unit] = tour.signals[target]
       return name + ' · ' + values[target].toFixed(3) + ' ' + unit + '.'

@@ -1,7 +1,7 @@
 import type { Frame } from '#player'
 import type { Observation } from '../../simulation/activity.ts'
+import { siteId } from '../../simulation/sites.ts'
 import type { Transport } from '../../simulation/transport.ts'
-import { directedSites } from '../../simulation/sites.ts'
 import { crossingFrame,relocate,type Crossing } from '../atlas/relocate.ts'
 import { ease } from '../atlas/journey.ts'
 import { onAtlas,sampleSite,type SampleSite } from './sampling.ts'
@@ -17,8 +17,7 @@ function focus(shot:Snapshot){
   const stage=observation?.molecular
   if(stage?.locked)return {key,name:stage.id,shot,stage}
   const site=frame.view==='binding'?observation?.medicine?.binding??observation?.binding:undefined
-  const directed=!observation&&Object.hasOwn(directedSites,frame.view)?directedSites[frame.view as keyof typeof directedSites]:undefined
-  return {key,name:site?.id??directed??'',shot,site}
+  return {key,name:site?.id??siteId(frame)??'',shot,site}
 }
 
 type Target=NonNullable<ReturnType<typeof focus>>

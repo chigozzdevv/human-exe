@@ -1,7 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { caffeine, firstOrder } from '#simulation'
+import { firstOrder } from '#simulation'
+import { find } from '#events'
+import { drinkFor, drinkModel } from '../../../src/simulation/drink/model.ts'
+
+const { legacy } = drinkModel('caffeine')
 
 const close = (actual: number, expected: number, tolerance = 1e-10) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, actual + ' vs ' + expected)
@@ -9,7 +13,7 @@ const close = (actual: number, expected: number, tolerance = 1e-10) =>
 test('archived 481-minute grid, all six reference columns', () => {
   const csv = readFileSync(new URL('./fixtures/8h.csv', import.meta.url), 'utf8')
   const rows = csv.trim().split('\n').slice(1)
-  const runs = [3, 5, 8].map(h => caffeine(h))
+  const runs = [3, 5, 8].map(h => legacy(h))
   assert.equal(rows.length, 481)
   rows.forEach((row, i) => {
     const [seconds, fast, base, slow, gut, removed, plasma] = row.split(',').map(Number)
@@ -26,7 +30,7 @@ test('archived 481-minute grid, all six reference columns', () => {
 
 test('peak time, plasma proxy, endpoint and mass over 24 h', () => {
   for (const [half, peak, proxy, end] of [[3, 45.39, 1.714, 16.71], [5, 52.24, 1.809, 34.17], [8, 58.76, 1.875, 51.11]]) {
-    const model = caffeine(half, 1440)
+    const model = legacy(half, 1440)
     assert.ok(Object.isFrozen(model))
     close(model.peak, peak, 0.005)
     close(model.at(model.peak).plasma, proxy, 0.0005)
@@ -49,7 +53,19 @@ test('equal and nearly equal rates approach the analytical limit on both sides',
 })
 
 test('only permitted assumptions and timestamps reach the model', () => {
-  for (const half of [0, 4, NaN, 10]) assert.throws(() => caffeine(half), RangeError)
-  for (const t of [-1, 481, NaN, Infinity]) assert.throws(() => caffeine().at(t), RangeError)
-  assert.deepEqual(caffeine().at(0), { gut: 100, systemic: 0, plasma: 0, removed: 0, rate: 0 })
+  for (const half of [0, 4, NaN, 10]) assert.throws(() => legacy(half), RangeError)
+  for (const t of [-1, 481, NaN, Infinity]) assert.throws(() => legacy().at(t), RangeError)
+  assert.deepEqual(legacy().at(0), { gut: 100, systemic: 0, plasma: 0, removed: 0, rate: 0 })
+})
+
+test('drink selection requires a matched active solute and breakdown product', () => {
+  const definition = find('coffee')
+  assert.equal(definition.kind, 'directed')
+  if (definition.kind !== 'directed') return
+  const { solutes } = definition
+  assert.equal(drinkFor(definition).chemistry.substance, solutes.plasma)
+  for (const overrides of [{ plasma: 'unknown' }, { plasma: 'constructor' },
+    { venous: solutes.primaryPlasma }, { primaryPlasma: solutes.plasma }]) {
+    assert.throws(() => drinkFor({ ...definition, solutes: { ...solutes, ...overrides } }), RangeError)
+  }
 })
