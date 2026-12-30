@@ -1,7 +1,8 @@
 use axum::{body::Bytes, http::StatusCode};
+use serde::Deserialize;
 use serde_json::json;
 use std::{
-    collections::VecDeque,
+    collections::{BTreeMap, VecDeque},
     env,
     sync::Mutex,
     time::{Duration, Instant},
@@ -15,6 +16,7 @@ const HOUR: Duration = Duration::from_secs(3600);
 pub(super) struct Voice {
     key: String,
     limit: usize,
+    pronunciation: Pronunciation,
     spent: Mutex<VecDeque<(Instant, usize)>>,
     available: Semaphore,
 }
@@ -31,16 +33,19 @@ impl Voice {
             .map(|s| s.parse())
             .transpose()?
             .unwrap_or(30_000);
-        Ok((limit > 0).then(|| Self::new(key, limit)))
+        (limit > 0).then(|| Self::new(key, limit)).transpose()
     }
 
-    fn new(key: String, limit: usize) -> Self {
-        Self {
+    fn new(key: String, limit: usize) -> anyhow::Result<Self> {
+        Ok(Self {
             key,
             limit,
+            pronunciation: serde_json::from_str(include_str!(
+                "../../../data/parameters/pronunciation.json"
+            ))?,
             spent: Mutex::default(),
             available: Semaphore::new(4),
-        }
+        })
     }
 
     fn reserve(&self, chars: usize, now: Instant) -> Result<(), StatusCode> {
@@ -72,7 +77,7 @@ impl Voice {
             .available
             .try_acquire()
             .map_err(|_| StatusCode::TOO_MANY_REQUESTS)?;
-        let text = pronounce(line);
+        let text = self.pronunciation.speak(line);
         self.reserve(text.chars().count(), Instant::now())?;
         let mut res = client
             .post(url)
@@ -125,25 +130,37 @@ impl Voice {
     }
 }
 
-fn pronounce(line: &str) -> String {
-    const DIGITS: [&str; 10] = [
-        "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
-    ];
-    let mut text = String::new();
-    for c in line.chars() {
-        match c {
-            '₀'..='₉' => {
+#[derive(Deserialize)]
+struct Pronunciation {
+    words: BTreeMap<String, String>,
+    symbols: BTreeMap<char, String>,
+}
+
+impl Pronunciation {
+    fn speak(&self, line: &str) -> String {
+        let mut text = String::new();
+        for (i, c) in line.char_indices() {
+            if let Some(name) = self.symbols.get(&c) {
                 text.push(' ');
-                text.push_str(DIGITS[c as usize - '₀' as usize]);
-                text.push(' ');
+                text.push_str(name);
+                if line[i + c.len_utf8()..].starts_with(char::is_alphanumeric) {
+                    text.push(' ');
+                }
+            } else {
+                text.push(c);
             }
-            'α' => text.push_str("alpha"),
-            'β' => text.push_str("beta"),
-            'γ' => text.push_str("gamma"),
-            _ => text.push(c),
         }
+        text.split_whitespace()
+            .map(|word| {
+                let term = word.trim_matches(|c: char| !c.is_alphanumeric());
+                match self.words.get(&term.to_ascii_lowercase()) {
+                    Some(spoken) => word.replacen(term, spoken, 1),
+                    None => word.to_owned(),
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(" ")
     }
-    text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 #[cfg(test)]
@@ -184,7 +201,7 @@ mod tests {
         let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}", socket.local_addr().unwrap());
         let task = tokio::spawn(async move { axum::serve(socket, api).await.unwrap() });
-        let voice = Voice::new("test".into(), 500);
+        let voice = Voice::new("test".into(), 500).unwrap();
         let client = reqwest::Client::new();
         let request = async |path: &str| {
             voice
@@ -206,7 +223,7 @@ mod tests {
 
     #[test]
     fn usage_expires_on_a_rolling_hour() {
-        let voice = Voice::new("test".into(), 50);
+        let voice = Voice::new("test".into(), 50).unwrap();
         let now = Instant::now();
         voice.reserve(20, now).unwrap();
         voice.reserve(30, now + Duration::from_secs(1)).unwrap();
@@ -216,10 +233,19 @@ mod tests {
     }
 
     #[test]
-    fn subscripts_are_spoken() {
+    fn speech_expands_symbols_and_whole_terms_without_changing_captions() {
+        let lexicon = Voice::new("test".into(), 50).unwrap().pronunciation;
         assert_eq!(
-            pronounce("At the A₂A receptor, β cells."),
+            lexicon.speak("At the A₂A receptor, β cells."),
             "At the A two A receptor, beta cells."
+        );
+        assert_eq!(
+            lexicon.speak("Creatine kinase, phosphocreatine and creatine."),
+            "Kree-uh-teen kinase, phosphocreatine and Kree-uh-teen."
+        );
+        assert_eq!(
+            lexicon.speak("O₂ binds to hemoglobin."),
+            "O two binds to hemoglobin."
         );
     }
 }
