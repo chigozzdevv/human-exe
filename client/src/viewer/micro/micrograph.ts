@@ -50,10 +50,11 @@ export async function micrographs(parser:GLTFParser,anchor:number[],layers:Layer
 
 export function sections(s:Slide,images:Awaited<ReturnType<typeof micrographs>>){
   const gain={value:0}
+  const original={value:false}
   const source={value:images.neuron.texture}
   const surface=new ShaderMaterial({
     transparent:true,depthTest:false,depthWrite:true,side:DoubleSide,
-    uniforms:{gain,source},
+    uniforms:{gain,source,original},
     vertexShader:`
       varying vec2 st;
       void main(){
@@ -64,13 +65,17 @@ export function sections(s:Slide,images:Awaited<ReturnType<typeof micrographs>>)
     fragmentShader:`
       uniform sampler2D source;
       uniform float gain;
+      uniform bool original;
       varying vec2 st;
       void main(){
         float radius=length(st-.5);
         float cover=(1.-smoothstep(.365,.49,radius))*gain;
         if(cover<.001)discard;
         vec3 section=texture2D(source,st).rgb;
-        float gray=smoothstep(.025,.967,section.r);
+        float pitch=length(fwidth(st)*vec2(textureSize(source,0)));
+        float enlarged=original?0.:1.-smoothstep(.24,1.25,pitch);
+        float local=textureLod(source,st,1.75).r;
+        float gray=smoothstep(.025,.967,mix(section.r,local,.78*enlarged));
         vec3 surrounding=vec3(.228,.304,.393);
         vec3 dye=mix(surrounding,vec3(.202,.733,.719),section.g);
         dye=mix(dye,vec3(.932,.48,.26),section.b);
@@ -86,8 +91,9 @@ export function sections(s:Slide,images:Awaited<ReturnType<typeof micrographs>>)
   mesh.visible=false
   mesh.renderOrder=10
   s.scene.add(mesh)
-  function update(target?:CorticalTarget,phase=0){
-    gain.value=target==='neuron'?ease(phase,.476,.842):target?ease(phase,.684,.916):0
+  function update(target?:CorticalTarget,phase=0,inspecting=false){
+    original.value=inspecting
+    gain.value=target?ease(phase,.684,.916):0
     mesh.visible=gain.value>0
     if(!target||!mesh.visible)return
     const plane=images[target==='terminal'?'inhibitory':target]

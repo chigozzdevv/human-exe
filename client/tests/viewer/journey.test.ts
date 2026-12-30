@@ -17,7 +17,7 @@ test('both directions keep the cortical view registered while the barrier become
       const frame={view,progress:tick/1000,inspecting:false}
       const lens=closeup(frame)!
       if(lens.weight<1)assert.equal(tourDepth(frame),5)
-      if(lens.weight>0&&lens.weight<1)assert.ok(lens.phase>.78)
+      if(lens.weight>0&&lens.weight<1)assert.ok(lens.phase>=.82)
     }
   }
 })

@@ -1,5 +1,6 @@
 import { Quaternion,Vector3,type WebGLRenderer,type WebGLRenderTarget } from 'three'
 import type { Frame } from '#player'
+import { sectionExit } from '../../player/transit.ts'
 import structures from '../../../../data/parameters/receptor.json' with {type:'json'}
 import { bindingSite,receptorPose } from '../../simulation/sites.ts'
 import { ease } from '../atlas/journey.ts'
@@ -9,6 +10,20 @@ import { membraneApproach,sectionSpan,pocketSpan } from '../molecular/scale.ts'
 import { complex } from '../micro/site.ts'
 
 type Complex = typeof structures.caffeine
+
+export function ringJunction(model:Complex,other:Complex){
+  const key=(ref:Complex,[a,b]:number[])=>[ref.atoms[a].name,ref.atoms[b].name].sort().join(':')
+  const bonds=new Set(other.bonds.map(pair=>key(other,pair)))
+  const common=model.bonds.filter(pair=>bonds.has(key(model,pair)))
+  const degree=model.atoms.map(()=>0)
+  for(const [a,b] of common){
+    degree[a]++
+    degree[b]++
+  }
+  const edge=common.find(([a,b])=>degree[a]>2&&degree[b]>2)
+  if(!edge)throw Error('Missing shared ring junction')
+  return edge
+}
 
 export function demethylation() {
   const source=structures.caffeine
@@ -43,9 +58,13 @@ export function freeMolecule(after:boolean) {
 export function receptor(renderer:WebGLRenderer) {
   const s=slide(0x07131e,true)
   const align=new Quaternion().setFromUnitVectors(ringNormal(),point(0,0,1))
-  const show=(ref:Complex,color:number)=>complex(s,bindingSite(ref.id)!,color,ref.atoms.map(a=>point(...a.xyz).applyQuaternion(align)))
-  const adenosine=show(structures.adenosine,0x21dcb1)
-  const caffeine=show(structures.caffeine,0xffaa20)
+  function show(ref:Complex,other:Complex,color:number){
+    const model=complex(s,bindingSite(ref.id)!,color,ref.atoms.map(a=>point(...a.xyz).applyQuaternion(align)))
+    const [a,b]=ringJunction(ref,other)
+    return {...model,focus:point().lerpVectors(model.points[a],model.points[b],.5)}
+  }
+  const adenosine=show(structures.adenosine,structures.caffeine,0x21dcb1)
+  const caffeine=show(structures.caffeine,structures.adenosine,0xffaa20)
   const bilayer=leaflet(s,structures.caffeine.backbone,align)
   const center=point(),normal=point()
   function draw(frame:Frame,reduced:boolean,bound:boolean,out:WebGLRenderTarget|null,advance?:number) {
@@ -55,7 +74,7 @@ export function receptor(renderer:WebGLRenderer) {
     const still=reduced||frame.inspecting
     const approach=advance!=null?1-ease(advance,.115,.723):still?0:1-membraneApproach(p)
     const close=(advance!=null?ease(advance,.606,.971):still?1:ease(p,.249,.367)*(1-ease(p,.635,.759)))*ease(pose.zoom,.4,.94)
-    const align=ease(approach,.22,.87)
+    const align=ease(approach,.12,1-membraneApproach(sectionExit))
     const turn=still?0:(.51*(p-.48)-.34*(1-close))*(1-align)+bilayer.yaw*align
     const pitch=still?0:(.094*Math.cos(5.68*p)-.18*(1-close))*(1-align)+(bilayer.pitch+.061)*align
     normal.setFromSphericalCoords(1,Math.PI/2-pitch-pose.pitch,turn+pose.yaw)
@@ -67,7 +86,7 @@ export function receptor(renderer:WebGLRenderer) {
     const span=pocketSpan*(16.3/pocketSpan)**close*(sectionSpan/pocketSpan)**approach
     bilayer.update(close,reduced?0:frame.film,span)
     const wide=Math.min(1,ratio**.64)/Math.min(1,ratio**(.84-.22*align))
-    center.set(.26*close,-10.3*(1-close)-.52,0).lerp(bilayer.center,align)
+    center.copy(bilayer.center).lerp(item.focus,close)
     s.render(renderer,out,frame,center,span*wide,turn,pitch,bilayer.roll*align)
   }
   return {draw,structure:(frame:Frame)=>receptorPose(frame)==='adenosine'?structures.adenosine.id:structures.caffeine.id,scene:s.scene,camera:s.camera,dispose(){s.dispose();adenosine.dispose();caffeine.dispose()}}

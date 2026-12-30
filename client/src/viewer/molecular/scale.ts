@@ -21,7 +21,7 @@ const landscape:Record<Environment,number>={
   cytosol:7400,nucleus:6300,microsome:3900,reticulum:3900,mitochondrion:10300,
 }
 
-function glide(t:number,start:number,end:number){
+export function glide(t:number,start:number,end:number){
   const u=Math.min(1,Math.max(0,(t-start)/(end-start)))
   const margin=.19
   const v=Math.min(u,1-u)
@@ -29,14 +29,14 @@ function glide(t:number,start:number,end:number){
   return u<.5?distance/(1-margin):1-distance/(1-margin)
 }
 
-export const sectionSpan=6900
+export const sectionSpan=9000
 export const pocketSpan=67
 export function sectionZoom(progress:number){
   return (pocketSpan/sectionSpan)**membraneApproach(progress)
 }
 
 export function membraneApproach(progress:number){
-  return glide(Math.min(progress,1-progress),.081,.303)
+  return glide(Math.min(progress,1-progress),0,.303)
 }
 
 export function magnification(environment:Environment,phase:number,broad:number,aspect:number,local=false){

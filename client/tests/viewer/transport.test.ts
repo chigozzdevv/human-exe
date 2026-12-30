@@ -24,7 +24,7 @@ import { guided } from '../../src/viewer/atlas/passage.ts'
 import { frameCamera } from '../../src/viewer/atlas/journey.ts'
 import { landmarks } from '../../src/viewer/flow/tracer.ts'
 import { receptorFrame } from '../../src/viewer/micro/lipid.ts'
-import { demethylation } from '../../src/viewer/flow/receptor.ts'
+import { demethylation,ringJunction } from '../../src/viewer/flow/receptor.ts'
 import { closeup } from '../../src/viewer/flow/windows.ts'
 import structures from '../../../data/parameters/receptor.json' with { type:'json' }
 
@@ -321,6 +321,11 @@ test('A₂A comparisons use intact independent ligand coordinates in a shared lo
   assert.equal(structures.alignment.matched,45)
   assert.ok(structures.alignment.rmsd<1)
   for (const model of [structures.caffeine,structures.adenosine]) {
+    const other=model===structures.caffeine?structures.adenosine:structures.caffeine
+    const edge=ringJunction(model,other)
+    assert.deepEqual(edge.map(i=>model.atoms[i].name).sort(),['C4','C5'])
+    const broken={...model,bonds:model.bonds.filter(pair=>pair!==edge)}
+    assert.throws(()=>ringJunction(other,broken),/Missing shared ring junction/)
     const frame=receptorFrame(model.backbone,new Quaternion())
     assert.ok(frame.outside.distanceTo(frame.inside)>30 && frame.outside.distanceTo(frame.inside)<34)
     near(frame.x.dot(frame.y),0)

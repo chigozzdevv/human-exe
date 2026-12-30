@@ -6,7 +6,7 @@ import type { View } from './state.ts'
 export const stops = ['body','brain','cutaway','lumen','wall','cortical'] as const
 export type Stop = typeof stops[number]
 export const lastStop = stops.length-1
-export const corticalBlend = {enter:[.32,.56],leave:[.31,.54]} as const
+export const corticalBlend = {enter:[.35,.56],leave:[.31,.54]} as const
 export const cranialExit={blend:[.454,.536],whole:.75} as const
 const seconds = [1.42,1.32,1.45,1.18,1.32]
 const { clamp, lerp } = MathUtils

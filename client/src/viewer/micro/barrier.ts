@@ -3,7 +3,7 @@ import type { Anatomy } from '../atlas/assets.ts'
 import { liningMesh } from './lining.ts'
 import type { Frame } from '#player'
 import type { CorticalView } from '../../simulation/molecular/cortex.ts'
-import { sectionSpan } from '../molecular/scale.ts'
+import { glide,sectionSpan } from '../molecular/scale.ts'
 import { sections } from './micrograph.ts'
 import { capillary,cellSurface } from '../flow/cortex.ts'
 import { suspension,scatter,seed } from '../flow/particles.ts'
@@ -67,20 +67,25 @@ export function bridgeCamera(sample:Sample,aspect:number,phase:number):Framing {
 export function neuronCamera(start:Framing,cortex:NonNullable<Anatomy['cortex']>,aspect:number,leg:CorticalView){
   const {target,phase}=leg
   const portrait=1/Math.min(1,aspect**.62)
+  const plane=cortex.images[target==='terminal'?'inhibitory':target]
+  const span=sectionSpan*1e-4*portrait
+  if(target==='neuron'){
+    const aim=approach(start,plane.center,36.8*portrait,ease(phase,0,.59),2.49,.415)
+    const view=approach(aim,plane.center,span,glide(phase,.239,1))
+    const align=ease(phase,.68,.976)
+    return {...view,yaw:view.yaw+(Math.PI-view.yaw)*align,pitch:view.pitch*(1-align),roll:plane.roll*ease(phase,.142,.862)}
+  }
   const middle=capillary.clone().lerp(cellSurface,.63)
   const wide=approach(start,middle,36.8*portrait,ease(phase,0,.373),2.72,.34)
   const t=ease(phase,.307,.753)
-  const focus=ease(phase,target==='neuron'?.493:.651,.965)
-  const plane=cortex.images[target==='terminal'?'inhibitory':target]
   const angle=plane.roll+(target==='terminal'?Math.PI:0)
   const roll=Math.atan2(Math.sin(angle),Math.cos(angle))*ease(phase,.378,.806)
-  const micrograph=(pose:Framing)=>({...approach(pose,plane.center,sectionSpan*1e-4*portrait,focus,Math.PI,0),roll})
-  if(target==='neuron')return micrograph(approach(wide,cellSurface,3.75*portrait,t,2.49,.415))
   const {pre,post,contact}=cortex.junctions[target==='excitatory'?'excitatory':'inhibitory']
   const normal=pre.clone().sub(post).normalize()
   const center=target==='terminal'?contact.clone().addScaledVector(normal,.12):contact
   const orbit=Math.sign(normal.x)*.64*ease(phase,.39,.59)*(1-ease(phase,.64,.887))
-  return micrograph(approach(wide,center,(target==='terminal'?2.06:1.53)*portrait,t,Math.PI-orbit,.064))
+  const view=approach(wide,center,(target==='terminal'?2.06:1.53)*portrait,t,Math.PI-orbit,.064)
+  return {...approach(view,plane.center,span,ease(phase,.651,.965),Math.PI,0),roll}
 }
 
 export function barrier(sample:Sample,a:Anatomy){
@@ -182,17 +187,18 @@ export function barrier(sample:Sample,a:Anatomy){
     const view=leg&&a.cortex?neuronCamera(entry,a.cortex,w/h,leg):entry
     const base=corticalSample(view,w/h,focus,sample.routes[0])
     tissueView(base.span/frame.pose.zoom,false,leg?.target,leg?.phase)
-    slices?.update(leg?.target,leg?.phase)
+    slices?.update(leg?.target,leg?.phase,frame.inspecting)
     blood.update(clock)
     dust.begin(renderer.domElement.height,renderer.getPixelRatio(),0,29,(1-ease(leg?.phase??0,.396,.74))*(1-ease(focus,.041,.39)))
     corticalFlow(sample,clock,signal,(p,d,a,k)=>dust.add(p,d*(.23+.33*ease(phase,.64,.93)),a,k))
     dust.end()
     s.parallel(renderer,out,frame,base,120,ease(focus,.08,.51))
   }
-  function mounted(renderer:WebGLRenderer,out:WebGLRenderTarget|null,camera:OrthographicCamera,clock:number,contact=false,phase=0,sampling=false) {
+  function mounted(renderer:WebGLRenderer,out:WebGLRenderTarget|null,camera:OrthographicCamera,clock:number,
+    {contact,phase,sampling,inspecting}:{contact:boolean,phase:number,sampling?:boolean,inspecting?:boolean}) {
     const span=camera.top-camera.bottom
     tissueView(span,contact,phase?'neuron':undefined,phase)
-    slices?.update(phase?'neuron':undefined,phase)
+    slices?.update(phase?'neuron':undefined,phase,inspecting)
     blood.update(clock)
     dust.points.visible=false
     const depth=(camera.far-camera.near)*.75

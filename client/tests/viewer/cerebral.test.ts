@@ -5,6 +5,7 @@ import { checkFeed, checkTree } from './pial.ts'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
+import { cellularDepth,corticalSite,pocketDepth,sectionExit } from '../../src/player/transit.ts'
 import { DoubleSide, OrthographicCamera, Raycaster, Vector3 } from 'three'
 import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { corticalSample,neuronCamera } from '../../src/viewer/micro/barrier.ts'
@@ -264,6 +265,18 @@ test('the vessel, contact and neuron share micrometre coordinates through all re
       }
     }
     assert.ok(Math.abs(cell.pre.distanceTo(cell.post)-.088)<1e-7)
+    for(const aspect of [.47,1.6]){
+      const start={center:capillary,span:27,yaw:2.635,pitch:.429,shift:0}
+      let last=Infinity
+      for(let tick=400;tick<=500;tick++){
+        const phase=cellularDepth({view:'cell',progress:tick/500,inspecting:false})
+        const view=neuronCamera(start,cell,aspect,{target:'neuron',phase})
+        assert.ok(view.center.distanceTo(cell.images.neuron.center)<1e-8)
+        assert.ok(view.span<last&&(tick===400||view.span>.97*last))
+        last=view.span
+      }
+      assert.ok(Math.abs(last*1e4*Math.min(1,aspect**.62)-sectionSpan)<1e-8)
+    }
     for(const [type,id,kind,pre,post] of [
       ['inhibitory','50564751',1,'bouton','postsynaptic'],
       ['excitatory','171524737',2,'excitatoryBouton','excitatoryTarget'],
@@ -319,10 +332,27 @@ test('the membrane approach moves at the same scale in both directions',()=>{
   for(let i=0;i<=500;i++){
     const span=sectionSpan*sectionZoom(i/1000)
     assert.ok(span<=last&&span>last*.97)
+    if(i>0&&i/1000<=sectionExit)assert.ok(span<last)
     assert.ok(Math.abs(span-sectionSpan*sectionZoom(1-i/1000))<1e-8)
     last=span
   }
   assert.equal(last,pocketSpan)
+})
+
+test('the tissue section and receptor share the same replay and inspection boundary',()=>{
+  for(const forward of [true,false]){
+    let last=-1
+    for(const [fraction,site] of [[0,'micrograph'],[.45,'micrograph'],[.55,'surface'],[.99,'surface'],[1,'receptor']] as const){
+      const t=fraction*sectionExit
+      const frame={view:'receptor',progress:forward?t:1-t,inspecting:false}
+      const weight=pocketDepth(frame)
+      assert.ok(weight>last)
+      assert.equal(corticalSite(frame),site)
+      assert.equal(corticalSite({...frame,inspecting:true}),undefined)
+      last=weight
+    }
+    assert.equal(last,1)
+  }
 })
 
 test('the H01 cortical field registers vessel labels at all 81 microscope stations',async()=>{

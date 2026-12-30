@@ -16,7 +16,7 @@ import type { microscope } from '../micro/index.ts'
 import { cranial, detail as magnification, medicinePose, neuralPose, weights } from '../medicine/camera.ts'
 import { resistanceVisit } from '../muscle/resistance.ts'
 import { circuitLight,circuitPose,plasmaAxis,plasmaPose } from '../medicine/circuit.ts'
-import { clearanceAt, intestinalPhase,transitAt,plasmaInlet,cellularDepth } from '../../player/transit.ts'
+import { clearanceAt, intestinalPhase,transitAt,plasmaInlet,cellularDepth,pocketDepth } from '../../player/transit.ts'
 import { passageLight,organLight,renalLight } from '../flow/course.ts'
 import { endocrine,endocrinePose,closeup } from '../endocrine/index.ts'
 import { locate } from '../endocrine/fit.ts'
@@ -63,7 +63,7 @@ import { compositor } from './render.ts'
 import { cranialExposure, showMuscles } from './layers.ts'
 import { cranialExit, tourDepth, depthOf, ease, journey, registerHead, stops, visibleStop } from './journey.ts'
 import { withdrawal } from '../flow/descent.ts'
-import { guided, passage, pocketDepth } from './passage.ts'
+import { guided, passage } from './passage.ts'
 import { home, retreat, selectSystem, setView, toDepth, useAtlas, view, type View } from './state.ts'
 
 type ScaleIndex = 0 | 1 | 5
@@ -882,7 +882,8 @@ export function createAtlas(renderer: WebGLRenderer, onExplore: () => void) {
       if(n===5&&a.cortex&&(contact||!surface.focus&&surface.surface==='glass')){
         const phase=auto&&!observation?cellularDepth(auto):0
         const site=macro?.site
-        slides.cerebral(a).mounted(renderer,out,camera,clock,contact,phase,site&&!site.blood&&site.medium==='cortical')
+        slides.cerebral(a).mounted(renderer,out,camera,clock,{contact,phase,inspecting:auto?.inspecting,
+          sampling:site&&!site.blood&&site.medium==='cortical'})
         if(tracer&&!contact&&phase<.716)field.draw(a,camera,out,tracer)
         return 'linear' as const
       }
@@ -1031,10 +1032,10 @@ export function createAtlas(renderer: WebGLRenderer, onExplore: () => void) {
       else if (depth===5 && auto && (auto.view==='receptor'||auto.view==='adenosine')) {
         pocket??=receptor(renderer)
         const t = reduced.matches || auto.inspecting ? 1 : pocketDepth(auto)
-        const ligand=auto.inspecting||reduced.matches?Number(receptorPose(auto)==='adenosine'):1-ease(auto.progress,.448,.532)
+        const ligand=auto.inspecting||reduced.matches?Number(receptorPose(auto)==='adenosine'):1-ease(auto.progress,.471,.509)
         const inspect=()=>crossing.mix(()=>pocket!.draw(auto,reduced.matches,false,null,advance),
           out=>pocket!.draw(auto,reduced.matches,true,out,advance),ligand,true)
-        crossing.mix(inspect,out => paint(5,out),1-ease(t,.168,.832),true,true)
+        crossing.mix(inspect,out => paint(5,out),1-t,true)
       } else crossing.mix(vessel,out => paint(5,out),ease(depth,4.43,4.57))
     }
     try {
@@ -1099,7 +1100,7 @@ export function createAtlas(renderer: WebGLRenderer, onExplore: () => void) {
       }else tissuePass()
       const structural=lens&&lens.weight>.5&&lens.structure
       const bound=auto&&depth===5&&(auto.view==='receptor'||auto.view==='adenosine')&&
-        (auto.inspecting||reduced.matches||pocketDepth(auto)>.54)&&pocket?.structure(auto)
+        (auto.inspecting||reduced.matches||pocketDepth(auto)===1)&&pocket?.structure(auto)
       canvas.dataset.molecule=atoms?.site.id||(molecular&&molecular.weight>.5?molecular.id:structural||bound||'')
       canvas.dataset.depth = depth.toFixed(4)
       canvas.dataset.scale = displayed

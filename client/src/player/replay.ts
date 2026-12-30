@@ -1,7 +1,7 @@
 import { isolated,sampleKey } from '../simulation/molecular/solution.ts'
 import type { Depiction } from '../simulation/activity.ts'
 import type { Experience } from '#events'
-import { hepaticShare, inflow, outflow, pulmonary, returning } from './transit.ts'
+import { hepaticShare, inflow, outflow, pulmonary, returning, sectionExit } from './transit.ts'
 import type { Film, Body, Tracking } from './types.ts'
 
 const details = new Map<string,[string,number,string,number]>([
@@ -27,7 +27,7 @@ const details = new Map<string,[string,number,string,number]>([
   ['gut-to-brain',['gut',0,'cell',.61]],
   ['heart-to-brain',['blood',inflow,'cell',.61]],
   ['barrier',['brain',.69,'cell',.61]],
-  ['micrograph',['cell',.74,'receptor',.109]],
+  ['micrograph',['cell',.74,'receptor',sectionExit]],
   ['binding',['cell',.8,'receptor',.83]],
 ])
 

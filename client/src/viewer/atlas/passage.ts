@@ -1,6 +1,6 @@
 import { OrthographicCamera, Vector3, type WebGLRenderer } from 'three'
 import { blend } from './blend.ts'
-import { clearanceAt,intestinalPhase,cellularDepth } from '../../player/transit.ts'
+import { clearanceAt,intestinalPhase,cellularDepth,pocketDepth } from '../../player/transit.ts'
 import { focusFold,registerVillus,bendView,swallowSpan } from '../gut/site.ts'
 import { leadingSip } from '../../simulation/oral.ts'
 import type { Frame, Pose } from '#player'
@@ -14,10 +14,6 @@ import { bridgeCamera,neuronCamera } from '../micro/barrier.ts'
 import { sectionZoom } from '../molecular/scale.ts'
 import { landmark } from '../liver/lobule.ts'
 import { capillary, cellSurface } from '../flow/cortex.ts'
-
-export function pocketDepth(frame: Frame) {
-  return ease(frame.progress,0,.26)*(1-ease(frame.progress,.74,1))
-}
 
 function pullback(t:number){
   const ramp=.13
@@ -36,7 +32,7 @@ export function guided(a: Anatomy, base: Framing, frame: Frame, aspect=1.5, rena
     const phase=cellularDepth(frame)
     if(a.cortex&&phase>0){
       const view=neuronCamera(entry,a.cortex,aspect,{phase,target:'neuron'})
-      if(frame.view==='receptor')view.span*=Math.max(.19,sectionZoom(frame.progress))
+      if(frame.view==='receptor')view.span*=sectionZoom(frame.progress)
       return view
     }
     if(frame.view==='synapse'&&a.cortex)return approach(base,a.cortex.contact,1.82/Math.min(1,aspect**.57),1,3.21,.07)

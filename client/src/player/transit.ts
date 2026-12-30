@@ -5,18 +5,27 @@ export const pulmonary=.357
 export const returning=.541
 export const outflow=.649
 export const headward=.726
+export const sectionExit=.109
 
 export function cellularDepth({view,progress:p,inspecting}:{view:string,progress:number,inspecting:boolean}){
   if(view==='micrograph')return 1
   if(inspecting)return 0
-  if(view==='cell')return Math.max(0,Math.min(1,(p-.434)/.494))
+  if(view==='cell')return fraction(p,.434,1)
   if(view==='receptor')return 1
-  if(view==='back')return Math.max(0,1-p/.46)
+  if(view==='back')return 1-fraction(p,0,.58)
   return 0
 }
 
-export function onSection(frame:{view:string,progress:number,inspecting:boolean}){
-  return cellularDepth(frame)>.841&&(frame.view!=='receptor'||frame.progress<.131||frame.progress>.868)
+export function pocketDepth({progress:p}:{progress:number}){
+  return ramp(fraction(Math.min(p,1-p),0,sectionExit))
+}
+
+export function corticalSite(frame:{view:string,progress:number,inspecting:boolean}){
+  if(frame.view==='receptor'&&!frame.inspecting){
+    const depth=pocketDepth(frame)
+    return depth<.5?'micrograph':depth<1?'surface':'receptor'
+  }
+  if(cellularDepth(frame)>.8)return 'micrograph'
 }
 
 export const transit=[

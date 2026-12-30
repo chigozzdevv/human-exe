@@ -1,4 +1,4 @@
-import { clearanceAt,hepaticSite,passageAt,intestinalPhase,onSection } from '../../player/transit.ts'
+import { clearanceAt,hepaticSite,passageAt,intestinalPhase,corticalSite } from '../../player/transit.ts'
 import type { Frame } from '#player'
 import { circuit, exposure } from '../circulation.ts'
 import { type Balance,profile } from '../oral.ts'
@@ -41,8 +41,9 @@ export function drinkTransport(frame:Frame,liquid?:{dark:string,light:string}): 
 
 export function drinkPlace(frame:Frame) {
   const {view,progress:p,values}=frame
+  const cortical=corticalSite(frame)
+  if(cortical)return cortical
   if(frame.inspecting||values.brain==null)return view
-  if(onSection(frame))return 'micrograph'
   if(view==='body')return values.esophagus!>0?'swallow':values.stomach!>0?'stomach':'body'
   if(view==='gut'){
     const phase=intestinalPhase(p)
@@ -79,7 +80,9 @@ export function drinkCue(frame:Frame) {
   if(frame.run.track)throw TypeError('Expected a dissolved substance')
   const {name,productName,notes}=frame.run.chemistry
   const { view, progress:p, inspecting, minutes, values } = frame
-  if(onSection(frame))return 'Electron micrograph · H01'
+  const cortical=corticalSite(frame)
+  if(cortical==='micrograph')return 'Electron micrograph · H01'
+  if(cortical==='surface')return 'Neuron · Cell membrane'
   const balance=values.brain!=null
   if (balance) {
     if(view==='synapse')return 'Cortical synapse · H01'
@@ -129,7 +132,6 @@ export function drinkCue(frame:Frame) {
     case 'surface': return 'Neuron · Cell membrane'
     case 'adenosine': return notes.agonist
     case 'receptor':
-      if (!inspecting && (p<.075 || p>.93)) return 'Neuron · Cell membrane'
       return receptorPose(frame)==='adenosine'?notes.agonist:notes.antagonist
     case 'liver': {
       const phase=balance?clearanceAt(p).hepatic:p
@@ -145,7 +147,9 @@ export function drinkCue(frame:Frame) {
 export function drinkDetail(frame:Frame) {
   if(frame.run.track)throw TypeError('Expected a dissolved substance')
   const {name,substance,product,notes}=frame.run.chemistry
-  if(onSection(frame))return notes.micrograph
+  const cortical=corticalSite(frame)
+  if(cortical==='micrograph')return notes.micrograph
+  if(cortical==='surface')return notes.membrane
   if(frame.view==='synapse')return `The teal axon meets the peach neuron at a contact classified as inhibitory in H01. This is a structural reference. It does not locate receptors or measure ${substance}.`
   const {view,progress:p,inspecting,values,run}=frame
   if(values.brain!=null) {
@@ -198,7 +202,6 @@ export function drinkDetail(frame:Frame) {
     case 'surface': return notes.surface
     case 'adenosine': return notes.adenosine
     case 'receptor':
-      if (!inspecting && (p<.075 || p>.93)) return notes.membrane
       if(receptorPose(frame)==='adenosine')return notes.activation
       return notes.inhibition
     case 'liver': return notes.conversion+' The model estimates whole-body removal at '+values.rate!.toFixed(1)+` mg/h. It does not calculate a ${product} level.`

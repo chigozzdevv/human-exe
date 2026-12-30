@@ -4,7 +4,7 @@ import type { Frame } from '#player'
 import { compartmentView } from './compartments.ts'
 import type { SlideSite } from '../molecular/sampling.ts'
 import type { VascularModel } from '../flow/routes.ts'
-import { hepaticSite,pressureRoute } from '../../player/transit.ts'
+import { cellularDepth,hepaticSite,pressureRoute } from '../../player/transit.ts'
 import type { Transport } from '../../simulation/transport.ts'
 import type { Prepare } from '../atlas/prime.ts'
 import type { BindingSite } from '../../simulation/sites.ts'
@@ -374,7 +374,9 @@ export function microscope(renderer:WebGLRenderer) {
     if(lens.tissue==='gut'&&a.digestive)
       return select(lens.weight,out=>villus(a).draw(renderer,out,frame,sample,lens.phase,clock,mount))
     if(lens.tissue==='barrier'&&cortical?.capillary){
-      return select(lens.weight,out=>cerebral(cortical).draw(renderer,out,frame,signals(sample),lens.phase,clock))
+      const phase=cellularDepth(frame)
+      return select(lens.weight,out=>cerebral(cortical).draw(renderer,out,frame,signals(sample),lens.phase,clock,
+        phase?{target:'neuron',phase}:undefined))
     }
   }
   function dispose() {
