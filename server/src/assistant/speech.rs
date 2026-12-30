@@ -1,23 +1,17 @@
+use super::budget::{HourlyBudget, hourly_limit};
 use axum::{body::Bytes, http::StatusCode};
 use serde::Deserialize;
 use serde_json::json;
-use std::{
-    collections::{BTreeMap, VecDeque},
-    env,
-    sync::Mutex,
-    time::{Duration, Instant},
-};
+use std::{collections::BTreeMap, env, time::Duration};
 use tokio::sync::Semaphore;
 
 const SPEAK: &str = "https://api.deepgram.com/v1/speak";
 pub(super) const SAMPLE_RATE: usize = 24_000;
-const HOUR: Duration = Duration::from_secs(3600);
 
 pub(super) struct Voice {
     key: String,
-    limit: usize,
+    characters: HourlyBudget,
     pronunciation: Pronunciation,
-    spent: Mutex<VecDeque<(Instant, usize)>>,
     available: Semaphore,
 }
 
@@ -27,40 +21,19 @@ impl Voice {
         if key.trim().is_empty() {
             return Ok(None);
         }
-        let limit = env::var("HUMAN_SPEECH_CHARS_PER_HOUR")
-            .ok()
-            .filter(|s| !s.is_empty())
-            .map(|s| s.parse())
-            .transpose()?
-            .unwrap_or(30_000);
+        let limit = hourly_limit("HUMAN_SPEECH_CHARS_PER_HOUR", 30_000)?;
         (limit > 0).then(|| Self::new(key, limit)).transpose()
     }
 
     fn new(key: String, limit: usize) -> anyhow::Result<Self> {
         Ok(Self {
             key,
-            limit,
+            characters: HourlyBudget::new(limit),
             pronunciation: serde_json::from_str(include_str!(
                 "../../../data/parameters/pronunciation.json"
             ))?,
-            spent: Mutex::default(),
             available: Semaphore::new(4),
         })
-    }
-
-    fn reserve(&self, chars: usize, now: Instant) -> Result<(), StatusCode> {
-        let mut spent = self.spent.lock().unwrap();
-        while spent
-            .front()
-            .is_some_and(|(at, _)| now.duration_since(*at) >= HOUR)
-        {
-            spent.pop_front();
-        }
-        if chars + spent.iter().map(|(_, n)| n).sum::<usize>() > self.limit {
-            return Err(StatusCode::TOO_MANY_REQUESTS);
-        }
-        spent.push_back((now, chars));
-        Ok(())
     }
 
     pub async fn speak(&self, client: &reqwest::Client, line: &str) -> Result<Bytes, StatusCode> {
@@ -78,10 +51,11 @@ impl Voice {
             .try_acquire()
             .map_err(|_| StatusCode::TOO_MANY_REQUESTS)?;
         let text = self.pronunciation.speak(line);
-        if text.chars().count() > 2_000 {
+        let chars = text.chars().count();
+        if chars > 2_000 {
             return Err(StatusCode::PAYLOAD_TOO_LARGE);
         }
-        self.reserve(text.chars().count(), Instant::now())?;
+        self.characters.reserve(chars)?;
         let mut res = client
             .post(url)
             .timeout(Duration::from_secs(14))
@@ -204,7 +178,7 @@ mod tests {
         let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}", socket.local_addr().unwrap());
         let task = tokio::spawn(async move { axum::serve(socket, api).await.unwrap() });
-        let voice = Voice::new("test".into(), 500).unwrap();
+        let voice = Voice::new("test".into(), 3 * "Oxygen enters the blood.".len()).unwrap();
         let client = reqwest::Client::new();
         let request = async |path: &str| {
             voice
@@ -221,18 +195,11 @@ mod tests {
             StatusCode::TOO_MANY_REQUESTS
         );
         assert_eq!(request("empty").await.unwrap_err(), StatusCode::BAD_GATEWAY);
+        assert_eq!(
+            request("speak").await.unwrap_err(),
+            StatusCode::TOO_MANY_REQUESTS
+        );
         task.abort();
-    }
-
-    #[test]
-    fn usage_expires_on_a_rolling_hour() {
-        let voice = Voice::new("test".into(), 50).unwrap();
-        let now = Instant::now();
-        voice.reserve(20, now).unwrap();
-        voice.reserve(30, now + Duration::from_secs(1)).unwrap();
-        assert_eq!(voice.reserve(1, now), Err(StatusCode::TOO_MANY_REQUESTS));
-        voice.reserve(20, now + HOUR).unwrap();
-        assert!(voice.reserve(1, now + HOUR).is_err());
     }
 
     #[test]

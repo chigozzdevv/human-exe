@@ -24,7 +24,7 @@ pub(super) fn provider() -> Provider {
             "replayMolecular":"Replay the current interaction","count":"Report a count","pause":"Pause"
         }
     })).unwrap();
-    Provider::new("test".into(), "fixture".into(), catalog).unwrap()
+    Provider::new("test".into(), "fixture".into(), catalog, 300).unwrap()
 }
 
 fn request(prompt: &str) -> Request {
@@ -274,17 +274,23 @@ async fn boundless_contract() {
         socket.local_addr().unwrap()
     );
     let task = tokio::spawn(async move { axum::serve(socket, api).await.unwrap() });
-    let p = provider();
+    let mut p = provider();
+    p.requests = HourlyBudget::new(1);
     let r = request("Let me see a drink");
     let body = p.payload(&r).unwrap();
+    let permits = p.available.acquire_many(4).await.unwrap();
+    assert_eq!(
+        p.infer(&url, body.clone()).await.unwrap_err(),
+        StatusCode::TOO_MANY_REQUESTS
+    );
+    drop(permits);
     let result = p.infer(&url, body).await.unwrap();
     assert_eq!(
         decision::decode(&result, &r, p.catalog.atlas(r.body)).unwrap()["intent"]["event"],
         "drink"
     );
-    let _permits = p.available.acquire_many(4).await.unwrap();
     assert_eq!(
-        p.infer(&url, json!({})).await.unwrap_err(),
+        p.infer(&url, p.payload(&r).unwrap()).await.unwrap_err(),
         StatusCode::TOO_MANY_REQUESTS
     );
     task.abort();

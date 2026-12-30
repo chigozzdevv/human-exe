@@ -697,6 +697,30 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn failed_inference_and_narration_rewrites_share_the_request_budget() {
+        use crate::assistant::HourlyBudget;
+        use axum::{Router, routing::post};
+        let mut p = provider();
+        p.requests = HourlyBudget::new(2);
+        let app = Router::new()
+            .route("/failed", post(|| async { StatusCode::BAD_GATEWAY }))
+            .route("/draft", post(|| async { Json(response(json!({}))) }));
+        let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}", socket.local_addr().unwrap());
+        let task = tokio::spawn(async move { axum::serve(socket, app).await.unwrap() });
+        assert_eq!(
+            p.infer(&format!("{url}/failed"), json!({})).await,
+            Err(StatusCode::BAD_GATEWAY)
+        );
+        let req = request();
+        let result = req
+            .generate(&p, &format!("{url}/draft"), req.payload(&p).unwrap())
+            .await;
+        assert_eq!(result.err(), Some(StatusCode::TOO_MANY_REQUESTS));
+        task.abort();
+    }
+
+    #[tokio::test]
     async fn only_invalid_lines_get_one_rewrite_before_speech() {
         use axum::{Router, routing::post};
         for valid_rewrite in [true, false] {

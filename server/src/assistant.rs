@@ -1,3 +1,4 @@
+mod budget;
 mod catalog;
 mod decision;
 pub mod narration;
@@ -7,6 +8,7 @@ mod tests;
 
 use crate::App;
 use axum::{Json, extract::State, http::StatusCode};
+use budget::{HourlyBudget, hourly_limit};
 use catalog::{Body, Catalog, Scene};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -47,6 +49,7 @@ pub struct Provider {
     female: String,
     male: String,
     available: Semaphore,
+    requests: HourlyBudget,
     narrator: narration::Narrator,
 }
 
@@ -61,20 +64,25 @@ impl Provider {
         if key.trim().is_empty() {
             return Ok(None);
         }
+        let limit = hourly_limit("HUMAN_AI_REQUESTS_PER_HOUR", 300)?;
+        if limit == 0 {
+            return Ok(None);
+        }
         let model = env::var("BOUNDLESS_MODEL")
             .ok()
             .filter(|s| !s.trim().is_empty())
             .unwrap_or_else(|| MODEL.to_owned());
         let catalog = Catalog::load(root)?;
-        let mut provider = Self::new(key, model, catalog)?;
+        let mut provider = Self::new(key, model, catalog, limit)?;
         provider.narrator.voice = speech::Voice::configured()?;
         Ok(Some(Arc::new(provider)))
     }
 
-    fn new(key: String, model: String, catalog: Catalog) -> anyhow::Result<Self> {
+    fn new(key: String, model: String, catalog: Catalog, limit: usize) -> anyhow::Result<Self> {
         let client = reqwest::Client::builder()
             .timeout(Duration::from_secs(23))
             .redirect(reqwest::redirect::Policy::none())
+            .retry(reqwest::retry::never())
             .build()?;
         let instructions = |body| format!("{SYSTEM}\n{}", catalog.atlas(body).instructions());
         Ok(Self {
@@ -85,6 +93,7 @@ impl Provider {
             male: instructions(Body::Male),
             catalog,
             available: Semaphore::new(4),
+            requests: HourlyBudget::new(limit),
             narrator: narration::Narrator::default(),
         })
     }
@@ -127,6 +136,8 @@ impl Provider {
             .available
             .try_acquire()
             .map_err(|_| StatusCode::TOO_MANY_REQUESTS)?;
+        // Each outbound attempt counts, including narration rewrites and failed calls.
+        self.requests.reserve(1)?;
         let mut res = self
             .client
             .post(url)
