@@ -10,7 +10,7 @@ use std::{
 use tokio::sync::Semaphore;
 
 const SPEAK: &str = "https://api.deepgram.com/v1/speak";
-const SAMPLE_RATE: usize = 24_000;
+pub(super) const SAMPLE_RATE: usize = 24_000;
 const HOUR: Duration = Duration::from_secs(3600);
 
 pub(super) struct Voice {
@@ -78,10 +78,13 @@ impl Voice {
             .try_acquire()
             .map_err(|_| StatusCode::TOO_MANY_REQUESTS)?;
         let text = self.pronunciation.speak(line);
+        if text.chars().count() > 2_000 {
+            return Err(StatusCode::PAYLOAD_TOO_LARGE);
+        }
         self.reserve(text.chars().count(), Instant::now())?;
         let mut res = client
             .post(url)
-            .timeout(Duration::from_secs(8))
+            .timeout(Duration::from_secs(14))
             .query(&[
                 ("model", "aura-2-athena-en"),
                 ("encoding", "linear16"),
@@ -118,7 +121,7 @@ impl Voice {
         }
         let mut pcm = Vec::new();
         while let Some(chunk) = res.chunk().await.map_err(|_| StatusCode::BAD_GATEWAY)? {
-            if pcm.len() + chunk.len() > 12 * SAMPLE_RATE * 2 {
+            if pcm.len() + chunk.len() > 54 * SAMPLE_RATE * 2 {
                 return Err(StatusCode::BAD_GATEWAY);
             }
             pcm.extend_from_slice(&chunk);

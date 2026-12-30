@@ -19,7 +19,9 @@ function catalog(body: Body) {
       let index = routes.findIndex(r => r.focus.join() === focus.join() && r.chapters.join() === chapters.join())
       if (index < 0) index = routes.push(path) - 1
       const signals = Object.fromEntries(Object.entries(event.signals).map(([key, [label]]) => [key, label]))
-      return { path: index, signals, ...(entry.tracks.length > 1 ? { name: track.title } : {}) }
+      const substance = event.journey?.substance ?? entry.substance ??
+        Object.values(event.solutes ?? {}).find(solute => solute === id)
+      return { path: index, signals, ...(substance ? { substance } : {}), ...(entry.tracks.length > 1 ? { name: track.title } : {}) }
     })
     return [id, {
       name: entry.name, route: entry.route,

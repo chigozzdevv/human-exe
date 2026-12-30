@@ -18,6 +18,13 @@ function open(id: string, selection = 0, body: Body = 'female') {
 test('the model sees the full catalogue with names, aliases and supported routes on both bodies', () => {
   assert.equal(library.size, 117)
   const catalog = intentCatalog()
+  for (const { events } of [catalog.female, catalog.male]) {
+    assert.equal(events.coffee.runs[0].substance, 'caffeine')
+    assert.equal(events.ethanol.runs[0].substance, 'ethanol')
+    for (const run of events.paracetamol.runs) assert.equal(run.substance, 'paracetamol')
+    assert.equal(events.water.runs[0].substance, undefined)
+    assert.equal(events.exercise.runs[0].substance, undefined)
+  }
   let runs=0,fields=0
   for (const [id, e] of library) {
     for (const body of ['female', 'male'] as const) {

@@ -64,12 +64,18 @@ export function recording(pcm: ArrayBuffer, text: string, seconds: number) {
   if (last < 0) throw Error('Empty narration audio')
   const take = samples.subarray(first * block, (last + 9) * block)
   const duration = take.length / sampleRate
-  const speed = Math.max(1, duration / (seconds - .1))
-  const times = wordTimes(text, duration - .07, energy.slice(first)).map(t => t / speed)
-  return { blob: wave(take), duration, speed, times }
+  const times = wordTimes(text, duration - .07, energy.slice(first))
+  return fit({ blob: wave(take), duration, speed: 1, times }, seconds)
 }
 
-export type Recording = ReturnType<typeof recording>
+export type Recording = { blob: Blob, duration: number, speed: number, times: number[] }
+
+export function fit(clip: Recording, seconds: number): Recording {
+  const pace = clip.duration > 1.25 ? Math.max(.93, Math.min(1, clip.duration / (seconds - .42))) : 1
+  const speed = Math.max(pace, clip.duration / (seconds - .12))
+  if (speed === clip.speed) return clip
+  return { ...clip, speed, times: clip.times.map(t => t * clip.speed / speed) }
+}
 
 export function speaker(blocked: () => void) {
   let audio: HTMLAudioElement | undefined

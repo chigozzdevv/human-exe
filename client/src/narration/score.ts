@@ -22,7 +22,7 @@ function sample(player: Player, film: number) {
   const molecular = (view?.molecular?.weight ?? 0) > .5 ||
     (site === frame.view && event.subject?.(frame).scale === 'Molecule')
   const key = site + '/' + cue.replace(/\d+([.,]\d+)?/g, '#')
-  return { film, key, molecular, fact: { site, cue: excerpt(cue, 112), detail: excerpt(detail, 230) } }
+  return { film, key, molecular, fact: { site, cue: excerpt(cue, 112), detail: excerpt(detail, 230), molecular } }
 }
 
 type Sample = ReturnType<typeof sample>
@@ -67,6 +67,19 @@ function evidence(samples: Sample[]) {
     .sort((a, b) => a.film - b.film).map(s => s.fact)
 }
 
+// Preserve the route when the camera passes a site too quickly for a sentence.
+function passage(samples: Sample[], from: Sample | undefined, to: Sample) {
+  if (!from || from.fact.site === to.fact.site) return []
+  const cues: string[] = []
+  let site = from.fact.site
+  for (const { film, fact } of samples) {
+    if (film <= from.film || film >= to.film || fact.site === site) continue
+    site = fact.site
+    if (site !== from.fact.site && site !== to.fact.site && fact.cue !== cues.at(-1)) cues.push(fact.cue)
+  }
+  return cues.slice(-8)
+}
+
 export function score(player: Player, prompt: string) {
   const { event, cut: { seconds } } = player
   const { body, signal, run } = player.current()
@@ -74,18 +87,25 @@ export function score(player: Player, prompt: string) {
   const steps = Math.min(360, Math.max(120, seconds * 8))
   const samples = Array.from({ length: steps }, (_, i) => sample(player, +(seconds * i / steps).toFixed(3)))
   const ends = boundaries(seconds, samples)
+  let previous: Sample | undefined
   const windows = ends.map((end, i) => {
     const start = ends[i - 1] ?? 0
     const frame = player.frameAt(end)
     const value = frame.values[signal]
+    const interval = samples.filter(sample => sample.film >= start && sample.film < end)
+    const scenes = evidence(interval)
+    const here = interval.filter(s => s.fact.site === scenes[0].site)
+    const via = passage(samples, previous, here[0])
+    previous = here.at(-1)
     return {
       end, at: +frame.source.toPrecision(7), reading: value == null ? null : +value.toPrecision(5),
-      scenes: evidence(samples.filter(sample => sample.film >= start && sample.film < end)),
+      scenes, ...(via.length ? { via } : {}),
     }
   })
   return {
     event: event.id, body, selection: event.selection ?? 0, focus: plan.focus ?? null,
     prompt: prompt.trim() || event.name, signal, unit: event.signals[signal][1],
+    ending: sample(player, seconds).fact,
     clock: run.track ? run.clock : 'minutes', seconds, windows,
   }
 }

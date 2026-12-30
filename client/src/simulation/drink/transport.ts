@@ -170,7 +170,7 @@ export function drinkDetail(frame:Frame) {
     if(view==='blood'&&!inspecting) return passageAt(p).action+' Blood throughout the body holds '+fmt(b.blood)+` mg of ${substance}.`
     if(view==='blood') return fmt(b.blood)+` mg is in the circulating blood. Gold follows dissolved ${substance} and violet traces downstream products.`
     if(view==='brain'&&!inspecting&&p>=.32&&p<.713)
-      return `The arteriole carries red blood cells and dissolved ${substance} toward the capillaries. Gold marks ${substance} in plasma. Particle speed and spacing are illustrative.`
+      return `The arteriole carries plasma toward the brain’s capillaries. Gold traces ${substance} dissolved in the plasma. Particle speed and spacing are illustrative.`
     if(view==='brain'&&!inspecting&&p>=.713&&p<.881)
       return `The branching capillaries lead into a human tissue sample from H01. The model distributes blood across fitted branches. The scan records vessel shape, with no speed or ${substance} measurement.`
     if(view==='wide'&&!inspecting&&p>=.201&&p<.626)

@@ -1,11 +1,13 @@
 import type { Frame, Player } from '#player'
-import { recording, speaker, wordTimes, type Recording } from './audio.ts'
+import { fit, recording, speaker, wordTimes, type Recording } from './audio.ts'
 import { score, type Score } from './score.ts'
 
 type Line = { text: string, focus: string }
 type Cue = Line & {
   start: number
   end: number
+  seconds: number
+  started?: boolean
   times: number[]
   clip?: Recording
   loading?: boolean
@@ -20,8 +22,23 @@ function cues(data: { lines: Line[] }, film: Score) {
     if (typeof text !== 'string' || !text || text.length > 288 || typeof focus !== 'string') throw Error('Invalid caption')
     const start = film.windows[i - 1]?.end ?? 0
     const end = film.windows[i].end
-    return { text, focus, start, end, times: wordTimes(text, (end - start) * .87) }
+    return { text, focus, start, end, seconds: end - start, times: wordTimes(text, (end - start) * .87) }
   })
+}
+
+// Share spare time across a cut before either line starts, keeping speech close to the camera.
+function balance(left: Cue | undefined, right: Cue | undefined, film: number) {
+  if (!left?.clip || !right?.clip || left.started || right.started || film >= right.start - .35) return
+  const before = left.seconds - left.clip.duration
+  const after = right.seconds - right.clip.duration
+  const shift = Math.max(-.35, Math.min(.35, (after - before) / 3))
+  if (Math.abs(shift) < .06) return
+  left.end = right.start = left.end + shift
+  for (const cue of [left, right]) {
+    if (!cue.clip) continue
+    cue.clip = fit(cue.clip, cue.end - cue.start)
+    cue.times = cue.clip.times
+  }
 }
 
 function at(lines: Cue[], film: number) {
@@ -37,7 +54,6 @@ function session(player: Player, prompt: string, redraw: () => void) {
   let id: string | undefined
   let loading = true
   let unavailable = false
-  let initial = true
   let failures = 0
 
   async function prepare() {
@@ -65,7 +81,7 @@ function session(player: Player, prompt: string, redraw: () => void) {
     line.loading = true
     try {
       const response = await fetch('/api/narration/' + id + '/' + index, {
-        method: 'POST', signal: AbortSignal.any([signal, AbortSignal.timeout(8500)]),
+        method: 'POST', signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
       })
       if (!response.ok || response.headers.get('content-type') !== 'application/octet-stream') {
         if (response.status === 404) id = undefined
@@ -75,6 +91,8 @@ function session(player: Player, prompt: string, redraw: () => void) {
       const clip = recording(await response.arrayBuffer(), line.text, line.end - line.start)
       line.clip = clip
       line.times = clip.times
+      balance(lines[index - 1], line, player.clock.film)
+      balance(line, lines[index + 1], player.clock.film)
       failures = 0
     } catch {
       line.failed = true
@@ -97,7 +115,6 @@ function session(player: Player, prompt: string, redraw: () => void) {
       if (!id) return false
       failures = 0
       unavailable = false
-      initial = true
       for (const line of lines) line.failed = false
       return true
     },
@@ -106,14 +123,17 @@ function session(player: Player, prompt: string, redraw: () => void) {
       if (!lines.length) return false
       const index = at(lines, frame.film)
       if (speak && id && !unavailable) {
-        const horizon = Math.min(frame.clip?.end ?? Infinity, frame.film + 6 * frame.rate)
-        for (let i = index; i < Math.min(lines.length, index + 3) && lines[i].start < horizon; i++) {
+        const horizon = Math.min(frame.clip?.end ?? Infinity, frame.film + 15 * frame.rate)
+        let slots = 4 - lines.filter(line => line.loading).length
+        for (let i = index; slots > 0 && i < Math.min(lines.length, index + 5) && lines[i].start < horizon; i++) {
           const line = lines[i]
-          if (!line.clip && !line.failed && !line.loading) void load(i)
+          if (line.clip || line.failed || line.loading) continue
+          void load(i)
+          slots--
         }
-        if (initial && lines[index].loading) return true
+        const current = lines[index]
+        return !current.clip && !current.failed && current.start < horizon
       }
-      initial = false
       return false
     },
     current(film: number) { return lines[at(lines, film)] },
@@ -146,6 +166,7 @@ export function narrator(redraw: () => void, blocked: () => void, output: Output
         output.pause()
         return waiting ? { text: 'Preparing narration…', focus: '', words: 2, preparing: true } : undefined
       }
+      if (frame.playing && !stalled) line.started = true
       let offset = Math.max(0, frame.film - line.start)
       if (!speak || !frame.playing || stalled || !line.clip) output.pause()
       else offset = output.play(line.clip, offset, frame.rate) ?? offset

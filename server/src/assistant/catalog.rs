@@ -34,6 +34,7 @@ pub(super) struct Event {
 pub(super) struct Run {
     path: usize,
     pub signals: Labels,
+    pub substance: Option<String>,
     pub name: Option<String>,
 }
 #[derive(Deserialize)]

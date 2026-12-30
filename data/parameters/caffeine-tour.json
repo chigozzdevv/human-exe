@@ -221,7 +221,7 @@
     "adenosine": "Teal marks adenosine in structure 2YDO. The dotted gaps mark close nitrogen and oxygen contacts. Its N6 sits 3.11 Å from an oxygen on Asn253.",
     "membrane": "The camera moves between the cell membrane and a separate molecular model of the A₂A receptor.",
     "activation": "Adenosine (teal) activates A₂A. The dotted gaps mark close nitrogen and oxygen contacts in structure 2YDO.",
-    "inhibition": "Caffeine (gold) can block the same pocket. One oxygen sits 2.89 Å from Asn253 in structure 5MZP. These are two structural snapshots. Occupancy in this brain is unknown.",
+    "inhibition": "Caffeine (gold) can occupy the A₂A receptor and block activation by adenosine. One oxygen sits 2.89 Å from Asn253 in structure 5MZP. These are two structural snapshots. Occupancy in this brain is unknown.",
     "conversion": "The liver enzyme CYP1A2 removes a methyl group from caffeine to form paraxanthine, shown in violet.",
     "exchange": "Caffeine can cross the blood–brain barrier into brain tissue.",
     "barrier": "Caffeine can pass from blood across the thin lining of a brain capillary into tissue. This close-up illustrates the crossing. The model has no brain concentration.",

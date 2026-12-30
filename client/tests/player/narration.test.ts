@@ -4,7 +4,7 @@ import { planFor } from '#assistant'
 import { library, resolve } from '#events'
 import { session, type Player } from '#player'
 import { narrator } from '../../src/narration/index.ts'
-import { recording, speaker, wordTimes } from '../../src/narration/audio.ts'
+import { fit, recording, speaker, wordTimes, type Recording } from '../../src/narration/audio.ts'
 import { score, type Score } from '../../src/narration/score.ts'
 
 function film(event: string, seconds = 30, focus?: string) {
@@ -23,6 +23,7 @@ function check(film: Score, player: Player) {
     assert.equal(w.at, +player.frameAt(w.end).source.toPrecision(7))
     assert.ok(w.scenes.length && w.scenes.length <= 4)
     assert.equal(new Set(w.scenes.map(s => s.site)).size, 1)
+    assert.ok(!w.via || w.via.length <= 8 && w.via.every(cue => cue.length <= 112 && !/[<>\r\n]/.test(cue)))
     assert.ok(w.scenes.every(s => s.cue && s.site && s.site.length <= 80 && s.cue.length <= 112 && s.detail.length <= 230))
     for (const s of w.scenes) assert.doesNotMatch(s.site + s.cue + s.detail, /[<>\r\n]/)
     start = w.end
@@ -59,8 +60,15 @@ test('camera emphasis changes the evidence and keeps portal delivery separate fr
   assert.ok(portal)
   assert.ok(portal.scenes.some(s => s.detail.includes('liver')))
   assert.ok(!portal.scenes.some(s => s.cue.includes('brain')))
+  const supply = request.windows.find(w => w.scenes[0].site === 'plasma')
+  assert.match(supply?.via?.join(' ') ?? '', /Right heart.*Lungs.*Left heart.*Carotid artery/)
+  assert.ok(supply?.scenes.some(s => s.detail.includes('caffeine dissolved in the plasma')))
   const binding = request.windows.findIndex(w => w.scenes[0].site === 'receptor')
   assert.ok(binding > 0)
+  assert.ok(request.windows[binding].scenes.every(s => s.molecular))
+  assert.ok(request.windows[binding].scenes.some(s => s.detail.includes('A₂A receptor')))
+  assert.match(request.ending.cue, /unchanged/)
+  assert.ok(request.ending.detail.includes(player.frameAt(30).values.systemic!.toFixed(2)))
   assert.equal(request.windows[binding - 1].scenes[0].site, 'barrier')
   assert.equal(request.windows.filter(w => w.scenes[0].site === 'receptor').length, 1)
   assert.deepEqual(request.windows[binding].scenes.map(s => s.cue), ['A₂A · Adenosine', 'A₂A · Caffeine'])
@@ -86,6 +94,14 @@ test('word timing follows the recorded duration and excludes leading silence', (
   const audio = recording(sound(), text, 4)
   assert.ok(audio.duration < 1 && audio.duration > .8)
   assert.equal(audio.blob.type, 'audio/wav')
+  const medium = new Int16Array(24_000 * 3).fill(500).buffer
+  const paced = recording(medium, text, 4)
+  assert.ok(paced.speed < 1 && paced.speed >= .9)
+  const adjusted = fit(paced, 3.05)
+  assert.equal(adjusted.blob, paced.blob)
+  assert.ok(adjusted.speed > paced.speed)
+  assert.ok(adjusted.times.every((t, i) => Math.abs(t * adjusted.speed - paced.times[i] * paced.speed) < 1e-6))
+  assert.ok(recording(medium, text, 2.5).speed > 1)
   for (const times of [audio.times, wordTimes(text, audio.duration)]) {
     assert.equal(times[0], 0)
     assert.equal(times.length, 4)
@@ -96,6 +112,38 @@ test('word timing follows the recorded duration and excludes leading silence', (
 })
 
 const flush = () => new Promise<void>(resolve => setImmediate(resolve))
+
+test('a long sentence borrows a little of the previous pause without pushing the camera off time', async t => {
+  const player = film('coffee', 30, 'brain')
+  const plan = score(player, 'Follow the drink.')
+  const [first, second] = plan.windows
+  const play = t.mock.fn((_clip: Recording, _offset: number, _rate: number) => undefined)
+  const driver = narrator(() => {}, assert.fail, { play, pause() {}, starting: () => false, prime() {}, reset() {} })
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    if (init.body) return script(String(init.body))
+    const index = Number(url.split('/').at(-1))
+    const duration = plan.windows[index].end - (plan.windows[index - 1]?.end ?? 0)
+    const samples = new Int16Array(24000 * (duration + (index ? .35 : -1))).fill(500)
+    return new Response(samples.buffer, { headers: { 'Content-Type': 'application/octet-stream' } })
+  })
+  const prepare = () => driver.prepare(player, player.current(), 'Follow the drink.', true)
+  player.play(0)
+  prepare()
+  await flush()
+  prepare()
+  await flush()
+  for (const [offset, caption] of [[-.4, 'Scene number 0'], [-.3, 'Scene number 1']] as const) {
+    player.seek(first.end + offset)
+    player.play(0)
+    assert.equal(prepare(), false)
+    assert.equal(driver.sync(player.current(), true, false)?.text, caption)
+  }
+  const clip = play.mock.calls.at(-1)!.arguments[0]
+  assert.ok(clip.speed < clip.duration / (second.end - first.end))
+  assert.ok(clip.duration / clip.speed <= second.end - first.end + .35)
+  assert.equal(player.current().film, first.end - .3)
+  driver.reset()
+})
 
 test('dropped frames keep words in sync with audio and only a rewind repeats a line', async t => {
   const clip = recording(sound(), 'Oxygen enters the blood.', 4)
@@ -181,6 +229,76 @@ test('pause, loading, seeking, mute and restart share the same recording and clo
   assert.equal(play.mock.calls.at(-1)?.arguments[2], 2)
   assert.equal(urls.filter(u => u.endsWith('/0')).length, 1)
   assert.equal(urls.filter(u => u === '/api/narration').length, 1)
+  driver.reset()
+})
+
+test('prefetch respects the voice request limit and prioritizes a seek when capacity returns', async t => {
+  const player = film('coffee')
+  const driver = narrator(() => {}, assert.fail)
+  const waiting = new Map<string, () => void>()
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    if (init.body) return script(String(init.body))
+    await new Promise<void>(resolve => waiting.set(url, resolve))
+    return new Response(sound(), { headers: { 'Content-Type': 'application/octet-stream' } })
+  })
+  const prepare = () => driver.prepare(player, player.current(), 'Follow the drink.', true)
+  player.clock.speed(2)
+  player.play(0)
+  prepare()
+  await flush()
+  assert.ok(prepare())
+  assert.equal(waiting.size, 4)
+  player.seek(29)
+  player.play(0)
+  assert.ok(prepare())
+  assert.equal(waiting.size, 4)
+  const [key, release] = [...waiting][0]
+  waiting.delete(key)
+  release()
+  await flush()
+  assert.ok(prepare())
+  assert.equal(waiting.size, 4)
+  assert.ok([...waiting.keys()].at(-1)?.endsWith('/7'))
+  for (const finish of waiting.values()) finish()
+  await flush()
+  assert.equal(prepare(), false)
+  driver.reset()
+})
+
+test('the next passage is fetched early and a late line starts at its first word', async t => {
+  const player = film('coffee', 30, 'brain')
+  const plan = score(player, 'Follow the drink.')
+  const next = plan.windows[3].end
+  const play = t.mock.fn()
+  const driver = narrator(() => {}, assert.fail, { play, pause() {}, starting: () => false, prime() {}, reset() {} })
+  const fetched: string[] = []
+  let deliver: (() => void) | undefined
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    if (init.body) return script(String(init.body))
+    fetched.push(url)
+    if (url.endsWith('/4')) await new Promise<void>(r => { deliver = r })
+    return new Response(sound(), { headers: { 'Content-Type': 'application/octet-stream' } })
+  })
+  const prepare = () => driver.prepare(player, player.current(), 'Follow the drink.', true)
+  player.play(0)
+  assert.ok(prepare())
+  await flush()
+  prepare()
+  await flush()
+  player.seek(next - 12)
+  player.play(0)
+  assert.equal(prepare(), false)
+  assert.ok(deliver)
+  player.seek(next)
+  player.play(0)
+  assert.ok(prepare())
+  assert.equal(driver.sync(player.current(), true, false)?.preparing, true)
+  deliver()
+  await flush()
+  assert.equal(prepare(), false)
+  assert.equal(driver.sync(player.current(), true, false)?.words, 1)
+  assert.equal(fetched.filter(url => url.endsWith('/4')).length, 1)
+  assert.equal(play.mock.calls.at(-1)?.arguments[1], 0)
   driver.reset()
 })
 
