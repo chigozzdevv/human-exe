@@ -85,7 +85,7 @@ The [molecular tests](client/tests/player/molecular.test.ts) check time, sources
 
 ## Hosted configuration
 
-See the [deployment guide](deploy/README.md) for Firebase Hosting, Docker and Caddy. Build with `VITE_HUMAN_API_URL` set to the API's HTTPS origin when it runs on a different host. Leave it unset for a same-origin build. The server needs the page's exact origin in `HUMAN_APP_ORIGIN`.
+Build with `VITE_HUMAN_API_URL` set to the API's HTTPS origin when it runs on a different host. Leave it unset for a same-origin build. The server needs the page's exact origin in `HUMAN_APP_ORIGIN`.
 
 Axum reads the process environment. The root `.env.example` lists the variables. The `npm run serve` launcher also reads `BOUNDLESS_API_KEY`, `BOUNDLESS_MODEL`, `DEEPGRAM_API_KEY`, `HUMAN_AI_REQUESTS_PER_HOUR` and `HUMAN_SPEECH_CHARS_PER_HOUR` from the root `.env` when the process environment omits them. Supply other variables through the shell or process manager. Keep credentials out of the client and source control.
 

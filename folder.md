@@ -19,7 +19,7 @@ An event has one stable ID. Its definition selects a protocol, a calculation or 
 | `data/recordings/` | Typed timelines with units, sample times, group definitions and provenance |
 | `data/transport/` | Matched movement or physiological signals that accompany a recording |
 | `data/sources/` | Public source identifiers, checksums and protocol metadata |
-| `deploy/` | Docker image, Compose service, Caddy routing and Firebase release instructions |
+| `deploy/` | Docker image, Compose service and Caddy routing |
 | `engine/src/` | Rust circulation, digestion, gas exchange and numerical models used natively and in WebAssembly |
 | `server/src/` | Axum, inference, optional session storage, asset publishing and release selection |
 | `studio/` | Blender master, source models, transformation data, exported meshes and motion clips |
@@ -1190,7 +1190,6 @@ Human.exe/
 ├── deploy/
 │   ├── Caddyfile
 │   ├── Dockerfile
-│   ├── README.md
 │   └── compose.yaml
 ├── engine/
 │   ├── src/
