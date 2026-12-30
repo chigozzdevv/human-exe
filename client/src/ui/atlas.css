@@ -71,7 +71,7 @@
 #app .body-picker button:hover, #choose button:hover, #choose button[aria-pressed=true] { background: #ffffff1c; color: var(--ink) }
 
 #choose { position: absolute; inset: 0; z-index: 2; max-width: none; pointer-events: none }
-#choose .zoom, #choose .load, #choose .location { pointer-events:auto }
+#choose .zoom, #choose .load button, #choose .location { pointer-events:auto }
 .location {
   display:flex; align-items:center; position:absolute; left:50%; top:22px; transform:translateX(-50%);
   gap:3px; padding:4px; max-width:calc(100vw - 24px); border:1px solid #ffffff26; border-radius:24px;
@@ -118,12 +118,16 @@
 #app #app-menu .surface-strip button[aria-pressed=true] { background:#ffffff15; color:var(--ice) }
 #app-menu .adjust { display:flex; gap:8px; padding-inline:12px; align-items:center; font-size:12px }
 #app-menu .adjust input { width:106px }
-.identify, .load {
+.identify, .load-error {
   position:absolute; z-index:3; transform:translate(-50%,-100%); max-width:min(250px,84vw);
   padding:7px 12px; color:var(--ink); background:#111820e6; border-radius:13px; border:1px solid var(--line);
   font-size:13px; box-shadow:0 5px 16px #0002; backdrop-filter:blur(15px); overflow-wrap:break-word;
 }
-.load { top:49%; left:50% }
+.load-error { top:49%; left:50% }
+.model-pending {
+  position:absolute; z-index:3; top:50%; left:50%; translate:-50% -50%; width:24px; height:24px;
+  filter:drop-shadow(0 1px 3px #0008);
+}
 .response { padding:6px 6px 12px 13px; font-size:14px; color:var(--ice); display:flex; align-items:flex-start; gap:12px; white-space:pre-line; overflow:auto; border-bottom:1px solid var(--line) }
 .response button { flex:none; margin:-5px -4px -5px auto; display:grid; place-items:center; width:36px; height:36px; padding:0; background:transparent; border:none; border-radius:50% }
 
@@ -171,9 +175,10 @@
 }
 .prompt-options [aria-selected=true] { background:#ffffff12; color:var(--ice) }
 .prompt-options [aria-disabled=true] { color:var(--sub); cursor:default }
-.prompt-pending { height:17px; width:17px; border:2px solid #ffffff42; border-top-color:var(--ice); border-radius:50% }
+.prompt-pending { height:17px; width:17px }
+.prompt-pending, .model-pending { border:2px solid #ffffff42; border-top-color:var(--ice); border-radius:50% }
 @media (prefers-reduced-motion:no-preference) {
-  .prompt-pending { animation: pending .8s linear infinite }
+  .prompt-pending, .model-pending { animation: pending .8s linear infinite }
   @keyframes pending { to { transform:rotate(360deg) } }
 }
 #prompt::placeholder { color: #c2c9d1; opacity: 1; font-weight: 440 }

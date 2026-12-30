@@ -147,8 +147,10 @@ export function Atlas() {
   if (!graphics || mode==='readings' && !tour) return null
   return <section id="choose" aria-label="Explore anatomy" aria-busy={loading || buffering || movingCamera}>
     <Location />
-    {((loading || buffering) && !preparing || error) && <div className="load" role="status">
-      {error ? <button onClick={() => setView({ revision:revision+1 })}>{error}</button> : 'Preparing anatomy…'}
+    {error ? <div className="load load-error" role="status">
+      <button onClick={() => setView({ revision:revision+1 })}>{error}</button>
+    </div> : (loading || buffering) && !preparing && <div className="load model-pending" role="status">
+      <span className="sr-only">Loading human model</span>
     </div>}
     {hint && !movingCamera && <div className="identify" role="status" style={{
       left:'clamp(min(130px, 42vw), '+hint.x+'px, calc(100% - min(130px, 42vw)))',
