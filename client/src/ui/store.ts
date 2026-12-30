@@ -11,10 +11,13 @@ import { narrator, type Caption } from '../narration/index.ts'
 import { openRun, warmModels } from './prepare.ts'
 import type { Mode } from './elements.ts'
 
+const example = 'I just had my morning coffee. Show me the next eight hours in 90 seconds. Slow down when the caffeine reaches my brain.'
+
 type Session = { player: Player, frame: Frame }
 type State = (Session | { player?: undefined, frame?: undefined }) & {
   body: Body
   mode: Mode
+  opening: boolean
   exploring: boolean
   details: boolean
   submitted: string
@@ -34,7 +37,8 @@ type State = (Session | { player?: undefined, frame?: undefined }) & {
 
 export const useHuman = create<State>(() => ({
   body:'female', submitted:'', details: false, mode: 'choose', exploring: false, asking: false, answer: '', graphics: false,
-  assistant: false, narration: false, speech: false, muted: false, silent: false, sync: false, prompt: '',
+  assistant: false, narration: false, speech: false, muted: false, silent: false, sync: false,
+  opening: true, prompt: example,
 }))
 export function cinematic(s: State) {
   return s.mode === 'readings' && s.graphics && !!s.player && !s.frame.chart && !!(s.player.event.subject || s.player.event.depiction)
@@ -45,12 +49,18 @@ let scheduled = 0
 let sync: ReturnType<typeof bindSync> | undefined
 const voice = narrator(redraw, () => update({ muted: true }))
 
+export function dismissOpening() {
+  const { opening, prompt } = state()
+  if (opening) update({ opening: false, prompt: prompt === example ? '' : prompt })
+}
+
 export function primeVoice() {
   if (state().speech && !state().muted) voice.prime()
 }
 
 export function toggleVoice() {
-  const { silent, muted: wasMuted } = state()
+  const { opening, silent, muted: wasMuted } = state()
+  if (opening) return update({ muted: !wasMuted })
   if (silent) voice.retry()
   const muted = !silent && !wasMuted
   update({ muted, silent: false })
@@ -156,7 +166,7 @@ export function start(plan: Plan, saved?: Snapshot, travel?: Intent) {
     : event.name + ' in ' + plan.seconds + ' s' + (plan.focus ? ' focus on ' + plan.focus : '')
   if (view().scale !== 'body' || view().system !== 'all' || view().focus || view().head) selectSystem('all')
   const frame = player.current()
-  update({ body: frame.body, player, frame, exploring: false, details:false, asking: false, answer: '', mode: 'readings', submitted:prompt, prompt:'', preview:undefined, caption: undefined, silent: false })
+  update({ body: frame.body, player, frame, opening: false, exploring: false, details:false, asking: false, answer: '', mode: 'readings', submitted:prompt, prompt:'', preview:undefined, caption: undefined, silent: false })
   if (!saved) sync?.capture()
   redraw()
 }

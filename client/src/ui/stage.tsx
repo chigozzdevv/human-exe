@@ -9,7 +9,7 @@ import { Zoom } from './atlas.tsx'
 import type { Elements } from './elements.ts'
 import { step } from './playback.tsx'
 import { connection } from '../config.ts'
-import { act, redraw, state, update, useHuman } from './store.ts'
+import { act, dismissOpening, redraw, state, update, useHuman } from './store.ts'
 
 function mountScene() {
   const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(node => [node.id, node])) as Elements
@@ -27,7 +27,7 @@ function mountScene() {
   function connect() {
     try {
       stage=createStage(ui.scene,redraw)
-      atlas=createAtlas(stage.renderer)
+      atlas=createAtlas(stage.renderer, dismissOpening)
       unavailable=''
       update({graphics:true})
     } catch {

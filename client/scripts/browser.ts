@@ -428,7 +428,12 @@ async function verify() {
   report('Stage '+JSON.stringify({buttons:document.querySelectorAll('.zoom button').length,scale:el('scene').dataset.scale,notice:el('notice').textContent}))
   assert(!document.querySelector('#browse, #structures, .tools, .systems'), 'Anatomy menus should be absent')
   assert(document.querySelectorAll('.zoom button').length === (el('scene').hidden ? 0 : 2), 'Zoom controls')
-  assert(!document.querySelector('#finder, #matches, .prompt-field button[type="button"]'), 'Event menu should be absent')
+  assert(!document.querySelector('#finder, #matches, .prompt-field button[type="button"]:not(#sound)'), 'Event menu should be absent')
+  const example = el('prompt').value
+  assert(example.includes('90 seconds') && !el('run').disabled, 'Ready-to-send example')
+  assert(!document.querySelector('#sound'), 'Narration control without a speech service')
+  const box = el('describe').getBoundingClientRect()
+  assert(Math.abs(box.top + box.height / 2 - innerHeight / 2) < innerHeight * .03, 'Centered opening prompt')
   checkPicker()
   const picker = document.querySelectorAll<HTMLButtonElement>('.body-picker button')
   const selected = window.referenceMale ? 1 : 0
@@ -436,6 +441,7 @@ async function verify() {
     picker[selected].click()
     await next()
   }
+  assert(el('prompt').value === example, 'Reference selection changed the example')
   assert(!document.querySelector('#app-menu')?.textContent?.includes('Inspect body'), 'Duplicate body control')
   assert(el('sources').textContent === 'Credits', 'Credits menu item')
   el('sources').click()
@@ -461,13 +467,16 @@ async function verify() {
       picker[n].click()
       await next()
     }
+    assert(el('prompt').value === 'Exercise in 10 seconds', 'Reference selection changed a draft')
     set('prompt','')
     await ready()
     assert(picker[selected].getAttribute('aria-pressed')==='true','Body changed after a delayed load')
   }
   await correction()
-  set('prompt','')
+  el('prompt').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))
   await next()
+  assert(!el('prompt').value && !document.querySelector('#describe h1'), 'Dismiss the opening prompt')
+  await Promise.all(el('sidebar').getAnimations().map(animation => animation.finished))
   const bottom = el('run').getBoundingClientRect().bottom
   const line = el('prompt').clientHeight
   set('prompt', 'Follow coffee for eight hours in thirty seconds.\nSlow down at the brain.')

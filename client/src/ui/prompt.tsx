@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { cinematic, update, useHuman } from './store.ts'
+import { cinematic, dismissOpening, update, useHuman } from './store.ts'
 import { overview, useAtlas } from '../viewer/atlas/state.ts'
 import { Icon } from './icon.tsx'
-import { PlaybackButton, Transport } from './playback.tsx'
+import { NarrationButton, PlaybackButton, Transport } from './playback.tsx'
 import { useChat } from './chat.ts'
 import { MarkedInput } from './marked.tsx'
 
@@ -31,6 +31,7 @@ function useIdlePlayback(enabled: boolean) {
 }
 
 export function Prompt() {
+  const opening = useHuman(s => s.opening)
   const active = useHuman(s => s.mode === 'choose' || cinematic(s))
   const event = useHuman(s => s.exploring || s.mode === 'readings')
   const playing = useHuman(s => !!s.frame?.playing)
@@ -60,10 +61,11 @@ export function Prompt() {
       if (e.key !== 'Escape' || e.nativeEvent.isComposing) return
       e.preventDefault()
       if (chatting) closeChat()
-      else { change(''); input.current?.blur() }
+      else { change(''); dismissOpening(); input.current?.blur() }
     }}
     hidden={!active} onSubmit={e => { e.preventDefault(); if (!bar) void submit() }}>
     {bar ? <Transport compact /> : <>
+      {opening && <h1>What would you like to try?</h1>}
       {answer && <div className="response" role="status"><span>{answer}</span>
         <button type="button" aria-label="Dismiss" onClick={() => respond('')}><Icon name="close" size={16}/></button>
       </div>}
@@ -77,7 +79,8 @@ export function Prompt() {
         {chatting && <PlaybackButton compact />}
         <MarkedInput id="prompt" input={input} value={prompt} spans={spans} change={change} submit={submit}
           label={chatting ? 'Ask about this moment' : 'Describe an event or name a body part'}
-          placeholder={event ? 'Ask about this moment…' : home ? 'What happens if I drink coffee?' : 'Ask about this view…'} />
+          placeholder={opening ? 'Describe what you’d like to see…' : event ? 'Ask about this moment…' : home ? 'What happens if I drink coffee?' : 'Ask about this view…'} />
+        {opening && <NarrationButton />}
         {chatting && !hasText
           ? <button type="button" id="close-chat" title="Back to playback" aria-label="Back to playback" onClick={closeChat}><Icon name="down" size={20}/></button>
           : <button type="submit" className="primary" id="run" aria-label={loading ? 'Understanding request' : chatting ? 'Send question' : 'Run event'}

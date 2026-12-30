@@ -166,13 +166,24 @@ function filmTime(seconds: number) {
   return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
 }
 
+export function NarrationButton() {
+  const speech = useHuman(s => s.speech)
+  const muted = useHuman(s => s.muted)
+  const silent = useHuman(s => s.silent)
+  const opening = useHuman(s => s.opening)
+  if (!speech) return null
+  const label = silent ? 'Retry narration' : muted ? 'Unmute narration' : 'Mute narration'
+  return <button type="button" id="sound" onClick={toggleVoice} aria-label={label} title={label}>
+    <Icon name={muted || silent ? 'muted' : 'sound'} size={opening ? 21 : 18}/>
+  </button>
+}
+
 export function Transport({ compact = false }: { compact?: boolean }) {
   const { player, frame, caption, speech, muted, silent, exploring } = useHuman()
   if (!player) return null
   const { film, shot, minutes, run } = frame
   const time = run.track ? +frame.source.toFixed(3) + ' ' + run.unit : clock(minutes)
   const progress = { '--played': 100 * film / player.cut.seconds + '%' } as CSSProperties
-  const volume = silent ? 'Retry narration' : muted ? 'Unmute narration' : 'Mute narration'
   const slider = <label className="grow"><span className="sr-only">Film position in seconds</span>
     <input id="seek" type="range" value={film} min="0" max={player.cut.seconds} step="any" onKeyDown={step} style={compact ? progress : undefined}
       aria-valuetext={film.toFixed(2) + ' seconds, source ' + time} onInput={e => act(p => p.seek(Number(e.currentTarget.value)))} />
@@ -190,9 +201,7 @@ export function Transport({ compact = false }: { compact?: boolean }) {
         {!compact && <small id="hold">{run.track ? 'Source position' : shot.hold ? 'Hold · ' + minutes.toFixed(2) + ' min' : 'Since intake'}</small>}
       </div>
       {compact ? <>
-        {speech && !exploring && <button type="button" id="sound" onClick={toggleVoice} aria-label={volume} title={volume}>
-          <Icon name={muted || silent ? 'muted' : 'sound'} size={18}/>
-        </button>}
+        {!exploring && <NarrationButton />}
         <button type="button" id="edit" onClick={edit} title="Edit prompt" aria-label="Edit prompt"><Icon name="edit" size={18}/></button>
       </> : <>
         {slider}

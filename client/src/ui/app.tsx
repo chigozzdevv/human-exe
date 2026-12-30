@@ -119,6 +119,7 @@ function Header() {
 
 export function App() {
   const mode = useHuman(s => s.mode)
+  const opening = useHuman(s => s.opening)
   const movie = useHuman(cinematic)
   const details = useHuman(s => s.details)
   useLayoutEffect(bind, [])
@@ -129,7 +130,7 @@ export function App() {
       document.getElementById('stage')?.scrollIntoView({ block: 'start' })
   }, [mode])
   return <>
-    <main id="app" data-mode={mode} data-movie={movie} data-details={details} className="mx-auto flex min-h-dvh max-w-[1920px] flex-col">
+    <main id="app" data-mode={mode} data-opening={opening || undefined} data-movie={movie} data-details={details} className="mx-auto flex min-h-dvh max-w-[1920px] flex-col">
       <Header />
       <Atlas />
       <section id="workspace" className="grid flex-1 grid-cols-[minmax(380px,37%)_minmax(0,1fr)]">

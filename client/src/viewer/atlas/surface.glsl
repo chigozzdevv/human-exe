@@ -18,14 +18,18 @@ vec3 unpackN(vec4 info){
 vec3 ground(vec2 uv){
  vec2 p=(uv-.5)*vec2(sceneSize.x/sceneSize.y,1.);
  p.y-=shift;
- float sky=sat(.56+p.y*.68);
- vec3 base=mix(vec3(.038,.054,.076),vec3(.133,.166,.208),sky);
- base+=vec3(.117,.15,.175)*spot(p-vec2(-.30,.13),vec2(.58,.53));
- base+=vec3(.163,.113,.083)*spot(p-vec2(.485,-.17),vec2(.50,.43));
- base-=vec3(.047,.050,.058)*spot(p-vec2(.0,-.46),vec2(.85,.35));
- base*=1.-.35*smoothstep(.3,1.25,length(p));
- base*=1.-.78*spot(p-vec2(0.,-stageHeight*.505),vec2(stageHeight*.32,.028))*(1.-cell);
- return base;
+ float floorY=p.y+stageHeight*.503;
+ float feet=(1.-cell)*(1.-smoothstep(1.08,1.52,stageHeight));
+ float soft=spot(vec2(p.x,floorY-.005),vec2(.335,.095));
+ float contact=spot(vec2(abs(p.x)-.046*stageHeight,floorY),vec2(.039,.005))+.57*spot(vec2(p.x,floorY),vec2(.126,.012));
+ float pool=spot(vec2(p.x,floorY),vec2(.248,.033));
+ vec3 tone=vec3(.025,.033,.044);
+ tone+=vec3(.071,.085,.094)*spot(p-vec2(0.,.10),vec2(.58,.59));
+ tone+=vec3(.091,.108,.118)*spot(p-vec2(-.006,.15),vec2(.234,.326));
+ tone+=vec3(.022,.024,.023)*spot(p-vec2(.09,.31),vec2(.47,.295));
+ tone+=feet*(vec3(.08,.091,.10)*soft+vec3(.042,.041,.039)*pool);
+ tone*=1.-feet*(.22*pool+.49*contact);
+ return tone;
 }
 float occlusion(sampler2D buffer,vec2 uv,float d,float rBase){
  float count=mix(9.,24.,quality);
@@ -264,5 +268,5 @@ void main(){
  float separation=abs((.5-md)*range);
  float defocus=smoothstep(.008+.051*span,.046+.174*span,separation);
  float diffusion=aperture*defocus*(m==21.?1.-chest:1.)*(1.-reveal)*(1.-cranium);
- gl_FragColor=vec4(color+noise*(.013+min(1.,o+m)*.008),aperture>0.?diffusion:1.);
+ gl_FragColor=vec4(color+noise*(.005+min(1.,o+m)*.016),aperture>0.?diffusion:1.);
 }

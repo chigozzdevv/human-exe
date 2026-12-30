@@ -69,7 +69,7 @@ import { home, retreat, selectSystem, setView, toDepth, useAtlas, view, type Vie
 type ScaleIndex = 0 | 1 | 5
 type Preview = Snapshot & { player: Player }
 const warming = (id: string) => /^(opening|flow|playback|tour)-/.test(id)
-export function createAtlas(renderer: WebGLRenderer) {
+export function createAtlas(renderer: WebGLRenderer, onExplore: () => void) {
   const canvas = renderer.domElement
   const render = compositor(renderer)
   const crossing = passage(renderer)
@@ -484,6 +484,7 @@ export function createAtlas(renderer: WebGLRenderer) {
   }
   const nav: Navigation = {
     manual() {
+      onExplore()
       if (view().roundTrip) {
         cancelReturn()
         setView({roundTrip:false})
@@ -545,11 +546,12 @@ export function createAtlas(renderer: WebGLRenderer) {
       }
       return
     }
+    if (s.surface !== prev.surface || s.opacity !== prev.opacity || s.depth !== prev.depth) onExplore()
     if (s.revision !== prev.revision) {
       if (prev.error) {
         failed.clear()
         setView({error:'',loading:!get(0)})
-      }
+      } else onExplore()
       navigate()
     } else schedule()
   })
@@ -1117,10 +1119,12 @@ export function createAtlas(renderer: WebGLRenderer) {
   const transport = document.getElementById('transport')
   let promptSpace = 0
   const observer = new ResizeObserver(() => {
-    const box = prompt?.getBoundingClientRect()
+    const height = prompt?.offsetHeight ?? 0
     const controlsHeight = transport?.offsetHeight ?? 0
-    if (box?.height) app?.style.setProperty('--prompt-height',box.height+'px')
-    promptSpace = box?.height ? canvas.getBoundingClientRect().bottom-box.top+20+controlsHeight : 0
+    if (height) app?.style.setProperty('--prompt-height',height+'px')
+    // Measure the dock before transforms so sliding it into place never shifts the camera.
+    promptSpace = height && prompt?.parentElement && !app?.hasAttribute('data-opening')
+      ? canvas.clientHeight - prompt.parentElement.offsetTop - prompt.offsetTop + 20 + controlsHeight : 0
     schedule()
   })
   observer.observe(canvas)
