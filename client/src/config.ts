@@ -1,9 +1,11 @@
+import { apiOrigin } from './api.ts'
+
 type Config = { assets: string | null, assistant: boolean, narration: boolean, speech: boolean, sync: boolean }
 const unavailable: Config = { assets: null, assistant: false, narration: false, speech: false, sync: false }
 export async function configure(): Promise<Config> {
   if (!globalThis.location) return unavailable
   try {
-    const response = await fetch('/api/config', { signal: AbortSignal.timeout(2000) })
+    const response = await fetch(apiOrigin + '/api/config', { signal: AbortSignal.timeout(2000) })
     if (!response.ok) return unavailable
     const value = await response.json()
     const assets = typeof value.assets === 'string' && value.assets.startsWith('https://') ? value.assets.replace(/\/+$/, '') : null

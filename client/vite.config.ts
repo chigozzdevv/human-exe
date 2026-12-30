@@ -3,6 +3,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { readFileSync } from 'node:fs'
+import { parseApiOrigin } from './src/api.ts'
 
 const read = (path: string) => readFileSync(path, 'utf8')
 const chunks = [
@@ -24,6 +25,11 @@ export default defineConfig({
   root: 'src',
   publicDir: '../public',
   plugins: [react(), tailwindcss(), {
+    name: 'human-api',
+    configResolved({ env, command }) {
+      parseApiOrigin(env.VITE_HUMAN_API_URL, command === 'serve' && env.DEV)
+    },
+  }, {
     name: 'human-credits',
     transformIndexHtml: html => html.replace('</body>', () =>
       '<script id="licenses" type="text/plain">' + licenses.replaceAll('</script', '<\\/script') + '</script></body>'),

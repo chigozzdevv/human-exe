@@ -1,4 +1,5 @@
 import type { Body, Player } from '#player'
+import { apiOrigin } from '../api.ts'
 import { catalog, library, prepareEvent } from '#events'
 import { context } from './scene.ts'
 import { issueKinds, type Decision, type Operation } from './intent.ts'
@@ -8,7 +9,7 @@ import { validate } from './validate.ts'
 export async function direct(prompt: string, body: Body, view: string, player: Player | undefined,
   previous: readonly Operation[], cancel: AbortSignal): Promise<Decision> {
   const scene = player ? context(player) : undefined
-  const response = await fetch('/api/assistant', {
+  const response = await fetch(apiOrigin + '/api/assistant', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ prompt, body, view, scene, previous: previous.slice(-4) }),
     signal: AbortSignal.any([AbortSignal.timeout(28000), cancel]),

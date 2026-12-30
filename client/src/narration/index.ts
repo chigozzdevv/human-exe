@@ -1,4 +1,5 @@
 import type { Frame, Player } from '#player'
+import { apiOrigin } from '../api.ts'
 import { fit, recording, speaker, wordTimes, type Recording } from './audio.ts'
 import { score, type Score } from './score.ts'
 
@@ -59,7 +60,7 @@ function session(player: Player, prompt: string, redraw: () => void) {
   async function prepare() {
     try {
       const film = score(player, prompt)
-      const response = await fetch('/api/narration', {
+      const response = await fetch(apiOrigin + '/api/narration', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(film),
         signal: AbortSignal.any([signal, AbortSignal.timeout(13000 + film.seconds * 75)]),
       })
@@ -80,7 +81,7 @@ function session(player: Player, prompt: string, redraw: () => void) {
     if (!id || unavailable || !line || line.loading || line.clip || line.failed) return
     line.loading = true
     try {
-      const response = await fetch('/api/narration/' + id + '/' + index, {
+      const response = await fetch(apiOrigin + '/api/narration/' + id + '/' + index, {
         method: 'POST', signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
       })
       if (!response.ok || response.headers.get('content-type') !== 'application/octet-stream') {

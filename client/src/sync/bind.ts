@@ -1,4 +1,5 @@
 import type { Snapshot } from '#player'
+import { apiOrigin } from '../api.ts'
 import { createSync, type SyncOptions } from './client.ts'
 
 interface Binding {
@@ -81,7 +82,7 @@ export function bindSync({ read, restore, reset, prepare, key }: Binding) {
     status: () => ({ ...sync.status(), player: error }),
     clear() { clear(sync.clear) },
     forget() { clear(sync.forget) },
-    connect(origin = location.origin, code = window.prompt('Enter your Human.exe pairing code')) {
+    connect(origin = apiOrigin || location.origin, code = window.prompt('Enter your Human.exe pairing code')) {
       if (!code) return
       capture()
       return sync.connect(origin, code.trim())

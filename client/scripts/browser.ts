@@ -49,8 +49,9 @@ function checkDownloads() {
 }
 const fetchAsset = window.fetch.bind(window)
 window.fetch = async (input, init) => {
-  if (input === '/api/config') return Response.json({ assistant: true, assets: null, sync: false })
-  if (input !== '/api/assistant') {
+  const path = new URL(input instanceof Request ? input.url : input, location.href).pathname
+  if (path === '/api/config') return Response.json({ assistant: true, assets: null, sync: false })
+  if (path !== '/api/assistant') {
     const pack = String(input).match(/\/models\/([a-z0-9-]+)\.[a-f0-9]{64}\.bin$/)?.[1]
     if (pack) anatomy.add(pack)
     const hash = String(input).match(/\/data-([a-f0-9]{64})\.json$/)?.[1]
