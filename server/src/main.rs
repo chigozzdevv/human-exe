@@ -10,7 +10,7 @@ use axum::{
     http::{HeaderValue, Method, StatusCode, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
-    routing::get,
+    routing::{get, post},
 };
 use mongodb::Collection;
 use serde_json::json;
@@ -86,9 +86,16 @@ async fn cache(req: Request, next: Next) -> Response {
 
 fn api(app: App) -> Router {
     Router::new()
-        .route("/api/config",get(|State(s):State<App>| async move {Json(json!({"assistant":s.provider.is_some(),"assets":s.assets,"sync":s.db.is_some()}))}))
+        .route("/api/config",get(|State(s):State<App>| async move {
+            Json(json!({
+                "assistant":s.provider.is_some(), "assets":s.assets, "sync":s.db.is_some(),
+                "narration":s.provider.is_some(), "speech":s.provider.is_some_and(|p| p.has_voice()),
+            }))
+        }))
         .route("/api/session",get(session::route).put(session::route).options(||async{}))
-        .route("/api/assistant",axum::routing::post(assistant::route).options(||async{}).layer(DefaultBodyLimit::max(49152)))
+        .route("/api/assistant",post(assistant::route).options(||async{}).layer(DefaultBodyLimit::max(49152)))
+        .route("/api/narration",post(assistant::narration::script).options(||async{}).layer(DefaultBodyLimit::max(49152)))
+        .route("/api/narration/{id}/{index}",post(assistant::narration::audio).options(||async{}))
         .layer(DefaultBodyLimit::max(8192))
         .layer(middleware::from_fn_with_state(app.clone(),guard))
         .layer(TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT,Duration::from_secs(26)))

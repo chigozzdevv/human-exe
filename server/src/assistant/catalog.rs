@@ -22,8 +22,8 @@ pub(super) struct Atlas {
 }
 #[derive(Deserialize)]
 pub(super) struct Event {
-    name: String,
-    route: String,
+    pub name: String,
+    pub route: String,
     aliases: Vec<String>,
     pub minutes: Option<u16>,
     #[serde(default)]
@@ -34,7 +34,7 @@ pub(super) struct Event {
 pub(super) struct Run {
     path: usize,
     pub signals: Labels,
-    name: Option<String>,
+    pub name: Option<String>,
 }
 #[derive(Deserialize)]
 pub(super) struct Pathway {

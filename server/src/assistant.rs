@@ -1,5 +1,7 @@
 mod catalog;
 mod decision;
+pub mod narration;
+mod speech;
 #[cfg(test)]
 mod tests;
 
@@ -19,6 +21,7 @@ Start a simulation with op=start, event=one catalogue ID. Understand colloquial 
 - focus is the camera ID where the user wants emphasis, extra time, or slower motion. This is independent of film length and does not stop playback.
 - For a requested stop use target, optionally from. For movement through a place set through=true. rate is numeric speed, only if explicit.
 - selection is a zero-based preparation index. signal is an optional measurement key from its signal table. Omit both unless explicitly requested.
+Spoken narration is part of start. A requested storytelling style, level of explanation or voiceover is not a separate operation.
 These settings are built into start, not separate actions. For any settings include an optional quotes map of field name to the exact input fragment including units so invalid settings can be edited in place.
 If there is an active scene, interpret references using the scene, view and previous operations. Prefer the current run for follow-ups. Follow, replay and passage use chapter IDs. Follow without a destination continues the journey. Inspect takes a key in labels. For a molecular close-up here choose molecular, to replay the current molecular step use replayMolecular. Only use available scene actions. Seek/change use amount and unit. For sample/count/replaySample use sample keys, for single specimen IDs, default to the current one. Use local=true for this exact site. A location can specify tissue ID in target, species and signal. The local player computes every answer.
 Use op=correct only for an unknown or misspelled item, ambiguous request or unrepresentable action. Do not silently substitute an event, dose or route. Combinations, new doses, personal diagnoses, treatment and custom routes are unsupported. Quote the smallest exact substring that needs replacing in issues.text, preserving spelling and capitalization. For kind event (including wrong dose, route or a combination) quote the incompatible phrase and offer up to four related valid event IDs as options. For a selection use indices, for operation use available operation IDs. Use kind focus for camera emphasis, chapter for follow and replay, view for inspect and target for the atlas. Include the event ID when relevant. No issues on executable actions."#;
@@ -44,6 +47,7 @@ pub struct Provider {
     female: String,
     male: String,
     available: Semaphore,
+    narrator: narration::Narrator,
 }
 
 pub(crate) fn event_catalog() -> anyhow::Result<Vec<Value>> {
@@ -62,7 +66,9 @@ impl Provider {
             .filter(|s| !s.trim().is_empty())
             .unwrap_or_else(|| MODEL.to_owned());
         let catalog = Catalog::load(root)?;
-        Ok(Some(Arc::new(Self::new(key, model, catalog)?)))
+        let mut provider = Self::new(key, model, catalog)?;
+        provider.narrator.voice = speech::Voice::configured()?;
+        Ok(Some(Arc::new(provider)))
     }
 
     fn new(key: String, model: String, catalog: Catalog) -> anyhow::Result<Self> {
@@ -79,6 +85,7 @@ impl Provider {
             male: instructions(Body::Male),
             catalog,
             available: Semaphore::new(4),
+            narrator: narration::Narrator::default(),
         })
     }
 
@@ -158,6 +165,21 @@ impl Provider {
         }
         serde_json::from_slice(&bytes).map_err(|_| StatusCode::BAD_GATEWAY)
     }
+}
+
+fn arguments(data: &Value, name: &str) -> Option<Value> {
+    let [call] = data
+        .pointer("/choices/0/message/tool_calls")?
+        .as_array()?
+        .as_slice()
+    else {
+        return None;
+    };
+    let function = &call["function"];
+    if function["name"] != name {
+        return None;
+    }
+    serde_json::from_str(function["arguments"].as_str()?).ok()
 }
 
 pub async fn route(

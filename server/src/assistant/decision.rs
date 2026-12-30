@@ -325,15 +325,7 @@ fn invalid_fields(
 }
 
 pub(super) fn decode(data: &Value, request: &Request, atlas: &Atlas) -> Option<Value> {
-    let message = data.pointer("/choices/0/message")?;
-    let [call] = message["tool_calls"].as_array()?.as_slice() else {
-        return None;
-    };
-    let f = &call["function"];
-    if f["name"] != "direct" {
-        return None;
-    }
-    let mut input: Value = serde_json::from_str(f["arguments"].as_str()?).ok()?;
+    let mut input = super::arguments(data, "direct")?;
     let map = input.as_object_mut()?;
     map.retain(|_, v| !v.is_null());
     let quotes = map.remove("quotes").unwrap_or(Value::Null);

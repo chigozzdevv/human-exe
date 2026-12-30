@@ -1,6 +1,6 @@
 use super::*;
 
-fn provider() -> Provider {
+pub(super) fn provider() -> Provider {
     let atlas = json!({
         "events":{
             "drink":{"name":"Drink","route":"oral","minutes":480,"aliases":["beverage"],
