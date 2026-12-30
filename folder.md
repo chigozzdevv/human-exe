@@ -293,7 +293,8 @@ Human.exe/
 │   │   │   ├── transit.ts
 │   │   │   └── types.ts
 │   │   ├── simulation/
-│   │   │   ├── caffeine/
+│   │   │   ├── drink/
+│   │   │   │   ├── journey.ts
 │   │   │   │   ├── model.ts
 │   │   │   │   └── transport.ts
 │   │   │   ├── exposure/
@@ -710,7 +711,7 @@ Human.exe/
 │   │   │   ├── rhythm.test.ts
 │   │   │   └── solution.test.ts
 │   │   ├── simulation/
-│   │   │   └── caffeine/
+│   │   │   └── drink/
 │   │   │       ├── fixtures/
 │   │   │       │   └── 8h.csv
 │   │   │       ├── model.test.ts
@@ -1211,6 +1212,9 @@ Human.exe/
 ├── server/
 │   ├── src/
 │   │   ├── assistant/
+│   │   │   ├── narration/
+│   │   │   │   ├── story.rs
+│   │   │   │   └── voice.rs
 │   │   │   ├── catalog.rs
 │   │   │   ├── decision.rs
 │   │   │   ├── narration.rs
