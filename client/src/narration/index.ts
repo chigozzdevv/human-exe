@@ -68,7 +68,7 @@ function session(player: Player, prompt: string, redraw: () => void) {
       lines = cues(data, film)
       if (typeof data.id === 'string' && /^[a-f0-9]{32}$/.test(data.id)) id = data.id
     } catch {
-      // Keep the original scene cue if the narrator is offline.
+      // Playback can continue without a script while the speaker control offers a retry.
     } finally {
       loading = false
       if (!signal.aborted) redraw()

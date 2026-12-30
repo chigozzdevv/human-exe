@@ -91,12 +91,6 @@
 #app #choose .location .destination { background:#ffffff0e }
 #app #choose .location button:hover { background:#ffffff23; color:white }
 .location.guided { padding-left:15px; min-height:40px; font-weight:560; gap:6px }
-#app #choose .location button.scene-cue { display:inline-flex; gap:9px; padding:0 12px; color:var(--ink); align-items:center; justify-content:center; white-space:normal; line-height:1.2; text-align:center }
-.location.scene-label { width:max-content; max-width:calc(100vw - 30px) }
-.scene-detail { position:absolute; left:50%; transform:translateX(-50%); top:calc(100% + 8px); white-space:normal;
-  width:min(330px, 90vw); padding:14px 17px; border-radius:18px; line-height:1.55; font-weight:490; text-wrap:pretty;
-  color:#f0ede7; background:#10171ef7; box-shadow:0 4px 18px #060b1347; border:1px solid var(--line) }
-.scene-cue::before { content:''; width:7px; height:7px; border-radius:50%; background:#ffd075; box-shadow:0 0 9px #ffac37aa; flex:none }
 .location.guided span:only-child { padding-right:11px }
 @media(max-width:900px) {
   .location { top:70px }

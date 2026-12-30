@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react'
 import { catalog, systems } from '../viewer/atlas/catalog.ts'
 import { stops, type Stop } from '../viewer/atlas/journey.ts'
 import type { Destination } from '../viewer/atlas/request.ts'
 import { cameraAction, overview, retreat, setView, toDepth, useAtlas, visit, type View } from '../viewer/atlas/state.ts'
-import { act, choose, state, useHuman } from './store.ts'
+import { choose, state, useHuman } from './store.ts'
 import { Icon } from './icon.tsx'
 
 export function BodyPicker() {
@@ -81,31 +80,9 @@ function place(s: Pick<View,'focus'|'head'|'artery'|'scale'|'system'>) {
   return titles[s.artery ?? s.scale]
 }
 
-function SceneCue({label}:{label:string}) {
-  const [detail,show]=useState<string>()
-  const current=useHuman(s=>!s.frame || s.frame.playing ? '' : [s.player.event.id,s.frame.film,s.frame.view,s.frame.body,s.frame.signal,s.frame.inspecting].join('/'))
-  useEffect(()=>{ if (!current) show(undefined) },[current])
-  const [anchor,remember]=useState('')
-  function toggle() {
-    if (detail && anchor===current) return show(undefined)
-    act(p=>p.clock.pause())
-    const {frame,player}=state()
-    if (!player) return
-    remember([player.event.id,frame.film,frame.view,frame.body,frame.signal,frame.inspecting].join('/'))
-    show(player.event.journey?.detail(frame) ?? player.event.depiction?.sample(frame).detail)
-  }
-  return <div className="location scene-label">
-    <button type="button" className="scene-cue" aria-expanded={!!detail && anchor===current} title="Pause and explain this moment" onClick={toggle}>{label}</button>
-    {detail && anchor===current && <div role="status" className="scene-detail">{detail}</div>}
-  </div>
-}
-
 function Location() {
   const s = useAtlas()
-  const movie = useHuman(h => h.mode==='readings')
-  const cue = useHuman(h => h.mode==='readings' && h.player && !h.caption ? h.player.event.journey?.cue(h.frame) ?? h.player.event.depiction?.sample(h.frame).cue ?? '' : '')
   if (s.loading || s.error) return null
-  if (movie) return cue ? <SceneCue label={cue}/> : null
   if (s.roundTrip) {
     const label = cues[s.displayed]
     return <div className="location guided" role="status">
@@ -146,17 +123,19 @@ export function Atlas() {
   const tour = useHuman(s => !!s.player && !!(s.player.event.journey || s.player.event.depiction) && !s.frame.chart)
   if (!graphics || mode==='readings' && !tour) return null
   return <section id="choose" aria-label="Explore anatomy" aria-busy={loading || buffering || movingCamera}>
-    <Location />
     {error ? <div className="load load-error" role="status">
       <button onClick={() => setView({ revision:revision+1 })}>{error}</button>
     </div> : (loading || buffering) && !preparing && <div className="load model-pending" role="status">
       <span className="sr-only">Loading human model</span>
     </div>}
-    {hint && !movingCamera && <div className="identify" role="status" style={{
-      left:'clamp(min(130px, 42vw), '+hint.x+'px, calc(100% - min(130px, 42vw)))',
-      top:Math.max(82,hint.y-15),
-    }}>{hint.text}</div>}
-    {mode==='choose' && <Zoom />}
+    {mode === 'choose' && <>
+      <Location />
+      {hint && !movingCamera && <div className="identify" role="status" style={{
+        left:'clamp(min(130px, 42vw), '+hint.x+'px, calc(100% - min(130px, 42vw)))',
+        top:Math.max(82,hint.y-15),
+      }}>{hint.text}</div>}
+      <Zoom />
+    </>}
   </section>
 }
 

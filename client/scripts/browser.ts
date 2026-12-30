@@ -251,6 +251,7 @@ async function play(request: string, expected: string, seconds: number, chart: b
   let stamp=0
   while (el('play').textContent === 'Pause') {
     const current=await next()
+    assert(!document.querySelector('#choose .location'), 'Anatomy labels must stay out of playback')
     if(stamp)cadence.push(current-stamp)
     stamp=current
     const now = performance.now()
@@ -512,6 +513,7 @@ async function verify() {
       await preparation(id,i)
       set('seek', 15)
       await next()
+      assert(!document.querySelector('#choose .location'), 'Unexpected playback label for ' + id)
       assert(el('readings').hidden === false, id + ' did not start')
       const saved = window.humanSync?.load()?.plan
       assert(saved?.event === id && saved.body === (window.referenceMale ? 'male' : 'female'), 'saved event and body for ' + id)
