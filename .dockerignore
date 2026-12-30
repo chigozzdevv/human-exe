@@ -1,0 +1,16 @@
+# The API build needs only the Rust sources, their data and the client catalogue.
+**
+!Cargo.toml
+!Cargo.lock
+!engine/Cargo.toml
+!engine/src/lib.rs
+!tools/Cargo.toml
+!tools/src/lib.rs
+!tools/src/catalog.rs
+!server/Cargo.toml
+!server/build.rs
+!server/src/**/*.rs
+!data/events/**/*.json
+!data/parameters/circulation.json
+!data/parameters/pronunciation.json
+!client/dist/intents.json

@@ -21,3 +21,5 @@ coverage/
 *.blend~
 *.log
 .DS_Store
+/.firebase/
+/firebase-debug*.log

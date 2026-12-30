@@ -1,0 +1,10 @@
+human-api.trydepth.xyz {
+    encode zstd gzip
+    @api path /api/* /health
+    handle @api {
+        reverse_proxy human-api:8787
+    }
+    handle {
+        respond 404
+    }
+}

@@ -1,0 +1,24 @@
+{
+  "hosting": {
+    "target": "humanexe",
+    "public": "client/dist",
+    "ignore": ["**/.*", "**/node_modules/**", "**/*.br", "**/*.gz", "release.json", "intents.json"],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          { "key": "X-Content-Type-Options", "value": "nosniff" },
+          { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        ]
+      },
+      {
+        "source": "**/*.html",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "source": "/@(assets|models)/**",
+        "headers": [{ "key": "Cache-Control", "value": "public,max-age=31536000,immutable" }]
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+name: human
+
+services:
+  human-api:
+    image: human-api:${HUMAN_RELEASE:?Set the release tag}
+    pull_policy: never
+    container_name: human-api
+    env_file: /opt/human/shared/server.env
+    environment:
+      HUMAN_APP_ORIGIN: https://humanexe.web.app
+    networks: [edge]
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: 1.0
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "3", "http://127.0.0.1:8787/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  edge:
+    external: true
+    name: human-edge

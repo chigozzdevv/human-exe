@@ -19,6 +19,7 @@ An event has one stable ID. Its definition selects a protocol, a calculation or 
 | `data/recordings/` | Typed timelines with units, sample times, group definitions and provenance |
 | `data/transport/` | Matched movement or physiological signals that accompany a recording |
 | `data/sources/` | Public source identifiers, checksums and protocol metadata |
+| `deploy/` | Docker image, Compose service, Caddy routing and Firebase release instructions |
 | `engine/src/` | Rust circulation, digestion, gas exchange and numerical models used natively and in WebAssembly |
 | `server/src/` | Axum, inference, optional session storage, asset publishing and release selection |
 | `studio/` | Blender master, source models, transformation data, exported meshes and motion clips |
@@ -686,6 +687,7 @@ Human.exe/
 │   │   │   ├── texture.ts
 │   │   │   ├── tour.ts
 │   │   │   └── visibility.ts
+│   │   ├── api.ts
 │   │   ├── assets.d.ts
 │   │   ├── config.ts
 │   │   ├── index.html
@@ -693,6 +695,7 @@ Human.exe/
 │   │   └── mark.svg
 │   ├── tests/
 │   │   ├── assistant/
+│   │   │   ├── api.test.ts
 │   │   │   ├── intent.test.ts
 │   │   │   ├── orientation.test.ts
 │   │   │   └── scene.test.ts
@@ -1184,6 +1187,11 @@ Human.exe/
 │           ├── cough.json
 │           ├── fluid-loss.json
 │           └── stress.json
+├── deploy/
+│   ├── Caddyfile
+│   ├── Dockerfile
+│   ├── README.md
+│   └── compose.yaml
 ├── engine/
 │   ├── src/
 │   │   ├── breath/
@@ -1215,6 +1223,7 @@ Human.exe/
 │   │   │   ├── narration/
 │   │   │   │   ├── story.rs
 │   │   │   │   └── voice.rs
+│   │   │   ├── budget.rs
 │   │   │   ├── catalog.rs
 │   │   │   ├── decision.rs
 │   │   │   ├── narration.rs
@@ -1418,10 +1427,13 @@ Human.exe/
 │   │   ├── lib.rs
 │   │   └── math.rs
 │   └── Cargo.toml
+├── .dockerignore
 ├── .env.example
+├── .firebaserc
 ├── .gitignore
 ├── Cargo.lock
 ├── Cargo.toml
+├── firebase.json
 ├── folder.md
 ├── human.md
 ├── readme.md

@@ -1,0 +1,8 @@
+{
+  "projects": { "default": "tryrefloor" },
+  "targets": {
+    "tryrefloor": {
+      "hosting": { "humanexe": ["humanexe"] }
+    }
+  }
+}

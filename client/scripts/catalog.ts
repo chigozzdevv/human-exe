@@ -156,14 +156,15 @@ function contents() {
 
 function projectTree() {
   const root=new URL('../../',import.meta.url)
-  const folders=new Set(['client','data','engine','server','studio','tools'])
+  const folders=new Set(['client','data','deploy','engine','server','studio','tools'])
   const skip=new Set(['client/public','client/assets','client/dist'])
   const entries=['```text','Human.exe/']
   function collect(path:string,prefix:string){
     const rows=readdirSync(new URL(path,root),{withFileTypes:true}).filter(file=>{
       const name=file.name
       if(skip.has(path+name)||file.isSymbolicLink())return false
-      if(!path&&['.env.example','.gitignore'].includes(name))return true
+      if(!path&&['.dockerignore','.env.example','.firebaserc','.gitignore'].includes(name))return true
+      if(path==='deploy/'&&['Caddyfile','Dockerfile','compose.yaml'].includes(name))return true
       if(name.startsWith('.')||/[\r\n`]/.test(name))return false
       if(file.isDirectory())return path?!['node_modules','coverage','target'].includes(name):folders.has(name)
       return file.isFile()&&/\.(bin|blend|css|csv|glb|glsl|gz|html|json|lock|md|rs|svg|swift|toml|ts|tsx|txt|vol|vtk)$/.test(name)
