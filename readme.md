@@ -1,26 +1,31 @@
 # Human.exe
 
-Human.exe combines computational physiology, pharmacology and 3D anatomy in a virtual human you can explore down to a single molecule.
+Human.exe combines computational physiology, pharmacology and 3D anatomy in an interactive virtual human. Follow a medicine through the body, pause where it binds to a receptor and rotate a single molecule. Then return to the exact moment you left.
 
-[Open Human.exe](https://humanexe.web.app/) · [Explore all 117 events](human.md#events) · [How it works](human.md#architecture)
+[Open Human.exe](https://humanexe.web.app/) · [Explore all 117 events](human.md#events) · [How it works](human.md#experience)
 
 ## Try it
 
-Choose a female or male model and describe what you want to see in plain English. Compress hours into seconds, slow down at an organ or pause to ask what changed. The camera, narration and measurements follow the same timeline.
+Choose a female or male model and describe what you want to see in plain English. Compress hours into seconds or slow down at an organ. The camera, narration and measurements follow the same timeline.
+
+All **117 events** include molecular views on both models. The library covers **68 medicines** as well as foods, drinks, supplements, physical activities and environmental exposures.
 
 | Start with | What you can explore |
 | --- | --- |
-| [Losartan](human.md#event-losartan) | Watch the liver convert losartan into its active metabolite. Inspect where losartan binds to its receptor and track blood pressure over eight simulated hours. |
-| [Salbutamol inhaler](human.md#event-salbutamol) | Follow the aerosol into the airways. Zoom in on a β₂ receptor, then return to the lungs to see how airway resistance changes. |
+| [Paracetamol](human.md#event-paracetamol) | Compare 12 hours of plasma concentrations after taking a tablet with food or on an empty stomach. |
+| [Losartan](human.md#event-losartan) | Watch the liver convert losartan into its active metabolite and track blood pressure over eight simulated hours. |
+| [Salbutamol inhaler](human.md#event-salbutamol) | Follow the aerosol into the airways, inspect a β₂ receptor and see how airway resistance changes. |
 | [Exercise and recovery](human.md#event-exercise) | Trace oxygen from the lungs to working muscle. Inspect oxygen bound to haemoglobin and watch heart rate and breathing recover. |
 
-The library covers **68 medicines** alongside foods, drinks, supplements, physical activities and environmental exposures. Every event supports molecular exploration on both bodies.
+Pause and choose **Human.exe → Ask about this moment**. Try “What changed in the last 30 minutes?” or “Show me a single molecule.” After a close-up or replay, type “Go back” to restore the time, camera and playback speed.
 
 ## Science and sources
 
-Each event identifies its sources and distinguishes calculations, recorded simulations and published observations. Some microscopic views are illustrative. Human.exe is for education and cannot predict an individual’s response to treatment.
+Each event links to its scientific sources. In the inhaler example, Human.exe animates the aerosol moving through the airways. A [Pulse](https://pulse.kitware.com/) simulation supplies the [airway resistance data](data/recordings/medicines/airways/salbutamol.json). The close-up uses [Protein Data Bank structure 7DHI](https://www.rcsb.org/structure/7DHI) to show how salbutamol fits into the β₂ receptor.
 
-The project draws on the [Physiome Model Repository](https://models.physiomeproject.org/), [Human Reference Atlas](https://humanatlas.io/), [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html), [Harvard and Google H01](https://h01-release.storage.googleapis.com/landing.html), [Pulse](https://pulse.kitware.com/) and the [Protein Data Bank](https://www.rcsb.org/).
+The anatomy draws on the [Human Reference Atlas](https://humanatlas.io/) and [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html). [Harvard and Google’s H01 dataset](https://h01-release.storage.googleapis.com/landing.html) supplies reconstructions of human brain tissue. The [Physiome Model Repository](https://models.physiomeproject.org/) provides a [model of the left heart and circulation](human.md#physiome-and-model-selection).
+
+Human.exe is for education and cannot predict an individual’s response to treatment.
 
 [Methods and limitations](human.md#validation) · [Full credits and source terms](human.md#credits)
 
