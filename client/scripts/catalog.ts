@@ -1,5 +1,4 @@
-import { readdirSync,readFileSync,writeFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { existsSync,readFileSync,writeFileSync } from 'node:fs'
 import { definitions,transports } from './data.ts'
 import { library,resolve,type Definition,type Entry,type EventFile } from '#events'
 import type { Track } from '#simulation'
@@ -7,6 +6,7 @@ import { bindingSite } from '../src/simulation/sites.ts'
 import { compound,protein,scene } from '../src/simulation/molecular/library.ts'
 
 const paths=new Map(Object.entries(definitions as Record<string,EventFile>).map(([file,e])=>[e.id,file]))
+const root=new URL('../../',import.meta.url)
 const categories=new Map<string,Entry[]>()
 for(const entry of library.values()){
   const list=categories.get(entry.category)??[]
@@ -35,13 +35,16 @@ function mechanism(rule:Definition) {
 function inputs(e:Entry,rule:Definition) {
   const record=rule.recording
   const sources:string[]=[]
-  const link=(path:string)=>sources.push('['+path.slice(5)+']('+path+')')
-  if(record)link('data/recordings/'+record)
-  if(record&&Object.hasOwn(transports,record))link('data/transport/'+record)
-  if(rule.kind==='directed')link('data/parameters/'+rule.solutes.plasma+'.json')
-  else if(rule.model==='meal')link('data/parameters/foods.json')
-  else if(rule.model==='ibuprofen')link('data/parameters/ibuprofen.json')
-  else if(rule.rhythm)link('data/parameters/hormones.json')
+  function link(label:string,path:string) {
+    if(!existsSync(new URL(path,root)))throw Error('Missing input for '+e.id+': '+path)
+    sources.push('['+label+']('+path+')')
+  }
+  if(record)link('Recording','data/recordings/'+record)
+  if(record&&Object.hasOwn(transports,record))link('Transport','data/transport/'+record)
+  if(rule.kind==='directed')link('Parameters','data/parameters/'+rule.solutes.plasma+'.json')
+  else if(rule.model==='meal')link('Parameters','data/parameters/foods.json')
+  else if(rule.model==='ibuprofen')link('Parameters','data/parameters/ibuprofen.json')
+  else if(rule.rhythm)link('Parameters','data/parameters/hormones.json')
   if(!sources.length)throw Error('Missing inputs for '+e.id)
   return sources.join(' · ')
 }
@@ -106,16 +109,16 @@ function reference(e:Entry) {
   const {file,playback,order}=fileFor(e)
   const links=new Map<string,string>()
   for(const [title,href]of Object.entries(e.refs))if(href&&!links.has(href))links.set(href,title)
-  if(playback.kind==='directed')links.set('data/parameters/'+playback.solutes.plasma+'.json','Transport assumptions')
   const views=molecular(e,playback,links)
-  const summary=[mechanism(playback),e.route, '[Definition](data/events/'+file+')'].filter(Boolean).join(' · ')
+  const summary=[mechanism(playback),e.route,'[Definition](data/events/'+file+')',inputs(e,playback)].filter(Boolean).join(' · ')
   const runs=e.tracks.map((track,i)=>{
     const run=resolve(e.id,i)
     if(!run.depiction&&!run.journey)throw Error('Missing anatomy for '+e.id)
     if(run.journey)return '- **'+run.name+'** · '+Object.keys(run.signals).length+' model outputs · [Reference time course](data/parameters/'+run.journey.substance+'-tour.json)'
     return sample(track)
   })
-  const lines=['<a id="event-'+e.id+'"></a>','##### '+order+' · '+e.name,summary,runs.join('\n')]
+  const level=e.subcategory&&e.subcategory!==e.category?'#####':'####'
+  const lines=['<a id="event-'+e.id+'"></a>',level+' '+order+' · '+e.name,summary,runs.join('\n')]
   const aliases=e.aliases.filter(a=>a.toLowerCase()!==e.name.toLowerCase())
   if(aliases.length)lines.push('**Also accepts** · '+aliases.join(', '))
   if(e.gap)lines.push(e.gap)
@@ -124,76 +127,50 @@ function reference(e:Entry) {
 }
 
 function contents() {
-  const index:string[]=[],descriptions:string[]=[]
+  const index=['| Category | Events |','|---|---|'],descriptions:string[]=[]
   const coverage=['| Category | Events | Runs | Measurement choices |','|---|---:|---:|---:|']
   let runCount=0,choices=0
   for(const [category,list] of categories){
     const runs=list.flatMap(e=>e.tracks.map((_,i)=>Object.keys(resolve(e.id,i).signals).length))
     const signals=runs.reduce((a,b)=>a+b,0)
-    coverage.push('| '+category+' | '+list.length+' | '+runs.length+' | '+signals+' |')
+    const {group}=fileFor(list[0])
+    const label='['+category+'](#events-'+group+')'
+    coverage.push('| '+label+' | '+list.length+' | '+runs.length+' | '+signals+' |')
     runCount+=runs.length
     choices+=signals
-    const {group}=fileFor(list[0])
-    const node=(prefix:string)=>'<a id="'+prefix+'-'+group+'"></a>'
-    descriptions.push(node('events'),'### '+category)
-    index.push(node('files'),'### '+category)
-    const table=['| Event | Runs | Definition in `data/events/` | Inputs in `data/` |','|---|---:|---|---|']
-    let section=''
+    descriptions.push('<a id="events-'+group+'"></a>','### '+category)
+    const rows:string[][]=[]
+    let section:string|undefined
     for(const e of list) {
-      const {file,playback}=fileFor(e)
-      if(e.subcategory&&section!==e.subcategory){
+      if(!rows.length||section!==e.subcategory){
         section=e.subcategory
-        descriptions.push('#### '+section)
+        rows.push([])
+        if(section&&section!==category)descriptions.push('#### '+section)
       }
+      rows[rows.length-1].push('['+heading(e.name)+'](#event-'+e.id+')')
       descriptions.push(reference(e))
-      table.push('| ['+heading(e.name)+'](human.md#event-'+e.id+') | '+e.tracks.length+' | ['+file+'](data/events/'+file+') | '+inputs(e,playback)+' |')
     }
-    index.push(table.join('\n'))
+    index.push('| '+label+' | '+rows.map(row=>row.join(' · ')).join('<br>')+' |')
+    descriptions.push('[All events](#events) · [Sources and credits](#credits)')
   }
   coverage.push('| **Total** | **'+library.size+'** | **'+runCount+'** | **'+choices+'** |')
-  return {coverage:coverage.join('\n'),index:index.join('\n\n'),descriptions:descriptions.join('\n\n')}
+  return {coverage:coverage.join('\n'),events:[index.join('\n'),...descriptions].join('\n\n')}
 }
 
-function projectTree() {
-  const root=new URL('../../',import.meta.url)
-  const folders=new Set(['client','data','deploy','engine','server','studio','tools'])
-  const skip=new Set(['client/public','client/assets','client/dist'])
-  const entries=['```text','Human.exe/']
-  function collect(path:string,prefix:string){
-    const rows=readdirSync(new URL(path,root),{withFileTypes:true}).filter(file=>{
-      const name=file.name
-      if(skip.has(path+name)||file.isSymbolicLink())return false
-      if(!path&&['.dockerignore','.env.example','.firebaserc','.gitignore'].includes(name))return true
-      if(path==='deploy/'&&['Caddyfile','Dockerfile','compose.yaml'].includes(name))return true
-      if(name.startsWith('.')||/[\r\n`]/.test(name))return false
-      if(file.isDirectory())return path?!['node_modules','coverage','target'].includes(name):folders.has(name)
-      return file.isFile()&&/\.(bin|blend|css|csv|glb|glsl|gz|html|json|lock|md|rs|svg|swift|toml|ts|tsx|txt|vol|vtk)$/.test(name)
-    })
-    rows.sort((a,b)=>Number(b.isDirectory())-Number(a.isDirectory())||(a.name<b.name?-1:1))
-    for(const [i,file]of rows.entries()){
-      const end=i===rows.length-1
-      entries.push(prefix+(end?'└── ':'├── ')+file.name+(file.isDirectory()?'/':''))
-      if(file.isDirectory())collect(path+file.name+'/',prefix+(end?'    ':'│   '))
-    }
-  }
-  collect('','')
-  return entries.join('\n')+'\n```'
+const file=new URL('human.md',root)
+const prior=readFileSync(file,'utf8')
+
+function replaceSection(text:string,begin:string,end:string,content:string) {
+  const start=text.indexOf(begin),stop=text.indexOf(end,start)
+  if(start<0||stop<=start)throw Error('Missing section in human.md: '+begin)
+  return text.slice(0,start)+content+'\n\n'+text.slice(stop)
 }
 
-function publish(name:string,begin:string,end:string,content:string) {
-  const file=fileURLToPath(new URL('../../'+name,import.meta.url))
-  const prior=readFileSync(file,'utf8')
-  const start=prior.indexOf(begin),stop=prior.indexOf(end,start)
-  if(start<0||stop<=start)throw Error('Missing section in '+name)
-  const text=prior.slice(0,start)+content+'\n\n'+prior.slice(stop)
-  if(text===prior)return
-  if(!process.argv.includes('--write'))throw Error('Update '+name+' with npm run catalog -- --write')
-  writeFileSync(file,text)
+const {coverage,events}=contents()
+const summary=replaceSection(prior,'| Category | Events | Runs |','### Depth of the experience',coverage)
+const updated=replaceSection(summary,'| Category | Events |\n','<a id="credits">',events)
+if(updated!==prior) {
+  if(!process.argv.includes('--write'))throw Error('Update human.md with npm run catalog -- --write')
+  writeFileSync(file,updated)
 }
-
-const {coverage,index,descriptions}=contents()
-publish('human.md','| Category | Events | Runs |','### Depth of the experience',coverage)
-publish('human.md','<a id="events-medicines">','<a id="credits">',descriptions)
-publish('folder.md','```text\nHuman.exe/','</details>',projectTree())
-publish('folder.md','<a id="files-medicines">','## Locating shared files',index)
 console.log('Verified',library.size,'event references in',categories.size,'categories')
