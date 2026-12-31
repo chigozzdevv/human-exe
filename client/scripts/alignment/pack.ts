@@ -108,7 +108,9 @@ export function aligned(raw:Buffer,id:string,digest:string,options:FitOptions={}
   const perfusion=vascular&&id.startsWith('anatomy-')?lungSupply(id.endsWith('female')?'female':'male'):undefined
   const region=pelvic(id)
   const tissue=viscera?organs(id.endsWith('female')?'female':'male'):{}
-  const parts={...spinal(id,digest),...thorax(id),...lungs?.meshes,...lungs?.frame,...region,...muscle,...tissue}
+  const arms:Spine['meshes']=id.endsWith('female')
+    ?JSON.parse(gunzipSync(readFileSync('../studio/assets/alignment/arms.json.gz')).toString()):{}
+  const parts={...spinal(id,digest),...thorax(id),...lungs?.meshes,...lungs?.frame,...region,...muscle,...tissue,...arms}
   const append=(data:Buffer)=>{
     const view=info.bufferViews.length
     edits.set(view,data)

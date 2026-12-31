@@ -209,6 +209,31 @@ for(const body of ['female','male']) {
       }
     }finally{geometry.dispose();a.dispose()}
   })
+  test(body+' open pylorus keeps the stomach lining inside the outer wall as the stomach fills',async()=>{
+    const id='overview-'+body
+    const a=await prepare(load(id),id,scaffold)
+    try{
+      const {groups,storage,positions,axis}=a.digestive!
+      const points=new Map<number,Vector3>()
+      const vertex=(i:number)=>{
+        if(!points.has(i))points.set(i,vec())
+        return points.get(i)!
+      }
+      const faces:Triangle[]=[]
+      for(const wall of [groups[1],groups[5]])for(let j=0;j<wall.length;j+=3){
+        if(axis.getW(wall[j])>=32)faces.push(new Triangle(vertex(wall[j]),vertex(wall[j+1]),vertex(wall[j+2])))
+      }
+      const offset=vec()
+      assert.ok(faces.length)
+      for(let step=0;step<=32;step++){
+        const {distention}=storage.fill(1050*step/32,37*step,1)
+        for(const [i,p] of points)p.fromBufferAttribute(positions,i)
+          .addScaledVector(offset.fromBufferAttribute(storage.offset,i),distention).multiplyScalar(1000)
+        const wall=surface(faces)
+        assert.ok(!faces.some(wall.intersects),id+' at fill '+step+'/32')
+      }
+    }finally{a.dispose()}
+  })
   test(body+' stomach accommodates the full water run without piercing the skin or folding through itself',async()=>{
     const id='anatomy-'+body
     const a=await prepare(load(id),id,scaffold)
@@ -591,6 +616,10 @@ for(const body of ['female','male'] as const){
     const a=await prepare(load(id),id,scaffold)
     try {
       const tract=a.digestive!,guide=guides[body]
+      for(const fill of [0,.5,1]){
+        const arc=tract.sweep!.travel(fill).getLength()*1000
+        assert.ok(Math.abs(arc/guide.arcMm-1)<.12,body+' small bowel length '+arc)
+      }
       const errors=guide.points.map((xyz,i)=>vec().fromArray(xyz).multiplyScalar(.001).distanceTo(tract.sweep!.center(54+i)!))
       assert.ok(errors.reduce((sum,value)=>sum+value,0)/errors.length<.035)
       const camera=new OrthographicCamera(),pose=respiratoryPose()

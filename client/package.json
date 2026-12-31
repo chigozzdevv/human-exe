@@ -11,6 +11,7 @@
     "build": "node --experimental-strip-types scripts/build.ts",
     "typecheck": "tsc --noEmit",
     "align": "node --experimental-strip-types scripts/alignment/build.ts",
+    "arms": "node --experimental-strip-types scripts/alignment/arms.ts",
     "test:anatomy": "node --experimental-strip-types scripts/abdomen/check.ts",
     "organs": "node --experimental-strip-types scripts/abdomen/organs.ts",
     "wall": "node --experimental-strip-types scripts/abdomen/wall.ts",

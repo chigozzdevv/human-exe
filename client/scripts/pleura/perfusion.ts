@@ -6,8 +6,9 @@ import { gzipSync } from 'node:zlib'
 import { bloodSource,territoryFolder } from './registry.ts'
 import { territories } from './territory.ts'
 import { supply } from './supply.ts'
+import { selectedBodies } from './archive.ts'
 
-const bodies=['female','male'] as const
+const bodies=selectedBodies(process.argv[2])
 const dir=mkdtempSync(join(tmpdir(),'perfusion-'))
 try{
   const files:string[]=[]

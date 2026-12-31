@@ -78,6 +78,37 @@ function sternocostal(parts:Map<string,Mesh>,cartilage:Mesh){
   }
 }
 
+function checkShoulders(parts:Map<string,Mesh>,skin:ReturnType<typeof surface>,id:string){
+  const mesh=(key:string)=>parts.get(key)!
+  const wall=surface(['ribs_l','ribs_r','sternum','costal_cartilage','lung_l','lung_r'].flatMap(k=>triangles(mesh(k))))
+  function joint(first:Mesh,second:Mesh,limit:number){
+    const bone=surface(triangles(second))
+    const points=vertices(first)
+    const pair=id+' '+first.name+' and '+second.name
+    assert.ok(!triangles(first,points).some(bone.intersects),pair+' overlap')
+    assert.ok(points.some(p=>bone.nearest(p,new Vector3(),new Vector3(),limit)<limit),pair+' separated')
+  }
+  for(const side of ['l','r']){
+    const collar=mesh('clavicle_'+side),blade=mesh('scapula_'+side)
+    const upper=mesh('humerus_'+side),lower=mesh('forearm_'+side),gland=mesh('breast_'+side)
+    joint(collar,mesh('sternum'),7)
+    joint(lower,upper,5)
+    if(!id.endsWith('female'))continue
+    verify(collar,1)
+    verify(upper,1)
+    verify(lower,2)
+    joint(collar,blade,4)
+    joint(upper,blade,6)
+    joint(lower,mesh('hand_'+side),8)
+    assert.ok(vertices(gland).every(p=>side==='l'?p.x>0:p.x<0),id+' breast laterality')
+    for(const m of [collar,upper,lower,gland]){
+      const faces=triangles(m)
+      assert.ok(skin.inside(faces[0].a)&&!faces.some(skin.intersects),id+' skin '+m.name)
+      assert.ok(!faces.some(wall.intersects),id+' chest wall '+m.name)
+    }
+  }
+}
+
 for(const body of ['female','male'] as const) test(body+' lobes are closed and clear the thorax, heart and diaphragm at both resolutions',async()=>{
   const saved=new Map<string,ArrayLike<number>>()
   let costal:ArrayLike<number>|undefined
@@ -97,10 +128,19 @@ for(const body of ['female','male'] as const) test(body+' lobes are closed and c
       const rigid=['ribs_l','ribs_r','sternum','costal_cartilage','scapula_l','scapula_r','clavicle_l','clavicle_r','spine_thoracic','diaphragm','liver','spleen']
       const heart=a.parts.get('heart')!,center=a.bounds.get('heart')!.getCenter(new Vector3())
       const points=vertices(heart)
-      const beats=[0,.5,1].flatMap(t=>triangles(heart,points.map(v=>
+      const beats=[0,.25,.5,.75,1].flatMap(t=>triangles(heart,points.map(v=>
         cardiacPoint(v.clone().multiplyScalar(.001),center,t,new Vector3()).multiplyScalar(1000))))
+      const diaphragm=surface(triangles(a.parts.get('diaphragm')!))
+      assert.ok(!beats.some(diaphragm.intersects),id+' heart crosses the diaphragm')
       const surrounding=surface([...rigid.flatMap(n=>triangles(a.parts.get(n)!)),...beats])
       const skin=surface(outerShell(triangles(a.parts.get('skin')!)))
+      const intercostals=['intercostals_l','intercostals_r'].map(key=>a.parts.get(key)!)
+      const muscle=body==='female'?surface(intercostals.flatMap(m=>triangles(m))):undefined
+      const trachea=new Mesh(chest.surfaces.find(s=>s.key==='trachea')!.geometry,heart.material)
+      const windpipe=surface(triangles(trachea))
+      if(muscle)for(const m of intercostals)
+        assert.ok(!triangles(m).some(skin.intersects),id+' intercostals cross the skin')
+      checkShoulders(a.parts,skin,id)
       for(const {key,geometry}of chest.surfaces){
         if(key==='diaphragm')continue
         const part=new Mesh(geometry)
@@ -110,6 +150,10 @@ for(const body of ['female','male'] as const) test(body+' lobes are closed and c
           assert.equal(faces.findIndex(surrounding.intersects),-1,label+' inside the chest')
           assert.equal(faces.findIndex(skin.intersects),-1,label+' inside the skin')
           if(!key.startsWith('lung'))continue
+          if(muscle){
+            assert.ok(!faces.some(muscle.intersects),label+' crosses the intercostal muscles')
+            assert.ok(!faces.some(windpipe.intersects),label+' crosses the trachea')
+          }
           const position=geometry.attributes.position.array
           if(saved.has(key))assert.deepEqual(position,saved.get(key))
           else {

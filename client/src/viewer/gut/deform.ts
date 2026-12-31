@@ -74,7 +74,8 @@ export function dilation({shape,positions,axis,groups,surfaces,reservoir}:Tract)
     }
     route.points[1].lerpVectors(route.points[2],route.points[0],.49)
     const tangent=normalAxis.subVectors(centers[18],centers[16]).normalize()
-    const opening=.00392*gate*ease(t,0,.022)
+    const bend=ease(t,.07,.30)
+    const opening=(.0044-.0016*bend)*gate*ease(t,0,.022)
     for(const i of moving){
       const s=axis.getW(i),p=current[i]
       if(s>31 && s<36 && t>0) {
@@ -84,7 +85,8 @@ export function dilation({shape,positions,axis,groups,surfaces,reservoir}:Tract)
         p.lerp(center,squeeze)
         if(s>=35&&inside.has(i)&&opening>0){
           // The pyloric muscle relaxes around the carrier while the outer wall stays constrained.
-          v.subVectors(p,center).addScaledVector(tangent,-v.dot(tangent))
+          u.lerpVectors(centers[16],center,bend)
+          v.subVectors(p,u).addScaledVector(tangent,-v.dot(tangent))
           const radius=v.length()
           if(radius>0&&radius<opening)p.addScaledVector(v,opening/radius-1)
         }

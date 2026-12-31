@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Archive, Tables } from '../src/simulation/archive.ts'
+import { pulmonaryContacts } from './neural/contacts.ts'
 import exercise from '../../data/recordings/activities/exercise.json' with { type: 'json' }
 import sites from '../../data/parameters/sites.json' with { type: 'json' }
 import proteins from '../../data/parameters/molecular/proteins.json' with { type: 'json' }
@@ -39,7 +40,12 @@ export const changes = [...pelvic.changes, ...viscera.changes]
 const anatomy: Tables['anatomy'] = {}
 const routes: Tables['routes'] = {}
 for (const body of ['female', 'male'] as const) {
-  anatomy[body] = { nerves: nerves[body] as Tables['anatomy'][string]['nerves'], plexus: plexus[body], urinary: urinary[body] }
+  const cables = nerves[body] as Tables['anatomy'][string]['nerves']
+  let fitted: typeof cables | undefined
+  anatomy[body] = {
+    get nerves() { return fitted ??= body === 'female' ? pulmonaryContacts(cables) : cables },
+    plexus: plexus[body], urinary: urinary[body],
+  }
   for (const id of [body, `anatomy-${body}`] as const) {
     routes[id] = { pelvic: pelvic.set[id], viscera: viscera.set[id], prior: pelvic.volumes[body].length, volumes: viscera.volumes[body] }
   }

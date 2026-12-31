@@ -14,6 +14,17 @@ mod steer;
 mod tests;
 mod volume;
 
+#[derive(Debug)]
+struct Crossing(String, String);
+
+impl std::fmt::Display for Crossing {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Unresolved crossing between {} and {}", self.0, self.1)
+    }
+}
+
+impl std::error::Error for Crossing {}
+
 fn check(all: &[Branch], initial: &[Vec<mesh::V>], volumes: &[Option<f64>]) -> Result<()> {
     let mut max_shift = 0_f64;
     let mut max_change = 0_f64;
@@ -47,15 +58,19 @@ fn check(all: &[Branch], initial: &[Vec<mesh::V>], volumes: &[Option<f64>]) -> R
             } else {
                 (r, p)
             };
-            ensure!(
-                !small
-                    .faces
-                    .iter()
-                    .any(|f| big.hull.intersects(f.map(|i| small.points[i]))),
-                "Unresolved crossing between {} and {}",
-                p.name,
-                r.name
-            );
+            if let Some(face) = small
+                .faces
+                .iter()
+                .find(|f| big.hull.intersects(f.map(|i| small.points[i])))
+            {
+                let point = small.points[face[0]];
+                return Err(Crossing(p.name.clone(), r.name.clone())).with_context(|| {
+                    format!(
+                        "Vessel contact near ({:.2}, {:.2}, {:.2}) mm",
+                        point.x, point.y, point.z
+                    )
+                });
+            }
         }
     }
     println!(
@@ -190,6 +205,12 @@ fn refine(all: &mut [Branch], shift: &[u8], guards: &[u8], orig: &[f64]) -> Resu
     volume::rebalance(all, &initial, &target);
     interior::release(all, &initial)?;
     shape::smooth(all, &initial, &target);
+    // Recheck separation at the precision used by the client after volume recovery and smoothing.
+    finish::finish(all, &initial, &target, true);
+    volume::rebalance(all, &initial, &target);
+    for o in all.iter_mut() {
+        o.quantize();
+    }
     for o in all.iter().filter(|q| q.liver.is_some()) {
         ensure!(
             o.hits(o).is_empty(),
@@ -276,12 +297,17 @@ fn main() -> Result<()> {
         "Invalid primary vessel"
     );
     all.extend(primary);
-    refine(
+    if let Err(error) = refine(
         &mut all,
         &std::fs::read(input.with_extension("shift"))?,
         &guards,
         &volume,
-    )?;
+    ) {
+        if let Some(Crossing(a, b)) = error.downcast_ref::<Crossing>() {
+            std::fs::write(input.with_extension("retry"), serde_json::to_vec(&[a, b])?)?;
+        }
+        return Err(error);
+    }
     std::fs::write(input.with_extension("fit"), mesh::output(&all[..n])?)?;
     Ok(())
 }

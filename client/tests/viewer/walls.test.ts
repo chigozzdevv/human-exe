@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import test from 'node:test'
 import { Box3,Ray,Triangle,Vector3 } from 'three'
-import { surface,vertices } from '../../scripts/alignment/surface.ts'
+import { surface,triangles,vertices } from '../../scripts/alignment/surface.ts'
 import { prepare,type Anatomy } from '../../src/viewer/atlas/assets.ts'
 import { probe,reading } from '../../src/viewer/flow/pick.ts'
 import { perfuse } from '../../src/viewer/flow/streams.ts'
@@ -16,12 +16,22 @@ import { vitals } from '../../src/simulation/vitals.ts'
 
 function inspect(a:Anatomy){
   const walls=new Map<string,{vein:boolean,box:Box3,faces:Triangle[]}>()
+  const arms=surface(['clavicle','humerus','forearm'].flatMap(key=>
+    ['l','r'].flatMap(side=>triangles(a.parts.get(key+'_'+side)!))))
+  assert.ok(!triangles(a.vessels!.fluid).some(arms.intersects),a.id+' main vessel crosses an arm bone')
+  for(const mesh of a.vessels!.arbor!.grafts)
+    assert.ok(!triangles(mesh).some(arms.intersects),a.id+' vascular link crosses an arm bone')
   let restored=0
   for(const [key,part] of a.parts){
     const g=part.geometry
     const regions:WallRegion[]|undefined=g.userData.regions
     if(!regions)continue
     const points=vertices(part),indices=g.index!.array
+    const face=new Triangle()
+    for(let i=0;i<indices.length;i+=3){
+      face.set(points[indices[i]],points[indices[i+1]],points[indices[i+2]])
+      if(arms.intersects(face))assert.fail(a.id+' '+key+' crosses an arm bone at '+face.a.toArray())
+    }
     let cursor=0,n=0
     for(const r of regions){
       if(r.restored)restored++

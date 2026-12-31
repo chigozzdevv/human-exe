@@ -70,13 +70,16 @@ fn source(g: &Tract) -> Result<Rod> {
                 *x = p.lerp(&q, (i - start) as f64 / (end - start) as f64);
             }
         }
-        for (i, p) in base.iter_mut().enumerate().skip(START + 1) {
-            let u = (i - START) as f64;
-            let w = ease(u, 12.0, 29.0) * (1.0 - ease(u, 42.0, 59.0));
-            p.y -= 36.0 * w;
-            p.z += 24.0 * w;
-            p.x -= 7.0 * w
-        }
+    }
+    // The transverse colon passes in front of the small bowel between the two flexures.
+    for (i, p) in base.iter_mut().enumerate().skip(START + 1) {
+        let u = (i - START) as f64;
+        let arch = ease(u, 22., 47.) * (1. - ease(u, 55., 78.));
+        let left = ease(u, 53., 72.) * (1. - ease(u, 82., 106.));
+        let right = ease(u, 4., 19.) * (1. - ease(u, 32., 48.));
+        p.y += 12. * left - 18. * arch;
+        p.z += 15. * arch + 6. * right;
+        p.x += 12. * left - 10. * right;
     }
     for (i, p) in base.iter_mut().enumerate().skip(355) {
         let u = ease(i as f64, 355.0, 368.0);
@@ -145,6 +148,9 @@ fn source(g: &Tract) -> Result<Rod> {
             base[i] = p.lerp(&base[i], ease(i as f64, 220., 235.));
         }
     }
+    let arc = atlas[key]["arcMm"]
+        .as_f64()
+        .ok_or_else(|| anyhow::anyhow!("Missing reference length"))?;
     let mut length = vec![0.0];
     for i in 1..COUNT {
         let d = (base[i] - base[i - 1]).norm();
@@ -155,7 +161,22 @@ fn source(g: &Tract) -> Result<Rod> {
         } else {
             3.82
         };
-        length.push(if i == START { 0.0 } else { d.max(min) })
+        let arch = ease(i as f64, 246., 259.) * (1. - ease(i as f64, 344., 364.));
+        length.push(if i == START {
+            0.0
+        } else {
+            d.max(min) * (1. + 0.31 * arch)
+        })
+    }
+    // Preserve the specimen's centreline length without pulling on the pylorus, portal site or valve.
+    let mobile = |i: usize| {
+        let x = i as f64;
+        ease(x, 18., 30.) * ease((x - 111.).abs(), 2., 10.) * (1. - ease(x, 218., 237.))
+    };
+    let free: f64 = (1..START).map(|i| mobile(i) * length[i]).sum();
+    let change = (arc - length[..START].iter().sum::<f64>()) / free;
+    for (i, d) in length.iter_mut().enumerate().take(START) {
+        *d *= 1. + change * mobile(i);
     }
     let mut bind = vec![0.0];
     for (i, &d) in length.iter().enumerate().skip(1) {
@@ -314,7 +335,7 @@ fn energy(
     let node = |i: usize| p[COUNT + i].x;
     for i in 0..COUNT {
         let shift = p[i] - rod.base[i];
-        let k = if small(i) { 0.025 } else { 0.011 };
+        let k = if small(i) { 0.025 } else { 0.11 };
         g[i] += k * shift;
         value += 0.5 * k * shift.norm_squared();
         let offset = node(i) - rod.radii[i];
@@ -500,7 +521,7 @@ pub fn solve(g: &Tract, walls: &[Target], shape: &[u8]) -> Result<Vec<u8>> {
                     for i in 0..COUNT {
                         let diff = q[i] - prev[i];
                         let k = if returning {
-                            1.23
+                            if small(i) { 1.23 } else { 0.48 }
                         } else if small(i) {
                             0.24
                         } else {

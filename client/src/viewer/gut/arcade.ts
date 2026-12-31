@@ -100,7 +100,7 @@ export function gastricBed(tract:Digestive,network:VascularModel,layer:Abdominal
     graph.connect(previous,drain[9+to])
   }
   const turn=row(12,-1.86,.27),end=splenic.center
-  const p=end.clone().addScaledVector(splenic.axis,4.3).add(new Vector3(0,-3.2,2))
+  const p=end.clone().addScaledVector(splenic.axis,5).add(new Vector3(0,-3.2,2))
   const first=turn.base.clone().add(new Vector3(3.2,-2.5,-1.2))
   let tip=drain.at(-1)!
   for(let j=1;j<=12;j++){

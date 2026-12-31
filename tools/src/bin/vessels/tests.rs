@@ -66,6 +66,36 @@ fn conduits_can_merge_only_in_their_own_circuit() {
 }
 
 #[test]
+fn clearance_survives_rounding_next_to_a_fixed_vessel() {
+    let mut a = tetrahedron();
+    let mut b = tetrahedron();
+    a.name = "lumen/artery".to_owned();
+    b.name = "vein/branch".to_owned();
+    b.circuit = 1;
+    for p in &mut a.points {
+        p.y += 1100.;
+    }
+    for p in &mut b.points {
+        *p += V::new(0.25, 1100.25, 0.499);
+    }
+    a.quantize();
+    b.quantize();
+    let mut branches = [a, b];
+    let start = branches.each_ref().map(|b| b.points.clone());
+    let targets = start.each_ref().map(|p| Some(branches[0].volume(p)));
+    let error = check(&branches, &start, &targets).unwrap_err();
+    let pair = error.downcast_ref::<super::Crossing>().unwrap();
+    assert_eq!(pair.0, branches[0].name);
+    assert_eq!(pair.1, branches[1].name);
+    super::finish::finish(&mut branches, &start, &targets, true);
+    for branch in &mut branches {
+        branch.quantize();
+    }
+    assert_eq!(branches[0].points, start[0]);
+    check(&branches, &start, &targets).unwrap();
+}
+
+#[test]
 fn displaced_wall_respects_tissue_planes_and_motion_limit() {
     let mut b = tetrahedron();
     let rest = b.points.clone();

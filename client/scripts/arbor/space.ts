@@ -80,7 +80,8 @@ export function fitSpace(atlas:Anatomy,segments:Segment[],reference?:Obstacle){
       const room=limits(obstacles)
       const space=Math.min(radius,room(a,radius*1.4)*.78,room(b,radius*1.4)*.78)
       if(space<.004)continue
-      const gap=clearance(a,b,room,space,.12)
+      // Keep the clearance sampling error below one quarter of the available radius.
+      const gap=clearance(a,b,room,space,Math.min(.12,space*.5))
       for(const r of [space,space*.62,space*.33]){
         if(r<.004)continue
         if(gap>=r*.83||joint.gap<1.1){

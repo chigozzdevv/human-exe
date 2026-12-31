@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Vector3,type Mesh } from 'three'
@@ -115,6 +115,14 @@ function apply(parts:Parts,data:Buffer){
   if(offset*4!==data.length||!xyz.every(Number.isFinite))throw Error('Invalid vessel fit')
 }
 
+export class Crossing extends Error {
+  branches:Set<string>
+  constructor(names:string[],cause:unknown){
+    super('Unresolved crossing between '+names.join(' and '),{cause})
+    this.branches=new Set(names)
+  }
+}
+
 export function separate(id:string,parts:Parts,lines:Columns,body:Body,frame:ReturnType<typeof anatomy>){
   const dir=mkdtempSync(join(tmpdir(),'human-vessels-'))
   const path=join(dir,'vessels')
@@ -127,7 +135,12 @@ export function separate(id:string,parts:Parts,lines:Columns,body:Body,frame:Ret
     const shifts=Array.from(parts.values(),m=>Buffer.from(brachial(m,lines).buffer))
     writeFileSync(path+'.shift',Buffer.concat(shifts))
     boundary(path+'.protect',parts,frame,body,lines.find(b=>b.from==='gut')!.stations[0])
-    execFileSync('cargo',['run','--release','--locked','--bin','vessels','--',path+'.ovl'],{stdio:'inherit'})
+    try{
+      execFileSync('cargo',['run','--release','--locked','--bin','vessels','--',path+'.ovl'],{stdio:['ignore','inherit','pipe']})
+    }catch(error){
+      if(!existsSync(path+'.retry'))throw error
+      throw new Crossing(JSON.parse(readFileSync(path+'.retry','utf8')),error)
+    }
     apply(parts,readFileSync(path+'.fit'))
     return before
   } finally {

@@ -1,4 +1,4 @@
-import { areas,separate } from './contact.ts'
+import { areas,Crossing,separate } from './contact.ts'
 import { surface,vertices } from '../alignment/surface.ts'
 import { topology } from './decimate.ts'
 import { Box3,Triangle,BufferGeometry, Float32BufferAttribute, Mesh, Vector3 } from 'three'
@@ -93,11 +93,39 @@ function fit(name:string,group:Group,frame:ReturnType<typeof anatomy>,changed:Se
 export function archive(body:Body,source:ReturnType<typeof backbone>,coarse:boolean,frame:ReturnType<typeof anatomy>,groups:Map<string,Group>,detail?:Map<string,Group>) {
   const id=(coarse?'overview-':'anatomy-')+body
   const changed=new Map([...groups.keys()].map(key=>[key,new Set<number>()]))
+  // Keep enough vertices for vessels to turn around the fitted upper arms at both resolutions.
+  if(coarse&&detail&&body==='female'){
+    const arms=frame.still.filter(o=>o.key.startsWith('humerus_')).map(o=>o.bounds.clone().expandByScalar(5))
+    for(const [key,group]of detail){
+      if(!/_arm_|_thorax/.test(key))continue
+      for(const [i,piece]of group.pieces.entries()){
+        if(piece.points.some(p=>arms.some(box=>box.containsPoint(p))))changed.get(key)!.add(i)
+      }
+    }
+  }
   for(;;){
     const parts=new Map<string,Mesh>()
     for(const [name,group]of groups)parts.set(name,fit(name,group,frame,changed.get(name)!,detail?.get(name)))
     const {after}=bind(body,id,source,parts)
-    const before=separate(id,parts,after,body,frame)
+    let before
+    try{
+      before=separate(id,parts,after,body,frame)
+    }catch(error){
+      for(const m of parts.values())m.geometry.dispose()
+      if(!(error instanceof Crossing)||!coarse||!detail)throw error
+      let refined=false
+      for(const [key,group]of groups){
+        const set=changed.get(key)!,full=detail.get(key)!
+        for(const [i,r]of group.regions.entries()){
+          if(set.has(i)||full.regions[i].length<=r.length||!error.branches.has(key+'/'+r.id))continue
+          set.add(i)
+          refined=true
+        }
+      }
+      if(!refined)throw error
+      console.log(id,'restoring wall detail for',...error.branches)
+      continue
+    }
     let repeat=false
     const rims:[Region,Mesh][]=[]
     for(const [key,m]of parts){

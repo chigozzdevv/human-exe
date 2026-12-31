@@ -3,7 +3,7 @@ import { mkdirSync,mkdtempSync,rmSync,writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { folder,signature,type Fit } from './archive.ts'
+import { folder,selectedBodies,signature,type Fit } from './archive.ts'
 import { extract } from './extract.ts'
 import { tree } from './tree.ts'
 import { bronchi,stems } from './bronchi.ts'
@@ -14,7 +14,7 @@ import { lobe } from './wall.ts'
 
 const directory=process.argv[2]
 if(!directory)throw Error('Supply the BodyParts3D 4.0 is_a OBJ directory')
-const bodies=['female','male'] as const
+const bodies=selectedBodies(process.argv[3])
 const lungs=['lung_l','lung_r'] as const
 
 function assemble(file:string,count:number,reference:Awaited<ReturnType<typeof extract>>) {

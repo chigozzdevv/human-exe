@@ -41,8 +41,13 @@ export function surfaceFit(a:Anatomy,thigh=false) {
   const venous=port(network,network.branches.find(b=>b.from===(thigh?'lAnkle':'lPalm'))!,anchor.clone().setY(site.y-.017))
   function vessel(enter:boolean){
     const node=enter?arterial:venous,k=enter?1:-1
-    const p=[node.p.clone().lerp(anchor,.66).addScaledVector(y,k*.004),
-      anchor.clone().lerp(site,.57).addScaledVector(y,k*.005),local(-5600,k*1520),local(-3050,k*457),local(-2210,k*338)]
+    const approach=node.p.clone().lerp(anchor,.66).addScaledVector(y,k*.004)
+    const branch=anchor.clone().lerp(site,.57).addScaledVector(y,k*.005)
+    if(!thigh){
+      approach.z+=.005
+      branch.z+=.006
+    }
+    const p=[approach,branch,local(-5600,k*1520),local(-3050,k*457),local(-2210,k*338)]
     return connector(node,p,enter)
   }
   return {id:a.id,frame,site,outline:contour(mesh,frame),anchor,x,z,arterial,venous,local,thigh,inlet:vessel(true),outlet:vessel(false)}

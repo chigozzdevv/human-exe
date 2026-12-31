@@ -49,7 +49,19 @@ function registration(a:Reference,from:Box3,paths:Route[]) {
     return p
   }
   function fit(p:Vector3,airway:boolean,side=0) {
-    if(!airway) return withinRibs(mediastinum(p.multiply(scale).add(shift),side),female,false)
+    if(!airway) {
+      const seed=p.multiply(scale).add(shift)
+      if(!female)return withinRibs(mediastinum(seed,side),female,false)
+      const rest=seed.clone()
+      withinRibs(mediastinum(seed,side),female,false)
+      seed.lerp(rest,.58*ease(seed.y,floor+.022,floor+.076))
+      seed.lerp(rest,ease(seed.y,floor+.051,floor+.093))
+      if(side>0){
+        const band=ease(seed.y,1.188,1.226)*(1-ease(seed.y,1.242,1.292))
+        seed.z-=.61*band*(1-ease(seed.x,.049,.084))*Math.max(0,seed.z-.002)
+      }
+      return seed
+    }
     const u=Math.max(0,Math.min(1,(p.y-fork.y)/(start.y-fork.y)))
     v.lerpVectors(fork,start,u)
     const taper=1-ease(p.distanceTo(v),.014,.058)

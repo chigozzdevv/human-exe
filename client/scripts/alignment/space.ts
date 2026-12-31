@@ -55,7 +55,7 @@ export function anatomy(parts:Meshes,reference:Mesh,body:Body,shifts:Changes,swe
       obstacle(name,g,pose):undefined).filter(g=>g!=null)
     return {pose,walls,index}
   })
-  return {still,flex,thorax:new Map<string,Shell>()}
+  return {body,still,flex,thorax:new Map<string,Shell>()}
 }
 
 function subject(name:string,mesh:Mesh,pose:Posture,obstacles:Obstacle[]) {
@@ -253,6 +253,36 @@ function spread(items:Subject[],moves:Map<number,Vector3>,cap:number){
   return shifts.size
 }
 
+// Smooth displacement across stretched edges while leaving the surrounding bone and skin intact.
+function soften(item:Subject){
+  const {world,original,neighbors,walls,adjacent}=item
+  const active=new Set<number>()
+  for(const [i,list]of neighbors.entries())for(const j of list){
+    if(i>j||world[i].distanceTo(world[j])<original[i].distanceTo(original[j])*1.6+2.5)continue
+    active.add(i)
+    active.add(j)
+  }
+  for(let i=0;i<2;i++)for(const j of [...active])for(const k of neighbors[j])active.add(k)
+  const delta=new Vector3(),prev=new Vector3()
+  for(let pass=0;pass<20;pass++)for(const i of active){
+    const p=world[i],near=neighbors[i]
+    delta.set(0,0,0)
+    for(const j of near)delta.add(world[j]).sub(original[j])
+    delta.divideScalar(near.size).add(original[i]).sub(p).multiplyScalar(.7)
+    if(delta.lengthSq()<.0001)continue
+    prev.copy(p)
+    p.add(delta)
+    const faces=Array.from(adjacent[i])
+    for(const w of walls){
+      if(!w.skin&&!w.bounds.containsPoint(p)&&!faces.some(t=>w.bounds.intersectsTriangle(t)))continue
+      if(w.hull.inside(p)!==w.skin||faces.some(w.hull.intersects)){
+        p.copy(prev)
+        break
+      }
+    }
+  }
+}
+
 function join(item:Subject,thorax:Shell) {
   const {world,faces,walls,neighbors,adjacent}=item
   if(faces.some(thorax.intersects))return
@@ -358,6 +388,7 @@ export function fitPatch(name:string,mesh:Mesh,frame:ReturnType<typeof anatomy>,
   }
   const finish=()=>{
     if(name.endsWith('_thorax'))frame.thorax.set(name.split('_')[0],surface(item.faces))
+    if(arm&&frame.body==='female')soften(item)
     if(arm)join(item,frame.thorax.get(name.split('_')[0])!)
     for(let i=0;i<points.length;i++){
       const p=points[i]
@@ -365,12 +396,14 @@ export function fitPatch(name:string,mesh:Mesh,frame:ReturnType<typeof anatomy>,
     }
   }
   let changes=0
-  if(retry){
+  // Move the wall as a continuous patch before resolving individual contacts with the new arm bones.
+  const smooth=retry||(arm&&frame.body==='female')
+  if(smooth){
     const {moves}=refit(items,points,.38)
     if(moves.size)changes+=spread(items,moves,8)
     update()
   }
-  if(retry)for(const radius of brushes[0]){
+  if(smooth)for(const radius of brushes[0]){
     const correction=field(radius)
     const {moves}=refit(items,points,.63)
     if(!moves.size)break

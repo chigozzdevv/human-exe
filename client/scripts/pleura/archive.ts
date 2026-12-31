@@ -13,6 +13,12 @@ export type Surface={position:number[],index:number[]}
 export type Fit={source:string,frame:{costal_cartilage:Surface,larynx:Surface},bounds:Record<string,number[]>,meshes:Record<string,Tissue>,airway:ReturnType<typeof regions>}
 export const folder='../studio/assets/alignment/pleura'
 
+export function selectedBodies(selection?:string){
+  const bodies=(['female','male'] as const).filter(body=>!selection||selection===body)
+  if(!bodies.length)throw Error('Unknown anatomical reference '+selection)
+  return bodies
+}
+
 export function signature(body:Body) {
   const hash=createHash('sha256').update('lobes-v5').update(costalSource)
   hash.update(readFileSync(location(body)))

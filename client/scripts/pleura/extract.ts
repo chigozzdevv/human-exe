@@ -93,7 +93,8 @@ export async function extract(dir:string,body:Body,directory:string){
     const edge=branches[labels[i]]
     return edge.pool==='pulmonary'||edge.to==='la'
   }))
-  const boundaries=[high,low].flatMap(a=>bones.flatMap(k=>triangles(a.parts.get(k)!)))
+  const cage=body==='female'?[...bones,'intercostals_l','intercostals_r']:bones
+  const boundaries=[high,low].flatMap(a=>cage.flatMap(k=>triangles(a.parts.get(k)!)))
   const skin=outerShell(triangles(high.parts.get('skin')!))
   const frame=await costalFrame(directory,high,low,nerve,circulation,skin)
   const cartilage=frame.costal_cartilage

@@ -65,7 +65,7 @@ export function pylorus({storage,groups,axis}:Digestive,rim:BufferAttribute){
       for(const v of row){
         const h=row===seam?rim.getW(v):(current[v].y-low.y)/height
         p.lerpVectors(bottom,current[v],Math.min(1,depth/Math.max(.00001,h)))
-        if(row===seam||h<=depth||high<level)p.lerp(center,.012)
+        if(row===seam||p.y<=level)p.lerp(center,.012)
         else contain(q)
         positions.setXYZ(cursor++,p.x,p.y,p.z)
       }

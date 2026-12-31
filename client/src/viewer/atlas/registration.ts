@@ -3,6 +3,7 @@ import fits from '../../../../data/parameters/tract.json' with {type:'json'}
 import type { Body } from '#player'
 import { meshData,trim } from '../flow/collar.ts'
 import { ease } from './journey.ts'
+import { fitClavicle } from './clavicle.ts'
 
 const vertebrae=new Set(['spine_cervical','spine_thoracic','spine_lumbar','spinal_cord'])
 const thorax=new Set(['ribs_l','ribs_r','intercostals_l','intercostals_r'])
@@ -36,12 +37,32 @@ function openPharynx(g:BufferGeometry,matrix:Matrix4){
   g.setIndex(index)
 }
 
+// Both source meshes sit on the right of the midline and have different lateral spans.
+function breast(p:Vector3,side:number){
+  const x=side>0?(p.x+.038)*.71:(p.x+.059)*1.04
+  const y=(p.y-1.198)*.70
+  const depth=side>0?.076+.04*x+.005*ease(y,.007,.025):.077-.22*x
+  p.set(side*(.069+x),1.193+y,depth-.32*y-4*y*y+(p.z-.077)*.47)
+}
+
+// Ease the left anterior intercostal sheet around the upper bronchial branches.
+function intercostal(p:Vector3){
+  const distance=Math.hypot((p.x-.09)/.026,(p.y-1.228)/.035,(p.z-.003)/.029)
+  const weight=Math.exp(-distance*distance)
+  p.z+=.009*weight
+  p.y+=.005*weight
+}
+
 export function registerFrame(body:Body,key:string,geometry:BufferGeometry,matrix:Matrix4) {
+  const collar=key==='clavicle_l'||key==='clavicle_r'
+  if(body==='female'&&collar)return fitClavicle(body,key,geometry,matrix)
   if(key==='skin'&&body==='female')return openPharynx(geometry,matrix)
   const shin=key.startsWith('lower_leg_'),knee=key.startsWith('patella_')
   const upper=key.startsWith('femur_'),foot=/^foot_[lr]$/.test(key)
-  if(!vertebrae.has(key)&&!thorax.has(key)&&!shin&&!knee&&!upper&&!foot&&key!=='tongue')return
   const female=body==='female',side=key.endsWith('_l')?1:-1
+  const gland=female&&key.startsWith('breast_'),heart=female&&key==='heart'
+  const elbow=!female&&key==='forearm_l'
+  if(!vertebrae.has(key)&&!thorax.has(key)&&!shin&&!knee&&!upper&&!foot&&!gland&&!heart&&!collar&&!elbow&&key!=='tongue')return
   const hip=new Vector3(side*(female?.082:.087),female?.848:.892,female?-.036:-.022)
   const dome=new Vector3(side*(female?.132:.075),female?.064:.061,female?-.016:-.029)
   const source=geometry.getAttribute('position')
@@ -51,6 +72,14 @@ export function registerFrame(body:Body,key:string,geometry:BufferGeometry,matri
     p.fromBufferAttribute(source,i).applyMatrix4(matrix)
     const taper=thorax.has(key)?(1-ease(Math.abs(p.x),.039,.104))*(1-ease(p.z,-.024,.014)):1
     if(key==='tongue')oralFloor(p,body)
+    else if(collar){
+      const w=1-ease(Math.abs(p.x),.016,.041)
+      p.x+=side*.002*w
+      p.y+=.0045*w
+    }
+    else if(elbow)p.z-=.00125*(1-ease(Math.hypot(p.x-.212,p.y-1.125,p.z+.039),.006,.020))
+    else if(gland)breast(p,side)
+    else if(heart)p.y+=.00125*(1-ease(Math.hypot(p.x+.021,p.y-1.180,p.z-.022),.005,.018))
     else if(upper)p.lerp(hip,.14*(1-ease(p.distanceTo(hip),.027,.052)))
     else if(foot){
       const w=ease(p.y,dome.y-.026,dome.y-.001)*(1-ease(p.distanceTo(dome),.024,.051))
@@ -64,7 +93,10 @@ export function registerFrame(body:Body,key:string,geometry:BufferGeometry,matri
     }
     else if(knee)p.z+=.002
     else if(shin)p.y-=.00125*ease(p.y,.1,.425)
-    else p.z-=taper*posterior(p.y*1000,fits[body].back)*.001
+    else {
+      p.z-=taper*posterior(p.y*1000,fits[body].back)*.001
+      if(female&&key==='intercostals_l')intercostal(p)
+    }
     target.setXYZ(i,p.x,p.y,p.z)
   }
   matrix.identity()

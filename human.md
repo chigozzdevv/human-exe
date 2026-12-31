@@ -332,6 +332,7 @@ npm run volumes
 npm run lumen
 npm run nerves -- "$HRA_NERVES"
 npm run organs -- "$BP3D"
+npm run arms -- "$BP3D"
 npm run pleura -- "$BP3D"
 npm run walls -- "$BP3D"
 npm run pulmonary
@@ -341,6 +342,10 @@ npm run check
 ```
 
 The [chest fit](client/scripts/pleura/cartilage.ts) separates the larynx from the costal cartilage in the starting atlas. It verifies 14 [BodyParts3D 4.0](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) parts against a [source digest](client/scripts/pleura/archive.ts), transfers them to each body through corresponding landmarks and joins touching surfaces. The result has 13 closed pieces per body. The fit preserves contact with the ribs and sternum while allowing room for the nerves. Both detail levels share the fitted surfaces. The [chest tests](client/tests/viewer/pleura.test.ts) check the attachments, closed edges and clearance around the lungs.
+
+The [upper limb fit](client/scripts/alignment/arms.ts) registers the BodyParts3D humerus, radius and ulna to the female shoulder, elbow and wrist. Both resolutions use the same six bone surfaces. The [collarbone fit](client/src/viewer/atlas/clavicle.ts) reconstructs each female clavicle between its two joint surfaces. The [registration step](client/src/viewer/atlas/registration.ts) adjusts the male sternoclavicular joints and left elbow, and positions the female chest tissue.
+
+The [vessel builder](client/scripts/walls/pack.ts) retains fine branches near the fitted upper arms. If an artery and vein still cross in the overview, it restores detail for the affected branches and repeats the fit. The build fails if the crossing persists at full detail.
 
 The [regional fit](client/scripts/vascular/build.ts) preserves branches outside the kidney junctions. It fits the two resolutions together, then transfers the fit to the playback reference. The [volume pass](client/scripts/vascular/volumes.ts) measures the resulting vessel segments after the pelvic and visceral insertions. A topology change requires rebuilding those insertions before measuring them. The lung fit reads the registered organs before vessel replacement. Pulmonary territories and secondary branches then use the new vessel walls.
 
@@ -3274,7 +3279,7 @@ Run `npm run build` in `client/` before testing a browser. On macOS, `npm run te
 <summary>Rebuild anatomical and molecular assets</summary>
 
 - The checked-in vessel surfaces and branch connections can be rebuilt from [BodyParts3D 4.0](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) and the [HRA vascular table](https://github.com/hubmapconsortium/hra-vccf/blob/main/Vessel.csv). From `client/`, use the [registration sequence](#registration-order) after changing primary vessel guides. [Registration and limits](#vessels) describe how placement and transport are checked.
-- The [intestinal guides](data/parameters/intestine.json) use the [Edinburgh Gut Cell Atlas](https://github.com/Comparative-Pathology/GCA-Models). The [registration sequence](#registration-order) covers the path import, fit, vessel rebuild and motion checks.
+- The [intestinal guides](data/parameters/intestine.json) use the [Edinburgh Gut Cell Atlas](https://github.com/Comparative-Pathology/GCA-Models). The fitter uses the centreline length of each reference as a target and lets the loops move around neighbouring structures. The [registration sequence](#registration-order) covers the path import, fit, vessel rebuild and motion checks.
 - Run `npm run cortex:scan -- /path/to/cache` in `client/` to rebuild the [H01 field](data/parameters/cortex.json). The build script verifies three input shards and combines the image, soma and vessel data in the same physical coordinates. The JPEG decoder is only used for this preparation step.
 - Rebuild the cortical vessels in `client/` with `npm run build` to prepare the atlas, then `npm run pial -- /path/to/brain_modeling` using [Ii et al., version 2](https://doi.org/10.5281/zenodo.14638706). Run `npm run capillaries -- /path/to/cache` to verify and trace the [Harvard and Google H01 vessel mask](https://h01-release.storage.googleapis.com/data.html). The command downloads the required shard if it is absent. Both commands write [geometry parameters](data/parameters/). Run `npm run build` again to repack the viewer.
 - The build constructs renal vessel interiors and smaller copies of the filter from the [prepared glomerulus](studio/assets/interiors/glomerulus.glb). To repeat the source conversion in `client/`, run `npm run glomerulus -- /path/to/glomerulus.glb` with the [HRA v1.0 source](https://cdn.humanatlas.io/digital-objects/3d-ftu/glomerulus/v1.0/metadata.json) and compare the printed SHA-256 digest with the [interiors manifest](studio/assets/interiors/manifest.json).

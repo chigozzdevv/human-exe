@@ -6,6 +6,16 @@ function ramp(x:number,lo:number,hi:number) {
   return Math.min(1,Math.max(0,(x-lo)/(hi-lo)))
 }
 
+export function anteriorBranch(p:Vector3){
+  const front=ease(p.x,.024,.06)*ease(p.z,-.012,.019)
+  const weight=front*ease(p.y,1.188,1.211)*(1-ease(p.y,1.238,1.271))
+  const lateral=ease(p.x,.07,.095)
+  p.x-=(.002+.003*lateral)*weight
+  p.y-=.0015*weight
+  p.z-=(.010+.002*lateral)*weight
+  return p
+}
+
 export function withinRibs(p:Vector3,female:boolean,airway:boolean) {
   const x=Math.abs(p.x),y=p.y,z=p.z
   const w=airway?ease(x,.009,.027):1
@@ -24,6 +34,7 @@ export function withinRibs(p:Vector3,female:boolean,airway:boolean) {
       p.y+=dy*offset
       p.z+=dz*offset
     }
+    if(female)anteriorBranch(p)
   }
   return p
 }

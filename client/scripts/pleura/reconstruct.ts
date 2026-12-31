@@ -10,6 +10,7 @@ import { referenceAtlas } from '../alignment/pack.ts'
 import { registerChest,sourceChest } from '../alignment/airways.ts'
 import { indexed } from '../alignment/solid.ts'
 import { lining,location,pack,reference,unpack } from './lumen.ts'
+import { selectedBodies } from './archive.ts'
 
 async function reconstruct(body:Body,dir:string){
   const id='anatomy-'+body
@@ -55,7 +56,8 @@ async function reconstruct(body:Body,dir:string){
 
 const dir=mkdtempSync(join(tmpdir(),'airway-'))
 try{
-  const files=[await reconstruct('female',dir),await reconstruct('male',dir)]
+  const files=[]
+  for(const body of selectedBodies(process.argv[2]))files.push(await reconstruct(body,dir))
   for(const [file,bytes]of files){
     mkdirSync(dirname(file),{recursive:true})
     writeFileSync(file,bytes)

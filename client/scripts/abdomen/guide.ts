@@ -42,9 +42,11 @@ function guide(directory:string,fit:Fit) {
   if(createHash('sha256').update(bytes).digest('hex')!==fit.sha256)throw Error('Unexpected atlas path for '+model)
   const {points}=JSON.parse(bytes.toString()) as {points:Triple[]}
   if(points.length!==fit.count)throw Error('Incomplete intestinal path for '+model)
+  const reference=points.reverse().map(p=>new Vector3(...p))
+  const arcMm=reference.reduce((s,p,i)=>i?s+p.distanceTo(reference[i-1]):s,0)
   const offset=new Vector3(...center)
   const zoom=new Vector3(scale[0],scale[1],-scale[2])
-  const origin=points.reverse().slice(duodenum).map(([x,y,z])=>new Vector3(x,z,y).multiply(zoom).add(offset))
+  const origin=reference.slice(duodenum).map(({x,y,z})=>new Vector3(x,z,y).multiply(zoom).add(offset))
   const knots=[0,passage-duodenum,origin.length-1]
   const goals=[fit.target,fit.portal,fit.valve].map(p=>new Vector3(...p))
   const raw=knots.map(i=>origin[i])
@@ -70,7 +72,7 @@ function guide(directory:string,fit:Fit) {
     for(let i=18;i<241;i++)rows[i].addScaledVector(d,Math.exp(-.5*((i-k)/5)**2))
   }
   const stations=rows.slice(18,235).map(v=>v.toArray().map(x=>Number(x.toFixed(5))))
-  return {model,version:fit.version,sha256:fit.sha256,points:stations}
+  return {model,version:fit.version,sha256:fit.sha256,arcMm:Number(arcMm.toFixed(3)),points:stations}
 }
 
 const root=process.argv[2]

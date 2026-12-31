@@ -36,6 +36,7 @@ export function signature(body:Body) {
   }
   hash.update(readFileSync('../studio/assets/alignment/pleura/'+body+'.json.gz'))
   hash.update(readFileSync('../studio/assets/alignment/thorax/'+body+'.json.gz'))
+  if(body==='female')hash.update(readFileSync('../studio/assets/alignment/arms.json.gz'))
   for(const key of ['circulation','tract','iliac','viscera','nerves','lung','urinary','gastric','muscle','lobule'])hash.update(readFileSync('../data/parameters/'+key+'.json'))
   return hash.digest('hex')
 }
