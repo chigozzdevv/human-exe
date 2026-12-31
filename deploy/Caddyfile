@@ -1,7 +1,12 @@
 human-api.trydepth.xyz {
-    encode zstd gzip
     @api path /api/* /health
     handle @api {
+        encode zstd gzip
+        reverse_proxy human-api:8787
+    }
+    handle /models/*.bin {
+        header Access-Control-Allow-Origin https://humanexe.web.app
+        header X-Content-Type-Options nosniff
         reverse_proxy human-api:8787
     }
     handle {

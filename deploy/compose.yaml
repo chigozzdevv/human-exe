@@ -8,6 +8,14 @@ services:
     env_file: /opt/human/shared/server.env
     environment:
       HUMAN_APP_ORIGIN: https://humanexe.web.app
+      R2_PUBLIC_URL: ${HUMAN_MODEL_ORIGIN-https://human-api.trydepth.xyz}
+    volumes:
+      - type: bind
+        source: ../client/dist/models
+        target: /app/dist/models
+        read_only: true
+        bind:
+          create_host_path: false
     networks: [edge]
     init: true
     restart: unless-stopped
