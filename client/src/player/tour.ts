@@ -41,12 +41,13 @@ export function createTour(entry: CatalogEntry, spec: TourSpec, version: Revisio
     const clearance=version===4&&horizon>tour.returnMinutes&&!original&&!prior?tour.clearance:undefined
     const edition=[focusEdit?.revision,clearance?.revision].filter(Boolean).join('-')||undefined
     const extraWeights=focusEdit?.extra
-    for (const { view, until, weight, chapter = view, extended } of stages) {
+    for (const { view, until, weight, chapter = view, extended, easeOut } of stages) {
       if (extended && horizon <= tour.returnMinutes) continue
       if (!views[view] || !tour.chapters[chapter]) throw RangeError('Invalid stage ' + view)
       const to = adapter.timing[view] ?? (typeof until === 'number' ? until : times[until])
       const extra=extraWeights?(extraWeights[view]??0):view===focus?weight:0
-      shots.push({ id:view, chapter, to, weight:weight+extra+(clearance?.extra[view]??0) })
+      shots.push({ id:view, chapter, to, weight:weight+extra+(clearance?.extra[view]??0),
+        ...(version===4 && easeOut ? { easeOut } : {}) })
     }
     if (focus != null && !tour.focuses.includes(focus)) throw RangeError('Unknown focus.')
     if (focus != null && !shots.some(s => s.id === focus))

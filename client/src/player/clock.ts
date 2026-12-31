@@ -9,7 +9,8 @@ export function timeline(shots: Shot[], seconds: number, origin = 0) {
   const total = shots.reduce((n, shot) => n + shot.weight, 0)
   let weight = 0, start = 0, from = origin
   const intervals = shots.map(shot => {
-    const { weight: duration, to } = shot
+    const { weight: duration, to, easeOut = 0 } = shot
+    if (!(easeOut >= 0 && easeOut <= 1)) throw RangeError('Invalid shot easing')
     if (!Number.isFinite(duration) || duration <= 0 || !Number.isFinite(to) || to < from)
       throw RangeError('Invalid shot')
     weight += duration
@@ -24,7 +25,8 @@ export function timeline(shots: Shot[], seconds: number, origin = 0) {
     within(film, seconds)
     const shot = intervals.find(s => film < s.end || (ending && film === s.end)) ?? intervals.at(-1)!
     const progress = (film - shot.start) / (shot.end - shot.start)
-    const minutes = engine.source_time(shot.from, shot.to, progress)
+    const elapsed = progress + (shot.easeOut ?? 0) * progress * (1 - progress)
+    const minutes = engine.source_time(shot.from, shot.to, elapsed)
     return { film, minutes, shot, progress }
   }
   function seek(minutes: number, cursor?: number) {
@@ -33,8 +35,13 @@ export function timeline(shots: Shot[], seconds: number, origin = 0) {
     if (minutes === horizon) return seconds
     for (const shot of intervals) {
       if (minutes === shot.from) return shot.start
-      if (minutes < shot.to)
-        return shot.start + (minutes - shot.from) / (shot.to - shot.from) * (shot.end - shot.start)
+      if (minutes < shot.to) {
+        const elapsed = (minutes - shot.from) / (shot.to - shot.from)
+        const k = shot.easeOut ?? 0
+        // Invert the shot easing without losing precision near the first frame.
+        const progress = k ? 2 * elapsed / (1 + k + Math.sqrt((1 + k) ** 2 - 4 * k * elapsed)) : elapsed
+        return shot.start + progress * (shot.end - shot.start)
+      }
     }
     throw RangeError('Outside timeline')
   }

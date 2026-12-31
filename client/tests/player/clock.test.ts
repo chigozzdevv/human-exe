@@ -8,6 +8,19 @@ const coffee = directed('coffee')
 
 const create = (settings: { focus?: string, minutes?: number } = {}) => session(coffee, planFor({ event: coffee.id, ...settings }, 'female'))
 
+test('easing preserves scene boundaries and seeking in both directions',()=>{
+  const cut=timeline([{id:'transit',chapter:'gut',to:8,weight:1,easeOut:.8}],14,1)
+  assert.equal(cut.frame(0).minutes,1)
+  assert.equal(cut.frame(14).minutes,8)
+  assert.ok(cut.frame(7).minutes>4.5)
+  for(const film of [.001,3,9,13.999,7,.1]){
+    assert.ok(Math.abs(cut.seek(cut.frame(film).minutes)-film)<1e-8)
+  }
+  for(const easeOut of [-1,1.1,NaN]){
+    assert.throws(()=>timeline([{id:'x',chapter:'gut',to:1,weight:1,easeOut}],1),/easing/)
+  }
+})
+
 test('reference edit pins source anchors, including two hold shots', () => {
   const fresh=create()
   const saved=fresh.snapshot()

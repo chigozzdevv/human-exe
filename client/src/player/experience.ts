@@ -145,7 +145,7 @@ export interface Tour extends TourSpec {
   clearance?:TourEdit
   archive?: Tour['stages']
   stages: { view: string, until: number | 'arrival' | 'peak' | 'returnStart' | 'returnEnd' | 'finish' | 'end',
-    weight: number, chapter?: string, extended?: boolean }[]
+    weight: number, chapter?: string, extended?: boolean, easeOut?: number }[]
   returnMinutes: number
   closingMinutes: number
 }

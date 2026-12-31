@@ -804,6 +804,7 @@
     {
       "view": "gut",
       "until": 8,
+      "easeOut": 0.8,
       "weight": 3.5
     },
     {

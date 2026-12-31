@@ -22,6 +22,7 @@ export interface Shot {
   chapter: string
   to: number
   weight: number
+  easeOut?: number
 }
 export interface Pose {
   atomic?:boolean
