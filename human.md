@@ -15,13 +15,11 @@ Human.exe is an interactive model of the human body. Choose a reference body and
 
 ## 1. Follow an event
 
-> I just had my morning coffee. Show me the next eight hours in 90 seconds. Slow down when the caffeine reaches my brain.
-
-1. Select **Female** or **Male**. This sets the geometry and landmarks. You can switch bodies without losing the prompt.
-2. Send the prompt. The player selects the coffee protocol and maps eight hours of model time onto 90 seconds of playback.
-3. Follow the drink into the stomach. As caffeine enters the portal circulation, the camera follows its route to the liver, heart and brain.
-4. Pause at the brain. Open **Human.exe → Ask about this moment** and ask “Where is the caffeine now?” The model accounts for caffeine in multiple regions even while you inspect one receptor.
-5. Ask to replay a stage, then say “Go back” to restore the previous time and view. Open **Measurements** to compare the picture with the numerical record.
+1. Select **Female** or **Male**. You can switch bodies without losing your prompt.
+2. Describe one [supported event](#events). You can specify the playback duration and where to slow down. If the event has several preparations, choose one to start the run.
+3. Drag to rotate, scroll to pan and pinch to zoom. Open **Human.exe → Measurements** to see the values at the current time.
+4. Pause and choose **Human.exe → Ask about this moment**. Ask what changed, inspect a molecule or replay a stage at half speed.
+5. After a close-up or replay, ask “Go back” to restore the previous time, camera and playback speed.
 
 **What changes when you switch bodies?** The routes and organ shapes follow the selected reference. The study population and physiological parameters come from the chosen protocol. Selecting a body does not determine weight, clearance, health or hormone levels.
 
@@ -113,7 +111,6 @@ Click a red underline to choose a [supported replacement](client/src/assistant/c
 | Example | Expected outcome |
 |---|---|
 | “Coffee” | Begin the fixed oral caffeine example at the first sip. |
-| “Show me what happens inside the human body after drinking coffee. Compress the next eight hours into 30 seconds, but slow down when we reach the brain.” | Keep the chosen body, select 480 model minutes and devote more viewing time to the brain. |
 | “Exercise in 30s, focus on the working muscle” | Spend more of the 30 seconds on the muscle response. |
 | “Follow paracetamol from the stomach to the kidneys at half speed” | Start in the stomach and stop on arrival at the kidneys. |
 | “Follow alcohol in 24 seconds, slow down when it reaches the brain” | Extend the brain view within the 24-second run. |
@@ -122,7 +119,7 @@ Click a red underline to choose a [supported replacement](client/src/assistant/c
 | “Brain” | Focus on the structure without inventing an event. |
 | “Coffee and exercise”, “coffee IV” or “two cups of coffee” | Keep the request editable. The combination, route or amount exceeds the supported input. |
 
-The directed caffeine experience accepts a horizon of 60–1,440 whole minutes and a film duration of 10–120 whole seconds. A request for “Coffee” alone defaults to eight hours in 30 seconds. The opening prompt requests 90 seconds and a brain focus. A focus can allocate extra time to the gut, blood, brain, cell, receptor or liver. A recording keeps its own time origin and range. Choosing another signal in the same run preserves the timestamp. Changing preparation selects a different run.
+The caffeine model accepts 60–1,440 whole minutes of model time and 10–120 whole seconds of playback. A request for “Coffee” alone defaults to eight hours in 30 seconds. The [timing example](#timing-the-coffee-journey) shows how a longer playback duration changes the camera sequence. A recording keeps its own time origin and range. Choosing another signal in the same run preserves the timestamp. Changing preparation selects a different run.
 
 A [focus request](client/src/player/events.ts) redistributes screen time across the views available for the selected body and preparation. “Slow down at the molecular level” works across the catalog. A named destination must be on that route. For a request with both a duration and a pair of locations, the duration applies to the full run and the selected passage plays within it. The [replay ranges](client/src/player/replay.ts) move with the edit so each view still opens at its original source time.
 
@@ -3202,7 +3199,7 @@ The [copyright notice](LICENSE) reserves the rights to original Human.exe code, 
 | Nicotine | [Kovar study](https://doi.org/10.1007/s40262-020-00880-4) and [versioned project](https://github.com/Open-Systems-Pharmacology/Nicotine-Cotinine-Model/tree/36ed2f4e3e207cf401680c77691b485c69fbe206) with run-specific normalization. |
 | Typography | Manrope and IBM Plex Mono distributions and their [SIL Open Font License](https://openfontlicense.org/open-font-license-official-text/). |
 
-[Return to the guide](#humanexe) · [All events](#events) · [Project structure](readme.md#project-structure)
+[Return to the guide](#humanexe) · [All events](#events) · [Project structure](#architecture)
 
 <a id="studio"></a>
 

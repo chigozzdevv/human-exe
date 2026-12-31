@@ -1,41 +1,34 @@
 # Human.exe
 
-Human.exe is an interactive 3D model of the human body. Explore how it responds to medicines, food, exercise and changes in the environment, from the whole body down to a single molecule.
+Human.exe combines computational physiology, pharmacology and 3D anatomy in a virtual human you can explore down to a single molecule.
 
-[Open Human.exe](https://humanexe.web.app/) · [All 117 events](human.md#events) · [How it works](human.md#architecture) · [Research and credits](human.md#credits)
+[Open Human.exe](https://humanexe.web.app/) · [Explore all 117 events](human.md#events) · [How it works](human.md#architecture)
 
 ## Try it
 
-Choose the female or male reference body and send the opening prompt.
+Choose a female or male model and describe what you want to see in plain English. Compress hours into seconds, slow down at an organ or pause to ask what changed. The camera, narration and measurements follow the same timeline.
 
-> I just had my morning coffee. Show me the next eight hours in 90 seconds. Slow down when the caffeine reaches my brain.
-
-Follow caffeine from the intestine into the bloodstream. Zoom in to see how it fits into an adenosine receptor in the brain, then return to the whole body to see how much remains after eight hours.
-
-Drag to rotate, scroll to pan and pinch to zoom. Pause and open **Human.exe → Ask about this moment**. Try “Where is the caffeine now?” or “Show me the closest atoms” at a binding site. Open **Measurements** for the values behind the scene.
-
-| Explore | What to look for |
+| Start with | What you can explore |
 | --- | --- |
-| [Paracetamol](human.md#event-paracetamol) | Choose the fed or fasted run and follow the change in plasma concentration. |
-| [Exercise](human.md#event-exercise) | Watch the heart and lungs respond to exertion and recovery. |
-| [Rice](human.md#event-rice) | Compare the modelled nutrient transfer for cooked white and brown rice. |
-| [Altitude](human.md#event-altitude) | Follow changes in breathing, heart rate and oxygen saturation. |
+| [Losartan](human.md#event-losartan) | Watch the liver convert losartan into its active metabolite. Inspect where losartan binds to its receptor and track blood pressure over eight simulated hours. |
+| [Salbutamol inhaler](human.md#event-salbutamol) | Follow the aerosol into the airways. Zoom in on a β₂ receptor, then return to the lungs to see how airway resistance changes. |
+| [Exercise and recovery](human.md#event-exercise) | Trace oxygen from the lungs to working muscle. Inspect oxygen bound to haemoglobin and watch heart rate and breathing recover. |
 
-## What the model shows
+The library covers **68 medicines** alongside foods, drinks, supplements, physical activities and environmental exposures. Every event supports molecular exploration on both bodies.
 
-Human.exe combines 3D anatomy with physiological calculations, recorded simulations and published observations. The library covers **117 events across 10 categories**, including 68 medicines, with 146 runs across the available preparations and conditions.
+## Science and sources
 
-Both bodies support molecular exploration. The selected body determines the anatomy. The protocol supplies the data. A receptor close-up can show where a molecule binds without telling us how many receptors are occupied.
+Each event identifies its sources and distinguishes calculations, recorded simulations and published observations. Some microscopic views are illustrative. Human.exe is for education and cannot predict an individual’s response to treatment.
 
-This is an educational model. It cannot predict your response to a medicine, recommend a dose or diagnose a condition. See [what the evidence supports](human.md#validation).
+The project draws on the [Physiome Model Repository](https://models.physiomeproject.org/), [Human Reference Atlas](https://humanatlas.io/), [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html), [Harvard and Google H01](https://h01-release.storage.googleapis.com/landing.html), [Pulse](https://pulse.kitware.com/) and the [Protein Data Bank](https://www.rcsb.org/).
+
+[Methods and limitations](human.md#validation) · [Full credits and source terms](human.md#credits)
 
 ## Run locally
 
-Install Node.js 22.13 or later, npm and [rustup](https://rustup.rs/). The [toolchain file](rust-toolchain.toml) selects Rust 1.93.0 and the WebAssembly target. The repository includes the prepared models and data.
+Install Node.js 22.13 or later, npm and [rustup](https://rustup.rs/). The repository includes the prepared anatomy, datasets and [Rust toolchain configuration](rust-toolchain.toml).
 
-For prompt input and generated narration, set `BOUNDLESS_API_KEY` in a `.env` file at the repository root. Add `DEEPGRAM_API_KEY` for spoken narration. Keep both keys on the server. Building the app and checking the catalogue require neither key.
-
-Start in the repository root.
+To start simulations from a prompt, set `BOUNDLESS_API_KEY` in a `.env` file at the repository root. Add `DEEPGRAM_API_KEY` for voice narration. Both keys stay on the server.
 
 ```sh
 cd client
@@ -44,45 +37,26 @@ npm run build
 npm run serve
 ```
 
-Open [http://127.0.0.1:8787](http://127.0.0.1:8787). For live client updates, start the server with `HUMAN_APP_ORIGIN=http://127.0.0.1:5173 npm run serve` and run `npm run dev` in a second terminal in `client/`.
+Open [http://127.0.0.1:8787](http://127.0.0.1:8787).
 
-## Project structure
+<details>
+<summary>Development and testing</summary>
 
-| Directory | Purpose |
+The [React client](client/) uses TypeScript, Zustand, Tailwind CSS and Three.js. The [Rust engine](engine/) runs in the browser through WebAssembly. [Axum](server/) serves the app and handles prompts, narration and optional session sync.
+
+For live updates, start the server with `HUMAN_APP_ORIGIN=http://127.0.0.1:5173 npm run serve` and run `npm run dev` in a second terminal. Run both commands from `client/`.
+
+| Command in `client/` | Checks |
 | --- | --- |
-| [client/](client/) | React, TypeScript, Zustand, Tailwind CSS and Three.js for interaction and playback. Vite builds the web app. |
-| [engine/](engine/) | Rust calculations compiled to WebAssembly for the browser. |
-| [data/](data/) | Event definitions, parameters, recordings, transport data and sources. |
-| [server/](server/) | Axum service for the app, prompt interpretation, narration and optional session sync. |
-| [studio/](studio/) | Blender scenes, anatomical models, motion recordings and exports. |
-| [tools/](tools/) | Rust tools for rebuilding models and checking results against their sources. |
-| [deploy/](deploy/) | Docker and Caddy configuration. |
+| `npm run catalog` | Event definitions, molecular references and the published catalogue |
+| `npm test` | Production build, TypeScript, playback, calculations and rendering |
+| `npm run verify` | Rust tests, source records, geometry and animation |
+| `npm run check` | Full suite, including anatomy and sync. Requires `mongod` on PATH or `MONGOD_BIN` set to its executable. |
 
-## Verification
+[Project structure](human.md#architecture) · [Add an event](human.md#rollout) · [Reproduce the models](human.md#reproduce) · [Hosting and data flow](human.md#hosting) · [Environment variables](.env.example)
 
-Run these commands from `client/`.
+</details>
 
-| Command | What it checks |
-| --- | --- |
-| `npm run catalog` | Event definitions, runs, molecular references and the published [event index](human.md#events). |
-| `npm test` | Production build, TypeScript, playback, calculations and rendering tests. |
-| `npm run verify` | Rust tests, source records, geometry and Three.js animation traces. |
-| `npm run check` | Full suite including anatomy and sync. Requires `mongod` on PATH or `MONGOD_BIN` set to its executable. |
+## Licence
 
-See [how to add an event](human.md#rollout) and [how to reproduce the models](human.md#reproduce).
-
-## Hosted configuration
-
-The server provides the geometry. The browser saves your place locally. MongoDB enables optional [device pairing](human.md#sessions). Cloudflare R2 can serve the geometry packs.
-
-Boundless receives the prompt, scene context and available actions. If voice is enabled, Deepgram receives the narration text. Avoid including personal medical information in prompts.
-
-See [environment variables](.env.example) and [hosting and data flow](human.md#hosting) for separate origins, provider limits and storage settings.
-
-## Credits and licence
-
-Human.exe draws on the [Physiome Model Repository](https://models.physiomeproject.org/), [Human Reference Atlas](https://humanatlas.io/), [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html), [Harvard and Google H01](https://h01-release.storage.googleapis.com/landing.html), [Pulse](https://pulse.kitware.com/) and the [Protein Data Bank](https://www.rcsb.org/).
-
-All rights reserved for the original Human.exe code, documentation and artwork. Third-party materials retain their own licences.
-
-[Full credits and source terms](human.md#credits) · [Copyright notice](LICENSE)
+[All rights reserved](LICENSE) for the original Human.exe code, documentation and artwork. Third-party materials retain [their own licences](human.md#credits), including [Apache 2.0 for Pulse](data/sources/pulse/license.txt).
