@@ -75,11 +75,14 @@ export type Intent = {
   species?: string
   signal?: string
 }
-export const issueKinds = ['event', 'selection', 'focus', 'target', 'chapter', 'view', 'rate', 'seconds', 'minutes', 'operation'] as const
+export const issueKinds = ['event', 'combination', 'selection', 'focus', 'target', 'chapter', 'view', 'rate', 'seconds', 'minutes', 'operation'] as const
 export type Issue = {
   text: string
   kind: typeof issueKinds[number]
   options: string[]
+  categories?: string[]
+  phrases?: string[]
+  editOnly?: boolean
   event?: string
   selection?: number
 }

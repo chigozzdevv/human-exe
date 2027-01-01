@@ -30,6 +30,8 @@ test('the model sees the full catalogue with names, aliases and supported routes
     for (const body of ['female', 'male'] as const) {
       const { events, routes } = catalog[body]
       assert.equal(events[id].name, e.name)
+      assert.equal(events[id].category, e.category)
+      assert.equal(events[id].subcategory, e.subcategory)
       assert.equal(events[id].route, e.route)
       for (const alias of e.aliases) assert.ok(alias === id || events[id].aliases.includes(alias), alias)
       assert.equal(events[id].runs.length, e.tracks.length)

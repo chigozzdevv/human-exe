@@ -3,9 +3,9 @@ use super::*;
 pub(super) fn provider() -> Provider {
     let atlas = json!({
         "events":{
-            "drink":{"name":"Drink","route":"oral","minutes":480,"aliases":["beverage"],
+            "drink":{"name":"Drink","category":"Drinks","route":"oral","minutes":480,"aliases":["beverage"],
                 "runs":[{"path":0,"signals":{"a":"Blood","b":"Tissue"}}]},
-            "walk":{"name":"Walk","route":"activity","aliases":[],"runs":[
+            "walk":{"name":"Walk","category":"Activities","route":"activity","aliases":[],"runs":[
                 {"path":1,"name":"Slow","signals":{"a":"Pace"}},
                 {"path":2,"name":"Brisk","signals":{"v":"Velocity"}}]}
         },
@@ -162,10 +162,10 @@ fn playback_is_bound_to_disclosed_ids_and_parameters() {
 fn corrections_keep_only_exact_non_overlapping_text_and_valid_options() {
     let p = provider();
     let r = request("☕ Tea in 3 seconds, then Tea");
-    let first = json!({"text":"Tea","kind":"event","options":["walk","walk","missing","drink"]});
+    let first = json!({"text":"Tea","kind":"event","categories":["Drinks"],"options":["walk","drink","missing","drink"]});
     let input = json!({"op":"correct","issues":[first,first]});
     let output = decoded(&p, &r, &input).unwrap();
-    assert_eq!(output["issues"][0]["options"], json!(["walk", "drink"]));
+    assert_eq!(output["issues"][0]["options"], json!(["drink"]));
     assert_eq!(output["issues"][1]["text"], "Tea");
     for issues in [
         json!([]),
@@ -187,9 +187,54 @@ fn corrections_keep_only_exact_non_overlapping_text_and_valid_options() {
 }
 
 #[test]
+fn corrections_require_real_categories_and_keep_settings_independent() {
+    let p = provider();
+    let r = request("Tea in five seconds");
+    for categories in [json!(["Drinks"]), json!(["missing"]), json!([])] {
+        let input = json!({"op":"correct","issues":[
+            {"text":"Tea","kind":"event","categories":categories,"options":["walk","drink"]},
+            {"text":"five seconds","kind":"seconds","options":[]}
+        ]});
+        let result = decoded(&p, &r, &input).unwrap();
+        let expected = if categories == json!(["Drinks"]) {
+            json!(["drink"])
+        } else {
+            json!([])
+        };
+        assert_eq!(result["issues"][0]["options"], expected);
+        assert_eq!(result["issues"][1]["kind"], "seconds");
+    }
+}
+
+#[test]
+fn combination_choices_keep_only_the_requested_phrases() {
+    let p = provider();
+    let r = request("What if I walk and have a drink?");
+    let mut input = json!({"op":"correct","issues":[{
+        "kind":"combination","text":"walk and have a drink",
+        "options":["walk","unknown","drink"],"phrases":["walk","other","have a drink"]
+    }]});
+    let result = decoded(&p, &r, &input).unwrap();
+    assert_eq!(result["issues"][0]["options"], json!(["walk", "drink"]));
+    assert_eq!(
+        result["issues"][0]["phrases"],
+        json!(["walk", "have a drink"])
+    );
+    input["issues"][0]["phrases"][0] = json!("unquoted content");
+    assert!(decoded(&p, &r, &input).is_none());
+}
+
+#[test]
 fn corrections_are_scoped_to_the_invalid_setting_or_quoted_chapter() {
     let p = provider();
     let req = request("Walk for two days");
+    let missing = decoded(
+        &p,
+        &req,
+        &json!({"op":"start","event":"walk","minutes":2880}),
+    )
+    .unwrap();
+    assert_eq!(missing["issues"][0]["editOnly"], true);
     let output = decoded(
         &p,
         &req,
@@ -217,6 +262,26 @@ fn corrections_are_scoped_to_the_invalid_setting_or_quoted_chapter() {
         )
         .is_none()
     );
+}
+
+#[test]
+fn passage_uses_only_explainable_pairs() {
+    let p = provider();
+    let mut r = playing();
+    r.scene.as_mut().unwrap().operations.push("passage".into());
+    r.scene
+        .as_mut()
+        .unwrap()
+        .passages
+        .insert("brain".into(), vec!["blood".into()]);
+    let good = json!({"op":"passage","target":"brain","from":"blood"});
+    assert_eq!(decoded(&p, &r, &good).unwrap()["intent"], good);
+    for input in [
+        json!({"op":"passage","target":"blood"}),
+        json!({"op":"passage","target":"brain","from":"binding"}),
+    ] {
+        assert!(decoded(&p, &r, &input).is_none());
+    }
 }
 
 #[test]

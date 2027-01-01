@@ -3,6 +3,7 @@ use super::{
     catalog::{Atlas, GLOBAL, Scene},
 };
 use serde_json::{Value, json};
+use std::collections::BTreeSet;
 
 pub(super) fn tool(request: &Request, atlas: &Atlas) -> Value {
     let adjustable = atlas
@@ -23,11 +24,14 @@ pub(super) fn tool(request: &Request, atlas: &Atlas) -> Value {
     }
     commands.push("correct");
     let label = json!({"type":"string","maxLength":128});
+    let categories: BTreeSet<_> = atlas.events.values().map(|e| &e.category).collect();
     let quotes = json!({"type":"object","properties":{"event":label,"selection":label,"seconds":label,"minutes":label,"focus":label,"target":label,"from":label,"rate":label},"additionalProperties":false});
     let issues = json!({"type":"array","minItems":1,"maxItems":5,"items":{
         "type":"object","additionalProperties":false,"required":["text","kind","options"],
         "properties":{"text":{"type":"string","description":"Exact unsupported substring of the original prompt, with original spelling."},
-        "kind":{"type":"string","enum":["event","selection","focus","target","chapter","view","rate","seconds","minutes","operation"]},
+        "kind":{"type":"string","enum":["event","combination","selection","focus","target","chapter","view","rate","seconds","minutes","operation"]},
+        "categories":{"type":"array","maxItems":5,"items":{"type":"string","enum":categories},"description":"For event issues only. Categories of the requested items."},
+        "phrases":{"type":"array","maxItems":6,"items":label,"description":"Only for a combination. One exact excerpt of text for each supported option."},
         "event":label,"selection":{"type":"integer","minimum":0},
         "options":{"type":"array","maxItems":6,"items":label}}
     }});
@@ -73,7 +77,18 @@ fn correction(input: &Value, request: &Request, atlas: &Atlas) -> Option<Value> 
     let mut result = vec![];
     let mut marked = vec![];
     for issue in issues {
-        if !fields(issue, &["text", "kind", "event", "selection", "options"]) {
+        if !fields(
+            issue,
+            &[
+                "text",
+                "kind",
+                "event",
+                "selection",
+                "options",
+                "categories",
+                "phrases",
+            ],
+        ) {
             return None;
         }
         let text = issue["text"].as_str()?;
@@ -106,9 +121,22 @@ fn correction(input: &Value, request: &Request, atlas: &Atlas) -> Option<Value> 
         if options.len() > 6 {
             return None;
         }
+        let mut categories = BTreeSet::new();
+        if let Some(values) = issue.get("categories").filter(|v| !v.is_null()) {
+            if values.as_array()?.len() > 5 {
+                return None;
+            }
+            for value in values.as_array()? {
+                let name = value.as_str()?;
+                if atlas.events.values().any(|e| e.category == name) {
+                    categories.insert(name);
+                }
+            }
+        }
         if !matches!(
             kind,
             "event"
+                | "combination"
                 | "selection"
                 | "target"
                 | "chapter"
@@ -122,9 +150,27 @@ fn correction(input: &Value, request: &Request, atlas: &Atlas) -> Option<Value> 
             return None;
         }
         let mut validated = vec![];
-        for key in options.iter().filter_map(Value::as_str) {
+        let mut phrases = vec![];
+        for (i, option) in options.iter().enumerate() {
+            let key = option.as_str()?;
+            if validated.contains(&key) {
+                continue;
+            }
             let valid = match kind {
-                "event" => atlas.events.contains_key(key),
+                "event" => atlas.events.get(key).is_some_and(|entry| {
+                    validated.len() < 3 && categories.contains(entry.category.as_str())
+                }),
+                "combination" => {
+                    if !atlas.events.contains_key(key) {
+                        continue;
+                    }
+                    let phrase = issue["phrases"][i].as_str()?.trim();
+                    if phrase.is_empty() || phrase == text || !text.contains(phrase) {
+                        return None;
+                    }
+                    phrases.push(phrase);
+                    true
+                }
                 "selection" => {
                     event.is_some_and(|e| key.parse::<usize>().is_ok_and(|n| n < e.runs.len()))
                 }
@@ -145,11 +191,16 @@ fn correction(input: &Value, request: &Request, atlas: &Atlas) -> Option<Value> 
                 }
                 _ => false,
             };
-            if valid && !validated.contains(&key) {
+            if valid {
                 validated.push(key);
             }
         }
         let mut item = json!({"text":text,"kind":kind,"options":validated});
+        if kind == "combination" {
+            item["phrases"] = json!(phrases);
+        } else if kind == "event" {
+            item["categories"] = json!(categories);
+        }
         if path.is_some() {
             item["event"] = json!(id);
             if let Some(selection) = selection {
@@ -229,7 +280,15 @@ fn playback(op: &str, input: &Value, s: &Scene) -> bool {
                 && signal
         }
         "largest" => only(&["species"]) && species,
-        "passage" => only(&["target", "from"]) && !optional && travel(input, &s.chapters),
+        "passage" => {
+            only(&["target", "from"])
+                && s.passages.get(target).is_some_and(|origins| {
+                    input.get("from").is_none()
+                        || input["from"]
+                            .as_str()
+                            .is_some_and(|from| origins.iter().any(|id| id == from))
+                })
+        }
         _ => only(&[]),
     }
 }
@@ -243,11 +302,11 @@ fn invalid_fields(
     let mut issues = Vec::new();
     let event = input["event"].as_str().and_then(|k| atlas.events.get(k));
     let mut mark = |field: &str, kind: &str| {
-        let text = quotes[field]
+        let excerpt = quotes[field]
             .as_str()
             .or_else(|| input[field].as_str())
-            .filter(|s| !s.trim().is_empty() && request.prompt.contains(s))
-            .unwrap_or(&request.prompt);
+            .filter(|s| !s.trim().is_empty() && request.prompt.contains(s));
+        let text = excerpt.unwrap_or(&request.prompt);
         if issues.iter().any(|item: &Value| {
             item["text"]
                 .as_str()
@@ -256,9 +315,15 @@ fn invalid_fields(
             return;
         }
         let mut item = json!({"text":text,"kind":kind,"options":[]});
+        if excerpt.is_none() {
+            item["editOnly"] = json!(true);
+        }
         if event.is_some() {
             item["event"] = input["event"].clone();
-            if kind != "selection" && input["selection"].is_u64() {
+            if kind != "selection"
+                && index(&input["selection"])
+                    .is_some_and(|i| event.is_some_and(|e| i < e.runs.len()))
+            {
                 item["selection"] = input["selection"].clone();
             }
         }

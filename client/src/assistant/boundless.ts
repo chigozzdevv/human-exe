@@ -16,13 +16,17 @@ export async function direct(prompt: string, body: Body, view: string, player: P
   })
   if (response.status === 429) throw Error('Chat is busy. Try again in a moment.')
   if (response.status === 422) throw Error('I couldn’t resolve that request. Try rephrasing it.')
-  if (!response.ok) throw Error('Chat is unavailable. Your message is still here.')
+  if (!response.ok) throw Error('Chat is unavailable. Try sending your message again.')
   const decision: Decision = await response.json()
   if (decision?.issues && !decision.intent) {
     const { issues } = decision
     if (Array.isArray(issues) && issues.length > 0 && issues.length <= 5 && issues.every(issue =>
       issue && issueKinds.includes(issue.kind) && typeof issue.text === 'string' &&
       Array.isArray(issue.options) && issue.options.length <= 6 && issue.options.every(v => typeof v === 'string') &&
+      (issue.categories === undefined || Array.isArray(issue.categories) && issue.categories.length <= 5 &&
+        issue.categories.every(v => typeof v === 'string')) &&
+      (issue.kind !== 'combination' || Array.isArray(issue.phrases) && issue.phrases.length === issue.options.length &&
+        issue.phrases.every(v => typeof v === 'string' && v.trim() && v !== issue.text && issue.text.includes(v))) &&
       (issue.event === undefined || catalog.has(issue.event)) &&
       (issue.selection === undefined || Number.isInteger(issue.selection) && (issue.event || scene?.event))
     ) && marks(prompt, issues).length === issues.length) {

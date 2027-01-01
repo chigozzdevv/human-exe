@@ -38,7 +38,7 @@ function set(id: InputId, value: number | string, action = 'input') {
   el(id).value = String(value)
   el(id).dispatchEvent(new Event(action, { bubbles: true }))
 }
-let pending: Decision | undefined
+let pending: Decision | 'unavailable' | undefined
 const eventFiles = new Set(eventIds.flatMap(id => (datasets.groups as Record<string, string[]>)['event-' + id]))
 const requested = new Set<string>()
 const anatomy = new Set<string>()
@@ -66,12 +66,13 @@ window.fetch = async (input, init) => {
   assert(prompt === el('prompt').value, 'Prompt changed before dispatch')
   const reply = pending
   pending = undefined
+  if (reply === 'unavailable') return new Response(null, { status: 503 })
   if (reply.intent?.op === 'bound' && !scene?.operations.includes('bound')) {
     return Response.json({issues:[{text:prompt, kind:'operation', options:['molecular']}]})
   }
   return Response.json(reply)
 }
-async function submit(decision: Decision) {
+async function submit(decision: Decision | 'unavailable') {
   assert(!pending && !el('run').disabled, 'Request unavailable')
   pending = decision
   el('run').click()
@@ -95,19 +96,76 @@ async function preparation(event: string, selection: number) {
   await next()
 }
 async function correction() {
+  const choices = () => [...document.querySelectorAll<HTMLButtonElement>('.prompt-options [role=option]')]
+  const issue = () => document.querySelector('.prompt-issue')?.textContent ?? ''
+  const press = async (key: string) => {
+    el('prompt').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+    await next()
+  }
+  set('prompt','Show me pizza in 5 seconds')
+  await next()
+  await submit('unavailable')
+  assert(el('prompt').value === 'Show me pizza in 5 seconds' && !el('run').disabled, 'A failed request must leave the draft ready to resend')
+  await submit({issues:[
+    {text:'pizza', kind:'event', categories:['Foods and meals'], options:['pasta','water','bread','standard-meal']},
+    {text:'5 seconds', kind:'seconds', options:[]},
+  ]})
+  assert(issue().includes('Pizza isn’t supported yet. Replace with 👇') && issue().includes('1 of 2'), 'Inline corrections should open on submit')
+  assert(choices().map(el => el.textContent).join(',') === 'Pasta,Bread,Standard meal', 'Only related events should appear')
+  const panel = document.querySelector('.prompt-review')!.getBoundingClientRect()
+  assert(panel.left >= 0 && panel.right <= innerWidth && panel.bottom <= innerHeight, 'Suggestions must fit the screen')
+  choices()[0].click()
+  await next()
+  assert(issue().includes('2 of 2') && el('prompt').value === 'Show me Pasta in 5 seconds', 'Continue to the next issue')
+  assert(el('run').disabled && choices().length === 6, 'Show playback durations')
+  choices().find(el => el.textContent === '30s')!.click()
+  await next()
+  assert(!el('run').disabled && el('prompt').value === 'Show me Pasta in 30 seconds', 'Ready for review before sending')
+  document.querySelector<HTMLButtonElement>('.prompt-tools button')!.click()
+  await next()
+  assert(el('run').disabled && issue().includes('2 of 2'), 'Undo should reopen the issue')
+  await press('Escape')
+  assert(!issue() && el('prompt').value === 'Show me Pasta in 5 seconds', 'Close suggestions without losing the draft')
+  document.querySelector<HTMLButtonElement>('.prompt-tools button:last-child')!.click()
+  await next()
+  assert(issue().includes('2 of 2'), 'Review should reopen the issue')
+  set('prompt','What happens if I drink coffee and take paracetamol together?')
+  await next()
+  await submit({issues:[{text:'drink coffee and take paracetamol together',kind:'combination',
+    options:['coffee','paracetamol'], phrases:['drink coffee','take paracetamol']}]})
+  choices()[1].click()
+  await next()
+  assert(el('prompt').value === 'What happens if I take paracetamol?', 'Preserve the verb when choosing one event')
+  set('prompt','Show me something unknown')
+  await next()
+  await submit({issues:[{text:'something unknown',kind:'event',categories:[],options:[]}]})
+  assert(!choices().length && issue().includes('Edit the underlined text.'), 'Do not dump the catalogue')
   set('prompt','Show me kombucha in 30 seconds')
   await next()
-  await submit({issues:[{text:'kombucha', kind:'event', options:['coffee','water']}]})
+  await submit({issues:[{text:'kombucha', kind:'event', categories:['Drinks'], options:['coffee','water']}]})
   assert(document.querySelector('.prompt-ink mark')?.textContent === 'kombucha', 'Missing underline')
   assert(el('run').disabled, 'An unresolved issue must not start a simulation')
-  el('prompt').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}))
-  await next()
-  const choices = document.querySelectorAll<HTMLElement>('.prompt-options [role=option]')
-  assert(choices.length === 2, 'Unrelated correction options')
-  choices[0].click()
-  await next()
+  assert(choices().length === 2, 'Unrelated correction options')
+  await press('ArrowDown')
+  await press('Enter')
   assert(el('prompt').value === 'Show me Coffee in 30 seconds', 'The correction changed the rest of the prompt')
   assert(!document.querySelector('.prompt-options, .prompt-ink, #seek'), 'Correction should leave the draft editable')
+}
+async function checkAtlasActions() {
+  const movements: string[] = []
+  const collect = (e: Event) => movements.push((e as CustomEvent<string>).detail)
+  window.addEventListener('atlas-camera', collect, true)
+  const actions: Intent[] = [{op:'anatomy', target:'heart'}, {op:'identify'}, {op:'closer'}, {op:'wider'}, {op:'back'}, {op:'reset'}]
+  for (const intent of actions) {
+    set('prompt', intent.op)
+    await next()
+    await submit({intent})
+    assert(!el('prompt').value, 'Rejected atlas action ' + intent.op)
+    if (intent.op === 'identify') assert(document.querySelector('#describe .response')?.textContent, 'Missing structure name')
+    await ready()
+  }
+  window.removeEventListener('atlas-camera', collect, true)
+  assert(movements.join(',') === 'in,out,reset', 'Incorrect camera actions ' + movements.join(','))
 }
 function summarize(values: number[]) {
   values.sort((a, b) => a - b)
@@ -144,6 +202,12 @@ async function checkPlaybackChat() {
   await menuAction('Ask about this moment')
   assert(document.activeElement === el('prompt') && !dock.querySelector('#transport'), 'Chat replaces playback')
   assert(dock.contains(el('play')), 'Playback is available inside chat')
+  set('prompt','Play at 5x')
+  await next()
+  await submit({issues:[{kind:'rate',text:'5x',options:[]}]})
+  assert(dock.querySelectorAll('.prompt-options button').length === 3, 'Offer valid speeds in playback')
+  set('prompt','')
+  await next()
   dock.querySelector<HTMLButtonElement>('#close-chat')!.click()
   await next()
   assert(el('seek').value === position && dock.contains(el('transport')), 'Chat preserves playback position')
@@ -489,6 +553,7 @@ async function verify() {
   await wait(360)
   assert(!document.querySelector('#choose .load, #seek'),'Prompt preparation started playback')
   assert(requested.size === 0, 'Drafting and correcting a prompt fetched a simulation')
+  if (gpu) await checkAtlasActions()
   await play('Coffee', 'coffee', 30, !gpu)
   if (gpu) assert(![...anatomy].some(id => id.startsWith('layers-')), 'Unrelated muscle surfaces downloaded during coffee')
   const coffee = datasets.groups['event-coffee']

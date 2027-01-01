@@ -10,7 +10,7 @@ function Questions() {
   const asking = useHuman(s => s.asking === 'details' && s.mode === 'readings' && (s.details || !cinematic(s)))
   const view = useHuman(s => s.frame?.view ?? '')
   const [detail, select] = useState(view)
-  const { input, prompt, spans, change, submit, loading, answer, entry, selection, choose } = useChat(asking)
+  const { input, prompt, spans, corrections, change, submit, loading, answer, entry, selection, choose } = useChat(asking)
   useEffect(() => { select(view) }, [view])
   useEffect(() => {
     if (asking) input.current?.focus({ preventScroll: true })
@@ -46,7 +46,7 @@ function Questions() {
         {entry.tracks.map((t, i) => <option key={i} value={i}>{t.title}</option>)}
       </select>}
       <form id="ask" className="row" onSubmit={e => { e.preventDefault(); void submit() }}>
-        <MarkedInput id="question" input={input} value={asking ? prompt : ''} spans={spans}
+        <MarkedInput id="question" input={input} value={asking ? prompt : ''} spans={spans} corrections={corrections}
           change={change} submit={submit} label="Ask about this moment" placeholder="Ask about this moment…" />
         <button disabled={!prompt.trim() || loading || !!spans.length} title="Send to Boundless with the current scene">{loading ? 'Asking…' : 'Ask'}</button>
       </form>

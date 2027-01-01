@@ -6,6 +6,7 @@ import type { Operation } from './intent.ts'
 import { tissues } from './location.ts'
 import { showsRedCells } from './orientation.ts'
 import { selectedPose } from './solution.ts'
+import { passages } from './routes.ts'
 
 export function viewLabels(event: Experience, body: Body) {
   return guide(event, body)?.places ?? Object.fromEntries(Object.entries(event.views)
@@ -21,6 +22,7 @@ export function context(player: Player) {
   const { exposure, molecular, axis } = sample ?? {}
   const labels = viewLabels(event, body)
   const chapters = replayChapters(event, cut, body)
+  const routes = passages(player, chapters)
   const operations: Operation[] = ['position', 'explain', 'pause', 'resume', 'speed', 'seek', 'change', 'current', 'signal', 'source']
   const signals = Object.fromEntries(Object.entries(event.signals).map(([key, [name, unit]]) => [key, name + ' (' + unit + ')']))
   const samples = Object.fromEntries((player.sampler?.fields ?? []).map(f => [f.key, f.label + ' · ' + f.model.name]))
@@ -33,7 +35,7 @@ export function context(player: Player) {
     operations.push('next', 'advance', 'follow', 'location')
     if (!frame.chart) operations.push('markers', 'colors')
     if (showsRedCells(event, frame, sample)) operations.push('redCells')
-    if (event.journey?.route || event.depiction?.clips) operations.push('passage')
+    if (Object.keys(routes).length) operations.push('passage')
   }
   if (event.journey) {
     for (const [place, id] of Object.entries(event.journey.sites)) {
@@ -76,7 +78,7 @@ export function context(player: Player) {
   return {
     event: event.id, selection: event.selection ?? 0, time: frame.source, unit: run.track ? run.clock : 'minutes',
     start: run.start ?? 0, end: run.horizon, rate: frame.rate, signal, view: sceneAt(event, frame),
-    operations: [...new Set(operations)], labels, chapters, signals, samples, specimens, structures, details,
+    operations: [...new Set(operations)], labels, chapters, passages: routes, signals, samples, specimens, structures, details,
     tissues: event.journey ? [...Object.keys(signals), 'bladder'] : tissues, species,
   }
 }

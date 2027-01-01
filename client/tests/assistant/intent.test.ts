@@ -133,7 +133,7 @@ test('familiar commands never bypass the server, including on invalid replies or
 
 test('only exact unsupported fragments are underlined and each edit keeps the other marks aligned', () => {
   const prompt = '☕ Kombucha now, then Kombucha in 5 seconds.'
-  const issue: Issue = {text:'Kombucha',kind:'event',options:['coffee','fake','water','coffee']}
+  const issue: Issue = {text:'Kombucha',kind:'event',categories:['Drinks'],options:['coffee','fake','water','coffee']}
   const duration: Issue = {text:'5 seconds',kind:'seconds',options:[]}
   const spans = marks(prompt, [duration,issue,issue])
   assert.deepEqual(spans.map(s=>prompt.slice(s.start,s.end)), ['Kombucha','Kombucha','5 seconds'])
@@ -175,7 +175,29 @@ test('suggestions use the current preparation and body, including body-specific 
     assert.equal(available.includes('prostate'), body === 'male')
     assert.ok(!available.includes('fake'))
   }
-  assert.equal(suggestions({text:'unknown',kind:'event',options:[]},'male').length, 117)
+  assert.deepEqual(suggestions({text:'unknown',kind:'event',options:[]},'male'), [])
+})
+
+test('event suggestions keep the ranked category matches and never fall back to the catalogue', () => {
+  const issue: Issue = { text:'pizza', kind:'event', categories:['Foods and meals'],
+    options:['coffee','bread','paracetamol','bread','pasta','rice'] }
+  for (const body of ['female','male'] as const) {
+    assert.deepEqual(suggestions(issue, body).map(o=>o.key), ['bread','pasta','rice'])
+    assert.deepEqual(suggestions({...issue, categories:[]}, body), [])
+    assert.deepEqual(suggestions({...issue, options:['water','missing']}, body), [])
+  }
+})
+
+test('combination corrections use a single quoted action and preserve the timing request', () => {
+  const prompt = 'What happens if I drink coffee and take paracetamol together? Play it in 5 seconds.'
+  const issue: Issue = { text:'drink coffee and take paracetamol together',kind:'combination',
+    phrases:['drink coffee','take paracetamol'],options:['coffee','paracetamol'] }
+  const ranges = marks(prompt, [issue, {text:'5 seconds',kind:'seconds',options:[]}])
+  const choices = suggestions(issue, 'female')
+  assert.deepEqual(choices.map(c=>c.value),issue.phrases)
+  const edit = replaceMark(prompt, ranges, ranges[0], choices[1].value)
+  assert.equal(edit.value,'What happens if I take paracetamol? Play it in 5 seconds.')
+  assert.equal(edit.value.slice(edit.remaining[0].start,edit.remaining[0].end),'5 seconds')
 })
 
 test('action replacements come from the active scene and require no missing arguments', () => {
@@ -186,6 +208,7 @@ test('action replacements come from the active scene and require no missing argu
 
 test('fixed recordings only offer the recorded timeline for unsupported time ranges', () => {
   const issue: Issue = { text:'four days', kind:'minutes', options:[] }
+  assert.deepEqual(suggestions({ ...issue, editOnly:true }, 'female'), [])
   const choices = (event: string) => suggestions({ ...issue, event }, 'male').map(o=>o.value)
   assert.deepEqual(choices('ethanol'), ['the recorded duration'])
   assert.ok(choices('coffee').includes('8 hours'))

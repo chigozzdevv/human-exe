@@ -43,7 +43,7 @@ export function Prompt() {
   const bar = active && event && !chatting
   const faded = useIdlePlayback(bar && playing && !details && !preparing && !buffering)
   const home = useAtlas(overview)
-  const { input, prompt, spans, change, submit, loading, answer, respond, entry, selection, choose, ready } = useChat(active && !bar && !details)
+  const { input, prompt, spans, corrections, change, submit, loading, answer, respond, entry, selection, choose, ready } = useChat(active && !bar && !details)
   const hasText = !!prompt.trim()
   function closeChat() {
     change('')
@@ -77,7 +77,7 @@ export function Prompt() {
       </div>}
       <div className="prompt-field" aria-busy={loading}>
         {chatting && <PlaybackButton compact />}
-        <MarkedInput id="prompt" input={input} value={prompt} spans={spans} change={change} submit={submit}
+        <MarkedInput id="prompt" input={input} value={prompt} spans={spans} corrections={corrections} change={change} submit={submit}
           label={chatting ? 'Ask about this moment' : 'Describe an event or name a body part'}
           placeholder={opening ? 'Describe what you’d like to see…' : event ? 'Ask about this moment…' : home ? 'What happens if I drink coffee?' : 'Ask about this view…'} />
         {opening && <NarrationButton />}

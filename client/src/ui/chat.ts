@@ -4,7 +4,7 @@ import { execute, planFor, type Intent, type Operation } from '#assistant'
 import { direct } from '../assistant/boundless.ts'
 import { validate } from '../assistant/validate.ts'
 import { configure } from '../config.ts'
-import { marks, type Mark } from '../assistant/corrections.ts'
+import { marks, replaceMark, type Mark } from '../assistant/corrections.ts'
 import type { Player } from '#player'
 import { destination } from '../viewer/atlas/request.ts'
 import { cameraAction, retreat, selectSystem, useAtlas, view, visit } from '../viewer/atlas/state.ts'
@@ -13,6 +13,7 @@ import { identify } from './atlas.tsx'
 
 const recent = new WeakMap<Player, Operation[]>()
 const respond = (answer: string) => update({ answer })
+type Edit = { prompt: string, spans: Mark[], mark: Mark }
 
 function apply(intent: Intent) {
   const { body, mode, exploring } = state()
@@ -47,6 +48,7 @@ export function useChat(active: boolean) {
   const pending = useRef<AbortController | null>(null)
   const [loading, setLoading] = useState(false)
   const [spans, mark] = useState<Mark[]>([])
+  const [edits, remember] = useState<Edit[]>([])
   const answer = useHuman(s => active ? s.answer : '')
   const [confirmation, confirm] = useState<Intent>()
   const player = useHuman(s => s.player)
@@ -62,16 +64,37 @@ export function useChat(active: boolean) {
     pending.current = null
     setLoading(false)
   }
-  function change(value: string, remaining: Mark[] = []) {
+  function change(value: string, remaining: Mark[] = [], history: Edit[] = []) {
     cancel()
     respond('')
     mark(remaining)
+    remember(history)
     confirm(undefined)
     update({ prompt: value, preview: undefined })
+  }
+  function focusAt(pos: number) {
+    requestAnimationFrame(() => {
+      input.current?.focus({ preventScroll: true })
+      input.current?.setSelectionRange(pos, pos)
+    })
+  }
+  function replace(target: Mark, replacement: string) {
+    const { value, remaining, caret } = replaceMark(prompt, spans, target, replacement)
+    if (value.length > 480) return
+    change(value, remaining, [...edits, { prompt, spans, mark: target }])
+    focusAt(remaining[0]?.start ?? caret)
+  }
+  function undo() {
+    const previous = edits.at(-1)
+    if (!previous) return
+    change(previous.prompt, previous.spans, edits.slice(0, -1))
+    focusAt(previous.mark.start)
+    return previous
   }
   useEffect(() => {
     cancel()
     mark([])
+    remember([])
     confirm(undefined)
     if (active) update({ answer: '', preview: undefined })
     return () => pending.current?.abort()
@@ -103,6 +126,7 @@ export function useChat(active: boolean) {
     setLoading(true)
     respond('')
     mark([])
+    remember([])
     try {
       if (!ready) {
         const { assistant, narration, speech } = await configure()
@@ -159,5 +183,6 @@ export function useChat(active: boolean) {
       }
     }
   }
-  return { input, prompt, spans, change, submit, loading, answer, respond, entry, selection: preview?.selection, choose, ready }
+  const corrections = { completed: edits.length, replace, undo }
+  return { input, prompt, spans, corrections, change, submit, loading, answer, respond, entry, selection: preview?.selection, choose, ready }
 }

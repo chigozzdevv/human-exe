@@ -155,22 +155,58 @@
 #app .prompt-entry .prompt-ink {
   position:absolute; inset:0; color:transparent; overflow:hidden; pointer-events:none; user-select:none;
 }
-.prompt-ink mark { background: none; color: transparent; text-decoration: underline wavy #ff7878 1.45px; text-underline-offset: 4px; text-decoration-skip-ink: none }
+.prompt-ink mark { background:none; color:transparent; text-decoration:underline solid #dd8886 1.25px; text-underline-offset:5px; text-decoration-skip-ink:none }
+.prompt-ink mark[data-current] { text-decoration-color:#ff988d; text-decoration-thickness:2px }
 #app #ask .prompt-entry { --inset: 0px; padding-inline: 10px; background:#101820; border-radius:14px; border:1px solid var(--line) }
 #app #ask .prompt-entry .prompt-ink { left:10px }
 #app #ask .prompt-entry:focus-within { border-color:#f0dfc799 }
+.prompt-field:has(.prompt-review), .prompt-field:has(.prompt-tools) { flex-wrap:wrap }
+.prompt-review {
+  order:3; flex:0 0 100%; grid-column:1 / -1; min-width:0;
+  padding:7px 6px 4px; border-top:1px solid #ffffff1c; container-type:inline-size;
+}
+.prompt-issue { display:flex; align-items:center; gap:12px; margin-bottom:6px; font-size:13.5px; font-weight:590; letter-spacing:-.013em }
+.prompt-issue > div { margin-right:auto; overflow-wrap:anywhere; text-wrap:pretty }
+.prompt-issue span { white-space:nowrap }
+.prompt-issue > span { color:var(--sub); font-size:12px; font-weight:500; font-variant-numeric:tabular-nums }
+.prompt-tools { display:flex; align-items:center; gap:4px; align-self:center }
+#app :is(.prompt-tools,.prompt-issue) button {
+  display:inline-flex; justify-content:center; align-items:center; gap:5px;
+  color:var(--sub); background:none; border:none; border-radius:10px; padding:6px; font-size:12px; min-height:32px;
+}
+#app .prompt-issue button { flex:none; border-radius:50%; width:32px; margin-right:-8px }
+#app :is(.prompt-tools,.prompt-issue) button:hover { color:var(--ink); background:#ffffff0f }
 .prompt-options {
-  position:fixed; z-index:100; padding:5px; background:#1b222bf7; color:var(--ink);
-  border:1px solid #ffffff26; border-radius:18px; backdrop-filter: blur(22px);
-  box-shadow: 0 8px 38px #060a1266, inset 0 1px #ffffff08; font-size:14px; font-weight:540;
-  overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#ffffff42 transparent;
+  display:flex; flex-wrap:wrap; gap:7px; padding:2px; margin:-2px;
+  max-height:min(165px,24dvh); overflow:auto; scrollbar-width:thin; overscroll-behavior:contain;
 }
-.prompt-options [role=option] {
-  line-height:1.4; display:flex; align-items:center; min-height:44px; padding:9px 13px;
-  border-radius:12px; cursor:pointer; overflow-wrap:anywhere; user-select:none;
+#app .prompt-options button {
+  padding:5px 14px; min-height:34px; color:#f6e9d7; background:#faf0dd0b; border:1px solid #f7e6ce30;
+  font-size:13px; font-weight:540; line-height:1.45; border-radius:22px; overflow-wrap:anywhere; outline-offset:-2px;
 }
-.prompt-options [aria-selected=true] { background:#ffffff12; color:var(--ice) }
-.prompt-options [aria-disabled=true] { color:var(--sub); cursor:default }
+#app .prompt-options button:is(:hover,:focus-visible,[aria-selected=true]) { background:#fae9ce1a; border-color:#fae9ce65; color:#fff4e6 }
+#app #describe:has(.prompt-review) { max-height:none }
+#app .prompt-field:has(.prompt-tools) .prompt-entry { flex-basis:110px }
+#app[data-opening] .prompt-field:has(.prompt-tools) {
+  grid-template-columns:auto 1fr auto;
+  & .prompt-tools { grid-row:2; grid-column:2 }
+  & #run { grid-column:3 }
+}
+#app[data-opening] .prompt-review { padding-inline:0 }
+@container (max-width:430px) {
+  .prompt-issue { gap:7px; font-size:13px }
+  .prompt-options { gap:6px }
+  #app .prompt-options button { font-size:12.5px; padding-inline:10px }
+}
+@media (pointer:coarse) {
+  #app :is(.prompt-tools,.prompt-options,.prompt-issue) button { min-height:44px }
+  #app .prompt-issue button { width:44px }
+}
+@media (max-height:630px) {
+  #app #describe:has(.prompt-review) .prompt-entry :is(textarea,.prompt-ink) { max-height:18dvh }
+  #app #describe:has(.prompt-review) h1 { display:none }
+  .prompt-options { max-height:20dvh }
+}
 .prompt-pending { height:17px; width:17px }
 .prompt-pending, .model-pending { border:2px solid #ffffff42; border-top-color:var(--ice); border-radius:50% }
 @media (prefers-reduced-motion:no-preference) {

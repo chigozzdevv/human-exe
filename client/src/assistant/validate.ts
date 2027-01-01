@@ -54,7 +54,8 @@ export function validate(intent: Intent, body: Body, scene?: Scene): boolean {
     case 'signal': return !!target && Object.hasOwn(scene.signals, target)
     case 'location': return !target || scene.tissues.includes(target)
     case 'follow': return !target || scene.chapters.includes(target)
-    case 'replay': case 'passage': return !!target && scene.chapters.includes(target)
+    case 'replay': return !!target && scene.chapters.includes(target)
+    case 'passage': return !!target && Object.hasOwn(scene.passages, target) && (!from || scene.passages[target].includes(from))
     default: return true
   }
 }

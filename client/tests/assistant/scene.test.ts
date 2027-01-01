@@ -97,6 +97,15 @@ for(const body of ['female','male'] as const)test(body+' inspect and replay comm
       assert.ok(scene.chapters.includes('molecule2'))
     }
     const old=p.snapshot()
+    assert.equal(scene.operations.includes('passage'), Object.keys(scene.passages).length > 0)
+    for (const [target, origins] of Object.entries(scene.passages)) {
+      for (const from of [undefined, ...origins]) {
+        const intent: Intent = { op:'passage', target, from }
+        assert.ok(validate(intent, body, scene))
+        assert.ok(execute(p, intent, 0)?.trim())
+      }
+    }
+    assert.deepEqual(p.snapshot(), old)
     for(const key of Object.keys(scene.labels)){
       assert.match(key,/^[a-z0-9-]+$/i)
       execute(p, { op: 'inspect', target: key }, 0)
@@ -222,6 +231,7 @@ test('a vascular replay follows the selected run and preserves an exact return t
 test('a route explanation leaves the clock and camera alone and requires the right subject',()=>{
   const p=open('nicotine-patch'),start=p.snapshot()
   assert.match(execute(p, { op: 'passage', target: 'brain' }, 0),/right heart.*lungs.*left carotid/)
+  assert.equal(validate({op:'passage',target:'kidney'},'female',context(p)), false)
   assert.equal(validate({op:'passage',target:'brain',event:'coffee'},'female',context(p)),false)
   assert.throws(()=>execute(p, { op: 'passage', target: 'kidney' }, 0),RangeError)
   assert.deepEqual(p.snapshot(),start)

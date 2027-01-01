@@ -24,6 +24,9 @@ pub(super) struct Atlas {
 pub(super) struct Event {
     pub name: String,
     pub route: String,
+    pub category: String,
+    #[serde(default)]
+    subcategory: String,
     aliases: Vec<String>,
     pub minutes: Option<u16>,
     #[serde(default)]
@@ -62,7 +65,8 @@ impl Catalog {
             );
             for event in atlas.events.values() {
                 ensure!(
-                    event.default < event.runs.len()
+                    !event.category.trim().is_empty()
+                        && event.default < event.runs.len()
                         && event
                             .runs
                             .iter()
@@ -92,13 +96,18 @@ impl Atlas {
         let mut channels: BTreeMap<&Labels, usize> = BTreeMap::new();
         let mut tables = String::new();
         let mut out = String::from(
-            "Catalogue, one line per event. ID: name [route]. Preparations use zero-based indices. S# points to a signal table.\n",
+            "Catalogue, one line per event. ID: name [route] (category / subcategory). Preparations use zero-based indices. S# points to a signal table.\n",
         );
         for (id, event) in &self.events {
             out.push_str(&format!("{}: {}", id, event.name));
             if !event.route.is_empty() {
                 out.push_str(&format!(" [{}]", event.route));
             }
+            out.push_str(&format!(" ({}", event.category));
+            if !event.subcategory.is_empty() && event.subcategory != event.category {
+                out.push_str(&format!(" / {}", event.subcategory));
+            }
+            out.push(')');
             for name in &event.aliases {
                 out.push_str(&format!(", {name}"));
             }
@@ -169,6 +178,8 @@ pub(super) struct Scene {
     pub operations: Vec<String>,
     pub labels: Labels,
     pub chapters: Vec<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub passages: BTreeMap<String, Vec<String>>,
     pub signals: Labels,
     pub samples: Labels,
     pub specimens: Labels,
@@ -203,6 +214,13 @@ impl Scene {
             && self.operations.iter().all(|op| operations.contains_key(op))
             && self.chapters.len() <= 128
             && self.chapters.iter().all(|k| path.chapters.contains(k))
+            && self.passages.iter().all(|(to, origins)| {
+                self.chapters.contains(to)
+                    && origins.len() <= self.chapters.len()
+                    && origins
+                        .iter()
+                        .all(|from| from != to && self.chapters.contains(from))
+            })
             && self.tissues.len() <= 80
             && self.species.len() <= 32
             && self

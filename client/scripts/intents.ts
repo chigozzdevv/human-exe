@@ -24,7 +24,7 @@ function catalog(body: Body) {
       return { path: index, signals, ...(substance ? { substance } : {}), ...(entry.tracks.length > 1 ? { name: track.title } : {}) }
     })
     return [id, {
-      name: entry.name, route: entry.route,
+      name: entry.name, route: entry.route, category: entry.category, subcategory: entry.subcategory,
       aliases: [...new Set([...entry.aliases, ...(entry.substance ? [entry.substance] : [])])].filter(alias => alias !== id),
       ...(spec.kind === 'directed' ? { minutes: directed(id).parameters.defaultMinutes } : {}),
       ...(spec.kind === 'recorded' && spec.defaultRun ? { default: spec.defaultRun } : {}),

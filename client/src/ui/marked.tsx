@@ -1,6 +1,7 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { createPortal } from 'react-dom'
-import { replaceMark, revisedMarks, suggestions, type Mark } from '../assistant/corrections.ts'
+import { useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { issueMessage, revisedMarks, suggestions, type Mark } from '../assistant/corrections.ts'
+import type { useChat } from './chat.ts'
+import { Icon } from './icon.tsx'
 import { useHuman } from './store.ts'
 
 type Props = {
@@ -9,6 +10,7 @@ type Props = {
   placeholder: string
   value: string
   spans: Mark[]
+  corrections: ReturnType<typeof useChat>['corrections']
   input: RefObject<HTMLTextAreaElement | null>
   change: (value: string, spans?: Mark[]) => void
   submit: () => void
@@ -18,16 +20,21 @@ function hit(el: HTMLElement, x: number, y: number) {
   return [...el.getClientRects()].some(r => x >= r.left - 1 && x <= r.right + 1 && y >= r.top - 2 && y <= r.bottom + 5)
 }
 
-export function MarkedInput({ id, label, placeholder, value, spans, input, change, submit }: Props) {
+type Menu = { spans: Mark[], mark?: Mark, index: number }
+
+export function MarkedInput({ id, label, placeholder, value, spans, corrections, input, change, submit }: Props) {
   const uid = useId()
   const mirror = useRef<HTMLDivElement>(null)
   const menu = useRef<HTMLDivElement>(null)
-  const [opened, open] = useState<Mark>()
-  const [index, select] = useState(0)
-  const marked = opened && spans.includes(opened) ? opened : undefined
+  const [opened, open] = useState<Menu>()
+  const marked = opened?.spans === spans ? opened.mark : spans[0]
+  const index = opened?.spans === spans ? opened.index : -1
+  const total = corrections.completed + spans.length
+  const position = marked ? corrections.completed + spans.indexOf(marked) + 1 : 0
   const body = useHuman(s => s.body)
   const player = useHuman(s => s.mode === 'readings' || s.exploring ? s.player : undefined)
-  const options = useMemo(() => marked ? suggestions(marked.issue, body, player) : [], [marked, body, player])
+  const options = useMemo(() => marked ? suggestions(marked.issue, body, player)
+    .filter(option => value.length - marked.issue.text.length + option.value.length <= 480) : [], [marked, body, player, value])
 
   function at(x: number, y: number) {
     return spans.find((_, i) => {
@@ -35,20 +42,15 @@ export function MarkedInput({ id, label, placeholder, value, spans, input, chang
       return mark && hit(mark, x, y)
     })
   }
-  function show(mark?: Mark) {
-    select(0)
-    open(mark)
+  function show(mark?: Mark, index = -1) {
+    open({ spans, mark, index })
   }
   function accept(i: number) {
-    if (!marked || !options[i]) return
-    const { value: next, caret, remaining } = replaceMark(value, spans, marked, options[i].value)
-    if (next.length > 480) return
-    show()
-    change(next, remaining)
-    requestAnimationFrame(() => {
-      input.current?.focus({ preventScroll: true })
-      input.current?.setSelectionRange(caret, caret)
-    })
+    if (marked && options[i]) corrections.replace(marked, options[i].value)
+  }
+  function undo() {
+    const previous = corrections.undo()
+    if (previous) open({ spans: previous.spans, mark: previous.mark, index: -1 })
   }
 
   useLayoutEffect(() => {
@@ -72,95 +74,90 @@ export function MarkedInput({ id, label, placeholder, value, spans, input, chang
   }, [input, value, spans])
 
   useLayoutEffect(() => {
-    if (!marked) return
-    const field = input.current
-    const list = menu.current
-    const mark = mirror.current?.querySelectorAll('mark')[spans.indexOf(marked)]
-    if (!field || !list || !mark) return
-    const place = () => {
-      const box = field.getBoundingClientRect()
-      const client = window.visualViewport
-      const minY = (client?.offsetTop ?? 0) + 10
-      const maxY = minY + (client?.height ?? innerHeight) - 20
-      const minX = (client?.offsetLeft ?? 0) + 12
-      const width = Math.min(264, (client?.width ?? innerWidth) - 24)
-      const point = [...mark.getClientRects()].find(rect => rect.bottom >= box.top && rect.top <= box.bottom) ?? box
-      const dock = (field.closest('#describe') ?? field).getBoundingClientRect()
-      const above = Math.min(maxY, dock.top - 9) - minY
-      const below = maxY - Math.max(minY, dock.bottom + 9)
-      list.style.width = width + 'px'
-      list.style.left = Math.max(minX, Math.min(point.left - 12, minX + (client?.width ?? innerWidth) - 24 - width)) + 'px'
-      list.style.maxHeight = Math.min(278, Math.max(70, above, below)) + 'px'
-      const y = above >= below ? dock.top - 9 - list.offsetHeight : dock.bottom + 9
-      list.style.top = Math.max(minY, Math.min(maxY - list.offsetHeight, y)) + 'px'
-    }
-    place()
-    const controller = new AbortController()
-    const watch = { signal: controller.signal }
-    window.addEventListener('resize', place, watch)
-    window.visualViewport?.addEventListener('resize', place, watch)
-    window.visualViewport?.addEventListener('scroll', place, watch)
-    document.addEventListener('scroll', e => {
-      if (!list.contains(e.target as Node)) place()
-    }, { capture: true, ...watch })
-    document.addEventListener('pointerdown', e => {
-      if (e.target !== field && !list.contains(e.target as Node)) open(undefined)
-    }, { capture: true, ...watch })
-    return () => controller.abort()
-  }, [input, marked, spans])
-
-  useEffect(() => {
-    if (marked) menu.current?.querySelectorAll<HTMLElement>('[role=option]')[index]?.scrollIntoView({ block: 'nearest' })
+    if (marked && index >= 0) menu.current?.querySelectorAll('button')[index]?.scrollIntoView({ block: 'nearest' })
   }, [marked, index])
 
-  return <div className="prompt-entry">
-    <textarea id={id} ref={input} aria-label={label} placeholder={placeholder} rows={1} value={value} maxLength={480}
-      spellCheck={false} autoComplete="off" enterKeyHint="send" aria-autocomplete="list"
-      aria-invalid={spans.length ? true : undefined} aria-describedby={spans.length ? uid + '-error' : undefined}
-      aria-controls={marked ? uid : undefined} aria-activedescendant={marked ? uid + '-' + index : undefined}
-      onInput={e => {
+  const heading = marked && issueMessage(marked.issue, !!options.length)
+  const replacement = marked?.issue.kind === 'event' && !!options.length
+  return <>
+    <div className="prompt-entry">
+      <textarea id={id} ref={input} aria-label={label} placeholder={placeholder} rows={1} value={value} maxLength={480}
+        spellCheck={false} autoComplete="off" enterKeyHint="send" aria-autocomplete="list"
+        aria-invalid={spans.length ? true : undefined} aria-describedby={spans.length ? uid + '-error' : undefined}
+        aria-controls={marked && options.length ? uid : undefined}
+        aria-activedescendant={marked && index >= 0 ? uid + '-' + index : undefined}
+        onInput={e => {
+          const next = e.currentTarget.value
+          const remaining = revisedMarks(value, next, spans)
+          open({ spans: remaining, index: -1 })
+          change(next, remaining)
+        }}
+        onScroll={e => { if (mirror.current) mirror.current.scrollTop = e.currentTarget.scrollTop }}
+        onPointerMove={e => { e.currentTarget.style.cursor = spans.length && at(e.clientX, e.clientY) ? 'pointer' : '' }}
+        onClick={e => show(at(e.clientX, e.clientY))}
+        onKeyDown={e => {
+          if (e.nativeEvent.isComposing) return
+          const key = e.key
+          if (marked && key === 'Escape') {
+            e.stopPropagation()
+            e.preventDefault()
+            show()
+          } else if (spans.length && (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Enter' && !e.shiftKey)) {
+            e.preventDefault()
+            if (!marked) {
+              const pos = e.currentTarget.selectionStart
+              show(spans.find(m => m.start <= pos && pos <= m.end) ?? spans.find(m => m.start > pos) ?? spans[0])
+            } else if (options.length) {
+              if (key === 'Enter' && index >= 0) accept(index)
+              else if (key === 'ArrowUp') show(marked, index < 1 ? options.length - 1 : index - 1)
+              else show(marked, (index + 1) % options.length)
+            }
+          } else if (key === 'Enter' && !e.shiftKey) {
+            e.preventDefault()
+            submit()
+          }
+        }} />
+      {spans.length > 0 && <>
+        <div ref={mirror} className="prompt-ink" aria-hidden="true">
+          {spans.map((m, i) => <span key={m.start}>{value.slice(spans[i-1]?.end ?? 0, m.start)}
+            <mark data-current={m === marked || undefined}>{value.slice(m.start, m.end)}</mark></span>)}
+          {value.slice(spans.at(-1)!.end)}{'\u200b'}
+        </div>
+        <span className="sr-only" id={uid + '-error'}>
+          Unsupported {spans.map(m => m.issue.text).join(', ')}. Select the underlined text or press Down to see alternatives.
+        </span>
+      </>}
+    </div>
+    {(corrections.completed > 0 || spans.length > 0 && !marked) && <div className="prompt-tools">
+      {corrections.completed > 0 && <button type="button" onClick={undo}><Icon name="reset" size={15}/>Undo</button>}
+      {spans.length > 0 && !marked && <button type="button" onClick={() => {
+        show(spans[0])
+        input.current?.focus({ preventScroll: true })
+      }}>{spans.length > 1 ? 'Review ' + spans.length + ' issues' : 'Review issue'}</button>}
+    </div>}
+    {marked && <div className="prompt-review" onKeyDown={e => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
         show()
-        const next = e.currentTarget.value
-        change(next, revisedMarks(value, next, spans))
-      }}
-      onScroll={e => { if (mirror.current) mirror.current.scrollTop = e.currentTarget.scrollTop }}
-      onPointerMove={e => { e.currentTarget.style.cursor = spans.length && at(e.clientX, e.clientY) ? 'pointer' : '' }}
-      onClick={e => show(at(e.clientX, e.clientY))}
-      onBlur={() => { if (marked) show() }}
-      onKeyDown={e => {
-        if (e.nativeEvent.isComposing) return
-        const key = e.key
-        if (marked && key === 'Escape') {
-          e.stopPropagation()
-          e.preventDefault()
+        input.current?.focus({ preventScroll: true })
+      }
+    }}>
+      <div className="prompt-issue">
+        <div role="status">{heading}{replacement && <> <span>Replace with <span aria-hidden="true">👇</span></span></>}
+          {!options.length && ' Edit the underlined text.'}</div>
+        {total > 1 && <span>{position} of {total}</span>}
+        <button type="button" aria-label="Close suggestions" onClick={() => {
           show()
-        } else if (spans.length && (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Enter' && !e.shiftKey)) {
-          e.preventDefault()
-          if (!marked) {
-            const pos = e.currentTarget.selectionStart
-            show(spans.find(m => m.start <= pos && pos <= m.end) ?? spans.find(m => m.start > pos) ?? spans[0])
-          } else if (key === 'Enter') accept(index)
-          else select(i => (i + (key === 'ArrowDown' ? 1 : -1) + options.length) % options.length)
-        } else if (key === 'Enter' && !e.shiftKey) {
-          e.preventDefault()
-          submit()
-        } else if (marked) show()
-      }} />
-    {spans.length > 0 && <>
-      <div ref={mirror} className="prompt-ink" aria-hidden="true">
-        {spans.map((m, i) => <span key={m.start}>{value.slice(spans[i-1]?.end ?? 0, m.start)}<mark>{value.slice(m.start, m.end)}</mark></span>)}
-        {value.slice(spans.at(-1)!.end)}{'\u200b'}
+          input.current?.focus({ preventScroll: true })
+        }}><Icon name="close" size={16}/></button>
       </div>
-      <span className="sr-only" id={uid + '-error'} role="status">
-        Unsupported {spans.map(m => m.issue.text).join(', ')}. Click the underlined text or press Down to choose a replacement.
-      </span>
-    </>}
-    {marked && createPortal(<div id={uid} ref={menu} className="prompt-options" role="listbox" aria-label="Supported replacements"
-      onMouseDown={e => e.preventDefault()}>
-      {options.map(({ key, label, value: replacement }, i) => <div key={key} role="option" id={uid + '-' + i}
-        aria-selected={i === index} aria-disabled={value.length - marked.issue.text.length + replacement.length > 480}
-        onPointerMove={e => { if (e.pointerType === 'mouse') select(i) }}
-        onClick={() => accept(i)}>{label}</div>)}
-    </div>, document.body)}
-  </div>
+      {options.length > 0 && <div id={uid} ref={menu} className="prompt-options" role="listbox" aria-label="Supported alternatives"
+        onMouseDown={e => e.preventDefault()}>
+        {options.map(({ key, label }, i) => <button key={key} type="button" role="option" id={uid + '-' + i}
+          aria-selected={i === index}
+          onClick={() => accept(i)}>{marked.issue.kind === 'seconds' ? key + 's' : label}</button>)}
+      </div>}
+    </div>}
+  </>
 }
