@@ -325,8 +325,22 @@ impl Request {
         payload: Value,
     ) -> Result<Vec<Line>, StatusCode> {
         let mut draft: Vec<_> = self.windows.iter().map(|_| None).collect();
-        let started = Instant::now();
-        self.fill(&provider.infer(url, payload).await?, &mut draft);
+        let budget = Duration::from_millis(12000 + u64::from(self.seconds) * 75);
+        let deadline = tokio::time::Instant::now() + budget;
+        let fallback = |mut body: Value| {
+            if provider.fallback_model != provider.model {
+                body["reasoning_effort"] = json!("none");
+            }
+            provider.fallback(url, body, deadline)
+        };
+        let Some(first) = provider.primary(url, &payload, budget * 2 / 3).await? else {
+            self.fill(&fallback(payload).await?, &mut draft);
+            return draft
+                .into_iter()
+                .collect::<Option<_>>()
+                .ok_or(StatusCode::UNPROCESSABLE_ENTITY);
+        };
+        self.fill(&first, &mut draft);
         let event = &provider.catalog.atlas(self.body).events[&self.event];
         let subject = event.runs[self.selection].substance.as_deref();
         let assess = |lines: &[Option<Line>]| story::assess(self, lines, &event.name, subject);
@@ -336,14 +350,15 @@ impl Request {
             let repair = self
                 .compose(provider, &draft, &edits)
                 .ok_or(StatusCode::BAD_REQUEST)?;
-            let budget = Duration::from_millis(12000 + u64::from(self.seconds) * 75);
-            let result = tokio::time::timeout(
-                budget.saturating_sub(started.elapsed()),
-                provider.infer(url, repair),
-            )
-            .await;
+            let result = if incomplete {
+                fallback(repair).await
+            } else {
+                tokio::time::timeout_at(deadline, provider.infer(url, repair))
+                    .await
+                    .unwrap_or(Err(StatusCode::GATEWAY_TIMEOUT))
+            };
             match result {
-                Ok(Ok(response)) => {
+                Ok(response) => {
                     let mut revised = draft.clone();
                     for &index in edits.keys() {
                         revised[index] = None;
@@ -351,8 +366,7 @@ impl Request {
                     self.fill(&response, &mut revised);
                     story::merge(&mut draft, revised, assess);
                 }
-                Ok(Err(status)) if incomplete => return Err(status),
-                Err(_) if incomplete => return Err(StatusCode::GATEWAY_TIMEOUT),
+                Err(status) if incomplete => return Err(status),
                 _ => {}
             }
         }
@@ -721,6 +735,48 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn narration_falls_back_once_and_requires_a_complete_script() {
+        use axum::{Router, response::IntoResponse, routing::post};
+        for complete in [true, false] {
+            let p = provider();
+            let req = request();
+            let calls = Arc::new(Mutex::new(Vec::new()));
+            let log = calls.clone();
+            let app = Router::new().route(
+                "/",
+                post(move |Json(body): Json<Value>| async move {
+                    let mut calls = log.lock().unwrap();
+                    calls.push(body);
+                    if calls.len() == 1 {
+                        return StatusCode::BAD_GATEWAY.into_response();
+                    }
+                    let mut lines = json!({"shot01_gut":"Fluid reaches the *intestine*."});
+                    if complete {
+                        lines["shot02_binding"] = json!("Caffeine binds to the *receptor*.");
+                    }
+                    Json(response(lines)).into_response()
+                }),
+            );
+            let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let url = format!("http://{}", socket.local_addr().unwrap());
+            let task = tokio::spawn(async move { axum::serve(socket, app).await.unwrap() });
+            let result = req.generate(&p, &url, req.payload(&p).unwrap()).await;
+            task.abort();
+            if complete {
+                assert_eq!(result.unwrap().len(), 2);
+            } else {
+                assert_eq!(result.err(), Some(StatusCode::UNPROCESSABLE_ENTITY));
+            }
+            let mut sent = calls.lock().unwrap();
+            assert_eq!(sent.len(), 2);
+            assert_eq!(sent[0]["model"], p.model);
+            sent[0]["model"] = json!(p.fallback_model);
+            sent[0]["reasoning_effort"] = json!("none");
+            assert_eq!(sent[0], sent[1]);
+        }
+    }
+
+    #[tokio::test]
     async fn only_invalid_lines_get_one_rewrite_before_speech() {
         use axum::{Router, routing::post};
         for valid_rewrite in [true, false] {
@@ -753,6 +809,8 @@ mod tests {
             }
             let log = calls.lock().unwrap();
             assert_eq!(log.len(), 2);
+            assert_eq!(log[0]["model"], p.model);
+            assert_eq!(log[1]["model"], p.fallback_model);
             let repair = log[1].to_string();
             assert!(repair.contains("shot02_binding"));
             assert!(!repair.contains("shot01_gut") && !repair.contains("300 mg"));
@@ -797,6 +855,7 @@ mod tests {
             let log = calls.lock().unwrap();
             assert_eq!(log.len(), 2);
             let rewrite = &log[1];
+            assert_eq!(rewrite["model"], p.model);
             assert_eq!(
                 rewrite["tools"][0]["function"]["parameters"]["required"],
                 json!(["shot02_binding"])

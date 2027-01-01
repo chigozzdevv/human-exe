@@ -24,7 +24,7 @@ pub(super) fn provider() -> Provider {
             "replayMolecular":"Replay the current interaction","count":"Report a count","pause":"Pause"
         }
     })).unwrap();
-    Provider::new("test".into(), "fixture".into(), catalog, 300).unwrap()
+    Provider::new("test".into(), "fixture", FALLBACK, catalog, 300).unwrap()
 }
 
 fn request(prompt: &str) -> Request {
@@ -359,4 +359,104 @@ async fn boundless_contract() {
         StatusCode::TOO_MANY_REQUESTS
     );
     task.abort();
+}
+
+#[tokio::test]
+async fn chat_uses_one_fallback_and_repairs_cannot_start_playback() {
+    use axum::{Router, extract::Path, response::IntoResponse, routing::post};
+    use std::sync::Mutex;
+
+    let requests = Arc::new(Mutex::new(Vec::new()));
+    let log = requests.clone();
+    let respond = move |Path(case): Path<String>, Json(payload): Json<Value>| {
+        let mut calls = log.lock().unwrap();
+        calls.push(payload);
+        let first = calls.len() == 1;
+        async move {
+            match case.as_str() {
+                "busy" => StatusCode::TOO_MANY_REQUESTS.into_response(),
+                "auth" => StatusCode::UNAUTHORIZED.into_response(),
+                "credits" => StatusCode::PAYMENT_REQUIRED.into_response(),
+                "down" => StatusCode::SERVICE_UNAVAILABLE.into_response(),
+                "once" | "limit" if first => StatusCode::BAD_GATEWAY.into_response(),
+                "timeout" if first => StatusCode::REQUEST_TIMEOUT.into_response(),
+                "invalid" if first => Json(response(
+                    &json!({"op":"start","event":"drink","route":"unknown"}),
+                ))
+                .into_response(),
+                "repair" | "unsafe" if first => {
+                    Json(response(&json!({"op":"correct","issues":[]}))).into_response()
+                }
+                "repair" => Json(response(&json!({"op":"correct","issues":[
+                    {"kind":"event","text":"tea","categories":["Drinks"],"options":["drink"]}
+                ]})))
+                .into_response(),
+                _ => Json(response(&json!({"op":"start","event":"drink"}))).into_response(),
+            }
+        }
+    };
+    let api = Router::new().route("/{case}", post(respond));
+    let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", socket.local_addr().unwrap());
+    let task = tokio::spawn(async move { axum::serve(socket, api).await.unwrap() });
+    for (case, expected, n) in [
+        ("ok", StatusCode::OK, 1),
+        ("busy", StatusCode::TOO_MANY_REQUESTS, 1),
+        ("auth", StatusCode::SERVICE_UNAVAILABLE, 1),
+        ("credits", StatusCode::SERVICE_UNAVAILABLE, 1),
+        ("limit", StatusCode::TOO_MANY_REQUESTS, 1),
+        ("down", StatusCode::BAD_GATEWAY, 2),
+        ("once", StatusCode::OK, 2),
+        ("timeout", StatusCode::OK, 2),
+        ("invalid", StatusCode::UNPROCESSABLE_ENTITY, 1),
+        ("repair", StatusCode::OK, 2),
+        ("unsafe", StatusCode::UNPROCESSABLE_ENTITY, 2),
+    ] {
+        let mut p = provider();
+        if case == "limit" {
+            p.requests = HourlyBudget::new(1);
+        }
+        let mut req = playing();
+        req.prompt = "tea".into();
+        let result = p.interpret(&format!("{url}/{case}"), &req).await;
+        if let Ok(value) = &result {
+            if case == "repair" {
+                assert_eq!(value["issues"][0]["text"], "tea");
+                assert!(value.get("intent").is_none());
+            } else {
+                assert_eq!(value["intent"]["event"], "drink");
+            }
+        }
+        assert_eq!(result.err().unwrap_or(StatusCode::OK), expected, "{case}");
+        let calls = std::mem::take(&mut *requests.lock().unwrap());
+        assert_eq!(calls.len(), n, "{case}");
+        assert_eq!(calls[0]["model"], "fixture");
+        if let Some(second) = calls.get(1) {
+            assert_eq!(second["model"], FALLBACK);
+            assert_eq!(second["reasoning_effort"], "low");
+            if matches!(case, "repair" | "unsafe") {
+                assert_eq!(
+                    second["tools"][0]["function"]["parameters"]["properties"]["op"]["enum"],
+                    json!(["correct"])
+                );
+            } else {
+                let mut original = calls[0].clone();
+                original["model"] = json!(FALLBACK);
+                assert_eq!(second, &original);
+            }
+        }
+    }
+    task.abort();
+}
+
+#[tokio::test]
+async fn fallback_honours_the_deadline_and_can_reuse_the_primary() {
+    let p = Provider::new("test".into(), "", "", provider().catalog, 1).unwrap();
+    assert_eq!(p.model, MODEL);
+    assert_eq!(p.fallback_model, MODEL);
+    assert_eq!(
+        p.fallback("", json!({}), Instant::now()).await,
+        Err(StatusCode::GATEWAY_TIMEOUT)
+    );
+    assert!(p.requests.reserve(1).is_ok());
 }
