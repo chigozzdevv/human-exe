@@ -1,4 +1,4 @@
-import { Ray,Triangle,Vector3,type Mesh } from 'three'
+import { MathUtils,Ray,Triangle,Vector3,type Mesh } from 'three'
 import { bed,type Terminal } from '../arbor/bed.ts'
 import { terminals,type AbdominalWall } from '../arbor/attachment.ts'
 import type { VascularModel } from '../flow/routes.ts'
@@ -111,10 +111,12 @@ export function gastricBed(tract:Digestive,network:VascularModel,layer:Abdominal
     limit(base,r)
     const node=graph.add(base,r,(fill,out)=>{
       turn.move(fill,out)
+      const tight=1-MathUtils.smoothstep(out.distanceTo(end),6.6,8.4)
       out.sub(turn.base)
       const bend=out.length()*Math.sin(Math.PI*t)
       out.multiplyScalar(s*s*(1+2*t)).add(base)
       out.x+=.245*bend*Math.min(1,4.4*s)
+      out.y+=.3*bend*tight
       out.z+=.13*bend
       limit(out,r)
     })

@@ -117,6 +117,7 @@ fn source(g: &Tract) -> Result<Rod> {
     normals[at] = (t - outward * t.dot(&outward)).normalize();
     let r = if f { 5.0 } else { 5.8 };
     base[at] = join + outward * (r + 1.05);
+    let inlet = radii[0];
     for (i, radius) in radii.iter_mut().enumerate() {
         if i == at {
             *radius = r;
@@ -126,14 +127,12 @@ fn source(g: &Tract) -> Result<Rod> {
             continue;
         }
         if small(i) {
-            let scale = if f { 1.0 } else { 1.15 };
-            let target = scale
-                * (6.08 + 0.67 * ease(i as f64, 86.0, 119.0) - 0.69 * ease(i as f64, 130.0, 240.0));
+            let taper = ease(i as f64, 23., (START - 1) as f64);
+            let target = inlet * (1.26 - 0.26 * taper);
             *radius = 0.17 * *radius + 0.83 * target;
         } else {
-            let scale = if f { 1.0 } else { 1.16 };
-            *radius = 0.27 * *radius
-                + 0.73 * scale * (17.9 - 3.3 * ease((i - START) as f64, 10.0, 130.0));
+            let taper = ease((i - START) as f64, 10., 130.);
+            *radius = 0.55 * *radius + 0.45 * inlet * (2.65 - 0.5 * taper);
         }
     }
     let mut atlas: serde_json::Value =
@@ -355,7 +354,7 @@ fn energy(
             let dx = p[i] - p[i - 1];
             let d = dx.norm().max(0.00001);
             let l = d - length;
-            let stiff = if small(i) { 4.1 } else { 6.0 };
+            let stiff = if small(i) { 7.5 } else { 6.0 };
             let range = d - d.clamp(0.64 * length, 1.46 * length);
             let force = dx * ((stiff * l + hard * range) / d);
             g[i] += force;
@@ -376,12 +375,14 @@ fn energy(
             let dn = u - v;
             let sine = dn.norm().max(1e-6);
             let min = la.min(lb);
-            let fail = (sine * node(i) - 0.78 * min).max(0.0);
+            let half_cos = (0.5 * (1. + u.dot(&v))).max(1e-10).sqrt();
+            let fail = (sine * node(i) - 0.78 * min * half_cos).max(0.0);
             let k = if small(i) { 1.9 } else { 12. };
-            let grad = dn * (k * min * min + hard * fail * node(i) / sine);
+            let turn = node(i) / sine + 0.78 * min / (4. * half_cos);
+            let grad = dn * (k * min * min + hard * fail * turn);
             let mut da = (grad - u * u.dot(&grad)) / la;
             let mut db = -(grad - v * v.dot(&grad)) / lb;
-            let dl = k * min * sine * sine - 0.78 * hard * fail;
+            let dl = k * min * sine * sine - 0.78 * hard * fail * half_cos;
             if la < lb {
                 da += dl * u
             } else {

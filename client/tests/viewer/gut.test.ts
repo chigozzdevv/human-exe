@@ -518,12 +518,15 @@ function outletClearance(tract:Digestive,pill:ReturnType<typeof tablet>){
     return clear(face.a,face.b)&&clear(face.b,face.c)&&clear(face.c,face.a)
   }
   assert.ok(faces.length>0)
+  const previous=new Vector3()
   for(let elapsed=625;elapsed<=1050;elapsed++){
     const meal=delivery({route:'capsule',coated:true},{elapsed,strength:{},release:null,absorption:null})!
     const d=meal.oral!
     const pool=gastric(tract,{freshMl:d.fresh,gastricMl:meal.water!},d)
     pill.set(d,1,pool)
     assert.ok(mesh.visible)
+    if(elapsed>625)assert.ok(mesh.position.distanceTo(previous)<.002,'Capsule jumps at '+elapsed+' s')
+    previous.copy(mesh.position)
     mesh.updateMatrixWorld()
     inverse.copy(mesh.matrixWorld).invert()
     for(const [i,p] of points){
@@ -616,9 +619,11 @@ for(const body of ['female','male'] as const){
     const a=await prepare(load(id),id,scaffold)
     try {
       const tract=a.digestive!,guide=guides[body]
-      for(const fill of [0,.5,1]){
+      const {steps}=scaffold.poses![body]
+      for(let i=0;i<steps;i++){
+        const fill=i/(steps-1)
         const arc=tract.sweep!.travel(fill).getLength()*1000
-        assert.ok(Math.abs(arc/guide.arcMm-1)<.12,body+' small bowel length '+arc)
+        assert.ok(Math.abs(arc/guide.arcMm-1)<.08,body+' small bowel length '+arc+' at fill '+fill)
       }
       const errors=guide.points.map((xyz,i)=>vec().fromArray(xyz).multiplyScalar(.001).distanceTo(tract.sweep!.center(54+i)!))
       assert.ok(errors.reduce((sum,value)=>sum+value,0)/errors.length<.035)
@@ -651,6 +656,12 @@ for(const body of ['female','male'] as const){
       for(const f of [0,.02,.1,.25,.5,.8,.97,1])near(area(depth(f))/all,f,.005)
       for(const fill of [0,.255,1]){
         const capacity=tract.capacity.volume(fill)
+        const advancing=liquidColumn(tract,fill,capacity/4,capacity/4,0)
+        near(advancing.reach,tract.capacity.distance(capacity/2,fill))
+        near(advancing.level,.5,.00001)
+        const absorbed=liquidColumn(tract,fill,capacity/4,capacity/8,0)
+        near(absorbed.reach,advancing.reach)
+        near(absorbed.level,depth(.25))
         const seen=new Map<number,number>()
         let first=-1
         for(let i=0;i<=150;i++){

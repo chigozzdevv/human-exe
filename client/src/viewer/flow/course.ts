@@ -130,7 +130,7 @@ function course(network:VascularModel){
     const returnTrip=ease(t,.439,.693)
     const amount=ease(t,0,.159)
     const through=motion?ease(t,.17,.344)*(1-ease(t,.548,.724)):0
-    const arc=(.021+.022*turn-.01*returnTrip+.003*through)*ease(t,0,.045)
+    const arc=(.021+.022*turn-.01*returnTrip+.003*through)*ease(t,0,.045)*(lung?1-.26*through:1)
     let weight=0
     for(let i=-6;i<=6;i++){
       const w=1+Math.cos(Math.PI*i/7)
@@ -139,7 +139,7 @@ function course(network:VascularModel){
       weight+=w
     }
     center.divideScalar(weight)
-    const field=.129+.049*amount-.042*turn+.029*ease(t,.479,.587)+.09*ease(t,.602,.811)+.003*through
+    const field=.129+.049*amount-.042*turn+.029*ease(t,.479,.587)+.09*ease(t,.602,.811)+(lung?.036:.003)*through
     const focus=ease(t,0,inflow*.5)*(1-ease(t,outflow-.14,outflow))
     const span=field*(1-focus*(1-.674*through)*(.364-.336*ease(sweep(t)/field,.31,1.23)))
     return {

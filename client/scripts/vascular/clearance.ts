@@ -1,17 +1,22 @@
+import type { Vector3 } from 'three'
 import type { Section } from './fit.ts'
 
 type Span = { branch: number, index: number, a: Section, b: Section }
 const clamp = (x: number) => Math.max(0,Math.min(x,1))
 
-function distance(u: Span, v: Span) {
-  const a = u.b.p.clone().sub(u.a.p), b = v.b.p.clone().sub(v.a.p)
-  const w = u.a.p.clone().sub(v.a.p)
+export function segmentGap(start:Vector3,end:Vector3,other:Vector3,tip:Vector3) {
+  const a = end.clone().sub(start), b = tip.clone().sub(other)
+  const w = start.clone().sub(other)
   const aa = a.lengthSq(), bb = b.lengthSq(), ab = a.dot(b), aw = a.dot(w), bw = b.dot(w)
   const det = aa*bb-ab*ab
   let t = det>1e-9 ? clamp((ab*bw-bb*aw)/det) : 0
   const s = clamp((bw+ab*t)/bb)
   t = clamp((ab*s-aw)/aa)
   return w.addScaledVector(a,t).addScaledVector(b,-s)
+}
+
+function distance(u: Span, v: Span) {
+  return segmentGap(u.a.p,u.b.p,v.a.p,v.b.p)
 }
 
 export function separate(lines: Section[][]) {

@@ -100,6 +100,7 @@ export function forest(full:Reconstruction,light:Reconstruction) {
   const area=items.map(territory)
   const choices=queue<Choice>((a,b)=>a.child-b.child||a.route-b.route||a.parent-b.parent)
   const selected=new Map<number,Choice>()
+  const roots:Pair[]=[]
   const neighbors=items.map((x,i)=>{
     const other=light.items[i]
     if(other.i!==x.i||x.i!==i||x.record.id!==other.record.id||x.key!==other.key||x.vein!==other.vein)throw Error('Mismatched vascular patch '+i)
@@ -109,14 +110,14 @@ export function forest(full:Reconstruction,light:Reconstruction) {
   for(const a of full.joints){
     const b=broad.get(a.to+','+a.from)
     if(!b)continue
-    if(a.to<0)offer({a,b},-1-a.to,0)
+    if(a.to<0)roots.push({a,b})
     else{
       neighbors[a.to].push({a,b})
       neighbors[a.from].push({a:reverse(a),b:reverse(b)})
     }
   }
 
-  function offer({a,b}:Pair,route:number,depth:number){
+  function offer({a,b}:Pair,route:number,depth:number,preferred=false){
     const {from:child,to:parent}=a
     if(selected.has(child)||!area[child].includes(route))return
     const source=items[child]
@@ -127,7 +128,7 @@ export function forest(full:Reconstruction,light:Reconstruction) {
       if(/tributary of (left|right|middle) hepatic vein$|^right gastro-?epiploic artery$/i.test(source.label))return
       const anchor=source.branches.includes(route)||light.items[child].branches.includes(route)
       const enclosed=anchor&&source.record.reconstructed
-      cost=enclosed?0:(anchor?.13:.87)+d
+      cost=enclosed||(preferred&&d===0)?0:(anchor?.13:.87)+d
     }else{
       if(source.record.reconstructed)return
       const host=items[parent]
@@ -143,15 +144,28 @@ export function forest(full:Reconstruction,light:Reconstruction) {
     choices.push({child,parent,route,full:a,light:b,depth,total:cost+depth*.12,match:ref})
   }
 
-  // Both resolutions must reach the same parent without crossing into another circulation.
-  while(choices.heap.length){
-    const candidate=choices.pop()!
-    const {child,route,depth}=candidate
-    if(selected.has(child))continue
-    selected.set(child,candidate)
-    for(const pair of neighbors[child])offer(pair,route,depth+1)
+  function connect(needed?:Set<number>){
+    const previous=new Map(selected)
+    selected.clear()
+    for(const pair of roots){
+      const route=-1-pair.a.to
+      const prefer=needed?.has(route)&&previous.get(pair.a.from)?.route!==route
+      offer(pair,route,0,prefer)
+    }
+    while(choices.heap.length){
+      const candidate=choices.pop()!
+      const {child,route,depth}=candidate
+      if(selected.has(child))continue
+      selected.set(child,candidate)
+      for(const pair of neighbors[child])offer(pair,route,depth+1)
+    }
+    return items.filter(x=>!selected.has(x.i))
   }
-  const missing=items.filter(x=>!selected.has(x.i))
+  let missing=connect()
+  if(missing.length){
+    const needed=new Set(missing.flatMap(x=>area[x.i]))
+    missing=connect(needed)
+  }
   if(missing.length)throw Error('Unconnected vascular patches '+missing.map(q=>q.i+' '+q.label).join('; '))
   return [...selected.values()]
 }

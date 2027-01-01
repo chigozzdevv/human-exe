@@ -84,8 +84,9 @@ export function guided(a: Anatomy, base: Framing, frame: Frame, aspect=1.5, rena
       const tap=registerVillus(a.digestive,a.vessels!)
       const entry=focusFold(fold.framing,tap,p,aspect,fold.arrival*ease(p,.176,.234),'portal')
       const rise=pullback(p)
-      if(!rise||!fold.arrival)return entry
-      const target=p<.781?entry.center:circulationView(a.vessels!).portal(p)
+      if(!rise)return entry
+      const target=p<.781?entry.center.clone().lerp(tap.vein.stations[0].p,(1-fold.arrival)*ease(p,.64,.781)):
+        circulationView(a.vessels!).portal(p)
       const arc=ease(p,.868,1)
       const first=approach(entry,target,junction.span,rise,-.24,.06)
       const view=approach(first,target,first.span,arc,junction.yaw,junction.pitch)

@@ -176,7 +176,11 @@ export function walls(parts: Map<string, Mesh>, main: Channel[],beds=new Map<num
     let previous = starts[branch]
     for (let i=1; i<s.length; i++) {
       const here = s[i]
-      const tangent = s[Math.min(s.length-1,i+1)].p.clone().sub(s[i-1].p).normalize()
+      const after=s[Math.min(s.length-1,i+1)].p
+      const pulmonary=branch>=main.length&&branch<firstLobule
+      const tangent=pulmonary&&i<s.length-1
+        ?here.p.clone().sub(s[i-1].p).normalize().add(after.clone().sub(here.p).normalize()).normalize()
+        :after.clone().sub(s[i-1].p).normalize()
       const normal = vertices[previous[0]].clone().sub(vertices[previous[sides/2]]).normalize()
       let next = i===s.length-1 ? ends[branch] : ring(here.p,tangent,here.radius,sides,normal)
       if (i===s.length-1) {

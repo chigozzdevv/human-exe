@@ -10,7 +10,7 @@ import { prepare } from '../../src/viewer/atlas/assets.ts'
 import { smallerAirways } from '../../src/viewer/chest/branches.ts'
 import type { PulmonaryRoutes } from '../../src/viewer/flow/lobes.ts'
 import { decodeChest } from '../../src/viewer/chest/fit.ts'
-import { cardiacPoint } from '../../src/viewer/heart/motion.ts'
+import { cardiacOrigin,cardiacPoint,chestPoint } from '../../src/viewer/heart/motion.ts'
 
 const load=(id:string)=>Uint8Array.from(gunzipSync(readFileSync('assets/'+id+'.bin.gz'))).buffer
 
@@ -128,8 +128,12 @@ for(const body of ['female','male'] as const) test(body+' lobes are closed and c
       const rigid=['ribs_l','ribs_r','sternum','costal_cartilage','scapula_l','scapula_r','clavicle_l','clavicle_r','spine_thoracic','diaphragm','liver','spleen']
       const heart=a.parts.get('heart')!,center=a.bounds.get('heart')!.getCenter(new Vector3())
       const points=vertices(heart)
-      const beats=[0,.25,.5,.75,1].flatMap(t=>triangles(heart,points.map(v=>
-        cardiacPoint(v.clone().multiplyScalar(.001),center,t,new Vector3()).multiplyScalar(1000))))
+      const poses=[0,.25,.5,.75,1].map(t=>points.map(v=>
+        cardiacPoint(v.clone().multiplyScalar(.001),center,t,new Vector3()).multiplyScalar(1000)))
+      const beats=poses.flatMap(p=>triangles(heart,p))
+      const origin=cardiacOrigin(a.vessels!)
+      const inhale=(v:Vector3)=>chestPoint(v.clone().multiplyScalar(.001),origin,1,new Vector3()).multiplyScalar(1000)
+      const heartOnInhale=surface(poses.flatMap(p=>triangles(heart,p.map(inhale))))
       const diaphragm=surface(triangles(a.parts.get('diaphragm')!))
       assert.ok(!beats.some(diaphragm.intersects),id+' heart crosses the diaphragm')
       const surrounding=surface([...rigid.flatMap(n=>triangles(a.parts.get(n)!)),...beats])
@@ -150,6 +154,12 @@ for(const body of ['female','male'] as const) test(body+' lobes are closed and c
           assert.equal(faces.findIndex(surrounding.intersects),-1,label+' inside the chest')
           assert.equal(faces.findIndex(skin.intersects),-1,label+' inside the skin')
           if(!key.startsWith('lung'))continue
+          const bounds=geometry.userData.referenceBounds
+          geometry.computeBoundingBox()
+          const depth=geometry.boundingBox!.getSize(new Vector3()).z
+          assert.ok(depth>=(bounds[5]-bounds[2])*.95,label+' compressed front to back')
+          const inflated=triangles(part,vertices(part).map(inhale))
+          assert.ok(!inflated.some(heartOnInhale.intersects),label+' crosses the heart on inhalation')
           if(muscle){
             assert.ok(!faces.some(muscle.intersects),label+' crosses the intercostal muscles')
             assert.ok(!faces.some(windpipe.intersects),label+' crosses the trachea')

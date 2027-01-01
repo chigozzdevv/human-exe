@@ -87,10 +87,7 @@ fn clearance_survives_rounding_next_to_a_fixed_vessel() {
     let pair = error.downcast_ref::<super::Crossing>().unwrap();
     assert_eq!(pair.0, branches[0].name);
     assert_eq!(pair.1, branches[1].name);
-    super::finish::finish(&mut branches, &start, &targets, true);
-    for branch in &mut branches {
-        branch.quantize();
-    }
+    super::settle(&mut branches, &start, &targets).unwrap();
     assert_eq!(branches[0].points, start[0]);
     check(&branches, &start, &targets).unwrap();
 }

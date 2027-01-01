@@ -341,6 +341,21 @@ test('equal contacts select the same parent in either search order',()=>{
   assert.deepEqual(forest(a,b),forest(b,a))
 })
 
+test('a shared trunk contact keeps a tributary on its own side at both resolutions',()=>{
+  const left=edgeIndex('lConfluence','svc'),right=edgeIndex('rConfluence','svc')
+  const items=['Set of anterior intercostal veins','Left musculophrenic vein'].map((label,i)=>({
+    i,key:i?'veins_abdomen':'veins_thorax',label,vein:true,hepatic:false,branches:[],radius:1,
+    tree:[],record:{reconstructed:false,id:String(i)}
+  }))
+  const joints=[[0,-1-right],[0,-1-left],[1,0]].map(([from,to])=>({
+    from,to,gap:0,start:[0,0,0],end:[0,0,0]
+  }))
+  const full={items,joints},light={items,joints:joints.slice().reverse()}
+  assert.deepEqual(forest(full,light).map(e=>[e.parent,e.route]),[[-1-left,left],[0,left]])
+  const separated=joints.map(j=>j.to===-1-left?{...j,gap:2,end:[2,0,0]}:j)
+  assert.throws(()=>forest(full,{items,joints:separated}),/Unconnected vascular patches/)
+})
+
 test('a nearby descendant cannot supply its own trunk, even through an unnamed branch',()=>{
   const main=-1-edgeIndex('lSub','lHand')
   const items=['tip','','trunk'].map((name,i)=>({

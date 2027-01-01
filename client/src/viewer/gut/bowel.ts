@@ -57,6 +57,7 @@ export function registerBowel(points:Vector3[],station:number[],groups:Uint32Arr
     const amplitude=.104*free*(.28+.72*MathUtils.smoothstep(i,24,99)*(1-MathUtils.smoothstep(i,506,935)))
     const tilt=.0124*i+.79*Math.sin(.065*i)
     const folds=.916*i+1.42*Math.sin(.19*i)+.97*Math.sin(.062*i)
+    const inlet=MathUtils.smoothstep(i,2,4)*(1-MathUtils.smoothstep(i,6,18))
     for(let j=0;j<24;j++){
       const [x,y]=angles[j]
       const p=points[inside[i][j]],q=points[outside[i][j]]
@@ -66,7 +67,8 @@ export function registerBowel(points:Vector3[],station:number[],groups:Uint32Arr
       const outer=a*(1-free*(.009+.048*oval+.009*Math.sin(3*angle-tilt)))
       const arc=MathUtils.smoothstep(Math.cos(angle+.14*i+.96*Math.sin(.18*i)),-.81,-.045)
       const crest=.5+.5*Math.sin(folds+.87*Math.sin(angle-tilt))
-      const inner=outer*(1-amplitude*arc*crest*crest)-Math.min(.00158,outer*.28)
+      const wall=Math.min(.00158,outer*.28)*(1-.42*inlet)
+      const inner=outer*(1-amplitude*arc*crest*crest)-wall
       p.copy(c).addScaledVector(u,x*inner).addScaledVector(v,y*inner)
       q.copy(c).addScaledVector(u,x*outer).addScaledVector(v,y*outer)
     }
@@ -92,6 +94,9 @@ export function registerBowel(points:Vector3[],station:number[],groups:Uint32Arr
       p.lerpVectors(points[wall[i-1][j]],points[wall[i+1][j]],.5)
       points[wall[i][j]].lerp(p,chord)
     }
+  }
+  for(let i=1;i<4;i++)for(let j=0;j<24;j++){
+    points[outside[i][j]].lerpVectors(points[outside[0][j]],points[outside[4][j]],i/4)
   }
   const layers=[bands(station,groups[3]),bands(station,groups[7])]
   const centers=layers[0].map((row,i)=>i===0?average(points,Array.from({length:30},(_,j)=>7025+j)):average(points,row))

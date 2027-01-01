@@ -9,6 +9,8 @@ import { clearance } from '../pleura/clearance.ts'
 import { pleura } from '../pleura/archive.ts'
 import { unpack } from '../pleura/lumen.ts'
 import { withinRibs } from './register.ts'
+import { field } from './fit.ts'
+import type { surface } from './surface.ts'
 import type { ReferenceMesh } from '../reference.ts'
 import { encodeMesh,meshParts } from '../glb.ts'
 
@@ -17,7 +19,7 @@ const center=(b:Box3)=>b.getCenter(new Vector3())
 const size=(b:Box3)=>b.getSize(new Vector3())
 
 type Reference={id:string,bounds:Map<string,Box3>}
-function registration(a:Reference,from:Box3,paths:Route[]) {
+function registration(a:Reference,from:Box3,paths:Route[],routes:Route[]) {
   const left=a.bounds.get('lung_l')!,right=a.bounds.get('lung_r')!
   const to=right.clone().union(left)
   to.min.y=left.min.y
@@ -48,20 +50,7 @@ function registration(a:Reference,from:Box3,paths:Route[]) {
     p.y-=amount*apex*ease(Math.abs(p.x),.046,.11)*(female?.035:.021)
     return p
   }
-  function fit(p:Vector3,airway:boolean,side=0) {
-    if(!airway) {
-      const seed=p.multiply(scale).add(shift)
-      if(!female)return withinRibs(mediastinum(seed,side),female,false)
-      const rest=seed.clone()
-      withinRibs(mediastinum(seed,side),female,false)
-      seed.lerp(rest,.58*ease(seed.y,floor+.022,floor+.076))
-      seed.lerp(rest,ease(seed.y,floor+.051,floor+.093))
-      if(side>0){
-        const band=ease(seed.y,1.188,1.226)*(1-ease(seed.y,1.242,1.292))
-        seed.z-=.61*band*(1-ease(seed.x,.049,.084))*Math.max(0,seed.z-.002)
-      }
-      return seed
-    }
+  function airway(p:Vector3) {
     const u=Math.max(0,Math.min(1,(p.y-fork.y)/(start.y-fork.y)))
     v.lerpVectors(fork,start,u)
     const taper=1-ease(p.distanceTo(v),.014,.058)
@@ -69,10 +58,88 @@ function registration(a:Reference,from:Box3,paths:Route[]) {
     p.multiply(scale).add(shift).addScaledVector(offset,taper)
     return withinRibs(mediastinum(p,Math.sign(p.x),1-taper),female,true)
   }
-  return {fit,common}
+  function anterior(p:Vector3){
+    const band=ease(p.y,1.17,1.21)*(1-ease(p.y,1.242,1.292))
+    return band*(1-ease(p.x,.049,.084))
+  }
+  function landmark(seed:Vector3,side:number) {
+    if(!female)return withinRibs(mediastinum(seed,side),female,false)
+    const rest=seed.clone()
+    withinRibs(mediastinum(seed,side),female,false)
+    seed.lerp(rest,.58*ease(seed.y,floor+.022,floor+.076))
+    seed.lerp(rest,ease(seed.y,floor+.051,floor+.093))
+    if(side>0){
+      seed.z-=.3*anterior(seed)*Math.max(0,seed.z-.002)
+    }
+    return seed
+  }
+
+  const span=Math.sqrt(scale.x*scale.z)
+  const shape=new Vector3(span,scale.y,span)
+  const origin=center(to).sub(center(from).multiply(shape))
+  const heart=a.bounds.get('heart')!
+  const mid=center(heart),radii=size(heart).multiplyScalar(.5)
+  const anchors=routes.map(({points})=>{
+    const p=new Vector3().fromArray(points.at(-1)!)
+    const at=p.clone().multiply(shape).add(origin)
+    p.multiply(scale).add(shift)
+    const side=p.x<0?-1:1
+    return {side,at,delta:landmark(p,side).sub(at)}
+  })
+  function lung(side:number){
+    const outlets=anchors.filter(a=>a.side===side)
+    const delta=new Vector3()
+    return (p:Vector3)=>{
+      p.multiply(shape).add(origin)
+      delta.setScalar(0)
+      let total=1
+      for(const a of outlets){
+        const weight=(.03**2/(p.distanceToSquared(a.at)+.01**2))**2
+        delta.addScaledVector(a.delta,weight)
+        total+=weight
+      }
+      p.addScaledVector(delta,1/total)
+      const distance=v.subVectors(p,mid).divide(radii).length()
+      const space=.004*(1-ease(distance,.6,1.55))
+      p.x+=side*space
+      p.z-=space
+      if(female&&side>0)p.y-=.005*anterior(p)*ease(p.z,-.015,.012)
+      return p
+    }
+  }
+  return {airway,left:lung(1),right:lung(-1),common}
 }
 
-export async function registerChest(data:ArrayBuffer,a:Reference) {
+type Wall=ReturnType<typeof surface>
+function seat(segments:Mesh[],tips:Vector3[],wall:Wall){
+  const shift=field(24),p=new Vector3(),dir=new Vector3(),hit=new Vector3(),point=new Vector3(),normal=new Vector3()
+  const positions=segments.map(m=>m.geometry.attributes.position)
+  const closest=(p:Vector3)=>tips.reduce((a,b)=>p.distanceToSquared(a)<p.distanceToSquared(b)?a:b)
+  for(const pos of positions)for(let i=0;i<pos.count;i++){
+    p.fromBufferAttribute(pos,i).multiplyScalar(1000)
+    const start=closest(p)
+    const length=dir.subVectors(p,start).length()
+    if(length<8)continue
+    dir.divideScalar(length)
+    const reach=length+1.5
+    const d=wall.distance(start,dir,reach)
+    if(d>=reach)continue
+    hit.copy(start).addScaledVector(dir,d)
+    if(wall.nearest(hit,point,normal,.1)>=.1)continue
+    if(normal.dot(dir)>0)normal.negate()
+    shift.move(p,normal.multiplyScalar(Math.min(4,reach-d)))
+  }
+  for(const pos of positions)for(let i=0;i<pos.count;i++){
+    p.fromBufferAttribute(pos,i).multiplyScalar(1000)
+    const weight=ease(p.distanceTo(closest(p)),8,28)
+    point.copy(p)
+    shift.apply(point)
+    p.lerp(point,weight).multiplyScalar(.001)
+    pos.setXYZ(i,p.x,p.y,p.z)
+  }
+}
+
+export async function registerChest(data:ArrayBuffer,a:Reference,wall?:Wall) {
   const {scene}=await new GLTFLoader().parseAsync(data,'')
   const paths=scene.userData.paths as Route[]
   const extensions=scene.userData.extensions as Route[]
@@ -82,17 +149,34 @@ export async function registerChest(data:ArrayBuffer,a:Reference) {
   const box=new Box3()
   for(const m of segments) box.union(m.geometry.boundingBox!)
   const probe=new MeshBasicMaterial({side:DoubleSide})
-  const {fit,common}=registration(a,box,paths)
-  const groups=new Map<string,BufferGeometry[]>()
+  const routes=[...paths,...extensions]
+  const {airway,left,right,common}=registration(a,box,paths,routes)
+  const airways=routes.map(({name,points})=>{
+    const markers=points.map(raw=>airway(new Vector3().fromArray(raw)))
+    const path=new CatmullRomCurve3(markers)
+    path.arcLengthDivisions=512
+    const side=markers.at(-1)!.x<0?'right':'left'
+    if(name!=='bronchus'&&!name.startsWith(side)) throw Error('Incorrect lung side for '+name)
+    return {name,side,path,markers,radius:points.map(v=>v[3])}
+  })
   for(const m of meshes) {
     for(const mat of [m.material].flat())if(mat!==probe)mat.dispose()
     m.material=probe
-    const lobe=segments.includes(m)
+    const fit=segments.includes(m)?m.name.startsWith('right')?right:left:airway
     const p=new Vector3(),pos=m.geometry.attributes.position
     for(let i=0;i<pos.count;i++) {
-      fit(p.fromBufferAttribute(pos,i),!lobe,m.name.startsWith('right')?-1:1)
+      fit(p.fromBufferAttribute(pos,i))
       pos.setXYZ(i,p.x,p.y,p.z)
     }
+  }
+  if(wall)for(const side of ['left','right']){
+    const tissue=segments.filter(m=>m.name.startsWith('right')===(side==='right'))
+    const tips=airways.filter(a=>a.side===side).map(a=>a.markers.at(-1)!.clone().multiplyScalar(1000))
+    seat(tissue,tips,wall)
+  }
+  const groups=new Map<string,BufferGeometry[]>()
+  for(const m of meshes){
+    const lobe=segments.includes(m)
     m.geometry.computeBoundingBox()
     m.geometry.computeBoundingSphere()
     m.geometry.computeVertexNormals()
@@ -106,14 +190,6 @@ export async function registerChest(data:ArrayBuffer,a:Reference) {
     const geometry=mergeGeometries(list)
     geometry.userData={...list[0].userData}
     return {key,geometry}
-  })
-  const airways=[...paths,...extensions].map(({name,points})=>{
-    const markers=points.map(raw=>fit(new Vector3().fromArray(raw),true))
-    const path=new CatmullRomCurve3(markers)
-    path.arcLengthDivisions=512
-    const side=markers.at(-1)!.x<0?'right':'left'
-    if(name!=='bronchus'&&!name.startsWith(side)) throw Error('Incorrect lung side for '+name)
-    return {name,side,path,markers,radius:points.map(v=>v[3])}
   })
   function release(){
     for(const m of meshes)m.geometry.dispose()

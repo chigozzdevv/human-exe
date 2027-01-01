@@ -1,7 +1,35 @@
 import { Vector3 } from 'three'
+import { segmentGap } from '../vascular/clearance.ts'
 
 type Route=[number,number[][],number[][]]
 type Node={point:Vector3,parent:number,adjacent:number[]}
+
+function clearBends(nodes:Node[],points:Vector3[]){
+  const spans=nodes.flatMap(({adjacent},i)=>i<2?[]:adjacent.filter(j=>j>i).map(j=>[i,j]))
+  const margin=.32
+  const low=(a:number,b:number)=>Math.min(points[a].x,points[b].x)
+  for(let pass=0;pass<6;pass++){
+    spans.sort(([a,b],[c,d])=>low(a,b)-low(c,d))
+    let moved=false
+    for(const [k,[a,b]]of spans.entries()){
+      const p=points[a],q=points[b]
+      for(let l=k+1;l<spans.length;l++){
+        const [c,d]=spans[l]
+        if(low(c,d)>Math.max(p.x,q.x)+margin)break
+        if(a===c||a===d||b===c||b===d)continue
+        const u=points[c],v=points[d]
+        if(Math.min(p.y,q.y)>Math.max(u.y,v.y)+margin||Math.min(u.y,v.y)>Math.max(p.y,q.y)+margin)continue
+        const gap=segmentGap(p,q,u,v)
+        const length=gap.length()
+        if(length>=margin||length<1e-8)continue
+        gap.multiplyScalar(.5*(margin-length)/length)
+        for(const i of [a,b,c,d])if(nodes[i].parent>=2)points[i].addScaledVector(gap,i===a||i===b?1:-1)
+        moved=true
+      }
+    }
+    if(!moved)break
+  }
+}
 
 export function supply(routes:Route[]) {
   const nodes:Node[]=[]
@@ -54,6 +82,7 @@ export function supply(routes:Route[]) {
     }
     for(let i=2;i<nodes.length;i++)current[i].copy(smooth[i])
   }
+  clearBends(nodes,smooth)
   const raw=[nodes.length,tips.length]
   for(let i=2;i<nodes.length;i++){
     const {x,y,z}=smooth[i]

@@ -1,7 +1,7 @@
 import { orientation } from '../micro/window.ts'
 import { CatmullRomCurve3, Matrix4, Vector3 } from 'three'
 import type { VascularModel } from '../flow/routes.ts'
-import { type Digestive,lumen } from './trace.ts'
+import { type Digestive,lumen,sweptVolume } from './trace.ts'
 import { expansion } from './storage.ts'
 import { entry } from '../lymph/entry.ts'
 import { ease, approach, type Framing } from '../atlas/journey.ts'
@@ -58,7 +58,7 @@ export function registerVillus(tract:Digestive,network:VascularModel){
 
 export function bendView(tract:Digestive,start:Framing,amounts:{gastricMl?:number|null,emptiedMl?:number|null},phase:number,portrait:number) {
   const distention=expansion(amounts.gastricMl??0)
-  const front=tract.capacity.distance(amounts.emptiedMl??0,distention)
+  const front=tract.capacity.distance(sweptVolume(amounts.emptiedMl??0),distention)
   const end=(tract.villus.station-36)/240
   const center=new Vector3(),sample=new Vector3()
   const u=Math.min(end,front)

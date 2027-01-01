@@ -5,7 +5,7 @@ import type { RespiratoryPose } from '../heart/motion.ts'
 import { parcelField } from '../flow/volume.ts'
 import { suspension,scatter,seed } from '../flow/particles.ts'
 import { ease } from '../atlas/journey.ts'
-import { digestiveTrace,displaced,intestinalTrace,liquidColumn,lumen,type Digestive,type Marker } from './trace.ts'
+import { digestiveTrace,displaced,intestinalTrace,liquidColumn,lumen,sweptVolume,type Digestive,type Marker } from './trace.ts'
 import { registerVillus } from './site.ts'
 import { effluxCount,returnFlow,uptake } from './return.ts'
 import type { VascularModel } from '../flow/routes.ts'
@@ -28,7 +28,7 @@ export function dissolved(a:Digestive,food:Contents,fill:number,clock:number,put
   }
   if(!food.chyme||!oral.moved||!oral.lumen)return
   const liquid=liquidColumn(a,fill,oral.moved,food.chyme,clock)
-  displaced(a,fill,oral.moved,(id,t)=>{
+  displaced(a,fill,sweptVolume(oral.moved),(id,t)=>{
     const angle=2.4*id+.71*clock
     lumen(a,fill,t,angle,.6*Math.sqrt(scatter(id+35)),p,liquid)
     put(p,.00087+.00063*scatter(id),oral.lumen,2)

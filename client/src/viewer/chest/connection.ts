@@ -132,7 +132,9 @@ export function extend(tap:AcinarSite,wall:Surface,labels:number[]){
       const z=start+(end-start)*t/b.length
       const ring=Array.from({length:sides},(_,k)=>{
         const a=2*Math.PI*k/sides
-        return vertex(b.points[j].clone().addScaledVector(u,b.radius[j]*Math.cos(a)).addScaledVector(v,b.radius[j]*Math.sin(a)),z)
+        const p=b.points[j].clone().addScaledVector(u,b.radius[j]*Math.cos(a)).addScaledVector(v,b.radius[j]*Math.sin(a))
+        // Both detail levels must pick the same seam diagonal.
+        return vertex(p.set(Math.fround(p.x),Math.fround(p.y),Math.fround(p.z)),z)
       })
       cuff(wall,rim,ring)
       rim=ring

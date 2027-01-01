@@ -65,8 +65,6 @@ export async function extract(dir:string,body:Body,directory:string){
   const tract=seedTract()
   const load=(id:string)=>prepare(referenceAtlas(id),id,tract)
   const high=await load('anatomy-'+body),low=await load('overview-'+body)
-  const chest=await registerChest(sourceChest(body),high)
-  const {shell,wall}=lumen(body,chest)
   const swallow=high.digestive!.swallow
   const cables=new Mesh(fascicles(body))
   const {bundle,strand}=cables.geometry.attributes
@@ -99,6 +97,10 @@ export async function extract(dir:string,body:Body,directory:string){
   const frame=await costalFrame(directory,high,low,nerve,circulation,skin)
   const cartilage=frame.costal_cartilage
   const costal=facets({positions:Float32Array.from(cartilage.position,x=>x*1e-7),indices:Uint32Array.from(cartilage.index)},1000)
+  const diaphragm=triangles(high.parts.get('diaphragm')!),rest=triangles(heart)
+  const thorax=surface([...boundaries,...costal,...diaphragm,...rest,...contracted])
+  const chest=await registerChest(sourceChest(body),high,thorax)
+  const {shell,wall}=lumen(body,chest)
   const viscera=['liver','spleen','kidney_l','kidney_r','stomach'].flatMap(k=>triangles(high.parts.get(k)!))
   const parts:Record<string,number[]>={}
   try {
@@ -124,8 +126,8 @@ export async function extract(dir:string,body:Body,directory:string){
         bytes.push(word(id.length),Buffer.from(id),word(values.length/9),Buffer.from(Float32Array.from(values).buffer))
       }
       for(const [i,faces] of fields.entries())records('lobe'+i,faces)
-      records('diaphragm',triangles(high.parts.get('diaphragm')!))
-      records('heart',triangles(heart))
+      records('diaphragm',diaphragm)
+      records('heart',rest)
       records('beat',contracted)
       records('viscera',viscera,true)
       records('bone',boundaries,true)

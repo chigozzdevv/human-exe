@@ -31,7 +31,7 @@ function clearance(a:Digestive) {
     if(r>=1.01||r===0)return
     depth=Math.max(depth,1.01-r)
     q.multiplyScalar(1.01/r-1)
-    tilt.addScaledVector(q,1.5*(center.y-shift.y))
+    tilt.addScaledVector(q,.75*(center.y-shift.y))
     shift.add(q)
     lower.add(q)
     upper.add(q)
@@ -53,7 +53,7 @@ function clearance(a:Digestive) {
     for(let i=0;i<3;i++){
       depth=0
       for(const face of faces){
-        if(Math.abs(face.a.y) > 4)continue
+        if(Math.min(face.a.y,face.b.y,face.c.y)>upper.y+1.01||Math.max(face.a.y,face.b.y,face.c.y)<lower.y-1.01)continue
         face.closestPointToPoint(lower,q)
         push(lower)
         face.closestPointToPoint(upper,q)
@@ -69,11 +69,12 @@ function clearance(a:Digestive) {
   return (p:Vector3,tangent:Vector3,d:Swallowed,fill:number)=>{
     if(!sweep||d.solidity<=.011||d.gate<.65||p.distanceToSquared(a.intestine.points[0])>.04**2)return
     size(d,scale)
-    for(let turn=0;turn<24;turn++){
+    const turns=24
+    for(let turn=0;turn<turns;turn++){
       rotation.setFromUnitVectors(up,tangent)
       project(p,fill)
-      if(depth<.002)break
-      tangent.add(tilt.setY(0).applyQuaternion(rotation)).normalize()
+      if(depth<.002||turn===turns-1)break
+      tangent.add(tilt.setY(0).clampLength(0,.5).applyQuaternion(rotation)).normalize()
     }
   }
 }

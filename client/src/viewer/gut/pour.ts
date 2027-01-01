@@ -108,7 +108,7 @@ export function stream(a:Digestive) {
       const neck=.71+.29*ease(t,0,.19)
       const nose=head<1?Math.sqrt(1-ease(u,.87,1))+.012:1
       const round=tail>0?.018+Math.sqrt(ease(u,0,.14)):1
-      const r=radius*neck*nose*round*(1+impact*.5*ease(t,.89,1))
+      const r=radius*neck*nose*round*(1+impact*.33*ease(t,.89,1))
       const swirl=Math.sin(t*21-time*9)*.138+.066*Math.sin(t*38-time*17)
       for(let j=0;j<sides;j++) {
         const angle=2*Math.PI*j/sides

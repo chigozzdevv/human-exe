@@ -112,6 +112,24 @@ fn relocate(
     ensure!(bytes.is_empty(), "Unexpected displacement data");
     Ok(())
 }
+
+fn settle(all: &mut [Branch], initial: &[Vec<mesh::V>], target: &[Option<f64>]) -> Result<()> {
+    let mut retries = 3;
+    loop {
+        for o in all.iter_mut() {
+            o.quantize();
+        }
+        match check(all, initial, target) {
+            Err(e) if retries > 0 && e.is::<Crossing>() => {
+                retries -= 1;
+                finish::finish(all, initial, target, true);
+                volume::rebalance(all, initial, target);
+            }
+            result => return result,
+        }
+    }
+}
+
 fn refine(all: &mut [Branch], shift: &[u8], guards: &[u8], orig: &[f64]) -> Result<()> {
     let initial = all.iter().map(|o| o.points.clone()).collect::<Vec<_>>();
 
@@ -205,12 +223,7 @@ fn refine(all: &mut [Branch], shift: &[u8], guards: &[u8], orig: &[f64]) -> Resu
     volume::rebalance(all, &initial, &target);
     interior::release(all, &initial)?;
     shape::smooth(all, &initial, &target);
-    // Recheck separation at the precision used by the client after volume recovery and smoothing.
-    finish::finish(all, &initial, &target, true);
-    volume::rebalance(all, &initial, &target);
-    for o in all.iter_mut() {
-        o.quantize();
-    }
+    settle(all, &initial, &target)?;
     for o in all.iter().filter(|q| q.liver.is_some()) {
         ensure!(
             o.hits(o).is_empty(),
@@ -227,7 +240,7 @@ fn refine(all: &mut [Branch], shift: &[u8], guards: &[u8], orig: &[f64]) -> Resu
             all[i].name
         );
     }
-    check(all, &initial, &target)
+    Ok(())
 }
 
 fn isolate(all: &mut [Branch]) -> Result<()> {

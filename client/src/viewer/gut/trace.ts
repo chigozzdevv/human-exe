@@ -13,14 +13,20 @@ export function lumen(tract:Digestive,t:number,u:number,angle:number,radius:numb
   return tract.sweep?.content(u,angle,radius,t,out,column)??tract.intestine.getPoint(u,out)
 }
 
+// The advancing liquid is assumed to fill half the lumen.
+export function sweptVolume(passed:number) {
+  return 2*passed
+}
+
 export function front(tract:Digestive,s:Transport) {
   const b=s.balance
-  return b?tract.capacity.distance(b.emptiedMl,expansion(b.gastricMl)):0
+  return b?tract.capacity.distance(sweptVolume(b.emptiedMl),expansion(b.gastricMl)):0
 }
 
 export function liquidColumn(a:Digestive,fill:number,passed:number,remaining:number,time:number):Column {
-  const reach=a.capacity.distance(passed,fill)
-  const occupied=Math.min(passed,a.capacity.volume(fill))
+  const swept=sweptVolume(passed)
+  const reach=a.capacity.distance(swept,fill)
+  const occupied=Math.min(swept,a.capacity.volume(fill))
   const level=depth(remaining/Math.max(.005,occupied))
   return {level,reach,time}
 }
@@ -28,9 +34,10 @@ export function liquidColumn(a:Digestive,fill:number,passed:number,remaining:num
 export function displaced(tract:Digestive,fill:number,emptied:number,emit:(id:number,u:number)=>void) {
   if(!(emptied>0))return
   const {volume,distance,capacity}=tract.capacity
-  const space=volume(fill),step=capacity/208
+  const limit=224
+  const space=volume(fill),step=capacity/(limit-1)
   const first=Math.max(0,Math.floor((emptied-space)/step))
-  const end=Math.min(first+224,Math.ceil(emptied/step))
+  const end=Math.min(first+limit,Math.ceil(emptied/step))
   // A parcel keeps its inlet volume and leaves the trace when it passes the last section.
   for(let id=first;id<end;id++){
     const offset=step*(id+.1+.79*scatter(3*id+12))
@@ -46,7 +53,7 @@ export function intestinalTrace(tract:Digestive,s:Transport,add:Marker) {
   const strength=1-Math.exp(-19*b.lumen/s.dose)
   const liquid=liquidColumn(tract,distention,b.emptiedMl,b.lumenMl,s.motion)
   const p=new Vector3()
-  displaced(tract,distention,b.emptiedMl,(i,at)=>{
+  displaced(tract,distention,sweptVolume(b.emptiedMl),(i,at)=>{
     const turn=6.28*scatter(4*i+7)+.54*s.motion
     lumen(tract,distention,at,turn,.56*Math.sqrt(scatter(7*i+3)),p,liquid)
     add(p,.00069+.00075*scatter(2*i+17),strength*(.41+.42*scatter(i+11)),2)
@@ -61,7 +68,7 @@ export function digestiveTrace(a:Digestive,s:Transport,add:Marker) {
   const {distention,wet,volume,head,tail,inlet}=gastric(a,b,field)
   const {inner,outer,station}=a.villus
   const center=lumen(a,distention,(station-36)/240,0,0,new Vector3())
-  const wetted=Math.min(b.emptiedMl,a.capacity.volume(distention))
+  const wetted=Math.min(sweptVolume(b.emptiedMl),a.capacity.volume(distention))
   const where=(fraction:number)=>a.capacity.distance(wetted*fraction,distention)
   const liquid=liquidColumn(a,distention,b.emptiedMl,b.lumenMl,s.motion)
   const reach=liquid.reach
